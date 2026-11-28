@@ -2,7 +2,7 @@
  * Accessibility audit of the showcase pages with axe-core (WCAG 2.2 A and
  * AA rules), in every theme, at desktop and phone width.
  *
- *   node scripts/a11y.mjs [baseUrl] [--pages index,lib-color,chat] [--json]
+ *   node scripts/a11y.mjs [baseUrl] [--pages index,lib-color,chat] [--jobs N] [--json]
  *
  * Exits non-zero when any violation is found. A page whose audit met a network
  * change (a failed request or console error, see scripts/transient.mjs) is
@@ -12,6 +12,7 @@
  */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { availableParallelism } from "node:os";
 import { chromium } from "playwright";
 import { ALL, keyOf } from "../showcase/pages.js";
 import { TRANSIENT_ATTEMPTS, transient, watchTransient } from "./transient.mjs";
@@ -23,6 +24,14 @@ const base = (args.find((a) => a.startsWith("http")) || "http://localhost:5178/"
 const i = args.indexOf("--pages");
 const PAGES = Object.fromEntries(ALL.map((p) => [keyOf(p), p.file]));
 const only = (i >= 0 ? args[i + 1] : Object.keys(PAGES).join(",")).split(",");
+const jobsAt = args.indexOf("--jobs");
+const jobsFlag = jobsAt >= 0 ? (args[jobsAt + 1] ?? "").split(",").filter(Boolean) : [];
+if (jobsAt >= 0) args.splice(jobsAt, 2);
+const concurrency = jobsFlag.length ? Number(jobsFlag[0]) : Math.max(1, Math.min(16, Math.floor(availableParallelism() / 2)));
+if (!Number.isInteger(concurrency) || concurrency < 1) {
+  console.log(`FAIL --jobs ${jobsFlag.join(",")}: use a whole number of 1 or more`);
+  process.exit(1);
+}
 const themes = ["ink", "graphite", "paper"];
 const widths = [1280, 390];
 
@@ -98,8 +107,7 @@ async function audit(browser, key, theme, width) {
 const browser = await chromium.launch();
 const found = new Map();
 const queue = only.flatMap((key) => themes.flatMap((theme) => widths.map((width) => [key, theme, width])));
-// Pages are independent and take no input, so a few run at once.
-await Promise.all(Array.from({ length: 4 }, async () => {
+await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, async () => {
   while (queue.length) await audit(browser, ...queue.shift());
 }));
 await browser.close();
