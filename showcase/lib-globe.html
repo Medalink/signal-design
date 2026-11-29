@@ -3,13 +3,13 @@
 <head></head>
 <body>
   <header class="demo-intro">
-    <p class="sd-lead max-w-[42rem]">A globe of points and routes drawn on a canvas: land from a Natural Earth mask, great-circle routes, city points you can turn, zoom, and select. Flat, square, and monochrome except for status tones.</p>
+    <p class="sd-lead max-w-[42rem]">A globe of points and routes drawn on a canvas: land from a Natural Earth mask at 0.75 degrees, great-circle routes, city points you can turn, zoom, and select. A perspective view lit by three flat light bands. Flat, square, and monochrome except for status tones.</p>
     <div class="demo-intro-cols">
       <div>
         <p class="sd-label">Principles</p>
         <ul>
           <li><b class="text-fg font-semibold">Still by default.</b> The globe turns when you drag it, when <code>spin: true</code> asks for the slow eastward spin, or while <code>flyTo()</code> eases to a view. It holds still while the tab is hidden, while the canvas is off screen, and under <code>prefers-reduced-motion</code>.</li>
-          <li><b class="text-fg font-semibold">Tokens, not values.</b> The disc, land, graticule, lines, and labels read <code>--sd-tone-1</code>, <code>--sd-fg-faint</code>, <code>--sd-line</code>, and friends from the canvas, and re-read them when the theme changes.</li>
+          <li><b class="text-fg font-semibold">Tokens, not values.</b> The sphere's three light bands, the land dots, the graticule, lines, and labels read <code>--sd-tone-0/1/3</code>, <code>--sd-fg</code>, <code>--sd-fg-subtle</code>, <code>--sd-line-control</code> and <code>--sd-line</code> from the canvas, sorted by measured luminance so every theme gets a lit upper left and a shadow crescent, and re-read when the theme changes.</li>
           <li><b class="text-fg font-semibold">Squares, not dots.</b> Land, points, and route pulses are filled squares snapped to whole pixels. The sphere's own outline is the only round thing.</li>
           <li><b class="text-fg font-semibold">Color means something.</b> Points and arcs take a tone only for status, and the selected point takes <code>--sd-accent</code>. Everything else is the theme's greys.</li>
           <li><b class="text-fg font-semibold">The canvas is a control.</b> When interactive it is <code>role="application"</code>: drag to turn, wheel to zoom, arrow keys turn, <code>Enter</code> selects the point nearest the centre, <code>Escape</code> clears.</li>
@@ -38,7 +38,7 @@
 
     <div class="demo-block" id="globe-plain">
       <h2 class="sd-label">Land and graticule</h2>
-      <p class="demo-usage">The land mask and a 30 degree graticule, from one attribute. Drag to turn, scroll to zoom about the centre.</p>
+      <p class="demo-usage">The land mask at 0.75 degrees and a 30 degree graticule on the lit sphere, from one attribute. Drag to turn, scroll to zoom about the centre.</p>
       <div class="max-w-[26rem]">
         <canvas class="sd-globe" data-sd-globe data-sd-globe-view="25,10,1" aria-label="World land globe"></canvas>
       </div>

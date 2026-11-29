@@ -1,7 +1,10 @@
 /**
  * sd-globe: a flat, square-styled globe of points and routes, drawn on a
- * canvas with Canvas 2D in an orthographic projection. Land comes from a
- * precomputed lattice (src/js/globe/land.js, Natural Earth 1:110m), arcs are
+ * canvas with Canvas 2D in a perspective projection: the camera sits 4.5
+ * sphere radii out on the view axis, so the silhouette keeps exactly the
+ * radius the orthographic disc had. Land comes from a precomputed lattice
+ * (src/js/globe/land.js, Natural Earth 1:110m at 0.75 degrees), the sphere is
+ * shaded with three flat light bands from a fixed view-space light, arcs are
  * great-circle lines lifted above the surface, points are squares, and every
  * color is a theme token.
  *
@@ -25,6 +28,9 @@ const TONES = { accent: "--sd-accent", success: "--sd-success", danger: "--sd-da
 const SPIN_RATE = 6;
 const PULSE_PERIOD = 2.4;
 const ARC_STEP = 2 * RAD;
+const VIEW_DIST = 4.5;
+const VIEW_F = Math.sqrt(VIEW_DIST * VIEW_DIST - 1);
+const LIGHT = [0.55, 0.6];
 
 function decodeMask() {
   const raw = atob(LAND);
@@ -34,6 +40,8 @@ function decodeMask() {
 }
 
 let landLattice = null;
+let landBatches = null;
+const bandCounts = [0, 0, 0];
 function buildLattice() {
   const bytes = decodeMask();
   const step = 360 / LAND_COLS;
@@ -118,18 +126,55 @@ function easeInOut(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
+let sampler = null;
+function colorParts(color) {
+  sampler ??= document.createElement("canvas");
+  sampler.width = 1;
+  sampler.height = 1;
+  const ctx = sampler.getContext("2d");
+  ctx.clearRect(0, 0, 1, 1);
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, 1, 1);
+  return ctx.getImageData(0, 0, 1, 1).data;
+}
+
+function luminanceOf(color) {
+  const d = colorParts(color);
+  if (d[3] === 0) return -1;
+  return (0.2126 * d[0] + 0.7152 * d[1] + 0.0722 * d[2]) / 255;
+}
+
 function readTokens(canvas) {
   const style = getComputedStyle(canvas);
   const read = (name) => style.getPropertyValue(name).trim();
   const tones = {};
   for (const [tone, varName] of Object.entries(TONES)) tones[tone] = read(varName);
+  const byLum = (names) =>
+    names
+      .map((name) => {
+        const color = read(name);
+        return { color, lum: luminanceOf(color) };
+      })
+      .sort((a, b) => a.lum - b.lum)
+      .map((c) => c.color);
+  const sphere = byLum(["--sd-tone-0", "--sd-tone-1", "--sd-tone-3"]);
+  const dots = byLum(["--sd-fg", "--sd-fg-subtle", "--sd-line-control"]);
+  const lit = colorParts(sphere[2]);
+  let silhouette = false;
+  for (let el = canvas.parentElement; el; el = el.parentElement) {
+    const d = colorParts(getComputedStyle(el).backgroundColor);
+    if (d[3] === 0) continue;
+    silhouette = lit[3] === 255 && d[3] === 255 && d[0] === lit[0] && d[1] === lit[1] && d[2] === lit[2];
+    break;
+  }
   return {
-    tone1: read("--sd-tone-1"),
     line: read("--sd-line"),
-    land: read("--sd-fg-faint"),
     subtle: read("--sd-fg-subtle"),
     fg: read("--sd-fg"),
     tone3: read("--sd-tone-3"),
+    sphere,
+    dots,
+    silhouette,
     mono: read("--sd-font-mono") || "monospace",
     tones,
   };
@@ -178,6 +223,26 @@ export function mountGlobe(canvas, options = {}) {
   let drag = null;
   let pinch = null;
   let downPos = null;
+  const q = [0, 0, 0];
+  let cs = 1, ss = 0, ct = 1, st = 0;
+
+  function syncTrig() {
+    const spinA = (state.view.lon - 90) * RAD;
+    const tiltB = state.view.lat * RAD;
+    cs = Math.cos(spinA);
+    ss = Math.sin(spinA);
+    ct = Math.cos(tiltB);
+    st = Math.sin(tiltB);
+  }
+
+  function rotate(x, y, z, out) {
+    const rx = x * cs + z * ss;
+    const rz = -x * ss + z * cs;
+    out[0] = rx;
+    out[1] = y * ct - rz * st;
+    out[2] = y * st + rz * ct;
+    return out;
+  }
 
   function setPoints(points) {
     state.points = new Map((points ?? []).map((p) => [p.id, p]));
@@ -277,25 +342,38 @@ export function mountGlobe(canvas, options = {}) {
     if (!w || !h) return;
     const cx = w / 2, cy = h / 2;
     const radius = (Math.min(cssW, cssH) / 2) * 0.92 * state.view.zoom * dpr;
-    const spinA = (state.view.lon - 90) * RAD, tiltB = state.view.lat * RAD;
-    const cs = Math.cos(spinA), ss = Math.sin(spinA), ct = Math.cos(tiltB), st = Math.sin(tiltB);
-    const rotate = (x, y, z, out) => {
-      const rx = x * cs + z * ss;
-      const rz = -x * ss + z * cs;
-      out[0] = rx;
-      out[1] = y * ct - rz * st;
-      out[2] = y * st + rz * ct;
-      return out;
-    };
-    const q = [0, 0, 0];
-    const px = (v) => cx - v[0] * radius;
-    const py = (v) => cy - v[1] * radius;
+    syncTrig();
+    const horizon = 1 / VIEW_DIST;
+    const px = (v) => cx - (v[0] * radius * VIEW_F) / (VIEW_DIST - v[2]);
+    const py = (v) => cy - (v[1] * radius * VIEW_F) / (VIEW_DIST - v[2]);
     const snap = (v) => Math.round(v);
 
+    const bodyDir = Math.hypot(LIGHT[0], LIGHT[1]);
+    const dirX = -LIGHT[0] / bodyDir, dirY = -LIGHT[1] / bodyDir;
+    const midX = cx + dirX * 0.22 * radius, midY = cy + dirY * 0.22 * radius, midR2 = radius * radius;
+    const litX = cx + dirX * 0.34 * radius, litY = cy + dirY * 0.34 * radius, litR2 = 0.78 * 0.78 * radius * radius;
+    ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
-    ctx.fillStyle = tokens.tone1;
+    ctx.clip();
+    ctx.fillStyle = tokens.sphere[0];
     ctx.fill();
+    ctx.beginPath();
+    ctx.arc(midX, midY, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = tokens.sphere[1];
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(litX, litY, radius * 0.78, 0, 2 * Math.PI);
+    ctx.fillStyle = tokens.sphere[2];
+    ctx.fill();
+    ctx.restore();
+    if (tokens.silhouette) {
+      ctx.strokeStyle = tokens.line;
+      ctx.lineWidth = dpr;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
 
     if (state.graticule) {
       ctx.strokeStyle = tokens.line;
@@ -305,7 +383,7 @@ export function mountGlobe(canvas, options = {}) {
         let pen = false;
         for (let lat = -90; lat <= 90; lat += 3) {
           rotate(...toVec(lat, lon), q);
-          if (q[2] > 0) {
+          if (q[2] > horizon) {
             const x = snap(px(q)), y = snap(py(q));
             pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
             pen = true;
@@ -316,7 +394,7 @@ export function mountGlobe(canvas, options = {}) {
         let pen = false;
         for (let lon = -180; lon <= 180; lon += 3) {
           rotate(...toVec(lat, lon), q);
-          if (q[2] > 0) {
+          if (q[2] > horizon) {
             const x = snap(px(q)), y = snap(py(q));
             pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
             pen = true;
@@ -326,14 +404,41 @@ export function mountGlobe(canvas, options = {}) {
       ctx.stroke();
     }
 
-    ctx.fillStyle = tokens.land;
     landLattice ??= buildLattice();
-    const sideCss = Math.max(1, Math.round((radius / dpr) * 0.011));
-    const side = Math.max(dpr, Math.round(sideCss * dpr));
+    landBatches ??= [new Float32Array(landLattice.length), new Float32Array(landLattice.length), new Float32Array(landLattice.length)];
+    const sideCss = Math.max(1, (radius / dpr) * 0.0065);
+    const dotSide = sideCss * dpr;
+    const faceScale = 1 / (1 - horizon);
+    bandCounts[0] = bandCounts[1] = bandCounts[2] = 0;
     for (let i = 0; i < landLattice.length; i += 3) {
-      rotate(landLattice[i], landLattice[i + 1], landLattice[i + 2], q);
-      if (q[2] <= 0) continue;
-      ctx.fillRect(snap(px(q)) - (side >> 1), snap(py(q)) - (side >> 1), side, side);
+      const x = landLattice[i], y = landLattice[i + 1], z = landLattice[i + 2];
+      const rx = x * cs + z * ss;
+      const rz = -x * ss + z * cs;
+      const qy = y * ct - rz * st;
+      const qz = y * st + rz * ct;
+      if (qz <= horizon) continue;
+      const side = dotSide * (0.35 + 0.65 * (qz - horizon) * faceScale);
+      if (side < 0.5) continue;
+      const p = (radius * VIEW_F) / (VIEW_DIST - qz);
+      const sx = cx - rx * p, sy = cy - qy * p;
+      const inLit = (sx - litX) * (sx - litX) + (sy - litY) * (sy - litY) < litR2;
+      const band = inLit ? 0 : (sx - midX) * (sx - midX) + (sy - midY) * (sy - midY) < midR2 ? 1 : 2;
+      const o = bandCounts[band] * 3;
+      landBatches[band][o] = sx;
+      landBatches[band][o + 1] = sy;
+      landBatches[band][o + 2] = side;
+      bandCounts[band]++;
+    }
+    for (let b = 0; b < 3; b++) {
+      ctx.fillStyle = tokens.dots[2 - b];
+      ctx.beginPath();
+      const data = landBatches[b];
+      for (let j = 0, n = bandCounts[b]; j < n; j++) {
+        const o = j * 3;
+        const half = data[o + 2] / 2;
+        ctx.rect(Math.round(data[o]) - half, Math.round(data[o + 1]) - half, data[o + 2], data[o + 2]);
+      }
+      ctx.fill();
     }
 
     ctx.lineCap = "butt";
@@ -360,8 +465,8 @@ export function mountGlobe(canvas, options = {}) {
       let pen = false;
       for (let i = 0; i < s.length; i += 4) {
         rotate(s[i] * s[i + 3], s[i + 1] * s[i + 3], s[i + 2] * s[i + 3], q);
-        const visible = q[2] > 0 || Math.hypot(q[0], q[1]) * radius > radius;
-        if (!visible) {
+        const pd = (Math.sqrt(q[0] * q[0] + q[1] * q[1]) * VIEW_F) / (VIEW_DIST - q[2]);
+        if (!(q[2] > horizon || pd >= 1)) {
           pen = false;
           continue;
         }
@@ -379,7 +484,8 @@ export function mountGlobe(canvas, options = {}) {
         const x = s[i] + (s[j] - s[i]) * f, y = s[i + 1] + (s[j + 1] - s[i + 1]) * f, z = s[i + 2] + (s[j + 2] - s[i + 2]) * f;
         const alt = s[i + 3] + (s[j + 3] - s[i + 3]) * f;
         rotate(x * alt, y * alt, z * alt, q);
-        if (q[2] > 0 || Math.hypot(q[0], q[1]) * radius > radius) {
+        const pd = (Math.sqrt(q[0] * q[0] + q[1] * q[1]) * VIEW_F) / (VIEW_DIST - q[2]);
+        if (q[2] > horizon || pd >= 1) {
           ctx.fillStyle = ctx.strokeStyle;
           const p = 4 * dpr;
           ctx.fillRect(snap(px(q)) - p / 2, snap(py(q)) - p / 2, p, p);
@@ -396,7 +502,7 @@ export function mountGlobe(canvas, options = {}) {
     for (const [id, point] of state.points) {
       const v = toVec(point.lat, point.lon);
       rotate(v[0], v[1], v[2], q);
-      if (q[2] <= 0) continue;
+      if (q[2] <= horizon) continue;
       const x = snap(px(q)), y = snap(py(q));
       const selected = id === state.selected;
       const hovered = id === state.hover;
@@ -437,18 +543,13 @@ export function mountGlobe(canvas, options = {}) {
   function project(id) {
     const point = state.points.get(id);
     if (!point) return null;
+    syncTrig();
     const v = toVec(point.lat, point.lon);
-    const q = [0, 0, 0];
-    const spinA = (state.view.lon - 90) * RAD, tiltB = state.view.lat * RAD;
-    const cs = Math.cos(spinA), ss = Math.sin(spinA), ct = Math.cos(tiltB), st = Math.sin(tiltB);
-    const rx = v[0] * cs + v[2] * ss;
-    const rz = -v[0] * ss + v[2] * cs;
-    q[0] = rx;
-    q[1] = v[1] * ct - rz * st;
-    q[2] = v[1] * st + rz * ct;
-    if (q[2] <= 0) return null;
+    rotate(v[0], v[1], v[2], q);
+    if (q[2] <= 1 / VIEW_DIST) return null;
     const radius = (Math.min(width, height) / 2) * 0.92 * state.view.zoom * dpr;
-    return { x: canvas.width / 2 - q[0] * radius, y: canvas.height / 2 - q[1] * radius };
+    const p = (radius * VIEW_F) / (VIEW_DIST - q[2]);
+    return { x: canvas.width / 2 - q[0] * p, y: canvas.height / 2 - q[1] * p };
   }
 
   function hitTest(devX, devY, limitPx) {
@@ -517,7 +618,7 @@ export function mountGlobe(canvas, options = {}) {
     }
     if (drag) {
       const radiusCss = (Math.min(width, height) / 2) * 0.92 * state.view.zoom;
-      const degPerPx = 180 / (Math.PI * radiusCss);
+      const degPerPx = (180 * (VIEW_DIST - 1)) / (Math.PI * radiusCss * VIEW_F);
       state.view.lon = wrapLon(state.view.lon - (event.clientX - drag.x) * degPerPx);
       state.view.lat = Math.max(-85, Math.min(85, state.view.lat + (event.clientY - drag.y) * degPerPx));
       drag = { x: event.clientX, y: event.clientY };

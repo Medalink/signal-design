@@ -27,7 +27,7 @@ export default {
     { name: "sd:globe-select", type: "event", desc: "On the canvas after a click, Enter or select(): detail { id, point }, id null when cleared." },
     { name: "sd:globe-hover", type: "event", desc: "On the canvas when the pointer gains or loses a point: detail { id, point }." },
     { name: "sd:globe-view", type: "event", desc: "On the canvas after any view change, at most once per frame: detail { lat, lon, zoom }." },
-    { name: "--sd-tone-1, --sd-fg-faint, --sd-line", type: "token", desc: "The disc, the land, and the graticule, re-read when the theme changes." },
+    { name: "--sd-tone-0/1/3, --sd-fg, --sd-fg-subtle, --sd-line-control, --sd-line", type: "token", desc: "The sphere's light bands, the land dots, and the graticule, re-read when the theme changes." },
   ],
   keyboard: [
     ["Arrow keys", "Turn 10 degrees; latitude clamps to \u00b185."],
@@ -54,8 +54,10 @@ export default {
     "Two-pointer pinch zooms on touch; an interactive globe sets touch-action none on its canvas, so the page does not scroll while turning it.",
   ],
   notes: [
-    "Land is a 240x120 mask rasterized from Natural Earth 1:110m land polygons (public domain); regenerate with scripts/build-globe-land.mjs.",
-    "Arcs follow great circles at about 2 degrees per step, lifted by altitude 0.25 * sin(pi * t) * (length / pi), so long arcs rise more, and break where they pass behind the sphere.",
+    "Land is a 480x240 mask rasterized from Natural Earth 1:110m land polygons (public domain) at 0.75 degrees per cell; regenerate with scripts/build-globe-land.mjs.",
+    "The view is a perspective projection: the camera sits 4.5 sphere radii out on the view axis, a surface point is visible past z = 1/4.5, and the silhouette keeps the radius of the old orthographic disc.",
+    "The sphere is shaded with three flat light bands (no gradient): lit, mid and shadow, from the theme's tone steps sorted by measured luminance, with the land dots taking three theme greys by the same bands.",
+    "Arcs follow great circles at about 2 degrees per step, lifted by altitude 0.12 * sin(pi * t) * (length / pi), so long arcs rise more, and break where they pass behind the sphere.",
     "Every color is a theme token read from the canvas; a data-theme change on any ancestor re-reads them.",
     "Nothing is drawn with a hex value, a gradient, a shadow, or a rounded cap.",
   ],

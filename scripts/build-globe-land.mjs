@@ -5,16 +5,16 @@
  *
  * Download the 1:110m land polygons (public domain) from
  * https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson
- * and write src/js/globe/land.js: a 240x120 equirectangular bitmask,
- * 1.5 degrees per cell, row 0 at 90N, column 0 at 180W, each cell sampled at
+ * and write src/js/globe/land.js: a 480x240 equirectangular bitmask,
+ * 0.75 degrees per cell, row 0 at 90N, column 0 at 180W, each cell sampled at
  * its centre with the even-odd point-in-polygon rule. The bits are packed
  * MSB first, row-major, and stored as one base64 string.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-const COLS = 240;
-const ROWS = 120;
-const STEP = 1.5;
+const COLS = 480;
+const ROWS = 240;
+const STEP = 0.75;
 
 const input = process.argv[2];
 if (!input) {

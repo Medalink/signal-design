@@ -754,10 +754,16 @@ choice's accessible name.
 ## Globe
 
 A flat, square-styled globe of points and routes on a canvas: land from a
-Natural Earth 1:110m mask, great-circle routes with `via` waypoints, and city
-points you can turn, zoom, and select. Canvas 2D in an orthographic
-projection, no dependency, no worker. Every color is a theme token, and the
-sphere's outline is the only round thing.
+Natural Earth 1:110m mask at 0.75 degrees, great-circle routes with `via`
+waypoints, and city points you can turn, zoom, and select. Canvas 2D in a
+perspective projection — the camera sits 4.5 sphere radii out on the view
+axis, so the silhouette keeps exactly the radius the orthographic disc had —
+no dependency, no worker. The sphere is shaded with three flat light bands
+from a fixed view-space light (no gradient): lit, mid and shadow are the
+theme's tone steps sorted by measured luminance, and the land dots take three
+theme greys the same way, so every theme gets a lit upper left and a shadow
+crescent at the lower right. Every color is a theme token, and the sphere's
+outline is the only round thing.
 
 ```html
 <canvas class="sd-globe" data-sd-globe aria-label="Network globe"></canvas>
