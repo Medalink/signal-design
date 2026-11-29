@@ -751,6 +751,43 @@ and a solid corner square. `--min` sets the narrowest column (default 12rem).
 Mark a decorative preview `aria-hidden="true"` so it stays out of the
 choice's accessible name.
 
+## Globe
+
+A flat, square-styled globe of points and routes on a canvas: land from a
+Natural Earth 1:110m mask, great-circle routes with `via` waypoints, and city
+points you can turn, zoom, and select. Canvas 2D in an orthographic
+projection, no dependency, no worker. Every color is a theme token, and the
+sphere's outline is the only round thing.
+
+```html
+<canvas class="sd-globe" data-sd-globe aria-label="Network globe"></canvas>
+<button class="sd-btn" data-sd-globe-zoom="in" aria-controls="globe-id">Zoom in</button>
+```
+
+```js
+import { mountGlobe } from "signal-design/js";
+const globe = mountGlobe(canvas, {
+  points: [{ id: "london", lat: 51.5, lon: -0.1, label: "London" }],
+  arcs: [{ id: "atlantic-north", from: "new-york", to: "london", state: "active" }],
+});
+globe.flyTo({ lat: 51.5, lon: -0.1 });
+```
+
+Arc states: `idle` (1px subtle), `active` (2px in the arc's tone, one square
+pulse per 2.4s loop), `pending` (dashed), `cut` (dashed in the danger tone).
+Points take a tone for status; the selected point gets a `--sd-accent` outline.
+
+It is interactive unless `interactive: false` or `data-sd-globe-static`: drag
+to turn, wheel and pinch to zoom, click a point to select it, arrow keys turn,
+`+`/`-` zoom, `0` flies home, `Enter` selects the point nearest the centre,
+`Escape` clears. It dispatches `sd:globe-select`, `sd:globe-hover`, and
+`sd:globe-view` on the canvas. `getGlobe(canvas)` returns the mount.
+
+It is still by default: `spin: true` (or `data-sd-globe="spin"`) turns 6
+degrees per second eastward, and the spin and the pulses stop while dragged,
+while the tab is hidden, while the canvas is off screen, and under
+`prefers-reduced-motion`. `flyTo()` is instant under reduced motion.
+
 ## Digital rain
 
 Monochrome glyph streams (Greek and Cyrillic letters, digits, a few marks; no words)

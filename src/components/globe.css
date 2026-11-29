@@ -1,0 +1,11 @@
+@layer components {
+  .sd-globe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+  }
+  .sd-globe:focus-visible {
+    outline: 1px solid var(--sd-fg);
+    outline-offset: 4px;
+  }
+}

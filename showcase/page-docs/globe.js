@@ -1,0 +1,68 @@
+/** The doc sections of lib-globe.html: see page-docs/index.js. */
+export default {
+  when: [
+    "Network and fleet status over real geography: cities as points, links as great-circle routes, each with a state.",
+    "A locator for distributed systems: where the work runs, and which line is cut.",
+    "A hero with real data behind it, still until the reader turns it.",
+  ],
+  notWhen: [
+    "Data with no geography: a table or a chart carries it better.",
+    "A flat regional view: a map or a schedule says it without a sphere.",
+    "Decoration alone: a still art piece weighs less and moves less.",
+  ],
+  usage: "&lt;canvas class=\"sd-globe\" data-sd-globe aria-label=\"Network globe\"&gt;&lt;/canvas&gt;\n&lt;button class=\"sd-btn\" data-sd-globe-zoom=\"in\" aria-controls=\"globe-id\"&gt;Zoom in&lt;/button&gt;\n\n&lt;script type=\"module\"&gt;\n  import { init, mountGlobe } from \"signal-design/js\";\n  init();\n  const globe = mountGlobe(canvas, {\n    points: [{ id: \"london\", lat: 51.5, lon: -0.1, label: \"London\" }],\n    arcs: [{ id: \"atlantic-north\", from: \"new-york\", to: \"london\", state: \"active\" }],\n  });\n&lt;/script&gt;",
+  api: [
+    { name: "sd-globe", type: "class", desc: "The canvas class: block and square." },
+    { name: "data-sd-globe", type: "attribute", desc: "Mounts the globe on a canvas; the value \"spin\" starts the 6 deg/s eastward spin." },
+    { name: "data-sd-globe-view", type: "attribute", def: "20,0,1", desc: "Start view \"lat,lon,zoom\"; zoom 1 fits the sphere in the canvas." },
+    { name: "data-sd-globe-static", type: "attribute", desc: "Turns interaction off; the canvas becomes role=img." },
+    { name: "data-sd-globe-zoom", type: "attribute", desc: "On a button: in, out or reset, acting on the canvas named by aria-controls." },
+    { name: "mountGlobe(canvas, options)", type: "function", desc: "Mounts one canvas without init(). Options: points, arcs, view, spin, graticule, interactive, selected, label." },
+    { name: "globe.update(options)", type: "function", desc: "Replaces only the keys given, then redraws." },
+    { name: "globe.flyTo(view, { duration })", type: "function", desc: "Eases along the shortest rotation, 200ms by default, instant under reduced motion." },
+    { name: "globe.zoomBy(factor)", type: "function", desc: "Multiplies the zoom, clamped to 1..6." },
+    { name: "globe.select(id)", type: "function", desc: "Selects a point or clears it, and fires sd:globe-select." },
+    { name: "globe.view", type: "property", desc: "The current view as { lat, lon, zoom }." },
+    { name: "getGlobe(canvas)", type: "function", desc: "The mount for a canvas, or undefined." },
+    { name: "sd:globe-select", type: "event", desc: "On the canvas after a click, Enter or select(): detail { id, point }, id null when cleared." },
+    { name: "sd:globe-hover", type: "event", desc: "On the canvas when the pointer gains or loses a point: detail { id, point }." },
+    { name: "sd:globe-view", type: "event", desc: "On the canvas after any view change, at most once per frame: detail { lat, lon, zoom }." },
+    { name: "--sd-tone-1, --sd-fg-faint, --sd-line", type: "token", desc: "The disc, the land, and the graticule, re-read when the theme changes." },
+  ],
+  keyboard: [
+    ["Arrow keys", "Turn 10 degrees; latitude clamps to \u00b185."],
+    ["+ / =", "Zoom in 1.25x."],
+    ["-", "Zoom out 1.25x."],
+    ["0", "Fly back to the view the globe was mounted with."],
+    ["Enter", "Select the point nearest the centre, within 15 degrees."],
+    ["Escape", "Clear the selection."],
+  ],
+  a11y: [
+    "An interactive canvas is role=application with tabindex=0 and an aria-label; a static one is role=img.",
+    "Name the globe: the label option, the aria-label already on the canvas, or \"Globe\".",
+    "Name every zoom button, and point it at its canvas with aria-controls.",
+    "Say what a selection means in text as well; an aria-live line naming the selected point is enough.",
+  ],
+  motion: [
+    "Still by default. The spin runs at 6 degrees per second eastward; active arcs carry one square pulse per 2.4s loop.",
+    "Both stop while the canvas is dragged, while the tab is hidden, while it is off screen, and under prefers-reduced-motion.",
+    "flyTo() runs 200ms by default and is instant under reduced motion.",
+  ],
+  responsive: [
+    "The canvas takes the width of its box and stays square; .sd-globe sets aspect-ratio: 1.",
+    "The sphere fits the smaller side at 92% at zoom 1; the drawing scales with devicePixelRatio, capped at 2.",
+    "Two-pointer pinch zooms on touch; an interactive globe sets touch-action none on its canvas, so the page does not scroll while turning it.",
+  ],
+  notes: [
+    "Land is a 240x120 mask rasterized from Natural Earth 1:110m land polygons (public domain); regenerate with scripts/build-globe-land.mjs.",
+    "Arcs follow great circles at about 2 degrees per step, lifted by altitude 0.25 * sin(pi * t) * (length / pi), so long arcs rise more, and break where they pass behind the sphere.",
+    "Every color is a theme token read from the canvas; a data-theme change on any ancestor re-reads them.",
+    "Nothing is drawn with a hex value, a gradient, a shadow, or a rounded cap.",
+  ],
+  related: [
+    "machine",
+    "charts",
+    "stats",
+    "schedule",
+  ],
+};

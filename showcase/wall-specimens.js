@@ -276,6 +276,8 @@ const SPECIMENS = {
   <div class="sd-machine-board"></div>
 </figure>`,
 
+  globe: () => `<div style="max-width: 220px"><canvas class="sd-globe" data-sd-globe data-sd-globe-view="25,10,1" aria-label="World land globe"></canvas></div>`,
+
   /* ---- Conversation ---- */
   messages: () => `<div class="wall-feed">
   <article class="sd-message" style="--who: var(--sd-extra)"><time class="sd-message-time" datetime="09:42">09:42</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Alex</b><span class="sd-message-tag">Lead</span>Names take the person's color and the text follows on the same line.</div><div class="sd-reactions"><button data-sd-reaction aria-pressed="true"><span>👍</span><b>3</b></button><button data-sd-reaction aria-pressed="false"><span>👀</span><b>1</b></button></div></div></article>

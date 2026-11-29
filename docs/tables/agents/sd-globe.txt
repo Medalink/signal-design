@@ -1,0 +1,4 @@
+order: 736
+row: Data
+
+`sd-globe` (a canvas globe of points and great-circle routes: `mountGlobe(canvas, { points, arcs, view })` or the `data-sd-globe` attribute (value `spin` for the 6 deg/s eastward spin, `data-sd-globe-view="lat,lon,zoom"`, `data-sd-globe-static` for role=img); land from a Natural Earth 110m mask, square dots; arcs slerp through `via` waypoints with states `idle`, `active` (2px tone + square pulse), `pending` (dashed) and `cut` (dashed danger); points take a tone, the selected one an accent outline; drag to turn, wheel/pinch zoom, arrow keys, `+`/`-`, `0`, `Enter`, `Escape`; `flyTo()`, `reset()`, `zoomBy()`, `select()`, `update()`; fires `sd:globe-select`, `sd:globe-hover`, `sd:globe-view`; zoom buttons with `data-sd-globe-zoom` + `aria-controls`; still by default, stops while dragged, hidden, off screen, or under reduced motion)

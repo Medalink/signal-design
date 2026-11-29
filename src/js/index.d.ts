@@ -373,6 +373,62 @@ export function mountMachine(root: HTMLElement, spec: MachineSpec, options?: {
 export function defineKind(name: string, kind: MachineKind): void;
 export function machineKinds(): string[];
 
+/* Globes */
+export type GlobeTone = "accent" | "success" | "danger" | "warning" | "pending" | "extra";
+export interface GlobePoint {
+  id: string;
+  lat: number;
+  lon: number;
+  label?: string;
+  tone?: GlobeTone;
+}
+export interface GlobeArc {
+  id: string;
+  from: string;
+  to: string;
+  /** Lat/lon pairs the great circle passes through, in order. */
+  via?: [lat: number, lon: number][];
+  tone?: GlobeTone;
+  state?: "idle" | "active" | "pending" | "cut";
+}
+export interface GlobeView {
+  lat: number;
+  lon: number;
+  /** 1 fits the sphere in the canvas; clamped to 1..6. */
+  zoom: number;
+}
+export interface GlobeOptions {
+  points?: GlobePoint[];
+  arcs?: GlobeArc[];
+  view?: Partial<GlobeView>;
+  /** 6 degrees per second eastward; stops while dragged, hidden, off screen, or under reduced motion. */
+  spin?: boolean;
+  /** 30 degree graticule on the front hemisphere. Default true. */
+  graticule?: boolean;
+  /** Drag to rotate, wheel and pinch to zoom, click and keyboard to select. Default true. */
+  interactive?: boolean;
+  selected?: string | null;
+  /** The canvas aria-label. Default "Globe", or the attribute already on it. */
+  label?: string;
+}
+export interface GlobeMount {
+  readonly canvas: HTMLCanvasElement;
+  readonly view: GlobeView;
+  /** Replaces only the keys given, then redraws. */
+  update(options: Partial<GlobeOptions>): void;
+  /** Eases along the shortest rotation, 200ms by default, instant under reduced motion. */
+  flyTo(view: Partial<GlobeView>, options?: { duration?: number }): void;
+  /** Fly back to the view the globe was mounted with. */
+  reset(): void;
+  zoomBy(factor: number): void;
+  select(id: string | null): void;
+  destroy(): void;
+}
+/** Mount a globe on a canvas. */
+export function mountGlobe(canvas: HTMLCanvasElement, options?: GlobeOptions): GlobeMount;
+/** The mount for a canvas, or undefined. */
+export function getGlobe(canvas: HTMLCanvasElement): GlobeMount | undefined;
+
 /* Living tables */
 export interface LivingTableState {
   width: number;
@@ -629,6 +685,9 @@ declare global {
     "sd:countdown": CustomEvent<CountdownState>;
     "sd:feed": CustomEvent<FeedState>;
     "sd:machine": CustomEvent<MachineEvent>;
+    "sd:globe-select": CustomEvent<{ id: string | null; point: GlobePoint | null }>;
+    "sd:globe-hover": CustomEvent<{ id: string | null; point: GlobePoint | null }>;
+    "sd:globe-view": CustomEvent<GlobeView>;
     "sd:predict": CustomEvent<PredictDetail>;
   }
   interface DocumentEventMap {
@@ -637,6 +696,9 @@ declare global {
 
     "sd:feed": CustomEvent<FeedState>;
     "sd:machine": CustomEvent<MachineEvent>;
+    "sd:globe-select": CustomEvent<{ id: string | null; point: GlobePoint | null }>;
+    "sd:globe-hover": CustomEvent<{ id: string | null; point: GlobePoint | null }>;
+    "sd:globe-view": CustomEvent<GlobeView>;
     "sd:theme": CustomEvent<{ theme: Theme }>;
     "sd:font": CustomEvent<{ font: Font }>;
     "sd:shell": CustomEvent<{ sidebar: "pinned" | "collapsed"; aside: "open" | "closed"; drawer: boolean; section?: string; width?: number }>;

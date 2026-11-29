@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead max-w-[42rem]">A globe of points and routes drawn on a canvas: land from a Natural Earth mask, great-circle routes, city points you can turn, zoom, and select. Flat, square, and monochrome except for status tones.</p>
+    <div class="demo-intro-cols">
+      <div>
+        <p class="sd-label">Principles</p>
+        <ul>
+          <li><b class="text-fg font-semibold">Still by default.</b> The globe turns when you drag it, when <code>spin: true</code> asks for the slow eastward spin, or while <code>flyTo()</code> eases to a view. It holds still while the tab is hidden, while the canvas is off screen, and under <code>prefers-reduced-motion</code>.</li>
+          <li><b class="text-fg font-semibold">Tokens, not values.</b> The disc, land, graticule, lines, and labels read <code>--sd-tone-1</code>, <code>--sd-fg-faint</code>, <code>--sd-line</code>, and friends from the canvas, and re-read them when the theme changes.</li>
+          <li><b class="text-fg font-semibold">Squares, not dots.</b> Land, points, and route pulses are filled squares snapped to whole pixels. The sphere's own outline is the only round thing.</li>
+          <li><b class="text-fg font-semibold">Color means something.</b> Points and arcs take a tone only for status, and the selected point takes <code>--sd-accent</code>. Everything else is the theme's greys.</li>
+          <li><b class="text-fg font-semibold">The canvas is a control.</b> When interactive it is <code>role="application"</code>: drag to turn, wheel to zoom, arrow keys turn, <code>Enter</code> selects the point nearest the centre, <code>Escape</code> clears.</li>
+        </ul>
+      </div>
+      <div class="grid content-start gap-8">
+        <div>
+          <p class="sd-label">Use it for</p>
+          <ul>
+            <li>Network and fleet status over real geography: cities, routes, and their states.</li>
+            <li>A locator for distributed systems: where the work is, and which line is cut.</li>
+            <li>A hero with real data behind it, still until the reader touches it.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="sd-label">Leave it out when</p>
+          <ul>
+            <li>A flat map or a table says it better.</li>
+            <li>The data has no geography.</li>
+            <li>Decoration is the whole point; a still art piece weighs less.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+    <div class="demo-block" id="globe-plain">
+      <h2 class="sd-label">Land and graticule</h2>
+      <p class="demo-usage">The land mask and a 30 degree graticule, from one attribute. Drag to turn, scroll to zoom about the centre.</p>
+      <div class="max-w-[26rem]">
+        <canvas class="sd-globe" data-sd-globe data-sd-globe-view="25,10,1" aria-label="World land globe"></canvas>
+      </div>
+      <p class="demo-usage"><code>&lt;canvas class="sd-globe" data-sd-globe&gt;</code> · <code>data-sd-globe-view="lat,lon,zoom"</code></p>
+    </div>
+
+    <div class="demo-block" id="globe-routes">
+      <h2 class="sd-label">Points and routes</h2>
+      <p class="demo-usage">Twelve cities and fourteen routes, one of each route state. Click a city on the globe or in the list. Three cities carry a status tone: Cairo is degraded, San Francisco is down, Nairobi is healthy. Active routes carry a square pulse; a pending route is dashed; a cut one is dashed in the danger tone.</p>
+      <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
+        <figure class="m-0">
+          <canvas class="sd-globe" id="globe-routes-canvas" data-sd-globe data-sd-globe-view="25,10,1" aria-label="Network routes globe"></canvas>
+          <figcaption class="sd-actions">
+            <button class="sd-btn sd-btn-sm" type="button" data-sd-globe-zoom="in" aria-controls="globe-routes-canvas">Zoom in</button>
+            <button class="sd-btn sd-btn-sm" type="button" data-sd-globe-zoom="out" aria-controls="globe-routes-canvas">Zoom out</button>
+            <button class="sd-btn sd-btn-sm" type="button" data-sd-globe-zoom="reset" aria-controls="globe-routes-canvas">Reset</button>
+          </figcaption>
+        </figure>
+        <div class="grid content-start gap-3">
+          <p class="sd-label">Cities</p>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Cities">
+            <button class="sd-btn sd-btn-sm" type="button" data-globe-point="new-york" aria-pressed="false">New York</button>
+            <button class="sd-btn sd-btn-sm" type="button" data-globe-point="london" aria-pressed="false">London</button>
+            <button class="sd-btn sd-btn-sm" type="button" data-globe-point="frankfurt" aria-pressed="false">Frankfurt</button>
+            <button class="sd-btn sd-btn-sm" type="button" data-globe-point="lagos" aria-pressed="false">Lagos</button>
+            <button class="sd-btn sd-btn-sm" type="button" data-globe-point="cairo" aria-pressed="false">Cairo</button>
+            <button class="sd-btn sd-btn-sm" type="button" data-globe-point="nairobi" aria-pressed="false">Nairobi</button>
+            <button class="sd-btn sd-btn-sm" type="button" data-globe-point="mumbai" aria-pressed="false">Mumbai</button>
+            <button class="sd-btn sd-btn-sm" type="button" data-globe-point="singapore" aria-pressed="false">Singapore</button>
+            <button class="sd-btn sd-btn-sm" type="button" data-globe-point="tokyo" aria-pressed="false">Tokyo</button>
+            <button class="sd-btn sd-btn-sm" type="button" data-globe-point="sydney" aria-pressed="false">Sydney</button>
+            <button class="sd-btn sd-btn-sm" type="button" data-globe-point="sao-paulo" aria-pressed="false">São Paulo</button>
+            <button class="sd-btn sd-btn-sm" type="button" data-globe-point="san-francisco" aria-pressed="false">San Francisco</button>
+          </div>
+          <p class="text-sm sd-muted" id="globe-routes-live" aria-live="polite">Nothing selected.</p>
+        </div>
+      </div>
+      <script type="text/plain" data-demo-js>
+import { mountGlobe } from "signal-design/js";
+
+const cities = [
+  { id: "new-york", lat: 40.7, lon: -74, label: "New York" },
+  { id: "london", lat: 51.5, lon: -0.1, label: "London" },
+  { id: "frankfurt", lat: 50.1, lon: 8.7, label: "Frankfurt" },
+  { id: "lagos", lat: 6.5, lon: 3.4, label: "Lagos" },
+  { id: "cairo", lat: 30, lon: 31.2, label: "Cairo", tone: "warning" },
+  { id: "nairobi", lat: -1.3, lon: 36.8, label: "Nairobi", tone: "success" },
+  { id: "mumbai", lat: 19.1, lon: 72.9, label: "Mumbai" },
+  { id: "singapore", lat: 1.4, lon: 103.8, label: "Singapore", tone: "pending" },
+  { id: "tokyo", lat: 35.7, lon: 139.7, label: "Tokyo" },
+  { id: "sydney", lat: -33.9, lon: 151.2, label: "Sydney", tone: "extra" },
+  { id: "sao-paulo", lat: -23.6, lon: -46.6, label: "São Paulo" },
+  { id: "san-francisco", lat: 37.8, lon: -122.4, label: "San Francisco", tone: "danger" },
+];
+const routes = [
+  { id: "atlantic-north", from: "new-york", to: "london", state: "active" },
+  { id: "atlantic-south", from: "sao-paulo", to: "lagos", state: "idle" },
+  { id: "channel", from: "london", to: "frankfurt", state: "idle" },
+  { id: "mediterranean", from: "frankfurt", to: "cairo", state: "pending" },
+  { id: "nile", from: "cairo", to: "nairobi", state: "idle" },
+  { id: "silk-road", from: "frankfurt", to: "mumbai", via: [[41, 29]], state: "active", tone: "success" },
+  { id: "indian-ocean", from: "mumbai", to: "singapore", state: "idle" },
+  { id: "southern-cross", from: "singapore", to: "sydney", state: "idle" },
+  { id: "transpacific", from: "san-francisco", to: "tokyo", state: "active", tone: "extra" },
+  { id: "pacific-south", from: "sydney", to: "sao-paulo", via: [[-45, -125]], state: "idle" },
+  { id: "polar", from: "new-york", to: "tokyo", via: [[78, -40], [80, 60]], state: "idle" },
+  { id: "south-atlantic-cut", from: "lagos", to: "sao-paulo", state: "cut" },
+  { id: "gulf", from: "cairo", to: "mumbai", state: "idle" },
+  { id: "transamerica", from: "san-francisco", to: "new-york", state: "idle" },
+];
+
+const canvas = document.getElementById("globe-routes-canvas");
+const globe = mountGlobe(canvas, { points: cities, arcs: routes, view: { lat: 25, lon: 10 } });
+
+const buttons = new Map([...document.querySelectorAll("[data-globe-point]")].map((b) => [b.dataset.globePoint, b]));
+const live = document.getElementById("globe-routes-live");
+canvas.addEventListener("sd:globe-select", (event) => {
+  const { id } = event.detail;
+  for (const [pid, button] of buttons) button.setAttribute("aria-pressed", String(pid === id));
+  const point = cities.find((p) => p.id === id);
+  live.textContent = point ? `Selected: ${point.label}` : "Nothing selected.";
+});
+for (const [id, button] of buttons) {
+  button.addEventListener("click", () => {
+    const point = cities.find((p) => p.id === id);
+    globe.select(id);
+    globe.flyTo({ lat: point.lat, lon: point.lon });
+  });
+}
+      </script>
+      <p class="demo-usage"><code>mountGlobe(canvas, { points, arcs, view })</code> from <code>signal-design/js</code> · <code>data-sd-globe-zoom</code> with <code>aria-controls</code> · <code>sd:globe-select</code> · <code>globe.select()</code>, <code>globe.flyTo()</code></p>
+    </div>
+
+    <div class="demo-block" id="globe-spin">
+      <h2 class="sd-label">Spin</h2>
+      <p class="demo-usage">Six degrees per second eastward. It holds still while you drag it, while the tab is hidden, while the canvas is off screen, and under <code>prefers-reduced-motion</code>.</p>
+      <div class="max-w-[14rem]">
+        <canvas class="sd-globe" data-sd-globe="spin" data-sd-globe-view="10,60,1" aria-label="Spinning land globe"></canvas>
+      </div>
+      <p class="demo-usage"><code>&lt;canvas class="sd-globe" data-sd-globe="spin"&gt;</code> · <code>globe.update({ spin: true })</code></p>
+    </div>
+</body>
+</html>

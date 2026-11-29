@@ -71,6 +71,7 @@ const library = [
         { id: "schedule", title: "Schedule", summary: "An hour roster of status blocks in mono or spectrum." },
         { id: "flow", title: "Flow", summary: "A pipeline of stages and jobs on a dot grid, and its checklist, in mono or spectrum." },
         { id: "machine", title: "Machine", summary: "A live state machine from one JSON spec: stations, wires, and tokens that travel, wait, fold, and land." },
+        { id: "globe", title: "Globe", summary: "A globe of points and routes you can turn, zoom, and select from." },
       ]),
     ],
   },

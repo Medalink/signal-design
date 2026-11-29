@@ -29,6 +29,7 @@ import { onWindowClick, onWindowDblClick, initWindow } from "./window.js";
 import { onListboxInput, onListboxKeydown, onListboxClick, initPalettes } from "./listbox.js";
 import { onInputsKeydown, onInputsClick, onInputsInput, onShortcutsKey, initInputs } from "./inputs.js";
 import { onConversationClick, onConversationInput, onConversationKeydown, onSuggestClick, onContextMenu, onContextMenuKey, onPressDown, onPressMove, onPressUp, onPressTouchEnd, initConversation } from "./conversation.js";
+import { initGlobe, onGlobeClick } from "./globe.js";
 
 export { openDialog, closeDialog } from "./dialog.js";
 export { selectTab } from "./tabs.js";
@@ -40,6 +41,7 @@ export { mountStream, ALERT_KINDS } from "./broadcast.js";
 
 export { mountFeed } from "./feed.js";
 export { mountMachine, defineKind, machineKinds } from "./machine.js";
+export { mountGlobe, getGlobe } from "./globe.js";
 export { mountLivingTable } from "./living-table.js";
 export { setExpanded } from "./controls.js";
 export { setTheme, getTheme, restoreTheme, cycleTheme, THEMES } from "./theme.js";
@@ -79,6 +81,7 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   initTabs();
   initShell();
   initRain();
+  initGlobe();
   initFps();
   initOrnaments();
   initArt();
@@ -100,6 +103,7 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
     onControlsClick(event);
     onShellClick(event);
     onRainClick(event);
+    onGlobeClick(event);
     onConversationClick(event);
     onListboxClick(event);
     onWindowClick(event);
