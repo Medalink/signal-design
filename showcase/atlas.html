@@ -9,55 +9,100 @@
   </script>
   <link rel="stylesheet" href="./app.css">
   <style>
-    .atlas-main {
+    .atlas-stage {
       flex: 1;
-      display: grid;
+      display: flex;
+      flex-direction: column;
       min-height: 0;
-      gap: var(--shell-gap);
-      grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr);
     }
+    .atlas-globebox > canvas { display: block; width: 100%; height: 100%; }
+    .atlas-title h1 { margin: 0; font-size: var(--text-base); font-weight: 500; }
+    .atlas-title p { margin: 2px 0 0; color: var(--sd-fg-faint); font-size: var(--text-xs); }
     .atlas-panel {
       display: grid;
       align-content: start;
       gap: 20px;
       min-height: 0;
-      padding: 16px;
-      overflow-y: auto;
-      background: var(--sd-tone-1);
     }
-    .atlas-globe {
-      position: relative;
+    .atlas-link { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .atlas-link-name {
+      flex: 1;
       min-width: 0;
-      min-height: 0;
-      border: 1px solid var(--sd-line);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: var(--text-sm);
     }
-    .atlas-globe > canvas { display: block; width: 100%; height: 100%; }
-    .atlas-title {
-      position: absolute;
-      top: 12px;
-      inset-inline-start: 12px;
-      z-index: 1;
-      padding: 8px 12px;
-      background: var(--sd-tone-0);
+    .atlas-link-ms { color: var(--sd-fg-subtle); font-size: var(--text-xs); }
+    .atlas-overlay {
+      --surface: color-mix(in srgb, var(--sd-tone-1) 72%, transparent);
+      padding: 12px 16px;
+      background: var(--surface);
       box-shadow: var(--sd-lift);
     }
-    .atlas-title h1 { margin: 0; font-size: var(--text-base); font-weight: 500; }
-    .atlas-title p { margin: 2px 0 0; color: var(--sd-fg-faint); font-size: var(--text-xs); }
-    .atlas-tools {
+    .atlas-overlay .sd-stat-box { background: transparent; }
+    .atlas-title, .atlas-tools {
       position: absolute;
-      bottom: 12px;
       inset-inline-start: 12px;
-      z-index: 1;
+      --surface: var(--sd-tone-0);
+      background: var(--surface);
+    }
+    .atlas-title { top: 12px; }
+    .atlas-tools {
+      bottom: 12px;
       display: flex;
       gap: 4px;
       padding: 4px;
-      background: var(--sd-tone-0);
-      box-shadow: var(--sd-lift);
     }
-    @media (max-width: 47.99rem) {
-      .atlas-main { display: flex; flex-direction: column; overflow-y: auto; }
-      .atlas-globe { flex: none; order: -1; aspect-ratio: 1; }
+    @media (max-width: 74.99rem) {
+      .atlas-stage { position: relative; overflow-y: auto; }
+      .atlas-globebox { position: relative; flex: none; order: -1; }
+      .atlas-globebox > canvas { height: min(100vw, 62vh); }
+      .atlas-float { display: contents; }
+      .atlas-overlay { background: var(--sd-tone-1); box-shadow: none; }
+      .atlas-title, .atlas-tools { background: var(--sd-tone-0); }
+      .atlas-side { margin-top: 8px; }
+    }
+    @media (min-width: 75rem) {
+      .sd-shell-main { padding: 0; }
+      .atlas-stage { position: relative; display: block; }
+      .atlas-globebox { position: absolute; inset: 0; }
+      .atlas-globebox > canvas { position: absolute; inset: 0; }
+      .atlas-title { position: static; }
+      .atlas-tools {
+        bottom: 16px;
+        inset-inline-start: auto;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .atlas-float { position: absolute; inset: 0; pointer-events: none; }
+      .atlas-left {
+        position: absolute;
+        top: 16px;
+        bottom: 64px;
+        inset-inline-start: 16px;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 20rem;
+        pointer-events: none;
+      }
+      .atlas-left > * { pointer-events: auto; }
+      .atlas-panel {
+        flex: 0 1 auto;
+        overflow-y: auto;
+      }
+      .atlas-side {
+        position: absolute;
+        bottom: 16px;
+        inset-inline-end: 16px;
+        z-index: 1;
+        display: grid;
+        gap: 20px;
+        width: 20rem;
+        pointer-events: auto;
+      }
     }
   </style>
   <script type="module" src="./atlas.js"></script>
@@ -86,71 +131,76 @@
   </nav>
 
   <main class="sd-shell-main" id="main" tabindex="-1">
-    <div class="atlas-main">
-      <aside class="atlas-panel" aria-label="Atlas">
-        <section class="grid gap-2" aria-labelledby="atlas-route-h">
-          <h2 class="sd-label" id="atlas-route-h">Route</h2>
-          <div class="flex items-end gap-2">
-            <div class="sd-field flex-1 min-w-0">
-              <label class="sd-field-label" for="atlas-from">From</label>
-              <select id="atlas-from"></select>
-            </div>
-            <button class="sd-btn sd-btn-sm sd-btn-icon" type="button" id="atlas-swap" aria-label="Swap from and to" data-icon="sync"></button>
-            <div class="sd-field flex-1 min-w-0">
-              <label class="sd-field-label" for="atlas-to">To</label>
-              <select id="atlas-to"></select>
-            </div>
-          </div>
-        </section>
-
-        <section class="grid gap-2" aria-labelledby="atlas-latency-h">
-          <h2 class="sd-label" id="atlas-latency-h">Latency</h2>
-          <div class="sd-stat-box" id="atlas-latency-box">
-            <span class="sd-stat-label">One way</span>
-            <span class="sd-stat-value" id="atlas-latency"></span>
-            <span class="sd-stat-sub" id="atlas-latency-sub"></span>
-          </div>
-          <div class="sd-callout" data-tone="danger" id="atlas-noroute" hidden>
-            <p class="sd-callout-title">No route.</p>
-            <p>Every path between these cities is cut.</p>
-          </div>
-        </section>
-
-        <section class="grid gap-2" aria-labelledby="atlas-hops-h">
-          <h2 class="sd-label" id="atlas-hops-h">Hops</h2>
-          <ol class="grid gap-2 list-none m-0 p-0" id="atlas-hops"></ol>
-        </section>
-
-        <section class="grid gap-2" aria-labelledby="atlas-cut-h" id="atlas-cut-section" hidden>
-          <h2 class="sd-label" id="atlas-cut-h">Cut links</h2>
-          <div class="grid gap-2" id="atlas-cut"></div>
-          <div><button class="sd-btn sd-btn-sm" type="button" id="atlas-restore-all">Restore all</button></div>
-        </section>
-
-        <section class="grid gap-2" aria-labelledby="atlas-scenarios-h">
-          <h2 class="sd-label" id="atlas-scenarios-h">Outage scenarios</h2>
-          <div class="flex flex-wrap gap-2" id="atlas-scenarios"></div>
-        </section>
-
-        <section class="grid gap-2" aria-labelledby="atlas-network-h">
-          <h2 class="sd-label" id="atlas-network-h">Network</h2>
-          <div class="grid grid-cols-2 gap-2" id="atlas-network"></div>
-        </section>
-
-        <p class="sd-sr-only" aria-live="polite" id="atlas-live"></p>
-      </aside>
-
-      <div class="atlas-globe">
-        <header class="atlas-title">
-          <h1>Network atlas</h1>
-          <p>Sample network data</p>
-        </header>
+    <div class="atlas-stage">
+      <div class="atlas-globebox">
         <canvas id="atlas-canvas"></canvas>
-        <div class="atlas-tools" role="group" aria-label="Globe view">
+        <div class="atlas-overlay atlas-tools" role="group" aria-label="Globe view">
           <button class="sd-btn sd-btn-sm sd-btn-icon" type="button" data-sd-globe-zoom="out" aria-controls="atlas-canvas" aria-label="Zoom out" data-icon="minus"></button>
           <button class="sd-btn sd-btn-sm sd-btn-icon" type="button" data-sd-globe-zoom="in" aria-controls="atlas-canvas" aria-label="Zoom in" data-icon="plus"></button>
           <button class="sd-btn sd-btn-sm sd-btn-icon" type="button" id="atlas-reset" aria-controls="atlas-canvas" aria-label="Show the route" data-icon="view"></button>
         </div>
+      </div>
+      <div class="atlas-float">
+        <div class="atlas-left">
+          <header class="atlas-overlay atlas-title">
+            <h1>Network atlas</h1>
+            <p>Sample network data</p>
+          </header>
+          <aside class="atlas-overlay atlas-panel" aria-label="Atlas">
+            <section class="grid gap-2" aria-labelledby="atlas-route-h">
+              <h2 class="sd-label" id="atlas-route-h">Route</h2>
+              <div class="flex items-end gap-2">
+                <div class="sd-field flex-1 min-w-0">
+                  <label class="sd-field-label" for="atlas-from">From</label>
+                  <select id="atlas-from"></select>
+                </div>
+                <button class="sd-btn sd-btn-sm sd-btn-icon" type="button" id="atlas-swap" aria-label="Swap from and to" data-icon="sync"></button>
+                <div class="sd-field flex-1 min-w-0">
+                  <label class="sd-field-label" for="atlas-to">To</label>
+                  <select id="atlas-to"></select>
+                </div>
+              </div>
+            </section>
+
+            <section class="grid gap-2" aria-labelledby="atlas-latency-h">
+              <h2 class="sd-label" id="atlas-latency-h">Latency</h2>
+              <div class="sd-stat-box" id="atlas-latency-box">
+                <span class="sd-stat-label">One way</span>
+                <span class="sd-stat-value" id="atlas-latency"></span>
+                <span class="sd-stat-sub" id="atlas-latency-sub"></span>
+              </div>
+              <div class="sd-callout" data-tone="danger" id="atlas-noroute" hidden>
+                <p class="sd-callout-title">No route.</p>
+                <p>Every path between these cities is cut.</p>
+              </div>
+            </section>
+
+            <section class="grid gap-2" aria-labelledby="atlas-hops-h">
+              <h2 class="sd-label" id="atlas-hops-h">Hops</h2>
+              <ol class="grid gap-2 list-none m-0 p-0" id="atlas-hops"></ol>
+            </section>
+
+            <section class="grid gap-2" aria-labelledby="atlas-cut-h" id="atlas-cut-section" hidden>
+              <h2 class="sd-label" id="atlas-cut-h">Cut links</h2>
+              <div class="grid gap-2" id="atlas-cut"></div>
+              <div><button class="sd-btn sd-btn-sm" type="button" id="atlas-restore-all">Restore all</button></div>
+            </section>
+
+            <p class="sd-sr-only" aria-live="polite" id="atlas-live"></p>
+          </aside>
+        </div>
+
+        <section class="atlas-overlay atlas-side" aria-label="Network and outages">
+          <section class="grid gap-2" aria-labelledby="atlas-network-h">
+            <h2 class="sd-label" id="atlas-network-h">Network</h2>
+            <div class="grid grid-cols-2 gap-2" id="atlas-network"></div>
+          </section>
+
+          <section class="grid gap-2" aria-labelledby="atlas-scenarios-h">
+            <h2 class="sd-label" id="atlas-scenarios-h">Outage scenarios</h2>
+            <div class="flex flex-wrap gap-2" id="atlas-scenarios"></div>
+          </section>
+        </section>
       </div>
     </div>
   </main>

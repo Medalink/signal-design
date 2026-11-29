@@ -124,14 +124,11 @@ const sameSet = (a, b) => a.size === b.size && [...a].every((id) => b.has(id));
 const esc = (value) => String(value).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function row(link, cumMs, action) {
-  return `<article class="sd-row">
-    <span class="sd-dot"></span>
-    <div class="sd-row-body">
-      <p class="sd-row-title">${esc(link.name)}</p>
-      <p class="sd-meta"><span>${esc(link.kind)}</span><span class="font-mono">${cumMs.toFixed(1)} ms</span></p>
-    </div>
-    <div class="sd-row-end">${action}</div>
-  </article>`;
+  return `<div class="atlas-link">
+    <span class="atlas-link-name">${esc(link.name)}</span>
+    <span class="atlas-link-ms font-mono">${cumMs.toFixed(1)} ms</span>
+    ${action}
+  </div>`;
 }
 
 function render() {
