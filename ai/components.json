@@ -1233,6 +1233,58 @@
    "html": "<div class=\"grid gap-4\">\n  <div class=\"sd-machine-chain\" aria-label=\"Planned steps\">\n    <span>red on main</span><span>rerun since green</span><span>revert the culprit</span><span>reopen its task</span>\n  </div>\n  <div class=\"sd-machine-chain\" aria-label=\"Steps of a run\">\n    <span data-status=\"done\">merge</span><span data-status=\"done\">compile</span><span data-status=\"running\">fmt</span><span>guard</span><span>push</span>\n  </div>\n  <div class=\"sd-machine-chain\" data-chart-theme=\"spectrum\" aria-label=\"Checks after the push\">\n    <span data-status=\"done\">docs</span><span data-status=\"done\">clippy</span><span data-status=\"failed\">tests</span><span data-status=\"running\">static</span>\n  </div>\n</div>"
   },
   {
+   "id": "globe-plain",
+   "section": "Data",
+   "title": "Land and graticule",
+   "classes": [
+    "sd-globe"
+   ],
+   "attributes": [
+    "data-sd-globe",
+    "data-sd-globe-view"
+   ],
+   "usage": "The land mask and a 30 degree graticule, from one attribute. Drag to turn, scroll to zoom about the centre. <canvas class=\"sd-globe\" data-sd-globe> · data-sd-globe-view=\"lat,lon,zoom\"",
+   "js": "JS: init() from signal-design/js wires data-sd-globe · data-sd-globe-view.",
+   "html": "<div class=\"max-w-[26rem]\">\n  <canvas class=\"sd-globe\" data-sd-globe=\"\" data-sd-globe-view=\"25,10,1\" aria-label=\"World land globe\"></canvas>\n</div>"
+  },
+  {
+   "id": "globe-routes",
+   "section": "Data",
+   "title": "Points and routes",
+   "classes": [
+    "sd-actions",
+    "sd-btn",
+    "sd-btn-sm",
+    "sd-globe",
+    "sd-label",
+    "sd-muted"
+   ],
+   "attributes": [
+    "data-sd-globe",
+    "data-sd-globe-view",
+    "data-sd-globe-zoom"
+   ],
+   "usage": "Twelve cities and fourteen routes, one of each route state. Click a city on the globe or in the list. Three cities carry a status tone: Cairo is degraded, San Francisco is down, Nairobi is healthy. Active routes carry a square pulse; a pending route is dashed; a cut one is dashed in the danger tone. mountGlobe(canvas, { points, arcs, view }) from signal-design/js · data-sd-globe-zoom with aria-controls · sd:globe-select · globe.select(), globe.flyTo()",
+   "js": "JS: init() from signal-design/js wires data-sd-globe · data-sd-globe-view · data-sd-globe-zoom.",
+   "html": "<div class=\"grid items-start gap-6 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]\">\n  <figure class=\"m-0\">\n    <canvas class=\"sd-globe\" id=\"globe-routes-canvas\" data-sd-globe=\"\" data-sd-globe-view=\"25,10,1\" aria-label=\"Network routes globe\"></canvas>\n    <figcaption class=\"sd-actions\">\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-sd-globe-zoom=\"in\" aria-controls=\"globe-routes-canvas\">Zoom in</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-sd-globe-zoom=\"out\" aria-controls=\"globe-routes-canvas\">Zoom out</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-sd-globe-zoom=\"reset\" aria-controls=\"globe-routes-canvas\">Reset</button>\n    </figcaption>\n  </figure>\n  <div class=\"grid content-start gap-3\">\n    <p class=\"sd-label\">Cities</p>\n    <div class=\"flex flex-wrap gap-2\" role=\"group\" aria-label=\"Cities\">\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-globe-point=\"new-york\" aria-pressed=\"false\">New York</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-globe-point=\"london\" aria-pressed=\"false\">London</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-globe-point=\"frankfurt\" aria-pressed=\"false\">Frankfurt</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-globe-point=\"lagos\" aria-pressed=\"false\">Lagos</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-globe-point=\"cairo\" aria-pressed=\"false\">Cairo</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-globe-point=\"nairobi\" aria-pressed=\"false\">Nairobi</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-globe-point=\"mumbai\" aria-pressed=\"false\">Mumbai</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-globe-point=\"singapore\" aria-pressed=\"false\">Singapore</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-globe-point=\"tokyo\" aria-pressed=\"false\">Tokyo</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-globe-point=\"sydney\" aria-pressed=\"false\">Sydney</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-globe-point=\"sao-paulo\" aria-pressed=\"false\">São Paulo</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-globe-point=\"san-francisco\" aria-pressed=\"false\">San Francisco</button>\n    </div>\n    <p class=\"text-sm sd-muted\" id=\"globe-routes-live\" aria-live=\"polite\">Nothing selected.</p>\n  </div>\n</div>",
+   "script": "import { mountGlobe } from \"signal-design/js\";\n\nconst cities = [\n  { id: \"new-york\", lat: 40.7, lon: -74, label: \"New York\" },\n  { id: \"london\", lat: 51.5, lon: -0.1, label: \"London\" },\n  { id: \"frankfurt\", lat: 50.1, lon: 8.7, label: \"Frankfurt\" },\n  { id: \"lagos\", lat: 6.5, lon: 3.4, label: \"Lagos\" },\n  { id: \"cairo\", lat: 30, lon: 31.2, label: \"Cairo\", tone: \"warning\" },\n  { id: \"nairobi\", lat: -1.3, lon: 36.8, label: \"Nairobi\", tone: \"success\" },\n  { id: \"mumbai\", lat: 19.1, lon: 72.9, label: \"Mumbai\" },\n  { id: \"singapore\", lat: 1.4, lon: 103.8, label: \"Singapore\", tone: \"pending\" },\n  { id: \"tokyo\", lat: 35.7, lon: 139.7, label: \"Tokyo\" },\n  { id: \"sydney\", lat: -33.9, lon: 151.2, label: \"Sydney\", tone: \"extra\" },\n  { id: \"sao-paulo\", lat: -23.6, lon: -46.6, label: \"São Paulo\" },\n  { id: \"san-francisco\", lat: 37.8, lon: -122.4, label: \"San Francisco\", tone: \"danger\" },\n];\nconst routes = [\n  { id: \"atlantic-north\", from: \"new-york\", to: \"london\", state: \"active\" },\n  { id: \"atlantic-south\", from: \"sao-paulo\", to: \"lagos\", state: \"idle\" },\n  { id: \"channel\", from: \"london\", to: \"frankfurt\", state: \"idle\" },\n  { id: \"mediterranean\", from: \"frankfurt\", to: \"cairo\", state: \"pending\" },\n  { id: \"nile\", from: \"cairo\", to: \"nairobi\", state: \"idle\" },\n  { id: \"silk-road\", from: \"frankfurt\", to: \"mumbai\", via: [[41, 29]], state: \"active\", tone: \"success\" },\n  { id: \"indian-ocean\", from: \"mumbai\", to: \"singapore\", state: \"idle\" },\n  { id: \"southern-cross\", from: \"singapore\", to: \"sydney\", state: \"idle\" },\n  { id: \"transpacific\", from: \"san-francisco\", to: \"tokyo\", state: \"active\", tone: \"extra\" },\n  { id: \"pacific-south\", from: \"sydney\", to: \"sao-paulo\", via: [[-45, -125]], state: \"idle\" },\n  { id: \"polar\", from: \"new-york\", to: \"tokyo\", via: [[78, -40], [80, 60]], state: \"idle\" },\n  { id: \"south-atlantic-cut\", from: \"lagos\", to: \"sao-paulo\", state: \"cut\" },\n  { id: \"gulf\", from: \"cairo\", to: \"mumbai\", state: \"idle\" },\n  { id: \"transamerica\", from: \"san-francisco\", to: \"new-york\", state: \"idle\" },\n];\n\nconst canvas = document.getElementById(\"globe-routes-canvas\");\nconst globe = mountGlobe(canvas, { points: cities, arcs: routes, view: { lat: 25, lon: 10 } });\n\nconst buttons = new Map([...document.querySelectorAll(\"[data-globe-point]\")].map((b) => [b.dataset.globePoint, b]));\nconst live = document.getElementById(\"globe-routes-live\");\ncanvas.addEventListener(\"sd:globe-select\", (event) => {\n  const { id } = event.detail;\n  for (const [pid, button] of buttons) button.setAttribute(\"aria-pressed\", String(pid === id));\n  const point = cities.find((p) => p.id === id);\n  live.textContent = point ? `Selected: ${point.label}` : \"Nothing selected.\";\n});\nfor (const [id, button] of buttons) {\n  button.addEventListener(\"click\", () => {\n    const point = cities.find((p) => p.id === id);\n    globe.select(id);\n    globe.flyTo({ lat: point.lat, lon: point.lon });\n  });\n}"
+  },
+  {
+   "id": "globe-spin",
+   "section": "Data",
+   "title": "Spin",
+   "classes": [
+    "sd-globe"
+   ],
+   "attributes": [
+    "data-sd-globe",
+    "data-sd-globe-view"
+   ],
+   "usage": "Six degrees per second eastward. It holds still while you drag it, while the tab is hidden, while the canvas is off screen, and under prefers-reduced-motion. <canvas class=\"sd-globe\" data-sd-globe=\"spin\"> · globe.update({ spin: true })",
+   "js": "JS: init() from signal-design/js wires data-sd-globe · data-sd-globe-view.",
+   "html": "<div class=\"max-w-[14rem]\">\n  <canvas class=\"sd-globe\" data-sd-globe=\"spin\" data-sd-globe-view=\"10,60,1\" aria-label=\"Spinning land globe\"></canvas>\n</div>"
+  },
+  {
    "id": "conversation-messages",
    "section": "Conversation",
    "title": "Messages",

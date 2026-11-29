@@ -158,6 +158,22 @@
    "description": "Button that turns the rain on or off (remembered)."
   },
   {
+   "name": "data-sd-globe",
+   "description": "Mounts sd-globe on a canvas; the value \"spin\" starts the 6 deg/s eastward spin."
+  },
+  {
+   "name": "data-sd-globe-view",
+   "description": "Start view \"lat,lon,zoom\" (zoom 1 fits the sphere in the canvas)."
+  },
+  {
+   "name": "data-sd-globe-static",
+   "description": "Turns interaction off; the canvas becomes role=img."
+  },
+  {
+   "name": "data-sd-globe-zoom",
+   "description": "Zoom button (in, out, reset) acting on the canvas named by aria-controls."
+  },
+  {
    "name": "data-sd-fps",
    "description": "Frame-rate counter; the number goes in a child <b>."
   },
