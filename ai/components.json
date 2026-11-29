@@ -1243,7 +1243,7 @@
     "data-sd-globe",
     "data-sd-globe-view"
    ],
-   "usage": "The land mask and a 30 degree graticule, from one attribute. Drag to turn, scroll to zoom about the centre. <canvas class=\"sd-globe\" data-sd-globe> · data-sd-globe-view=\"lat,lon,zoom\"",
+   "usage": "The land mask at 0.75 degrees and a 30 degree graticule on the lit sphere, from one attribute. Drag to turn, scroll to zoom about the centre. <canvas class=\"sd-globe\" data-sd-globe> · data-sd-globe-view=\"lat,lon,zoom\"",
    "js": "JS: init() from signal-design/js wires data-sd-globe · data-sd-globe-view.",
    "html": "<div class=\"max-w-[26rem]\">\n  <canvas class=\"sd-globe\" data-sd-globe=\"\" data-sd-globe-view=\"25,10,1\" aria-label=\"World land globe\"></canvas>\n</div>"
   },
