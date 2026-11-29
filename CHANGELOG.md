@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 1.4.100 (2026-11-29)
+
+### Changed
+- `sd-globe` draws a perspective view (camera 4.5 sphere radii out on the
+  view axis; the silhouette keeps the old disc radius), land at 0.75 degrees,
+  and three flat light bands over the sphere and its land dots.
+
+### Added
+- The "Network atlas" example app: a full-screen globe of a sample fibre
+  network where you pick two cities, see the route and its latency, and cut
+  links to watch traffic reroute.
+
 ## 1.4.99 (2026-11-29)
 
 ### Added
