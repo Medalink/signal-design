@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.4.99 (2026-11-29)
+
+### Added
+- `sd-globe`: a canvas globe of points and great-circle routes drawn in Signal's
+  rules — square land dots from a Natural Earth 110m mask, tones for status,
+  drag/keyboard control, still by default. Mount with `mountGlobe()` or the
+  `data-sd-globe` attribute; the Globe page shows land, routes, and spin.
+
 ## 1.4.98 (2026-11-28)
 
 ### Changed
