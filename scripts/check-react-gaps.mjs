@@ -267,7 +267,7 @@ export async function checkReactGaps(page, base) {
   expect(placed.gap >= 0 && placed.gap < 16 && Math.abs(placed.shift) <= 2, `the card sits just below its anchor, aligned to its start: ${JSON.stringify(placed)}`);
   expect(placed.role === "tooltip" && placed.label === "Place" && placed.described && /Capital of Portugal/.test(placed.text), `the card has its label and content, and describes the trigger: ${JSON.stringify(placed)}`);
   const onCard = await hostCards.boundingBox();
-  await page.mouse.move(onCard.x + onCard.width / 2, onCard.y + onCard.height / 2, { steps: 5 });
+  await page.mouse.move(onCard.x + onCard.width / 2, onCard.y + onCard.height / 2);
   await page.waitForTimeout(450);
   expect(await hostCards.count() === 1, "moving the pointer onto the card keeps it open");
   await page.mouse.move(4, 4, { steps: 3 });

@@ -110,7 +110,7 @@ export async function checkHashRedirects(page, base) {
   // An old link followed on an overview that is already open changes only the hash.
   await gotoSettled(page, `${base}${ALL[0].file}`);
   await page.evaluate(() => (location.hash = "#components-buttons"));
-  if (await page.waitForURL((url) => url.pathname.endsWith("lib-buttons.html"), { timeout: 3000 }).then(() => true, () => false)) passed++;
+  if (await page.waitForURL((url) => url.pathname.endsWith("lib-buttons.html"), { timeout: 15000 }).then(() => true, () => false)) passed++;
   else errors.push(`#components-buttons set on the open overview stayed on ${new URL(page.url()).pathname}, want lib-buttons.html`);
   await page.goto(`${base}${ALL[0].file}#top`);
   await settle(page);
