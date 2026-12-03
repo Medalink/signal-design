@@ -8,8 +8,10 @@
  * rounded corners, blurred shadows, a font weight or family outside Signal's,
  * a color written by hand, colored navigation or headings, a second primary
  * button in one view, a text field named only by its placeholder, a :hover
- * rule outside @media (hover: hover), horizontal overflow, fonts that did not
- * load, and console errors. --a11y adds an axe-core audit (WCAG 2.2 A/AA). Every finding
+ * rule outside @media (hover: hover), horizontal overflow, a layout shift of
+ * 0.1 or more while the fonts arrive (each font is held back 600ms), fonts
+ * that did not load, and console errors. --a11y adds an axe-core audit (WCAG
+ * 2.2 A/AA). Every finding
  * starts with its rule (see RULES in rules.mjs). --skip turns rules off for the
  * run; data-sd-check-ignore="rule …" on an element exempts that element and
  * what it holds. Needs playwright in your project (and axe-core for --a11y):
@@ -19,14 +21,16 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { RULES, sweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, fontFaces, overflow } from "./rules.mjs";
+import { RULES, sweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, fontFaces, overflow, holdFonts, watchShifts, shiftFindings } from "./rules.mjs";
 
 const USAGE = `Usage: signal-design check <url> [url…] [--a11y] [--widths 1280,768,375] [--theme ink|graphite|paper] [--skip rule,rule]
 
 Checks a page against Signal's rules: square corners, no blurred shadows, two
 font weights and Signal's font families, no hard-coded colors, grey navigation
 and headings, one primary button per view, a label on every text field, hover styles
-only under @media (hover: hover), no horizontal overflow, Source Code Pro loaded, no console errors. --a11y also runs axe-core
+only under @media (hover: hover), no horizontal overflow, no layout shift of 0.1 or
+more when the fonts arrive (it holds each font back 600ms to see), Source Code Pro
+loaded, no console errors. --a11y also runs axe-core
 (WCAG 2.2 A/AA).
 
 Every finding starts with its rule: ${RULES.join(", ")}.
@@ -96,13 +100,20 @@ for (const url of urls) {
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     page.on("pageerror", (e) => errors.push(e.message));
     if (theme) await page.addInitScript((t) => localStorage.setItem("sd-theme", t), theme);
+    if (!skip.has("shift")) {
+      await holdFonts(page);
+      await page.addInitScript(watchShifts);
+    }
     await page.goto(url, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const shifts = skip.has("shift") ? [] : await page.evaluate(() => window.__sdShifts());
     // Render content the browser is skipping, so every part gets checked.
     await page.addStyleTag({ content: "*{content-visibility:visible!important}" });
     await page.waitForTimeout(200);
 
     if (!skip.has("console")) for (const e of errors) report(where, `console: ${e}`);
+    for (const b of shiftFindings(shifts)) report(where, b);
     if (!skip.has("fonts")) {
       const faces = await page.evaluate(fontFaces);
       if (faces.length && faces.some((f) => !f.endsWith("loaded"))) report(where, `fonts: not loaded: ${faces.join(" ")}`);

@@ -510,6 +510,34 @@ const RETIRED = ["tokens", "components", "conversation", "inputs-more", "effects
 const retiredStub = (section) =>
   `<!doctype html>\n<meta charset="utf-8">\n<title>Signal design library</title>\n<script>location.replace("./index.html" + (location.hash || "#${section}"));</script>\n`;
 
+/**
+ * An example app's entry script mounts the showcase bar (viewport.js) above
+ * the app. If the page has painted by then, the whole app jumps down by the
+ * bar's height. Rendering waits for the entry script instead, so the bar is
+ * there at first paint. Vite drops `blocking` from the source tag, so it goes
+ * on the tag Vite writes, in dev and in the build.
+ */
+export function barBeforePaint() {
+  const mountsBar = (script) => {
+    try {
+      return /^mountBar\(\);/m.test(readFileSync(resolve(dir, script), "utf8"));
+    } catch {
+      return false;
+    }
+  };
+  return {
+    name: "signal-showcase-bar-before-paint",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        const name = basename(ctx.filename, ".html");
+        if (!mountsBar(`${name}.js`)) return html;
+        return html.replace(new RegExp(`<script type="module"([^>]*src="[^"]*/${name}(?:-[\\w-]+)?\\.js")`), '<script type="module" blocking="render"$1');
+      },
+    },
+  };
+}
+
 export function layoutPlugin() {
   return {
     name: "signal-showcase-layout",

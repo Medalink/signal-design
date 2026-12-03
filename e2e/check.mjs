@@ -48,6 +48,10 @@ const themeValues = `const values = (theme) => {
 const openPopovers = `for (const p of document.querySelectorAll("[popover]")) p.showPopover();`;
 const primary = (label, extra = "") => `<button class="sd-btn sd-btn-primary"${extra}>${label}</button>`;
 
+const lateFont = `<style>@font-face{font-family:Late;src:url(/dist/fonts/leon-sans.woff2) format("woff2");font-display:swap;size-adjust:300%}</style>`;
+const late = (family) => `<p id="late" style="margin:0;width:500px;font:40px/1.2 ${family}">Pack my box with five dozen liquor jugs and sphinx of black quartz judge my vow</p>
+<div id="below" style="height:600px;background:var(--sd-tone-3)"></div>`;
+
 /**
  * Each sample: a page, the rule it is for, the ids that rule must name (and
  * no others), how often where it is not once, and text a finding must hold.
@@ -304,6 +308,24 @@ ${primary("Hidden", " hidden")}
     }),
     lines: [],
   },
+  {
+    name: "shift, a late font moves the page",
+    rule: "shift",
+    html: page({ head: lateFont, body: late("Late, monospace") }),
+    lines: [["shift: layout shift", "while the fonts load (limit 0.1)", "moved: div#below"]],
+  },
+  {
+    name: "shift, a system font stays put",
+    rule: "shift",
+    html: page({ head: lateFont, body: late("var(--sd-font-sans)") }),
+    lines: [],
+  },
+  {
+    name: "shift, an ignored subtree",
+    rule: "shift",
+    html: page({ head: lateFont, body: `<div data-sd-check-ignore="shift">${late("Late, monospace")}</div>` }),
+    lines: [],
+  },
 ];
 
 // A page Signal's CSS is not on: its base layer would hold every radius at
@@ -458,6 +480,15 @@ for (const [args, want, holds] of skips) {
     return `exit ${code}`;
   });
 }
+
+check("check --skip shift", async (fail) => {
+  const url = `${base}/${samples.findIndex((s) => s.name === "shift, a late font moves the page")}.html`;
+  const held = await run(url);
+  const skipped = await run(url, "--skip", "shift,type");
+  if (held.code !== 1 || !findings(held.out).some((f) => f.startsWith("shift: "))) fail(`the late font page did not fail shift: ${held.out.trim()}`);
+  if (skipped.code !== 0) fail(`--skip shift exited ${skipped.code}: ${skipped.out.trim()}`);
+  return `exit ${held.code} without the skip, ${skipped.code} with it`;
+});
 
 let failures = 0;
 try {

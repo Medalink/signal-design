@@ -64,10 +64,11 @@ a hex copied from a token passes),
 a signal color on navigation or headings, a second primary button in one view,
 a text field named only by its placeholder, a `:hover` rule outside
 `@media (hover: hover)`, horizontal overflow at 1280/768/375px,
+a layout shift of 0.1 or more while the fonts arrive (each is held back 600ms),
 fonts that did not load, console errors and (with `--a11y`) WCAG 2.2 AA
 violations. `--widths` and `--theme` adjust the run. Every finding starts with
 its rule (`corners`, `shadows`, `type`, `color`, `nav-color`, `primary`, `label`,
-`hover`, `overflow`, `fonts`, `console`, `a11y`). `--skip color,fonts` turns rules off for
+`hover`, `overflow`, `shift`, `fonts`, `console`, `a11y`). `--skip color,fonts` turns rules off for
 the run, and an unknown name exits 2. `data-sd-check-ignore="color"` on an
 element, such as a palette swatch, exempts it and what it holds from the rules
 it names.

@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
-import { layoutPlugin } from "./layout-plugin.js";
+import { barBeforePaint, layoutPlugin } from "./layout-plugin.js";
 import { ALL, keyOf } from "./pages.js";
 
 // SHOWCASE_BASE rewrites asset URLs for hosting under a subpath, e.g.
@@ -9,7 +9,7 @@ import { ALL, keyOf } from "./pages.js";
 // default to "/".
 export default defineConfig({
   base: process.env.SHOWCASE_BASE || "/",
-  plugins: [layoutPlugin(), tailwindcss()],
+  plugins: [layoutPlugin(), barBeforePaint(), tailwindcss()],
   server: { port: 5178, strictPort: true },
   build: {
     rollupOptions: {

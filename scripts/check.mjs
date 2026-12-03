@@ -15,7 +15,8 @@
  * shadows, a font weight or family outside Signal's,
  * a hard-coded color, colored navigation, a second primary button on an example
  * screen, a text field named only by its placeholder, horizontal scroll at
- * phone width, and broken JS behaviors.
+ * phone width, a layout shift of 0.1 or more when the fonts arrive late
+ * (Chromium, 1280px, with each font held back 600ms), and broken JS behaviors.
  */
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
@@ -25,7 +26,7 @@ import { join } from "node:path";
 import ts from "typescript";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
-import { sweep as rulesSweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, fontFaces } from "../bin/rules.mjs";
+import { sweep as rulesSweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, fontFaces, holdFonts, watchShifts, shiftFindings } from "../bin/rules.mjs";
 import { checkLivingTable, checkLivingTableTypes } from "./check-living-table.mjs";
 import { checkReact, checkReactSsr, checkReactTypes, reactSuites } from "./check-react.mjs";
 import { checkFonts } from "./check-fonts.mjs";
@@ -663,9 +664,21 @@ async function checkPage(page, where, name, pageName, url, width, theme) {
   const errors = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
+  const shifting = name === "chromium" && width === widths[0] && theme === themes[0];
+  let releaseFonts = null;
+  if (shifting) {
+    releaseFonts = await holdFonts(page);
+    await page.addInitScript(watchShifts);
+  }
   await gotoSettled(page, url);
   if (pageName === "standalone") await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
   await page.evaluate(() => document.fonts.ready);
+  if (shifting) {
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const shifts = await page.evaluate(() => window.__sdShifts());
+    await releaseFonts();
+    for (const b of shiftFindings(shifts)) fail(where, b);
+  }
 
   for (const e of errors) fail(where, `console: ${e}`);
   const actual = await page.evaluate(() => document.documentElement.dataset.theme);

@@ -7,7 +7,7 @@
  */
 
 /** Every rule the gate checks, by the name a finding, --skip and data-sd-check-ignore use. */
-export const RULES = ["corners", "shadows", "type", "color", "nav-color", "primary", "label", "hover", "overflow", "fonts", "console", "a11y"];
+export const RULES = ["corners", "shadows", "type", "color", "nav-color", "primary", "label", "hover", "overflow", "shift", "fonts", "console", "a11y"];
 
 /**
  * Rounded corners (corners) and blurred shadows (shadows) anywhere on the page.
@@ -375,4 +375,89 @@ export function overflow() {
     .slice(0, 5)
     .map((el) => el.outerHTML.slice(0, 90));
   return { px, culprits };
+}
+
+/** A page whose layout shift reaches this value, while its fonts arrive late, fails the shift rule. */
+export const SHIFT_LIMIT = 0.1;
+
+/** How long holdFonts keeps each font response back. */
+export const SHIFT_HOLD_MS = 600;
+
+/**
+ * Holds every font response (woff, woff2, ttf, otf) back by `ms`, so a page
+ * that moves when its fonts arrive moves while the check is watching. Call it
+ * before page.goto. It returns a function that lets fonts through again.
+ */
+export async function holdFonts(page, ms = SHIFT_HOLD_MS) {
+  const fonts = /\.(?:woff2?|ttf|otf)(?:[?#]|$)/i;
+  const hold = async (route) => {
+    await new Promise((done) => setTimeout(done, ms));
+    await route.continue().catch(() => {});
+  };
+  await page.route(fonts, hold);
+  return () => page.unroute(fonts, hold).catch(() => {});
+}
+
+/**
+ * Starts recording layout shifts (shift). Pass it to page.addInitScript before
+ * page.goto; it runs in the page, so it must not use anything from this
+ * module. Shifts the person caused (hadRecentInput) are left out, and so are
+ * shifts of elements in a data-sd-check-ignore="shift" subtree. Read them with
+ * window.__sdShifts() once the page has settled.
+ */
+export function watchShifts() {
+  const found = [];
+  const describe = (el) => {
+    const classes = (el.getAttribute?.("class") ?? "").split(/\s+/).filter((name) => name.startsWith("sd-")).slice(0, 2);
+    return el.tagName.toLowerCase() + (el.id ? `#${el.id}` : "") + (classes.length ? `.${classes.join(".")}` : "");
+  };
+  const take = (entries) => {
+    for (const entry of entries) {
+      if (entry.hadRecentInput) continue;
+      const sources = entry.sources
+        .filter((source) => source.node?.nodeType === 1 && !source.node.closest('[data-sd-check-ignore~="shift"]'))
+        .map((source) => {
+          const from = source.previousRect;
+          const to = source.currentRect;
+          const moved = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y), Math.abs(to.width - from.width), Math.abs(to.height - from.height));
+          return { name: describe(source.node), weight: moved * Math.max(from.width * from.height, to.width * to.height) };
+        });
+      if (entry.sources.length && !sources.length) continue;
+      found.push({ time: entry.startTime, value: entry.value, sources });
+    }
+  };
+  const observer = new PerformanceObserver((list) => take(list.getEntries()));
+  observer.observe({ type: "layout-shift", buffered: true });
+  window.__sdShifts = () => {
+    take(observer.takeRecords());
+    return found;
+  };
+}
+
+/**
+ * The shift rule, from what watchShifts recorded: the page's layout shift as
+ * Chrome reports it (the worst session window: shifts less than a second
+ * apart, in a window of at most five seconds). At SHIFT_LIMIT or more it is a
+ * finding that names the elements that moved most.
+ */
+export function shiftFindings(entries) {
+  let session = { value: 0, entries: [] };
+  let worst = session;
+  let start = 0;
+  let last = 0;
+  for (const entry of entries.slice().sort((a, b) => a.time - b.time)) {
+    if (entry.time - last >= 1000 || entry.time - start >= 5000) {
+      session = { value: 0, entries: [] };
+      start = entry.time;
+    }
+    session.value += entry.value;
+    session.entries.push(entry);
+    last = entry.time;
+    if (session.value > worst.value) worst = session;
+  }
+  if (worst.value < SHIFT_LIMIT) return [];
+  const weight = new Map();
+  for (const entry of worst.entries) for (const source of entry.sources) weight.set(source.name, (weight.get(source.name) ?? 0) + source.weight);
+  const moved = [...weight].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name]) => name);
+  return [`shift: layout shift ${worst.value.toFixed(3)} while the fonts load (limit ${SHIFT_LIMIT}), moved: ${moved.join(", ") || "no element named"} (give the fallback font the web font's metrics)`];
 }
