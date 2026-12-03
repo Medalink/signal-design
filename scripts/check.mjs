@@ -25,7 +25,7 @@ import { join } from "node:path";
 import ts from "typescript";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
-import { sweep as rulesSweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule } from "../bin/rules.mjs";
+import { sweep as rulesSweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, fontFaces } from "../bin/rules.mjs";
 import { checkLivingTable, checkLivingTableTypes } from "./check-living-table.mjs";
 import { checkReact, checkReactSsr, checkReactTypes, reactSuites } from "./check-react.mjs";
 import { checkFonts } from "./check-fonts.mjs";
@@ -670,10 +670,7 @@ async function checkPage(page, where, name, pageName, url, width, theme) {
   for (const e of errors) fail(where, `console: ${e}`);
   const actual = await page.evaluate(() => document.documentElement.dataset.theme);
   if (actual !== theme) fail(where, `theme is ${actual}`);
-  const faces = await page.evaluate(async () => {
-    await Promise.all([...document.fonts].map((f) => f.load().catch(() => {})));
-    return [...document.fonts].filter((f) => f.family.includes("Source Code Pro")).map((f) => `${f.weight}:${f.status}`);
-  });
+  const faces = await page.evaluate(fontFaces);
   if (faces.length < 2 || faces.some((f) => !f.endsWith("loaded"))) fail(where, `fonts: ${faces.join(" ") || "none"}`);
 
   for (const b of (await page.evaluate(sweep)).slice(0, 15)) fail(where, b);

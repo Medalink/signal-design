@@ -44,6 +44,8 @@ export async function checkFonts(page) {
     await page.evaluate(() => document.fonts.ready);
   };
   const faceRules = () => page.evaluate(() => [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).filter((rule) => rule instanceof CSSFontFaceRule && !rule.style.src.startsWith("local(")).map((rule) => rule.style.fontFamily.replaceAll('"', "")));
+  const allFaces = () => page.evaluate(() => [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).filter((rule) => rule instanceof CSSFontFaceRule).map((rule) => rule.style.fontFamily.replaceAll('"', "")));
+  const fallbackRules = async () => [...new Set((await allFaces()).filter((name) => name.includes(" Fallback")))].sort();
   const family = (selector) => page.evaluate((s) => getComputedStyle(document.querySelector(s)).fontFamily.replaceAll('"', ""), selector);
 
   for (const name of FAMILIES) expect(existsSync(`${dist}font-${name}.css`), `dist/font-${name}.css is missing: run pnpm build:css`);
@@ -62,13 +64,14 @@ export async function checkFonts(page) {
   await open(["signal-core.css"], READING);
   expect((await faceRules()).length === 0, `signal-core.css declares a face: ${(await faceRules()).join(", ")}`);
   expect(files().length === 0, `the core alone fetched font files: ${files().join(", ")}`);
-  expect((await family("#page")).startsWith("Literata, Iowan Old Style"), `the reading token lost its stack: ${await family("#page")}`);
+  expect((await family("#page")).startsWith("Literata, Literata Fallback: Georgia, Literata Fallback: Times New Roman, Iowan Old Style"), `the reading token lost its stack: ${await family("#page")}`);
   expect((await family("#code")).includes("monospace"), `code has no monospace fallback: ${await family("#code")}`);
 
   /* ---- The core plus Literata: only Literata is declared and fetched ---- */
   await open(["signal-core.css", "font-literata.css"], READING);
   const declared = [...new Set(await faceRules())];
   expect(declared.join() === "Literata", `core plus Literata declares ${declared.join(", ")}`);
+  expect((await fallbackRules()).join() === "Literata Fallback: Georgia,Literata Fallback: Times New Roman", `core plus Literata declares the fallbacks ${(await fallbackRules()).join(", ")}`);
   expect(files().join() === "literata-italic-latin.woff2,literata-latin.woff2", `plain Latin text fetches the two Latin files, got ${files().join(", ")}`);
   expect(await page.evaluate(() => document.fonts.check('400 1em Literata') && document.fonts.check('italic 400 1em Literata')), "Literata did not load");
   expect(await page.evaluate(() => getComputedStyle(document.getElementById("strong")).fontWeight) === "600", "strong in the reading face is not semibold");
@@ -81,6 +84,7 @@ export async function checkFonts(page) {
   /* ---- The default stylesheet declares every face and still fetches by use ---- */
   await open(["signal.css"], READING);
   expect(new Set(await faceRules()).size === 4, `signal.css declares ${[...new Set(await faceRules())].join(", ")}`);
+  expect((await fallbackRules()).length === 4, `signal.css declares the fallbacks ${(await fallbackRules()).join(", ")}`);
   const used = files();
   expect(used.includes("literata-latin.woff2") && used.includes("source-code-pro-400-latin.woff2"), `the default stylesheet did not fetch the faces the text uses, got ${used.join(", ")}`);
   expect(!used.includes("source-code-pro-400.woff2"), `plain Latin code fetched the whole mono font, got ${used.join(", ")}`);

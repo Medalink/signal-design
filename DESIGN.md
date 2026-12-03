@@ -69,13 +69,13 @@ typography:
     fontWeight: 500
     letterSpacing: "0.28em"
   data:
-    fontFamily: "\"Source Code Pro\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    fontFamily: "\"Source Code Pro\", \"Source Code Pro Fallback\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.35
     fontFeature: "\"tnum\""
   reading:
-    fontFamily: "\"Literata\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, \"Times New Roman\", serif"
+    fontFamily: "\"Literata\", \"Literata Fallback: Georgia\", \"Literata Fallback: Times New Roman\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, \"Times New Roman\", serif"
     fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.7

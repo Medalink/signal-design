@@ -6,3 +6,12 @@
   font-display: swap;
   src: url("./fonts/leon-sans.woff2") format("woff2");
 }
+
+@font-face {
+  font-family: "Leon Sans Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 105.8769%;
+  ascent-override: 103.8942%;
+  descent-override: 26.6347%;
+  line-gap-override: 0%;
+}

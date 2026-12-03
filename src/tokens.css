@@ -516,18 +516,18 @@
 }
 :root {
   --sd-font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable Signal", "Segoe UI", system-ui, sans-serif;
-  --sd-font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --sd-font-reading: "Literata", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --sd-font-mono: "Source Code Pro", "Source Code Pro Fallback", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sd-font-reading: "Literata", "Literata Fallback: Georgia", "Literata Fallback: Times New Roman", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
   --sd-font-sans: var(--sd-font-system);
 }
 [data-font="system"] {
   --sd-font-sans: var(--sd-font-system);
 }
 [data-font="leon-sans"] {
-  --sd-font-sans: "Leon Sans", var(--sd-font-system);
+  --sd-font-sans: "Leon Sans", "Leon Sans Fallback", var(--sd-font-system);
 }
 [data-font="source-code-pro"] {
-  --sd-font-sans: "Source Code Pro Text", var(--sd-font-system);
+  --sd-font-sans: "Source Code Pro Text", "Source Code Pro Fallback", var(--sd-font-system);
 }
 /* font-family inherits as a resolved value, so a subtree restates it.
    Base layer and zero specificity, so code, font-mono and app CSS still win. */

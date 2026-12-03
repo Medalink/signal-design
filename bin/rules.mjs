@@ -359,10 +359,11 @@ export function hoverRule() {
   return [...found];
 }
 
-/** Source Code Pro faces after loading: ["400:loaded", "600:loaded", …]. */
+/** Source Code Pro faces after loading: ["400:loaded", "600:loaded", …]. The local() fallback faces are left out; they have nothing to load. */
 export async function fontFaces() {
-  await Promise.all([...document.fonts].map((f) => f.load().catch(() => {})));
-  return [...document.fonts].filter((f) => f.family.includes("Source Code Pro")).map((f) => `${f.weight}:${f.status}`);
+  const web = [...document.fonts].filter((f) => !f.family.includes(" Fallback"));
+  await Promise.all(web.map((f) => f.load().catch(() => {})));
+  return web.filter((f) => f.family.includes("Source Code Pro")).map((f) => `${f.weight}:${f.status}`);
 }
 
 /** Horizontal overflow in px and the first elements sticking out. */
