@@ -62,11 +62,12 @@ and 500 (600 in the reading face) or in a family that is not a Signal font
 token, a color written by hand (the same in every theme and no `--sd-*` token's value;
 a hex copied from a token passes),
 a signal color on navigation or headings, a second primary button in one view,
-a text field named only by its placeholder, horizontal overflow at 1280/768/375px,
+a text field named only by its placeholder, a `:hover` rule outside
+`@media (hover: hover)`, horizontal overflow at 1280/768/375px,
 fonts that did not load, console errors and (with `--a11y`) WCAG 2.2 AA
 violations. `--widths` and `--theme` adjust the run. Every finding starts with
 its rule (`corners`, `shadows`, `type`, `color`, `nav-color`, `primary`, `label`,
-`overflow`, `fonts`, `console`, `a11y`). `--skip color,fonts` turns rules off for
+`hover`, `overflow`, `fonts`, `console`, `a11y`). `--skip color,fonts` turns rules off for
 the run, and an unknown name exits 2. `data-sd-check-ignore="color"` on an
 element, such as a palette swatch, exempts it and what it holds from the rules
 it names.

@@ -54,13 +54,13 @@ Fix every failure it reports: rounded corners, shadows off the elevation scale, 
 other than 400 and 500 or a family set by name, a color written by hand (use a
 `--sd-*` token), a signal color on navigation or headings (keep them grey), more
 than one primary button in a view, a text field named only by its placeholder
-(add a `<label>`), horizontal overflow at 1280/768/375px, fonts not loaded,
+(add a `<label>`), a `:hover` rule outside `@media (hover: hover)`, horizontal overflow at 1280/768/375px, fonts not loaded,
 console errors, and accessibility violations. If Playwright or axe-core is
 missing, install them as dev dependencies
 (`pnpm add -D playwright axe-core && npx playwright install chromium`).
 
 Each line starts with its rule (`corners`, `shadows`, `type`, `color`,
-`nav-color`, `primary`, `label`, `overflow`, `fonts`, `console`, `a11y`). Put
+`nav-color`, `primary`, `label`, `hover`, `overflow`, `fonts`, `console`, `a11y`). Put
 `data-sd-check-ignore="color"` on an element that is right on purpose (a palette
 swatch), or pass `--skip color` to turn a rule off for the run. Never use either
 to hide a real violation.

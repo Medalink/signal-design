@@ -7,8 +7,9 @@
  * Loads each URL in Chromium and fails (exit 1) on what Signal does not allow:
  * rounded corners, blurred shadows, a font weight or family outside Signal's,
  * a color written by hand, colored navigation or headings, a second primary
- * button in one view, a text field named only by its placeholder, horizontal
- * overflow, fonts that did not load, and console errors. --a11y adds an axe-core audit (WCAG 2.2 A/AA). Every finding
+ * button in one view, a text field named only by its placeholder, a :hover
+ * rule outside @media (hover: hover), horizontal overflow, fonts that did not
+ * load, and console errors. --a11y adds an axe-core audit (WCAG 2.2 A/AA). Every finding
  * starts with its rule (see RULES in rules.mjs). --skip turns rules off for the
  * run; data-sd-check-ignore="rule …" on an element exempts that element and
  * what it holds. Needs playwright in your project (and axe-core for --a11y):
@@ -18,14 +19,14 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { RULES, sweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, fontFaces, overflow } from "./rules.mjs";
+import { RULES, sweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, fontFaces, overflow } from "./rules.mjs";
 
 const USAGE = `Usage: signal-design check <url> [url…] [--a11y] [--widths 1280,768,375] [--theme ink|graphite|paper] [--skip rule,rule]
 
 Checks a page against Signal's rules: square corners, no blurred shadows, two
 font weights and Signal's font families, no hard-coded colors, grey navigation
-and headings, one primary button per view, a label on every text field, no horizontal
-overflow, Source Code Pro loaded, no console errors. --a11y also runs axe-core
+and headings, one primary button per view, a label on every text field, hover styles
+only under @media (hover: hover), no horizontal overflow, Source Code Pro loaded, no console errors. --a11y also runs axe-core
 (WCAG 2.2 A/AA).
 
 Every finding starts with its rule: ${RULES.join(", ")}.
@@ -120,6 +121,8 @@ for (const url of urls) {
       const over = await page.evaluate(overflow);
       if (over.px > 0) report(where, `overflow: ${over.px}px wider than the window: ${over.culprits.join(" | ")}`);
     }
+
+    if (!skip.has("hover") && width === widths[0]) for (const b of (await page.evaluate(hoverRule)).slice(0, 20)) report(where, b);
 
     if (axeSource && width === widths[0]) {
       await page.addScriptTag({ content: axeSource });

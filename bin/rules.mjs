@@ -7,7 +7,7 @@
  */
 
 /** Every rule the gate checks, by the name a finding, --skip and data-sd-check-ignore use. */
-export const RULES = ["corners", "shadows", "type", "color", "nav-color", "primary", "label", "overflow", "fonts", "console", "a11y"];
+export const RULES = ["corners", "shadows", "type", "color", "nav-color", "primary", "label", "hover", "overflow", "fonts", "console", "a11y"];
 
 /**
  * Rounded corners (corners) and blurred shadows (shadows) anywhere on the page.
@@ -307,6 +307,56 @@ export function labelRule() {
     found.push(`label: ${describe(el)}: the placeholder "${el.placeholder.trim().slice(0, 30)}" is the only name (add a label, aria-label or aria-labelledby; a placeholder disappears when you type)`);
   }
   return found;
+}
+
+/**
+ * A :hover rule must sit in @media (hover: hover) (hover). On a touch screen
+ * the last element tapped keeps :hover until something else is tapped, so an
+ * unguarded hover fill stays on. This reads the style sheets, not the page, so
+ * it runs once per URL. :hover inside :not() is allowed: it excludes the
+ * hovered state rather than styling it. A sheet from another origin cannot be
+ * read and is skipped.
+ */
+export function hoverRule() {
+  const found = new Set();
+  const guard = /\((any-)?hover:\s*hover\)/;
+  const withoutNot = (selector) => {
+    let out = "";
+    for (let i = 0; i < selector.length; i++) {
+      if (selector.startsWith(":not(", i)) {
+        let depth = 0;
+        let j = i + 4;
+        for (; j < selector.length; j++) {
+          if (selector[j] === "(") depth++;
+          if (selector[j] === ")" && --depth === 0) break;
+        }
+        i = j;
+      } else out += selector[i];
+    }
+    return out;
+  };
+  const walk = (rules, where, guarded) => {
+    for (const rule of rules) {
+      if (rule.type === CSSRule.STYLE_RULE) {
+        if (!guarded && withoutNot(rule.selectorText).includes(":hover")) {
+          found.add(`hover: ${rule.selectorText.replace(/\s+/g, " ").slice(0, 100)} in ${where} stays on after a tap on touch screens; put it in @media (hover: hover)`);
+        }
+        if (rule.cssRules?.length) walk(rule.cssRules, where, guarded);
+      } else if (rule.cssRules) {
+        walk(rule.cssRules, where, guarded || (rule.type === CSSRule.MEDIA_RULE && guard.test(rule.conditionText)));
+      }
+    }
+  };
+  for (const sheet of [...document.styleSheets, ...document.adoptedStyleSheets]) {
+    let rules;
+    try {
+      rules = sheet.cssRules;
+    } catch {
+      continue;
+    }
+    walk(rules, sheet.href ?? "inline style", false);
+  }
+  return [...found];
 }
 
 /** Source Code Pro faces after loading: ["400:loaded", "600:loaded", …]. */

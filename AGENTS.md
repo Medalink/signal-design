@@ -216,6 +216,10 @@ it breaks:
   `aria-label`, `aria-labelledby` or `title`. axe accepts a placeholder as a name;
   it should not, because it disappears when the user types. The rule asks only
   for a name; the visible label (see Accessibility) is still yours to add.
+- `hover`: a style rule whose selector has `:hover` outside `:not()` and sits
+  outside `@media (hover: hover)` or `(any-hover: hover)`. A tapped element
+  keeps `:hover` on a touch screen, so the fill stays on. Read from the style
+  sheets once per URL; Tailwind's `hover:` utilities already pass.
 - `overflow`: horizontal overflow at 1280/768/375px.
 - `fonts`: a font that did not load.
 - `console`: a console error.

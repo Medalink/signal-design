@@ -234,6 +234,42 @@ document.getElementById("surface").style.background = s.getPropertyValue("--sd-s
     },
   },
   {
+    name: "hover",
+    rule: "hover",
+    html: page({
+      head: `<style>
+.bare:hover{background:var(--sd-field-fill)}
+.pair:hover,.pair-two:hover{background:var(--sd-field-fill)}
+a.child:hover > span{opacity:1}
+.excluded:not(:hover){opacity:.5}
+.parent{color:var(--sd-fg)}
+.parent{&:hover{color:var(--sd-fg-muted)}}
+@layer sample{.layered:hover{background:var(--sd-field-fill)}}
+@supports (display:grid){.supported:hover{background:var(--sd-field-fill)}}
+@media (min-width:1px){.sized:hover{background:var(--sd-field-fill)}}
+@media (hover:none){.none:hover{background:var(--sd-field-fill)}}
+@media (hover: hover){.guarded:hover{background:var(--sd-field-fill)}}
+@media (any-hover: hover){.any:hover{background:var(--sd-field-fill)}}
+@media (hover: hover) and (min-width:1px){.guarded-sized:hover{background:var(--sd-field-fill)}}
+@media (hover: hover){@media (min-width:1px){.inner:hover{background:var(--sd-field-fill)}}}
+@media (hover: hover){@layer sample{.in-layer:hover{background:var(--sd-field-fill)}}}
+@media (hover:hover){.hover\\:bg-fill:hover{background:var(--sd-field-fill)}}
+@layer utilities{@media (hover:hover){.hover\\:text-muted:hover{color:var(--sd-fg-muted)}}}
+</style>`,
+      body: `<p class="bare pair pair-two excluded parent layered supported sized none guarded any guarded-sized inner in-layer hover:bg-fill hover:text-muted">Item</p>`,
+    }),
+    lines: [
+      ["hover: .bare:hover in inline style", "stays on after a tap", "@media (hover: hover)"],
+      ["hover: .pair:hover, .pair-two:hover in inline style"],
+      ["hover: a.child:hover > span in inline style"],
+      ["hover: &:hover in inline style"],
+      ["hover: .layered:hover in inline style"],
+      ["hover: .supported:hover in inline style"],
+      ["hover: .sized:hover in inline style"],
+      ["hover: .none:hover in inline style"],
+    ],
+  },
+  {
     // The page, an open dialog and an open popover are three views; buttons
     // under data-sd-check-ignore="type" still count.
     name: "primary, two per view",
@@ -362,6 +398,28 @@ check("color from a file: stylesheet", async (fail) => {
   const ids = findings(out).filter((f) => f.startsWith("color: ")).map(subject);
   if (ids.join() !== "hex") fail(`wanted one finding on #hex, got ${JSON.stringify(findings(out))}`);
   return "the hex is reported, the token is not";
+});
+
+check("hover skips an unreadable stylesheet", async (fail) => {
+  writeFileSync(join(dir, "other.css"), ".hidden:hover{background:var(--sd-field-fill)}");
+  const file = join(dir, "unreadable.html");
+  writeFileSync(
+    file,
+    page({ head: `<link rel="stylesheet" href="${pathToFileURL(join(dir, "other.css")).href}"><style>.seen:hover{background:var(--sd-field-fill)}</style>`, body: `<p class="seen hidden">hover</p>` }).replace(
+      'href="/dist/signal.css"',
+      `href="${pathToFileURL(join(dist, "signal.css")).href}"`,
+    ),
+  );
+  const { out } = await run(pathToFileURL(file).href, "--skip", "fonts");
+  const found = findings(out).filter((f) => f.startsWith("hover: "));
+  if (found.length !== 1 || !found[0].includes(".seen:hover in inline style")) fail(`wanted one finding on .seen, got ${JSON.stringify(found)}`);
+  return "the unreadable sheet is skipped, the inline one is read";
+});
+
+check("hover --skip", async (fail) => {
+  const { out } = await run(`${base}/${samples.findIndex((s) => s.rule === "hover")}.html`, "--skip", "hover");
+  if (out.includes("hover:")) fail(`--skip hover still reported: ${out.trim()}`);
+  return "no hover findings";
 });
 
 // Corner and shadow findings name their rule, and data-sd-check-ignore
