@@ -3,7 +3,7 @@
 A square, mono design library with soft depth for Tailwind CSS v4. It works in web apps,
 Tauri apps and plain HTML.
 
-- **Two faces, two weights, and one to read.** SF Pro (system UI font, Segoe UI on Windows) in regular and medium for text; Source Code Pro (bundled, OFL) for code, charts and numbers. A font picker swaps the text face for Leon Sans or Source Code Pro. Literata (bundled, OFL) is for prose read at length, such as a manuscript, and never for interface text.
+- **Two faces, two weights, and one to read.** SF Pro (system UI font; Segoe UI Variable on Windows 11, Segoe UI before it) in regular and medium for text; Source Code Pro (bundled, OFL) for code, charts and numbers. A font picker swaps the text face for Leon Sans or Source Code Pro. Literata (bundled, OFL) is for prose read at length, such as a manuscript, and never for interface text.
 - **Square corners everywhere**, avatars and checkboxes included.
 - **Soft depth.** Regions differ by tone; cards, menus and dialogs sit above them on a four-step elevation scale (`--sd-shadow-1` to `-4`). No glass, no glow, no shadow written by hand.
 - **Color is for important things:** risk, status, success and selection. Everything else, navigation included, is black, white and grey; focus rings and current nav links are too. The current rail tile, a chosen option card and the command palette's active result take an accent marker.
@@ -172,7 +172,7 @@ text face is.
 
 | Font | |
 |---|---|
-| `system` (default) | SF Pro, the system UI font (Segoe UI on Windows) |
+| `system` (default) | SF Pro, the system UI font (Segoe UI Variable on Windows 11, Segoe UI before it) |
 | `leon-sans` | Leon Sans, a geometric sans by Jongmin Kim (bundled, OFL, 115 KB, fetched only when picked) |
 | `source-code-pro` | Source Code Pro for all text, with a real medium weight |
 

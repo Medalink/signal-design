@@ -43,7 +43,7 @@ export async function checkFonts(page) {
     await page.goto(`${origin}/`);
     await page.evaluate(() => document.fonts.ready);
   };
-  const faceRules = () => page.evaluate(() => [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).filter((rule) => rule instanceof CSSFontFaceRule).map((rule) => rule.style.fontFamily.replaceAll('"', "")));
+  const faceRules = () => page.evaluate(() => [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).filter((rule) => rule instanceof CSSFontFaceRule && !rule.style.src.startsWith("local(")).map((rule) => rule.style.fontFamily.replaceAll('"', "")));
   const family = (selector) => page.evaluate((s) => getComputedStyle(document.querySelector(s)).fontFamily.replaceAll('"', ""), selector);
 
   for (const name of FAMILIES) expect(existsSync(`${dist}font-${name}.css`), `dist/font-${name}.css is missing: run pnpm build:css`);

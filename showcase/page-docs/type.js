@@ -15,8 +15,8 @@ export default {
   usage: "&lt;p class=\"sd-title\"&gt;Billing cycle&lt;/p&gt;\n&lt;p class=\"sd-lead\"&gt;You are billed at the start of each cycle.&lt;/p&gt;\n&lt;p class=\"sd-label\"&gt;Plan&lt;/p&gt;\n&lt;p class=\"text-sm text-fg-muted\"&gt;Approved 21 of 24 &lt;code&gt;sd-btn&lt;/code&gt;&lt;/p&gt;",
   api: [
     { name: "text-3xs ... text-5xl", type: "token", desc: "The scale, from 12px to 66px, each with its line height (<code>--text-*</code>). <code>text-base</code> is 16px body, <code>text-sm</code> is 15px meta." },
-    { name: "tracking-display, tracking-tight", type: "token", desc: "-0.03em for large text and -0.025em for row titles." },
-    { name: "tracking-caps, tracking-widest", type: "token", desc: "0.14em on uppercase labels and status lines, 0.16em on labels. <code>tracking-wordmark</code> (0.28em) is for the wordmark only." },
+    { name: "tracking-display, tracking-tight", type: "token", desc: "-0.02em for large text and -0.025em for row titles." },
+    { name: "tracking-caps, tracking-widest", type: "token", desc: "0.1em on uppercase labels and status lines, 0.12em on labels. <code>tracking-wordmark</code> (0.28em) is for the wordmark only." },
     { name: "font-normal, font-semibold", type: "token", desc: "400 and 500. <code>font-bold</code> also maps to 500." },
     { name: "--sd-font-sans, --sd-font-mono, --sd-font-reading", type: "token", desc: "The text face, Source Code Pro for code, and Literata for long prose. Utilities: <code>font-sans</code>, <code>font-mono</code>, <code>font-reading</code>." },
     { name: "sd-display, sd-display-xl", type: "class", desc: "A display line. <code>em</code> or <code>sd-quiet</code> inside it gives the quiet half." },
@@ -46,7 +46,7 @@ export default {
     "The scale is in rem, so it follows the user's browser text size.",
   ],
   notes: [
-    "Two faces and two weights: one text face in 400 and 500, and Source Code Pro for code. The text face is SF Pro, or Segoe UI on Windows, until the font picker swaps it.",
+    "Two faces and two weights: one text face in 400 and 500, and Source Code Pro for code. The text face is SF Pro, or Segoe UI Variable on Windows 11 and Segoe UI before it, until the font picker swaps it.",
     "Set families through <code>font-sans</code> or <code>var(--sd-font-sans)</code>, never by name.",
     "Prose read at length is the one use of <code>font-reading</code>; <code>data-font</code> does not change it.",
     "<code>text-2xs</code> uppercase with <code>tracking-caps</code> is the label pattern; <code>tracking-wordmark</code> belongs to the wordmark.",

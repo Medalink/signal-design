@@ -5,7 +5,7 @@
  *
  * Runs the Tailwind CLI, stamps the package version into the first line
  * (so vendored copies can be identified, e.g. in a WebView shell), and
- * copies the fonts next to it. signal-core.css has no @font-face; link the
+ * copies the fonts next to it. signal-core.css loads no font file; link the
  * dist/font-<family>.css of each face you use.
  */
 import { spawnSync } from "node:child_process";

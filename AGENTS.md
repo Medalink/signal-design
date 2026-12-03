@@ -96,7 +96,7 @@ and `data-sd-prefetch`.
    utilities built on them (`bg-canvas`, `bg-surface`, `text-fg-muted`, `border-line`).
    Never hard-code a hex value; themes would break.
 5. **Two faces, plus one to read.** One text face in regular and medium, Source Code Pro (bundled) for code.
-   The text face is SF Pro (the system UI font; Segoe UI on Windows) unless the
+   The text face is SF Pro (the system UI font; Segoe UI Variable on Windows 11, Segoe UI before it) unless the
    font picker swaps it (see Fonts). Set families through `font-sans` / `font-mono`
    or `var(--sd-font-sans)` / `var(--sd-font-mono)`, never by name. No other weights.
    The one exception is prose to be read at length (a manuscript, an article):
@@ -140,7 +140,7 @@ and one file per face:
 
 ```css
 @import "tailwindcss";
-@import "signal-design/css/core";            /* no @font-face */
+@import "signal-design/css/core";            /* no font files */
 @import "signal-design/css/fonts/literata";  /* also: source-code-pro, leon-sans */
 ```
 

@@ -508,7 +508,7 @@
     font-size: var(--text-3xl);
     font-weight: 500;
     line-height: 1.15;
-    letter-spacing: -0.03em;
+    letter-spacing: var(--tracking-display);
   }
   .doc-lead {
     margin: 0;

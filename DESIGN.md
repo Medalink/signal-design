@@ -29,42 +29,42 @@ colors:
   extra-deep: "#5b2fd1"
 typography:
   display-xl:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI\", system-ui, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "4.125rem"
     fontWeight: 400
     lineHeight: 1.04
-    letterSpacing: "-0.03em"
+    letterSpacing: "-0.02em"
   display:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI\", system-ui, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "2.375rem"
     fontWeight: 400
     lineHeight: 1.18
-    letterSpacing: "-0.03em"
+    letterSpacing: "-0.02em"
   title:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI\", system-ui, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "1.4375rem"
     fontWeight: 400
     lineHeight: 1.3
     letterSpacing: "-0.025em"
   lead:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI\", system-ui, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "1.1875rem"
     fontWeight: 400
     lineHeight: 1.55
     letterSpacing: "-0.025em"
   body:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI\", system-ui, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI\", system-ui, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.4
-    letterSpacing: "0.16em"
+    letterSpacing: "0.12em"
   wordmark:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI\", system-ui, sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "0.90625rem"
     fontWeight: 500
     letterSpacing: "0.28em"
@@ -229,7 +229,7 @@ On paper every signal takes its `-deep` value. The full per-theme set is in `ai/
 
 ## Typography
 
-**Display Font:** SF Pro, the system UI face (Segoe UI on Windows), through `--sd-font-sans`
+**Display Font:** SF Pro, the system UI face (Segoe UI Variable on Windows 11, Segoe UI before it), through `--sd-font-sans`
 **Body Font:** the same face
 **Label/Mono Font:** Source Code Pro (bundled), through `--sd-font-mono`, for code, charts and numbers
 **Reading Font:** Literata (bundled), through `--sd-font-reading`, for prose read at length only
@@ -240,12 +240,12 @@ A font picker (`data-font`) can swap the text face for Leon Sans or Source Code 
 
 ### Hierarchy
 - **Display XL** (400, 4.125rem, 1.04): hero lines on landing surfaces; 3.125rem on phones.
-- **Display** (400, 2.375rem, 1.18, -0.03em): the page's display line, often two-tone: the second clause in faint text ("32 open. 8 done."); 1.75rem on phones.
+- **Display** (400, 2.375rem, 1.18, -0.02em): the page's display line, often two-tone: the second clause in faint text ("32 open. 8 done."); 1.75rem on phones.
 - **Title** (400, 1.4375rem, 1.3, -0.025em): page titles.
 - **Panel title** (400, 1.1875rem, 1.4, -0.025em, text color): a panel's or a row's title, in sentence case.
 - **Lead** (400, 1.1875rem, 1.55, muted): the sentence under a title.
 - **Body** (400, 1rem, 1.5): all running text and controls.
-- **Label** (400, 0.875rem, 0.16em, uppercase, subtle): section heads, field labels, badges, status lines.
+- **Label** (400, 0.875rem, 0.12em, uppercase, subtle): section heads, field labels, badges, status lines.
 - **Wordmark** (500, 0.90625rem, 0.28em, uppercase): the product name.
 - **Data** (Source Code Pro 400, 0.75rem, tabular): chart labels, counts, initials. Nothing is set smaller than 0.75rem.
 
@@ -297,7 +297,7 @@ Quiet fills that brighten under the pointer.
 ### Chips and Badges
 - **Chip:** a square token on `--sd-field-fill` with `--sd-shadow-control`, 28px tall, 3px 10px padding, fg text at 0.9375rem; a button chip shimmers on hover.
 - **Pill:** a square counter ("↑ 21 new above"): `--sd-field-fill` with `--sd-shadow-control`, muted uppercase text tracked 0.12em, tabular numbers.
-- **Badge:** uppercase label type, 0.14em tracking, 2px 7px padding, a hairline border at 45% of its tone (subtle grey by default), text in the tone, no fill. The solid badge fills with the tone, with canvas-colored medium text.
+- **Badge:** uppercase label type, 0.1em tracking, 2px 7px padding, a hairline border at 45% of its tone (subtle grey by default), text in the tone, no fill. The solid badge fills with the tone, with canvas-colored medium text.
 - **Status:** a 6px square dot in the tone, then a word in muted text with tabular numbers.
 
 ### Cards / Containers

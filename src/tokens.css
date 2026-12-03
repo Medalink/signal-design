@@ -57,14 +57,14 @@
   --text-5xl: 4.125rem; /* 66px  hero */
   --text-5xl--line-height: 1.04;
 
-  --tracking-display: -0.03em;
+  --tracking-display: -0.02em;
   --tracking-tight: -0.025em;
   --tracking-snug: -0.01em;
   --tracking-normal: 0em;
   --tracking-wide: 0.04em;
   --tracking-wider: 0.08em;
-  --tracking-caps: 0.14em; /* uppercase labels and status lines */
-  --tracking-widest: 0.16em;
+  --tracking-caps: 0.1em;
+  --tracking-widest: 0.12em;
   --tracking-wordmark: 0.28em;
 
   /* Square everywhere. Named so rounded-* utilities exist but stay 0. */
@@ -490,8 +490,32 @@
  * Prose to be read at length (a manuscript, an article) uses --sd-font-reading,
  * a serif that does not follow data-font.
  */
+@font-face {
+  font-family: "Segoe UI Variable Signal";
+  font-style: normal;
+  font-weight: 100 900;
+  src: local("Segoe UI Variable Text");
+}
+@font-face {
+  font-family: "Segoe UI Variable Signal";
+  font-style: italic;
+  font-weight: 100 450;
+  src: local("Segoe UI Italic");
+}
+@font-face {
+  font-family: "Segoe UI Variable Signal";
+  font-style: italic;
+  font-weight: 451 650;
+  src: local("Segoe UI Semibold Italic");
+}
+@font-face {
+  font-family: "Segoe UI Variable Signal";
+  font-style: italic;
+  font-weight: 651 900;
+  src: local("Segoe UI Bold Italic");
+}
 :root {
-  --sd-font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --sd-font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable Signal", "Segoe UI", system-ui, sans-serif;
   --sd-font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sd-font-reading: "Literata", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
   --sd-font-sans: var(--sd-font-system);
