@@ -443,10 +443,10 @@ export function watchShifts() {
 export function shiftFindings(entries) {
   let session = { value: 0, entries: [] };
   let worst = session;
-  let start = 0;
-  let last = 0;
+  let start = -Infinity;
+  let last = -Infinity;
   for (const entry of entries.slice().sort((a, b) => a.time - b.time)) {
-    if (entry.time - last >= 1000 || entry.time - start >= 5000) {
+    if (!session.entries.length || entry.time - last >= 1000 || entry.time - start >= 5000) {
       session = { value: 0, entries: [] };
       start = entry.time;
     }
