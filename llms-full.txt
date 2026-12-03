@@ -11,7 +11,7 @@ editing a row.
 
 ## What it is
 
-A flat, square, monochrome design library: CSS components (`sd-` classes) on
+A square, monochrome design library with soft depth: CSS components (`sd-` classes) on
 Tailwind CSS v4 or as one prebuilt stylesheet, plus a small dependency-free JS
 module that wires behavior through attributes. Optional charts on Chart.js.
 It runs in browsers and in Tauri (WebView2, WKWebView, WebKitGTK).
@@ -58,15 +58,18 @@ and `data-sd-prefetch`.
 ## Hard rules (do not break these)
 
 1. **Square corners.** No `rounded-*`, no `border-radius`. Avatars and checkboxes too.
-2. **Tone, not lines.** Regions and boxes are told apart by background steps
+2. **Tone and depth, not lines.** Regions are told apart by background steps
    (`--sd-tone-0` chrome, `-1` side panels, `-2` content, `-3` raised;
-   `--sd-field-fill` for a field, chip or plain button), not by borders. In
-   paper, where that fill alone blends into white, a plain button, chip, pill
-   and flow job also take a 1px `--sd-fill-edge` (transparent in ink and
-   graphite). Where a
-   bar or panel meets what scrolls beside it, it takes an edge shadow
-   (`--sd-edge-below`, `-above`, `-left`, `-right`); a floating layer takes
-   `--sd-lift`. No other blurred shadow, no glow, no glass. Lines stay only where
+   `--sd-field-fill` for a field, chip or plain button), not by borders. What
+   sits above a region takes an elevation step, each a soft two-layer shadow
+   tuned per theme: `--sd-shadow-1` a resting card (filled with `--sd-card`),
+   `-2` a card under the pointer and the shell's content box, `-3` a menu,
+   popover, tooltip or toast, `-4` a dialog or sheet. A plain button, chip,
+   pill and flow job take `--sd-shadow-control`. Tailwind's `shadow-sm` to
+   `shadow-2xl` resolve to these steps. Where a bar or panel meets what
+   scrolls beside it, it takes an edge shadow
+   (`--sd-edge-below`, `-above`, `-left`, `-right`). No shadow of your own, no
+   colored shadow, no glow, no glass. Lines stay only where
    they mean something: focus, a status color, the current or selected item, a
    dashed pending or drop zone, chart axes, the timeline, the outline of a
    checkbox, radio, switch or slider, and the bottom edge of a text field. A
@@ -74,7 +77,6 @@ and `data-sd-prefetch`.
    `--sd-line-control`, 3:1 against what surrounds it (WCAG 1.4.11), so it reads
    as a field. When an input sits in a composite that is itself the field (a tag
    list, the composer), the composite takes that edge and the input has none.
-   The main content box keeps its edge.
 3. **Color means something.** Only status and selection are colored, via the roles
    `accent`, `success`, `danger`, `warning`, `pending`, `extra` (`data-tone="danger"`,
    `text-danger`). Everything else, navigation included, is black, white and grey.
@@ -193,8 +195,8 @@ It loads each URL in Chromium (Playwright). Every finding starts with the rule
 it breaks:
 
 - `corners`: a rounded corner.
-- `shadows`: a blurred shadow. Signal's own edge and lift shadows
-  (`--sd-edge-*`, `--sd-lift`) pass.
+- `shadows`: a blurred shadow that is not an elevation step or an edge shadow
+  (`--sd-shadow-1` to `-4`, `--sd-shadow-control`, `--sd-edge-*`).
 - `type`: text in a weight other than 400 and 500 (600 only in the reading
   face), or in a family that is not `--sd-font-sans`, `--sd-font-mono` or
   `--sd-font-reading`.
@@ -241,7 +243,7 @@ such as a palette swatch; never use it to hide a violation.
 
 ## Common mistakes
 
-- Adding `rounded` or `shadow-lg` from Tailwind habit. Remove them.
+- Adding `rounded` from Tailwind habit, or writing a `box-shadow` by hand. Remove the first; use an elevation step for the second.
 - Coloring navigation, headings or icons. Keep them grey; color is for status.
 - Dimming text with `opacity`. It drops contrast under 4.5:1; use `text-fg-muted`
   or `text-fg-faint`.
@@ -319,7 +321,7 @@ No JS needed: the HTML works with the CSS alone.
     </div>
   </li>
   <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-    <p class="text-fg-muted">Flat surfaces. No glass, grain, glow, or shadow.</p>
+    <p class="text-fg-muted">Soft depth from four elevation tokens. No glass, grain, glow, or shadow written by hand.</p>
     <div class="sd-cluster">
       <span class="bg-canvas p-3 text-sm">Canvas</span>
       <span class="bg-surface p-3 text-sm">Surface</span>
