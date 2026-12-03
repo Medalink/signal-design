@@ -221,6 +221,12 @@ it breaks:
   keeps `:hover` on a touch screen, so the fill stays on. Read from the style
   sheets once per URL; Tailwind's `hover:` utilities already pass.
 - `overflow`: horizontal overflow at 1280/768/375px.
+- `shift`: a layout shift of 0.1 or more while the fonts arrive. The check holds
+  each font back 600ms, then reads Chrome's layout shift and names what moved.
+  Give a fallback font the web font's metrics (`size-adjust` and the
+  `ascent-override`, `descent-override` and `line-gap-override` of a
+  `local()` face), or reserve the space. Content that moves on purpose takes
+  `data-sd-check-ignore="shift"`.
 - `fonts`: a font that did not load.
 - `console`: a console error.
 - `a11y`: an accessibility violation (with `--a11y`).
