@@ -209,6 +209,18 @@ export function renderReport(record, baseline) {
         const hover = chat.hover ? `${chat.hover.coveredChars} characters covered over ${chat.hover.messages} messages` : 'not measured on touch'
         lines.push('', `Chat example: the conversation gets ${chat.share} of the window, ${chat.rows} messages are fully in view, and the action bar covers ${hover}.`)
       }
+
+      if (record.data) {
+        const partEntries = audited.flatMap(([id, s]) => (s.parts ?? []).map(part => ({ id, ...part })))
+        const escaping = partEntries.filter(part => part.overflow > 0 || part.clipped > 0).sort((a, b) => (b.overflow + b.clipped) - (a.overflow + a.clipped))
+        lines.push('', `### ${profileId}: parts on ${code(`data=${record.data}`)} data, worst first`)
+        if (!escaping.length) lines.push('', 'No part spills or clips anything on the worst-case data.')
+        else table(lines, ['page', 'part', 'spilling', 'clipped', 'worst offenders'], escaping.map(part => [
+          part.id, code(part.id), part.overflow, part.clipped,
+          part.offenders.slice(0, 3).map(o => `${code(o.text || o.selector)} (${o.kind}, ${o.scrollWidth} > ${o.clientWidth})`).join(', ') || '-',
+        ]))
+        lines.push('', `${partEntries.length} parts measured carry the fixture. A part is a \`.demo-block\`; \`worst-*\` blocks hold the fixture itself. Fixes for what a row finds land as separate changes, one component each.`)
+      }
     }
 
     const changed = baseline ? surfaceChanges({ ...record, profiles: { [profileId]: profile } }, baseline) : []

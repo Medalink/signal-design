@@ -29,6 +29,7 @@ pnpm ux -- --baseline                    # file it and make it the new baseline
 pnpm ux -- --profile desktop --only tasks --task docs.find-search   # one piece
 pnpm ux -- --only tasks --task docs.,app.chat.                      # an area, or a list of ids
 pnpm ux -- --only surfaces,docs --surface lib-messages,chat         # some pages
+pnpm ux -- --data worst                              # measure with the worst-case data fixture
 pnpm ux -- --url http://localhost:5178/  # use a server that is already running
 ```
 
@@ -36,6 +37,15 @@ By default the tool starts `vite showcase` on a free port, fetches every page on
 visit waits on a cold compile, and stops the server when it ends. `--url` measures a server that
 is already running and leaves it alone. `--record` and `--baseline` refuse a dirty tree, a
 filtered run and `--url`. A change under `ux/` does not make the tree dirty.
+
+`--data worst` loads every page with `?data=worst`, so the data-heavy library pages render
+[showcase/fixtures.js](../showcase/fixtures.js) instead of demo data that always fits: long and
+one-letter and non-Latin names, unbreakable emails and tokens, missing avatars and optional
+fields, counts of 0, 1 and 1284, empty lists. Each fixture part is a `demo-block` whose id starts
+`worst-`; the run counts what spills out of its box and what is clipped inside it per part, in
+the `worst.overflow` and `worst.clipped` metrics and the per-part table in the report. A
+`--record` or `--baseline` run refuses `--data`: the baseline is demo data. Fix what the run
+finds as separate changes, one component each.
 
 `--compare` and the summary against the baseline print every metric either side has: one only the
 baseline has is `gone`, one only this run has is `new`. They also list each page whose `text.chars`

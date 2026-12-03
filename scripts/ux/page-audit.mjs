@@ -19,7 +19,7 @@ export async function auditPage(screenshotBase64) {
   const BAR = '.vp-bar, .vp-dialog'
   const CHROME = '.doc-topbar, .doc-sidebar, .doc-toc-rail, .demo-pager, .doc-crumbs, .doc-footer'
   const viewport = { w: innerWidth, h: innerHeight }
-  const seen = (window.__uxSeen ||= { text: new WeakSet(), targets: new WeakSet(), truncated: new WeakSet(), fields: new WeakSet() })
+  const seen = (window.__uxSeen ||= { text: new WeakSet(), targets: new WeakSet(), truncated: new WeakSet(), fields: new WeakSet(), overflow: new WeakSet() })
   const clean = value => value.replace(/\s+/g, ' ').trim()
   const canvas = document.createElement('canvas')
   canvas.width = 1
@@ -376,6 +376,7 @@ export async function auditPage(screenshotBase64) {
   }
 
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  const parts = []
   while (walker.nextNode()) {
     const node = walker.currentNode
     const raw = node.textContent
@@ -501,6 +502,30 @@ export async function auditPage(screenshotBase64) {
     into.offenders = into.offenders.slice(0, 10)
   }
 
+  if (new URLSearchParams(location.search).get('data') === 'worst') {
+    for (const block of document.querySelectorAll('.demo-block[id^="worst-"]')) {
+      const part = parts.find(p => p.id === block.id) ?? parts[parts.push({ id: block.id, overflow: 0, clipped: 0, offenders: [] }) - 1]
+      for (const el of block.querySelectorAll('*')) {
+        if (seen.overflow.has(el) || !isVisible(el)) continue
+        if (el.scrollWidth <= el.clientWidth + 1) continue
+        const overflowX = getComputedStyle(el).overflowX
+        if (overflowX === 'auto' || overflowX === 'scroll') continue
+        seen.overflow.add(el)
+        const rect = el.getBoundingClientRect()
+        if (rect.width < 2) continue
+        const offender = { text: (el.innerText || '').trim().slice(0, 40), scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, selector: selectorFor(el) }
+        if (getComputedStyle(el).textOverflow === 'ellipsis') {
+          part.clipped += 1
+          if (part.offenders.length < 10) part.offenders.push({ kind: 'clipped', ...offender })
+        } else {
+          part.overflow += 1
+          if (part.offenders.length < 10) part.offenders.push({ kind: 'overflow', ...offender })
+        }
+      }
+    }
+    for (const part of parts) part.offenders.sort((a, b) => (b.scrollWidth - b.clientWidth) - (a.scrollWidth - a.clientWidth))
+  }
+
   return {
     text: {
       chars: text.chars,
@@ -525,6 +550,7 @@ export async function auditPage(screenshotBase64) {
     targets,
     bar: barTargets,
     chromeItems,
+    parts,
   }
 }
 
@@ -551,6 +577,14 @@ function mergeTargets(steps) {
 /** One audit per surface from the audits of its scroll steps. */
 export function mergeAudits(steps) {
   const sum = pick => steps.reduce((total, step) => total + pick(step.text), 0)
+  const partsMap = new Map()
+  for (const step of steps) for (const part of step.parts ?? []) {
+    const merged = partsMap.get(part.id) ?? { id: part.id, overflow: 0, clipped: 0, offenders: [] }
+    merged.overflow = Math.max(merged.overflow, part.overflow)
+    merged.clipped = Math.max(merged.clipped, part.clipped)
+    merged.offenders = [...merged.offenders, ...part.offenders].sort((a, b) => (b.scrollWidth - b.clientWidth) - (a.scrollWidth - a.clientWidth)).slice(0, 10)
+    partsMap.set(part.id, merged)
+  }
   const contrast = steps.map(step => step.text.contrastMin).filter(value => value !== null)
   const chars = sum(t => t.chars)
   const unknownChars = sum(t => t.unknownChars)
@@ -579,5 +613,6 @@ export function mergeAudits(steps) {
     targets: mergeTargets(steps.map(step => step.targets)),
     bar: mergeTargets(steps.map(step => step.bar)),
     chromeItems: steps.flatMap(step => step.chromeItems),
+    parts: [...partsMap.values()],
   }
 }

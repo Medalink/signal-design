@@ -122,7 +122,8 @@ function watchProblems(page) {
  * a half-loaded page would measure differently from a whole one. `problems` lists what the page
  * reported while it was open, including the pages a task navigates to, and keeps filling.
  */
-export async function openPage(browser, baseUrl, file, profile, attempts = 3) {
+export async function openPage(browser, baseUrl, file, profile, data = null, attempts = 3) {
+  const url = data ? `${baseUrl}${file}${file.includes("?") ? "&" : "?"}data=${data}` : `${baseUrl}${file}`
   let lastError = null
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const context = await browser.newContext(contextOptions(profile))
@@ -132,7 +133,7 @@ export async function openPage(browser, baseUrl, file, profile, attempts = 3) {
     try {
       track(page)
       await seed(page, profile.theme)
-      await gotoSettled(page, baseUrl + file)
+      await gotoSettled(page, url)
       await settlePage(page)
       if (!watch.met.length) return { context, page, watch, problems: reported.list }
       lastError = new Error(`load broken by ${watch.met[0]}`)

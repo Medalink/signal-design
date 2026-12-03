@@ -18,10 +18,11 @@ const BASELINE = resolve(UX_DIR, 'baselines', 'showcase.json')
 const USAGE = `usage:
   node scripts/ux/run.mjs [--url <http://host:port/>] [--profile a,b] [--only tasks,surfaces,docs]
                           [--task <id,id|area.>] [--surface <id,id>] [--out <file>] [--record] [--baseline]
+                          [--data worst]
   node scripts/ux/run.mjs --compare <before.json> <after.json>`
 
 function parseArgs(argv) {
-  const args = { url: null, profile: null, only: null, task: null, surface: null, out: null, record: false, baseline: false, compare: null }
+  const args = { url: null, profile: null, only: null, task: null, surface: null, out: null, record: false, baseline: false, compare: null, data: null }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--') continue
@@ -34,6 +35,7 @@ function parseArgs(argv) {
     else if (arg === '--record') args.record = true
     else if (arg === '--baseline') args.baseline = true
     else if (arg === '--compare') args.compare = [argv[++i], argv[++i]]
+    else if (arg === '--data') args.data = argv[++i]
     else throw new Error(`unknown argument: ${arg}\n${USAGE}`)
   }
   return args
@@ -62,7 +64,7 @@ function chromeOf(items) {
   }
 }
 
-async function auditSurfaces(browser, url, profile, result, wanted, surfaceIds) {
+async function auditSurfaces(browser, url, profile, result, wanted, surfaceIds, data = null) {
   const kinds = wanted.includes('surfaces') ? null : ['library']
   const surfaces = SURFACES.filter(surface => (!surfaceIds || surfaceIds.includes(surface.id)) && (!kinds || kinds.includes(surface.kind)))
   const chrome = new Map()
@@ -70,7 +72,7 @@ async function auditSurfaces(browser, url, profile, result, wanted, surfaceIds) 
     console.log(`[ux] ${profile.id} surface ${surface.id}`)
     let context = null
     try {
-      const opened = await openPage(browser, url, surface.file, profile)
+      const opened = await openPage(browser, url, surface.file, profile, data)
       context = opened.context
       const measured = await measureSurface(opened.page, profile, surface, wanted)
       for (const item of measured.chromeItems ?? []) if (!chrome.has(item.key)) chrome.set(item.key, item)
@@ -90,8 +92,8 @@ async function auditSurfaces(browser, url, profile, result, wanted, surfaceIds) 
 // `slice` is true when the run was narrowed to some tasks or pages. A slice measures part of each
 // group, so a metric it cannot compute is expected. A whole run that cannot compute a metric it was
 // asked for has measured less than it should: that is an error, never a missing row.
-async function measureProfile(browser, url, profile, tasks, only, surfaceIds, slice) {
-  const result = { metrics: {}, counts: {}, errors: [], tasks: [], surfaces: {} }
+async function measureProfile(browser, url, profile, tasks, only, surfaceIds, slice, data = null) {
+  const result = { metrics: {}, counts: {}, errors: [], tasks: [], surfaces: {}, data }
   const wanted = profile.measures.filter(name => !only || only.includes(name))
 
   if (wanted.includes('tasks')) {
@@ -103,7 +105,7 @@ async function measureProfile(browser, url, profile, tasks, only, surfaceIds, sl
   }
   if (wanted.includes('surfaces') || wanted.includes('docs')) {
     try {
-      await auditSurfaces(browser, url, profile, result, wanted, surfaceIds)
+      await auditSurfaces(browser, url, profile, result, wanted, surfaceIds, data)
     } catch (error) {
       result.errors.push(`surfaces: ${message(error)}`)
     }
@@ -139,6 +141,10 @@ async function main() {
     console.error('refusing to file a filtered run: --record and --baseline take no --profile, --only, --task, --surface or --url')
     return 1
   }
+  if (filing && args.data) {
+    console.error('refusing to file a fixture run: --record and --baseline take no --data, the baseline is demo data')
+    return 1
+  }
   if (filing && treeIsDirty()) {
     console.error('refusing to file a run from a dirty tree: commit first, then record')
     return 1
@@ -165,9 +171,9 @@ async function main() {
   const started = Date.now()
   const browser = await launchBrowser()
   const slice = Boolean(args.only || args.task || args.surface)
-  const record = { schema: 1, startedUtc: new Date().toISOString(), commit: git('rev-parse --short HEAD'), dirty: treeIsDirty(), slice, chromium: `chromium ${browser.version()}`, profiles: {} }
+  const record = { schema: 1, startedUtc: new Date().toISOString(), commit: git('rev-parse --short HEAD'), dirty: treeIsDirty(), data: args.data, slice, chromium: `chromium ${browser.version()}`, profiles: {} }
   try {
-    for (const profile of profiles) record.profiles[profile.id] = await measureProfile(browser, url, profile, tasks, args.only, args.surface, Boolean(args.surface || args.task))
+    for (const profile of profiles) record.profiles[profile.id] = await measureProfile(browser, url, profile, tasks, args.only, args.surface, Boolean(args.surface || args.task), args.data)
   } finally {
     await browser.close()
     server?.stop()

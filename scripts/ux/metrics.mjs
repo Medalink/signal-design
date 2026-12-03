@@ -127,6 +127,10 @@ export const METRICS = [
       const lines = sum(audited(r), s => s.read.lists.secondLines)
       return lines ? round3(sum(audited(r), s => s.read.lists.repeatedLines) / lines) : undefined
     } },
+  { id: 'worst.overflow', title: 'Elements spilling out of their box on worst-case data', unit: 'count', better: 'lower', target: null, kind: 'measured', needs: 'surfaces', dataOnly: 'worst',
+    compute: r => sum(surfaces(r), s => s.parts?.reduce((total, part) => total + part.overflow, 0) ?? 0) },
+  { id: 'worst.clipped', title: 'Labels clipped or ellipsized on worst-case data', unit: 'count', better: 'lower', target: null, kind: 'measured', needs: 'surfaces', dataOnly: 'worst',
+    compute: r => sum(surfaces(r), s => s.parts?.reduce((total, part) => total + part.clipped, 0) ?? 0) },
   { id: 'copy.proseChars', title: 'Site copy in blocks of 40+ characters, outside feeds and demo sample data', unit: 'chars', better: null, target: null, kind: 'measured', needs: 'surfaces',
     compute: r => sum(audited(r).filter(s => !s.feed), s => s.read.prose.chars) },
   { id: 'copy.duplicateChars', title: 'Site copy shown twice on one page', unit: 'chars', better: 'lower', target: null, kind: 'measured', needs: 'surfaces',
@@ -151,6 +155,7 @@ export function computeMetrics(profile, result, measured) {
     if (!measured.includes(metric.needs)) continue
     if (metric.touchOnly && !profile.touch) continue
     if (metric.mouseOnly && profile.touch) continue
+    if (metric.dataOnly && result.data !== metric.dataOnly) continue
     const value = metric.compute(result)
     if (usable(value)) metrics[metric.id] = value
     else missing.push(metric.id)
