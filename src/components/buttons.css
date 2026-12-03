@@ -28,10 +28,11 @@
     cursor: pointer;
     user-select: none;
     transition:
-      background-color 120ms var(--ease-out),
-      border-color 120ms var(--ease-out),
-      color 120ms var(--ease-out),
-      opacity 120ms var(--ease-out);
+      background-color var(--sd-motion-fast) var(--ease-out),
+      border-color var(--sd-motion-fast) var(--ease-out),
+      color var(--sd-motion-fast) var(--ease-out),
+      opacity var(--sd-motion-fast) var(--ease-out),
+      transform var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .sd-btn:hover {
@@ -235,5 +236,31 @@
     letter-spacing: 0;
     text-align: center;
     text-transform: none;
+  }
+
+  .sd-chip:is(button, a, [role="button"], [aria-pressed], [aria-checked]),
+  .sd-pill:is(button, a, [role="button"]) {
+    transition:
+      background-color var(--sd-motion-fast) var(--ease-out),
+      border-color var(--sd-motion-fast) var(--ease-out),
+      color var(--sd-motion-fast) var(--ease-out),
+      transform var(--sd-motion-fast) var(--ease-out);
+  }
+  .sd-chip:is(button, a, [role="button"], [aria-pressed], [aria-checked]):active:not(:disabled, [aria-disabled="true"]),
+  .sd-pill:is(button, a, [role="button"]):active:not(:disabled, [aria-disabled="true"]),
+  .sd-seg > button:active:not(:disabled, [aria-disabled="true"]),
+  .sd-seg > label:active:not(:has(:disabled)) {
+    transform: translateY(1px);
+  }
+  .sd-row:is(a, button, [role="button"]):active:not(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
+  }
+  .sd-btn:active,
+  .sd-chip:active,
+  .sd-pill:active,
+  .sd-seg > button:active,
+  .sd-seg > label:active,
+  .sd-row:is(a, button, [role="button"]):active {
+    transition-duration: var(--sd-motion-press);
   }
 }

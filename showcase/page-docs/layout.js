@@ -29,7 +29,7 @@ export default {
     { name: "max-w-column, max-w-narrow, max-w-wide", type: "token", desc: "720px, 560px, and 1024px, from <code>--container-*</code>." },
     { name: "sd-desktop-only, sd-phone-only", type: "class", desc: "Hide an element below 48rem, or from 48rem up." },
     { name: "sd-sr-only", type: "class", desc: "Text for screen readers that is not shown." },
-    { name: "animate-slide-in, animate-fade-in, animate-rise-in", type: "class", desc: "Entrance animations: 180ms, 160ms, and 160ms on <code>--ease-out</code>." },
+    { name: "animate-slide-in, animate-fade-in, animate-rise-in", type: "class", desc: "Entrance animations: 180ms on <code>--sd-ease-enter</code>." },
   ],
   a11y: [
     "Use <code>sd-sr-only</code> for text a screen reader needs and a sighted user does not, such as the name of an icon-only control.",
@@ -38,7 +38,7 @@ export default {
     "A link card is one link: give it text that names its destination.",
   ],
   motion: [
-    "Hover, color, and size changes run 120ms; collapse and toast run 160ms; expand and scroll run 200ms; all on <code>ease-out</code>.",
+    "A press answers in 80ms; hover and color changes run 120ms on <code>--ease-out</code>; a layer enters in 180ms and leaves in 120ms; size and place changes run 200ms.",
     "A link card, <code>a.sd-card</code>, changes its fill over 120ms on hover.",
     "<code>sd-expand</code> opens by animating its row height over 200ms.",
     "prefers-reduced-motion shortens every transition and animation to 0.01ms.",

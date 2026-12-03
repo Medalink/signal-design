@@ -36,7 +36,7 @@
     text-underline-offset: 3px;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
-    transition: background-color 120ms var(--ease-out), text-decoration-color 120ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out), text-decoration-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-mark:is(a, [role="button"], [tabindex]) {
     cursor: pointer;
@@ -186,7 +186,7 @@
     text-indent: 0;
     cursor: pointer;
     user-select: none;
-    transition: border-color 120ms var(--ease-out), color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+    transition: border-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out), background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-gutter-block[data-side="start"] > .sd-gutter-marker {
     inset-inline-end: auto;

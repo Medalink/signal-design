@@ -168,7 +168,7 @@ The system rejects the default look of neighboring kits: rounded corners, hand-w
 - Soft depth: tonal steps for regions, a four-step elevation scale for what sits above them. Lines only where they mean something.
 - Monochrome by default; six signal colors, each with one meaning.
 - One text face in two weights (400, 500); Source Code Pro for code and numbers; Literata only for long-form prose.
-- Transitions of 120–200ms; loops are allowed (the ornament sparkle, the typing squares, the rain while work runs).
+- Transitions of 80–200ms, each in a motion role (press, state, enter, exit, move); loops are allowed (the ornament sparkle, the typing squares, the rain while work runs).
 - Four themes from one set of role tokens: ink (default), graphite, paper, auto.
 
 ## Colors
@@ -336,7 +336,7 @@ Faint, still line art behind content (`data-sd-ornaments`): dust by default, or 
 - **Do** color only status, risk and selection, through `data-tone` and the six roles, as small marks.
 - **Do** use one primary button per view.
 - **Do** style state through ARIA and `data-*` attributes (`aria-current`, `aria-pressed`, `data-open`, `data-tone`), and let one writer own each state.
-- **Do** keep transitions at 120–200ms on `cubic-bezier(0.2, 0.8, 0.2, 1)` and only on state change.
+- **Do** give every transition a motion role and only on state change: `--sd-motion-press` (80ms), `--sd-motion-fast` (120ms on `--ease-out`), `--sd-motion-enter` with `--sd-ease-enter` (180ms), `--sd-motion-exit` with `--sd-ease-exit` (120ms), `--sd-motion-move` with `--sd-ease-move` (200ms).
 - **Do** set numbers and code in Source Code Pro with tabular figures.
 - **Do** copy markup from `ai/components.json` and run `signal-design check --a11y` on the result.
 

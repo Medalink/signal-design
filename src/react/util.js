@@ -3,11 +3,31 @@
  * `document`, so every module is safe to import during server rendering.
  */
 import { Fragment, isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { exitTime } from "../js/leave.js";
 
 /** `useLayoutEffect` in the browser; `useEffect` on the server, where layout effects only warn. */
 export const useIsomorphicLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
 
 export const cx = (...parts) => parts.filter(Boolean).join(" ");
+
+/**
+ * Keeps a layer mounted while its exit plays. Returns `[mounted, leaving, ref]`:
+ * render the layer while `mounted`, put `ref` on it and `data-leaving` on it while
+ * `leaving`. It unmounts once the layer's transitions end, at once when it has none.
+ */
+export function usePresence(open) {
+  const [mounted, setMounted] = useState(open);
+  const node = useRef(null);
+  if (open && !mounted) setMounted(true);
+  useEffect(() => {
+    if (open || !mounted) return;
+    const wait = exitTime(node.current);
+    if (!wait) return setMounted(false);
+    const timer = setTimeout(() => setMounted(false), wait);
+    return () => clearTimeout(timer);
+  }, [open, mounted]);
+  return [mounted, mounted && !open, node];
+}
 
 /** `data-autofocus` for a control given `autoFocus`: React focuses the control as it mounts, which a dialog opened later has missed, so the Dialog looks for this attribute instead. */
 export const autofocus = (props) => (props.autoFocus && props["data-autofocus"] === undefined ? { "data-autofocus": "" } : null);

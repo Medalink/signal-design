@@ -210,7 +210,7 @@ window.__sdDialog = { onDialogClick, onDialogKeydown };` });
   // Real mouse moves: a tooltip answers pointer events, and delays are what is under test.
   const group = page.locator("#react-tooltip-group");
   const trigger = (name) => group.getByRole("button", { name, exact: true });
-  const tipsNow = () => page.evaluate(() => [...document.querySelectorAll("body > [role=tooltip]")].map((tip) => tip.textContent));
+  const tipsNow = () => page.evaluate(() => [...document.querySelectorAll("body > [role=tooltip]:not([data-leaving])")].map((tip) => tip.textContent));
   // A timed step finds its target first, so its window is spent on pointer moves, not lookups.
   const centerOf = async (target) => {
     await target.scrollIntoViewIfNeeded();

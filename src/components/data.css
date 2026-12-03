@@ -21,7 +21,7 @@
     min-height: 68px;
     padding: 18px 0 16px 0;
     color: var(--sd-fg);
-    transition: opacity 160ms var(--ease-out), background-color 140ms var(--ease-out);
+    transition: opacity var(--sd-motion-fast) var(--ease-out), background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-row > .sd-dot {
     margin-top: 8px;
@@ -163,7 +163,7 @@
     font-variant-numeric: tabular-nums;
   }
   .sd-table-hover tbody tr {
-    transition: background-color 120ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .sd-table-hover tbody tr:hover {
@@ -322,7 +322,7 @@
     text-align: inherit;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 120ms, box-shadow 160ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out), box-shadow var(--sd-motion-fast) var(--ease-out);
   }
   .sd-shot:is(button, a, [role="button"]):is(:focus-visible) {
     background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
@@ -341,7 +341,7 @@
     color: var(--sd-fg);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 120ms;
+    transition: opacity var(--sd-motion-fast) var(--ease-out);
   }
   .sd-shot-hint > .sd-icon {
     inline-size: 2rem;
@@ -463,7 +463,7 @@
   .sd-table :where(th)[data-sort] {
     cursor: pointer;
     user-select: none;
-    transition: color 120ms var(--ease-out);
+    transition: color var(--sd-motion-fast) var(--ease-out);
   }
   /* A number header keeps its end alignment: sd-num sets it. */
   .sd-table :where(th)[data-sort]:not(.sd-num, [data-num]) {

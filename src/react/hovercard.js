@@ -13,7 +13,7 @@
 import { Fragment, cloneElement, createElement as h, useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { place } from "../js/position.js";
-import { cx, mergeRefs, useControllable, useIsomorphicLayoutEffect } from "./util.js";
+import { cx, mergeRefs, useControllable, useIsomorphicLayoutEffect, usePresence } from "./util.js";
 import { usePredicted } from "./predict.js";
 
 const rectOf = (rect) => ({ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.right - rect.left, height: rect.bottom - rect.top });
@@ -26,7 +26,7 @@ function anchorOf(anchor) {
 }
 
 /** The card: a portal placed beside `anchor.current`, placed again when `at` (a new aim) or the content changes and while the page scrolls or resizes, closed by Escape through `onEscape`. */
-function Card({ id, anchor, at, side, align, label, className, content, onEscape, onPointerEnter, onPointerLeave, ref }) {
+function Card({ id, anchor, at, side, align, label, className, content, leaving, presence, onEscape, onPointerEnter, onPointerLeave, ref }) {
   const node = useRef(null);
 
   useIsomorphicLayoutEffect(() => {
@@ -48,7 +48,7 @@ function Card({ id, anchor, at, side, align, label, className, content, onEscape
   }, [onEscape]);
 
   return createPortal(
-    h("div", { id, ref: mergeRefs(node, ref), role: "tooltip", "aria-label": label, className: cx("sd-hovercard", className), onPointerEnter, onPointerLeave }, content),
+    h("div", { id, ref: mergeRefs(node, ref, presence), role: "tooltip", "aria-label": label, className: cx("sd-hovercard", className), "data-leaving": leaving ? "" : undefined, onPointerEnter, onPointerLeave }, content),
     document.body,
   );
 }
@@ -61,6 +61,7 @@ export function HoverCard({ content, label = "Preview", side = "bottom", align =
   const timer = useRef(0);
   const props = children.props;
   const left = usePredicted(anchor, onPredict);
+  const [mounted, leaving, presence] = usePresence(isOpen);
 
   const cancel = () => clearTimeout(timer.current);
   const later = (next, delay) => {
@@ -90,11 +91,13 @@ export function HoverCard({ content, label = "Preview", side = "bottom", align =
     Fragment,
     null,
     trigger,
-    isOpen &&
+    mounted &&
       typeof document !== "undefined" &&
       h(Card, {
         id,
         ref: card,
+        leaving,
+        presence,
         anchor,
         side,
         align,
@@ -175,16 +178,22 @@ export function HoverCardHost({ closeDelay = 150, className, onOpenChange, ref }
     [id, show, hide],
   );
 
-  if (shown === null || typeof document === "undefined") return null;
+  const [mounted, leaving, presence] = usePresence(isOpen);
+  const last = useRef(shown);
+  if (shown !== null) last.current = shown;
+  const held = shown ?? last.current;
+  if (!mounted || held === null || typeof document === "undefined") return null;
   return h(Card, {
     id,
     anchor,
-    at: shown,
-    side: shown.side,
-    align: shown.align,
-    label: shown.label,
+    at: held,
+    side: held.side,
+    align: held.align,
+    label: held.label,
     className,
-    content: shown.content,
+    content: held.content,
+    leaving,
+    presence,
     onEscape: close,
     onPointerEnter: cancel,
     onPointerLeave: () => hide(),

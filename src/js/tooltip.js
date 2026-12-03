@@ -4,6 +4,7 @@
  * data-sd-tip-side="top|bottom|left|right" picks the side (default top).
  */
 import { place } from "./position.js";
+import { leave } from "./leave.js";
 
 let tip;
 let owner;
@@ -27,7 +28,11 @@ function show(el) {
 
 function hide() {
   owner?.removeAttribute("aria-describedby");
-  tip?.remove();
+  if (tip) {
+    tip.removeAttribute("id");
+    tip.setAttribute("aria-hidden", "true");
+    leave(tip);
+  }
   tip = owner = undefined;
 }
 

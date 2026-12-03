@@ -12,10 +12,11 @@
           <dt>Wide</dt><dd>1024px <code>max-w-wide</code></dd>
         </dl>
         <dl class="sd-kv">
+          <dt>Press</dt><dd>80ms</dd>
           <dt>Fast</dt><dd>120ms hover, color</dd>
-          <dt>Base</dt><dd>160ms collapse, toast</dd>
-          <dt>Slow</dt><dd>200ms expand, scroll</dd>
-          <dt>Ease</dt><dd><code>ease-out</code></dd>
+          <dt>Enter</dt><dd>180ms, slowing down</dd>
+          <dt>Exit</dt><dd>120ms, speeding up</dd>
+          <dt>Move</dt><dd>200ms size, place</dd>
         </dl>
         <div class="grid gap-3 content-start">
           <button type="button" class="sd-btn" data-demo="motion">Replay slide-in</button>
@@ -25,7 +26,7 @@
           </div>
         </div>
       </div>
-      <p class="demo-usage">4px base unit (<code>--spacing</code>) · <code>max-w-column</code> (720px), <code>max-w-narrow</code> (560px), <code>max-w-wide</code> (1024px) · transitions 120ms (hover, color), 160ms (collapse, toast), 200ms (expand, scroll) on <code>ease-out</code> · <code>animate-slide-in</code>, <code>animate-fade-in</code>, <code>animate-rise-in</code> for entrances</p>
+      <p class="demo-usage">4px base unit (<code>--spacing</code>) · <code>max-w-column</code> (720px), <code>max-w-narrow</code> (560px), <code>max-w-wide</code> (1024px) · transitions in motion roles: <code>--sd-motion-press</code> 80ms, <code>--sd-motion-fast</code> 120ms (hover, color), <code>--sd-motion-enter</code> 180ms, <code>--sd-motion-exit</code> 120ms, <code>--sd-motion-move</code> 200ms (size, place) · <code>animate-slide-in</code>, <code>animate-fade-in</code>, <code>animate-rise-in</code> for entrances</p>
     </div>
 
     <div class="demo-block" id="components-layout">

@@ -5,6 +5,8 @@
  * Returns a function that dismisses the toast. Messages are set as text,
  * never parsed as HTML; pass a Node to render markup you built yourself.
  */
+import { leave } from "./leave.js";
+
 let region;
 
 /** The open modal dialog, if any. Where `:modal` is not a selector (WKWebView before Safari 16.4) any open dialog stands in. */
@@ -46,8 +48,7 @@ export function toast(message, { tone, timeout = 2400, action } = {}) {
   const dismiss = () => {
     clearTimeout(timer);
     if (el.dataset.leaving !== undefined) return;
-    el.dataset.leaving = "";
-    setTimeout(() => el.remove(), 160);
+    leave(el);
   };
 
   if (action) {

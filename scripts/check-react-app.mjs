@@ -160,8 +160,10 @@ export async function checkReactApp(page, base) {
           place(box, { x, y }, { side, align });
           const r = box.getBoundingClientRect();
           if (!(r.left <= x && x < r.right && r.top <= y && y < r.bottom)) outside.push(`${x},${y} ${side}/${align} got ${r.left},${r.top}`);
-          // Over its first 120ms a popover is held 4px higher (overlays.css), and the point must stay inside it then too.
-          if (!(r.top - 4 <= y && y < r.bottom - 4)) outside.push(`${x},${y} ${side}/${align} while sliding in, got ${r.left},${r.top}`);
+          const [ox, oy] = box.style.transformOrigin.split(" ").map(parseFloat);
+          const scaled = (v, origin) => origin + (v - origin) * 0.97;
+          const inside = r.left + scaled(0, ox) <= x && x < r.left + scaled(r.width, ox) && r.top + scaled(0, oy) <= y && y < r.top + scaled(r.height, oy);
+          if (!inside) outside.push(`${x},${y} ${side}/${align} while scaling in from ${box.style.transformOrigin}, got ${r.left},${r.top}`);
         }
       }
     }
@@ -184,7 +186,6 @@ export async function checkReactApp(page, base) {
   expect(await page.locator("#react-context-menu").getByRole("button").count() === 0, "the context menu block has no trigger button");
   await page.mouse.click(aim.x, aim.y, { button: "right" });
   expect(await menuOpenAt(true), "a right-click opens the menu with no trigger");
-  // The panel slides in over 120ms, so wait for it to settle on the pointer.
   const settled = await until(([x, y]) => {
     const r = document.querySelector('[role=menu][aria-label="Message actions"]').parentElement.getBoundingClientRect();
     return Math.abs(r.left - x) <= 1 && Math.abs(r.top - y) <= 1;
@@ -246,7 +247,6 @@ export async function checkReactApp(page, base) {
       await page.mouse.move(x, y);
       await page.mouse.down();
       const pressed = await menuOpenAt(true);
-      // Hold the slide-in at its first frame, where the panel is 4px higher, so the release does not depend on how fast this run is.
       await page.evaluate(() => document.querySelector('[role=menu][aria-label="Message actions"]').parentElement.getAnimations().forEach((animation) => {
         animation.pause();
         animation.currentTime = 0;

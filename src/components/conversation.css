@@ -341,7 +341,7 @@
     cursor: pointer;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
-    transition: background-color 120ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-spoiler[aria-expanded="false"] {
     background: var(--sd-line-strong);
@@ -504,7 +504,7 @@
     margin-inline-start: auto;
     color: var(--sd-fg-subtle);
     cursor: pointer;
-    transition: background-color 120ms, color 120ms;
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .sd-file-dl:hover {
@@ -639,7 +639,7 @@
     opacity: 0;
     pointer-events: none;
     transform: translateY(2px);
-    transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
+    transition: opacity var(--sd-motion-fast) var(--ease-out), transform var(--sd-motion-move) var(--sd-ease-move);
   }
   .sd-message:is([data-hover], :has(:focus-visible), :has(> .sd-message-actions > [aria-expanded="true"])) > .sd-message-actions {
     opacity: 1;
@@ -664,7 +664,7 @@
     background: none;
     color: var(--sd-fg-muted);
     cursor: pointer;
-    transition: background-color 120ms, color 120ms;
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-message-actions > button:is(:focus-visible),
   .sd-message-actions > button[aria-expanded="true"] {
@@ -717,7 +717,7 @@
     white-space: pre;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 120ms 300ms;
+    transition: opacity var(--sd-motion-fast) var(--ease-out) 300ms;
   }
   .sd-message-actions > button[data-key]:is(:focus-visible)::after {
     opacity: 1;
@@ -867,7 +867,7 @@
     filter: grayscale(1);
     opacity: 0.55;
     cursor: pointer;
-    transition: opacity 120ms, filter 120ms;
+    transition: opacity var(--sd-motion-fast) var(--ease-out), filter var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .sd-emoji-cats > button:hover {
@@ -1229,7 +1229,7 @@
     font-size: 19px;
     line-height: 1;
     cursor: pointer;
-    transition: background-color 120ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-reactions > button > b {
     font-size: 12px;
@@ -1249,7 +1249,7 @@
   .sd-reactions > .sd-reactions-add {
     color: var(--sd-fg-faint);
     opacity: 0;
-    transition: opacity 120ms;
+    transition: opacity var(--sd-motion-fast) var(--ease-out);
   }
   .sd-reactions > .sd-reactions-add > svg {
     width: 15px;
@@ -1295,7 +1295,7 @@
     font-size: 13px;
     text-align: start;
     cursor: pointer;
-    transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+    transition: border-color var(--sd-motion-fast) var(--ease-out), background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .sd-thread-chip:hover {
@@ -1423,7 +1423,7 @@
     inset: 0;
     background: var(--sd-fg);
     opacity: clamp(0, (var(--progress) - var(--at)) * 1000, 1);
-    transition: opacity 120ms var(--ease-out);
+    transition: opacity var(--sd-motion-fast) var(--ease-out);
   }
   .sd-voice-time {
     min-inline-size: 4ch;
@@ -1447,7 +1447,7 @@
     font-size: var(--text-3xs);
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .sd-voice-speed:hover {
@@ -1657,7 +1657,7 @@
   }
   .sd-composer-row > .sd-btn-ghost.sd-btn-icon {
     color: var(--sd-fg-subtle);
-    transition: background-color 120ms, color 120ms;
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-composer-add[aria-expanded="true"] {
     background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
@@ -1671,7 +1671,7 @@
   }
   .sd-composer-row > .sd-composer-send {
     margin-inline-start: 6px;
-    transition: background-color 120ms, color 120ms, border-color 120ms;
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out), border-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-composer:not([data-recording]):has(textarea:placeholder-shown) .sd-composer-send {
     border-color: transparent;
@@ -2038,7 +2038,7 @@
     width: 16px;
     height: 16px;
     color: var(--sd-fg-faint);
-    transition: transform 120ms;
+    transition: transform var(--sd-motion-move) var(--sd-ease-move);
   }
   .sd-roster-head > button[aria-expanded="false"] svg {
     transform: rotate(-90deg);
@@ -2063,7 +2063,7 @@
     font-size: 15px;
     text-align: start;
     cursor: pointer;
-    transition: background-color 120ms;
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .sd-roster-row:hover {
@@ -2323,14 +2323,14 @@
   @keyframes sd-current-fade { from { border-inline-start-color: var(--sd-fg-subtle); background-color: var(--sd-current-fill); } }
   @keyframes sd-fold { to { max-height: 0; margin-top: 0; padding-block: 0; opacity: 0; } }
   @keyframes sd-jump-in { from { transform: translateY(8px); opacity: 0; } }
-  .sd-message[data-new] { animation: sd-msg-in 200ms var(--ease-out); }
-  :is(.sd-event, .sd-feed-day)[data-new] { animation: sd-fade-up 160ms var(--ease-out); }
-  .sd-message-meta > [data-new] > svg { animation: sd-swap-in 160ms var(--ease-out); }
-  .sd-reactions > button[data-new] { animation: sd-chip-press 160ms var(--ease-out); }
-  .sd-reactions > button[data-new] > b { display: inline-block; animation: sd-count-in 160ms var(--ease-out); }
+  .sd-message[data-new] { animation: sd-msg-in var(--sd-motion-enter) var(--sd-ease-enter); }
+  :is(.sd-event, .sd-feed-day)[data-new] { animation: sd-fade-up var(--sd-motion-enter) var(--sd-ease-enter); }
+  .sd-message-meta > [data-new] > svg { animation: sd-swap-in var(--sd-motion-enter) var(--sd-ease-enter); }
+  .sd-reactions > button[data-new] { animation: sd-chip-press var(--sd-motion-enter) var(--sd-ease-enter); }
+  .sd-reactions > button[data-new] > b { display: inline-block; animation: sd-count-in var(--sd-motion-enter) var(--sd-ease-enter); }
   .sd-message[data-flash] { animation: sd-current-fade 1200ms var(--ease-out); }
-  .sd-message[data-leaving] { overflow: hidden; animation: sd-fold 180ms var(--ease-out) forwards; }
+  .sd-message[data-leaving] { overflow: hidden; animation: sd-fold var(--sd-motion-exit) var(--sd-ease-exit) forwards; }
   .sd-composer-reply,
-  .sd-composer-status > .sd-typing { animation: sd-fade-up 160ms var(--ease-out); }
-  .sd-feed-jump[data-new] { animation: sd-jump-in 140ms var(--ease-out); }
+  .sd-composer-status > .sd-typing { animation: sd-fade-up var(--sd-motion-enter) var(--sd-ease-enter); }
+  .sd-feed-jump[data-new] { animation: sd-jump-in var(--sd-motion-enter) var(--sd-ease-enter); }
 }

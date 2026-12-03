@@ -37,7 +37,7 @@ export default {
     "Toasts and copy feedback are announced; the failure toast names the fallback.",
   ],
   motion: [
-    "Dialogs, popovers, and menus move in 120-200ms.",
+    "Dialogs, popovers, and menus arrive in 180ms from the side of what opened them and leave in 120ms.",
     "prefers-reduced-motion removes the movement; everything still opens and closes.",
   ],
   related: [

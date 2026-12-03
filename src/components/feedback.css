@@ -64,6 +64,9 @@
     gap: 8px;
     max-width: calc(100vw - 32px);
     pointer-events: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
   @media (max-width: 40rem) {
     .sd-toaster {
@@ -83,8 +86,15 @@
     font-size: var(--text-base);
     letter-spacing: 0.02em;
     pointer-events: auto;
-    animation: sd-rise-in 160ms var(--ease-out);
-    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+    opacity: 1;
+    transform: none;
+    transition: opacity var(--sd-motion-enter) var(--sd-ease-enter), transform var(--sd-motion-enter) var(--sd-ease-enter);
+  }
+  @starting-style {
+    .sd-toast {
+      opacity: 0;
+      transform: translateY(8px);
+    }
   }
   .sd-toast[data-tone]::before {
     content: "";
@@ -96,6 +106,8 @@
   .sd-toast[data-leaving] {
     opacity: 0;
     transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity var(--sd-motion-exit) var(--sd-ease-exit), transform var(--sd-motion-exit) var(--sd-ease-exit);
   }
   .sd-toast .sd-btn {
     margin-inline-start: 6px;
@@ -111,7 +123,7 @@
     width: 14px;
     height: 6px;
     background: var(--sd-line-strong);
-    transition: background-color 160ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-cells > i[data-on] {
     background: var(--tone, var(--sd-success));
@@ -133,7 +145,7 @@
     background: var(--tone, var(--sd-fg));
     transform: scaleX(calc(var(--value) / 100));
     transform-origin: left;
-    transition: transform 200ms var(--ease-out);
+    transition: transform var(--sd-motion-move) var(--sd-ease-move);
   }
   /* Unknown amount: a static dashed bar in the pending tone. Nothing moves
      while it waits; set --value and drop data-state once the amount is known. */

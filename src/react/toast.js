@@ -2,7 +2,7 @@
  * Toasts owned by React. `ToastProvider` renders the live region and the
  * toasts; `useToast()` returns the same call as `toast()` from
  * `signal-design/js`. A toast leaves in two steps (`data-leaving` for the
- * 160ms fade, then it is removed), and hovering one holds it on screen. The
+ * exit fade, then it is removed), and hovering one holds it on screen. The
  * region is a manual popover, so it paints above a modal dialog; a toast
  * called while one is open lifts it above that dialog. It is still part of the
  * inert page behind the modal, so it can be read there but not clicked.
@@ -12,7 +12,7 @@ import { Button } from "./button.js";
 import { liftManual, showManual, useIsomorphicLayoutEffect } from "./util.js";
 
 const ToastContext = createContext(null);
-const LEAVE_MS = 160;
+const LEAVE_MS = 140;
 
 /** Whether a modal dialog is open. Where `:modal` is not a selector (WKWebView before Safari 16.4) querySelector throws, and any open dialog stands in. */
 function modalOpen() {

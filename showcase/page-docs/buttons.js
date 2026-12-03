@@ -62,7 +62,7 @@ export default {
     "A kbd hint inside a button is read with its label; put the key last.",
   ],
   motion: [
-    "Hover and press transitions run 120-200ms.",
+    "Hover fades in 120ms. A press moves the button 1px in 80ms and it returns in 120ms.",
     "prefers-reduced-motion stops the transitions; the state change stays visible.",
   ],
   related: [

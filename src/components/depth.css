@@ -30,8 +30,8 @@
   a.sd-event-card,
   a.sd-stat-box {
     transition:
-      box-shadow 160ms var(--ease-out),
-      background-color 120ms var(--ease-out);
+      box-shadow var(--sd-motion-fast) var(--ease-out),
+      background-color var(--sd-motion-fast) var(--ease-out);
   }
   :is(a.sd-card, a.sd-link-card, a.sd-file, button.sd-file, a.sd-event-card, a.sd-stat-box, button.sd-shot):is(:focus-visible) {
     box-shadow: var(--sd-shadow-2);

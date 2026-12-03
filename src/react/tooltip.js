@@ -17,7 +17,7 @@
 import { Fragment, cloneElement, createElement as h, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { place } from "../js/position.js";
-import { cx, mergeRefs, showManual, useControllable } from "./util.js";
+import { cx, mergeRefs, showManual, useControllable, usePresence } from "./util.js";
 import { usePredicted } from "./predict.js";
 
 /** How long after a tip closes, in milliseconds, a different trigger the pointer reaches shows at once. */
@@ -40,6 +40,7 @@ export function Tooltip({ content, side = "top", delay = 0, closeDelay = 0, clas
   const props = children.props;
   const hoverable = closeDelay > 0;
   const left = usePredicted(anchor);
+  const [mounted, leaving, presence] = usePresence(visible);
 
   const stop = () => {
     clearTimeout(wait.current);
@@ -140,14 +141,16 @@ export function Tooltip({ content, side = "top", delay = 0, closeDelay = 0, clas
     Fragment,
     null,
     trigger,
-    visible &&
+    mounted &&
       createPortal(
         h(
           "div",
           {
             id,
-            ref: tip,
+            ref: mergeRefs(tip, presence),
             className: cx("sd-tooltip", className),
+            "data-leaving": leaving ? "" : undefined,
+            "aria-hidden": leaving ? "true" : undefined,
             popover: "manual",
             role: "tooltip",
             "data-hoverable": hoverable ? "" : undefined,

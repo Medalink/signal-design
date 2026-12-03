@@ -101,7 +101,7 @@
     flex-shrink: 0;
     height: var(--shell-head, 4rem);
     color: var(--sd-fg);
-    transition: background-color 120ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .sd-rail-home:hover {
@@ -154,7 +154,7 @@
     text-align: center;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-rail-item > svg {
     width: 26px;
@@ -247,7 +247,7 @@
     text-decoration: none;
     cursor: pointer;
     user-select: none;
-    transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+    transition: border-color var(--sd-motion-fast) var(--ease-out), background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-rail-tile:not(a, button) {
     cursor: default;
@@ -288,7 +288,7 @@
     height: 0;
     translate: 0 -50%;
     background: var(--sd-fg);
-    transition: height 160ms var(--ease-out);
+    transition: height var(--sd-motion-move) var(--sd-ease-move);
   }
   .sd-rail-tile[data-unread]::before {
     height: 10px;
@@ -410,7 +410,7 @@
   }
   /* Sidebar toggles point the way they will move: « collapse, » expand. */
   [data-sd-shell="sidebar"] > svg {
-    transition: transform 160ms var(--ease-out);
+    transition: transform var(--sd-motion-move) var(--sd-ease-move);
   }
   .sd-shell[data-sidebar="collapsed"] [data-sd-shell="sidebar"] > svg {
     transform: scaleX(-1);
@@ -426,7 +426,7 @@
     inset: 0 auto var(--shell-status) var(--shell-rail);
     z-index: 50;
     display: flex;
-    animation: sd-peek-in 160ms var(--ease-out);
+    animation: sd-peek-in var(--sd-motion-enter) var(--sd-ease-enter);
   }
   @keyframes sd-peek-in {
     from { transform: translateX(-12px); opacity: 0; }
@@ -511,7 +511,7 @@
     inset-block: 0;
     inset-inline-start: 12px;
     width: 1px;
-    transition: background-color 120ms var(--ease-out), width 120ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out), width var(--sd-motion-move) var(--sd-ease-move);
   }
   @media (hover: hover) {
     .sd-sidebar-resize:hover::after {
@@ -581,7 +581,7 @@
     border: 0;
     border-block: 3.5px solid transparent;
     border-inline-start: 5px solid currentColor;
-    transition: transform 120ms var(--ease-out);
+    transition: transform var(--sd-motion-move) var(--sd-ease-move);
   }
   .sd-sidebar-group[open] > summary::before {
     content: "";
@@ -610,7 +610,7 @@
     font-size: 1.125rem;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-sidebar-link > svg {
     width: 20px;
@@ -883,7 +883,7 @@
   }
   .sd-shell[data-aside="open"] .sd-shell-aside {
     display: flex;
-    animation: sd-aside-in 180ms var(--ease-out);
+    animation: sd-aside-in var(--sd-motion-enter) var(--sd-ease-enter);
   }
   @keyframes sd-aside-in {
     from { transform: translateX(12px); opacity: 0; }
@@ -935,7 +935,7 @@
     inset: 0;
     z-index: 45;
     background: var(--sd-backdrop);
-    animation: sd-fade-in 160ms var(--ease-out);
+    animation: sd-fade-in var(--sd-motion-enter) var(--sd-ease-enter);
   }
   .sd-shell[data-peek] .sd-shell-scrim,
   .sd-shell[data-drawer] .sd-shell-scrim {
@@ -1002,7 +1002,7 @@
       inset: 0 0 0 auto;
       z-index: 50;
       width: min(var(--shell-aside), calc(100% - var(--shell-rail) - 40px));
-      animation: sd-aside-in 200ms var(--ease-out);
+      animation: sd-aside-in var(--sd-motion-enter) var(--sd-ease-enter);
     }
     .sd-shell[data-aside="open"] .sd-shell-scrim {
       display: block;
@@ -1043,7 +1043,7 @@
       z-index: 50;
       display: flex;
       width: var(--shell-rail);
-      animation: sd-drawer-in 200ms var(--ease-out);
+      animation: sd-drawer-in var(--sd-motion-enter) var(--sd-ease-enter);
     }
     .sd-shell[data-drawer] .sd-sidebar {
       position: absolute;
@@ -1051,7 +1051,7 @@
       z-index: 50;
       display: flex;
       width: min(var(--shell-sidebar), calc(100vw - var(--shell-rail) - 40px));
-      animation: sd-drawer-in 200ms var(--ease-out);
+      animation: sd-drawer-in var(--sd-motion-enter) var(--sd-ease-enter);
     }
     .sd-shell[data-aside="open"] .sd-shell-aside {
       position: absolute;
@@ -1059,7 +1059,7 @@
       z-index: 50;
       display: flex;
       width: min(var(--shell-aside), calc(100vw - 40px));
-      animation: sd-aside-in 200ms var(--ease-out);
+      animation: sd-aside-in var(--sd-motion-enter) var(--sd-ease-enter);
     }
     .sd-shell[data-aside="open"] .sd-shell-scrim {
       display: block;
@@ -1300,7 +1300,7 @@
     background: none;
     color: var(--sd-fg-subtle);
     cursor: default;
-    transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   /* The end group clips at the bar's edges, so the ring goes inside. */
   .sd-window-controls > button:focus-visible {
@@ -1432,7 +1432,7 @@
     background: none;
     color: var(--sd-fg-subtle);
     cursor: pointer;
-    transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-icon-btn[aria-expanded="true"],
   .sd-icon-btn[aria-pressed="true"] {

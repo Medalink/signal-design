@@ -124,7 +124,7 @@
        own tint and stay opaque (see .sd-schedule-label). */
     --row-fill: transparent;
     background: var(--row-fill);
-    transition: background-color 160ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   /* Rows alternate by a faint band instead of a rule. The canvas holds the
      grid and the axis first, so the rows are its odd children and the even
@@ -234,8 +234,8 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     transition:
-      border-color 160ms var(--ease-out),
-      color 160ms var(--ease-out);
+      border-color var(--sd-motion-fast) var(--ease-out),
+      color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-schedule-block:is(:focus) {
     z-index: 2;

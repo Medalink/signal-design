@@ -31,7 +31,7 @@ export default {
     "<code>npx signal-design check &lt;url&gt; --a11y</code> adds an axe WCAG 2.2 AA audit to the rule checks.",
   ],
   motion: [
-    "Transitions run 120-200ms.",
+    "Transitions run 80-200ms, each in a motion role: press, state, enter, exit or move.",
     "Hover shimmers play once per hover. Loops run only while work runs or when turned on.",
     "prefers-reduced-motion stops the loops and the transitions; the state change stays visible.",
   ],

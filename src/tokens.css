@@ -82,14 +82,22 @@
   --container-narrow: 35rem; /* 560px: settings panels, forms */
   --container-wide: 64rem;
 
-  /* Motion: transitions run 120-200ms. */
+  --sd-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --sd-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --sd-ease-move: cubic-bezier(0.4, 0, 0.2, 1);
+  --sd-motion-press: 80ms;
+  --sd-motion-fast: 120ms;
+  --sd-motion-enter: 180ms;
+  --sd-motion-exit: 120ms;
+  --sd-motion-move: 200ms;
+
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --default-transition-duration: 160ms;
+  --ease-in-out: var(--sd-ease-move);
+  --default-transition-duration: var(--sd-motion-fast);
   --default-transition-timing-function: var(--ease-out);
-  --animate-slide-in: sd-slide-in 180ms var(--ease-out);
-  --animate-fade-in: sd-fade-in 160ms var(--ease-out);
-  --animate-rise-in: sd-rise-in 160ms var(--ease-out);
+  --animate-slide-in: sd-slide-in var(--sd-motion-enter) var(--sd-ease-enter);
+  --animate-fade-in: sd-fade-in var(--sd-motion-enter) var(--sd-ease-enter);
+  --animate-rise-in: sd-rise-in var(--sd-motion-enter) var(--sd-ease-enter);
 
   @keyframes sd-slide-in {
     from { transform: translateY(-100%); opacity: 0; }

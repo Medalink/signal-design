@@ -11,8 +11,9 @@
  * it (rounded down, so the point is inside the element). Where the element
  * flips above or left of the point, or shifts off an edge, it overlaps the
  * point instead of ending at it, so the element always contains the point:
- * by 1px, and by SLIDE more above it, so at the very bottom of the viewport the
- * last SLIDE px of the element can lie below it. An explicit positive offset keeps its gap.
+ * by 1px. An explicit positive offset keeps its gap. It also writes `data-side` (the
+ * side it placed on, after any flip) and `transform-origin` (the edge facing the anchor), which
+ * the entrance and exit transforms of a floating layer read.
  * Nothing is placed without a floating element and an anchor.
  *
  * @param {HTMLElement | null} floating  element with position: fixed
@@ -23,7 +24,8 @@ export function place(floating, anchor, { side = "bottom", align = "start", offs
   if (!floating || !anchor) return;
   const a = measure(anchor);
   offset ??= a.point ? 0 : 6;
-  const f = floating.getBoundingClientRect();
+  const box = floating.offsetWidth === undefined ? floating.getBoundingClientRect() : { width: floating.offsetWidth, height: floating.offsetHeight };
+  const f = { width: box.width, height: box.height };
   const vw = document.documentElement.clientWidth;
   const vh = document.documentElement.clientHeight;
   const pad = 8;
@@ -50,21 +52,21 @@ export function place(floating, anchor, { side = "bottom", align = "start", offs
   left = Math.min(Math.max(pad, left), vw - f.width - pad);
   top = Math.min(Math.max(pad, top), vh - f.height - pad);
   if (a.point && offset <= 0) {
-    // Keep the point inside the element however it flipped or shifted. It opens under a pointer that is
-    // released over it next, and a hit test is half-open: the far edge is outside, and so is the edge
-    // while the slide-in holds the element higher. Light dismiss then closes it.
     left = Math.min(Math.max(left, a.left - f.width + 1), a.left);
-    top = Math.min(Math.max(top, a.top - f.height + 1 + SLIDE), a.top);
+    top = Math.min(Math.max(top, a.top - f.height + 1), a.top);
   }
   // Rounded down at a point, so snapping never moves the far edge back to the point.
   const snap = a.point ? Math.floor : Math.round;
   floating.style.left = `${snap(left)}px`;
   floating.style.top = `${snap(top)}px`;
   floating.dataset.side = side;
+  const along = (from, size, lo, hi) => `${Math.min(Math.max((lo + hi) / 2 - from, 0), size)}px`;
+  const [ox, oy] =
+    side === "bottom" || side === "top"
+      ? [along(snap(left), f.width, a.left, a.right), side === "bottom" ? "0px" : `${f.height}px`]
+      : [side === "right" ? "0px" : `${f.width}px`, along(snap(top), f.height, a.top, a.bottom)];
+  floating.style.transformOrigin = `${ox} ${oy}`;
 }
-
-// A popover slides in from this far above its place over its first 120ms (overlays.css).
-const SLIDE = 4;
 
 function measure(anchor) {
   if (typeof anchor.getBoundingClientRect === "function") return anchor.getBoundingClientRect();

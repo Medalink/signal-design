@@ -81,6 +81,15 @@
   .sd-sheet-left {
     margin: 0 auto 0 0;
   }
+  .sd-sheet-left:not([open]) {
+    transform: translateX(-24px);
+  }
+  @starting-style {
+    .sd-sheet-left[open] {
+      opacity: 0;
+      transform: translateX(-24px);
+    }
+  }
   /* Bottom sheet (phone inspectors, pickers): the full width, as tall as its
      content up to --sheet-max (default 85% of the screen), then it scrolls. */
   .sd-sheet-bottom {
@@ -120,22 +129,26 @@
     box-shadow: var(--sd-lift);
     opacity: 1;
     transform: none;
+    transform-origin: top;
     transition:
-      opacity 120ms var(--ease-out),
-      transform 120ms var(--ease-out),
-      overlay 120ms allow-discrete,
-      display 120ms allow-discrete;
+      opacity var(--sd-motion-enter) var(--sd-ease-enter),
+      transform var(--sd-motion-enter) var(--sd-ease-enter),
+      overlay var(--sd-motion-enter) allow-discrete,
+      display var(--sd-motion-enter) allow-discrete;
   }
-  /* The slide-in starts 4px higher. That is SLIDE in src/js/position.js, which keeps a point the panel
-   * opens on inside it while it slides, so change them together. */
   .sd-popover:not(:popover-open) {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: scale(0.97);
+    transition:
+      opacity var(--sd-motion-exit) var(--sd-ease-exit),
+      transform var(--sd-motion-exit) var(--sd-ease-exit),
+      overlay var(--sd-motion-exit) allow-discrete,
+      display var(--sd-motion-exit) allow-discrete;
   }
   @starting-style {
     .sd-popover:popover-open {
       opacity: 0;
-      transform: translateY(-4px);
+      transform: scale(0.97);
     }
   }
   .sd-popover-pad {
@@ -160,10 +173,28 @@
     font-size: var(--text-sm);
     line-height: 1.4;
     pointer-events: none;
-    animation: sd-fade-in 120ms var(--ease-out);
+    opacity: 1;
+    transform: none;
+    transform-origin: bottom;
+    transition:
+      opacity var(--sd-motion-enter) var(--sd-ease-enter),
+      transform var(--sd-motion-enter) var(--sd-ease-enter);
+  }
+  @starting-style {
+    .sd-tooltip {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  .sd-tooltip[data-leaving] {
+    opacity: 0;
+    transform: scale(0.97);
+    transition:
+      opacity var(--sd-motion-exit) var(--sd-ease-exit),
+      transform var(--sd-motion-exit) var(--sd-ease-exit);
   }
   /* A tip that lingers (closeDelay) takes the pointer, so it can be read and selected. */
-  .sd-tooltip[data-hoverable] {
+  .sd-tooltip[data-hoverable]:not([data-leaving]) {
     pointer-events: auto;
   }
 

@@ -176,7 +176,7 @@
   }
   :is(button, a).sd-statusbar-seg {
     cursor: pointer;
-    transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     :is(button, a).sd-statusbar-seg:hover {

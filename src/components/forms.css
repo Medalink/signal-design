@@ -221,7 +221,8 @@
     letter-spacing: var(--tracking-wider);
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out),
+      transform var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .sd-seg > :where(button):hover,
@@ -303,7 +304,7 @@
     font-size: var(--text-sm);
     text-align: start;
     cursor: pointer;
-    transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+    transition: border-color var(--sd-motion-fast) var(--ease-out), background-color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .sd-option:hover {
@@ -347,7 +348,7 @@
     border: 2px solid var(--sd-accent);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 120ms var(--ease-out);
+    transition: opacity var(--sd-motion-fast) var(--ease-out);
   }
   .sd-option::after {
     content: "";
@@ -358,7 +359,7 @@
     height: 10px;
     background: var(--sd-accent);
     opacity: 0;
-    transition: opacity 120ms var(--ease-out);
+    transition: opacity var(--sd-motion-fast) var(--ease-out);
   }
   .sd-option:is([aria-pressed="true"], [aria-checked="true"], :has(> input:checked)) {
     border-color: var(--sd-accent);
@@ -402,7 +403,7 @@
     font-size: var(--text-sm);
     text-align: center;
     cursor: pointer;
-    transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+    transition: border-color var(--sd-motion-fast) var(--ease-out), background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-dropzone[data-dragging] {
     border-color: var(--sd-fg-subtle);

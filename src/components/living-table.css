@@ -33,7 +33,7 @@
     border-inline-end: 1px solid currentColor;
     border-block-end: 1px solid currentColor;
     transform: rotate(45deg);
-    transition: transform 160ms var(--ease-out);
+    transition: transform var(--sd-motion-move) var(--sd-ease-move);
   }
   .sd-living-table[data-mounted] .sd-living-table-group button[aria-expanded="false"]::before {
     transform: rotate(-45deg);
@@ -82,7 +82,7 @@
     background: var(--sd-tone-2);
   }
   .sd-living-table[data-mounted] tbody tr:not(.sd-living-table-group) {
-    transition: background-color 160ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-living-table[data-mounted] tbody tr:not(.sd-living-table-group):nth-child(even) {
     background: color-mix(in srgb, var(--sd-fg) 3%, transparent);
@@ -127,7 +127,7 @@
     width: 4px;
     border-inline: 1px solid var(--sd-fg-subtle);
     background: var(--sd-canvas);
-    transition: border-color 160ms var(--ease-out);
+    transition: border-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-living-table [data-sd-living-resize]:is(:focus-visible)::after,
   .sd-living-table[data-resizing] [data-sd-living-resize]::after {

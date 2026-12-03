@@ -47,7 +47,7 @@
     font-size: var(--text-base);
     cursor: pointer;
     user-select: none;
-    transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .sd-tree-row:hover {
@@ -129,7 +129,7 @@
     border-inline-end: 1px solid currentColor;
     border-block-end: 1px solid currentColor;
     transform: translateX(-1px) rotate(-45deg);
-    transition: transform 120ms var(--ease-out);
+    transition: transform var(--sd-motion-move) var(--sd-ease-move);
   }
   [aria-expanded="true"] > .sd-tree-row > .sd-tree-toggle::before {
     transform: translateY(-1px) rotate(45deg);

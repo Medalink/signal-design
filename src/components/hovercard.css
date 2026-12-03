@@ -24,7 +24,26 @@
     color: var(--sd-fg-muted);
     font-size: var(--text-sm);
     line-height: 1.5;
-    animation: sd-fade-in 120ms var(--ease-out);
+    opacity: 1;
+    transform: none;
+    transform-origin: top;
+    transition:
+      opacity var(--sd-motion-enter) var(--sd-ease-enter),
+      transform var(--sd-motion-enter) var(--sd-ease-enter);
+  }
+  @starting-style {
+    .sd-hovercard {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  .sd-hovercard[data-leaving] {
+    opacity: 0;
+    transform: scale(0.97);
+    pointer-events: none;
+    transition:
+      opacity var(--sd-motion-exit) var(--sd-ease-exit),
+      transform var(--sd-motion-exit) var(--sd-ease-exit);
   }
   .sd-hovercard > :where(:not(:first-child)) {
     margin-block-start: 6px;

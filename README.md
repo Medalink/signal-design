@@ -7,7 +7,7 @@ Tauri apps and plain HTML.
 - **Square corners everywhere**, avatars and checkboxes included.
 - **Soft depth.** Regions differ by tone; cards, menus and dialogs sit above them on a four-step elevation scale (`--sd-shadow-1` to `-4`). No glass, no glow, no shadow written by hand.
 - **Color is for important things:** risk, status, success and selection. Everything else, navigation included, is black, white and grey; focus rings and current nav links are too. The current rail tile, a chosen option card and the command palette's active result take an accent marker.
-- **Motion:** 120–200ms transitions and a one-pass hover shimmer whose speed and curve you set per element. Loops are allowed: the ornament sparkle, and the rain while work runs. `prefers-reduced-motion` turns motion off.
+- **Motion:** every transition takes a role (`--sd-motion-press` 80ms, `-fast` 120ms, `-enter` 180ms, `-exit` 120ms, `-move` 200ms), so a layer leaves faster than it arrives and a press answers first; plus a one-pass hover shimmer whose speed and curve you set per element. Loops are allowed: the ornament sparkle, and the rain while work runs. `prefers-reduced-motion` turns motion off.
 
 ## Install
 
@@ -1546,7 +1546,7 @@ What they take over from `init()`:
   that click put it.
 - **Tabs** are roving: arrows, Home and End move focus and select.
 - **Toasts** are rendered by React inside one live region. A toast fades with
-  `data-leaving` for 160ms before it is removed, and hovering one holds it. The
+  `data-leaving` while its exit plays, then it is removed, and hovering one holds it. The
   region is a manual popover in the top layer, so a toast shows above a modal
   `Dialog`; calling `toast()` while one is open lifts the region above it. A
   dialog that opens over a toast already on screen covers it until the next

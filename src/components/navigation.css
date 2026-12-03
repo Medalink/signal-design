@@ -34,7 +34,7 @@
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: color 120ms var(--ease-out);
+    transition: color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-nav :where(a):is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"]),
   .sd-nav :where(button):is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"]) {
@@ -78,7 +78,7 @@
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: color 120ms var(--ease-out), border-color 120ms var(--ease-out);
+    transition: color var(--sd-motion-fast) var(--ease-out), border-color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .sd-tabs > :where(button):hover,
@@ -163,7 +163,7 @@
   .sd-breadcrumb > li > :where(a),
   .sd-breadcrumb > li > :where(button) {
     cursor: pointer;
-    transition: color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+    transition: color var(--sd-motion-fast) var(--ease-out), background-color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .sd-breadcrumb > li > :where(a):hover,

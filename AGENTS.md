@@ -102,8 +102,14 @@ and `data-sd-prefetch`.
    The one exception is prose to be read at length (a manuscript, an article):
    `font-reading` / `var(--sd-font-reading)`, Literata, with real italics and a
    semibold for strong text. Interface text never uses it.
-6. **Motion.** Transitions run 120–200ms. Loops are allowed, decoration included (the ornament
-   sparkle, the `sd-typing` squares); `prefers-reduced-motion` stops them.
+6. **Motion says what happened.** Every transition takes a role. A press answers in 80ms
+   (`--sd-motion-press`). A state that changes in place (hover, checked, current) fades in
+   120ms (`--sd-motion-fast` on `--ease-out`). A layer arrives in 180ms, slowing down, from
+   the side of what opened it (`--sd-motion-enter`, `--sd-ease-enter`) and leaves in 120ms,
+   speeding up (`--sd-motion-exit`, `--sd-ease-exit`). What changes size or place takes 200ms
+   (`--sd-motion-move`, `--sd-ease-move`). Nothing bounces. Write the tokens, not durations.
+   Loops are allowed, decoration included (the ornament sparkle, the `sd-typing` squares);
+   `prefers-reduced-motion` stops them.
 7. **Style state, not classes.** The JS writes ARIA and `data-*` (`aria-pressed`,
    `aria-expanded`, `aria-current`, `aria-selected`, `data-open`, `data-tone`);
    the CSS keys on those. Set the same attributes from your own code to drive state.
