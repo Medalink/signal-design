@@ -129,14 +129,16 @@
     content: "";
     position: absolute;
     inset: 0 auto 0 0;
-    width: calc(var(--value) * 1%);
+    width: 100%;
     background: var(--tone, var(--sd-fg));
-    transition: width 200ms var(--ease-out);
+    transform: scaleX(calc(var(--value) / 100));
+    transform-origin: left;
+    transition: transform 200ms var(--ease-out);
   }
   /* Unknown amount: a static dashed bar in the pending tone. Nothing moves
      while it waits; set --value and drop data-state once the amount is known. */
   .sd-progress[data-state="indeterminate"]::before {
-    width: 100%;
+    transform: none;
     border-block-start: 4px dashed var(--tone, var(--sd-pending));
     background: none;
   }

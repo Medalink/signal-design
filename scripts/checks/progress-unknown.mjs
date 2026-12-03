@@ -11,10 +11,10 @@ export default async function checkProgressUnknown(page, where, fail) {
     bar.append(probe);
     const pending = getComputedStyle(probe).color;
     probe.remove();
-    const unknown = { laidOut: bar.clientWidth > 100, full: Math.abs(parseFloat(fill().width) - bar.clientWidth) <= 1, dashed: fill().borderTopStyle === "dashed", pending: fill().borderTopColor === pending, still: fill().animationName === "none" };
+    const unknown = { laidOut: bar.clientWidth > 100, full: Math.abs(parseFloat(fill().width) - bar.clientWidth) <= 1 && fill().transform === "none", dashed: fill().borderTopStyle === "dashed", pending: fill().borderTopColor === pending, still: fill().animationName === "none" };
     bar.removeAttribute("data-state");
     bar.style.setProperty("--value", "30");
-    const atValue = () => Math.abs(parseFloat(fill().width) - bar.clientWidth * 0.3) <= 1;
+    const atValue = () => Math.abs(new DOMMatrix(fill().transform).a - 0.3) <= 0.01;
     for (const end = performance.now() + 2000; !atValue() && performance.now() < end; ) await new Promise((r) => setTimeout(r, 20));
     const known = { value: atValue(), plain: fill().borderTopWidth === "0px" };
     bar.dataset.state = "indeterminate";
