@@ -105,6 +105,7 @@
     "prepack": "pnpm build:css",
     "check": "node scripts/check.mjs",
     "perf": "node scripts/perf.mjs",
+    "perf:lab": "node scripts/perf-lab.mjs",
     "a11y": "node scripts/a11y.mjs",
     "score": "node scripts/score.mjs",
     "ux": "node scripts/ux/run.mjs",

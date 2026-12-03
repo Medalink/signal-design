@@ -12,7 +12,7 @@
  * emoji is a picture that color cannot dim.
  */
 @layer components {
-  :is(
+  button:disabled:is(
     .sd-icon-btn,
     .sd-rail-tile,
     .sd-roster-row,
@@ -31,14 +31,34 @@
     .sd-sidebar-link,
     .sd-gutter-marker,
     .sd-statusbar-seg
-  ):is(:disabled, [aria-disabled="true"]) {
+  ),
+  [aria-disabled="true"]:is(
+    .sd-icon-btn,
+    .sd-rail-tile,
+    .sd-roster-row,
+    .sd-roster-more,
+    .sd-roster-head > button,
+    .sd-reactions > button,
+    .sd-thread-chip,
+    .sd-message-ref,
+    .sd-tasklist-add,
+    .sd-voice-play,
+    .sd-voice-speed,
+    .sd-suggest-command,
+    .sd-file,
+    .sd-shot,
+    .sd-item,
+    .sd-sidebar-link,
+    .sd-gutter-marker,
+    .sd-statusbar-seg
+  ) {
     color: var(--sd-fg-faint);
     opacity: 1;
     pointer-events: none;
   }
   /* Words inside take the faint color too, past their own greys. Pictures,
      avatars and status marks (a count, a badge, a toned word) keep theirs. */
-  :is(
+  button:disabled:is(
     .sd-icon-btn,
     .sd-rail-tile,
     .sd-roster-row,
@@ -57,7 +77,27 @@
     .sd-sidebar-link,
     .sd-gutter-marker,
     .sd-statusbar-seg
-  ):is(:disabled, [aria-disabled="true"]) :not(svg, svg *, img, .sd-avatar, .sd-avatar *, .sd-badge, .sd-badge-count, .sd-count, [data-tone], [data-tone] *) {
+  ) :not(svg, svg *, img, .sd-avatar, .sd-avatar *, .sd-badge, .sd-badge-count, .sd-count, [data-tone], [data-tone] *),
+  [aria-disabled="true"]:is(
+    .sd-icon-btn,
+    .sd-rail-tile,
+    .sd-roster-row,
+    .sd-roster-more,
+    .sd-roster-head > button,
+    .sd-reactions > button,
+    .sd-thread-chip,
+    .sd-message-ref,
+    .sd-tasklist-add,
+    .sd-voice-play,
+    .sd-voice-speed,
+    .sd-suggest-command,
+    .sd-file,
+    .sd-shot,
+    .sd-item,
+    .sd-sidebar-link,
+    .sd-gutter-marker,
+    .sd-statusbar-seg
+  ) :not(svg, svg *, img, .sd-avatar, .sd-avatar *, .sd-badge, .sd-badge-count, .sd-count, [data-tone], [data-tone] *) {
     color: var(--sd-fg-faint);
   }
   /* A flow job sits on a lifted fill where faint text falls under 4.5:1. */
@@ -66,7 +106,7 @@
     opacity: 1;
     pointer-events: none;
   }
-  :is(
+  button:disabled:is(
     .sd-icon-btn,
     .sd-rail-tile,
     .sd-roster-row,
@@ -87,7 +127,73 @@
     .sd-statusbar-seg,
     .sd-flow-job,
     .sd-tabs > button
-  ):is(:disabled, [aria-disabled="true"]) :is(svg, img) {
+  ) svg,
+  [aria-disabled="true"]:is(
+    .sd-icon-btn,
+    .sd-rail-tile,
+    .sd-roster-row,
+    .sd-roster-more,
+    .sd-roster-head > button,
+    .sd-reactions > button,
+    .sd-thread-chip,
+    .sd-message-ref,
+    .sd-tasklist-add,
+    .sd-voice-play,
+    .sd-voice-speed,
+    .sd-suggest-command,
+    .sd-file,
+    .sd-shot,
+    .sd-item,
+    .sd-sidebar-link,
+    .sd-gutter-marker,
+    .sd-statusbar-seg,
+    .sd-flow-job,
+    .sd-tabs > button
+  ) svg,
+  button:disabled:is(
+    .sd-icon-btn,
+    .sd-rail-tile,
+    .sd-roster-row,
+    .sd-roster-more,
+    .sd-roster-head > button,
+    .sd-reactions > button,
+    .sd-thread-chip,
+    .sd-message-ref,
+    .sd-tasklist-add,
+    .sd-voice-play,
+    .sd-voice-speed,
+    .sd-suggest-command,
+    .sd-file,
+    .sd-shot,
+    .sd-item,
+    .sd-sidebar-link,
+    .sd-gutter-marker,
+    .sd-statusbar-seg,
+    .sd-flow-job,
+    .sd-tabs > button
+  ) img,
+  [aria-disabled="true"]:is(
+    .sd-icon-btn,
+    .sd-rail-tile,
+    .sd-roster-row,
+    .sd-roster-more,
+    .sd-roster-head > button,
+    .sd-reactions > button,
+    .sd-thread-chip,
+    .sd-message-ref,
+    .sd-tasklist-add,
+    .sd-voice-play,
+    .sd-voice-speed,
+    .sd-suggest-command,
+    .sd-file,
+    .sd-shot,
+    .sd-item,
+    .sd-sidebar-link,
+    .sd-gutter-marker,
+    .sd-statusbar-seg,
+    .sd-flow-job,
+    .sd-tabs > button
+  ) img {
     opacity: 0.45;
   }
 }

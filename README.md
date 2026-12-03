@@ -2117,7 +2117,8 @@ pnpm install
 pnpm dev          # showcase at http://localhost:5178
 pnpm build:css    # dist/signal.css + dist/fonts
 node scripts/check.mjs http://localhost:5178/
-pnpm perf          # load, idle, scroll and theme cost per page, CPU slowed 4x
+pnpm perf          # load, idle, scroll and theme cost per page, CPU slowed 4x (--headless opens no window)
+pnpm perf:lab      # bytes, init() time, input-to-frame latency, style cost and the costliest selectors, headless
 pnpm a11y          # axe-core audit of every page, theme and width
 ```
 

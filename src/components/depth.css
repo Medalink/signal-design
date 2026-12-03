@@ -1,26 +1,24 @@
 @layer components {
-  :where(
-    .sd-panel,
-    .sd-card,
-    .sd-stat-box,
-    .sd-shot,
-    .sd-note,
-    .sd-callout,
-    .sd-empty,
-    .sd-banner,
-    .sd-file,
-    .sd-link-card,
-    .sd-poll,
-    .sd-event-card,
-    .sd-tasklist,
-    .sd-tile,
-    .sd-catchup,
-    .sd-voice,
-    .sd-composer,
-    .sd-checklist,
-    .sd-living-table,
-    .sd-manuscript-page
-  ) {
+  :where(.sd-panel),
+  :where(.sd-card),
+  :where(.sd-stat-box),
+  :where(.sd-shot),
+  :where(.sd-note),
+  :where(.sd-callout),
+  :where(.sd-empty),
+  :where(.sd-banner),
+  :where(.sd-file),
+  :where(.sd-link-card),
+  :where(.sd-poll),
+  :where(.sd-event-card),
+  :where(.sd-tasklist),
+  :where(.sd-tile),
+  :where(.sd-catchup),
+  :where(.sd-voice),
+  :where(.sd-composer),
+  :where(.sd-checklist),
+  :where(.sd-living-table),
+  :where(.sd-manuscript-page) {
     box-shadow: var(--sd-shadow-1);
   }
   a.sd-card,
@@ -33,11 +31,23 @@
       box-shadow var(--sd-motion-fast) var(--ease-out),
       background-color var(--sd-motion-fast) var(--ease-out);
   }
-  :is(a.sd-card, a.sd-link-card, a.sd-file, button.sd-file, a.sd-event-card, a.sd-stat-box, button.sd-shot):is(:focus-visible) {
+  a.sd-card:focus-visible,
+  a.sd-link-card:focus-visible,
+  a.sd-file:focus-visible,
+  button.sd-file:focus-visible,
+  a.sd-event-card:focus-visible,
+  a.sd-stat-box:focus-visible,
+  button.sd-shot:focus-visible {
     box-shadow: var(--sd-shadow-2);
   }
   @media (hover: hover) {
-    :is(a.sd-card, a.sd-link-card, a.sd-file, button.sd-file, a.sd-event-card, a.sd-stat-box, button.sd-shot):hover {
+    a.sd-card:hover,
+    a.sd-link-card:hover,
+    a.sd-file:hover,
+    button.sd-file:hover,
+    a.sd-event-card:hover,
+    a.sd-stat-box:hover,
+    button.sd-shot:hover {
       box-shadow: var(--sd-shadow-2);
     }
   }

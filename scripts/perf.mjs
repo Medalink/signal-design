@@ -2,7 +2,10 @@
  * Performance pass over the showcase pages, in a real (headed) Chromium with
  * the GPU on and the CPU slowed down to stand in for a modest laptop.
  *
- *   node scripts/perf.mjs [baseUrl] [--throttle 4] [--pages index,lib-color,chat] [--jobs 4]
+ *   node scripts/perf.mjs [baseUrl] [--throttle 4] [--pages index,lib-color,chat] [--jobs 4] [--headless]
+ *
+ * --headless runs the same pass in a headless browser (no window opens); the
+ * default stays headed so the lab ring's numbers stay comparable.
  *
  * Pages run in --jobs separate browsers side by side (default: one per 8 CPUs,
  * at most 4). The CPU slowdown is per page, so a browser with its own cores
@@ -29,7 +32,8 @@ const PAGES = Object.fromEntries(ALL.map((p) => [keyOf(p), p.file]));
 const only = opt("pages", Object.keys(PAGES).join(",")).split(",");
 const jobs = Math.max(1, Math.min(only.length, Number(opt("jobs", Math.min(4, Math.floor(availableParallelism() / 8))))));
 
-const launch = () => chromium.launch({ headless: false, args: ["--enable-gpu", "--ignore-gpu-blocklist"] });
+const headless = args.includes("--headless");
+const launch = () => chromium.launch({ headless, args: ["--enable-gpu", "--ignore-gpu-blocklist"] });
 
 /** Main-thread time spent while `run` happens, from Chrome's counters. */
 async function mainThread(cdp, run) {
