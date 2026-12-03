@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.5 (2026-12-03)
+
+### Changed
+- The shift rule's first window starts at the first shift
+
 ## 1.5.4 (2026-12-03)
 
 ### Changed
