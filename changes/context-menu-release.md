@@ -1,2 +1,0 @@
-### Fixed
-- A context menu closed as the mouse button was released in Safari and other WebKit views (and wherever a right-click opens the menu on the press). The scale-in added in 1.5.4 started the menu a few pixels away from the pointer, so the release landed outside it and light dismiss closed it. A menu opened at a point now overlaps the pointer by 2px and scales in around the pointer itself, in `place()` and in `data-sd-contextmenu`.
