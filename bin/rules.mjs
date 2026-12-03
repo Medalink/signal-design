@@ -319,7 +319,7 @@ export function labelRule() {
  */
 export function hoverRule() {
   const found = new Set();
-  const guard = /\((any-)?hover:\s*hover\)/;
+  const guard = /(?<!not\s*)\((any-)?hover(\s*:\s*hover)?\)|\bnot\s*\((any-)?hover\s*:\s*none\)/;
   const withoutNot = (selector) => {
     let out = "";
     for (let i = 0; i < selector.length; i++) {

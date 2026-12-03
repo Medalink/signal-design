@@ -250,13 +250,15 @@ a.child:hover > span{opacity:1}
 @media (hover:none){.none:hover{background:var(--sd-field-fill)}}
 @media (hover: hover){.guarded:hover{background:var(--sd-field-fill)}}
 @media (any-hover: hover){.any:hover{background:var(--sd-field-fill)}}
+@media (hover){.boolean:hover{background:var(--sd-field-fill)}}
+@media not (hover: none){.not-none:hover{background:var(--sd-field-fill)}}
 @media (hover: hover) and (min-width:1px){.guarded-sized:hover{background:var(--sd-field-fill)}}
 @media (hover: hover){@media (min-width:1px){.inner:hover{background:var(--sd-field-fill)}}}
 @media (hover: hover){@layer sample{.in-layer:hover{background:var(--sd-field-fill)}}}
 @media (hover:hover){.hover\\:bg-fill:hover{background:var(--sd-field-fill)}}
 @layer utilities{@media (hover:hover){.hover\\:text-muted:hover{color:var(--sd-fg-muted)}}}
 </style>`,
-      body: `<p class="bare pair pair-two excluded parent layered supported sized none guarded any guarded-sized inner in-layer hover:bg-fill hover:text-muted">Item</p>`,
+      body: `<p class="bare pair pair-two excluded parent layered supported sized none guarded any boolean not-none guarded-sized inner in-layer hover:bg-fill hover:text-muted">Item</p>`,
     }),
     lines: [
       ["hover: .bare:hover in inline style", "stays on after a tap", "@media (hover: hover)"],
