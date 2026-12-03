@@ -97,7 +97,7 @@ export async function checkReactApp(page, base) {
     return out;
   }, `${base}@fs/${apiPath}`);
   expect(!placed.threw, `place ignores a missing anchor or element, got: ${placed.threw}`);
-  expect(placed.point.join() === "300px,200px", `a point is the corner of the placed element, got ${placed.point}`);
+  expect(placed.point.join() === "298px,198px", `a placed element overlaps its point by 2px, got ${placed.point}`);
   expect(placed.rect.join() === "100px,126px" && placed.virtual.join() === placed.rect.join(), `a rect and an object with getBoundingClientRect place alike, got ${placed.rect} and ${placed.virtual}`);
   expect(placed.pointOffset.join() === "300px,210px", `an explicit offset applies to a point, got ${placed.pointOffset}`);
   expect(parseInt(placed.above[1]) + 50 <= 900, `near the bottom edge the element flips above the point, got ${placed.above}`);
@@ -188,9 +188,9 @@ export async function checkReactApp(page, base) {
   expect(await menuOpenAt(true), "a right-click opens the menu with no trigger");
   const settled = await until(([x, y]) => {
     const r = document.querySelector('[role=menu][aria-label="Message actions"]').parentElement.getBoundingClientRect();
-    return Math.abs(r.left - x) <= 1 && Math.abs(r.top - y) <= 1;
+    return x - r.left >= 1 && x - r.left <= 3 && y - r.top >= 1 && y - r.top <= 3;
   }, [aim.x, aim.y]);
-  expect(settled, `the menu's corner sits on the pointer, wanted ${JSON.stringify(aim)}, got ${JSON.stringify(await menuBox())}`);
+  expect(settled, `the menu's corner sits 2px up and left of the pointer, wanted ${JSON.stringify(aim)}, got ${JSON.stringify(await menuBox())}`);
   expect(await until(() => document.activeElement?.textContent.startsWith("Reply"), null), `the first item has focus, got ${await focused()}`);
   await page.keyboard.press("ArrowDown");
   expect((await focused()).startsWith("Copy text"), `ArrowDown moves to the next item, got ${await focused()}`);
@@ -198,7 +198,7 @@ export async function checkReactApp(page, base) {
   expect((await focused()).startsWith("Delete"), `End jumps to the last item, got ${await focused()}`);
   const further = { x: cardBox.x + cardBox.width - 12, y: cardBox.y + 12 };
   await page.mouse.click(further.x, further.y, { button: "right" });
-  expect(await until((x) => Math.abs(document.querySelector('[role=menu][aria-label="Message actions"]').parentElement.getBoundingClientRect().left - x) <= 1, further.x), "a second right-click moves the open menu to the new pointer");
+  expect(await until((x) => Math.abs(document.querySelector('[role=menu][aria-label="Message actions"]').parentElement.getBoundingClientRect().left + 2 - x) <= 1, further.x), "a second right-click moves the open menu to the new pointer");
   expect((await menuBox()).open, "the menu stays open after the second right-click");
   await page.keyboard.press("Escape");
   expect(await menuOpenAt(false), "Escape closes the menu");

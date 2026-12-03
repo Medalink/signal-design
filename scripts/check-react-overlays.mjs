@@ -413,7 +413,7 @@ window.__sdDialog = { onDialogClick, onDialogKeydown };` });
   const menuIs = (open) => until(([sel, on]) => document.querySelector(sel).parentElement.matches(":popover-open") === on, [menu, open]);
   const menuNear = (x, y) => until(([sel, x, y]) => {
     const r = document.querySelector(sel).parentElement.getBoundingClientRect();
-    return Math.abs(r.left - x) <= 1 && Math.abs(r.top - y) <= 5;
+    return Math.abs(r.left + 2 - x) <= 1 && Math.abs(r.top + 2 - y) <= 5;
   }, [menu, x, y]);
   const cover = (skew) => page.evaluate((skew) => {
     document.getElementById("press-cover")?.remove();

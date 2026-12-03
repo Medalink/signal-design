@@ -38,7 +38,7 @@ export function PopoverTrigger({ children, haspopup }) {
 /**
  * The panel, placed next to its trigger on `side` and `align` and flipped at
  * the viewport edge. `anchor` places it beside something else instead, and
- * wins over the trigger: a `{ x, y }` point (the panel's corner sits on it, and
+ * wins over the trigger: a `{ x, y }` point (the panel's corner sits 2px up and left of it, and
  * it still contains the point where it flips or shifts at an edge), a rect, or
  * an element or object with `getBoundingClientRect`. `initialFocus` is a
  * selector for the element to focus on open.

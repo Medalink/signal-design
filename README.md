@@ -1536,7 +1536,7 @@ What they take over from `init()`:
   instead: a `{ x, y }` point, a rect, or an element or object with
   `getBoundingClientRect`. For a context menu keep the pointer in state, set it
   in `onContextMenu` (after `preventDefault()`) together with `open`, and pass
-  `anchor={point}`. The menu's corner sits on the point. It opens above the
+  `anchor={point}`. The menu's corner sits 2px up and left of the point. It opens above the
   point or shifts at the viewport edge, and then it overlaps the point by a few
   pixels, so the point is always inside the menu: on macOS and Linux the
   `contextmenu` event fires on mouse down, and releasing the button outside

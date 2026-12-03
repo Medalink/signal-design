@@ -7,12 +7,13 @@
  * ({ left, top } with right and bottom or width and height; a missing right or
  * bottom is left or top plus the width or height, or just left or top without
  * one) or a point ({ x, y }). A point has no size to
- * clear, so the default offset is 0 and the floating element's corner sits on
- * it (rounded down, so the point is inside the element). Where the element
- * flips above or left of the point, or shifts off an edge, it overlaps the
- * point instead of ending at it, so the element always contains the point:
- * by 1px. An explicit positive offset keeps its gap. It also writes `data-side` (the
- * side it placed on, after any flip) and `transform-origin` (the edge facing the anchor), which
+ * clear, so the default offset is 0 and the floating element overlaps it by
+ * INSIDE px on both axes, however it flipped or shifted. The element opens
+ * under a pointer that is released over it next, and a release outside it
+ * is a light dismiss, so the point has to be inside the element while it
+ * scales in too: its `transform-origin` is the point itself. An explicit
+ * positive offset keeps its gap. For every other anchor it writes `data-side` (the
+ * side it placed on, after any flip) and a `transform-origin` on the edge facing the anchor, which
  * the entrance and exit transforms of a floating layer read.
  * Nothing is placed without a floating element and an anchor.
  *
@@ -20,6 +21,8 @@
  * @param {Element | { getBoundingClientRect(): object } | { left: number, top: number, right?: number, bottom?: number, width?: number, height?: number } | { x: number, y: number } | null} anchor
  * @param {{side?: "bottom"|"top"|"left"|"right", align?: "start"|"center"|"end", offset?: number}} [opts]
  */
+export const INSIDE = 2;
+
 export function place(floating, anchor, { side = "bottom", align = "start", offset } = {}) {
   if (!floating || !anchor) return;
   const a = measure(anchor);
@@ -51,9 +54,10 @@ export function place(floating, anchor, { side = "bottom", align = "start", offs
 
   left = Math.min(Math.max(pad, left), vw - f.width - pad);
   top = Math.min(Math.max(pad, top), vh - f.height - pad);
-  if (a.point && offset <= 0) {
-    left = Math.min(Math.max(left, a.left - f.width + 1), a.left);
-    top = Math.min(Math.max(top, a.top - f.height + 1), a.top);
+  const under = a.point && offset <= 0;
+  if (under) {
+    left = Math.min(Math.max(left, a.left - f.width + INSIDE), a.left - INSIDE);
+    top = Math.min(Math.max(top, a.top - f.height + INSIDE), a.top - INSIDE);
   }
   // Rounded down at a point, so snapping never moves the far edge back to the point.
   const snap = a.point ? Math.floor : Math.round;
@@ -61,8 +65,9 @@ export function place(floating, anchor, { side = "bottom", align = "start", offs
   floating.style.top = `${snap(top)}px`;
   floating.dataset.side = side;
   const along = (from, size, lo, hi) => `${Math.min(Math.max((lo + hi) / 2 - from, 0), size)}px`;
-  const [ox, oy] =
-    side === "bottom" || side === "top"
+  const [ox, oy] = under
+    ? [`${a.left - snap(left)}px`, `${a.top - snap(top)}px`]
+    : side === "bottom" || side === "top"
       ? [along(snap(left), f.width, a.left, a.right), side === "bottom" ? "0px" : `${f.height}px`]
       : [side === "right" ? "0px" : `${f.width}px`, along(snap(top), f.height, a.top, a.bottom)];
   floating.style.transformOrigin = `${ox} ${oy}`;

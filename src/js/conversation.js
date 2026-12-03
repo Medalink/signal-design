@@ -36,6 +36,7 @@
  */
 
 import { getLabel } from "./labels.js";
+import { INSIDE } from "./position.js";
 
 /* ---- Reactions, polls and spoilers -------------------------------------- */
 
@@ -223,11 +224,13 @@ function openContextMenu(target, x, y) {
   if (!menu) return;
   if (menu.matches(":popover-open")) menu.hidePopover();
   menu.showPopover();
-  const r = menu.getBoundingClientRect();
   const vw = document.documentElement.clientWidth;
   const vh = document.documentElement.clientHeight;
-  menu.style.left = `${Math.min(x, vw - r.width - 8)}px`;
-  menu.style.top = `${Math.min(y, vh - r.height - 8)}px`;
+  const left = Math.min(x - INSIDE, vw - menu.offsetWidth - 8);
+  const top = Math.min(y - INSIDE, vh - menu.offsetHeight - 8);
+  menu.style.left = `${left}px`;
+  menu.style.top = `${top}px`;
+  menu.style.transformOrigin = `${x - left}px ${y - top}px`;
   menu.querySelector('[role^="menuitem"], [role="option"]')?.focus();
   menu.dispatchEvent(new CustomEvent("sd:contextmenu", { bubbles: true, detail: { target } }));
 }

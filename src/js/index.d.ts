@@ -472,7 +472,7 @@ export type PlaceAnchor =
   | { x: number; y: number };
 /**
  * Places a `position: fixed` element beside the anchor, flipped to the other side at the viewport edge.
- * A point has no size, so its default `offset` is 0 and the element's corner sits on it (6 otherwise).
+ * A point has no size, so its default `offset` is 0 and the element's corner sits 2px up and left of it (6 otherwise).
  * Where the element flips above or left of the point or shifts at an edge it overlaps the point by a few pixels, so it always contains it.
  * Nothing happens when the element or the anchor is null.
  */
