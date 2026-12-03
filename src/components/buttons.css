@@ -33,8 +33,10 @@
       color 120ms var(--ease-out),
       opacity 120ms var(--ease-out);
   }
-  .sd-btn:hover {
-    --btn-bg: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+  @media (hover: hover) {
+    .sd-btn:hover {
+      --btn-bg: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+    }
   }
   .sd-btn:active {
     transform: translateY(1px);
@@ -47,10 +49,12 @@
     --btn-shadow: none;
     font-weight: var(--font-weight-semibold);
   }
-  .sd-btn-primary:hover {
-    --btn-bg: var(--sd-primary);
-    --btn-border: transparent;
-    opacity: 0.88;
+  @media (hover: hover) {
+    .sd-btn-primary:hover {
+      --btn-bg: var(--sd-primary);
+      --btn-border: transparent;
+      opacity: 0.88;
+    }
   }
 
   /* Toned hairline: danger = Reject, success = Approve in a green-first app. */
@@ -60,18 +64,22 @@
     --btn-shadow: none;
     --btn-border: color-mix(in srgb, var(--tone) calc(40% + var(--sd-outline-boost)), transparent);
   }
-  .sd-btn[data-tone]:hover {
-    --btn-bg: color-mix(in srgb, var(--tone) 8%, transparent);
-    --btn-border: color-mix(in srgb, var(--tone) calc(70% + var(--sd-outline-boost)), transparent);
+  @media (hover: hover) {
+    .sd-btn[data-tone]:hover {
+      --btn-bg: color-mix(in srgb, var(--tone) 8%, transparent);
+      --btn-border: color-mix(in srgb, var(--tone) calc(70% + var(--sd-outline-boost)), transparent);
+    }
   }
   .sd-btn-primary[data-tone] {
     --btn-fg: var(--sd-canvas);
     --btn-bg: var(--tone);
     --btn-border: transparent;
   }
-  .sd-btn-primary[data-tone]:hover {
-    --btn-bg: var(--tone);
-    --btn-border: transparent;
+  @media (hover: hover) {
+    .sd-btn-primary[data-tone]:hover {
+      --btn-bg: var(--tone);
+      --btn-border: transparent;
+    }
   }
 
   .sd-btn-ghost {
@@ -79,9 +87,11 @@
     --btn-border: transparent;
     --btn-shadow: none;
   }
-  .sd-btn-ghost:hover {
-    --btn-bg: color-mix(in srgb, var(--sd-fg) 6%, transparent);
-    --btn-border: transparent;
+  @media (hover: hover) {
+    .sd-btn-ghost:hover {
+      --btn-bg: color-mix(in srgb, var(--sd-fg) 6%, transparent);
+      --btn-border: transparent;
+    }
   }
 
   /* Text-only action, e.g. "Reset to defaults". */
@@ -96,10 +106,12 @@
     text-decoration-color: var(--sd-line-strong);
     text-underline-offset: 3px;
   }
-  .sd-btn-link:hover {
-    --btn-bg: transparent;
-    --btn-border: transparent;
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-btn-link:hover {
+      --btn-bg: transparent;
+      --btn-border: transparent;
+      color: var(--sd-fg);
+    }
   }
 
   .sd-btn-sm {
@@ -182,10 +194,15 @@
     display: inline-flex;
     gap: 1px;
   }
-  .sd-btn-group > .sd-btn:hover,
   .sd-btn-group > .sd-btn:focus-visible {
     position: relative;
     z-index: 1;
+  }
+  @media (hover: hover) {
+    .sd-btn-group > .sd-btn:hover {
+      position: relative;
+      z-index: 1;
+    }
   }
 
   /* A row of actions. Icon buttons stretch so a glyph-only button matches

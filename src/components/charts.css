@@ -259,9 +259,11 @@
     outline: 1px dashed var(--sd-line);
     outline-offset: -1px;
   }
-  .sd-heatmap > i:hover {
-    outline: 1px solid var(--sd-fg);
-    outline-offset: -1px;
+  @media (hover: hover) {
+    .sd-heatmap > i:hover {
+      outline: 1px solid var(--sd-fg);
+      outline-offset: -1px;
+    }
   }
   /* Less → more key under a heatmap. */
   .sd-heatmap-key {
@@ -352,9 +354,11 @@
   .sd-uptime > i[data-state="none"] {
     background: var(--sd-line-strong);
   }
-  .sd-uptime > i:hover {
-    outline: 1px solid var(--sd-fg);
-    outline-offset: 1px;
+  @media (hover: hover) {
+    .sd-uptime > i:hover {
+      outline: 1px solid var(--sd-fg);
+      outline-offset: 1px;
+    }
   }
 
   /*
@@ -436,9 +440,11 @@
     outline: 1px dashed var(--sd-line-strong);
     outline-offset: -1px;
   }
-  .sd-weighted > i[title]:hover {
-    outline: 1px solid var(--sd-fg);
-    outline-offset: 1px;
+  @media (hover: hover) {
+    .sd-weighted > i[title]:hover {
+      outline: 1px solid var(--sd-fg);
+      outline-offset: 1px;
+    }
   }
 
   /* Toolbar above the plot: title on the left, controls on the right. */
@@ -483,8 +489,10 @@
     z-index: 2;
     transition: opacity 150ms var(--ease-out);
   }
-  .sd-chart-plot:hover > canvas.sd-chart-fx {
-    opacity: 0;
+  @media (hover: hover) {
+    .sd-chart-plot:hover > canvas.sd-chart-fx {
+      opacity: 0;
+    }
   }
   @media (max-width: 40rem) {
     .sd-chart-plot {

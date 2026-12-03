@@ -212,10 +212,12 @@
     text-decoration: none;
     cursor: pointer;
   }
-  :is(.sd-message-author, .sd-message-head > b, .sd-message-ref > b) > button:hover,
-  :is(.sd-message-author, .sd-message-head > b, .sd-message-ref > b) > a:hover {
-    text-decoration: underline;
-    text-underline-offset: 2px;
+  @media (hover: hover) {
+    :is(.sd-message-author, .sd-message-head > b, .sd-message-ref > b) > button:hover,
+    :is(.sd-message-author, .sd-message-head > b, .sd-message-ref > b) > a:hover {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
   }
   /* Head: the name on its own line, for rows that need one (while editing,
      or a thread with long names). Status follows the name. */
@@ -504,9 +506,11 @@
     cursor: pointer;
     transition: background-color 120ms, color 120ms;
   }
-  .sd-file-dl:hover {
-    background: color-mix(in srgb, var(--sd-fg) 8%, var(--sd-card));
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-file-dl:hover {
+      background: color-mix(in srgb, var(--sd-fg) 8%, var(--sd-card));
+      color: var(--sd-fg);
+    }
   }
 
   /*
@@ -551,8 +555,10 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .sd-message-ref:hover {
-    color: var(--sd-fg-muted);
+  @media (hover: hover) {
+    .sd-message-ref:hover {
+      color: var(--sd-fg-muted);
+    }
   }
   .sd-message-ref-mark {
     grid-column: 1;
@@ -567,8 +573,10 @@
     width: 14px;
     height: 14px;
   }
-  .sd-message:has(.sd-message-ref:hover) .sd-message-ref-mark {
-    color: var(--sd-fg-muted);
+  @media (hover: hover) {
+    .sd-message:has(.sd-message-ref:hover) .sd-message-ref-mark {
+      color: var(--sd-fg-muted);
+    }
   }
   .sd-message[data-reply] > :not(.sd-message-ref, .sd-message-ref-mark, .sd-message-actions) {
     grid-row: 2;
@@ -658,17 +666,25 @@
     cursor: pointer;
     transition: background-color 120ms, color 120ms;
   }
-  .sd-message-actions > button:is(:hover, :focus-visible),
+  .sd-message-actions > button:is(:focus-visible),
   .sd-message-actions > button[aria-expanded="true"] {
     background: color-mix(in srgb, var(--sd-fg) 8%, var(--sd-overlay));
     color: var(--sd-fg);
+  }
+  @media (hover: hover) {
+    .sd-message-actions > button:hover {
+      background: color-mix(in srgb, var(--sd-fg) 8%, var(--sd-overlay));
+      color: var(--sd-fg);
+    }
   }
   .sd-message-actions > button:focus-visible {
     outline: 1px solid var(--sd-fg-subtle);
     outline-offset: -1px;
   }
-  .sd-message-actions > button[data-tone="danger"]:hover {
-    color: var(--sd-danger);
+  @media (hover: hover) {
+    .sd-message-actions > button[data-tone="danger"]:hover {
+      color: var(--sd-danger);
+    }
   }
   .sd-message-actions > button[data-emoji] {
     font-size: 18px;
@@ -703,8 +719,13 @@
     pointer-events: none;
     transition: opacity 120ms 300ms;
   }
-  .sd-message-actions > button[data-key]:is(:hover, :focus-visible)::after {
+  .sd-message-actions > button[data-key]:is(:focus-visible)::after {
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .sd-message-actions > button[data-key]:hover::after {
+      opacity: 1;
+    }
   }
   .sd-message-actions > button[aria-expanded="true"]::after {
     display: none;
@@ -736,9 +757,15 @@
   /* background-color, not the shorthand: the hover shimmer paints the label
      through a background-image clipped to the glyphs, which `background:`
      would wipe and leave the label invisible on hover (motion.css). */
-  .sd-message-menu .sd-menu [role="menuitem"]:is(:hover, :focus-visible) {
+  .sd-message-menu .sd-menu [role="menuitem"]:is(:focus-visible) {
     background-color: var(--sd-raised);
     color: var(--sd-fg);
+  }
+  @media (hover: hover) {
+    .sd-message-menu .sd-menu [role="menuitem"]:hover {
+      background-color: var(--sd-raised);
+      color: var(--sd-fg);
+    }
   }
   .sd-message-menu .sd-menu [role="menuitem"] > svg {
     flex: none;
@@ -746,8 +773,13 @@
     height: 16px;
     color: var(--sd-fg-faint);
   }
-  .sd-message-menu .sd-menu [role="menuitem"]:is(:hover, :focus-visible) > svg {
+  .sd-message-menu .sd-menu [role="menuitem"]:is(:focus-visible) > svg {
     color: var(--sd-fg-muted);
+  }
+  @media (hover: hover) {
+    .sd-message-menu .sd-menu [role="menuitem"]:hover > svg {
+      color: var(--sd-fg-muted);
+    }
   }
   .sd-message-menu .sd-menu [role="menuitem"] > kbd {
     margin-inline-start: auto;
@@ -762,8 +794,10 @@
   .sd-message-menu .sd-menu [role="menuitem"][data-tone="danger"] > svg {
     color: var(--sd-danger);
   }
-  .sd-message-menu .sd-menu [role="menuitem"][data-tone="danger"]:hover {
-    background-color: color-mix(in srgb, var(--sd-danger) 12%, transparent);
+  @media (hover: hover) {
+    .sd-message-menu .sd-menu [role="menuitem"][data-tone="danger"]:hover {
+      background-color: color-mix(in srgb, var(--sd-danger) 12%, transparent);
+    }
   }
   .sd-message-menu .sd-menu-sep {
     margin: 4px 0;
@@ -835,8 +869,10 @@
     cursor: pointer;
     transition: opacity 120ms, filter 120ms;
   }
-  .sd-emoji-cats > button:hover {
-    opacity: 1;
+  @media (hover: hover) {
+    .sd-emoji-cats > button:hover {
+      opacity: 1;
+    }
   }
   .sd-emoji-cats > button[data-group] {
     color: var(--sd-fg);
@@ -903,9 +939,15 @@
     height: 1.2em;
     object-fit: contain;
   }
-  .sd-emoji-grid > button:is(:hover, :focus-visible) {
+  .sd-emoji-grid > button:is(:focus-visible) {
     background: var(--sd-raised);
     outline: none;
+  }
+  @media (hover: hover) {
+    .sd-emoji-grid > button:hover {
+      background: var(--sd-raised);
+      outline: none;
+    }
   }
   .sd-emoji-grid > button[aria-current="true"] {
     background: var(--sd-raised);
@@ -917,9 +959,15 @@
     border: 1px dashed var(--sd-line-strong);
     color: var(--sd-fg-faint);
   }
-  .sd-emoji-grid > button[data-add]:is(:hover, :focus-visible) {
+  .sd-emoji-grid > button[data-add]:is(:focus-visible) {
     border-color: var(--sd-fg-subtle);
     color: var(--sd-fg);
+  }
+  @media (hover: hover) {
+    .sd-emoji-grid > button[data-add]:hover {
+      border-color: var(--sd-fg-subtle);
+      color: var(--sd-fg);
+    }
   }
   .sd-emoji-grid > button[data-add] > svg {
     width: 14px;
@@ -1188,9 +1236,11 @@
     font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
-  .sd-reactions > button:hover {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-3));
-    color: var(--sd-fg-muted);
+  @media (hover: hover) {
+    .sd-reactions > button:hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-3));
+      color: var(--sd-fg-muted);
+    }
   }
   .sd-reactions > button[aria-pressed="true"] {
     background: color-mix(in srgb, var(--sd-fg) 10%, var(--sd-tone-3));
@@ -1247,10 +1297,12 @@
     cursor: pointer;
     transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out), color 120ms var(--ease-out);
   }
-  .sd-thread-chip:hover {
-    --sd-ring: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-3));
-    background: var(--sd-ring);
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-thread-chip:hover {
+      --sd-ring: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-3));
+      background: var(--sd-ring);
+      color: var(--sd-fg);
+    }
   }
   .sd-thread-chip[aria-expanded="true"] {
     border-color: var(--sd-fg-subtle);
@@ -1322,8 +1374,10 @@
     height: 28px;
     padding: 0;
   }
-  .sd-voice-play:hover {
-    opacity: 0.88;
+  @media (hover: hover) {
+    .sd-voice-play:hover {
+      opacity: 0.88;
+    }
   }
   .sd-voice-play .sd-icon {
     inline-size: 14px;
@@ -1395,9 +1449,11 @@
     cursor: pointer;
     transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
   }
-  .sd-voice-speed:hover {
-    background: color-mix(in srgb, var(--sd-fg) 16%, var(--sd-card));
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-voice-speed:hover {
+      background: color-mix(in srgb, var(--sd-fg) 16%, var(--sd-card));
+      color: var(--sd-fg);
+    }
   }
   .sd-voice-speed:focus-visible {
     outline: 1px solid var(--sd-fg);
@@ -1603,10 +1659,15 @@
     color: var(--sd-fg-subtle);
     transition: background-color 120ms, color 120ms;
   }
-  .sd-composer-row > .sd-btn-ghost.sd-btn-icon:hover,
   .sd-composer-add[aria-expanded="true"] {
     background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
     color: var(--sd-fg);
+  }
+  @media (hover: hover) {
+    .sd-composer-row > .sd-btn-ghost.sd-btn-icon:hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
+      color: var(--sd-fg);
+    }
   }
   .sd-composer-row > .sd-composer-send {
     margin-inline-start: 6px;
@@ -1617,9 +1678,11 @@
     background: transparent;
     color: var(--sd-fg-faint);
   }
-  .sd-composer:not([data-recording]):has(textarea:placeholder-shown) .sd-composer-send:hover {
-    background: var(--sd-raised);
-    color: var(--sd-fg-muted);
+  @media (hover: hover) {
+    .sd-composer:not([data-recording]):has(textarea:placeholder-shown) .sd-composer-send:hover {
+      background: var(--sd-raised);
+      color: var(--sd-fg-muted);
+    }
   }
   /* Voice: while the box is empty the mic takes the send's place (the app
      swaps it for send once there is text). data-recording on the composer
@@ -1821,15 +1884,25 @@
   /* background-color, not the shorthand: the hover shimmer paints the row
      through a background-image clipped to the glyphs, which `background:`
      would wipe and leave the row invisible on hover (motion.css). */
-  .sd-suggest .sd-menu [role="option"]:is(:hover, :focus-visible, [data-active]) {
+  .sd-suggest .sd-menu [role="option"]:is(:focus-visible, [data-active]) {
     background-color: var(--sd-current-fill);
+  }
+  @media (hover: hover) {
+    .sd-suggest .sd-menu [role="option"]:hover {
+      background-color: var(--sd-current-fill);
+    }
   }
   .sd-suggest .sd-menu [role="option"]:focus-visible {
     outline: 1px solid var(--sd-fg);
     outline-offset: -1px;
   }
-  .sd-suggest .sd-suggest-command:is(:hover, :focus-visible, [data-active]) .sd-menu-hint {
+  .sd-suggest .sd-suggest-command:is(:focus-visible, [data-active]) .sd-menu-hint {
     color: var(--sd-fg-muted);
+  }
+  @media (hover: hover) {
+    .sd-suggest .sd-suggest-command:hover .sd-menu-hint {
+      color: var(--sd-fg-muted);
+    }
   }
 
   /* Editing in place: the field keeps the text column (inset by its border
@@ -1882,9 +1955,11 @@
     font: inherit;
     cursor: pointer;
   }
-  .sd-message-edit-hint button:hover {
-    color: var(--sd-fg);
-    text-decoration: underline;
+  @media (hover: hover) {
+    .sd-message-edit-hint button:hover {
+      color: var(--sd-fg);
+      text-decoration: underline;
+    }
   }
 
   /*
@@ -1935,8 +2010,10 @@
     text-align: start;
     cursor: pointer;
   }
-  .sd-roster-head > button:hover {
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-roster-head > button:hover {
+      color: var(--sd-fg);
+    }
   }
   .sd-roster-label {
     overflow: hidden;
@@ -1988,9 +2065,11 @@
     cursor: pointer;
     transition: background-color 120ms;
   }
-  .sd-roster-row:hover {
-    --sd-ring: var(--sd-tone-3);
-    background: var(--sd-tone-3);
+  @media (hover: hover) {
+    .sd-roster-row:hover {
+      --sd-ring: var(--sd-tone-3);
+      background: var(--sd-tone-3);
+    }
   }
   .sd-roster-avatar {
     position: relative;
@@ -2041,8 +2120,10 @@
     filter: grayscale(1);
     opacity: 0.45;
   }
-  .sd-roster-row[data-presence="offline"]:hover {
-    color: var(--sd-fg-muted);
+  @media (hover: hover) {
+    .sd-roster-row[data-presence="offline"]:hover {
+      color: var(--sd-fg-muted);
+    }
   }
   .sd-roster-avatar[data-unresolved] {
     border: 1px dashed var(--sd-line-strong);
@@ -2078,9 +2159,11 @@
     font-family: var(--sd-font-mono);
     font-size: 12px;
   }
-  .sd-roster-more:hover {
-    background: var(--sd-tone-3);
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-roster-more:hover {
+      background: var(--sd-tone-3);
+      color: var(--sd-fg);
+    }
   }
   :is(.sd-roster-head > button, .sd-roster-row, .sd-roster-more):focus-visible {
     outline: 1px solid var(--sd-fg-subtle);

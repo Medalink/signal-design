@@ -53,6 +53,7 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
     scrollbar-color: var(--sd-line-strong) transparent;
     scrollbar-width: thin;
@@ -219,8 +220,10 @@
     text-decoration-color: var(--sd-line-strong);
     transition: text-decoration-color 120ms var(--ease-out), color 120ms var(--ease-out);
   }
-  :is(a:hover) {
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    :is(a:hover) {
+      text-decoration-color: currentColor;
+    }
   }
 
   strong,
@@ -500,10 +503,12 @@
      lifts the fill; focus, invalid and read-only recolor the whole edge. A
      composite that is itself the field (a tag list, the composer) takes the
      bottom edge and its input has none. */
-  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="hidden"])):is(:hover:not(:disabled, :focus, input:read-only, textarea:read-only)),
-  textarea:is(:hover:not(:disabled, :focus, input:read-only, textarea:read-only)):is(*, :root),
-  select:is(:hover:not(:disabled, :focus, input:read-only, textarea:read-only)):is(*, :root) {
-    background-color: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+  @media (hover: hover) {
+    :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="hidden"])):is(:hover:not(:disabled, :focus, input:read-only, textarea:read-only)),
+    textarea:is(:hover:not(:disabled, :focus, input:read-only, textarea:read-only)):is(*, :root),
+    select:is(:hover:not(:disabled, :focus, input:read-only, textarea:read-only)):is(*, :root) {
+      background-color: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+    }
   }
   /* Text-like controls show focus on their own edge. Checkboxes, radios and
      button-like inputs keep the outline: their edge is already that color. */
@@ -623,8 +628,13 @@
     :is(select) :is(option)::checkmark {
       display: none;
     }
-    :is(select) :is(option):is(:hover, :focus-visible) {
+    :is(select) :is(option):is(:focus-visible) {
       background: var(--sd-raised);
+    }
+    @media (hover: hover) {
+      :is(select) :is(option):hover {
+        background: var(--sd-raised);
+      }
     }
     :is(select) :is(option):is(:checked) {
       background: var(--sd-primary);
@@ -639,8 +649,10 @@
     cursor: pointer;
     opacity: 0.7;
   }
-  ::-webkit-calendar-picker-indicator:hover {
-    opacity: 1;
+  @media (hover: hover) {
+    ::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
   }
   ::-webkit-search-cancel-button {
     cursor: pointer;
@@ -663,9 +675,11 @@
     cursor: pointer;
     transition: background-color 120ms var(--ease-out), border-color 120ms var(--ease-out);
   }
-  input[type="checkbox"]:is(:hover:not(:disabled)),
-  input[type="radio"]:is(:hover:not(:disabled)) {
-    border-color: var(--sd-fg-subtle);
+  @media (hover: hover) {
+    input[type="checkbox"]:is(:hover:not(:disabled)),
+    input[type="radio"]:is(:hover:not(:disabled)) {
+      border-color: var(--sd-fg-subtle);
+    }
   }
   :is(input[type="checkbox"]):is(:checked) {
     border-color: var(--sd-primary);
@@ -714,8 +728,13 @@
   }
   /* The generic checkbox states above colour the border; here the border is the
      transparent part of the box and the edge colour is --sw-edge. */
-  :is(input[type="checkbox"][role="switch"]):is(*, :hover, :checked, :user-invalid, [aria-invalid="true"]) {
+  :is(input[type="checkbox"][role="switch"]):is(*, :checked, :user-invalid, [aria-invalid="true"]) {
     border-color: transparent;
+  }
+  @media (hover: hover) {
+    :is(input[type="checkbox"][role="switch"]):hover {
+      border-color: transparent;
+    }
   }
   :is(input[type="checkbox"][role="switch"]):is(:checked) {
     --sw-edge: var(--sd-primary);
@@ -727,8 +746,10 @@
   :is(input[type="checkbox"][role="switch"]):is(:user-invalid, [aria-invalid="true"]) {
     --sw-edge: var(--sd-danger);
   }
-  :is(input[type="checkbox"][role="switch"]):is(:hover:not(:disabled)) {
-    --sw-edge: var(--sd-fg-subtle);
+  @media (hover: hover) {
+    :is(input[type="checkbox"][role="switch"]):is(:hover:not(:disabled)) {
+      --sw-edge: var(--sd-fg-subtle);
+    }
   }
 
   /* Range: a hairline track and a square thumb. The box is 24px tall (44px on
@@ -826,8 +847,10 @@
     font-size: var(--text-base);
     cursor: pointer;
   }
-  ::file-selector-button:hover {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+  @media (hover: hover) {
+    ::file-selector-button:hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+    }
   }
 
   /* Buttons without a class still look intentional. */
@@ -847,11 +870,13 @@
     cursor: pointer;
     transition: background-color 120ms var(--ease-out), border-color 120ms var(--ease-out);
   }
-  button:is(:not([class])):is(:hover:not(:disabled)):is(*, :root),
-  input[type="submit"]:is(:not([class])):is(:hover:not(:disabled)),
-  input[type="button"]:is(:not([class])):is(:hover:not(:disabled)),
-  input[type="reset"]:is(:not([class])):is(:hover:not(:disabled)) {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+  @media (hover: hover) {
+    button:is(:not([class])):is(:hover:not(:disabled)):is(*, :root),
+    input[type="submit"]:is(:not([class])):is(:hover:not(:disabled)),
+    input[type="button"]:is(:not([class])):is(:hover:not(:disabled)),
+    input[type="reset"]:is(:not([class])):is(:hover:not(:disabled)) {
+      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+    }
   }
   :is(input[type="submit"]):is(:not([class])) {
     border-color: transparent;
@@ -859,9 +884,11 @@
     color: var(--sd-on-primary);
     font-weight: var(--font-weight-semibold);
   }
-  :is(input[type="submit"]):is(:not([class])):is(:hover:not(:disabled)) {
-    background: var(--sd-primary);
-    opacity: 0.88;
+  @media (hover: hover) {
+    :is(input[type="submit"]):is(:not([class])):is(:hover:not(:disabled)) {
+      background: var(--sd-primary);
+      opacity: 0.88;
+    }
   }
   /* Disabled: a fallback 35% fade for buttons inside a part that draws no
      disabled state of its own. A plain button, one with no class and not
@@ -959,9 +986,11 @@
     font-size: var(--text-xs);
     line-height: 1;
   }
-  :is(summary):hover::before {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    :is(summary):hover::before {
+      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+      color: var(--sd-fg);
+    }
   }
   :is(details[open] > summary)::before {
     content: "\2212";

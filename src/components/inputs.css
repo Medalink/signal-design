@@ -106,9 +106,11 @@
     line-height: 1;
     cursor: pointer;
   }
-  .sd-number > button:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--sd-fg) 12%, var(--sd-field-fill));
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-number > button:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--sd-fg) 12%, var(--sd-field-fill));
+      color: var(--sd-fg);
+    }
   }
   .sd-number > button:disabled {
     background: color-mix(in srgb, var(--sd-fg) 2%, var(--sd-field-fill));

@@ -165,8 +165,10 @@
   .sd-table-hover tbody tr {
     transition: background-color 120ms var(--ease-out);
   }
-  .sd-table-hover tbody tr:hover {
-    background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
+  @media (hover: hover) {
+    .sd-table-hover tbody tr:hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
+    }
   }
   .sd-table-compact :where(td) {
     padding-block: 6px;
@@ -322,8 +324,13 @@
     cursor: pointer;
     transition: background-color 120ms, box-shadow 160ms var(--ease-out);
   }
-  .sd-shot:is(button, a, [role="button"]):is(:hover, :focus-visible) {
+  .sd-shot:is(button, a, [role="button"]):is(:focus-visible) {
     background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
+  }
+  @media (hover: hover) {
+    .sd-shot:is(button, a, [role="button"]):hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
+    }
   }
   .sd-shot-hint {
     position: absolute;
@@ -340,8 +347,13 @@
     inline-size: 2rem;
     block-size: 2rem;
   }
-  .sd-shot:is(:hover, :focus-visible) > .sd-shot-hint {
+  .sd-shot:is(:focus-visible) > .sd-shot-hint {
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .sd-shot:hover > .sd-shot-hint {
+      opacity: 1;
+    }
   }
   .sd-shot-status,
   .sd-shot-note {
@@ -456,8 +468,10 @@
   .sd-table :where(th)[data-sort]:not(.sd-num, [data-num]) {
     text-align: inherit;
   }
-  .sd-table :where(th)[data-sort]:hover {
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-table :where(th)[data-sort]:hover {
+      color: var(--sd-fg);
+    }
   }
   .sd-table :where(th)[aria-sort="ascending"]::after {
     content: " \2191";

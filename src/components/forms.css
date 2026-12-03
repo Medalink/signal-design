@@ -223,10 +223,12 @@
     cursor: pointer;
     transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
   }
-  .sd-seg > :where(button):hover,
-  .sd-seg > :where(label):hover {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--seg-fill));
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-seg > :where(button):hover,
+    .sd-seg > :where(label):hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, var(--seg-fill));
+      color: var(--sd-fg);
+    }
   }
   .sd-seg > label > input {
     position: absolute;
@@ -303,8 +305,10 @@
     cursor: pointer;
     transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
   }
-  .sd-option:hover {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+  @media (hover: hover) {
+    .sd-option:hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+    }
   }
   .sd-option > input {
     position: absolute;
@@ -400,11 +404,17 @@
     cursor: pointer;
     transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
   }
-  .sd-dropzone:hover,
   .sd-dropzone[data-dragging] {
     border-color: var(--sd-fg-subtle);
     background: var(--sd-surface);
     color: var(--sd-fg);
+  }
+  @media (hover: hover) {
+    .sd-dropzone:hover {
+      border-color: var(--sd-fg-subtle);
+      background: var(--sd-surface);
+      color: var(--sd-fg);
+    }
   }
   .sd-dropzone input[type="file"] {
     position: absolute;

@@ -49,9 +49,11 @@
     user-select: none;
     transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
   }
-  .sd-tree-row:hover {
-    background: var(--sd-raised);
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-tree-row:hover {
+      background: var(--sd-raised);
+      color: var(--sd-fg);
+    }
   }
   [role="treeitem"]:focus-visible > .sd-tree-row {
     outline: 1px solid var(--sd-fg);
@@ -102,10 +104,14 @@
     padding-inline: 4px 6px;
     background: var(--sd-raised);
   }
-  .sd-tree-row:hover > .sd-tree-actions,
   [role="treeitem"][aria-selected="true"] > .sd-tree-row > .sd-tree-actions,
   [role="treeitem"]:focus-visible > .sd-tree-row > .sd-tree-actions {
     display: flex;
+  }
+  @media (hover: hover) {
+    .sd-tree-row:hover > .sd-tree-actions {
+      display: flex;
+    }
   }
 
   /* The chevron: a square corner turned to point right, or down when open. */

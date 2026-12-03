@@ -87,8 +87,10 @@
   .sd-living-table[data-mounted] tbody tr:not(.sd-living-table-group):nth-child(even) {
     background: color-mix(in srgb, var(--sd-fg) 3%, transparent);
   }
-  .sd-living-table[data-mounted] tbody tr:not(.sd-living-table-group):hover {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
+  @media (hover: hover) {
+    .sd-living-table[data-mounted] tbody tr:not(.sd-living-table-group):hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
+    }
   }
   .sd-living-table[data-mounted] tbody tr:not(.sd-living-table-group) > th,
   .sd-living-table[data-mounted] tbody tr:not(.sd-living-table-group) > td {
@@ -127,9 +129,14 @@
     background: var(--sd-canvas);
     transition: border-color 160ms var(--ease-out);
   }
-  .sd-living-table [data-sd-living-resize]:is(:hover, :focus-visible)::after,
+  .sd-living-table [data-sd-living-resize]:is(:focus-visible)::after,
   .sd-living-table[data-resizing] [data-sd-living-resize]::after {
     border-color: var(--sd-accent);
+  }
+  @media (hover: hover) {
+    .sd-living-table [data-sd-living-resize]:hover::after {
+      border-color: var(--sd-accent);
+    }
   }
   .sd-living-table[data-resizing] {
     user-select: none;

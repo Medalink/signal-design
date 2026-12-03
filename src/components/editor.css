@@ -51,8 +51,10 @@
   .sd-btn.sd-toolbar-btn[aria-pressed="false"] {
     --btn-fg: var(--sd-fg-muted);
   }
-  .sd-btn.sd-toolbar-btn[aria-pressed="false"]:hover {
-    --btn-fg: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-btn.sd-toolbar-btn[aria-pressed="false"]:hover {
+      --btn-fg: var(--sd-fg);
+    }
   }
   .sd-btn.sd-toolbar-btn:focus-visible {
     outline-offset: -2px;
@@ -176,9 +178,11 @@
     cursor: pointer;
     transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
   }
-  :is(button, a).sd-statusbar-seg:hover {
-    background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    :is(button, a).sd-statusbar-seg:hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
+      color: var(--sd-fg);
+    }
   }
   :is(button, a).sd-statusbar-seg:focus-visible {
     outline-offset: -2px;

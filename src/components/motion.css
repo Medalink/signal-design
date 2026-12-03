@@ -45,30 +45,30 @@
   /* One line per link and button the shimmer covers, written out so the browser
      can index each by its class or tag. The doubled :is(:hover, [data-sd-sweeping])
      keeps the specificity of the :is() list this replaced; do not collapse it. */
-  .sd-nav :where(a):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-nav :where(button):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-tabs > :where(a):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-tabs > :where(button):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-breadcrumb > :where(li) > :where(a):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-breadcrumb > :where(li) > :where(button):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-sidebar-link:is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-sidenav :where(a):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-sidenav :where(button):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-rail-item:is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-menu :where([role="menuitem"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-menu :where([role="menuitemradio"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-menu :where([role="menuitemcheckbox"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-menu :where([role="option"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-menu :where(.sd-menu-item):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-pagination :where(a):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-pagination :where(button):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-btn:not(.sd-btn-primary):is(:hover, [data-sd-sweeping]),
-  .sd-chip:where(button, a):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-pill:where(button, a):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-seg > :where(button):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-seg > :where(label):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-sidebar-group > :where(summary):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  :where(a):not([class]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
+  .sd-nav :where(a):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-nav :where(button):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-tabs > :where(a):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-tabs > :where(button):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-breadcrumb > :where(li) > :where(a):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-breadcrumb > :where(li) > :where(button):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-sidebar-link:is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-sidenav :where(a):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-sidenav :where(button):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-rail-item:is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-menu :where([role="menuitem"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-menu :where([role="menuitemradio"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-menu :where([role="menuitemcheckbox"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-menu :where([role="option"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-menu :where(.sd-menu-item):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-pagination :where(a):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-pagination :where(button):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-btn:not(.sd-btn-primary):is([data-sd-sweeping]),
+  .sd-chip:where(button, a):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-pill:where(button, a):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-seg > :where(button):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-seg > :where(label):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-sidebar-group > :where(summary):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  :where(a):not([class]):is([data-sd-sweeping]):is([data-sd-sweeping]),
   [data-sd-sweeping],
   [data-sd-sweep="progress"] {
     /* Layer 1, clipped to the text: settled hover color behind the band,
@@ -94,33 +94,102 @@
     background-clip: text, border-box !important;
     -webkit-text-fill-color: transparent;
   }
+  @media (hover: hover) {
+    .sd-nav :where(a):hover:hover,
+    .sd-nav :where(button):hover:hover,
+    .sd-tabs > :where(a):hover:hover,
+    .sd-tabs > :where(button):hover:hover,
+    .sd-breadcrumb > :where(li) > :where(a):hover:hover,
+    .sd-breadcrumb > :where(li) > :where(button):hover:hover,
+    .sd-sidebar-link:hover:hover,
+    .sd-sidenav :where(a):hover:hover,
+    .sd-sidenav :where(button):hover:hover,
+    .sd-rail-item:hover:hover,
+    .sd-menu :where([role="menuitem"]):hover:hover,
+    .sd-menu :where([role="menuitemradio"]):hover:hover,
+    .sd-menu :where([role="menuitemcheckbox"]):hover:hover,
+    .sd-menu :where([role="option"]):hover:hover,
+    .sd-menu :where(.sd-menu-item):hover:hover,
+    .sd-pagination :where(a):hover:hover,
+    .sd-pagination :where(button):hover:hover,
+    .sd-btn:not(.sd-btn-primary):hover,
+    .sd-chip:where(button, a):hover:hover,
+    .sd-pill:where(button, a):hover:hover,
+    .sd-seg > :where(button):hover:hover,
+    .sd-seg > :where(label):hover:hover,
+    .sd-sidebar-group > :where(summary):hover:hover,
+    :where(a):not([class]):hover:hover {
+      background-image:
+      linear-gradient(
+        90deg,
+        currentColor 0 40%,
+        color-mix(in oklab, currentColor 50%, var(--sd-flash)) 50%,
+        color-mix(in oklab, currentColor 55%, transparent) 60% 100%
+      ),
+      linear-gradient(transparent, transparent) !important;
+      background-size: 300% 100%, auto !important;
+      background-position: calc(90% - 80% * var(--sd-sweep)) 0, 0 0 !important;
+      background-repeat: no-repeat !important;
+      -webkit-background-clip: text, border-box !important;
+      background-clip: text, border-box !important;
+      -webkit-text-fill-color: transparent;
+    }
+  }
 
-  .sd-nav :where(a):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-nav :where(button):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-tabs > :where(a):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-tabs > :where(button):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-breadcrumb > :where(li) > :where(a):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-breadcrumb > :where(li) > :where(button):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-sidebar-link:not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-sidenav :where(a):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-sidenav :where(button):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-rail-item:not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-menu :where([role="menuitem"]):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-menu :where([role="menuitemradio"]):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-menu :where([role="menuitemcheckbox"]):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-menu :where([role="option"]):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-menu :where(.sd-menu-item):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-pagination :where(a):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-pagination :where(button):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-btn:not(.sd-btn-primary):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]),
-  .sd-chip:where(button, a):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-pill:where(button, a):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-seg > :where(button):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-seg > :where(label):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  .sd-sidebar-group > :where(summary):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
-  :where(a):not([class]):not([data-sd-sweep="progress"]):is(:hover, [data-sd-sweeping]):is(:hover, [data-sd-sweeping]),
+  .sd-nav :where(a):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-nav :where(button):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-tabs > :where(a):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-tabs > :where(button):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-breadcrumb > :where(li) > :where(a):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-breadcrumb > :where(li) > :where(button):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-sidebar-link:not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-sidenav :where(a):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-sidenav :where(button):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-rail-item:not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-menu :where([role="menuitem"]):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-menu :where([role="menuitemradio"]):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-menu :where([role="menuitemcheckbox"]):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-menu :where([role="option"]):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-menu :where(.sd-menu-item):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-pagination :where(a):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-pagination :where(button):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-btn:not(.sd-btn-primary):not([data-sd-sweep="progress"]):is([data-sd-sweeping]),
+  .sd-chip:where(button, a):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-pill:where(button, a):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-seg > :where(button):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-seg > :where(label):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  .sd-sidebar-group > :where(summary):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
+  :where(a):not([class]):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
   [data-sd-sweeping] {
     animation: sd-sweep-progress var(--sd-sweep-duration, var(--_sd-sweep-base, 1s)) var(--sd-sweep-easing, linear) 1;
+  }
+  @media (hover: hover) {
+    .sd-nav :where(a):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-nav :where(button):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-tabs > :where(a):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-tabs > :where(button):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-breadcrumb > :where(li) > :where(a):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-breadcrumb > :where(li) > :where(button):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-sidebar-link:not([data-sd-sweep="progress"]):hover:hover,
+    .sd-sidenav :where(a):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-sidenav :where(button):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-rail-item:not([data-sd-sweep="progress"]):hover:hover,
+    .sd-menu :where([role="menuitem"]):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-menu :where([role="menuitemradio"]):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-menu :where([role="menuitemcheckbox"]):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-menu :where([role="option"]):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-menu :where(.sd-menu-item):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-pagination :where(a):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-pagination :where(button):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-btn:not(.sd-btn-primary):not([data-sd-sweep="progress"]):hover,
+    .sd-chip:where(button, a):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-pill:where(button, a):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-seg > :where(button):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-seg > :where(label):not([data-sd-sweep="progress"]):hover:hover,
+    .sd-sidebar-group > :where(summary):not([data-sd-sweep="progress"]):hover:hover,
+    :where(a):not([class]):not([data-sd-sweep="progress"]):hover:hover {
+      animation: sd-sweep-progress var(--sd-sweep-duration, var(--_sd-sweep-base, 1s)) var(--sd-sweep-easing, linear) 1;
+    }
   }
 
   /* Pieces with their own colors keep them while their parent shimmers. One
@@ -141,7 +210,7 @@
       .sd-seg > :where(button, label),
       .sd-sidebar-group > summary,
       a:not([class])
-    ):is(:hover, [data-sd-sweeping]) .sd-avatar,
+    ):is([data-sd-sweeping]) .sd-avatar,
   :is(
       .sd-nav :where(a, button),
       .sd-tabs > :where(a, button),
@@ -157,7 +226,7 @@
       .sd-seg > :where(button, label),
       .sd-sidebar-group > summary,
       a:not([class])
-    ):is(:hover, [data-sd-sweeping]) .sd-badge,
+    ):is([data-sd-sweeping]) .sd-badge,
   :is(
       .sd-nav :where(a, button),
       .sd-tabs > :where(a, button),
@@ -173,7 +242,7 @@
       .sd-seg > :where(button, label),
       .sd-sidebar-group > summary,
       a:not([class])
-    ):is(:hover, [data-sd-sweeping]) .sd-badge-count,
+    ):is([data-sd-sweeping]) .sd-badge-count,
   :is(
       .sd-nav :where(a, button),
       .sd-tabs > :where(a, button),
@@ -189,7 +258,7 @@
       .sd-seg > :where(button, label),
       .sd-sidebar-group > summary,
       a:not([class])
-    ):is(:hover, [data-sd-sweeping]) .sd-dot,
+    ):is([data-sd-sweeping]) .sd-dot,
   :is(
       .sd-nav :where(a, button),
       .sd-tabs > :where(a, button),
@@ -205,7 +274,7 @@
       .sd-seg > :where(button, label),
       .sd-sidebar-group > summary,
       a:not([class])
-    ):is(:hover, [data-sd-sweeping]) .sd-count,
+    ):is([data-sd-sweeping]) .sd-count,
   :is(
       .sd-nav :where(a, button),
       .sd-tabs > :where(a, button),
@@ -221,7 +290,7 @@
       .sd-seg > :where(button, label),
       .sd-sidebar-group > summary,
       a:not([class])
-    ):is(:hover, [data-sd-sweeping]) [data-tone],
+    ):is([data-sd-sweeping]) [data-tone],
   :is(
       .sd-nav :where(a, button),
       .sd-tabs > :where(a, button),
@@ -237,7 +306,7 @@
       .sd-seg > :where(button, label),
       .sd-sidebar-group > summary,
       a:not([class])
-    ):is(:hover, [data-sd-sweeping]) :where(kbd):is(*, :root),
+    ):is([data-sd-sweeping]) :where(kbd):is(*, :root),
   :is(
       .sd-nav :where(a, button),
       .sd-tabs > :where(a, button),
@@ -253,8 +322,140 @@
       .sd-seg > :where(button, label),
       .sd-sidebar-group > summary,
       a:not([class])
-    ):is(:hover, [data-sd-sweeping]) .sd-kbd {
+    ):is([data-sd-sweeping]) .sd-kbd {
     -webkit-text-fill-color: currentColor;
+  }
+  @media (hover: hover) {
+    :is(
+      .sd-nav :where(a, button),
+      .sd-tabs > :where(a, button),
+      .sd-breadcrumb > li > :where(a, button),
+      .sd-sidebar-link,
+      .sd-sidenav :where(a, button),
+      .sd-rail-item,
+      .sd-menu :where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], .sd-menu-item),
+      .sd-pagination :where(a, button),
+      .sd-btn:not(.sd-btn-primary),
+      .sd-chip:is(button, a),
+      .sd-pill:is(button, a),
+      .sd-seg > :where(button, label),
+      .sd-sidebar-group > summary,
+      a:not([class])
+    ):hover .sd-avatar,
+    :is(
+      .sd-nav :where(a, button),
+      .sd-tabs > :where(a, button),
+      .sd-breadcrumb > li > :where(a, button),
+      .sd-sidebar-link,
+      .sd-sidenav :where(a, button),
+      .sd-rail-item,
+      .sd-menu :where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], .sd-menu-item),
+      .sd-pagination :where(a, button),
+      .sd-btn:not(.sd-btn-primary),
+      .sd-chip:is(button, a),
+      .sd-pill:is(button, a),
+      .sd-seg > :where(button, label),
+      .sd-sidebar-group > summary,
+      a:not([class])
+    ):hover .sd-badge,
+    :is(
+      .sd-nav :where(a, button),
+      .sd-tabs > :where(a, button),
+      .sd-breadcrumb > li > :where(a, button),
+      .sd-sidebar-link,
+      .sd-sidenav :where(a, button),
+      .sd-rail-item,
+      .sd-menu :where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], .sd-menu-item),
+      .sd-pagination :where(a, button),
+      .sd-btn:not(.sd-btn-primary),
+      .sd-chip:is(button, a),
+      .sd-pill:is(button, a),
+      .sd-seg > :where(button, label),
+      .sd-sidebar-group > summary,
+      a:not([class])
+    ):hover .sd-badge-count,
+    :is(
+      .sd-nav :where(a, button),
+      .sd-tabs > :where(a, button),
+      .sd-breadcrumb > li > :where(a, button),
+      .sd-sidebar-link,
+      .sd-sidenav :where(a, button),
+      .sd-rail-item,
+      .sd-menu :where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], .sd-menu-item),
+      .sd-pagination :where(a, button),
+      .sd-btn:not(.sd-btn-primary),
+      .sd-chip:is(button, a),
+      .sd-pill:is(button, a),
+      .sd-seg > :where(button, label),
+      .sd-sidebar-group > summary,
+      a:not([class])
+    ):hover .sd-dot,
+    :is(
+      .sd-nav :where(a, button),
+      .sd-tabs > :where(a, button),
+      .sd-breadcrumb > li > :where(a, button),
+      .sd-sidebar-link,
+      .sd-sidenav :where(a, button),
+      .sd-rail-item,
+      .sd-menu :where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], .sd-menu-item),
+      .sd-pagination :where(a, button),
+      .sd-btn:not(.sd-btn-primary),
+      .sd-chip:is(button, a),
+      .sd-pill:is(button, a),
+      .sd-seg > :where(button, label),
+      .sd-sidebar-group > summary,
+      a:not([class])
+    ):hover .sd-count,
+    :is(
+      .sd-nav :where(a, button),
+      .sd-tabs > :where(a, button),
+      .sd-breadcrumb > li > :where(a, button),
+      .sd-sidebar-link,
+      .sd-sidenav :where(a, button),
+      .sd-rail-item,
+      .sd-menu :where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], .sd-menu-item),
+      .sd-pagination :where(a, button),
+      .sd-btn:not(.sd-btn-primary),
+      .sd-chip:is(button, a),
+      .sd-pill:is(button, a),
+      .sd-seg > :where(button, label),
+      .sd-sidebar-group > summary,
+      a:not([class])
+    ):hover [data-tone],
+    :is(
+      .sd-nav :where(a, button),
+      .sd-tabs > :where(a, button),
+      .sd-breadcrumb > li > :where(a, button),
+      .sd-sidebar-link,
+      .sd-sidenav :where(a, button),
+      .sd-rail-item,
+      .sd-menu :where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], .sd-menu-item),
+      .sd-pagination :where(a, button),
+      .sd-btn:not(.sd-btn-primary),
+      .sd-chip:is(button, a),
+      .sd-pill:is(button, a),
+      .sd-seg > :where(button, label),
+      .sd-sidebar-group > summary,
+      a:not([class])
+    ):hover :where(kbd):is(*, :root),
+    :is(
+      .sd-nav :where(a, button),
+      .sd-tabs > :where(a, button),
+      .sd-breadcrumb > li > :where(a, button),
+      .sd-sidebar-link,
+      .sd-sidenav :where(a, button),
+      .sd-rail-item,
+      .sd-menu :where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], .sd-menu-item),
+      .sd-pagination :where(a, button),
+      .sd-btn:not(.sd-btn-primary),
+      .sd-chip:is(button, a),
+      .sd-pill:is(button, a),
+      .sd-seg > :where(button, label),
+      .sd-sidebar-group > summary,
+      a:not([class])
+    ):hover .sd-kbd {
+      -webkit-text-fill-color: currentColor;
+    }
   }
 
   /* The same for a sweep the page drives. */
@@ -286,12 +487,34 @@
         .sd-seg > :where(button, label),
         .sd-sidebar-group > summary,
         a:not([class])
-      ):is(:hover, [data-sd-sweeping]),
+      ):is([data-sd-sweeping]),
     [data-sd-sweeping],
     [data-sd-sweep="progress"] {
       background-image: none;
       -webkit-text-fill-color: currentColor;
       animation: none;
+    }
+    @media (hover: hover) {
+      :is(
+        .sd-nav :where(a, button),
+        .sd-tabs > :where(a, button),
+        .sd-breadcrumb > li > :where(a, button),
+        .sd-sidebar-link,
+        .sd-sidenav :where(a, button),
+        .sd-rail-item,
+        .sd-menu :where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], .sd-menu-item),
+        .sd-pagination :where(a, button),
+        .sd-btn:not(.sd-btn-primary),
+        .sd-chip:is(button, a),
+        .sd-pill:is(button, a),
+        .sd-seg > :where(button, label),
+        .sd-sidebar-group > summary,
+        a:not([class])
+      ):hover {
+        background-image: none;
+        -webkit-text-fill-color: currentColor;
+        animation: none;
+      }
     }
   }
 

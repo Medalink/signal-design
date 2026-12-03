@@ -103,8 +103,10 @@
     color: var(--sd-fg);
     transition: background-color 120ms var(--ease-out);
   }
-  .sd-rail-home:hover {
-    background: var(--sd-raised);
+  @media (hover: hover) {
+    .sd-rail-home:hover {
+      background: var(--sd-raised);
+    }
   }
   .sd-rail-list {
     display: flex;
@@ -169,9 +171,11 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .sd-rail-item:hover {
-    background: var(--sd-raised);
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-rail-item:hover {
+      background: var(--sd-raised);
+      color: var(--sd-fg);
+    }
   }
   .sd-rail-item:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-expanded="true"]) {
     background: var(--sd-raised);
@@ -257,9 +261,11 @@
     width: calc(var(--tile) / 2);
     height: calc(var(--tile) / 2);
   }
-  .sd-rail-tile:is(a, button):hover {
-    background: color-mix(in srgb, var(--sd-fg) 18%, var(--sd-tone-0));
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-rail-tile:is(a, button):hover {
+      background: color-mix(in srgb, var(--sd-fg) 18%, var(--sd-tone-0));
+      color: var(--sd-fg);
+    }
   }
   .sd-rail-tile:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-expanded="true"]) {
     background: color-mix(in srgb, var(--sd-fg) 22%, var(--sd-tone-0));
@@ -507,8 +513,10 @@
     width: 1px;
     transition: background-color 120ms var(--ease-out), width 120ms var(--ease-out);
   }
-  .sd-sidebar-resize:hover::after {
-    background: var(--sd-fg-subtle);
+  @media (hover: hover) {
+    .sd-sidebar-resize:hover::after {
+      background: var(--sd-fg-subtle);
+    }
   }
   .sd-sidebar-resize:focus-visible {
     outline: none;
@@ -579,8 +587,10 @@
     content: "";
     transform: rotate(90deg);
   }
-  .sd-sidebar-group > summary:hover {
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-sidebar-group > summary:hover {
+      color: var(--sd-fg);
+    }
   }
   .sd-sidebar-group > summary .sd-count {
     margin-inline-start: auto;
@@ -617,9 +627,11 @@
   .sd-sidebar-link > .sd-badge {
     margin-inline-start: auto;
   }
-  .sd-sidebar-link:hover {
-    background: var(--sd-raised);
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-sidebar-link:hover {
+      background: var(--sd-raised);
+      color: var(--sd-fg);
+    }
   }
   .sd-sidebar-link[aria-current]:not([aria-current="false"]) {
     border-inline-start-color: var(--sd-fg);
@@ -756,9 +768,17 @@
     -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 4rem), transparent);
     mask-image: linear-gradient(to left, #000 calc(100% - 4rem), transparent);
   }
-  .sd-shell-header-end > .sd-btn:not(:hover, .sd-btn-primary),
-  .sd-shell-crumbs > .sd-btn:not(:hover) {
-    --btn-bg: var(--sd-container);
+  @media (hover: hover) {
+    .sd-shell-header-end > .sd-btn:not(:hover, .sd-btn-primary),
+    .sd-shell-crumbs > .sd-btn:not(:hover) {
+      --btn-bg: var(--sd-container);
+    }
+  }
+  @media (hover: none) {
+    .sd-shell-header-end > .sd-btn:not(.sd-btn-primary),
+    .sd-shell-crumbs > .sd-btn {
+      --btn-bg: var(--sd-container);
+    }
   }
   .sd-shell-content {
     flex: 1;
@@ -1286,13 +1306,17 @@
   .sd-window-controls > button:focus-visible {
     outline-offset: -2px;
   }
-  .sd-window-controls > button:hover {
-    background: var(--sd-raised);
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-window-controls > button:hover {
+      background: var(--sd-raised);
+      color: var(--sd-fg);
+    }
   }
-  .sd-window-controls > button[data-sd-window="close"]:hover {
-    background: var(--sd-danger);
-    color: #ffffff;
+  @media (hover: hover) {
+    .sd-window-controls > button[data-sd-window="close"]:hover {
+      background: var(--sd-danger);
+      color: #ffffff;
+    }
   }
   .sd-window-controls svg {
     width: 12px;
@@ -1410,11 +1434,16 @@
     cursor: pointer;
     transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
   }
-  .sd-icon-btn:hover,
   .sd-icon-btn[aria-expanded="true"],
   .sd-icon-btn[aria-pressed="true"] {
     background: var(--sd-raised);
     color: var(--sd-fg);
+  }
+  @media (hover: hover) {
+    .sd-icon-btn:hover {
+      background: var(--sd-raised);
+      color: var(--sd-fg);
+    }
   }
   .sd-icon-btn > svg {
     width: 20px;

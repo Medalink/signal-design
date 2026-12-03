@@ -93,8 +93,10 @@
     line-height: 1;
     cursor: pointer;
   }
-  .sd-chip > button:hover {
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-chip > button:hover {
+      color: var(--sd-fg);
+    }
   }
   .sd-chip[aria-pressed="true"],
   .sd-chip[aria-checked="true"] {
@@ -148,9 +150,11 @@
   button.sd-pill {
     cursor: pointer;
   }
-  button.sd-pill:hover {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    button.sd-pill:hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+      color: var(--sd-fg);
+    }
   }
 
   /* Square avatar. Tone colors the fill. --sd-avatar-size sets any size;

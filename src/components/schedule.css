@@ -132,8 +132,13 @@
   .sd-schedule-row:nth-child(even) {
     --row-fill: color-mix(in srgb, var(--sd-fg) 3%, transparent);
   }
-  .sd-schedule-row:is(:hover, :focus-within) {
+  .sd-schedule-row:is(:focus-within) {
     --row-fill: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-3));
+  }
+  @media (hover: hover) {
+    .sd-schedule-row:hover {
+      --row-fill: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-3));
+    }
   }
   .sd-schedule-row[aria-selected="true"],
   .sd-schedule-row[data-selected] {
@@ -143,8 +148,10 @@
     --row-fill: var(--sd-chart-alert);
     box-shadow: inset 2px 0 0 var(--sd-chart-critical);
   }
-  .sd-schedule-row[data-state="conflict"]:hover {
-    --row-fill: color-mix(in srgb, var(--sd-chart-critical) 18%, transparent);
+  @media (hover: hover) {
+    .sd-schedule-row[data-state="conflict"]:hover {
+      --row-fill: color-mix(in srgb, var(--sd-chart-critical) 18%, transparent);
+    }
   }
   .sd-schedule-resource {
     display: grid;
@@ -178,8 +185,13 @@
     min-width: 0;
     container-type: inline-size;
   }
-  .sd-schedule-track:is(:hover, :focus-within) {
+  .sd-schedule-track:is(:focus-within) {
     z-index: 2;
+  }
+  @media (hover: hover) {
+    .sd-schedule-track:hover {
+      z-index: 2;
+    }
   }
 
   /* The time bar stays fixed. Its label can cover adjacent slots, clamped
@@ -225,10 +237,15 @@
       border-color 160ms var(--ease-out),
       color 160ms var(--ease-out);
   }
-  .sd-schedule-block:is(:hover, :focus) {
+  .sd-schedule-block:is(:focus) {
     z-index: 2;
   }
-  .sd-schedule-block:is(:hover, :focus)::after {
+  @media (hover: hover) {
+    .sd-schedule-block:hover {
+      z-index: 2;
+    }
+  }
+  .sd-schedule-block:is(:focus)::after {
     content: "";
     position: absolute;
     top: calc(100% + 2px);
@@ -237,7 +254,18 @@
     border-inline: 1px solid var(--block);
     border-block-end: 1px solid var(--block);
   }
-  .sd-schedule-block:is(:hover, :focus) > .sd-schedule-label {
+  @media (hover: hover) {
+    .sd-schedule-block:hover::after {
+      content: "";
+      position: absolute;
+      top: calc(100% + 2px);
+      inset-inline: 0;
+      height: 3px;
+      border-inline: 1px solid var(--block);
+      border-block-end: 1px solid var(--block);
+    }
+  }
+  .sd-schedule-block:is(:focus) > .sd-schedule-label {
     top: auto;
     bottom: 0;
     left: calc(clamp(0px, var(--offset), 100cqi - var(--reveal)) - var(--offset));
@@ -250,6 +278,22 @@
     background: rgb(from color-mix(in srgb, var(--block) 16%, var(--sd-tone-3)) r g b / 1);
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+  @media (hover: hover) {
+    .sd-schedule-block:hover > .sd-schedule-label {
+      top: auto;
+      bottom: 0;
+      left: calc(clamp(0px, var(--offset), 100cqi - var(--reveal)) - var(--offset));
+      width: var(--reveal);
+      height: auto;
+      overflow: visible;
+      padding-inline: var(--label-pad);
+      border-color: var(--block);
+      background: var(--sd-tone-3);
+      background: rgb(from color-mix(in srgb, var(--block) 16%, var(--sd-tone-3)) r g b / 1);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
   .sd-schedule-block:focus-visible > .sd-schedule-label {
     outline: 1px solid var(--sd-fg);

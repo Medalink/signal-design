@@ -308,8 +308,10 @@
   :is(a, button).sd-flow-job {
     cursor: pointer;
   }
-  :is(a, button).sd-flow-job:hover {
-    background-color: color-mix(in srgb, var(--sd-fg) 6%, var(--job-fill));
+  @media (hover: hover) {
+    :is(a, button).sd-flow-job:hover {
+      background-color: color-mix(in srgb, var(--sd-fg) 6%, var(--job-fill));
+    }
   }
   .sd-flow-job:focus-visible {
     outline: 1px solid var(--sd-fg);

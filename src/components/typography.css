@@ -15,8 +15,10 @@
   a.sd-wordmark {
     min-block-size: 24px;
   }
-  a.sd-wordmark:hover {
-    color: var(--sd-fg-muted);
+  @media (hover: hover) {
+    a.sd-wordmark:hover {
+      color: var(--sd-fg-muted);
+    }
   }
 
   /* Two-tone display line: "32 open. <em>8 done.</em>" */

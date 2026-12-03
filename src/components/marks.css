@@ -45,9 +45,11 @@
   .sd-mark[data-mark="comment"] {
     background: var(--sd-current-fill);
   }
-  .sd-mark[data-mark="comment"]:is(a, [role="button"], [tabindex]):hover {
-    --mark: var(--sd-fg);
-    background: color-mix(in srgb, var(--sd-fg) 16%, transparent);
+  @media (hover: hover) {
+    .sd-mark[data-mark="comment"]:is(a, [role="button"], [tabindex]):hover {
+      --mark: var(--sd-fg);
+      background: color-mix(in srgb, var(--sd-fg) 16%, transparent);
+    }
   }
   .sd-mark[data-mark="comment"][aria-current]:not([aria-current="false"]) {
     --mark: var(--sd-accent);
@@ -72,8 +74,10 @@
     text-decoration-thickness: 1px;
     text-underline-offset: 0;
   }
-  .sd-mark:is([data-mark="insert"], [data-mark="delete"]):is(a, [role="button"], [tabindex]):hover {
-    background: color-mix(in srgb, var(--mark) 16%, transparent);
+  @media (hover: hover) {
+    .sd-mark:is([data-mark="insert"], [data-mark="delete"]):is(a, [role="button"], [tabindex]):hover {
+      background: color-mix(in srgb, var(--mark) 16%, transparent);
+    }
   }
 
   .sd-mark[data-mark="mention"] {
@@ -81,16 +85,24 @@
     color: color-mix(in srgb, var(--who, var(--sd-extra)) 70%, var(--sd-fg));
     font-weight: var(--font-weight-semibold);
   }
-  .sd-mark[data-mark="mention"]:is(a, [role="button"], [tabindex]):hover {
-    --mark: currentColor;
+  @media (hover: hover) {
+    .sd-mark[data-mark="mention"]:is(a, [role="button"], [tabindex]):hover {
+      --mark: currentColor;
+    }
   }
 
   .sd-mark[data-mark="entity"] {
     text-decoration-style: dotted;
   }
-  .sd-mark[data-mark="entity"]:is(a, [role="button"], [tabindex]):is(:hover, [aria-describedby]) {
+  .sd-mark[data-mark="entity"]:is(a, [role="button"], [tabindex]):is([aria-describedby]) {
     --mark: var(--sd-fg);
     text-decoration-style: solid;
+  }
+  @media (hover: hover) {
+    .sd-mark[data-mark="entity"]:is(a, [role="button"], [tabindex]):hover {
+      --mark: var(--sd-fg);
+      text-decoration-style: solid;
+    }
   }
 
   /*
@@ -122,9 +134,11 @@
   .sd-mark[data-mark="check"][aria-current]:not([aria-current="false"]) {
     background: color-mix(in srgb, var(--sd-fg) 12%, transparent);
   }
-  .sd-mark:is([data-mark="find"], [data-mark="check"]):is(a, [role="button"], [tabindex]):hover {
-    --mark: var(--sd-fg);
-    text-decoration-line: underline;
+  @media (hover: hover) {
+    .sd-mark:is([data-mark="find"], [data-mark="check"]):is(a, [role="button"], [tabindex]):hover {
+      --mark: var(--sd-fg);
+      text-decoration-line: underline;
+    }
   }
   /* The current match already has a 1px outline; keyboard focus doubles it. */
   .sd-mark:is([data-mark="find"], [data-mark="check"]):is(a, [role="button"], [tabindex]):focus-visible:not([aria-disabled="true"]) {
@@ -186,9 +200,11 @@
     border-style: dashed;
     border-color: var(--sd-line-strong);
   }
-  .sd-gutter-marker:hover {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-3));
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .sd-gutter-marker:hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-3));
+      color: var(--sd-fg);
+    }
   }
   .sd-gutter-marker:focus-visible {
     outline-offset: 2px;
@@ -205,8 +221,10 @@
     background: none;
     color: var(--sd-fg-faint);
   }
-  .sd-gutter-marker[data-resolved]:hover {
-    background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
-    color: var(--sd-fg-muted);
+  @media (hover: hover) {
+    .sd-gutter-marker[data-resolved]:hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
+      color: var(--sd-fg-muted);
+    }
   }
 }

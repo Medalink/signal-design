@@ -81,9 +81,13 @@
     font-size: var(--text-sm);
     text-decoration: none;
   }
-  .doc-topbar-nav a:hover,
   .doc-topbar-nav a[aria-current="true"] {
     color: var(--sd-fg);
+  }
+  @media (hover: hover) {
+    .doc-topbar-nav a:hover {
+      color: var(--sd-fg);
+    }
   }
   .doc-topbar-nav a[aria-current="true"] {
     font-weight: 500;
@@ -106,8 +110,10 @@
     background: var(--sd-field-fill);
     border: 0;
   }
-  .doc-topbar-appearance:hover {
-    background: var(--sd-tone-3);
+  @media (hover: hover) {
+    .doc-topbar-appearance:hover {
+      background: var(--sd-tone-3);
+    }
   }
   .doc-topbar-appearance svg {
     width: 15px;
@@ -141,9 +147,11 @@
     line-height: 20px;
     color: var(--sd-fg-subtle);
   }
-  .doc-topbar-search:hover {
-    color: var(--sd-fg);
-    background: var(--sd-tone-3);
+  @media (hover: hover) {
+    .doc-topbar-search:hover {
+      color: var(--sd-fg);
+      background: var(--sd-tone-3);
+    }
   }
   .doc-topbar-search svg {
     width: 14px;
@@ -159,8 +167,10 @@
     background: none;
     border: 0;
   }
-  .doc-topbar-btn:hover {
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .doc-topbar-btn:hover {
+      color: var(--sd-fg);
+    }
   }
   .doc-topbar-btn svg {
     width: 16px;
@@ -249,8 +259,10 @@
     background: none;
     border: 0;
   }
-  .doc-tiers [role="radio"]:hover {
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .doc-tiers [role="radio"]:hover {
+      color: var(--sd-fg);
+    }
   }
   .doc-tiers [role="radio"][aria-checked="true"] {
     background: var(--sd-tone-3);
@@ -317,9 +329,11 @@
     font-size: var(--text-md);
     font-weight: 500;
   }
-  .doc-nav-heading:hover,
-  .doc-nav-sub:hover {
-    background: var(--sd-field-fill);
+  @media (hover: hover) {
+    .doc-nav-heading:hover,
+    .doc-nav-sub:hover {
+      background: var(--sd-field-fill);
+    }
   }
   .doc-nav-icon {
     flex: none;
@@ -370,9 +384,11 @@
     font-size: var(--text-sm);
     text-decoration: none;
   }
-  .doc-nav-link:hover {
-    color: var(--sd-fg);
-    background: var(--sd-field-fill);
+  @media (hover: hover) {
+    .doc-nav-link:hover {
+      color: var(--sd-fg);
+      background: var(--sd-field-fill);
+    }
   }
   .doc-nav-link::before {
     content: "";
@@ -404,8 +420,10 @@
     text-decoration: none;
     background: var(--sd-field-fill);
   }
-  .doc-release:hover {
-    background: var(--sd-tone-3);
+  @media (hover: hover) {
+    .doc-release:hover {
+      background: var(--sd-tone-3);
+    }
   }
   .doc-release-ver {
     margin-inline-start: auto;
@@ -474,9 +492,11 @@
     min-block-size: 24px;
     margin-block: -2px;
   }
-  .doc-crumbs .sd-breadcrumb > li > a:hover {
-    background: none;
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .doc-crumbs .sd-breadcrumb > li > a:hover {
+      background: none;
+      color: var(--sd-fg);
+    }
   }
   .doc-crumbs .sd-breadcrumb [aria-current]:not([aria-current="false"]) {
     background: none;
@@ -530,8 +550,10 @@
     background: none;
     border: 0;
   }
-  .doc-icon-btn:hover {
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .doc-icon-btn:hover {
+      color: var(--sd-fg);
+    }
   }
   .doc-icon-btn svg {
     width: 16px;
@@ -559,8 +581,10 @@
     justify-content: center;
     padding: 0;
   }
-  .doc-copy-page > button:hover {
-    background: var(--sd-tone-3);
+  @media (hover: hover) {
+    .doc-copy-page > button:hover {
+      background: var(--sd-tone-3);
+    }
   }
   .doc-copy-page svg {
     width: 16px;
@@ -577,9 +601,11 @@
     text-decoration: none;
     background: var(--sd-field-fill);
   }
-  .doc-pager-link:hover {
-    color: var(--sd-fg);
-    background: var(--sd-tone-3);
+  @media (hover: hover) {
+    .doc-pager-link:hover {
+      color: var(--sd-fg);
+      background: var(--sd-tone-3);
+    }
   }
   .doc-pager-link .doc-pager-title {
     color: var(--sd-fg);
@@ -794,8 +820,10 @@
     background: none;
     border: 0;
   }
-  .home-install-copy:hover {
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .home-install-copy:hover {
+      color: var(--sd-fg);
+    }
   }
   .home-install-copy svg {
     width: 16px;
@@ -898,8 +926,10 @@
     text-decoration-color: var(--sd-fg-faint);
     text-underline-offset: 3px;
   }
-  .home-cell-head a:hover {
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    .home-cell-head a:hover {
+      text-decoration-color: currentColor;
+    }
   }
   .home-sub {
     color: var(--sd-fg-muted);
@@ -1209,9 +1239,11 @@
     position: absolute;
     inset: 0;
   }
-  .home-preview-text h3 a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  @media (hover: hover) {
+    .home-preview-text h3 a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
   .home-preview:has(a:focus-visible) .home-frame {
     outline: 2px solid var(--sd-fg);
@@ -1310,8 +1342,10 @@
     color: var(--sd-fg);
     text-decoration: none;
   }
-  .wall-tile-title a:hover .wall-arrow {
-    transform: translateX(3px);
+  @media (hover: hover) {
+    .wall-tile-title a:hover .wall-arrow {
+      transform: translateX(3px);
+    }
   }
   .wall-arrow {
     width: 16px;
@@ -1447,10 +1481,12 @@
     color: var(--sd-fg-muted);
     font-size: var(--text-base);
   }
-  .home-index-group a:hover {
-    color: var(--sd-fg);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  @media (hover: hover) {
+    .home-index-group a:hover {
+      color: var(--sd-fg);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
   @media (pointer: coarse) {
     .home-index-group a {
@@ -1558,9 +1594,11 @@
     background: none;
     border: 0;
   }
-  .doc-code-copy:hover {
-    color: var(--sd-fg);
-    background: var(--sd-field-fill);
+  @media (hover: hover) {
+    .doc-code-copy:hover {
+      color: var(--sd-fg);
+      background: var(--sd-field-fill);
+    }
   }
   .doc-code-copy svg {
     width: 15px;
@@ -1579,8 +1617,10 @@
     background: none;
     border: 0;
   }
-  .doc-pm-tabs [role="tab"]:hover {
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .doc-pm-tabs [role="tab"]:hover {
+      color: var(--sd-fg);
+    }
   }
   .doc-pm-tabs [role="tab"][aria-selected="true"] {
     color: var(--sd-fg);
@@ -1662,8 +1702,10 @@
     font-size: var(--text-sm);
     text-decoration: none;
   }
-  .doc-toc a:hover {
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .doc-toc a:hover {
+      color: var(--sd-fg);
+    }
   }
   .doc-toc a::before {
     content: "";
@@ -1683,9 +1725,13 @@
     padding-inline-start: 28px;
     color: var(--sd-fg-subtle);
   }
-  .doc-toc a.doc-toc-sub:hover,
   .doc-toc a.doc-toc-sub[aria-current="location"] {
     color: var(--sd-fg);
+  }
+  @media (hover: hover) {
+    .doc-toc a.doc-toc-sub:hover {
+      color: var(--sd-fg);
+    }
   }
   .doc-toc-foot {
     display: grid;
@@ -1704,8 +1750,10 @@
     background: none;
     border: 0;
   }
-  .doc-toc-link:hover {
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .doc-toc-link:hover {
+      color: var(--sd-fg);
+    }
   }
   .doc-toc-link svg {
     width: 15px;
@@ -1746,8 +1794,10 @@
     width: 16px;
     height: 16px;
   }
-  .doc-tabs [role="tab"]:hover {
-    color: var(--sd-fg);
+  @media (hover: hover) {
+    .doc-tabs [role="tab"]:hover {
+      color: var(--sd-fg);
+    }
   }
   .doc-tabs [role="tab"][aria-selected="true"] {
     color: var(--sd-fg);
@@ -1782,9 +1832,13 @@
     background: none;
     border: 0;
   }
-  .doc-tool:hover,
   .doc-tool[aria-pressed="true"] {
     color: var(--sd-fg);
+  }
+  @media (hover: hover) {
+    .doc-tool:hover {
+      color: var(--sd-fg);
+    }
   }
   .doc-tool[aria-pressed="true"] {
     background: var(--sd-tone-3);
@@ -2008,8 +2062,10 @@
     width: 18px;
     height: 18px;
   }
-  .vp-home:hover > span {
-    text-decoration: underline;
+  @media (hover: hover) {
+    .vp-home:hover > span {
+      text-decoration: underline;
+    }
   }
   .vp-here {
     display: inline-flex;

@@ -101,8 +101,10 @@
     text-decoration: none;
     transition: background-color 120ms var(--ease-out);
   }
-  a.sd-card:hover {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
+  @media (hover: hover) {
+    a.sd-card:hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
+    }
   }
 
   /* Divider with an optional label: spacing does the separating. */
@@ -237,8 +239,10 @@
   .sd-resizable[data-edge="bottom"] > .sd-resize-handle::after {
     inset-block: auto 12px;
   }
-  .sd-resize-handle:hover::after {
-    background: var(--sd-fg-subtle);
+  @media (hover: hover) {
+    .sd-resize-handle:hover::after {
+      background: var(--sd-fg-subtle);
+    }
   }
   .sd-resize-handle:focus-visible {
     outline: none;
