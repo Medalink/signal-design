@@ -102,8 +102,14 @@ and `data-sd-prefetch`.
    The one exception is prose to be read at length (a manuscript, an article):
    `font-reading` / `var(--sd-font-reading)`, Literata, with real italics and a
    semibold for strong text. Interface text never uses it.
-6. **Motion.** Transitions run 120–200ms. Loops are allowed, decoration included (the ornament
-   sparkle, the `sd-typing` squares); `prefers-reduced-motion` stops them.
+6. **Motion says what happened.** Every transition takes a role. A press answers in 80ms
+   (`--sd-motion-press`). A state that changes in place (hover, checked, current) fades in
+   120ms (`--sd-motion-fast` on `--ease-out`). A layer arrives in 180ms, slowing down, from
+   the side of what opened it (`--sd-motion-enter`, `--sd-ease-enter`) and leaves in 120ms,
+   speeding up (`--sd-motion-exit`, `--sd-ease-exit`). What changes size or place takes 200ms
+   (`--sd-motion-move`, `--sd-ease-move`). Nothing bounces. Write the tokens, not durations.
+   Loops are allowed, decoration included (the ornament sparkle, the `sd-typing` squares);
+   `prefers-reduced-motion` stops them.
 7. **Style state, not classes.** The JS writes ARIA and `data-*` (`aria-pressed`,
    `aria-expanded`, `aria-current`, `aria-selected`, `data-open`, `data-tone`);
    the CSS keys on those. Set the same attributes from your own code to drive state.
@@ -314,7 +320,7 @@ Every block from the library pages, with its copyable HTML. `JS:` says what `ini
 
 ## Design / Hard rules
 
-Square corners, tone instead of lines, color only for status and selection, 120–200ms transitions, tokens instead of hex values, and one text face in regular and medium. AGENTS.md has the full list, and npx signal-design check tests a page against it.
+Square corners, tone instead of lines, color only for status and selection, 80–200ms transitions in motion roles, tokens instead of hex values, and one text face in regular and medium. AGENTS.md has the full list, and npx signal-design check tests a page against it.
 
 Classes: sd-avatar, sd-badge, sd-btn, sd-check, sd-check-text, sd-cluster, sd-nav, sd-typing
 
@@ -347,7 +353,7 @@ No JS needed: the HTML works with the CSS alone.
     </div>
   </li>
   <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-    <p class="text-fg-muted">Transitions run 120–200ms. Hover shimmers play once. Loops run only while work runs or when turned on, and stop under reduced motion.</p>
+    <p class="text-fg-muted">Transitions run 80–200ms, each in a motion role: a press answers first and a layer leaves faster than it arrives. Hover shimmers play once. Loops run only while work runs or when turned on, and stop under reduced motion.</p>
     <div class="sd-cluster">
       <button class="sd-btn">Hover me</button>
       <span class="sd-typing"><i><b></b></i><span>Working</span></span>
@@ -543,7 +549,7 @@ No JS needed: the HTML works with the CSS alone.
 
 ## Design / Spacing, layout, motion
 
-4px base unit (--spacing) · max-w-column (720px), max-w-narrow (560px), max-w-wide (1024px) · transitions 120ms (hover, color), 160ms (collapse, toast), 200ms (expand, scroll) on ease-out · animate-slide-in, animate-fade-in, animate-rise-in for entrances
+4px base unit (--spacing) · max-w-column (720px), max-w-narrow (560px), max-w-wide (1024px) · transitions in motion roles: --sd-motion-press 80ms, --sd-motion-fast 120ms (hover, color), --sd-motion-enter 180ms, --sd-motion-exit 120ms, --sd-motion-move 200ms (size, place) · animate-slide-in, animate-fade-in, animate-rise-in for entrances
 
 Classes: sd-btn, sd-dot, sd-grid, sd-kv, sd-row, sd-row-body, sd-row-title
 
@@ -558,10 +564,11 @@ No JS needed: the HTML works with the CSS alone.
     <dt>Wide</dt><dd>1024px <code>max-w-wide</code></dd>
   </dl>
   <dl class="sd-kv">
+    <dt>Press</dt><dd>80ms</dd>
     <dt>Fast</dt><dd>120ms hover, color</dd>
-    <dt>Base</dt><dd>160ms collapse, toast</dd>
-    <dt>Slow</dt><dd>200ms expand, scroll</dd>
-    <dt>Ease</dt><dd><code>ease-out</code></dd>
+    <dt>Enter</dt><dd>180ms, slowing down</dd>
+    <dt>Exit</dt><dd>120ms, speeding up</dd>
+    <dt>Move</dt><dd>200ms size, place</dd>
   </dl>
   <div class="grid gap-3 content-start">
     <button type="button" class="sd-btn" data-demo="motion">Replay slide-in</button>
