@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## 1.5.1 (2026-12-03)
+
+### Changed
+- `sd-progress` and `sd-poll-option` fills now animate `transform: scaleX()`
+  instead of `width`, so the change runs on the compositor with no layout. The
+  look is the same; the indeterminate bar is unchanged.
+
+### Added
+- `signal-design check`: a `hover` rule reports a `:hover` style rule that sits
+  outside `@media (hover: hover)`. A tapped element keeps `:hover` on a touch
+  screen, so the fill stays on. It reads the style sheets once per URL, skips
+  sheets from another origin, and `--skip hover` turns it off. Tailwind's
+  `hover:` utilities pass.
+
+### Fixed
+- Hover styles no longer stay on after a tap on a touch screen. Every `:hover`
+  rule is now inside `@media (hover: hover)`; keyboard focus and `data-active`
+  styles still apply everywhere.
+- The root sets `text-size-adjust: 100%` beside the `-webkit-` form.
+
 ## 1.5.0 (2026-12-03)
 
 ### Changed
