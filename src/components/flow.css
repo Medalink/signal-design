@@ -247,6 +247,7 @@
     padding: 0 12px;
     border: 1px solid var(--sd-fill-edge);
     background: var(--job-fill);
+    box-shadow: var(--sd-shadow-control);
     color: var(--sd-fg);
     font: inherit;
     text-align: start;
@@ -453,7 +454,7 @@
     align-content: start;
     min-width: 0;
     margin: 0;
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
   }
   .sd-checklist-head {
     display: flex;

@@ -8,6 +8,7 @@
     --btn-fg: var(--sd-fg);
     --btn-bg: var(--sd-field-fill);
     --btn-border: var(--sd-fill-edge);
+    --btn-shadow: var(--sd-shadow-control);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -16,6 +17,7 @@
     padding: 7px 16px;
     border: 1px solid var(--btn-border);
     background: var(--btn-bg);
+    box-shadow: var(--btn-shadow);
     color: var(--btn-fg);
     font: inherit;
     font-size: var(--text-base);
@@ -42,6 +44,7 @@
     --btn-fg: var(--sd-on-primary);
     --btn-bg: var(--sd-primary);
     --btn-border: transparent;
+    --btn-shadow: none;
     font-weight: var(--font-weight-semibold);
   }
   .sd-btn-primary:hover {
@@ -54,6 +57,7 @@
   .sd-btn[data-tone] {
     --btn-fg: var(--tone);
     --btn-bg: transparent;
+    --btn-shadow: none;
     --btn-border: color-mix(in srgb, var(--tone) calc(40% + var(--sd-outline-boost)), transparent);
   }
   .sd-btn[data-tone]:hover {
@@ -73,6 +77,7 @@
   .sd-btn-ghost {
     --btn-bg: transparent;
     --btn-border: transparent;
+    --btn-shadow: none;
   }
   .sd-btn-ghost:hover {
     --btn-bg: color-mix(in srgb, var(--sd-fg) 6%, transparent);
@@ -83,6 +88,7 @@
   .sd-btn-link {
     --btn-bg: transparent;
     --btn-border: transparent;
+    --btn-shadow: none;
     min-height: 0;
     padding: 0;
     color: var(--sd-fg-subtle);
@@ -139,6 +145,7 @@
     --btn-fg: var(--sd-fg-faint);
     --btn-bg: color-mix(in srgb, var(--sd-fg) 2%, transparent);
     --btn-border: transparent;
+    --btn-shadow: none;
     color: var(--sd-fg-faint);
     opacity: 1;
     pointer-events: none;
@@ -196,13 +203,13 @@
     justify-content: flex-end;
   }
 
-  /* Keyboard key: a hairline box. Also the default for bare <kbd>. */
   .sd-kbd {
     display: inline-block;
     min-width: 20px;
     padding: 1px 6px;
-    border: 1px solid var(--sd-line-strong);
-    background: transparent;
+    border: 1px solid transparent;
+    background: var(--sd-field-fill);
+    box-shadow: inset 0 -1px 0 var(--sd-line-strong);
     color: var(--sd-fg-muted);
     font-family: var(--font-mono);
     font-size: var(--text-xs);

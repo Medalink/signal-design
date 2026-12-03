@@ -4,7 +4,7 @@
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
   }
   .sd-living-table[data-mounted] {
     container: sd-living / inline-size;
@@ -88,7 +88,7 @@
     background: color-mix(in srgb, var(--sd-fg) 3%, transparent);
   }
   .sd-living-table[data-mounted] tbody tr:not(.sd-living-table-group):hover {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-3));
+    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
   }
   .sd-living-table[data-mounted] tbody tr:not(.sd-living-table-group) > th,
   .sd-living-table[data-mounted] tbody tr:not(.sd-living-table-group) > td {

@@ -32,7 +32,7 @@
   .sd-panel {
     max-width: var(--container-narrow);
     padding: 22px;
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
   }
   /* Wider panels for settings pages: 1024px, or the full width of the parent. */
   .sd-panel-wide {
@@ -66,7 +66,7 @@
   .sd-card {
     display: flex;
     flex-direction: column;
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
     min-width: 0;
   }
   .sd-card[data-tone] {
@@ -102,7 +102,7 @@
     transition: background-color 120ms var(--ease-out);
   }
   a.sd-card:hover {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-3));
+    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
   }
 
   /* Divider with an optional label: spacing does the separating. */

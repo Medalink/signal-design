@@ -7,7 +7,7 @@
     gap: 10px;
     padding: 8px 12px;
     border: 1px solid transparent;
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
     color: var(--tone, var(--sd-fg-muted));
     font-size: var(--text-sm);
     letter-spacing: var(--tracking-wide);
@@ -26,7 +26,7 @@
     gap: 4px;
     padding: 14px 16px 14px 18px;
     border: 1px solid transparent;
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
     color: var(--sd-fg-muted);
     font-size: var(--text-base);
   }
@@ -178,7 +178,7 @@
     justify-items: center;
     gap: 10px;
     padding: 48px 24px;
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
     color: var(--sd-fg-subtle);
     font-size: var(--text-sm);
     text-align: center;

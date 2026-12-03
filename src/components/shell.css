@@ -768,8 +768,9 @@
     /* Its own GPU scrolling layer. Without it Chrome keeps LCD text on this
        box and repaints the whole main area on every scroll frame. */
     will-change: scroll-position;
-    border: 1px solid var(--sd-line);
+    border: 1px solid transparent;
     background: var(--sd-container);
+    box-shadow: var(--sd-shadow-2);
   }
 
   /* Dock: a box below the content, a gap apart, for a composer or a
@@ -798,6 +799,7 @@
   }
   .sd-shell-main[data-joined] > :is(.sd-shell-bar, .sd-shell-content, .sd-shell-dock) {
     border: 0;
+    box-shadow: none;
   }
   .sd-shell-main[data-joined] > .sd-shell-bar {
     z-index: 1;

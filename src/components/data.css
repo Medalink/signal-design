@@ -303,7 +303,7 @@
     display: block;
     overflow: hidden;
     max-width: 100%;
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
     aspect-ratio: var(--ratio, 16 / 9);
   }
   .sd-shot > :where(img, video, iframe, canvas) {
@@ -320,10 +320,10 @@
     text-align: inherit;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 120ms;
+    transition: background-color 120ms, box-shadow 160ms var(--ease-out);
   }
   .sd-shot:is(button, a, [role="button"]):is(:hover, :focus-visible) {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-3));
+    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
   }
   .sd-shot-hint {
     position: absolute;
@@ -410,7 +410,7 @@
     min-width: 0;
     padding: 14px 18px 16px;
     border-inline-start: 2px solid var(--tone, transparent);
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
   }
   .sd-stat-box .sd-stat-value {
     font-size: var(--text-2xl);

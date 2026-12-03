@@ -1,0 +1,39 @@
+@layer components {
+  :where(
+    .sd-panel,
+    .sd-card,
+    .sd-stat-box,
+    .sd-shot,
+    .sd-note,
+    .sd-callout,
+    .sd-empty,
+    .sd-banner,
+    .sd-file,
+    .sd-link-card,
+    .sd-poll,
+    .sd-event-card,
+    .sd-tasklist,
+    .sd-tile,
+    .sd-catchup,
+    .sd-voice,
+    .sd-composer,
+    .sd-checklist,
+    .sd-living-table,
+    .sd-manuscript-page
+  ) {
+    box-shadow: var(--sd-shadow-1);
+  }
+  a.sd-card,
+  a.sd-link-card,
+  a.sd-file,
+  button.sd-file,
+  a.sd-event-card,
+  a.sd-stat-box {
+    transition:
+      box-shadow 160ms var(--ease-out),
+      background-color 120ms var(--ease-out);
+  }
+  :is(a.sd-card, a.sd-link-card, a.sd-file, button.sd-file, a.sd-event-card, a.sd-stat-box, button.sd-shot):is(:hover, :focus-visible) {
+    box-shadow: var(--sd-shadow-2);
+  }
+}

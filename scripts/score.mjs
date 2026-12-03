@@ -122,7 +122,7 @@ function probe({ scope, exclude, width }) {
   for (const holder of [...new Set([html, ...document.querySelectorAll("[data-theme]")])]) {
     const probe = document.createElement("i");
     probe.style.display = "none";
-    probe.style.boxShadow = "var(--sd-lift), var(--sd-edge-below), var(--sd-edge-above), var(--sd-edge-left), var(--sd-edge-right)";
+    probe.style.boxShadow = "var(--sd-shadow-1), var(--sd-shadow-2), var(--sd-shadow-3), var(--sd-shadow-4), var(--sd-shadow-control), var(--sd-edge-below), var(--sd-edge-above), var(--sd-edge-left), var(--sd-edge-right)";
     holder.append(probe);
     const shadow = getComputedStyle(probe).boxShadow;
     probe.remove();
@@ -135,7 +135,9 @@ function probe({ scope, exclude, width }) {
       const s = getComputedStyle(el, pseudo);
       if (pseudo && (s.content === "none" || s.content === "normal")) continue;
       if (["borderTopLeftRadius", "borderTopRightRadius", "borderBottomLeftRadius", "borderBottomRightRadius"].some((c) => s[c] !== "0px")) add("rules", "critical", el, `rounded ${pseudo ?? ""}`);
-      for (const part of s.boxShadow === "none" ? [] : s.boxShadow.split(/,(?![^(]*\))/)) {
+      const landing = pseudo || s.boxShadow === "none" ? null : el.getAnimations().find((a) => a.transitionProperty === "box-shadow" && a.playState === "running")?.effect.getKeyframes().at(-1)?.boxShadow;
+      const shadow = landing || s.boxShadow;
+      for (const part of shadow === "none" ? [] : shadow.split(/,(?![^(]*\))/)) {
         const nums = part.replace(/rgba?\([^)]*\)|oklch\([^)]*\)|#[0-9a-f]+/gi, "").match(/-?[\d.]+px/g) || [];
         if (parseFloat(nums[2] ?? "0") > 0 && !ok.has(part.trim())) add("rules", "critical", el, `blurred shadow ${pseudo ?? ""}`);
       }

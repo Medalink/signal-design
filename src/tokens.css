@@ -9,8 +9,6 @@
  *      text-fg-muted, border-line, ...), so a utility follows the theme
  *      without a rebuild.
  *
- * Hard rules this file enforces: square corners (every radius is 0),
- * flat surfaces (no shadow scale), text in 400 and 500, Source Code Pro for code.
  * The @font-face rules live in font-<family>.css, so an app can leave a face out.
  */
 
@@ -183,6 +181,13 @@
   --color-warning: var(--sd-warning);
   --color-pending: var(--sd-pending);
   --color-extra: var(--sd-extra);
+  --shadow-2xs: var(--sd-shadow-1);
+  --shadow-xs: var(--sd-shadow-1);
+  --shadow-sm: var(--sd-shadow-1);
+  --shadow-md: var(--sd-shadow-2);
+  --shadow-lg: var(--sd-shadow-3);
+  --shadow-xl: var(--sd-shadow-4);
+  --shadow-2xl: var(--sd-shadow-4);
 }
 
 /*
@@ -239,7 +244,18 @@
   --sd-edge-above: 0 -1px 0 var(--sd-edge), 0 -7px 6px -6px var(--sd-edge-soft);
   --sd-edge-right: 1px 0 0 var(--sd-edge), 7px 0 6px -6px var(--sd-edge-soft);
   --sd-edge-left: -1px 0 0 var(--sd-edge), -7px 0 6px -6px var(--sd-edge-soft);
-  --sd-lift: 0 0 0 1px var(--sd-edge), 0 8px 24px var(--sd-edge-soft);
+  --sd-shade-near: rgb(0 0 0 / 0.5);
+  --sd-shade-far: rgb(0 0 0 / 0.45);
+  --sd-glint: rgb(255 255 255 / 0.045);
+  --sd-rim: transparent;
+  --sd-rim-float: rgb(255 255 255 / 0.07);
+  --sd-card: var(--sd-tone-3);
+  --sd-shadow-control: inset 0 1px 0 var(--sd-glint);
+  --sd-shadow-1: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim), 0 1px 2px var(--sd-shade-near), 0 3px 8px -3px var(--sd-shade-far);
+  --sd-shadow-2: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim), 0 2px 4px -1px var(--sd-shade-near), 0 10px 20px -8px var(--sd-shade-far);
+  --sd-shadow-3: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim-float), 0 4px 10px -2px var(--sd-shade-near), 0 18px 36px -10px var(--sd-shade-far);
+  --sd-shadow-4: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim-float), 0 8px 20px -4px var(--sd-shade-near), 0 36px 72px -18px var(--sd-shade-far);
+  --sd-lift: var(--sd-shadow-3);
   /* A field, chip or plain button: the fg mixed thinly over whatever it sits on, so it always reads one
      step up from its parent, on content and in a card alike. 4% keeps --sd-fg-faint at 4.5:1 on it. */
   --sd-field-fill: color-mix(in srgb, var(--sd-fg) 4%, transparent);
@@ -299,7 +315,18 @@
   --sd-edge-above: 0 -1px 0 var(--sd-edge), 0 -7px 6px -6px var(--sd-edge-soft);
   --sd-edge-right: 1px 0 0 var(--sd-edge), 7px 0 6px -6px var(--sd-edge-soft);
   --sd-edge-left: -1px 0 0 var(--sd-edge), -7px 0 6px -6px var(--sd-edge-soft);
-  --sd-lift: 0 0 0 1px var(--sd-edge), 0 8px 24px var(--sd-edge-soft);
+  --sd-shade-near: rgb(0 0 0 / 0.5);
+  --sd-shade-far: rgb(0 0 0 / 0.45);
+  --sd-glint: rgb(255 255 255 / 0.045);
+  --sd-rim: transparent;
+  --sd-rim-float: rgb(255 255 255 / 0.07);
+  --sd-card: var(--sd-tone-3);
+  --sd-shadow-control: inset 0 1px 0 var(--sd-glint);
+  --sd-shadow-1: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim), 0 1px 2px var(--sd-shade-near), 0 3px 8px -3px var(--sd-shade-far);
+  --sd-shadow-2: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim), 0 2px 4px -1px var(--sd-shade-near), 0 10px 20px -8px var(--sd-shade-far);
+  --sd-shadow-3: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim-float), 0 4px 10px -2px var(--sd-shade-near), 0 18px 36px -10px var(--sd-shade-far);
+  --sd-shadow-4: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim-float), 0 8px 20px -4px var(--sd-shade-near), 0 36px 72px -18px var(--sd-shade-far);
+  --sd-lift: var(--sd-shadow-3);
   /* A field, chip or plain button: the fg mixed thinly over whatever it sits on, so it always reads one
      step up from its parent, on content and in a card alike. 4% keeps --sd-fg-faint at 4.5:1 on it. */
   --sd-field-fill: color-mix(in srgb, var(--sd-fg) 4%, transparent);
@@ -359,12 +386,22 @@
   --sd-edge-above: 0 -1px 0 var(--sd-edge), 0 -7px 6px -6px var(--sd-edge-soft);
   --sd-edge-right: 1px 0 0 var(--sd-edge), 7px 0 6px -6px var(--sd-edge-soft);
   --sd-edge-left: -1px 0 0 var(--sd-edge), -7px 0 6px -6px var(--sd-edge-soft);
-  --sd-lift: 0 0 0 1px var(--sd-edge), 0 8px 24px var(--sd-edge-soft);
+  --sd-shade-near: rgb(5 5 6 / 0.07);
+  --sd-shade-far: rgb(5 5 6 / 0.1);
+  --sd-glint: transparent;
+  --sd-rim: rgb(5 5 6 / 0.06);
+  --sd-rim-float: rgb(5 5 6 / 0.08);
+  --sd-card: #ffffff;
+  --sd-shadow-control: 0 0 0 1px rgb(5 5 6 / 0.09), 0 1px 1px rgb(5 5 6 / 0.07);
+  --sd-shadow-1: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim), 0 1px 2px var(--sd-shade-near), 0 3px 8px -3px var(--sd-shade-far);
+  --sd-shadow-2: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim), 0 2px 4px -1px var(--sd-shade-near), 0 10px 20px -8px var(--sd-shade-far);
+  --sd-shadow-3: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim-float), 0 4px 10px -2px var(--sd-shade-near), 0 18px 36px -10px var(--sd-shade-far);
+  --sd-shadow-4: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim-float), 0 8px 20px -4px var(--sd-shade-near), 0 36px 72px -18px var(--sd-shade-far);
+  --sd-lift: var(--sd-shadow-3);
   /* A field, chip or plain button: the fg mixed thinly over whatever it sits on, so it always reads one
      step up from its parent, on content and in a card alike. 4% keeps --sd-fg-faint at 4.5:1 on it. */
   --sd-field-fill: color-mix(in srgb, var(--sd-fg) 4%, transparent);
-  /* On white a 4% fill alone blends in, so a plain button, chip, pill or flow job also takes a hairline. */
-  --sd-fill-edge: var(--sd-line);
+  --sd-fill-edge: transparent;
   --sd-flash: #000000;
   --sd-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E");
   --sd-icon-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='4' y='7' width='8' height='2' fill='%23FFFFFF'/%3E%3C/svg%3E");
@@ -420,12 +457,22 @@
     --sd-edge-above: 0 -1px 0 var(--sd-edge), 0 -7px 6px -6px var(--sd-edge-soft);
     --sd-edge-right: 1px 0 0 var(--sd-edge), 7px 0 6px -6px var(--sd-edge-soft);
     --sd-edge-left: -1px 0 0 var(--sd-edge), -7px 0 6px -6px var(--sd-edge-soft);
-    --sd-lift: 0 0 0 1px var(--sd-edge), 0 8px 24px var(--sd-edge-soft);
+    --sd-shade-near: rgb(5 5 6 / 0.07);
+    --sd-shade-far: rgb(5 5 6 / 0.1);
+    --sd-glint: transparent;
+    --sd-rim: rgb(5 5 6 / 0.06);
+    --sd-rim-float: rgb(5 5 6 / 0.08);
+    --sd-card: #ffffff;
+    --sd-shadow-control: 0 0 0 1px rgb(5 5 6 / 0.09), 0 1px 1px rgb(5 5 6 / 0.07);
+    --sd-shadow-1: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim), 0 1px 2px var(--sd-shade-near), 0 3px 8px -3px var(--sd-shade-far);
+    --sd-shadow-2: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim), 0 2px 4px -1px var(--sd-shade-near), 0 10px 20px -8px var(--sd-shade-far);
+    --sd-shadow-3: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim-float), 0 4px 10px -2px var(--sd-shade-near), 0 18px 36px -10px var(--sd-shade-far);
+    --sd-shadow-4: inset 0 1px 0 var(--sd-glint), 0 0 0 1px var(--sd-rim-float), 0 8px 20px -4px var(--sd-shade-near), 0 36px 72px -18px var(--sd-shade-far);
+    --sd-lift: var(--sd-shadow-3);
     /* A field, chip or plain button: the fg mixed thinly over whatever it sits on, so it always reads one
        step up from its parent, on content and in a card alike. 4% keeps --sd-fg-faint at 4.5:1 on it. */
     --sd-field-fill: color-mix(in srgb, var(--sd-fg) 4%, transparent);
-    /* On white a 4% fill alone blends in, so a plain button, chip, pill or flow job also takes a hairline. */
-    --sd-fill-edge: var(--sd-line);
+    --sd-fill-edge: transparent;
     --sd-flash: #000000;
     --sd-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E");
     --sd-icon-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='4' y='7' width='8' height='2' fill='%23FFFFFF'/%3E%3C/svg%3E");

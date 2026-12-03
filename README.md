@@ -1,11 +1,11 @@
 # Signal
 
-A flat, square, mono design library for Tailwind CSS v4. It works in web apps,
+A square, mono design library with soft depth for Tailwind CSS v4. It works in web apps,
 Tauri apps and plain HTML.
 
 - **Two faces, two weights, and one to read.** SF Pro (system UI font, Segoe UI on Windows) in regular and medium for text; Source Code Pro (bundled, OFL) for code, charts and numbers. A font picker swaps the text face for Leon Sans or Source Code Pro. Literata (bundled, OFL) is for prose read at length, such as a manuscript, and never for interface text.
 - **Square corners everywhere**, avatars and checkboxes included.
-- **Flat surfaces.** No glass, glow or shadow.
+- **Soft depth.** Regions differ by tone; cards, menus and dialogs sit above them on a four-step elevation scale (`--sd-shadow-1` to `-4`). No glass, no glow, no shadow written by hand.
 - **Color is for important things:** risk, status, success and selection. Everything else, navigation included, is black, white and grey; focus rings and current nav links are too. The current rail tile, a chosen option card and the command palette's active result take an accent marker.
 - **Motion:** 120–200ms transitions and a one-pass hover shimmer whose speed and curve you set per element. Loops are allowed: the ornament sparkle, and the rain while work runs. `prefers-reduced-motion` turns motion off.
 
@@ -55,8 +55,9 @@ pnpm add -D playwright axe-core && npx playwright install chromium
 npx signal-design check http://localhost:5173/ --a11y
 ```
 
-It fails on rounded corners, blurred shadows (Signal's own edge and lift
-shadows, `--sd-edge-*` and `--sd-lift`, pass), text in a weight other than 400
+It fails on rounded corners, blurred shadows off the elevation scale
+(`--sd-shadow-1` to `-4`, `--sd-shadow-control` and the edge shadows
+`--sd-edge-*` pass), text in a weight other than 400
 and 500 (600 in the reading face) or in a family that is not a Signal font
 token, a color written by hand (the same in every theme and no `--sd-*` token's value;
 a hex copied from a token passes),

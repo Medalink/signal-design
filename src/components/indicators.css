@@ -67,6 +67,7 @@
     padding: 3px 10px;
     border: 1px solid var(--sd-fill-edge);
     background: var(--sd-field-fill);
+    box-shadow: var(--sd-shadow-control);
     color: var(--sd-fg);
     font-size: var(--text-sm);
     white-space: nowrap;
@@ -107,6 +108,7 @@
   .sd-chip:is(:disabled, [aria-disabled="true"]):not([aria-pressed="true"], [aria-checked="true"]),
   .sd-pill:is(:disabled, [aria-disabled="true"]) {
     border-color: transparent;
+    box-shadow: none;
   }
   .sd-chip:is(:disabled, [aria-disabled="true"]),
   .sd-pill:is(:disabled, [aria-disabled="true"]) {
@@ -131,6 +133,7 @@
     padding: 5px 12px;
     border: 1px solid var(--sd-fill-edge);
     background: var(--sd-field-fill);
+    box-shadow: var(--sd-shadow-control);
     color: var(--sd-fg-muted);
     font-size: var(--text-xs);
     letter-spacing: 0.12em;

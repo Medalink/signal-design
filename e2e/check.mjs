@@ -54,6 +54,32 @@ const primary = (label, extra = "") => `<button class="sd-btn sd-btn-primary"${e
  */
 const samples = [
   {
+    name: "shadows on the elevation scale",
+    rule: "shadows",
+    html: page({
+      body: `<div id="step-1" class="box" style="box-shadow:var(--sd-shadow-1)"></div>
+<div id="step-2" class="box" style="box-shadow:var(--sd-shadow-2)"></div>
+<div id="step-3" class="box" style="box-shadow:var(--sd-shadow-3)"></div>
+<div id="step-4" class="box" style="box-shadow:var(--sd-shadow-4)"></div>
+<div id="control" class="box" style="box-shadow:var(--sd-shadow-control)"></div>
+<div id="lift" class="box" style="box-shadow:var(--sd-lift)"></div>
+<div id="edge" class="box" style="box-shadow:var(--sd-edge-below)"></div>
+<div data-theme="paper"><div id="paper-step" class="box" style="box-shadow:var(--sd-shadow-2)"></div>
+<div id="paper-control" class="box" style="box-shadow:var(--sd-shadow-control)"></div></div>
+<div id="card" class="sd-card"></div>
+<div id="off-scale" class="box" style="box-shadow:0 2px 8px #000"></div>
+<div id="glow" class="box" style="box-shadow:0 0 12px var(--sd-accent)"></div>
+<div id="rising" class="box" style="box-shadow:var(--sd-shadow-1);transition:box-shadow 600s linear"></div>
+<div id="drifting" class="box" style="box-shadow:var(--sd-shadow-1);transition:box-shadow 600s linear"></div>
+<div data-sd-check-ignore="shadows"><div id="silent" class="box" style="box-shadow:0 2px 8px #000"></div></div>`,
+      script: `getComputedStyle(document.getElementById("rising")).boxShadow;
+document.getElementById("rising").style.boxShadow = "var(--sd-shadow-2)";
+document.getElementById("drifting").style.boxShadow = "0 2px 8px #000";`,
+    }),
+    named: ["off-scale", "glow", "drifting"],
+    says: { "off-scale": "blurred shadow" },
+  },
+  {
     name: "type",
     rule: "type",
     html: page({

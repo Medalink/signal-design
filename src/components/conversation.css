@@ -477,12 +477,18 @@
   }
   /* Cards in the feed are tone, not outlines. A hovered row is filled with the
      card tone too, so the cards lift one step to stay visible on it. */
-  .sd-message:is(:focus-within, [data-hover], [data-sd-held]) .sd-message-body :is(.sd-file, .sd-link-card, .sd-poll, .sd-event-card, .sd-tasklist, .sd-voice, .sd-thread-chip, .sd-cw-cover, .sd-reactions > button) {
+  .sd-message:is(:focus-within, [data-hover], [data-sd-held]) .sd-message-body :is(.sd-thread-chip, .sd-cw-cover, .sd-reactions > button) {
     background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-3));
   }
+  .sd-message:is(:focus-within, [data-hover], [data-sd-held]) .sd-message-body :is(.sd-file, .sd-link-card, .sd-poll, .sd-event-card, .sd-tasklist, .sd-voice) {
+    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
+  }
   @media (hover: hover) {
-    .sd-message:hover .sd-message-body :is(.sd-file, .sd-link-card, .sd-poll, .sd-event-card, .sd-tasklist, .sd-voice, .sd-thread-chip, .sd-cw-cover, .sd-reactions > button) {
+    .sd-message:hover .sd-message-body :is(.sd-thread-chip, .sd-cw-cover, .sd-reactions > button) {
       background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-3));
+    }
+    .sd-message:hover .sd-message-body :is(.sd-file, .sd-link-card, .sd-poll, .sd-event-card, .sd-tasklist, .sd-voice) {
+      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
     }
   }
   .sd-message-body .sd-poll[data-tone] {
@@ -499,7 +505,7 @@
     transition: background-color 120ms, color 120ms;
   }
   .sd-file-dl:hover {
-    background: color-mix(in srgb, var(--sd-fg) 8%, var(--sd-tone-3));
+    background: color-mix(in srgb, var(--sd-fg) 8%, var(--sd-card));
     color: var(--sd-fg);
   }
 
@@ -1079,7 +1085,7 @@
   .sd-catchup {
     margin: 8px 16px;
     padding: 10px 12px;
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
   }
   .sd-catchup-head {
     display: flex;
@@ -1304,7 +1310,7 @@
     gap: 10px;
     max-width: 100%;
     padding: 5px 10px 5px 5px;
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
   }
   .sd-voice-play {
     --btn-fg: var(--sd-on-primary);
@@ -1381,7 +1387,7 @@
     min-inline-size: 24px;
     padding: 2px 6px;
     border: 0;
-    background: color-mix(in srgb, var(--sd-fg) 10%, var(--sd-tone-3));
+    background: color-mix(in srgb, var(--sd-fg) 10%, var(--sd-card));
     color: var(--sd-fg-muted);
     font-family: var(--sd-font-mono);
     font-size: var(--text-3xs);
@@ -1390,7 +1396,7 @@
     transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
   }
   .sd-voice-speed:hover {
-    background: color-mix(in srgb, var(--sd-fg) 16%, var(--sd-tone-3));
+    background: color-mix(in srgb, var(--sd-fg) 16%, var(--sd-card));
     color: var(--sd-fg);
   }
   .sd-voice-speed:focus-visible {
@@ -1576,7 +1582,7 @@
     gap: 8px;
     padding: 8px;
     border-block-end: 1px solid var(--sd-field-edge, var(--sd-line-control));
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
   }
   /* The composer is the field, so it shows focus the way a text field does:
      its edge turns --sd-fg. Only the bottom edge exists, so no box appears. */
@@ -1717,7 +1723,7 @@
     min-height: 34px;
     margin: -8px -8px 0;
     padding: 0 8px 0 16px;
-    background: color-mix(in srgb, var(--sd-fg) 5%, var(--sd-tone-3));
+    background: color-mix(in srgb, var(--sd-fg) 5%, var(--sd-card));
     color: var(--sd-fg-subtle);
     font-size: 13px;
   }
@@ -1759,13 +1765,13 @@
      composer. */
   .sd-shell-dock:has(> .sd-composer) {
     padding: 0;
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
   }
   /* In a joined main the dock is part of the surface: the composer is its
      own tone-3 box and the typing line sits over it, unboxed, its squares
      still on the + icon's left edge. */
   .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer {
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
   }
   .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer-status {
     padding-inline-start: 17px;

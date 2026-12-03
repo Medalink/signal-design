@@ -82,7 +82,7 @@
     min-height: 24rem;
     margin-inline: auto;
     padding: clamp(20px, 6vw, 64px) clamp(16px, 6vw, 72px);
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
     color: var(--sd-fg);
     font-size: var(--text-md);
     line-height: 1.75;

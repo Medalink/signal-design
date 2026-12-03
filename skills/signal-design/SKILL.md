@@ -1,12 +1,12 @@
 ---
 name: signal-design
-description: Build or change UI with the Signal design library (signal-design) - flat, square, monochrome CSS components (sd- classes) on Tailwind v4 or plain CSS, attribute-driven JS, optional Chart.js charts. Use when a project depends on signal-design, imports "signal-design" CSS or "signal-design/js", uses sd- classes or data-sd- attributes, or the user asks for Signal-styled pages, app shells, forms, dashboards or charts.
+description: Build or change UI with the Signal design library (signal-design) - square, monochrome CSS components with token-only depth (sd- classes) on Tailwind v4 or plain CSS, attribute-driven JS, optional Chart.js charts. Use when a project depends on signal-design, imports "signal-design" CSS or "signal-design/js", uses sd- classes or data-sd- attributes, or the user asks for Signal-styled pages, app shells, forms, dashboards or charts.
 ---
 
 # Building UI with Signal
 
-Signal has a strict look: square corners, flat surfaces, color only for status,
-tokens instead of values, two faces (one text face, chosen by the font picker, and one code face), plus a reading serif for long-form prose only. Generic UI habits (rounded cards, shadows,
+Signal has a strict look: square corners, depth only from its elevation tokens, color only for status,
+tokens instead of values, two faces (one text face, chosen by the font picker, and one code face), plus a reading serif for long-form prose only. Generic UI habits (rounded cards, hand-written shadows,
 colored nav, custom dropdowns) break it. Work from the library's own
 parts and check the result.
 
@@ -50,7 +50,7 @@ Run the checker against the running page(s):
 npx signal-design check http://localhost:5173/ --a11y
 ```
 
-Fix every failure it reports: rounded corners, blurred shadows, a font weight
+Fix every failure it reports: rounded corners, shadows off the elevation scale, a font weight
 other than 400 and 500 or a family set by name, a color written by hand (use a
 `--sd-*` token), a signal color on navigation or headings (keep them grey), more
 than one primary button in a view, a text field named only by its placeholder

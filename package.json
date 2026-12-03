@@ -1,7 +1,7 @@
 {
   "name": "signal-design",
-  "version": "1.4.101",
-  "description": "Signal: a flat, square, mono design library for Tailwind CSS v4. Works in web apps, Tauri and anything that renders HTML.",
+  "version": "1.5.0",
+  "description": "Signal: a square, mono design library with soft depth for Tailwind CSS v4. Works in web apps, Tauri and anything that renders HTML.",
   "license": "MIT",
   "type": "module",
   "repository": {

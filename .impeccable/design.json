@@ -519,7 +519,7 @@
       }
     },
     "shadows": [],
-    "elevationNote": "No shadow scale. Depth is tonal (canvas, surface, raised, overlay) with 1px hairlines; dialogs use the flat --sd-backdrop.",
+    "elevationNote": "Regions are tonal (canvas, surface, the tone ladder). What sits above them takes one of four elevation steps, --sd-shadow-1 to -4; dialogs also use the flat --sd-backdrop.",
     "motion": [
       {
         "name": "ease-out",
@@ -674,7 +674,7 @@
     "overview": "Signal is the black face of a lab instrument. At rest it is greys on near-black: hairline edges, quiet labels, numbers in a monospaced face. Nothing is lit until something reads out. When a check passes, a job fails, a cost lands or a value is selected, one small mark lights in the one color that means that thing, and goes dark again when the state ends. The panel is the same on every app it is fitted to; Whisper, Publighter and Watcher differ in what they measure, not in how the readouts look.\n\nParts are drawn, not built. A button, a field, a panel is an outline on the canvas, never an object with bulk: no rounding, no shading, no lift. State changes the line or the text (an edge goes from line to fg, a background steps from canvas to raised, a label brightens), never the shape. Density is that of a working tool: 34px controls, 16px body, uppercase tracked labels, content in a 720px column or a full app shell.\n\nThe system rejects the default look of neighboring kits: rounded corners, drop shadows, glass, glow and decorative color are all forbidden, and the `signal-design check` command fails a page that uses them.",
     "keyCharacteristics": [
       "Square corners everywhere, avatars and checkboxes included (0px).",
-      "Flat: depth comes from tonal steps and 1px hairlines, never shadow.",
+      "Soft depth: tonal steps for regions, a four-step elevation scale for what sits above them. Lines only where they mean something.",
       "Monochrome by default; six signal colors, each with one meaning.",
       "One text face in two weights (400, 500); Source Code Pro for code and numbers; Literata only for long-form prose.",
       "Transitions of 120–200ms; loops are allowed (the ornament sparkle, the typing squares, the rain while work runs).",
@@ -712,15 +712,15 @@
         "section": "typography"
       },
       {
-        "name": "The No Lift Rule",
-        "body": "Nothing floats. A popover, a menu and a dialog sit on the same plane as the page, set apart by tone and a hairline. Blurred `box-shadow`, glow, glass and backdrop blur are forbidden.",
+        "name": "The Scale Only Rule",
+        "body": "Every shadow is a token from the scale. A hand-written `box-shadow`, a colored shadow, glow, glass and backdrop blur are forbidden. A higher step means closer to the reader and nothing else.",
         "section": "elevation"
       }
     ],
     "dos": [
       "**Do** read every color from a `--sd-*` role or its Tailwind utility, so all four themes work.",
-      "**Do** keep every corner square (0px) and every edge a 1px hairline.",
-      "**Do** separate layers by tone (canvas, surface, raised, overlay) and hairlines.",
+      "**Do** keep every corner square (0px), and keep a line 1px where one is needed.",
+      "**Do** separate regions by tone (canvas, surface, the tone ladder) and what sits above them by an elevation step.",
       "**Do** color only status, risk and selection, through `data-tone` and the six roles, as small marks.",
       "**Do** use one primary button per view.",
       "**Do** style state through ARIA and `data-*` attributes (`aria-current`, `aria-pressed`, `data-open`, `data-tone`), and let one writer own each state.",
@@ -730,7 +730,7 @@
     ],
     "donts": [
       "**Don't** use `rounded-*` or any `border-radius`, on avatars and checkboxes too.",
-      "**Don't** use blurred `box-shadow`, glow, glass or backdrop blur.",
+      "**Don't** write a `box-shadow` by hand, color a shadow, or use glow, glass or backdrop blur.",
       "**Don't** color navigation, headings or icons, or use a hue directly (`text-pink`, `#ff3366`).",
       "**Don't** fill a header, panel or region with a signal color; only a toned primary button and a solid badge are solid.",
       "**Don't** use weights other than 400 and 500, or name a font family directly.",

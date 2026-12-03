@@ -11,20 +11,22 @@ export const RULES = ["corners", "shadows", "type", "color", "nav-color", "prima
 
 /**
  * Rounded corners (corners) and blurred shadows (shadows) anywhere on the page.
- * The blurred parts Signal itself draws (the edge and lift shadows) are read
+ * The blurred parts Signal itself draws (the elevation steps and edge shadows) are read
  * off the tokens, per theme holder, since a subtree with data-theme resolves
- * them to its own colors, and allowed.
+ * them to its own colors, and allowed. A shadow in transition is judged by
+ * the value it is heading to, not the mix it shows on the way.
  */
 export function sweep() {
   const bad = [];
   const ignored = (el, rule) => !!el.closest(`[data-sd-check-ignore~="${rule}"]`);
   const describe = (el) =>
     el.tagName.toLowerCase() + (el.id ? `#${el.id}` : "") + (el.className && typeof el.className === "string" ? `.${el.className.trim().split(/\s+/).join(".")}` : "");
+  const landing = (el) => el.getAnimations().find((a) => a.transitionProperty === "box-shadow" && a.playState === "running")?.effect.getKeyframes().at(-1)?.boxShadow;
   const allowed = new Map();
   for (const holder of [...new Set([document.documentElement, ...document.querySelectorAll("[data-theme]")])]) {
     const probe = document.createElement("i");
     probe.style.display = "none";
-    probe.style.boxShadow = "var(--sd-lift), var(--sd-edge-below), var(--sd-edge-above), var(--sd-edge-left), var(--sd-edge-right)";
+    probe.style.boxShadow = "var(--sd-shadow-1), var(--sd-shadow-2), var(--sd-shadow-3), var(--sd-shadow-4), var(--sd-shadow-control), var(--sd-edge-below), var(--sd-edge-above), var(--sd-edge-left), var(--sd-edge-right)";
     holder.append(probe);
     const shadow = getComputedStyle(probe).boxShadow;
     probe.remove();
@@ -40,12 +42,13 @@ export function sweep() {
       for (const corner of skipCorners ? [] : ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomLeftRadius", "borderBottomRightRadius"]) {
         if (s[corner] !== "0px") bad.push(`corners: ${where}: rounded corner ${s[corner]} (Signal is square)`);
       }
-      if (!skipShadows && s.boxShadow !== "none") {
+      const shadow = skipShadows || s.boxShadow === "none" ? "none" : ((!pseudo && landing(el)) || s.boxShadow);
+      if (shadow !== "none") {
         const ok = allowed.get(el.closest("[data-theme]") ?? document.documentElement);
-        for (const part of s.boxShadow.split(/,(?![^(]*\))/)) {
+        for (const part of shadow.split(/,(?![^(]*\))/)) {
           const nums = part.replace(/rgba?\([^)]*\)|#[0-9a-f]+/gi, "").match(/-?[\d.]+px/g) || [];
           const [, , blur = "0px"] = nums;
-          if (parseFloat(blur) > 0 && !ok.has(part.trim())) bad.push(`shadows: ${where}: blurred shadow ${part.trim()} (Signal is flat)`);
+          if (parseFloat(blur) > 0 && !ok.has(part.trim())) bad.push(`shadows: ${where}: blurred shadow ${part.trim()} (use an elevation step: --sd-shadow-1 to -4)`);
         }
       }
     }

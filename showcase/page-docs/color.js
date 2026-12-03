@@ -8,7 +8,7 @@ export default {
   notWhen: [
     "Reaching for a brand hue: color is reserved for status and selection, so Signal has no decorative colors.",
     "Hard-coding a hex value: themes would stop applying, and paper deepens the signal colors a fixed value would not follow.",
-    "Adding a shadow or glow: surfaces are flat and told apart by tone (see Rules).",
+    "Adding a shadow of your own or a glow: depth comes from tone and the elevation tokens (see Rules).",
   ],
   usage: "&lt;span class=\"sd-badge\" data-tone=\"success\"&gt;Passed&lt;/span&gt;\n&lt;p class=\"text-danger\"&gt;Payment failed&lt;/p&gt;\n&lt;section data-theme=\"paper\" class=\"bg-canvas text-fg p-4\"&gt;\n  &lt;p class=\"text-fg-muted\"&gt;Themed on its own.&lt;/p&gt;\n&lt;/section&gt;",
   api: [
