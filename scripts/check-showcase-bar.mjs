@@ -282,7 +282,7 @@ export async function checkShowcaseBar(browser, base, name) {
     await page.click(".doc-topbar-appearance");
     await page.waitForFunction(() => document.getElementById("doc-appearance").matches(":popover-open"), null, { timeout: 2000 });
     await page.waitForTimeout(200); // the popover places itself after it opens
-    await page.evaluate(() => Promise.all(document.getElementById("doc-appearance").getAnimations().map((entrance) => entrance.finished)));
+    await page.waitForFunction(() => { const p = document.getElementById("doc-appearance"); return p.matches(":popover-open") && !p.getAnimations({ subtree: true }).some((a) => a.playState === "running") && getComputedStyle(p).transform === "none"; }, null, { timeout: 2000 }).catch(() => {});
     const m = await page.evaluate(() => {
       const t = document.querySelector(".doc-topbar").getBoundingClientRect();
       const p = document.getElementById("doc-appearance").getBoundingClientRect();
