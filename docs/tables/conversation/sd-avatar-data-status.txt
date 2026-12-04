@@ -1,3 +1,3 @@
 order: 30
 
-| `sd-avatar[data-status]` | `online`, `away` (or `afk`), `busy`, `offline` square on the corner. |
+| `sd-avatar[data-status]` | Presence. `online` keeps the avatar's color (`extra` when it has no `data-tone`); `offline` turns it grey. `away` (or `afk`) and `busy` add a square on the corner. No dot marks online. |

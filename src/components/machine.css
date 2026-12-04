@@ -165,8 +165,11 @@
       background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
     }
   }
-  .sd-machine-node:focus-visible,
   .sd-machine-node[aria-pressed="true"] {
+    outline: 1px solid var(--sd-line-control);
+    outline-offset: 4px;
+  }
+  .sd-machine-node:focus-visible {
     outline: 1px solid var(--sd-fg);
     outline-offset: 4px;
   }

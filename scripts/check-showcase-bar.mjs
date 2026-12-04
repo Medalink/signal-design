@@ -250,6 +250,7 @@ export async function checkShowcaseBar(browser, base, name) {
   }
 
   // Esc that dismisses a tooltip, or ends an IME composition, is not a request to close the frame.
+  await page.frameLocator(".vp-dialog iframe").locator('[data-bar-choice] [value="status"]').click();
   await page.frameLocator(".vp-dialog iframe").locator("#main").focus();
   await page.frameLocator(".vp-dialog iframe").locator("[data-sd-tip]").first().hover();
   await frame.waitForSelector('[role="tooltip"]', { timeout: 2000 });

@@ -11,7 +11,7 @@ editing a row.
 
 ## What it is
 
-A square, monochrome design library with soft depth: CSS components (`sd-` classes) on
+A quiet, monochrome design library with soft depth and soft-cornered controls: CSS components (`sd-` classes) on
 Tailwind CSS v4 or as one prebuilt stylesheet, plus a small dependency-free JS
 module that wires behavior through attributes. Optional charts on Chart.js.
 It runs in browsers and in Tauri (WebView2, WKWebView, WebKitGTK).
@@ -57,12 +57,34 @@ and `data-sd-prefetch`.
 
 ## Hard rules (do not break these)
 
-1. **Square corners.** No `rounded-*`, no `border-radius`. Avatars and checkboxes too.
-2. **Tone and depth, not lines.** Regions are told apart by background steps
+1. **Radius has roles.** Only a control a person presses or types into, a
+   text label and an icon part are rounded, a little, on a three-step scale:
+   `--sd-radius-mark` (2px: a checkbox, switch, badge, count, tag, `kbd`,
+   inline code, a button inside a segmented control), `--sd-radius-control`
+   (4px: a button, icon button, chip, pill, text field, the composer (square where it fills the shell's dock as a bar), a
+   segmented control, avatar, rail tile, rail item, tooltip) and
+   `--sd-radius-round` (a radio). Tailwind's `rounded-xs` resolves to
+   `mark` and `rounded-sm` to `rounded-4xl` to `control`. What holds or
+   divides content stays square: cards, tiles, panels, menus and their items,
+   popovers, dialogs, sheets, toasts, code blocks, the shell's content box and
+   bars, the sidebar, the rail, tables and their rows, list rows, dividers,
+   progress tracks, a slider and its thumb, charts. Small marks stay square too (`sd-dot`,
+   `sd-status`, the presence square, the `sd-typing` squares). No radius of
+   your own (`rounded-[7px]`, `border-radius: 12px`), and no circle or stadium
+   on anything else.
+2. **Tone, depth and space, not lines.** Regions are told apart by background steps
    (`--sd-tone-0` chrome, `-1` side panels, `-2` content, `-3` raised;
-   `--sd-field-fill` for a field, chip or plain button), not by borders. What
+   `--sd-field-fill` for a field, chip or plain button), not by borders. Sets
+   of content are told apart by space: `--sd-space-region` (48px) between
+   regions, `--sd-space-block` (24px) between a region's blocks and
+   `--sd-space-item` (12px) between items, so the gap between two groups is at
+   least twice the gap inside one. A tile or card (`sd-stat-box`, `sd-card`,
+   `sd-panel`) holds one thing (a readout, a file, a poll, one section of a
+   form), and its fill is what groups that thing's parts; do not put one inside
+   another to group them. Content that needs no fill goes in a `sd-region` (a
+   title row, then its content straight on the page) inside a `sd-regions`. What
    sits above a region takes an elevation step, each a soft two-layer shadow
-   tuned per theme: `--sd-shadow-1` a resting card (filled with `--sd-card`),
+   tuned per theme, with no rim and no hairline: `--sd-shadow-1` a resting card (filled with `--sd-card`),
    `-2` a card under the pointer and the shell's content box, `-3` a menu,
    popover, tooltip or toast, `-4` a dialog or sheet. A plain button, chip,
    pill and flow job take `--sd-shadow-control`. Tailwind's `shadow-sm` to
@@ -72,7 +94,7 @@ and `data-sd-prefetch`.
    colored shadow, no glow, no glass. Lines stay only where
    they mean something: focus, a status color, the current or selected item, a
    dashed pending or drop zone, chart axes, the timeline, the outline of a
-   checkbox, radio, switch or slider, and the bottom edge of a text field. A
+   checkbox, radio, switch or slider, the rule under a table head, and the bottom edge of a text field. A
    text field (input, select, textarea) keeps its fill and a 1px bottom edge in
    `--sd-line-control`, 3:1 against what surrounds it (WCAG 1.4.11), so it reads
    as a field. When an input sits in a composite that is itself the field (a tag
@@ -81,7 +103,7 @@ and `data-sd-prefetch`.
    `accent`, `success`, `danger`, `warning`, `pending`, `extra` (`data-tone="danger"`,
    `text-danger`). Everything else, navigation included, is black, white and grey.
    Focus rings and current nav links and tabs (`aria-current`) are `fg`, not a
-   color. Three selection markers are `accent`: the bar beside the current
+   color. Three selection markers are `accent`: the ring around the current
    `sd-rail-tile`, the edge and corner of a chosen `sd-option`, and the start
    edge of the command palette's active result. A resize grip
    (`sd-sidebar-resize`, `sd-resize-handle`) is a 3px `accent` line while it is
@@ -95,13 +117,22 @@ and `data-sd-prefetch`.
 4. **Tokens, not values.** Colors come from `--sd-*` variables or the Tailwind
    utilities built on them (`bg-canvas`, `bg-surface`, `text-fg-muted`, `border-line`).
    Never hard-code a hex value; themes would break.
-5. **Two faces, plus one to read.** One text face in regular and medium, Source Code Pro (bundled) for code.
+5. **Two faces, three weights, plus one face to read.** One text face in regular (400, text),
+   medium (500, labels and controls) and semibold (600, headings and titles, tracked tight:
+   `--tracking-display` on display sizes, `--tracking-tight` on titles); Source Code Pro (bundled) for code.
+   Labels, table heads, nav links and badges are written in sentence case and shown as written:
+   no `uppercase` and no wide tracking, except on a wordmark.
    The text face is SF Pro (the system UI font; Segoe UI Variable on Windows 11, Segoe UI before it) unless the
    font picker swaps it (see Fonts). Set families through `font-sans` / `font-mono`
-   or `var(--sd-font-sans)` / `var(--sd-font-mono)`, never by name. No other weights.
+   or `var(--sd-font-sans)` / `var(--sd-font-mono)`, never by name. No other weights, and no bold.
    The one exception is prose to be read at length (a manuscript, an article):
    `font-reading` / `var(--sd-font-reading)`, Literata, with real italics and a
    semibold for strong text. Interface text never uses it.
+   Text has a floor. Navigation, buttons, fields and their labels are at least
+   14px (`--text-2xs`), and a rail label is 15px (`--text-sm`). Nothing is under
+   12px (`--text-3xs`), and 12 and 13px are only for dense data: a count, an axis
+   tick, initials, a key hint, a timestamp. Never make text smaller to fit a
+   layout or to look refined: keep the size and change the layout.
 6. **Motion says what happened.** Every transition takes a role. A press answers in 80ms
    (`--sd-motion-press`). A state that changes in place (hover, checked, current) fades in
    120ms (`--sd-motion-fast` on `--ease-out`). A layer arrives in 180ms, slowing down, from
@@ -200,12 +231,16 @@ npx signal-design check http://localhost:5173/ --a11y   # plus an axe WCAG 2.2 A
 It loads each URL in Chromium (Playwright). Every finding starts with the rule
 it breaks:
 
-- `corners`: a rounded corner.
+- `corners`: a corner radius that is not on the radius scale
+  (`--sd-radius-mark`, `-control`, `-round`). Square
+  passes, and so does a full circle or stadium.
 - `shadows`: a blurred shadow that is not an elevation step or an edge shadow
   (`--sd-shadow-1` to `-4`, `--sd-shadow-control`, `--sd-edge-*`).
-- `type`: text in a weight other than 400 and 500 (600 only in the reading
-  face), or in a family that is not `--sd-font-sans`, `--sd-font-mono` or
-  `--sd-font-reading`.
+- `type`: text in a weight other than 400, 500 and 600, or in a family that is not `--sd-font-sans`, `--sd-font-mono` or
+  `--sd-font-reading`, or under the size floor: any text under 12px, or a
+  nav link, sidebar link, rail item, tab, breadcrumb, menu item, button, field
+  or field label under 14px. A key hint, badge, count or avatar inside one
+  keeps the 12px floor, and text inside a `role="img"` picture is not checked.
 - `color`: a color that is the same in the ink and paper themes and is not the
   value of any `--sd-*` token in ink, in paper or in the theme the page is in,
   such as a hex you wrote. Every element with `data-theme` flips along with the
@@ -234,6 +269,16 @@ it breaks:
   `local()` face), or reserve the space. Content that moves on purpose takes
   `data-sd-check-ignore="shift"`.
 - `fonts`: a font that did not load.
+- `target`: a control with a hit area under 24 by 24px, or 44 by 44px on the
+  375px pass (a touch screen). Grow it with a pseudo-element or padding, not a
+  bigger drawing.
+- `transition`: a style rule with `transition-property: all`, or a `transition`
+  shorthand that names no property. List the properties.
+- `zoom`: a viewport meta that disables zoom (`user-scalable=no`, or a
+  `maximum-scale` under 2).
+- `scheme`: the root `color-scheme` disagrees with the theme background (dark
+  scheme on a light page, or light on a dark one), so native controls and
+  scrollbars would clash.
 - `console`: a console error.
 - `a11y`: an accessibility violation (with `--a11y`).
 
@@ -259,7 +304,18 @@ such as a palette swatch; never use it to hide a violation.
 
 ## Common mistakes
 
-- Adding `rounded` from Tailwind habit, or writing a `box-shadow` by hand. Remove the first; use an elevation step for the second.
+- Writing a radius or a `box-shadow` by hand, or rounding a container (a
+  card, a menu, a dialog) or a region (a bar, a sidebar, a table). Use a radius
+  step for the first, an elevation step for the second, and leave containers
+  and regions square.
+- Putting a card inside a card, or a box around a whole page section. A tile
+  or card holds one thing; set groups apart with space (`--sd-space-region`).
+- Setting a label in capitals (`uppercase`, `tracking-caps`) or a heading in
+  bold. Write the label in sentence case; a heading is semibold (600).
+- Shrinking text to fit or to look refined (a 12px nav label, an 11px tab
+  bar). Keep the size and change the layout.
+- Drawing a rim, hairline or border around a card or layer to set it apart.
+  Use a tone step and its elevation shadow.
 - Coloring navigation, headings or icons. Keep them grey; color is for status.
 - Dimming text with `opacity`. It drops contrast under 4.5:1; use `text-fg-muted`
   or `text-fg-faint`.

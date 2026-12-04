@@ -1,0 +1,72 @@
+@layer components {
+  :where(a[href]),
+  :where(button),
+  :where(summary),
+  :where(select),
+  :where(label),
+  :where(input:not([type="text"], [type="email"], [type="search"], [type="url"], [type="tel"], [type="password"], [type="number"])),
+  :where([role="button"]),
+  :where([role="tab"]),
+  :where([role="menuitem"]),
+  :where([role="option"]),
+  :where([role="switch"]),
+  :where([role="checkbox"]),
+  :where([role="radio"]) {
+    touch-action: manipulation;
+  }
+
+  :where(dialog),
+  :where(.sd-dialog),
+  :where(.sd-sheet),
+  :where(.sd-popover),
+  :where(.sd-menu),
+  :where(.sd-command),
+  :where([popover]),
+  :where([role="listbox"]),
+  :where([role="menu"]) {
+    overscroll-behavior: contain;
+  }
+
+  :where(html) {
+    scroll-padding-block: var(--sd-scroll-pad, 0px) 1rem;
+  }
+  :where(h1),
+  :where(h2),
+  :where(h3),
+  :where(h4),
+  :where(h5),
+  :where(h6),
+  :where(:target) {
+    scroll-margin-block-start: var(--sd-scroll-pad, 1rem);
+  }
+
+  :where(.sd-table :is(td, th) > a:only-child) {
+    position: relative;
+  }
+  :where(.sd-table :is(td, th) > a:only-child)::after {
+    content: "";
+    position: absolute;
+    inset-block: -4px;
+    inset-inline: 0;
+  }
+
+  :where(.sd-machine-node[role="button"])::after,
+  :where(.sd-gutter-marker)::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 24px) / 2));
+  }
+  :where(.sd-icon-btn),
+  :where(.sd-statusbar-seg) {
+    min-width: 24px;
+    min-height: 24px;
+  }
+
+  :where(.sd-sidebar-resize),
+  :where(.sd-resize-handle),
+  :where(input[type="range"]),
+  :where(.sd-slider) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}

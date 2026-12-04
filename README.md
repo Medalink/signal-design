@@ -1,10 +1,12 @@
 # Signal
 
-A square, mono design library with soft depth for Tailwind CSS v4. It works in web apps,
+A quiet, mono design library with soft depth and soft-cornered controls for Tailwind CSS v4. It works in web apps,
 Tauri apps and plain HTML.
 
-- **Two faces, two weights, and one to read.** SF Pro (system UI font; Segoe UI Variable on Windows 11, Segoe UI before it) in regular and medium for text; Source Code Pro (bundled, OFL) for code, charts and numbers. A font picker swaps the text face for Leon Sans or Source Code Pro. Literata (bundled, OFL) is for prose read at length, such as a manuscript, and never for interface text.
-- **Square corners everywhere**, avatars and checkboxes included.
+- **Two faces, three weights, and one face to read.** SF Pro (system UI font; Segoe UI Variable on Windows 11, Segoe UI before it) in regular for text, medium for labels and controls and semibold for headings; Source Code Pro (bundled, OFL) for code, charts and numbers. A font picker swaps the text face for Leon Sans or Source Code Pro. Literata (bundled, OFL) is for prose read at length, such as a manuscript, and never for interface text.
+- **Radius has roles.** Buttons, pills, text fields, text labels and icon parts are rounded a little, on a three-step scale (2px, 4px and round); cards, menus, dialogs, regions, tables and small marks stay square.
+- **Space groups content.** Groups sit 48px apart; a tile or card holds one thing, and cards do not nest.
+- **Labels read as written.** Sentence case in medium weight, headings in semibold; only a wordmark is in capitals.
 - **Soft depth.** Regions differ by tone; cards, menus and dialogs sit above them on a four-step elevation scale (`--sd-shadow-1` to `-4`). No glass, no glow, no shadow written by hand.
 - **Color is for important things:** risk, status, success and selection. Everything else, navigation included, is black, white and grey; focus rings and current nav links are too. The current rail tile, a chosen option card and the command palette's active result take an accent marker.
 - **Motion:** every transition takes a role (`--sd-motion-press` 80ms, `-fast` 120ms, `-enter` 180ms, `-exit` 120ms, `-move` 200ms), so a layer leaves faster than it arrives and a press answers first; plus a one-pass hover shimmer whose speed and curve you set per element. Loops are allowed: the ornament sparkle, and the rain while work runs. `prefers-reduced-motion` turns motion off.
@@ -55,7 +57,7 @@ pnpm add -D playwright axe-core && npx playwright install chromium
 npx signal-design check http://localhost:5173/ --a11y
 ```
 
-It fails on rounded corners, blurred shadows off the elevation scale
+It fails on corners off the radius scale, blurred shadows off the elevation scale
 (`--sd-shadow-1` to `-4`, `--sd-shadow-control` and the edge shadows
 `--sd-edge-*` pass), text in a weight other than 400
 and 500 (600 in the reading face) or in a family that is not a Signal font
@@ -68,7 +70,7 @@ a layout shift of 0.1 or more while the fonts arrive (each is held back 600ms),
 fonts that did not load, console errors and (with `--a11y`) WCAG 2.2 AA
 violations. `--widths` and `--theme` adjust the run. Every finding starts with
 its rule (`corners`, `shadows`, `type`, `color`, `nav-color`, `primary`, `label`,
-`hover`, `overflow`, `shift`, `fonts`, `console`, `a11y`). `--skip color,fonts` turns rules off for
+`hover`, `overflow`, `shift`, `fonts`, `console`, `a11y`, `target`, `transition`, `zoom`, `scheme`). `--skip color,fonts` turns rules off for
 the run, and an unknown name exits 2. `data-sd-check-ignore="color"` on an
 element, such as a palette swatch, exempts it and what it holds from the rules
 it names.
@@ -306,19 +308,22 @@ channel, a place or a group (`archive`, `bag`, `beaker`, `bolt`, `book`,
 window controls (`minimize`, `maximize`, `restore`) and interface (`close`, `play`,
 `pause`, `plus`, `minus`, `search`, `menu`, `more`, `arrow-right`, the four
 `chevron-*`, `chevrons-left`, `chevrons-right`, `expand`, `contract`).
-They follow the rest of the kit: straight lines and right angles, a 1.5 stroke
-with square caps and mitered corners, `currentColor`, drawn inside the 4-unit
-inset of the 24 grid so they size like any `sd-icon`. The component page lists
-them all with their names.
+They are drawn in straight lines that meet in a small curve, with round
+caps, in `currentColor`, inside the 4-unit inset of the 24 grid so they size
+like any `sd-icon`. The stroke stays 1.5px
+on screen at any size, so a 16px icon is as firm as a 24px one, and an icon's
+closed shapes carry a 16% fill of its color so it reads as a shape, not only
+as lines. The component page lists them all with their names.
 
 ```html
 <button class="sd-btn sd-btn-icon sd-btn-ghost" aria-label="Undo">
   <svg class="sd-icon" data-icon="undo" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-       stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M9 5L4.5 9.5 9 14M4.5 9.5H15v8H9"/></svg>
+       stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5.5L7.42 9.08Q6.5 10 7.42 10.92L11 14.5M6.5 10L16.2 10Q17.5 10 17.5 11.3L17.5 17.2Q17.5 18.5 16.2 18.5L11 18.5" vector-effect="non-scaling-stroke"/></svg>
 </button>
 ```
 
-`signal-design/js/icons` exports `ICONS` (each icon's path `d`), `ICON_NAMES` and
+`signal-design/js/icons` exports `ICONS` (each icon's path `d`), `ICON_FILLS` (the
+shapes that take the fill), `ICON_NAMES` and
 `icon(name, label?)`, which returns that markup for `innerHTML`; a `label`
 makes it an image with that name, and an unknown name throws. In React,
 `<Icon name="undo" />` renders the same SVG, decorative unless it has a
@@ -358,10 +363,14 @@ for one with no sidebar.
     <div class="sd-shell-content">…</div>
   </main>
   <aside class="sd-shell-aside">…</aside>                <!-- optional -->
-  <footer class="sd-statusbar sd-shell-status">…</footer>   <!-- optional -->
+  <!-- A bottom bar (<footer class="sd-statusbar sd-shell-status">) is opt-in: leave it out. See "Bottom bar". -->
   <div class="sd-shell-scrim" data-sd-shell="close"></div>
 </div>
 ```
+
+`sd-rail-home` is the rail's head cell: as tall as the sidebar head and the bar
+(`--shell-head`), in the content tone, with the same edge shadow under it. It
+is a link home, or a `<div>` that holds the rail's first `sd-rail-tile`.
 
 On phones the top bar can end with `sd-shell-topbar-end` (a status or actions,
 after `sd-shell-topbar-label`). Mark the header's `sd-shell-header-end`
@@ -386,6 +395,97 @@ first in the shell to fill that gap:
 ```html
 <canvas class="sd-rain" data-sd-rain aria-hidden="true"></canvas>
 ```
+
+### User cell
+
+`sd-shell-user` is a cell under the rail and the sidebar for the signed-in
+user: an avatar centered under the rail, the name, and up to four actions. Add
+it as a child of `sd-shell` and the shell gains a row for it. It is
+`--shell-foot` tall (4rem). Give it `role="region"` and an `aria-label`, so
+its content sits in a landmark.
+
+```html
+<div class="sd-shell-user" role="region" aria-label="Account">
+  <span class="sd-avatar" data-tone="success" data-status="online">DA</span>
+  <button type="button" class="sd-shell-user-name" popovertarget="account-menu">Dana</button>
+  <div class="sd-shell-user-actions">
+    <button class="sd-icon-btn" data-tone="success" aria-label="Security: all checks passed"><svg>…</svg></button>
+    <button class="sd-icon-btn" aria-label="Settings"><svg>…</svg></button>
+  </div>
+  <button class="sd-icon-btn sd-shell-user-more" popovertarget="user-actions" aria-haspopup="menu" aria-label="Security and settings"><svg>…</svg></button>
+</div>
+```
+
+| Part | What |
+|---|---|
+| `sd-shell-user-name` | The name, on one line; a `<button>` when it opens a profile or menu. |
+| `sd-shell-user-actions` | The actions, as `sd-icon-btn`. `data-tone` on one colors it as a status; an `sd-dot` inside one sits on its corner. |
+| `sd-shell-user-more` | One `sd-icon-btn` that opens the same actions as a menu. It shows only while the cell is folded. |
+
+The cell folds by itself: when it is too narrow for the name beside the actions
+it shows `sd-shell-user-more` in their place, and beside a collapsed sidebar it
+keeps only the avatar and that button. `data-folded` on the cell folds it from
+your own code, for an app that measures the name. On phones the cell sits at the
+bottom of the drawer.
+
+In a `data-joined` main, a dock that holds a composer lines up with the cell:
+the composer is `--shell-foot` tall and fills the bottom of the main area, its
+buttons are 36px, and the typing line (`sd-composer-status`) floats over the
+bottom of the content instead of taking a row. In React: `ShellUser` (with
+`folded`), `ShellUserName` and `ShellUserActions`.
+
+### Bottom bar
+
+The bar under the shell is opt-in and a new app starts without it. Add a
+`<footer class="sd-statusbar sd-shell-status">` as the last child before the
+scrim to turn it on. It has three compartments, each optional:
+
+| Part | Is |
+|---|---|
+| `sd-statusbar-rail` | A cell exactly as wide as the rail, content centered: one icon button or mark. It sits one tone step off the bar (`--sd-tone-1`) with an edge shadow toward it. |
+| `sd-statusbar-start` | A group at the left, after the rail cell. |
+| `sd-statusbar-end` | A group at the right. |
+
+Put `sd-statusbar-seg` parts in a group: a fact (a `span`), a button, a toggle
+(`aria-pressed`) or a link. `sd-statusbar-value` sets a number in the text
+color beside its muted label. On phones the bar keeps only `.sd-status`.
+Keep a popover outside the footer; a `[popover]` child is laid out as a segment.
+
+```html
+<footer class="sd-statusbar sd-shell-status">
+  <div class="sd-statusbar-rail">
+    <button class="sd-statusbar-seg" type="button" popovertarget="notices" aria-label="Notifications"><svg>…</svg></button>
+  </div>
+  <div class="sd-statusbar-start">
+    <span class="sd-statusbar-seg sd-status" data-tone="success">All clear</span>
+  </div>
+  <div class="sd-statusbar-end">
+    <span class="sd-statusbar-seg">v2.3.2</span>
+  </div>
+</footer>
+```
+
+What goes in a compartment:
+
+```html
+<!-- toggle -->
+<button class="sd-statusbar-seg" type="button" aria-pressed="false"><svg>…</svg>Pause updates</button>
+<!-- icon button that opens a popover (the popover sits outside the footer) -->
+<button class="sd-statusbar-seg" type="button" popovertarget="notices" aria-haspopup="menu" aria-label="Notifications"><svg>…</svg></button>
+<!-- status mark with text -->
+<span class="sd-statusbar-seg sd-status" data-tone="success">Connected</span>
+<!-- readout: frame rate, count, version -->
+<span class="sd-statusbar-seg"><span class="sd-fps" data-sd-fps><b>--</b> FPS</span></span>
+<span class="sd-statusbar-seg">CPU <span class="sd-statusbar-value">1.7%</span></span>
+<span class="sd-statusbar-seg">v2.3.2</span>
+<!-- key hint that runs its key (hidden on touch screens) -->
+<button class="sd-statusbar-seg" type="button" data-sd-key="e"><kbd>E</kbd> Expand all</button>
+<!-- small service badges -->
+<span class="sd-statusbar-seg"><span class="sd-badge" data-tone="success">API</span><span class="sd-badge" data-tone="pending">Queue</span></span>
+```
+
+The shell demo (`showcase/shell.html`) has a "Bottom bar" control with five
+variations to copy from: status line, tools, key hints, metrics and activity.
 
 ### Resizable sidebar
 
@@ -439,7 +539,7 @@ else is grey, and nothing has a shadow.
 ### Compact rail of places
 
 For an app whose rail lists places (groups, servers, workspaces) rather than
-sections: square `sd-rail-tile`s with a picture, initials or an icon, in a
+sections: `sd-rail-tile`s (rounded squares) with a picture, initials or an icon, in a
 72px rail. Set `--shell-rail: 4.5rem` on `.sd-shell` (or on a rail used on its
 own). Tiles mix with ordinary `sd-rail-item` tools.
 
@@ -448,14 +548,18 @@ own). Tiles mix with ordinary `sd-rail-item` tools.
   <a class="sd-rail-tile" href="/g/design" aria-current="page" aria-label="DE — Design"><img alt="" src="design.png"></a>
   <a class="sd-rail-tile" href="/g/ops" data-unread aria-label="OP 3 — Operations, unread">OP<span class="sd-badge-count" data-corner>3</span></a>
   <span class="sd-rail-tile" data-pending role="img" aria-label="Joining Hiking"><svg>…</svg></span>
+  <button class="sd-rail-tile" data-add aria-label="Create or join a group" aria-haspopup="menu" popovertarget="group-add"><svg>…</svg></button>
 </div>
 ```
 
 | State | Looks like |
 |---|---|
-| `aria-current` (also `aria-pressed="true"`, `aria-expanded="true"`) | Strong border on a raised grey; `aria-current` adds a 40px edge on the rail's outer side. |
-| `data-unread` | A 10px edge on the rail's outer side. |
+| `aria-current` (also `aria-pressed="true"`, `aria-expanded="true"`) | A raised grey; `aria-current` adds an accent ring around the tile, 2px out, that fades to 40% and back every 6.4s. |
+| `data-unread` | A 10px square on the top corner when the tile has no count. A tile with a corner count needs no other mark. |
+| `data-unreachable` | A place that cannot be reached: a danger ring that pulses every 2.4s, a corner square with an exclamation point, and a dimmed tile or picture. Say it in `aria-label` too. |
+| `data-nudge` | One 400ms shake and a ring that spreads from the tile, for something new in a place that is not open. `nudgeTile(tile)` from `signal-design/js` sets it and clears it when the shake ends, so call that instead of writing the attribute. |
 | `data-pending` | A dashed border in a quieter grey, for a place that is still joining. |
+| `data-add` | A dashed border with no fill, on a `button` that adds a place (create or join). It fills on hover and while its menu is open. |
 | `.sd-badge-count[data-corner]` child | A count on the tile's top corner. Keep it in `aria-label` too: the label must contain the tile's visible text (initials and count), or it fails Label in Name (WCAG 2.5.3). |
 
 Use `a` or `button` for a tile you can open, which keeps keyboard focus; use a
@@ -549,6 +653,29 @@ A composer in a joined dock is a filled field, with the typing line over it. A s
 `sd-shell-header` joins the same way: its crumbs and actions lose their boxes
 and sit in one bar.
 
+#### Page alignment
+
+The page fills the main area by default. `data-align` on `sd-shell-main` holds
+it to a measure instead, so it does not stretch across a wide window:
+
+| `data-align` | The page |
+|---|---|
+| `full` or none | Fills the main area (the default). |
+| `start` | Is at most `--shell-measure` wide and sits at the left. |
+| `center` | Is at most `--shell-measure` wide and sits in the center. |
+
+```html
+<main class="sd-shell-main" data-align="center">…</main>
+```
+
+The header or bar, the content and the dock move together, so the bridges
+still meet the content. `--shell-measure` is 64rem (`--container-wide`); set it on `sd-shell` or
+`sd-shell-main` to change it (`style="--shell-measure: 56rem"`). A window
+narrower than the measure, and every phone, shows the page full width. In a
+`data-joined` main the surface still fills the area and the bar stays full
+width; the content and the dock's contents take the measure inside it. In
+React: `<ShellMain align="center">`.
+
 A count in `sd-icon-btn` sits after the icon, so it never covers the glyph.
 
 `sd-popover-panel` with `sd-popover-head` and `sd-popover-body` makes a larger
@@ -580,39 +707,40 @@ Generic pieces for chat, comments, feeds and inboxes. See `showcase/chat.html`.
 |---|---|
 | `sd-item` (+ `-body`, `-title`, `-sub`, `-end`) | A list row with avatar, text and meta; `data-unread`, `data-muted`. |
 | `sd-item-row`, `sd-item-actions` | A row with a trailing action: a `div.sd-item-row` holding the `a.sd-item` link and an `sd-item-actions` cell with `sd-icon-btn`s (Mark read, Remove), as siblings because a link cannot hold a button. The box carries hover, keyboard focus and `aria-current` (set on the link) for both; the cell shows on hover and focus, always on touch, keeps its width so text never runs under it, and comes after the link in Tab order. |
-| `sd-avatar` (+ `-sm`, `-md`, `-lg`, `-xl`) | 22, 28, 34 and 48px squares (24px without a size class). `--sd-avatar-size` sets any other size, such as a profile preview; the initials and the presence square grow with it. |
-| `sd-avatar[data-status]` | `online`, `away` (or `afk`), `busy`, `offline` square on the corner. |
-| `sd-avatar-grid` | A group chat's avatar: up to four members as one square, two by two, the size of one avatar (`--sd-avatar-size`, or `sd-avatar-sm`, `-md`, `-lg`, `-xl` on the grid). Its children are four `sd-avatar` with one letter or an `img` each (letters show from 40px up; smaller grids show the tones, so name the members in the `aria-label`); a missing member leaves its cell empty, a fifth person is a `+N` cell. Name the whole grid with `role="img"` and `aria-label`. For a conversation row (in `sd-item`) and its header. React: `AvatarGrid` (`members`, `label`, `size`). |
+| `sd-avatar` (+ `-sm`, `-md`, `-lg`, `-xl`) | 22, 28, 34 and 48px rounded squares (24px without a size class). `--sd-avatar-size` sets any other size, such as a profile preview; the initials and the away or busy square grow with it. |
+| `sd-name-kind` | A suffix inside a name that says what the account is, such as `-agent` in `<b class="sd-message-author">Sprout<span class="sd-name-kind">-agent</span></b>`. Faint and regular weight, so the name leads. |
+| `sd-avatar[data-status]` | Presence. `online` keeps the avatar's color (`extra` when it has no `data-tone`); `offline` turns it grey. `away` (or `afk`) and `busy` add a square on the corner. No dot marks online. |
+| `sd-avatar-grid` | A group chat's avatar: up to four members as one rounded square, two by two, the size of one avatar (`--sd-avatar-size`, or `sd-avatar-sm`, `-md`, `-lg`, `-xl` on the grid). Its children are four `sd-avatar` with one letter or an `img` each (letters show from 40px up; smaller grids show the tones, so name the members in the `aria-label`); a missing member leaves its cell empty, a fifth person is a `+N` cell. Name the whole grid with `role="img"` and `aria-label`. For a conversation row (in `sd-item`) and its header. React: `AvatarGrid` (`members`, `label`, `size`). |
 | `sd-badge-count` | A count on an icon, rail item, rail tile or avatar. |
-| `sd-message` (+ `-time`, `-body`, `-text`, `-author`, `-tag`, `-meta`, `-timer`, `-head`, `-status`, `-edit`) | A 64px time column, then the text; the author's name opens the first line in their color (`--who`). `data-grouped` (no time or name), `data-mention`, `data-pending`, `data-failed`, `data-own` (grey edge), `data-selected`, `data-reply`, `data-editing`, `data-hover`, and `--edge` for an author or role color. An `sd-badge` after the author says what they are (Agent). |
+| `sd-message` (+ `-time`, `-body`, `-text`, `-author`, `-tag`, `-meta`, `-timer`, `-head`, `-status`, `-edit`) | A 64px time column, then the text; the author's name opens the first line in their color (`--who`). `data-grouped` (no time or name), `data-mention`, `data-pending`, `data-failed`, `data-own`, `data-selected`, `data-reply`, `data-editing` and `data-hover`. State is a fill; a row has no edge line. An `sd-badge` after the author says what they are (Agent). |
 | `sd-message-actions` | The hover bar: quick reactions, then actions with `data-key` tips, then More. Revealed by opacity, so Tab reaches it: on hover, on keyboard focus in the row, while a button is `aria-expanded`, or with `data-hover`; a press does not show it. |
-| `sd-message-menu`, `sd-add-menu`, `sd-emoji-picker` | The More menu (icon, label, key), the composer's + menu, and the emoji picker (search, categories, grid, a footer naming the emoji). |
+| `sd-message-menu`, `sd-add-menu`, `sd-emoji-picker` | The More menu (icon, label, key; a long one opens with a `sd-menu-tiles` row for Reply, Thread, React and Forward, groups the rest by space, and folds choices such as Remind me into a menu beside the item), the composer's + menu, and the emoji picker (search, categories, grid, a footer naming the emoji). |
 | `sd-emoji-picker` group emoji (`data-group`, `data-add`) and `sd-emoji` | A group's own image emoji. Its category button takes `data-group` and the group's initials (or an `img`), its `h3` is the group's name, and its `sd-emoji-grid` holds a `button` with an `img` each (`1.2em`, square). `aria-current="true"` marks the one the footer names; `button[data-add]` is the empty slot at the end that adds one; the footer is the image and its `:name:` in mono. In text, `img.sd-emoji` is sized to the line (`1.25em`) and carries `alt=":name:"`. |
 | `sd-message-ref` (+ `sd-message-ref-mark`) | The quoted line above a reply; its mark sits in the time column. |
 | `sd-reply`, `sd-mention`, `sd-event` | Quoted reply in a body or chip, inline mention (name color, no fill), system line with its icon in the time column. |
-| `sd-feed-day`, `sd-feed-jump` | A day line that sticks to the top of the scroller (`--sd-feed-bg` is the pane color), and the Jump to present bar after the scroller. `data-sd-follow` on the scroller keeps the newest row in view while the reader is at the bottom (rows arriving, images loading, a composer growing under it), holds still once they scroll up, and runs the jump bar: `hidden` while at the bottom, its button goes back down. |
+| `sd-feed-day`, `sd-feed-jump` | A day line that sticks to the top of the scroller (`--sd-feed-bg` is the pane color), and the Jump to present button after the scroller: `sd-feed-jump` is a row with no fill that holds one `sd-btn` at its end, floating over the last rows. Text beside the button is read out and not shown. `data-sd-follow` on the scroller keeps the newest row in view while the reader is at the bottom (rows arriving, images loading, a composer growing under it), holds still once they scroll up, and runs the jump row: `hidden` while at the bottom, its button goes back down. |
 | `sd-reactions` (+ `-add`) | Emoji-first toggle buttons with a small count; fires `sd:reaction`. |
 | `sd-receipts`, `sd-typing` | Read receipts and the typing line (its squares step while someone types). |
 | `sd-composer` (+ `-row`, `-add`, `-send`, `-mic`, `-reply`, `-status`, `-chips`, `-hint`) | The message box: one + for every content type, the textarea, and a send that stays quiet until there is text. `-status` holds the typing line above it. In an `sd-shell-dock` they share one box. `data-sd-autogrow`, `data-sd-enter-submit`, and `data-sd-suggest="id"` for an `@` list. Voice: an empty box shows `-mic` where send sits; `data-recording` on the form hides the field, + and mic and shows `-discard` (trash), `-rec` and send in its primary look. `-rec` holds a blinking pending `sd-dot`, `-rec-time` (mono, pending tone, `role="timer"`) and `-rec-wave` (one `<i>` per sample, `--h` 0 to 1, newest on the right). The app owns the recorder and writes the time and levels; no JS. |
 | `sd-suggest-command` | A slash-command row in the composer's `sd-suggest` list: the command in mono, its arguments faint on the right in `sd-menu-hint`; the active row has `aria-selected="true"`. `data-sd-trigger-start="/"` on the textarea opens the list only when the text starts with `/`; `data-trigger="/"` on an option shows it after that character only. |
 | Silent mark, send menu | A message sent without a notification carries an icon-only `bell-off` item in `sd-message-meta` with `role="img"` and `aria-label="Sent silently"`. The send button's menu is `data-sd-contextmenu="id"` on `sd-composer-send` and an `sd-popover sd-message-menu` of `sd-menu` rows (Send silently, Send when a person is online, Schedule…); right-click or long press opens it, a click still sends. No class of its own. |
-| `sd-roster` (+ `-group`, `-head`, `-label`, `-count`, `-row`, `-avatar`, `-name`, `-sub`, `-more`) | People in a large conversation: a section per role with a sticky, collapsible head, rows by `data-presence` (`online`, `offline`, `unresolved`), and a Show more row. An `sd-badge` after `-name` (Agent) takes the row's end. `-sub` inside `-name` is a second mono line, such as the ghost id under a private name. |
+| `sd-roster` (+ `-group`, `-head`, `-label`, `-count`, `-row`, `-avatar`, `-name`, `-sub`, `-more`) | People in a large conversation: a section per role with a sticky, collapsible head, rows by `data-presence` (`online` in the person's `--who` color, `offline` in grey, `unresolved`; no dot), and a Show more row. An `sd-badge` after `-name` (Agent) takes the row's end. `-sub` inside `-name` is a second mono line, such as the ghost id under a private name. |
 | `sd-cw` (+ `-media`, `-cover`, `-toggle`, `-show`, `-hide`) | A content warning over media: an `sd-shot` or `sd-file` in `-media` stays behind a solid `--sd-raised` cover (no blur) with an `sd-badge` chip (`CW · spiders`) and the toggle until the reader opens it. `aria-expanded` on `-toggle` is the state (`aria-controls` the media, `aria-describedby` the chip); closed, the media is out of sight, tab order and the accessibility tree. Open, the cover is a strip above the media with the chip and the toggle, so the reader can hide it again. The toggle holds `-show` and `-hide` and the state shows one. `data-sd-cw` flips it and fires `sd:cw`. Set the width on `sd-cw`. React: `ContentWarning` (`label`, `open` / `defaultOpen` / `onOpenChange`, `showLabel`, `hideLabel`). |
-| `sd-profile` (+ `-head`, `-name`, `-status`, `-section`, `-label`, `-about`, `-groups`, `-actions`) | A person's card for an `sd-hovercard` or `sd-dialog-body`: a large avatar with the name (in `--who`) and status line, a caps About label over a plain-text bio, Groups you share as small tiles with names, and Message and Call. It has no frame of its own; leave out a section with nothing in it. |
+| `sd-profile` (+ `-head`, `-name`, `-status`, `-section`, `-label`, `-about`, `-groups`, `-actions`) | A person's card for an `sd-hovercard` or `sd-dialog-body`: a large avatar with the name (in `--who`) and status line, an About label over a plain-text bio, Groups you share as small tiles with names, and Message and Call. It has no frame of its own; leave out a section with nothing in it. |
 | `sd-banner` | A full-width notice with actions. |
-| `sd-file`, `sd-link-card`, `sd-poll` | Attachment, link preview, poll (`--share` per option: its share of the voters, 0 to 100). A file row with no preview under it can be one `<button class="sd-file">` that opens the file. |
+| `sd-file`, `sd-link-card`, `sd-poll` | Attachment, link preview, poll (`--share` per option: its share of the voters, 0 to 100; `data-tone` on an option colors its bar and count, such as `success` on the one in the lead). A file row with no preview under it can be one `<button class="sd-file">` that opens the file. |
 | `sd-file-preview` | A `<pre>` as the last child of a `<div class="sd-file">`: a text file's first lines, full width under the row, mono and muted, clipped to 7 lines with an ellipsis. Keep the file's actions in buttons inside it (`sd-file-dl`), never the whole card in one `<button>`: a `<pre>` cannot sit in a button, and its lines would become the button's name. |
-| `sd-poll-head`, `-foot`, `-voters`, `data-chosen` | A decision: a poll one person decides, such as an agent asking to approve or deny. `-head` holds its state badge and the time left, `data-tone` lights its edge while it waits, `data-chosen` marks the pick, `-voters` names who tapped an option in their `--who`. `-foot` is a meta row under the options. |
+| `sd-poll-head`, `-foot`, `-voters`, `data-chosen` | A decision: a poll one person decides, such as an agent asking to approve or deny. `-head` holds its state badge and the time left, `data-chosen` marks the pick, `-voters` names who tapped an option in their `--who`. `-foot` is a meta row under the options. |
 | `sd-link-card-hero`, `-compact`, `-type`, `-note`, `-actions` | Link preview variants: image on top, one tight block, a document with its type, a reason line, and buttons under the text (Join on an invite). `data-blocked` and `aria-busy="true"` are states. |
 | `sd-link-card-media`, `-dismiss`, `-thumb-label`, `-thumb-action` | A card that is only an image or GIF, shown whole; a dismiss button; a label and an action over the media. `role="link"` on a `<div>` card hovers like a link. |
 | `sd-spoiler` | Inline text in a message behind a solid block until opened. A `span` with `role="button"`, `tabindex="0"`, `aria-roledescription="spoiler"` and `aria-expanded`, holding one inner `span`; `aria-label="Spoiler"` names it while closed. `data-sd-spoiler` toggles it on click, Enter or Space and fires `sd:spoiler`. Closed text is out of selection, find and screen readers; plain inline content only. React: `Spoiler` (`open` / `defaultOpen` / `onOpenChange`, `label`). |
 | `sd-thread-chip` | The summary under a root message: up to three avatars in `sd-avatar-stack`, a `<b>` count ("4 replies") and a mono `<time>` of the last reply. A `<button>`: `aria-expanded` and `aria-controls` while its thread panel is open; the root row takes `aria-current`. React: `ThreadChip` (`participants`, `label`, `time`, `dateTime`, `open`, `controls`; the words are props). |
-| `sd-thread` (+ `-head`, `-title`, `-body`, `-root`, `-replies`, `-foot`) | A thread panel for `sd-shell-aside` or on its own: a caps title with Close, the root message, then the replies, and a composer at the bottom. Replies are `sd-message` with `data-compact` (no time column; put the time in the row's title). |
-| `sd-catchup` (+ `-head`, `-title`, `-stat`, `-list`, `-mark`, `-text`, `-count`, `-actions`) | The card in the feed above the first unread row: a caps title with the message count and span (mono, faint) at the end, up to three lines led by a glyph (`@` for a mention, an icon for open polls, the emoji of the most-reacted message, with its count in `-count`), and a primary and a secondary button. Put an `sd-marker` with `data-tone="pending"` under it for the new-messages line. |
+| `sd-thread` (+ `-head`, `-title`, `-body`, `-root`, `-replies`, `-foot`) | A thread panel for `sd-shell-aside` or on its own: a title with Close, the root message, then the replies, and a composer at the bottom. Replies are `sd-message` with `data-compact` (no time column; put the time in the row's title). |
+| `sd-catchup` (+ `-head`, `-title`, `-stat`, `-list`, `-mark`, `-text`, `-count`, `-actions`) | The card in the feed above the first unread row: a title with the message count and span (mono, faint) at the end, up to three lines led by a glyph (`@` for a mention, an icon for open polls, the emoji of the most-reacted message, with its count in `-count`), and a primary and a secondary button. Put an `sd-marker` with `data-tone="pending"` under it for the new-messages line. |
 | `sd-activity`, `sd-item-mark` | An inbox of what happened to you: `sd-tabs` (All, Mentions, Replies, Reactions) over `sd-tabpanel`s of `sd-item` rows. Each row has an `sd-item-mark` (a 24px bordered box for `@`, an icon or an emoji), a title of the actor's name (`<b class="sd-message-author">`, `--who`) and a muted action, an `sd-item-sub` such as "Weekend Crew › #general", and a mono `sd-item-end` `<time>`. `data-unread` shows a pending-tone square on the row's left edge and keeps the text weight; add an `sd-sr-only` "Unread" for assistive tech. |
-| `sd-voice` (+ `-play`, `-wave`, `-time`, `-speed`) | A voice note inside a message: a square filled play and pause button, a waveform, the time and a speed chip. The waveform is a `role="slider"` of `<i>` bars: `--h` (0 to 1) is a bar's peak, `--at` (0 to 1) where it sits in the note, and `--progress` (0 to 1) on the waveform lights the bars up to it, the rest staying faint. `data-playing` on `sd-voice` while it plays. The time is elapsed once the note has started, else its length. The app owns the audio element and writes the state; no JS. React: `VoiceNote` (`peaks`, `duration`, `position`, `playing`, `speed`, `onPlayingChange`, `onSeek`, `onSpeedChange`; click or drag the waveform to seek, arrows seek, Space plays; the words are props). |
-| `sd-event-card` (+ `-head`, `-title`, `-line`, `-who`, `-count`, `-rsvp`, `-add`) | An event posted in a message: a caps head with the calendar icon, the title, a when line and a where line (icons `calendar`, `place`), who is coming (`sd-avatar-stack` and a mono `-count` such as "5 going · 2 maybe"), three answer buttons in `-rsvp` and a link-style `-add` ("Add to calendar"). `aria-pressed="true"` marks the viewer's answer: success, with a check icon in its text, because success is your position. The app writes the state. React: `EventCard` (`label`, `title`, `when`, `where`, `going`, `count`, `answers`, `answer`, `onAnswerChange`, `answerLabel`, `calendarLabel`, `calendarHref`, `onCalendar`; the words are props). |
-| `sd-tasklist` (+ `-head`, `-label`, `-count`, `-title`, `-items`, `-add`) | A checklist the conversation ticks, posted in a message: a caps head with the `list-bullet` icon and the done/total count (mono) at the end, the title, a success `sd-progress` bar, one row per item (a square checkbox, the text, and in `b` the name of whoever ticked it in their `--who`) and an Add item button. A ticked item is faint and struck through. Not the flow's `sd-checklist`, which lists named checks with a result. React: `TaskList` (`label`, `title`, `items` as `{ id, label, checked, by }`, `onCheckedChange`, `progressLabel`, `count`, `addLabel`, `onAdd`; the words are props). |
+| `sd-voice` (+ `-play`, `-wave`, `-time`, `-speed`) | A voice note inside a message: a filled play and pause button, a waveform, the time and a speed chip. The waveform is a `role="slider"` of `<i>` bars: `--h` (0 to 1) is a bar's peak, `--at` (0 to 1) where it sits in the note, and `--progress` (0 to 1) on the waveform lights the bars up to it, the rest staying faint. `data-playing` on `sd-voice` while it plays. The time is elapsed once the note has started, else its length. The app owns the audio element and writes the state; no JS. React: `VoiceNote` (`peaks`, `duration`, `position`, `playing`, `speed`, `onPlayingChange`, `onSeek`, `onSpeedChange`; click or drag the waveform to seek, arrows seek, Space plays; the words are props). |
+| `sd-event-card` (+ `-head`, `-title`, `-line`, `-who`, `-count`, `-rsvp`, `-add`) | An event posted in a message: a head with the calendar icon, the title, a when line and a where line (icons `calendar`, `place`), who is coming (`sd-avatar-stack` and a mono `-count` such as "5 going · 2 maybe"), three answer buttons in `-rsvp` and a link-style `-add` ("Add to calendar"). `aria-pressed="true"` marks the viewer's answer: success, with a check icon in its text, because success is your position. The app writes the state. React: `EventCard` (`label`, `title`, `when`, `where`, `going`, `count`, `answers`, `answer`, `onAnswerChange`, `answerLabel`, `calendarLabel`, `calendarHref`, `onCalendar`; the words are props). |
+| `sd-tasklist` (+ `-head`, `-label`, `-count`, `-title`, `-items`, `-add`) | A checklist the conversation ticks, posted in a message: a head with the `list-bullet` icon and the done/total count (mono) at the end, the title, a success `sd-progress` bar, one row per item (a square checkbox, the text, and in `b` the name of whoever ticked it in their `--who`) and an Add item button. A ticked item is faint and struck through. Not the flow's `sd-checklist`, which lists named checks with a result. React: `TaskList` (`label`, `title`, `items` as `{ id, label, checked, by }`, `onCheckedChange`, `progressLabel`, `count`, `addLabel`, `onAdd`; the words are props). |
 | `sd-ack` (+ `-cells`, `-count`, `-waiting`) | The "Got it" row under an announced message: a primary small `sd-btn` with a check, `sd-cells sd-ack-cells` with one `i` per member (`data-on` once they answered, success; waiting is a pending outline), the n/m count in mono, and a muted `-waiting` line (`b` names in `--who`) that the app shows only to whoever sent the announce. After the reader answers, the button is `data-tone="success"` and `disabled`, and reads as done. React: `AckBar` (`members` as `{ id, acknowledged }`, `acknowledged`, `onAcknowledge`, `label`, `doneLabel`, `summaryLabel`, `waiting` as `{ name, who }`, `waitingLabel`, `showAction={false}` for the announcer, who gets the squares, count and names without the button; the words are props). |
 | `sd-shot` (+ `-caption`, `-hint`, `-status`, `-note`) | A media frame at `--ratio`. As a `<button>` it is an image attachment that opens a viewer: the border strengthens on hover and focus and `-hint` (a decorative icon, `expand`) shows then. `aria-busy="true"` shows `-status` (Downloading); `data-failed` shows `-note` (a danger reason) in place of the media. |
 | `sd-tiles`, `sd-tile` | Call grid; `data-speaking`, `data-muted`, `data-hand`. |
@@ -631,7 +759,7 @@ holds. Bars rise in height from left to right, `--h` sets the tallest (default
   aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.6" style="--level: 0.6"><i></i><i></i><i></i></span>
 ```
 
-Cut-outs take the color of what they sit on: the ring around a presence
+Cut-outs take the color of what they sit on: the ring around an away or busy
 square, the ring around a corner `sd-badge-count`, and the gaps in an
 `sd-avatar-stack`. Every Signal surface (rail, sidebar, cards, the content
 box, menus, popovers, dialogs, hovered and current rows) sets `--sd-ring` to
@@ -648,9 +776,8 @@ Link cards come in a few shapes for one URL preview:
   description, for a busy chat.
 - `sd-link-card-type` replaces the thumb with a page labelled `pdf`, `docx` and
   so on; put the page count and size in `sd-link-card-desc`.
-- `data-blocked` marks a preview the app refused to fetch: a dashed border, a
-  danger edge (or the `data-tone` you set) and an `sd-link-card-note` with the
-  reason. Render it as a `<div>`, not a link.
+- `data-blocked` marks a preview the app refused to fetch: a dashed border and an
+  `sd-link-card-note` with the reason, in danger or the `data-tone` you set. Render it as a `<div>`, not a link.
 - `aria-busy="true"` turns the site, title and description slots into static
   placeholder bars while the preview loads. Add `role="status"` and a
   `sd-sr-only` line so screen readers hear it.
@@ -688,18 +815,17 @@ Link cards come in a few shapes for one URL preview:
 </div>
 ```
 
-A message's start edge carries one color at a time. `--edge` sets an author
-or role color; it is user data, so pass it as a custom property
-(`style="--edge: var(--role-color)"`) rather than a tone, and note that it
-inherits, so a wrapper can set it for a run of messages. State edges win over
-it in a fixed order: `data-failed` > `aria-current` > `data-selected` >
-`data-mention` > `data-own` > `--edge`. `data-own` gives the viewer's own messages a grey
-edge (`--sd-line-strong`) and no fill; `data-selected` (an accent edge on `--sd-raised`) marks
-messages picked for a bulk action. `data-mention` and `aria-current` have their
-own fills, `--sd-mention-fill` and `--sd-current-fill`, which read against both
-`--sd-canvas` and `--sd-surface`. Names take `--who`, the person's name color
-(user data, like `--edge`), on the author, an `sd-mention`, a quoted author and
-the reply bar, and fall back to `extra`: every name in a conversation is colored.
+A message row has no edge line; its state is a fill. `data-mention` and
+`aria-current` have their own fills, `--sd-mention-fill` and `--sd-current-fill`,
+which read against both `--sd-canvas` and `--sd-surface`. `data-selected` marks
+messages picked for a bulk action and takes `--sd-raised`; give each a real
+checkbox. A failed row says so in its `sd-message-status`. `data-own` marks the
+viewer's own messages for your code and draws nothing. Names take `--who`, the
+person's name color, on the author, an `sd-mention`, a quoted author and the
+reply bar, and fall back to `extra`: every name in a conversation is colored.
+`--who` is user data, so pass it as a custom property
+(`style="--who: var(--role-color)"`) rather than a tone; it inherits, so a
+wrapper can set it for a run of messages.
 The app decides grouping (same author within a few minutes) and sets
 `data-grouped`. Author names in `sd-message-head`, `sd-message-ref` and
 `sd-reply` truncate with an ellipsis, and the body column shrinks, so a long
@@ -729,6 +855,7 @@ return key reads Send when `data-sd-enter-submit` sends on Enter.
 | `sd-spark`, `sd-bars` | `data-values` | Sparkline and bar chart, no library. |
 | `sd-diff` | | Diff lines with `data-line="+"`, `"-"`, `"@"`. |
 | `sd-options`, `sd-option` | `data-sd-seg` (buttons only) | Option cards in a wrapping grid: title, description, optional preview. |
+| `data-sd-sort` | `data-sd-sort` | Lists a person can reorder. While an ancestor has `data-sd-sorting`, the direct children of each `data-sd-sort="name"` move by drag, by click then click, or by Space and the arrow keys, inside the list and into other lists of the same name. Each move fires `sd:sort` with `detail.item`, `from`, `to` and `index`. A `summary` or a `data-sd-sort-fixed` child stays put. Lists are vertical, an item needs a link, button or `tabindex` to move by keyboard, and the script moves the nodes itself, so use it on markup no framework renders. |
 <!-- /doc-table:inputs -->
 
 Option cards are for a choice that needs more than a word: a theme with a
@@ -1094,13 +1221,15 @@ client entry that server rendering also evaluates does not throw.
 ## Hover shimmer
 
 Hovering a link, a nav item, a tab or a non-primary button sweeps a band across
-its text once. The band is the text's own color pushed toward `--sd-flash`
-(lighter on dark themes, darker on light), and the text ahead of it is the same
-color dimmed, so a toned button sweeps in its tone with nothing to set. The band's place is a progress value, `--sd-sweep`, from 0
-(all the text dim, the band at the right edge) to 1 (all of it settled). Two
-custom properties tune it on any element or on an ancestor:
+its text once, from left to right. The band is the text's own color pushed toward
+`--sd-flash` (lighter on dark themes, darker on light) with the same color dimmed
+on each side of it, so a toned button sweeps in its tone with nothing to set. The
+text before and after the band keeps its color: nothing changes until the band
+arrives, and nothing is left dim when it has gone. The band's place is a progress
+value, `--sd-sweep`, from 0 (the band just before the first letter) to 1 (just
+past the last). Two custom properties tune it on any element or on an ancestor:
 
-- `--sd-sweep-duration`: how long one sweep takes. 1s by default, 1.4s on links.
+- `--sd-sweep-duration`: how long one sweep takes. 500ms by default, 700ms on links.
 - `--sd-sweep-easing`: progress over time, any CSS timing function. A
   `linear()` list is a series of progress points, so
   `linear(0, 0.7 30%, 1)` runs the first 70% of the sweep in 30% of the time
@@ -1115,8 +1244,8 @@ Every sweep plays to the end once the pointer touches its element, even if it
 leaves at once. The JS sets `data-sd-sweeping` on whatever started a sweep and
 clears it when the sweep ends. `data-sd-sweep="hold"` gives any element the
 sweep, `data-sd-sweep="hover"` makes one stop when the pointer leaves, and `data-sd-sweep="progress"` turns off the
-hover animation and draws the band where the page sets `--sd-sweep`, so your own
-time series drives it. Pages that skip `init()` call `initSweep()` from
+hover animation and draws the band where the page sets `--sd-sweep`, with the text
+ahead of it dimmed, so your own time series drives it. Pages that skip `init()` call `initSweep()` from
 `signal-design/js`. Reduced motion and forced colors show no sweep.
 
 ## Pointer prediction
@@ -1205,7 +1334,7 @@ const off = hotkeys({ j: next, k: prev, "shift+n": newest, "mod+k": search });
 | Attribute | Does |
 |---|---|
 | `data-sd-open="id"`, `data-sd-close` | Open a `<dialog>` as modal; close the nearest one. Escape and a backdrop click close it unless `data-sd-static` (empty: both off; `data-sd-static="escape"` or `"backdrop"`: only that one off). |
-| `popovertarget` + `.sd-popover` | Place the popover next to its trigger and flip at edges. In `role="menu"`: arrows, Home/End, type to jump. |
+| `popovertarget` + `.sd-popover` | Place the popover next to its trigger and flip at edges. In `role="menu"`: arrows, Home/End, type to jump. A menu item with its own `popovertarget` opens a menu beside it (`data-sd-side="end"` on that popover; `start` and `end` follow the text direction): Right arrow opens it, Left arrow or Escape goes back, the arrows swap in a right-to-left page, and choosing an item closes both. Left and Right move along a `sd-menu-tiles` row. |
 | `role="tab"` | Select tabs and panels, arrow keys, roving focus. |
 | `data-sd-toggle="id"` | Open and close an `.sd-expand`, keep `aria-expanded` in sync. |
 | `data-sd-seg` | Single-select button group; fires `change`. |
@@ -1335,7 +1464,7 @@ gets the same answer:
 | `aria-selected="true"` | Selection in `sd-tabs`, `sd-item`, `sd-table` rows, `sd-seg`, `sd-grid-picker`, `sd-menu`. |
 | `aria-pressed="true"` | Toggle state in `sd-chip`, `sd-seg`, `sd-option`, `sd-poll-option`, `sd-reactions`, `sd-icon-btn`. |
 | `aria-expanded="true"` | `sd-icon-btn` (popover/menu triggers), `sd-rail-item`, `sd-spoiler` (open), `sd-cw-toggle` (media shown); `aria-controls` points at the panel. |
-| `data-own`, `data-selected`, `--edge`, `--who` on `.sd-message` | Own-message grey edge, bulk selection, author or role edge color, name color. |
+| `data-own`, `data-selected`, `--who` on `.sd-message` | The viewer's own message (draws nothing), bulk selection, name color. |
 | `aria-current` (any value but `"false"`) | Current location in `sd-nav`, `sd-sidenav`, `sd-sidebar-link`, `sd-breadcrumb`, `sd-pagination`, `sd-rail-item`, `sd-rail-tile`, `sd-message`; `sd-steps` uses `aria-current="step"`. |
 | `aria-sort="ascending\|descending"` | Sort direction of a `th[data-sort]` in `sd-table`. |
 | `--shell-sidebar` on `.sd-shell`, `aria-valuenow` on `.sd-sidebar-resize`, `data-resizing` | Sidebar width in px, its separator's value, and a drag in progress; written by `data-sd-shell="resize"` and `setSidebarWidth`. |
@@ -1382,10 +1511,10 @@ These classes work with CSS alone once you render their state:
 | `sd-reactions` | `aria-pressed` and the count in `<b>` | `data-sd-reaction` | Counting; `sd:reaction` is gone. |
 | `sd-spoiler` | `aria-expanded`, and `aria-label` only while closed | `data-sd-spoiler` | Clicks and Enter or Space; `sd:spoiler` is gone (`Spoiler` does it). |
 | `sd-cw` | `aria-expanded` on `.sd-cw-toggle` (plus `aria-controls`, `aria-describedby`) | `data-sd-cw` | Clicks; `sd:cw` is gone (`ContentWarning` does it). |
-| `sd-poll` | `aria-pressed` on options, `--share` on each | `data-sd-poll` | Single or multiple choice. |
+| `sd-poll` | `aria-pressed` on options, `--share` on each, `data-tone="success"` on the one in the lead | `data-sd-poll` | Single or multiple choice. |
 | `dialog.sd-dialog` | `showModal()` and `close()` from your code | `data-sd-open`, `data-sd-close` | Focus return in WebKit (`openDialog` does it). |
 | `sd-composer` | your textarea height, `hidden` on `.sd-suggest`, `aria-selected` on its options | `data-sd-autogrow`, `data-sd-enter-submit`, `data-sd-suggest` | Growing, Enter to send, mentions. |
-| `sd-feed-jump` | `hidden` on the jump bar, the feed's scroll position | `data-sd-follow` | Staying at the newest row, the jump back down. |
+| `sd-feed-jump` | `hidden` on the jump row, the feed's scroll position | `data-sd-follow` | Staying at the newest row, the jump back down. |
 | `sd-combobox`, `sd-tags`, `sd-number`, `sd-command` | `aria-expanded`, `aria-selected`, `hidden` on options, chips, the value | `data-sd-combobox`, `data-sd-tags`, `data-sd-number`, `data-sd-palette` | Filtering, keys, values. |
 | `sd-progress`, `sd-table th[data-sort]`, `data-tone` | `--value`, `aria-sort`, `data-tone` | (none) | Nothing: these have no JS. |
 <!-- /doc-table:framework-state -->
@@ -1487,7 +1616,7 @@ import { Tab, TabList, TabPanel, Tabs } from "signal-design/react";
 | Surfaces | `Card`, `Panel`, `EmptyState`, `Table` with its rows, headers and cells | `TableHeader sort` is `aria-sort`, `TableRow selected` is `aria-selected` |
 | Overlays | `Dialog`, `Sheet`, `Popover`, `Menu`, `Tooltip`, `ToastProvider` with `useToast()` | `open` or `defaultOpen` with `onOpenChange` |
 | Navigation | `Tabs`, `TabList`, `Tab`, `TabPanel` | `value` or `defaultValue` with `onValueChange` |
-| Shell | `AppShell`, `Rail`, `RailItem`, `Sidebar`, `SidebarPanel`, `SidebarGroup`, `SidebarLink`, `ShellMain`, `ShellToggle`, `ShellAside`, `Statusbar`, `useShell()` | `sidebar`, `aside`, `drawer` and `section`, each controlled or default |
+| Shell | `AppShell`, `Rail`, `RailItem`, `Sidebar`, `SidebarPanel`, `SidebarGroup`, `SidebarLink`, `ShellMain`, `ShellToggle`, `ShellAside`, `ShellUser`, `Statusbar`, `useShell()` | `sidebar`, `aside`, `drawer` and `section`, each controlled or default |
 
 What they take over from `init()`:
 
@@ -1629,7 +1758,7 @@ The parts a document editor is built from, in CSS and as React components:
 
 - `Toolbar` (`sd-toolbar`) is one tab stop; arrows, Home and End move between its buttons, and a disabled button is skipped. `ToolbarButton` is a toggle when it has `pressed`. A row wider than its container scrolls inside itself; `ToolbarMore` is the menu for the actions you fold away yourself, since only you know which they are.
 - `Manuscript` (`sd-manuscript` around `sd-manuscript-page`) is the page: `measure` sets its width (default 40rem, about 66 characters) and it shrinks with its container. `face="reading"` sets it in Literata (see Fonts) and `face="mono"` in Source Code Pro. `ref` reaches the page and `wrapRef` the scroller around it (`wrapClassName` styles it), for scroll position and typewriter scrolling. Put your editor's content element inside it; headings, quotes and lists are styled.
-- `StatusSegment` (`sd-statusbar-seg`) is a fact in the status bar: text, a button with `onClick`, a toggle with `pressed`, or a link with `href`; `tone` adds a status dot. In an App Shell the bar is `Statusbar`, which keeps only `.sd-status` on phones; anywhere else use `<footer className="sd-statusbar">`.
+- `StatusSegment` (`sd-statusbar-seg`) is a fact in the status bar: text, a button with `onClick`, a toggle with `pressed`, or a link with `href`; `tone` adds a status dot. In an App Shell the bar is `Statusbar` (opt-in; a shell has none until you render one), with `StatusbarRail`, `StatusbarStart` and `StatusbarEnd` for its compartments and `StatusbarValue` for a readout; it keeps only `.sd-status` on phones; anywhere else use `<footer className="sd-statusbar">`.
 
 - `Mark` (`sd-mark` with `data-mark`) is a span of text something is attached to: `comment`, `insert`, `delete`, `mention`, `entity`, `find` (a match of the search) or `check` (a match of a spelling, grammar or style check). It is a `mark`, `ins` or `del` element by kind, a link with `href`, and a button with `onClick`; `active` is the open comment or the current find or check match (`aria-current`) and `resolved` a settled comment. A find match is a grey fill and a check match a dashed underline; the current one adds an outline and a heavier line, so it shows without telling colors apart. Color means something: an insertion is green and a deletion pink, as in `sd-diff`, the open comment is the accent, a mention takes `--who`; comments and entities are grey. Fills and underlines wrap across lines.
 - `GutterBlock` (`sd-gutter-block`) is a block of the page (`as` is its element, default `div`) that carries a `GutterMarker` (`sd-gutter-marker`), a square button in the margin level with the block's first line, for what is attached to the block as a whole. The marker's props are `marker`: `label` (its accessible name, required), `count` or children as its content, `kind="suggestion"` for a dashed edge, `active` for the open one (`aria-current`: a heavier edge and a tint of the accent) and `resolved` for a settled one (faint). `side="start"` puts it in the leading margin. It sits in the page's side padding, centered in it, so the text keeps its width; the padding is 6vw between 16px and 72px, and the marker (24px) shrinks to fit when the padding is narrower.
@@ -2031,6 +2160,7 @@ setLabels({ "copy.done": "Kopiert", "tags.remove": "{value} entfernen" });
 | `shell.pin`, `shell.collapse` | | `Pin sidebar open`, `Collapse sidebar` |
 | `window.maximize`, `window.restore` | | `Maximize`, `Restore` |
 | `spoiler.label` | | `Spoiler` |
+| `sort.picked`, `sort.moved`, `sort.dropped`, `sort.back` | `name`, `index`, `count` | `{name} picked up. Arrow keys move it, Space drops it, Escape puts it back.`, `{name}, position {index} of {count}`, `{name} dropped at position {index} of {count}`, `{name} left at position {index} of {count}` |
 | `countdown.remaining` | `count`, `state` | `{count} second(s) remaining, {state}` |
 | `countdown.running`, `.paused`, `.complete` | | `running`, `paused`, `complete` |
 | `stream.<kind>.label`, `.detail` | | `New follower`, `Welcome to the stream`, … for `follow`, `sub`, `raid`, `bits` |
@@ -2053,7 +2183,7 @@ chart made afterwards. The charts keep their own table, so they work with the
 bundled `dist/signal.js` too.
 
 **CSS.** The one word the stylesheet draws is the `muted` mark on a call tile
-(`sd-tile[data-muted]`). Set `--sd-tile-muted-label: "stumm"` on the tile or any
+(`sd-tile[data-muted]`). Set `--sd-tile-muted-label: "Stumm"` on the tile or any
 ancestor to replace it.
 
 ## Page concepts
@@ -2123,7 +2253,7 @@ pnpm a11y          # axe-core audit of every page, theme and width
 ```
 
 `scripts/check.mjs` loads the showcase in Chromium and WebKit, in every theme, at
-1280px and 375px. It fails on console errors, any rounded corner, any blurred
+1280px and 375px. It fails on console errors, any corner off the radius scale, any blurred
 shadow, a font weight or family outside Signal's, a hard-coded color, colored
 navigation, a second primary button on an example screen, a text field named only by its
 placeholder, horizontal scroll on phones, and broken dialog, popover, menu, tabs, expand or

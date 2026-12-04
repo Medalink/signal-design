@@ -71,10 +71,9 @@
     overflow: hidden;
     color: var(--sd-fg-subtle);
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
+    font-weight: 500;
     line-height: 1.2;
     text-overflow: ellipsis;
-    text-transform: uppercase;
     white-space: nowrap;
   }
   .sd-timeline-label[data-tone] {

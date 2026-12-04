@@ -37,6 +37,10 @@ export type LabelKey =
   | "window.maximize"
   | "window.restore"
   | "spoiler.label"
+  | "sort.picked"
+  | "sort.moved"
+  | "sort.dropped"
+  | "sort.back"
   | "countdown.remaining"
   | "countdown.running"
   | "countdown.paused"
@@ -489,6 +493,11 @@ export function setSidebarWidth(target: HTMLElement, width: number | null): void
 export function setAside(shell: HTMLElement, open: boolean): void;
 export function setDrawer(shell: HTMLElement, open: boolean): void;
 export function selectSection(shell: HTMLElement, name: string): void;
+/**
+ * Shake an `sd-rail-tile` once and ring its edge: something new arrived in a place that is not open.
+ * Sets `data-nudge` and clears it when the shake ends. Reduced motion shows no shake.
+ */
+export function nudgeTile(tile: HTMLElement): void;
 export function windowAction(action: "minimize" | "maximize" | "close", titlebar?: HTMLElement | null): Promise<void>;
 
 /* Digital rain */
@@ -633,6 +642,15 @@ export function initKeyboard(): void;
  */
 export function initSweep(): void;
 
+/** What an `sd:sort` event carries: the item that moved, the lists it left and landed in, and its new place. */
+export interface SortDetail {
+  item: HTMLElement;
+  from: HTMLElement;
+  to: HTMLElement;
+  /** The item's place among the movable items of `to`, from 0. */
+  index: number;
+}
+
 /* Pointer prediction */
 export type PredictVia = "path" | "hover" | "touch" | "focus";
 export interface PredictDetail {
@@ -689,6 +707,7 @@ declare global {
     "sd:globe-hover": CustomEvent<{ id: string | null; point: GlobePoint | null }>;
     "sd:globe-view": CustomEvent<GlobeView>;
     "sd:predict": CustomEvent<PredictDetail>;
+    "sd:sort": CustomEvent<SortDetail>;
   }
   interface DocumentEventMap {
     "sd:living-table": CustomEvent<LivingTableState>;
@@ -709,5 +728,6 @@ declare global {
     "sd:contextmenu": CustomEvent<{ target: HTMLElement }>;
     "sd:tab": CustomEvent<{ tab: HTMLElement }>;
     "sd:predict": CustomEvent<PredictDetail>;
+    "sd:sort": CustomEvent<SortDetail>;
   }
 }

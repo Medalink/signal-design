@@ -14,7 +14,7 @@ export default {
   api: [
     { name: "popovertarget", type: "attribute", desc: "The native attribute. The JS places the panel at the trigger and keeps aria-expanded in sync." },
     { name: "sd-popover", type: "class", desc: "The panel; sd-popover-pad gives it inner padding for prose." },
-    { name: "data-sd-side", type: "attribute", def: "bottom", desc: "Preferred placement, such as top; the panel still flips at the edge." },
+    { name: "data-sd-side", type: "attribute", def: "bottom", desc: "Preferred placement: top, bottom, left, right, or start and end, which follow the text direction. The panel still flips at the edge." },
     { name: "data-sd-align", type: "attribute", def: "start", desc: "end aligns the panel with the trigger's far edge." },
     { name: "sd-menu", type: "class", desc: "The menu inside a popover, with role=\"menu\" or role=\"listbox\"." },
     { name: "role=\"menuitem\"", type: "ARIA", desc: "One command; menuitemradio and menuitemcheckbox carry aria-checked." },
@@ -22,10 +22,13 @@ export default {
     { name: "sd-menu-sep", type: "class", desc: "A separator between groups, an hr." },
     { name: "sd-menu-hint", type: "class", desc: "Faint trailing text for a shortcut." },
     { name: "sd-menu-item", type: "class", desc: "A link styled as a menu item." },
+    { name: "sd-menu-tiles", type: "class", desc: "A row of equal tiles, icon over label, for the three to five actions a long menu is opened for most. Each tile is a role=\"menuitem\"; give the row role=\"group\" and an aria-label." },
+    { name: "popovertarget on a menu item", type: "attribute", desc: "Opens a menu beside the item and draws a chevron at its end. Put data-sd-side=\"end\" on that popover: it opens right of the item, and left in a right-to-left page. Choosing an item in it closes both menus." },
   ],
   keyboard: [
     ["↓ / ↑", "Moves between items, wrapping at the ends."],
     ["Home / End", "Jumps to the first or last item."],
+    ["→ / ←", "In a row of tiles, moves between tiles. On an item with a menu beside it, → opens that menu; ← or Esc in it goes back. The two arrows swap in a right-to-left page."],
     ["A-Z", "Types ahead to the next item that starts with those letters."],
     ["Esc", "Closes the menu and returns focus to the trigger."],
   ],

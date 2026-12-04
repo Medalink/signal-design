@@ -3,12 +3,12 @@ export default {
   when: [
     "Body text, meta text, labels, and display lines: each size in the scale has its line height built in.",
     "Large text and row titles: <code>tracking-display</code> and <code>tracking-tight</code> pull the letters in.",
-    "Uppercase labels and status lines: <code>text-2xs</code> with <code>tracking-caps</code>.",
+    "Labels and status lines: <code>text-2xs</code> in medium weight, written in sentence case.",
     "Long-form reading, such as a manuscript or an article: <code>sd-reading</code> sets it in Literata.",
   ],
   notWhen: [
     "Text below 12px: nothing in the scale is smaller than <code>text-3xs</code>.",
-    "A weight other than 400 or 500: <code>font-bold</code> also maps to 500, and 600 appears only in the reading face.",
+    "A weight other than 400, 500 or 600: <code>font-bold</code> maps to 600, which is for headings and titles.",
     "Naming a family in your own CSS: set <code>font-sans</code> or <code>var(--sd-font-sans)</code> so the font picker still applies.",
     "Interface text in the reading face: Literata is for prose read at length.",
   ],
@@ -16,12 +16,12 @@ export default {
   api: [
     { name: "text-3xs ... text-5xl", type: "token", desc: "The scale, from 12px to 66px, each with its line height (<code>--text-*</code>). <code>text-base</code> is 16px body, <code>text-sm</code> is 15px meta." },
     { name: "tracking-display, tracking-tight", type: "token", desc: "-0.02em for large text and -0.025em for row titles." },
-    { name: "tracking-caps, tracking-widest", type: "token", desc: "0.1em on uppercase labels and status lines, 0.12em on labels. <code>tracking-wordmark</code> (0.28em) is for the wordmark only." },
-    { name: "font-normal, font-semibold", type: "token", desc: "400 and 500. <code>font-bold</code> also maps to 500." },
+    { name: "tracking-caps, tracking-widest", type: "token", desc: "0.1em and 0.12em, for text you set in capitals yourself. Signal's own labels are sentence case with no tracking. <code>tracking-wordmark</code> (0.28em) is for the wordmark only." },
+    { name: "font-normal, font-semibold", type: "token", desc: "400 and 600; <code>font-medium</code> is 500. <code>font-bold</code> also maps to 600." },
     { name: "--sd-font-sans, --sd-font-mono, --sd-font-reading", type: "token", desc: "The text face, Source Code Pro for code, and Literata for long prose. Utilities: <code>font-sans</code>, <code>font-mono</code>, <code>font-reading</code>." },
     { name: "sd-display, sd-display-xl", type: "class", desc: "A display line. <code>em</code> or <code>sd-quiet</code> inside it gives the quiet half." },
     { name: "sd-title, sd-lead", type: "class", desc: "A section or panel heading, and the paragraph under a page title." },
-    { name: "sd-label, sd-label-strong", type: "class", desc: "An uppercase label for section heads and captions." },
+    { name: "sd-label, sd-label-strong", type: "class", desc: "A sentence-case label in medium weight for section heads and captions." },
     { name: "sd-muted, sd-subtle, sd-faint", type: "class", desc: "Three steps down in text color." },
     { name: "sd-meta", type: "class", desc: "A line of small facts, such as owner, time, and a toned status." },
     { name: "sd-reading", type: "class", desc: "Prose in Literata, with real italics and a semibold for <code>strong</code>. React: <code>face=\"reading\"</code> on <code>Manuscript</code>." },
@@ -46,10 +46,10 @@ export default {
     "The scale is in rem, so it follows the user's browser text size.",
   ],
   notes: [
-    "Two faces and two weights: one text face in 400 and 500, and Source Code Pro for code. The text face is SF Pro, or Segoe UI Variable on Windows 11 and Segoe UI before it, until the font picker swaps it.",
+    "Two faces and three weights: one text face in 400 (text), 500 (labels and controls) and 600 (headings), and Source Code Pro for code. The text face is SF Pro, or Segoe UI Variable on Windows 11 and Segoe UI before it, until the font picker swaps it.",
     "Set families through <code>font-sans</code> or <code>var(--sd-font-sans)</code>, never by name.",
     "Prose read at length is the one use of <code>font-reading</code>; <code>data-font</code> does not change it.",
-    "<code>text-2xs</code> uppercase with <code>tracking-caps</code> is the label pattern; <code>tracking-wordmark</code> belongs to the wordmark.",
+    "<code>text-2xs</code> in medium weight, written in sentence case, is the label pattern; capitals and <code>tracking-wordmark</code> belong to the wordmark.",
   ],
   related: [
     "rules",

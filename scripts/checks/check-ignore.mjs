@@ -4,7 +4,7 @@ export const page = "color";
 /** data-sd-check-ignore exempts an element and its subtree from the rules it names, and only those. */
 export default async function checkIgnore(page, where, fail) {
   await page.evaluate(() => {
-    const box = 'style="width: 8px; height: 8px; border-radius: 6px !important"';
+    const box = 'style="width: 20px; height: 20px; border-radius: 7px !important"';
     document.body.insertAdjacentHTML(
       "beforeend",
       `<div id="ignore-probe">

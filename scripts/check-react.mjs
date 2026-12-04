@@ -372,7 +372,8 @@ export async function checkReactSsr() {
             h(sd.TreeItem, { id: "a", label: "A", meta: 2 }, h(sd.TreeItem, { id: "b", label: "B" }), h(sd.TreeItem, { id: "c", label: "C", disabled: true }))))),
       h(sd.ShellDock, null, "dock"),
       h(sd.ShellAside, null, "aside"),
-      h(sd.Statusbar, null, h(sd.StatusSegment, null, "1 word"), h(sd.StatusSegment, { pressed: false, onClick() {} }, "Focus"), h(sd.StatusSegment, { end: true, tone: "success" }, "Saved"))));
+      h(sd.ShellUser, { folded: true, role: "region", "aria-label": "Account" }, h(sd.ShellUserName, { onClick() {} }, "Dana"), h(sd.ShellUserActions, null, h(sd.IconButton, { label: "Settings" }, "s"))),
+      h(sd.Statusbar, null, h(sd.StatusbarRail, null, h(sd.StatusSegment, null, "Rail")), h(sd.StatusbarStart, null, h(sd.StatusSegment, null, "1 word"), h(sd.StatusSegment, { pressed: false, onClick() {} }, "Focus")), h(sd.StatusbarEnd, null, h(sd.StatusSegment, { tone: "success" }, "Saved ", h(sd.StatusbarValue, null, "now"))))));
   const html = renderToString(tree);
   for (const [needle, what] of [
     ['class="sd-shell"', "the shell"],

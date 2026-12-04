@@ -10,13 +10,15 @@
   <link rel="stylesheet" href="./app.css">
   <style>
     /* Layout glue only. Plain CSS, so the page also works on the prebuilt stylesheet (examples/tauri). */
-    .sd-shell { --shell-rail: 4.5rem; --shell-head: 3rem; --shell-sidebar: 15rem; }
+    .sd-shell { --shell-sidebar: 15rem; }
+    .sd-shell-main { --shell-measure: var(--container-column); }
     .chat-content { display: flex; flex-direction: column; padding: 0; --sd-feed-bg: var(--sd-container); }
+    @media (min-width: 48rem) {
+      .chat-content { padding-block-end: 36px; }
+      [data-align="center"] > .chat-content { padding-inline: max(0px, (100% - var(--shell-measure)) / 2); }
+      [data-align="start"] > .chat-content { padding-inline-end: max(0px, 100% - var(--shell-measure)); }
+    }
     .chat-feed { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 8px; }
-    .chat-account { display: flex; align-items: center; gap: 12px; --sd-ring: var(--sd-surface); }
-    .chat-who { display: grid; flex: 1; min-width: 0; }
-    .chat-who > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .chat-who > span { font-size: var(--text-sm); }
     .chat-aside-title { flex: 1; }
     .chat-search { padding: 12px 16px; }
     .chat-roster { --sd-ring: var(--sd-surface); }
@@ -44,42 +46,76 @@
   </div>
 
   <!-- Rail: direct messages, then one tile per group. The current group has the edge, not a fill. -->
-  <nav class="sd-rail" id="shell-rail" aria-label="Groups">
-    <div class="sd-rail-list">
+  <nav class="sd-rail" id="shell-rail" aria-label="Groups" data-sd-ornaments="bottom" data-sd-ornaments-size="200">
+    <div class="sd-rail-home">
       <button class="sd-rail-tile" aria-label="Direct messages, 2 unread" data-sd-tip="Direct messages" data-sd-tip-side="right"><i data-ic="comment"></i><span class="sd-badge-count" data-corner>2</span></button>
-      <div class="sd-rail-sep"></div>
+    </div>
+    <div class="sd-rail-list">
       <a class="sd-rail-tile" href="#" aria-current="true" aria-label="GC — Garden Club" data-sd-tip="Garden Club" data-sd-tip-side="right">GC</a>
-      <a class="sd-rail-tile" href="#" data-unread aria-label="BC 3 — Book Circle, unread" data-sd-tip="Book Circle" data-sd-tip-side="right">BC <span class="sd-badge-count" data-corner>3</span></a>
+      <a class="sd-rail-tile" href="#" data-unread data-rail-arrivals aria-label="BC 3 — Book Circle, unread" data-sd-tip="Book Circle" data-sd-tip-side="right">BC <span class="sd-badge-count" data-corner>3</span></a>
       <a class="sd-rail-tile" href="#" data-unread aria-label="TR 1 — Trail Runners, mention" data-sd-tip="Trail Runners" data-sd-tip-side="right">TR <span class="sd-badge-count" data-tone="danger" data-corner>1</span></a>
-      <a class="sd-rail-tile" href="#" aria-label="MS — Maker Space" data-sd-tip="Maker Space" data-sd-tip-side="right">MS</a>
-      <span class="sd-rail-tile" data-pending role="img" aria-label="Joining Chess Night" data-sd-tip="Joining Chess Night" data-sd-tip-side="right"><i data-ic="more"></i></span>
+      <a class="sd-rail-tile" href="#" aria-label="Maker Space" data-sd-tip="Maker Space" data-sd-tip-side="right"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23274b3a'/%3E%3Cpath d='M0 36l12-14 9 9 9-13 18 20v10H0z' fill='%2389c79a'/%3E%3Ccircle cx='36' cy='12' r='5' fill='%23f2d27a'/%3E%3C/svg%3E"></a>
+      <a class="sd-rail-tile" href="#" data-unreachable aria-label="SW — Sky Watchers, cannot be reached" data-sd-tip="Sky Watchers cannot be reached" data-sd-tip-side="right">SW</a>
+      <button class="sd-rail-tile" data-add aria-label="Create or join a group" data-sd-tip="Create or join a group" data-sd-tip-side="right" aria-haspopup="menu" popovertarget="group-add"><i data-ic="more"></i></button>
     </div>
     <div class="sd-rail-tools">
-      <button class="sd-rail-tile" aria-label="Add a group" data-sd-tip="Add a group" data-sd-tip-side="right"><i data-ic="plus"></i></button>
+      <button class="sd-rail-tile" aria-label="More, 2 unread" data-sd-tip="More" data-sd-tip-side="right" aria-haspopup="menu" popovertarget="rail-more"><i data-ic="plus"></i><span class="sd-badge-count" data-corner>2</span></button>
     </div>
   </nav>
 
-  <!-- Sidebar: the group's channels, a user panel at the foot, a handle to resize it -->
   <aside class="sd-sidebar" id="channels" aria-label="Channels">
     <div class="sd-sidebar-panel" data-section="garden-club">
       <div class="sd-sidebar-head"><span class="sd-sidebar-title">Garden Club</span>
         <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-sd-shell="sidebar" data-sd-key="[" aria-label="Collapse sidebar" data-sd-tip="Collapse sidebar ([)"><i data-ic="chevrons-left"></i></button></div>
-      <nav class="sd-sidebar-body" aria-label="Channels">
-        <div class="sd-item-group">Channels <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" aria-label="New channel" data-sd-tip="New channel"><i data-ic="plus"></i></button></div>
-        <a class="sd-sidebar-link" href="#" aria-current="page"><i data-ic="hash"></i> plans</a>
-        <a class="sd-sidebar-link" href="#" data-unread><i data-ic="hash"></i> recipes <span class="sd-badge-count" data-tone="danger">2</span></a>
-        <a class="sd-sidebar-link" href="#" data-muted><i data-ic="hash"></i> photos</a>
-        <a class="sd-sidebar-link" href="#"><i data-ic="lock"></i> seed-swap<span class="sd-sr-only"> (closed channel)</span></a>
-        <a class="sd-sidebar-link" href="#" data-unread><i data-ic="lock"></i> committee<span class="sd-sr-only"> (closed channel)</span></a>
+      <nav class="sd-sidebar-body" aria-label="Channels" data-channels>
+        <div class="sd-item-group">Channels <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-channels-add aria-label="Add or arrange channels" data-sd-tip="Add or arrange channels" aria-haspopup="menu" popovertarget="channel-add"><i data-ic="plus"></i></button></div>
+        <div data-sd-sort="channels">
+          <a class="sd-sidebar-link" href="#" aria-current="page"><i data-ic="hash"></i> plans</a>
+          <a class="sd-sidebar-link" href="#"><i data-ic="megaphone"></i> announcements<span class="sd-sr-only"> (broadcast channel)</span></a>
+        </div>
+        <div data-sd-sort="channel-groups">
+          <details class="sd-sidebar-group" open><summary>Growing</summary>
+            <div data-sd-sort="channels">
+              <a class="sd-sidebar-link" href="#" data-unread><i data-ic="beaker"></i> recipes <span class="sd-badge-count" data-tone="danger">2</span></a>
+              <a class="sd-sidebar-link" href="#" data-muted><i data-ic="image"></i> photos</a>
+              <a class="sd-sidebar-link" href="#"><i data-ic="bag"></i> seed-swap</a>
+              <a class="sd-sidebar-link" href="#"><i data-ic="comment"></i> questions<span class="sd-sr-only"> (forum)</span></a>
+            </div>
+          </details>
+          <details class="sd-sidebar-group" open><summary>Club</summary>
+            <div data-sd-sort="channels">
+              <a class="sd-sidebar-link" href="#" data-unread><i data-ic="lock"></i> committee<span class="sd-sr-only"> (closed channel)</span></a>
+              <div role="group" aria-label="greenhouse">
+                <a class="sd-sidebar-link" href="#"><i data-ic="speaker"></i> greenhouse<span class="sd-sr-only"> (voice channel, 2 of 10 in the room)</span> <span class="sd-count" aria-hidden="true">2/10</span></a>
+                <a class="sd-sidebar-link sd-sidebar-sub" href="#"><span class="sd-avatar sd-avatar-sm" data-tone="pending">MA</span> Mara</a>
+                <a class="sd-sidebar-link sd-sidebar-sub" href="#"><span class="sd-avatar sd-avatar-sm" data-tone="accent">FE</span> Felix</a>
+              </div>
+            </div>
+          </details>
+          <details class="sd-sidebar-group"><summary>Past seasons <span class="sd-count">3</span></summary>
+            <div data-sd-sort="channels">
+              <a class="sd-sidebar-link" href="#"><i data-ic="archive"></i> 2025-harvest</a>
+              <a class="sd-sidebar-link" href="#"><i data-ic="trophy"></i> fair-entries</a>
+              <a class="sd-sidebar-link" href="#"><i data-ic="calendar"></i> open-days</a>
+            </div>
+          </details>
+        </div>
       </nav>
-      <div class="sd-sidebar-foot chat-account">
-        <span class="sd-avatar" data-status="online">DA</span>
-        <span class="chat-who"><b>Dana</b><span class="sd-subtle">Online</span></span>
-        <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" popovertarget="account-menu" aria-haspopup="menu" aria-label="Account menu" data-sd-tip="Account"><i data-ic="more"></i></button>
-      </div>
     </div>
     <div class="sd-sidebar-resize" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" aria-controls="channels" aria-valuemin="224" aria-valuemax="480" aria-valuenow="240" tabindex="0" data-sd-shell="resize"></div>
   </aside>
+
+  <div class="sd-shell-user" role="region" aria-label="Account">
+    <span class="sd-avatar" data-tone="success" data-status="online">DA</span>
+    <button type="button" class="sd-shell-user-name" popovertarget="account-menu" aria-haspopup="menu" aria-label="Dana, online. Account menu">Dana</button>
+    <div class="sd-shell-user-actions">
+      <button type="button" class="sd-icon-btn" data-tone="success" aria-label="Security: all checks passed" data-sd-tip="Security: all checks passed" data-sd-tip-side="top"><i data-ic="shield-check"></i></button>
+      <button type="button" class="sd-icon-btn" data-tone="success" aria-label="Network: connected" data-sd-tip="Network: connected" data-sd-tip-side="top"><i data-ic="globe"></i></button>
+      <button type="button" class="sd-icon-btn" data-tone="success" aria-label="Relay stats: connected" data-sd-tip="Relay stats: connected" data-sd-tip-side="top"><i data-ic="chart"></i></button>
+      <button type="button" class="sd-icon-btn" aria-label="Settings, update ready" data-sd-tip="Settings · update ready" data-sd-tip-side="top"><i data-ic="settings"></i><span class="sd-dot" data-tone="success"></span></button>
+    </div>
+    <button type="button" class="sd-icon-btn sd-shell-user-more" popovertarget="user-actions" aria-haspopup="menu" aria-label="Security, network, stats and settings" data-sd-tip="More" data-sd-tip-side="top"><i data-ic="settings"></i><span class="sd-dot" data-tone="success"></span></button>
+  </div>
 
   <!-- Main -->
   <!-- Joined: the channel header, the feed and the composer are one surface. -->
@@ -99,7 +135,7 @@
       </div>
     </header>
 
-    <div class="sd-shell-content chat-content">
+    <div class="sd-shell-content chat-content" data-sd-ornaments="br">
       <!-- data-sd-follow keeps the newest message in view and runs the jump bar under the feed. -->
       <div class="chat-feed" data-feed data-sd-follow aria-label="Messages" role="log">
         <div class="sd-divider sd-feed-day">Yesterday</div>
@@ -108,7 +144,7 @@
           <time class="sd-message-time" datetime="16:02">16:02</time>
           <div class="sd-message-body">
             <div class="sd-message-text"><b class="sd-message-author">Ines</b><span class="sd-message-tag">Owner</span>Here is the planting plan for the east beds. The third row still needs a crop.</div>
-            <div class="sd-file"><span class="sd-file-type">pdf</span><span class="sd-file-body"><span class="sd-file-name">east-beds-plan.pdf</span><span class="sd-file-meta">1.8 MB</span></span><button class="sd-file-dl sd-btn-ghost" aria-label="Download file" data-sd-tip="Download file"><i data-ic="download"></i></button></div>
+            <div class="sd-file"><span class="sd-file-type">PDF</span><span class="sd-file-body"><span class="sd-file-name">east-beds-plan.pdf</span><span class="sd-file-meta">1.8 MB</span></span><button class="sd-file-dl sd-btn-ghost" aria-label="Download file" data-sd-tip="Download file"><i data-ic="download"></i></button></div>
             <div class="sd-reactions"><button data-sd-reaction aria-pressed="true"><span>👍</span><b>3</b></button><button data-sd-reaction aria-pressed="false"><span>👀</span><b>1</b></button><button class="sd-reactions-add" aria-label="Add reaction" data-sd-tip="Add reaction" popovertarget="emoji"><i data-ic="plus"></i></button></div>
           </div>
           <div class="sd-message-actions" role="toolbar" aria-label="Message actions"><button data-emoji aria-label="React 👍">👍</button><button data-emoji aria-label="React 😂">😂</button><button data-emoji aria-label="React 🔥">🔥</button><hr><button aria-label="Add reaction" data-sd-tip="Add reaction (E)" data-key="E" popovertarget="emoji"><i data-ic="plus"></i></button><button aria-label="Reply" data-sd-tip="Reply (R)" data-key="R" data-reply><i data-ic="reply"></i></button><hr><button aria-label="More" data-sd-tip="More" aria-haspopup="menu" popovertarget="msg-menu"><i data-ic="more"></i></button></div>
@@ -146,7 +182,7 @@
             <div class="sd-message-text"><b class="sd-message-author">Hugo</b>Quick vote before the meeting.</div>
             <div class="sd-poll" data-sd-poll>
               <p class="sd-poll-q">Which day for the bed prep?</p>
-              <button class="sd-poll-option" style="--share:62" aria-pressed="true">Saturday morning <span>62%</span></button>
+              <button class="sd-poll-option" style="--share:62" aria-pressed="true" data-tone="success">Saturday morning <span>62%</span></button>
               <button class="sd-poll-option" style="--share:25" aria-pressed="false">Sunday afternoon <span>25%</span></button>
               <button class="sd-poll-option" style="--share:13" aria-pressed="false">Skip this week <span>13%</span></button>
               <span class="sd-poll-meta">8 votes · closes in 2 days</span>
@@ -158,7 +194,7 @@
         <article class="sd-message" data-sd-contextmenu="msg-menu" style="--who: var(--sd-pending)">
           <time class="sd-message-time">09:41</time>
           <div class="sd-message-body">
-            <div class="sd-message-text"><b class="sd-message-author">Sprout</b><span class="sd-badge">Agent</span>The east beds need 40 seed trays, and the co-op has them in stock.</div>
+            <div class="sd-message-text"><b class="sd-message-author">Sprout<span class="sd-name-kind">-agent</span></b>The east beds need 40 seed trays, and the co-op has them in stock.</div>
             <div class="sd-poll" data-sd-poll data-tone="pending">
               <div class="sd-poll-head"><span class="sd-badge" data-tone="pending">Waiting on you</span><span class="sd-poll-meta">Closes in 2 hr</span></div>
               <p class="sd-poll-q">Order 40 seed trays from the co-op?</p>
@@ -187,7 +223,7 @@
           </div>
         </article>
       </div>
-      <div class="sd-feed-jump" hidden data-jump><span>Viewing older messages</span><button class="sd-btn sd-btn-sm sd-btn-ghost">Jump to present <i data-ic="chevron-down"></i></button></div>
+      <div class="sd-feed-jump" hidden data-jump><span>Viewing older messages</span><button class="sd-btn sd-btn-sm">Jump to present <i data-ic="chevron-down"></i></button></div>
     </div>
 
     <!-- Dock: the typing line over the composer, inset in the surface -->
@@ -196,6 +232,7 @@
       <form class="sd-composer" data-composer>
         <div class="sd-composer-row">
           <button type="button" class="sd-btn sd-btn-ghost sd-btn-icon sd-composer-add" aria-label="Add" data-sd-tip="Add" aria-haspopup="menu" popovertarget="add-menu" data-sd-side="top"><i data-ic="plus"></i></button>
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-icon" aria-label="Record a voice message" data-sd-tip="Record a voice message"><i data-ic="mic"></i></button>
           <textarea rows="1" data-sd-autogrow data-sd-enter-submit enterkeyhint="send" data-sd-suggest="mentions" placeholder="Message #plans" aria-label="Message"></textarea>
           <button type="button" class="sd-btn sd-btn-ghost sd-btn-icon" aria-label="Emoji" data-sd-tip="Emoji" aria-haspopup="dialog" popovertarget="emoji" data-composer-emoji><i data-ic="smile"></i></button>
           <button class="sd-btn sd-btn-primary sd-btn-icon sd-composer-send" aria-label="Send" data-sd-tip="Send"><i data-ic="send"></i></button>
@@ -245,20 +282,52 @@
     </div>
   </aside>
 
-  <!-- Status bar -->
-  <footer class="sd-statusbar sd-shell-status">
-    <span><kbd>[</kbd> sidebar</span>
-    <span><kbd>]</kbd> members</span>
-    <span><kbd>Ctrl K</kbd> search</span>
-    <span class="sd-status" data-tone="success" data-live>Connected</span>
-    <span class="sd-statusbar-end">6 online</span>
-  </footer>
-
   <div class="sd-shell-scrim" data-sd-shell="close"></div>
 </div>
 
 <!-- Account menu, from the user panel -->
-<div popover id="account-menu" class="sd-popover" data-sd-side="top" data-sd-align="end">
+<div popover id="rail-more" class="sd-popover" data-sd-side="right" data-sd-align="end">
+  <div class="sd-menu" role="menu" aria-label="More">
+    <button role="menuitem"><i data-ic="bell"></i> Activity <span class="sd-badge-count">2</span></button>
+    <button role="menuitem"><i data-ic="archive"></i> Inbox</button>
+    <button role="menuitem"><i data-ic="book"></i> Address book</button>
+    <button role="menuitem"><i data-ic="clock"></i> Scheduled</button>
+    <button role="menuitem"><i data-ic="bookmark"></i> Saved</button>
+    <hr class="sd-menu-sep">
+    <button role="menuitem"><i data-ic="plus"></i> Create group</button>
+    <button role="menuitem"><i data-ic="join"></i> Join group</button>
+    <hr class="sd-menu-sep">
+    <button role="menuitem"><i data-ic="help"></i> Getting started</button>
+  </div>
+</div>
+
+<div popover id="channel-add" class="sd-popover" data-sd-side="bottom" data-sd-align="end">
+  <div class="sd-menu" role="menu" aria-label="Add or manage channels">
+    <button role="menuitem"><i data-ic="hash"></i> New channel</button>
+    <button role="menuitem"><i data-ic="container"></i> New channel group</button>
+    <hr class="sd-menu-sep">
+    <button role="menuitem" data-channels-unlock><i data-ic="unlock"></i> Unlock to rearrange</button>
+    <button role="menuitem"><i data-ic="settings"></i> Channel settings</button>
+  </div>
+</div>
+
+<div popover id="group-add" class="sd-popover" data-sd-side="right" data-sd-align="start">
+  <div class="sd-menu" role="menu" aria-label="Create or join a group">
+    <button role="menuitem"><i data-ic="plus"></i> Create group</button>
+    <button role="menuitem"><i data-ic="join"></i> Join group</button>
+  </div>
+</div>
+
+<div popover id="user-actions" class="sd-popover" data-sd-side="top" data-sd-align="start">
+  <div class="sd-menu" role="menu" aria-label="Security, network, stats and settings">
+    <button role="menuitem"><i data-ic="shield-check" class="text-success"></i> Security <span class="sd-menu-hint">All checks passed</span></button>
+    <button role="menuitem"><i data-ic="globe" class="text-success"></i> Network <span class="sd-menu-hint">Connected</span></button>
+    <button role="menuitem"><i data-ic="chart" class="text-success"></i> Relay stats <span class="sd-menu-hint">Connected</span></button>
+    <button role="menuitem"><i data-ic="settings"></i> Settings <span class="sd-menu-hint">Update ready</span></button>
+  </div>
+</div>
+
+<div popover id="account-menu" class="sd-popover" data-sd-side="top" data-sd-align="start">
   <div class="sd-menu" role="menu" aria-label="Account">
     <div class="sd-menu-label" role="presentation">Dana</div>
     <button role="menuitem">Settings</button>
@@ -283,13 +352,41 @@
 <!-- Message menu (right-click, or More in the action bar) -->
 <div popover id="msg-menu" class="sd-popover sd-message-menu">
   <div class="sd-menu" role="menu" aria-label="Message">
-    <button role="menuitem" data-menu="reply"><i data-ic="reply"></i>Reply<kbd>R</kbd></button>
-    <button role="menuitem" data-menu="react"><i data-ic="plus"></i>Add reaction<kbd>E</kbd></button>
+    <div class="sd-menu-tiles" role="group" aria-label="Respond">
+      <button role="menuitem" data-menu="reply"><i data-ic="reply"></i>Reply<kbd>R</kbd></button>
+      <button role="menuitem" data-menu="thread"><i data-ic="comment"></i>Thread</button>
+      <button role="menuitem" data-menu="react"><i data-ic="smile"></i>React<kbd>E</kbd></button>
+      <button role="menuitem" data-menu="forward"><i data-ic="forward"></i>Forward</button>
+    </div>
+    <hr class="sd-menu-sep">
     <button role="menuitem" data-menu="edit" data-own-only><i data-ic="edit"></i>Edit<kbd>↑</kbd></button>
     <button role="menuitem" data-menu="copy"><i data-ic="copy"></i>Copy text<kbd>C</kbd></button>
+    <button role="menuitem" data-menu="select"><i data-ic="select"></i>Select</button>
+    <hr class="sd-menu-sep">
     <button role="menuitem" data-menu="pin"><i data-ic="pin"></i><span>Pin</span><kbd>P</kbd></button>
-    <hr class="sd-menu-sep" data-own-only>
+    <button role="menuitem" data-menu="save"><i data-ic="bookmark"></i>Save</button>
+    <button role="menuitem" aria-haspopup="menu" aria-expanded="false" popovertarget="msg-remind"><i data-ic="bell"></i>Remind me</button>
+    <button role="menuitem" data-menu="schedule"><i data-ic="calendar"></i>Schedule…</button>
+    <button role="menuitem" data-menu="announce"><i data-ic="megaphone"></i>Announce</button>
+    <hr class="sd-menu-sep">
+    <button role="menuitem" aria-haspopup="menu" aria-expanded="false" popovertarget="msg-report" data-others-only><i data-ic="flag"></i>Report</button>
     <button role="menuitem" data-menu="delete" data-own-only data-tone="danger"><i data-ic="delete"></i>Delete</button>
+  </div>
+</div>
+<div popover id="msg-remind" class="sd-popover sd-message-menu" data-sd-side="end">
+  <div class="sd-menu" role="menu" aria-label="Remind me">
+    <button role="menuitem" data-menu="remind" data-when="in 20 minutes">In 20 minutes</button>
+    <button role="menuitem" data-menu="remind" data-when="in 1 hour">In 1 hour</button>
+    <button role="menuitem" data-menu="remind" data-when="tomorrow at 9:00">Tomorrow at 9:00</button>
+    <button role="menuitem" data-menu="remind" data-when="on Monday at 9:00">Monday at 9:00</button>
+    <hr class="sd-menu-sep">
+    <button role="menuitem" data-menu="remind" data-when="at a time you pick">Pick a time…</button>
+  </div>
+</div>
+<div popover id="msg-report" class="sd-popover sd-message-menu" data-sd-side="end">
+  <div class="sd-menu" role="menu" aria-label="Report">
+    <button role="menuitem" data-menu="report" data-to="the group's reviewers"><i data-ic="people"></i>To the group's reviewers</button>
+    <button role="menuitem" data-menu="report" data-to="the service" data-tone="danger"><i data-ic="flag"></i>To the service</button>
   </div>
 </div>
 

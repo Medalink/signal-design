@@ -28,9 +28,9 @@ because it was built from Signal's parts, and passes `signal-design check`.
 
 ## Positioning
 
-The aesthetic is the point: square and monochrome with soft depth, color reserved
+The aesthetic is the point: quiet and monochrome with soft depth and soft-cornered controls, color reserved
 for meaning (status and selection). Neighboring kits (shadcn, Radix Themes,
-Tailwind UI) are rounded and colorful by default, with shadows written by hand; Signal is the
+Tailwind UI) are pill-shaped and colorful by default, with shadows and radii written by hand; Signal is the
 opposite by rule, and the rules are enforced, not suggested.
 
 ## Operating Context
@@ -46,7 +46,7 @@ opposite by rule, and the rules are enforced, not suggested.
   `ai/components.json`, `ai/tokens.json`, a Cursor rule, a Claude Code plugin
   skill and VS Code completion data. These are generated from the showcase by
   `pnpm build:ai`.
-- Quality gates: `signal-design check` (rounded corners, blurred shadows, font
+- Quality gates: `signal-design check` (corners off the radius scale, blurred shadows, font
   weights and families, hard-coded colors, colored navigation, a second
   primary button in a view, a placeholder standing in for a label, overflow at
   1280/768/375px, font loading, console errors, axe WCAG 2.2 AA with
@@ -58,10 +58,10 @@ opposite by rule, and the rules are enforced, not suggested.
 
 ## Capabilities and Constraints
 
-- The hard rules in `AGENTS.md` are binding: square corners; depth only from the elevation scale (no hand-written
+- The hard rules in `AGENTS.md` are binding: corners only from the radius scale; depth only from the elevation scale (no hand-written
   shadow, glow or glass); color only through status and selection roles
   (`accent`, `success`, `danger`, `warning`, `pending`, `extra`); tokens, never
-  hard-coded values; two text weights; transitions of 80–200ms in motion roles; style
+  hard-coded values; three text weights; transitions of 80–200ms in motion roles; style
   keyed on ARIA and `data-*` state; one writer per state.
 - Themes: `ink` (default), `graphite`, `paper`, `auto`. Fonts: system (SF Pro /
   Segoe UI) by default, Leon Sans and Source Code Pro selectable; Source Code
@@ -76,7 +76,7 @@ opposite by rule, and the rules are enforced, not suggested.
 - Name: Signal (package `signal-design`, class prefix `sd-`).
 - Voice in docs and UI: plain, short, factual sentences; no taglines, helper
   text or marketing words.
-- The square, monochrome identity with depth from the elevation scale is fixed and not open to redesign
+- The monochrome identity, with depth from the elevation scale and corners from the radius scale, is fixed and not open to redesign
   without the owner's explicit ask.
 
 ## Evidence on Hand
@@ -90,7 +90,7 @@ opposite by rule, and the rules are enforced, not suggested.
 
 1. The owner's apps come first; a part earns its place by serving Whisper,
    Publighter or Watcher, not a hypothetical adopter.
-2. The look is the product: never trade the square, mono, soft-depth language for
+2. The look is the product: never trade the mono, soft-depth, square-container language for
    convention or a trend.
 3. Color carries meaning or it is absent.
 4. Agents are first-class users: every part ships copyable markup and a check

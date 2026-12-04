@@ -146,7 +146,6 @@
   }
   .sd-schedule-row[data-state="conflict"] {
     --row-fill: var(--sd-chart-alert);
-    box-shadow: inset 2px 0 0 var(--sd-chart-critical);
   }
   @media (hover: hover) {
     .sd-schedule-row[data-state="conflict"]:hover {

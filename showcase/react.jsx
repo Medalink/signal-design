@@ -134,7 +134,7 @@ function Forms() {
         <Field label="Name" hint="Shown on your profile." error={error} required>
           <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Jane Doe" />
         </Field>
-        <Field label="Bio" aside="optional">
+        <Field label="Bio" aside="Optional">
           <Textarea rows={3} />
         </Field>
         <Field label="Plan">

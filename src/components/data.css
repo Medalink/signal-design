@@ -47,16 +47,12 @@
     gap: 10px;
     flex-shrink: 0;
   }
-  .sd-row[aria-current]:not([aria-current="false"])::before,
-  .sd-row[data-edge]::before {
+  .sd-row[aria-current]:not([aria-current="false"])::before {
     content: "";
     position: absolute;
     inset: 18px auto 16px -12px;
     width: 1px;
     background: var(--sd-fg);
-  }
-  .sd-row[data-edge]::before {
-    background: var(--tone, var(--sd-fg));
   }
   /* Done rows step back by color, not opacity, so they stay readable on
      light surfaces: the title drops to subtle, the rest keeps its grey. */
@@ -100,8 +96,7 @@
     .sd-row-title {
       font-size: var(--text-md);
     }
-    .sd-row[aria-current]:not([aria-current="false"])::before,
-    .sd-row[data-edge]::before {
+    .sd-row[aria-current]:not([aria-current="false"])::before {
       inset-inline-start: -8px;
     }
   }
@@ -129,13 +124,10 @@
     background: var(--sd-tone-3);
     color: var(--sd-fg-subtle);
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    font-weight: 500;
   }
   .sd-marker > .sd-marker-plain {
     border: 0;
-    letter-spacing: var(--tracking-wider);
-    text-transform: none;
   }
   .sd-marker > .sd-marker-end {
     margin-inline-start: auto;
@@ -198,20 +190,32 @@
     color: var(--sd-fg);
   }
   .sd-stat-value small {
-    font-size: 0.5em;
+    font-size: max(0.5em, var(--text-3xs));
     letter-spacing: var(--tracking-tight);
     color: var(--sd-fg-faint);
   }
   .sd-stat-label {
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    font-weight: 500;
     color: var(--sd-fg-subtle);
   }
   .sd-stat-delta {
     font-size: var(--text-sm);
     color: var(--tone, var(--sd-fg-subtle));
     font-variant-numeric: tabular-nums;
+  }
+
+  .sd-stat-sm .sd-stat-value {
+    font-size: var(--text-lg);
+    line-height: 1.2;
+  }
+  .sd-stat[data-tone] .sd-stat-sub {
+    color: var(--tone);
+  }
+  .sd-stat .sd-stat-end {
+    position: static;
+    justify-self: start;
+    margin-block-start: 4px;
   }
 
   /* Key-value grid. The key column keeps 8rem and the gap 24px in a list wide
@@ -264,8 +268,7 @@
     min-height: 34px;
     padding: 0 6px 0 14px;
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    font-weight: 500;
     color: var(--sd-fg-subtle);
   }
   .sd-code-head > .sd-btn {
@@ -399,15 +402,11 @@
     padding: 6px 10px;
     background: var(--sd-canvas);
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
     font-variant-numeric: tabular-nums;
-    text-transform: uppercase;
     color: var(--sd-fg-subtle);
   }
 
   /*
-   * Boxed stat: an .sd-stat inside a hairline box with a tone edge, for
-   * dashboards. The edge means what data-tone says; no tone, no edge.
    *   <div class="sd-stat-box" data-tone="success">
    *     <span class="sd-stat-label">Running</span>
    *     <span class="sd-stat-value">4<small>/ 9</small></span>
@@ -422,8 +421,22 @@
     align-content: start;
     min-width: 0;
     padding: 14px 18px 16px;
-    border-inline-start: 2px solid var(--tone, transparent);
     background: var(--sd-card);
+  }
+  .sd-stat-box[data-tone] > .sd-stat-label::before {
+    content: "";
+    display: inline-block;
+    box-sizing: border-box;
+    width: 6px;
+    height: 6px;
+    margin-inline-end: 8px;
+    background: var(--tone);
+    vertical-align: 0.1em;
+  }
+  .sd-stat-box[data-tone="pending"] > .sd-stat-label::before {
+    padding: 1px;
+    border: 1px solid var(--tone);
+    background: var(--tone) content-box;
   }
   .sd-stat-box .sd-stat-value {
     font-size: var(--text-2xl);
@@ -442,11 +455,10 @@
   }
   .sd-stat-box-sm {
     padding: 10px 16px 12px;
-    border-inline-start-width: 1px;
   }
   .sd-stat-box-sm .sd-stat-value {
     font-size: var(--text-base);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -582,7 +594,7 @@
   .sd-plot .sd-plot-readout b {
     margin-inline-start: 6px;
     color: var(--sd-chart-tooltip-title);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
     font-variant-numeric: tabular-nums;
   }
   @media (max-width: 40rem) {

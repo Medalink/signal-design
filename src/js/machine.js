@@ -699,6 +699,7 @@ export function mountMachine(root, spec, options = {}) {
     const [W, H] = px(s.size || [48, 24]);
     fit = el("div", "sd-machine-fit", board);
     canvas = el("div", "sd-machine-canvas", fit);
+    canvas.dataset.sdCheckIgnore = "target";
     Object.assign(canvas.style, { width: `${W}px`, height: `${H}px`, "--cell": `${cell}px` });
     const layer = svg("svg", { class: "sd-machine-wires", width: W, height: H, viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true" }, canvas);
     wiresLayer = svg("g", {}, layer);

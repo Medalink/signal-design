@@ -15,9 +15,8 @@ export default {
   api: [
     { name: "sd-message", type: "class", desc: "One entry: a 64px time column, then the body. Parts are <code>-time</code>, <code>-body</code>, <code>-text</code>, <code>-author</code>, <code>-tag</code>, <code>-meta</code>, <code>-timer</code>, <code>-head</code>, <code>-actions</code> and <code>-status</code>." },
     { name: "--who", type: "token", def: "--sd-extra", desc: "A person's name color, set on the message or the name. The author, an @mention, a quoted author and the reply bar take it; text only, never a fill." },
-    { name: "--edge", type: "token", desc: "The start-edge color for an author or role. State edges win in this order: <code>data-failed</code>, <code>aria-current</code>, <code>data-selected</code>, <code>data-mention</code>, <code>data-own</code>, then <code>--edge</code>." },
     { name: "data-grouped", type: "attribute", desc: "A follow-up from the same author within a few minutes: no time, no name. Your code decides the grouping." },
-    { name: "data-own", type: "attribute", desc: "Your own message: a grey edge, no fill." },
+    { name: "data-own", type: "attribute", desc: "Your own message. It draws nothing; it is there for your code." },
     { name: "data-pending, data-failed", type: "attribute", desc: "Dimmed until confirmed; failed takes a danger edge and a <code>sd-message-status</code> with a Retry button." },
     { name: "data-mention", type: "attribute", desc: "Mentions the viewer: an edge and a lifted fill (<code>--sd-mention-fill</code>)." },
     { name: "data-selected", type: "attribute", desc: "Picked for a bulk action; pair it with a real checkbox in <code>sd-message-head</code>." },
@@ -62,7 +61,7 @@ export default {
   notes: [
     "Presence belongs to the avatar: <code>data-status</code> on <code>sd-avatar</code>, with <code>--sd-ring</code> set to the panel color.",
     "The <a href=\"./chat.html\">chat example</a> puts messages, feed and composer together.",
-    "Edge order is fixed; do not invent a new edge color. Your code sets the state attributes, including grouping.",
+    "A row's state is a fill, never an edge line. Your code sets the state attributes, including grouping.",
   ],
   related: [
     "feed",

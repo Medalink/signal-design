@@ -104,6 +104,77 @@
       -webkit-user-select: none;
       user-select: none;
     }
+    .sd-btn,
+    .sd-number > button,
+    .sd-reactions-add,
+    .sd-file-dl {
+      min-width: var(--sd-hit);
+    }
+    .sd-file-dl,
+    .sd-reactions-add {
+      min-height: var(--sd-hit);
+    }
+    .sd-pagination a,
+    .sd-pagination button,
+    .sd-pagination span {
+      min-width: var(--sd-hit);
+      min-height: var(--sd-hit);
+    }
+    .sd-breadcrumb a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--sd-hit);
+    }
+    .sd-seg > label,
+    .sd-seg > button {
+      min-height: var(--sd-touch);
+      min-width: var(--sd-hit);
+    }
+    .sd-nav > a {
+      min-height: var(--sd-touch);
+      min-width: var(--sd-hit);
+    }
+    .sd-btn-link {
+      padding-inline: 12px;
+      margin-inline: -12px;
+    }
+    :is(h1, h2, h3, h4, h5, h6) > a:only-child {
+      position: relative;
+    }
+    :is(h1, h2, h3, h4, h5, h6) > a:only-child::after {
+      content: "";
+      position: absolute;
+      inset: calc((var(--sd-hit) - 1lh) / -2) -8px;
+    }
+    .sd-gutter-marker {
+      overflow: visible;
+    }
+    .sd-gutter-marker::after {
+      inset: min(0px, calc((100% - var(--sd-hit)) / 2));
+    }
+    .sd-check:has(> input) {
+      min-height: var(--sd-hit);
+    }
+    .sd-check:not(.sd-check-bare) > input[role="switch"] {
+      --sw-pad: 3px;
+    }
+    .sd-check-bare:has(> input[role="switch"]) {
+      padding-inline: calc((var(--sd-hit) - 32px) / 2);
+      margin-inline: calc((32px - var(--sd-hit)) / 2);
+    }
+    .sd-message-edit-hint button {
+      min-inline-size: var(--sd-hit);
+    }
+    .sd-message-head > .sd-check-bare {
+      position: relative;
+      z-index: 1;
+    }
+    .sd-titlebar:has(.sd-window-controls) {
+      height: var(--sd-hit);
+    }
+    .sd-table :is(td, th) > a:only-child::after {
+      inset-block: min(-4px, calc((100% - var(--sd-hit)) / 2));
+    }
     /* A table cell ignores min-height; its height is already a minimum. */
     .sd-table th[data-sort] {
       height: var(--sd-touch);
@@ -120,8 +191,19 @@
   @media (pointer: coarse) {
     :is(.sd-btn, .sd-pill, .sd-marker-end, [role="menuitem"], .sd-rail-item) > :is(kbd, .sd-kbd),
     .sd-rail-item > span:has(> :is(kbd, .sd-kbd):only-child),
-    .sd-statusbar > :has(> :is(kbd, .sd-kbd)):not(.sd-statusbar-end) {
+    .sd-statusbar > :has(> :is(kbd, .sd-kbd)):not(.sd-statusbar-end),
+    .sd-statusbar-start > span:has(> :is(kbd, .sd-kbd)),
+    .sd-statusbar-seg:is(button, a) > :is(kbd, .sd-kbd) {
       display: none;
+    }
+  }
+
+  @media (pointer: coarse) and (min-width: 48rem) {
+    :root:not([data-sd-keyboard]) .sd-shell:has(> .sd-shell-status) {
+      --shell-status: var(--sd-hit);
+    }
+    :root:not([data-sd-keyboard]):has(.sd-shell > .sd-shell-status) .sd-toaster {
+      bottom: calc(var(--sd-hit) + 12px);
     }
   }
 }

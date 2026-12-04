@@ -1,13 +1,25 @@
 /**
  * <button data-sd-tip="Approve (a)">…</button>
- * Shows on hover and keyboard focus, hides on leave, blur or Escape.
+ * Shows on hover and keyboard focus, hides on leave, blur or Escape. The first
+ * tip waits for the mouse to rest; moving to another trigger while one is open,
+ * or just after it closed, shows at once. Focus and touch never wait.
  * data-sd-tip-side="top|bottom|left|right" picks the side (default top).
  */
 import { place } from "./position.js";
 import { leave } from "./leave.js";
 
+const HOVER_WAIT_MS = 400;
+const WARM_WINDOW_MS = 300;
+
 let tip;
 let owner;
+let pending = 0;
+let closedAt = -Infinity;
+
+function cancel() {
+  clearTimeout(pending);
+  pending = 0;
+}
 
 function show(el) {
   if (owner === el) return;
@@ -27,8 +39,10 @@ function show(el) {
 }
 
 function hide() {
+  cancel();
   owner?.removeAttribute("aria-describedby");
   if (tip) {
+    closedAt = performance.now();
     tip.removeAttribute("id");
     tip.setAttribute("aria-hidden", "true");
     leave(tip);
@@ -38,12 +52,23 @@ function hide() {
 
 export function onTipOver(event) {
   const el = event.target.closest?.("[data-sd-tip]");
-  if (el) show(el);
-  else if (owner && !owner.contains(event.target)) hide();
+  if (!el) {
+    cancel();
+    if (owner && !owner.contains(event.target)) hide();
+    return;
+  }
+  if (owner === el) return;
+  if (event.type === "focusin" && !el.matches(":focus-visible")) return;
+  const hovered = event.type === "pointerover" && event.pointerType === "mouse";
+  const warm = tip || performance.now() - closedAt < WARM_WINDOW_MS;
+  if (!hovered || warm) return cancel(), show(el);
+  cancel();
+  pending = setTimeout(() => ((pending = 0), show(el)), HOVER_WAIT_MS);
 }
 
 export function onTipOut(event) {
   if (owner && !owner.contains(event.relatedTarget)) hide();
+  else if (!owner) cancel();
 }
 
 export function onTipKeydown(event) {

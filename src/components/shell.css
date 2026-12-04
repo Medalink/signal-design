@@ -33,6 +33,8 @@
     --shell-head: 4rem;
     --shell-status: 2.25rem;
     --shell-gap: clamp(12px, 1.8vw, 28px);
+    --shell-measure: var(--container-wide);
+    --shell-foot: 4rem;
     position: relative;
     display: grid;
     grid-template-columns: var(--shell-rail) var(--shell-sidebar) minmax(0, 1fr) auto;
@@ -82,6 +84,7 @@
   /* ---- Rail ------------------------------------------------------- */
 
   .sd-rail {
+    --rail-inset: 8px;
     z-index: 30;
     display: flex;
     flex-direction: column;
@@ -96,25 +99,32 @@
     grid-area: rail;
   }
   .sd-rail-home {
+    position: relative;
+    z-index: 1;
     display: grid;
     place-items: center;
     flex-shrink: 0;
     height: var(--shell-head, 4rem);
+    background: var(--sd-container);
+    box-shadow: var(--sd-edge-below);
     color: var(--sd-fg);
     transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .sd-rail-home:hover {
+    :is(a, button).sd-rail-home:hover {
       background: var(--sd-raised);
     }
+  }
+  .sd-rail-home > .sd-rail-tile {
+    background: color-mix(in srgb, var(--sd-fg) 12%, var(--sd-container));
   }
   .sd-rail-list {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 4px;
+    gap: 8px;
     min-height: 0;
-    padding-block: 8px;
+    padding-block: 4px 8px;
     overflow-y: auto;
     scrollbar-width: none;
   }
@@ -131,7 +141,7 @@
     display: flex;
     flex-shrink: 0;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
     padding-block: 8px;
   }
 
@@ -141,14 +151,15 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 7px;
-    margin-inline: 6px;
-    padding: 9px 2px 7px;
+    gap: 4px;
+    margin-inline: var(--rail-inset, 8px);
+    padding: 9px 2px 6px;
     border: 0;
     background: none;
     color: var(--sd-fg-subtle);
     font: inherit;
-    font-size: 15px;
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
     line-height: 1;
     letter-spacing: 0;
     text-align: center;
@@ -157,10 +168,8 @@
     transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-rail-item > svg {
-    width: 26px;
-    height: 26px;
-    width: 2.5cap;
-    height: 2.5cap;
+    width: 22px;
+    height: 22px;
     flex-shrink: 0;
   }
   .sd-rail-item > span {
@@ -181,17 +190,24 @@
     background: var(--sd-raised);
     color: var(--sd-fg);
   }
-  .sd-rail-item[aria-current]:not([aria-current="false"])::before {
+  .sd-rail-item::before {
     content: "";
     position: absolute;
-    inset: 4px auto 4px -6px;
-    width: 2px;
+    inset-inline-start: calc(-1 * var(--rail-inset, 8px));
+    top: 50%;
+    width: 3px;
+    height: 0;
+    translate: 0 -50%;
     background: var(--sd-fg);
+    transition: height var(--sd-motion-move) var(--sd-ease-move);
+  }
+  .sd-rail-item[aria-current]:not([aria-current="false"])::before {
+    height: 20px;
   }
   .sd-rail-item > .sd-dot {
     position: absolute;
     top: 6px;
-    right: 10px;
+    right: calc(50% - 18px);
   }
   .sd-rail-item kbd {
     min-width: 0;
@@ -219,11 +235,6 @@
     opacity: 0.45;
   }
 
-  /* A place: a square image, initials or icon, for a narrow rail of groups,
-     servers or workspaces. Sized for a 72px rail (--shell-rail: 4.5rem).
-     aria-current gets an edge on the rail's outer side, data-unread a short
-     one, data-pending a dashed tile for a place still joining. A
-     .sd-badge-count[data-corner] child pins to the top corner. */
   .sd-rail-tile {
     --tile: 48px;
     position: relative;
@@ -240,10 +251,8 @@
     color: var(--sd-fg-muted);
     font: inherit;
     font-size: 14px;
-    font-weight: var(--font-weight-semibold);
+    font-weight: 500;
     line-height: 1;
-    letter-spacing: 0;
-    text-transform: uppercase;
     text-decoration: none;
     cursor: pointer;
     user-select: none;
@@ -261,6 +270,12 @@
     width: calc(var(--tile) / 2);
     height: calc(var(--tile) / 2);
   }
+  .sd-rail-tile[data-add] {
+    border-style: dashed;
+    border-color: var(--sd-line-strong);
+    background: none;
+    color: var(--sd-fg-muted);
+  }
   @media (hover: hover) {
     .sd-rail-tile:is(a, button):hover {
       background: color-mix(in srgb, var(--sd-fg) 18%, var(--sd-tone-0));
@@ -277,26 +292,83 @@
     background: none;
     color: var(--sd-fg-subtle);
   }
-  /* The edge sits on the rail's outer side: half the space beside the tile,
-     plus the tile's 1px border. */
   .sd-rail-tile::before {
     content: "";
     position: absolute;
-    inset-inline-start: calc((var(--tile) - var(--shell-rail, 4.5rem) - 2px) / 2);
-    top: 50%;
-    width: 3px;
-    height: 0;
-    translate: 0 -50%;
-    background: var(--sd-fg);
-    transition: height var(--sd-motion-move) var(--sd-ease-move);
+    inset: -5px;
+    border: 2px solid transparent;
+    border-radius: var(--sd-radius-control);
+    pointer-events: none;
+    transition: border-color var(--sd-motion-fast) var(--ease-out);
   }
-  .sd-rail-tile[data-unread]::before {
-    height: 10px;
-  }
-  /* The current place is a selection, so its bar is accent; the unread nub stays fg. */
   .sd-rail-tile[aria-current]:not([aria-current="false"])::before {
-    height: calc(var(--tile) - 8px);
-    background: var(--sd-accent);
+    border-color: var(--sd-accent);
+    animation: sd-rail-here 3.2s var(--ease-in-out) infinite alternate;
+  }
+  .sd-rail-tile[data-unread]:not(:has(> .sd-badge-count))::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    inset-inline-end: -4px;
+    width: 10px;
+    height: 10px;
+    background: var(--sd-fg);
+    outline: 2px solid var(--sd-ring, var(--sd-canvas));
+  }
+  .sd-rail-tile[data-nudge] {
+    animation: sd-rail-nudge 400ms var(--sd-ease-move) 1;
+  }
+  .sd-rail-tile[data-nudge]:not([aria-current]:not([aria-current="false"]), [data-unreachable])::before {
+    border-color: var(--sd-fg);
+    animation: sd-rail-ping 600ms var(--sd-ease-exit) 1 both;
+  }
+  .sd-rail-tile[data-unreachable] {
+    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-0));
+    color: var(--sd-fg-subtle);
+  }
+  .sd-rail-tile[data-unreachable] > img {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+  .sd-rail-tile[data-unreachable]::before {
+    border-color: var(--sd-danger);
+    animation: sd-rail-lost 2.4s var(--ease-in-out) infinite;
+  }
+  .sd-rail-tile[data-unreachable]::after {
+    content: "!";
+    content: "!" / "";
+    position: absolute;
+    bottom: -6px;
+    inset-inline-end: -6px;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    background: var(--sd-danger);
+    color: var(--sd-on-tone, #050505);
+    font-size: var(--text-3xs);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    outline: 2px solid var(--sd-ring, var(--sd-canvas));
+  }
+  .sd-rail-tile:is([aria-current]:not([aria-current="false"]), [data-unreachable]):focus-visible {
+    outline-offset: 5px;
+  }
+  @keyframes sd-rail-here {
+    to { opacity: 0.4; }
+  }
+  @keyframes sd-rail-lost {
+    50% { opacity: 0.3; }
+  }
+  @keyframes sd-rail-nudge {
+    20% { transform: translateX(-3px); }
+    40% { transform: translateX(3px); }
+    60% { transform: translateX(-2px); }
+    80% { transform: translateX(2px); }
+  }
+  @keyframes sd-rail-ping {
+    from { opacity: 0.9; transform: scale(0.9); }
+    to { opacity: 0; transform: scale(1.1); }
   }
 
   /*
@@ -342,7 +414,7 @@
   }
   .sd-welcome-name {
     font-size: var(--text-lg);
-    font-weight: 400;
+    font-weight: var(--font-weight-semibold);
     letter-spacing: var(--tracking-tight);
     color: var(--sd-fg);
   }
@@ -385,6 +457,7 @@
   }
   .sd-welcome-labels > .sd-chip[aria-pressed="true"] {
     border-color: var(--sd-success);
+    background: var(--sd-field-fill);
     color: var(--sd-success);
   }
   .sd-welcome-labels > .sd-chip[aria-pressed="true"] > svg {
@@ -455,6 +528,7 @@
     color: var(--sd-fg);
     font-size: 1.125rem;
     font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
   }
   .sd-sidebar-head > svg {
     width: 20px;
@@ -571,8 +645,7 @@
     padding: 7px 16px;
     color: var(--sd-fg-subtle);
     font-size: var(--text-sm);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    font-weight: 500;
   }
   .sd-sidebar-group > summary::before {
     content: "";
@@ -591,6 +664,9 @@
     .sd-sidebar-group > summary:hover {
       color: var(--sd-fg);
     }
+  }
+  .sd-sidebar-group > [data-sd-sort] {
+    padding-inline-start: 0;
   }
   .sd-sidebar-group > summary .sd-count {
     margin-inline-start: auto;
@@ -643,6 +719,10 @@
   }
   .sd-sidebar-link:focus-visible {
     outline-offset: -1px;
+  }
+  .sd-sidebar-sub {
+    padding-inline-start: 3.5rem;
+    font-size: var(--text-base);
   }
 
   /* ---- Main ------------------------------------------------------- */
@@ -856,6 +936,28 @@
     content: none;
   }
 
+  @media (min-width: 48rem) {
+    .sd-shell-main:is([data-align="start"], [data-align="center"]):not([data-joined]) > :is(.sd-shell-header, .sd-shell-bar, .sd-shell-content, .sd-shell-dock) {
+      width: 100%;
+      max-width: var(--shell-measure);
+    }
+    .sd-shell-main[data-align="center"]:not([data-joined]) > :is(.sd-shell-header, .sd-shell-bar, .sd-shell-content, .sd-shell-dock) {
+      align-self: center;
+    }
+    .sd-shell-main[data-joined] > .sd-shell-content {
+      --shell-inset: 24px;
+    }
+    .sd-shell-main[data-joined] > .sd-shell-dock {
+      --shell-inset: 16px;
+    }
+    .sd-shell-main[data-joined][data-align="center"] > :is(.sd-shell-content, .sd-shell-dock) {
+      padding-inline: max(var(--shell-inset), (100% - var(--shell-measure)) / 2);
+    }
+    .sd-shell-main[data-joined][data-align="start"] > :is(.sd-shell-content, .sd-shell-dock) {
+      padding-inline-end: max(var(--shell-inset), 100% - var(--shell-measure) - var(--shell-inset));
+    }
+  }
+
   /* Rain backdrop: covers only the page area (the rail, sidebar and panel
      are opaque), and the JS skips the boxes on top of it. */
   .sd-shell > .sd-rain {
@@ -900,6 +1002,7 @@
     padding: 0 8px 0 16px;
     box-shadow: var(--sd-edge-below);
     font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
   }
   .sd-shell-aside-section {
     padding: 16px;
@@ -921,6 +1024,190 @@
   }
   .sd-shell-status .sd-status {
     font-size: inherit;
+  }
+  .sd-statusbar-rail {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 var(--shell-rail, 6rem);
+    align-self: stretch;
+    justify-content: center;
+    background: var(--sd-tone-1);
+    box-shadow: var(--sd-edge-right);
+  }
+  .sd-statusbar-rail > .sd-statusbar-seg {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sd-shell-user {
+    --sd-avatar-size: 36px;
+    --sd-ring: var(--sd-tone-0);
+    position: relative;
+    z-index: 30;
+    display: none;
+    container-type: inline-size;
+    align-items: center;
+    gap: 12px;
+    height: var(--shell-foot);
+    padding-inline: calc((var(--shell-rail) - var(--sd-avatar-size)) / 2) 12px;
+    background: var(--sd-tone-0);
+    box-shadow: var(--sd-edge-above), var(--sd-edge-right);
+  }
+  .sd-shell-user > .sd-avatar {
+    flex: none;
+  }
+  .sd-shell-user-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sd-fg);
+    font-family: inherit;
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--text-lg--line-height);
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  button.sd-shell-user-name {
+    cursor: pointer;
+  }
+  .sd-shell-user-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+  }
+  .sd-shell-user .sd-icon-btn > svg {
+    width: 22px;
+    height: 22px;
+  }
+  .sd-shell-user .sd-icon-btn[data-tone] {
+    color: var(--tone);
+  }
+  .sd-shell-user .sd-icon-btn > .sd-dot {
+    position: absolute;
+    top: calc(50% - 13px);
+    right: calc(50% - 13px);
+  }
+  .sd-shell-user > .sd-shell-user-more {
+    display: none;
+    flex: none;
+  }
+  .sd-shell-user[data-folded] > .sd-shell-user-actions {
+    display: none;
+  }
+  .sd-shell-user[data-folded] > .sd-shell-user-more {
+    display: grid;
+  }
+  @container (max-width: 17.49rem) {
+    .sd-shell-user > .sd-shell-user-actions {
+      display: none;
+    }
+    .sd-shell-user > .sd-shell-user-more {
+      display: grid;
+    }
+  }
+  @media (pointer: coarse) {
+    @container (max-width: 19.49rem) {
+      .sd-shell-user > .sd-shell-user-actions {
+        display: none;
+      }
+      .sd-shell-user > .sd-shell-user-more {
+        display: grid;
+      }
+    }
+  }
+  @container (max-width: 9.99rem) {
+    .sd-shell-user-name {
+      display: none;
+    }
+  }
+  @container (max-width: 4.99rem) {
+    .sd-shell-user > .sd-avatar {
+      display: none;
+    }
+  }
+  .sd-shell[data-sidebar="collapsed"] > .sd-shell-user,
+  .sd-shell:not(:has(> .sd-sidebar)) > .sd-shell-user {
+    justify-content: center;
+    gap: 4px;
+    padding-inline: 0;
+  }
+  @media (min-width: 48rem) {
+    .sd-shell:has(> .sd-shell-user) {
+      grid-template-rows: auto auto minmax(0, 1fr) auto var(--shell-status);
+      grid-template-areas:
+        "title title title title"
+        "top top top top"
+        "rail side main aside"
+        "user user main aside"
+        "status status status status";
+    }
+    .sd-shell > .sd-shell-user {
+      grid-area: user;
+      display: flex;
+    }
+    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined] > .sd-shell-dock:has(> .sd-composer) {
+      padding: 0;
+      box-shadow: none;
+    }
+    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer-status {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 100%;
+      background: none;
+      pointer-events: none;
+    }
+    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined]:has(> .sd-shell-dock > .sd-composer-status) > .sd-shell-content {
+      padding-block-end: 36px;
+    }
+    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer {
+      min-height: var(--shell-foot);
+      padding: calc((var(--shell-foot) - 36px) / 2) 12px calc((var(--shell-foot) - 36px) / 2 - 1px);
+      border-block-end-color: transparent;
+      border-radius: 0;
+      box-shadow: var(--sd-edge-above);
+    }
+    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer > .sd-composer-reply {
+      border-radius: 0;
+    }
+  }
+  @media (min-width: 48rem) and (pointer: fine) {
+    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined] > .sd-shell-dock .sd-composer-row > .sd-btn-icon.sd-btn-icon {
+      width: 36px;
+      min-width: 36px;
+      height: 36px;
+    }
+    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined] > .sd-shell-dock .sd-composer-row > .sd-btn-icon > svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+  @media (min-width: 48rem) and (max-width: 74.99rem) {
+    .sd-shell:has(> .sd-shell-user)[data-aside="open"] .sd-shell-aside {
+      grid-row-end: 5;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .sd-shell[data-drawer] > .sd-shell-user {
+      position: absolute;
+      grid-area: 2 / 1 / 4 / -1;
+      inset: auto auto 0 0;
+      z-index: 51;
+      display: flex;
+      width: calc(var(--shell-rail) + min(var(--shell-sidebar), 100vw - var(--shell-rail) - 40px));
+      animation: sd-drawer-in var(--sd-motion-enter) var(--sd-ease-enter);
+    }
+    .sd-shell[data-drawer]:has(> .sd-shell-user) > :is(.sd-rail, .sd-sidebar) {
+      bottom: var(--shell-foot);
+    }
   }
   /* Toasts rise above the status bar so they never cover what it shows. The
      toaster is a child of <body>, outside the shell, so it cannot read
@@ -1074,7 +1361,8 @@
       padding: 0 8px 8px;
     }
     /* Phones keep only the live status line. */
-    .sd-shell-status > :not(.sd-status) {
+    .sd-shell-status > :not(.sd-status, .sd-statusbar-start, .sd-statusbar-end:has(> .sd-status)),
+    .sd-shell-status > :is(.sd-statusbar-start, .sd-statusbar-end) > :not(.sd-status) {
       display: none;
     }
     /* The top bar already names the page, so its crumb chip would say it
@@ -1136,18 +1424,22 @@
       min-width: 0;
       min-height: 3.5rem;
       margin-inline: 0;
+      border-radius: 0;
       gap: 4px;
       justify-content: center;
       padding: 6px 2px;
-      font-size: 11px;
+      font-size: var(--text-2xs);
     }
     .sd-shell[data-phone-nav="bottom"] > .sd-rail .sd-rail-item > svg {
       width: 22px;
       height: 22px;
     }
-    .sd-shell[data-phone-nav="bottom"] > .sd-rail .sd-rail-item[aria-current]:not([aria-current="false"])::before {
+    .sd-shell[data-phone-nav="bottom"] > .sd-rail .sd-rail-item::before {
       inset: 0 8px auto;
       width: auto;
+      translate: none;
+    }
+    .sd-shell[data-phone-nav="bottom"] > .sd-rail .sd-rail-item[aria-current]:not([aria-current="false"])::before {
       height: 2px;
     }
     .sd-shell[data-phone-nav="bottom"] > .sd-rail .sd-rail-item > .sd-dot {
@@ -1225,7 +1517,7 @@
   }
   .sd-titlebar-brand b {
     color: var(--sd-fg);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
   }
   .sd-titlebar-start,
   .sd-titlebar-end {
@@ -1273,7 +1565,6 @@
     padding: 0 8px;
     color: var(--sd-fg-faint);
     font-size: var(--text-sm);
-    letter-spacing: var(--tracking-wide);
     white-space: nowrap;
   }
   @container (max-width: 32rem) {
@@ -1399,6 +1690,7 @@
     overflow: hidden;
     color: var(--sd-fg);
     font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1481,8 +1773,7 @@
     background: var(--sd-overlay);
     color: var(--sd-fg);
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-widest);
-    text-transform: uppercase;
+    font-weight: 500;
   }
   .sd-popover-head > :last-child:not(:first-child) {
     margin-inline-start: auto;

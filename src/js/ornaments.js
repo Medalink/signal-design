@@ -429,6 +429,26 @@ export function paintOrnaments(el) {
  * no work per frame. In a scroller the layer is a sticky first child, so it
  * stays put like the background does.
  */
+const measured = new WeakMap();
+const gutter = (size) => (size > 2 ? size : 0);
+const lengthOrNone = (gap) => (gap.endsWith("px") ? gap : "0px");
+
+let stickyTopFromContentEdge;
+function stickyTopIsFromContentEdge() {
+  if (stickyTopFromContentEdge === undefined) {
+    const scroller = document.createElement("div");
+    const pinned = scroller.appendChild(document.createElement("div"));
+    const filler = scroller.appendChild(document.createElement("div"));
+    Object.assign(scroller.style, { position: "absolute", visibility: "hidden", overflow: "auto", width: "100px", height: "100px", padding: "20px 0 0", border: "0" });
+    Object.assign(pinned.style, { position: "sticky", top: "20px", height: "0" });
+    filler.style.height = "300px";
+    document.body.appendChild(scroller);
+    if (scroller.offsetHeight) stickyTopFromContentEdge = pinned.offsetTop > 30;
+    scroller.remove();
+  }
+  return stickyTopFromContentEdge ?? false;
+}
+
 function layGlints(el, glints, color, style, edgeWidth) {
   let layer = el.querySelector(":scope > .sd-glints");
   if (!glints.length) {
@@ -455,13 +475,34 @@ function layGlints(el, glints, color, style, edgeWidth) {
   el.style.isolation = "isolate";
   layer.style.color = color;
   let box = layer;
+  let underStart = 0;
+  let underEnd = 0;
+  let underBottom = 0;
   if (scroller) {
     // Pinned at the top of the visible area; the box inside covers it.
+    const padTop = px(style.paddingTop);
+    const padBottom = px(style.paddingBottom);
+    const padLeft = px(style.paddingLeft);
+    const padRight = px(style.paddingRight);
+    const size = measured.get(el);
+    const upright = !style.writingMode.startsWith("vertical");
+    const view = size ? (upright ? size.contentBlock : size.contentInline) + padTop + padBottom : el.clientHeight - 1;
+    const beside = size
+      ? Math.max(0, (upright ? size.borderInline - size.contentInline : size.borderBlock - size.contentBlock) - bl - br - padLeft - padRight)
+      : gutter(W - bl - br - el.clientWidth);
+    underBottom = size ? Math.max(0, (upright ? size.borderBlock : size.borderInline) - bt - bb - view) : gutter(H - bt - bb - el.clientHeight);
+    if (style.direction === "rtl") underStart = beside;
+    else underEnd = beside;
     layer.dataset.sticky = "";
-    layer.style.top = `${px(style.paddingTop)}px`;
+    const flexHost = style.display.endsWith("flex");
+    const stacked = style.flexDirection.startsWith("column");
+    layer.style.setProperty("--sd-glints-gap-block", flexHost && stacked ? lengthOrNone(style.rowGap) : "0px");
+    layer.style.setProperty("--sd-glints-gap-inline", flexHost && !stacked ? lengthOrNone(style.columnGap) : "0px");
+    layer.style.top = stickyTopIsFromContentEdge() ? "0px" : `${padTop}px`;
     box = layer.firstElementChild || layer.appendChild(document.createElement("span"));
     box.className = "sd-glints-box";
-    Object.assign(box.style, { top: `${-px(style.paddingTop)}px`, left: `${-px(style.paddingLeft)}px`, width: `${W - bl - br}px`, height: `${H - bt - bb}px` });
+    Object.assign(box.style, { top: `${-padTop}px`, left: `${-padLeft}px`, right: `${-padRight}px`, width: "", height: `${view}px` });
+    resize(el);
   }
   // Each ornament's glints split into three groups, each one SVG layer with
   // its own slow rhythm. A few composited layers instead of one element per
@@ -492,8 +533,8 @@ function layGlints(el, glints, color, style, edgeWidth) {
     // Placed like the ornament: on the border box, so outside the border by its width.
     const place =
       corner === "center"
-        ? `left:${(W - w) / 2 - bl}px;top:${(H - h) / 2 - bt}px`
-        : `${flipX ? `right:${-br}px` : `left:${-bl}px`};${flipY ? `bottom:${-bb}px` : `top:${-bt}px`}`;
+        ? `left:${(W - w) / 2 - bl - underStart}px;top:${(H - h) / 2 - bt}px`
+        : `${flipX ? `right:${-br - underEnd}px` : `left:${-bl - underStart}px`};${flipY ? `bottom:${-bb - underBottom}px` : `top:${-bt}px`}`;
     const rhythm = GLINT_RHYTHMS[n];
     const delay = (list[0].begin % rhythm).toFixed(1);
     html += `<i style="${place};width:${w}px;height:${h}px;background-image:url(&quot;data:image/svg+xml,${encodeURIComponent(svg)}&quot;);animation-duration:${rhythm}s;animation-delay:-${delay}s"></i>`;
@@ -538,7 +579,10 @@ let listening = false;
 let resized;
 const resize = (el) =>
   (resized ??= new ResizeObserver((entries) => {
-    for (const { target } of entries) {
+    for (const { target, borderBoxSize, contentBoxSize } of entries) {
+      const border = borderBoxSize?.[0];
+      const content = contentBoxSize?.[0];
+      if (border && content) measured.set(target, { borderInline: border.inlineSize, borderBlock: border.blockSize, contentInline: content.inlineSize, contentBlock: content.blockSize });
       if (!rendered(target)) continue;
       const scroller = target.querySelector(":scope > .sd-glints[data-sticky]");
       if (scroller || target.matches(".sd-empty") || "sdEdges" in target.dataset || /(top|bottom|center)/.test(target.dataset.sdOrnaments || "")) paintOrnaments(target);

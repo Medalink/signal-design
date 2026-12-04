@@ -1,0 +1,4 @@
+### Changed
+- A focused text field no longer turns its edge to `--sd-fg`. Its fill steps up (`--sd-fg` at 10% over `--sd-field-fill`) and the bottom edge keeps `--sd-line-control`. This covers `input`, `textarea`, `select` and `sd-tags`; `sd-composer` lifts its fill by 4%, joined to the shell or not, and the field of `sd-message-edit` steps up to `--sd-fg` at 12% over `--sd-tone-3`. A `select` focused from the keyboard takes the 1px focus ring, since it has no caret. In a Windows contrast theme a focused field still takes a `Highlight` edge.
+- A poll option with `data-tone` has no border when it is also `aria-pressed`: the tone fill marks it.
+- A card inside a hovered or focused message (`sd-file`, `sd-link-card`, `sd-poll`, `sd-event-card`, `sd-tasklist`, `sd-voice`) lifts `--sd-card` itself, so the fills inside it lift with it. Before, the card rose to the fill of a poll option's track and of a file's type tile, and they disappeared.

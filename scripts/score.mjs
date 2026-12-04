@@ -27,7 +27,7 @@
  *   text       visible text under 12px
  *   clip       text cut off without an ellipsis
  *   overflow   a part sticking out of its block, or the page scrolling sideways
- *   rules      a rounded corner or blurred shadow (the hard rules)
+ *   rules      a corner off the radius scale or a blurred shadow (the hard rules)
  *   axe        an axe-core WCAG 2.2 AA violation
  *   snippet    the copyable HTML renders differently on a bare Tailwind + Signal page
  *   class      a class in the copyable HTML that no stylesheet styles
@@ -118,6 +118,26 @@ function probe({ scope, exclude, width }) {
   // Hard rules, scoped. The blurred parts Signal itself draws (the edge and lift
   // shadows) are read off the tokens, per theme holder, and allowed.
   const html = document.documentElement;
+  const radiusScale = (() => {
+    const probe = document.createElement("i");
+    probe.style.display = "none";
+    html.append(probe);
+    const values = new Set();
+    for (const token of ["mark", "control", "round"]) {
+      probe.style.borderRadius = `var(--sd-radius-${token})`;
+      values.add(getComputedStyle(probe).borderTopLeftRadius);
+    }
+    probe.remove();
+    return values;
+  })();
+  const offScale = (value, el, s) => {
+    const rect = el.getBoundingClientRect();
+    const shorter = Math.min(parseFloat(s.width) || rect.width, parseFloat(s.height) || rect.height);
+    return value.split(" ").some((part) => {
+      if (part.endsWith("%")) return parseFloat(part) < 50;
+      return !(parseFloat(part) === 0 || radiusScale.has(part) || parseFloat(part) >= shorter / 2);
+    });
+  };
   const allowedShadow = new Map();
   for (const holder of [...new Set([html, ...document.querySelectorAll("[data-theme]")])]) {
     const probe = document.createElement("i");
@@ -134,7 +154,7 @@ function probe({ scope, exclude, width }) {
     for (const pseudo of [null, "::before", "::after"]) {
       const s = getComputedStyle(el, pseudo);
       if (pseudo && (s.content === "none" || s.content === "normal")) continue;
-      if (["borderTopLeftRadius", "borderTopRightRadius", "borderBottomLeftRadius", "borderBottomRightRadius"].some((c) => s[c] !== "0px")) add("rules", "critical", el, `rounded ${pseudo ?? ""}`);
+      if (["borderTopLeftRadius", "borderTopRightRadius", "borderBottomLeftRadius", "borderBottomRightRadius"].some((c) => offScale(s[c], el, s))) add("rules", "critical", el, `corner off the radius scale ${pseudo ?? ""}`);
       const landing = pseudo || s.boxShadow === "none" ? null : el.getAnimations().find((a) => a.transitionProperty === "box-shadow" && a.playState === "running")?.effect.getKeyframes().at(-1)?.boxShadow;
       const shadow = landing || s.boxShadow;
       for (const part of shadow === "none" ? [] : shadow.split(/,(?![^(]*\))/)) {

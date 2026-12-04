@@ -1,7 +1,7 @@
 /**
  * Frame rate counter.
  *
- *   <span class="sd-fps" data-sd-fps><b>--</b> fps</span>
+ *   <span class="sd-fps" data-sd-fps><b>--</b> FPS</span>
  *
  * Counts requestAnimationFrame callbacks over a 1s sample, then rests 3s
  * before the next one: watching every frame keeps the page awake and costs

@@ -29,7 +29,7 @@ export interface ButtonProps extends ComponentProps<"button"> {
   /** Full width. */
   block?: boolean | undefined;
   tone?: Tone | undefined;
-  /** Sets `aria-busy`. */
+  /** Sets `aria-busy` once the wait passes 200ms, and keeps it for at least 500ms. The label stays. */
   busy?: boolean | undefined;
 }
 export function Button(props: ButtonProps): ReactElement;
@@ -653,6 +653,8 @@ export interface RailEntryProps extends Omit<HTMLAttributes<HTMLElement>, "onCli
   current?: boolean | undefined;
   unread?: boolean | undefined;
   pending?: boolean | undefined;
+  /** The place cannot be reached: a danger ring and corner mark around a dimmed tile. */
+  unreachable?: boolean | undefined;
   /** A link when given, a button otherwise. */
   href?: string | undefined;
   onClick?: MouseEventHandler<HTMLElement> | undefined;
@@ -681,13 +683,35 @@ export interface SidebarLinkProps extends ComponentProps<"a"> {
   current?: boolean | undefined;
 }
 export function SidebarLink(props: SidebarLinkProps): ReactElement;
-export function ShellMain(props: ComponentProps<"main">): ReactElement;
+export interface ShellMainProps extends ComponentProps<"main"> {
+  /** Where the page sits in the main area: `full` fills it (the default); `start` and `center` hold it to `--shell-measure`. */
+  align?: "full" | "start" | "center" | undefined;
+}
+export function ShellMain(props: ShellMainProps): ReactElement;
 export function ShellHeader(props: ComponentProps<"div">): ReactElement;
 export function ShellBar(props: ComponentProps<"header">): ReactElement;
 export function ShellContent(props: ComponentProps<"div">): ReactElement;
 export function ShellDock(props: ComponentProps<"div">): ReactElement;
 export function ShellAside(props: ComponentProps<"aside">): ReactElement;
+/** The optional bottom bar. A shell has none until you render one. */
 export function Statusbar(props: ComponentProps<"footer">): ReactElement;
+/** The cell as wide as the rail, content centered: one icon button or mark. */
+export interface ShellUserProps extends ComponentProps<"div"> {
+  /** Show the one menu button (`sd-shell-user-more`) in place of the actions. The cell also folds by itself when it is narrow. */
+  folded?: boolean | undefined;
+}
+/** The signed-in user's cell under the rail and the sidebar. */
+export function ShellUser(props: ShellUserProps): ReactElement;
+/** The user's name: a button when it has an `onClick` or a `popoverTarget`, text otherwise. */
+export function ShellUserName(props: ComponentProps<"button">): ReactElement;
+export function ShellUserActions(props: ComponentProps<"div">): ReactElement;
+export function StatusbarRail(props: ComponentProps<"div">): ReactElement;
+/** The group at the left, after the rail cell. Holds `StatusSegment`s. */
+export function StatusbarStart(props: ComponentProps<"div">): ReactElement;
+/** The group at the right. Holds `StatusSegment`s. */
+export function StatusbarEnd(props: ComponentProps<"div">): ReactElement;
+/** A number in the text color beside its muted label, inside a `StatusSegment`. */
+export function StatusbarValue(props: ComponentProps<"span">): ReactElement;
 
 /* ---- Toolbar, manuscript, status segments ------------------------------ */
 

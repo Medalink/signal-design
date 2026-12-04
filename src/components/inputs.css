@@ -65,7 +65,7 @@
     cursor: text;
   }
   .sd-tags:focus-within {
-    border-color: var(--sd-fg);
+    background: color-mix(in srgb, var(--sd-fg) 10%, var(--sd-field-fill));
   }
   .sd-tags > input {
     flex: 1;
@@ -157,7 +157,6 @@
     border-block-start: 2px solid var(--sd-line-strong);
     color: var(--sd-fg-faint);
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
     font-variant-numeric: tabular-nums;
   }
   .sd-steps > li[data-state="done"] {
@@ -207,8 +206,7 @@
     margin: 0 0 10px;
     color: var(--sd-fg-subtle);
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    font-weight: 500;
   }
 
   /* Sparkline: a small line chart the JS draws from data-values. */
@@ -299,5 +297,40 @@
   }
   .sd-diff > span[data-line="@"] {
     color: var(--sd-fg-faint);
+  }
+
+  [data-sd-sorting] [data-sd-sort] {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 36px;
+  }
+  [data-sd-sorting] [data-sd-sort]:not(:has(> :not(summary, [data-sd-sort-fixed], [hidden]))) {
+    outline: 1px dashed var(--sd-line-strong);
+    outline-offset: -1px;
+  }
+  [data-sd-sorting] [data-sd-sort] > :not(summary, [data-sd-sort-fixed]) {
+    background: var(--sd-field-fill);
+    cursor: grab;
+    user-select: none;
+    transition: transform var(--sd-motion-move) var(--sd-ease-move), background-color var(--sd-motion-fast) var(--ease-out), box-shadow var(--sd-motion-fast) var(--ease-out);
+  }
+  [data-sd-sorting] [data-sd-sort] > [data-sd-picked] {
+    background: var(--sd-raised);
+    outline: 1px dashed var(--sd-fg-muted);
+    outline-offset: -1px;
+  }
+  [data-sd-sorting] [data-sd-sort] > [data-sd-dragging] {
+    position: relative;
+    z-index: 2;
+    background: var(--sd-raised);
+    box-shadow: var(--sd-shadow-2);
+    cursor: grabbing;
+    transition: none;
+  }
+  @media (forced-colors: active) {
+    [data-sd-sorting] [data-sd-sort] > [data-sd-picked] {
+      outline-color: Highlight;
+    }
   }
 }

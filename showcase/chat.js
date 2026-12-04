@@ -1,5 +1,5 @@
 import { mountBar, savedScrollbars } from "./viewport.js";
-import { init, toast, hotkeys, getLabel } from "../src/js/index.js";
+import { init, toast, hotkeys, getLabel, nudgeTile } from "../src/js/index.js";
 import { icon } from "../src/js/icons.js";
 
 mountBar();
@@ -10,6 +10,43 @@ for (const slot of document.querySelectorAll("[data-ic]")) {
   slot.remove();
 }
 init({ scrollbars: savedScrollbars() });
+
+const channels = document.querySelector("[data-channels]");
+const channelsAdd = channels.querySelector("[data-channels-add]");
+function arrangeChannels(on) {
+  const label = on ? "Save channel layout" : "Add or arrange channels";
+  channels.toggleAttribute("data-sd-sorting", on);
+  channelsAdd.innerHTML = icon(on ? "save" : "plus");
+  channelsAdd.setAttribute("aria-label", label);
+  channelsAdd.dataset.sdTip = label;
+  channelsAdd.toggleAttribute("popovertarget", !on);
+  channelsAdd.toggleAttribute("aria-haspopup", !on);
+  if (!on) {
+    channelsAdd.setAttribute("popovertarget", "channel-add");
+    channelsAdd.setAttribute("aria-haspopup", "menu");
+  }
+  channelsAdd.focus();
+}
+document.querySelector("[data-channels-unlock]").addEventListener("click", () => {
+  document.getElementById("channel-add").hidePopover();
+  arrangeChannels(true);
+});
+channelsAdd.addEventListener("click", (event) => {
+  if (!channels.hasAttribute("data-sd-sorting")) return;
+  event.preventDefault();
+  arrangeChannels(false);
+  toast("Channel layout saved");
+});
+
+const arrivals = document.querySelector("[data-rail-arrivals]");
+const arriving = setInterval(() => {
+  const count = arrivals.querySelector(".sd-badge-count");
+  const unread = Number(count.textContent) + 1;
+  count.textContent = unread;
+  arrivals.setAttribute("aria-label", `BC ${unread} — Book Circle, unread`);
+  nudgeTile(arrivals);
+  if (unread >= 9) clearInterval(arriving);
+}, 9000);
 
 const feed = document.querySelector("[data-feed]");
 const jump = document.querySelector("[data-jump]");
@@ -116,7 +153,6 @@ document.addEventListener("sd:reaction", (event) => {
 
 /* ---- The others: typing, then a message ----------------------------------- */
 
-/* While the reader is scrolled up, the jump bar counts what arrived below. */
 const jumpText = jump.querySelector("span");
 const idleText = jumpText.textContent;
 let unseen = 0;
@@ -313,6 +349,7 @@ menu.addEventListener("beforetoggle", (event) => {
   if (event.newState !== "open" || !lastTarget) return;
   const own = lastTarget.hasAttribute("data-own");
   for (const item of menu.querySelectorAll("[data-own-only]")) item.hidden = !own;
+  for (const item of menu.querySelectorAll("[data-others-only]")) item.hidden = own;
   menu.querySelector('[data-menu="pin"] > span').textContent = pinned(lastTarget) ? "Unpin" : "Pin";
 });
 
@@ -329,17 +366,32 @@ async function copy(message) {
     toast(getLabel("copy.failed"), { tone: "warning" });
   }
 }
-const ACTS = { reply: setReply, react: openPicker, edit, copy, pin, delete: remove };
+const ACTS = {
+  reply: setReply,
+  react: openPicker,
+  edit,
+  copy,
+  pin,
+  delete: remove,
+  thread: () => toast("Thread opened"),
+  forward: () => toast("Pick where to forward it"),
+  select: () => toast("Message selected"),
+  save: () => toast("Saved for later"),
+  schedule: () => toast("Pick a time to post it again"),
+  announce: () => toast("Announced to the group"),
+  remind: (message, item) => toast(`Reminder set ${item.dataset.when}`),
+  report: (message, item) => toast(`Reported to ${item.dataset.to}`, { tone: "warning" }),
+};
 
 document.addEventListener("click", (event) => {
   const quick = event.target.closest(".sd-message-actions [data-emoji]");
   if (quick) react(quick.closest(".sd-message"), quick.textContent);
   /* The action bar's Reply, not a message that is itself a reply (also data-reply). */
   if (event.target.closest(".sd-message-actions [data-reply]")) setReply(event.target.closest(".sd-message"));
-  const item = event.target.closest("#msg-menu [data-menu]");
+  const item = event.target.closest(":is(#msg-menu, #msg-remind, #msg-report) [data-menu]");
   if (item && lastTarget) {
     menu.hidePopover();
-    ACTS[item.dataset.menu](lastTarget);
+    ACTS[item.dataset.menu](lastTarget, item);
   }
   if (event.target.closest("[data-cancel-reply]")) {
     clearReply();

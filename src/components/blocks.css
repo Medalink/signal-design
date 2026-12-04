@@ -79,7 +79,7 @@
   }
   .sd-item[data-unread] .sd-item-title {
     color: var(--sd-fg);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
   }
   .sd-item[data-unread]::before {
     content: "";
@@ -118,11 +118,11 @@
     padding: 14px 10px 6px;
     color: var(--sd-fg-subtle);
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
-  .sd-item-group > :last-child:not(:first-child) {
+  .sd-item-group > :last-child:not(:first-child),
+  .sd-item-group > :is(button, a):only-child {
     margin-inline-start: auto;
   }
   /* A leading box for a glyph or icon where the row has no person: 24px,
@@ -138,6 +138,15 @@
     font-family: var(--sd-font-mono);
     font-size: var(--text-sm);
     line-height: 1;
+  }
+  .sd-item:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) .sd-item-mark {
+    background: color-mix(in srgb, var(--sd-fg) 10%, var(--sd-raised));
+  }
+  @media (hover: hover) {
+    :is(a, button, label).sd-item:hover .sd-item-mark,
+    .sd-item-row:hover .sd-item-mark {
+      background: color-mix(in srgb, var(--sd-fg) 10%, var(--sd-raised));
+    }
   }
   .sd-item-mark > svg {
     width: 16px;
@@ -259,14 +268,28 @@
     font-size: var(--text-3xs);
   }
 
-  /* Presence: a square on the avatar's corner. It grows with the avatar
-     (8px up to an 80px avatar, at most 20px).
-     <span class="sd-avatar" data-status="online">AL</span> */
-  .sd-avatar[data-status] {
+  .sd-avatar[data-status]:not([data-status="offline"], [data-tone]) {
+    background: var(--sd-extra);
+    color: var(--sd-on-tone, #050505);
+  }
+  .sd-avatar[data-status="offline"],
+  .sd-item[data-muted] .sd-avatar[data-status="offline"] {
+    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-raised));
+    color: var(--sd-fg-subtle);
+  }
+  .sd-item[data-muted] .sd-avatar[data-status]:not([data-status="offline"]) {
+    background: var(--sd-fg-faint);
+    color: var(--sd-canvas);
+  }
+  .sd-avatar[data-status="offline"] img {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+  .sd-avatar:is([data-status="away"], [data-status="afk"], [data-status="busy"]) {
     position: relative;
     overflow: visible;
   }
-  .sd-avatar[data-status]::after {
+  .sd-avatar:is([data-status="away"], [data-status="afk"], [data-status="busy"])::after {
     --dot: clamp(8px, calc(var(--sd-avatar-size, 24px) / 10), 20px);
     content: "";
     position: absolute;
@@ -278,14 +301,8 @@
     box-sizing: content-box;
     background: var(--sd-fg-faint);
   }
-  .sd-avatar[data-status="online"]::after { background: var(--sd-success); }
   .sd-avatar:is([data-status="away"], [data-status="afk"])::after { background: var(--sd-pending); }
   .sd-avatar[data-status="busy"]::after { background: var(--sd-danger); }
-  .sd-avatar[data-status="offline"]::after {
-    background: var(--sd-ring, var(--sd-canvas));
-    outline: 1px solid var(--sd-fg-faint);
-    outline-offset: -3px;
-  }
 
   /* Cut-outs (the presence square, a corner count, a stacked avatar's gap)
      take the color of what they sit on. Each Signal surface sets --sd-ring;
@@ -391,7 +408,7 @@
     background: var(--tone, var(--sd-fg));
     color: var(--sd-canvas);
     font-size: var(--text-3xs);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
     font-variant-numeric: tabular-nums;
     line-height: 1;
   }
@@ -411,7 +428,7 @@
   .sd-rail-item[data-unread]::after {
     content: "";
     position: absolute;
-    inset: 50% auto auto -6px;
+    inset: 50% auto auto calc(-1 * var(--rail-inset, 8px));
     width: 3px;
     height: 10px;
     margin-top: -5px;
@@ -419,7 +436,7 @@
   }
   .sd-sidebar-link[data-unread] {
     color: var(--sd-fg);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
   }
   /* Muted steps back by color, not opacity; hover and the current link read at full strength. */
   @media (hover: hover) {
@@ -447,14 +464,13 @@
     gap: 8px 14px;
     min-height: 40px;
     padding: 6px 12px 6px 14px;
-    border-inline-start: 2px solid var(--tone, var(--sd-fg-subtle));
     background: var(--sd-card);
     color: var(--sd-fg-muted);
     font-size: var(--text-sm);
   }
   .sd-banner > b {
     color: var(--tone, var(--sd-fg));
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
   }
   .sd-banner-actions {
     display: flex;
@@ -503,8 +519,7 @@
     background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
     color: var(--sd-fg-subtle);
     font-size: var(--text-3xs);
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
+    font-weight: 500;
   }
   .sd-file-body {
     display: grid;
@@ -568,7 +583,6 @@
     gap: 6px 14px;
     max-width: 32rem;
     padding: 12px 14px;
-    border-inline-start: 2px solid var(--sd-line-strong);
     background: var(--sd-card);
     color: inherit;
     text-decoration: none;
@@ -578,8 +592,6 @@
     grid-column: 1;
     color: var(--sd-fg-subtle);
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
   }
   .sd-link-card-title {
     grid-column: 1;
@@ -599,8 +611,10 @@
     object-fit: cover;
   }
   @media (hover: hover) {
-    :is(a, [role="link"]).sd-link-card:hover {
-      border-inline-start-color: var(--sd-fg);
+    :is(a, [role="link"]).sd-link-card:hover .sd-link-card-title {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
     }
   }
   [role="link"].sd-link-card {
@@ -714,8 +728,7 @@
     padding: 2px 4px;
     color: var(--sd-fg-subtle);
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-widest);
-    text-transform: uppercase;
+    font-weight: 500;
   }
   .sd-link-card-thumb-action {
     inset-block-end: 4px;
@@ -733,19 +746,12 @@
     background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
     color: var(--sd-fg-subtle);
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-  }
-  /* A tone or a block colors the edge; blocked cards are not links and fetch nothing. */
-  .sd-link-card:is([data-tone], [data-blocked]) {
-    border-inline-start-color: var(--tone);
   }
   .sd-link-card[data-blocked]:not([data-tone]) {
     --tone: var(--sd-danger);
   }
   .sd-link-card[data-blocked] {
     border: 1px dashed var(--sd-line-strong);
-    border-inline-start: 2px solid var(--tone, var(--sd-danger));
     background: transparent;
   }
   .sd-link-card-note {
@@ -778,14 +784,6 @@
    * viewer's choice.
    *   <div class="sd-poll"><p class="sd-poll-q">…</p>
    *     <button class="sd-poll-option" style="--share: 62" aria-pressed="true">Option <span>62%</span></button>…</div>
-   * Decision: a poll one person decides, such as an agent asking to approve
-   * or deny. sd-poll-head opens it with its state (a badge: who it waits on,
-   * or who chose what) and the time left. data-tone lights the start edge
-   * while it waits; drop it once it is decided or closed. Options draw no
-   * fill: data-chosen marks the pick (with a check icon in its text), and
-   * sd-poll-voters names who tapped each option, every name in its --who.
-   * Once an option is chosen, it is the only one drawn as selected. Disabled
-   * options (a closed poll, or one the viewer decided) keep their contrast.
    *   <div class="sd-poll" data-tone="pending">
    *     <div class="sd-poll-head"><span class="sd-badge" data-tone="pending">Waiting on you</span>
    *       <span class="sd-poll-meta">Closes in 9 min</span></div>
@@ -799,10 +797,6 @@
     max-width: 28rem;
     padding: 12px 14px;
     background: var(--sd-card);
-  }
-  .sd-poll[data-tone] {
-    border-inline-start: 2px solid var(--tone);
-    padding-inline-start: 13px;
   }
   /* A row of state and meta above the question (head) or under the options (foot). */
   .sd-poll-head,
@@ -848,7 +842,7 @@
     inset: 0 auto 0 0;
     z-index: -1;
     width: 100%;
-    background: color-mix(in srgb, var(--sd-fg) 12%, var(--sd-card));
+    background: color-mix(in srgb, var(--sd-fg) 20%, var(--sd-card));
     transform: scaleX(calc(var(--share) / 100));
     transform-origin: left;
     transition: transform var(--sd-motion-move) var(--sd-ease-move);
@@ -856,7 +850,7 @@
   .sd-poll-option > :last-child {
     flex: none;
     margin-inline-start: auto;
-    color: var(--sd-fg-subtle);
+    color: var(--sd-fg-muted);
     font-variant-numeric: tabular-nums;
   }
   @media (hover: hover) {
@@ -866,7 +860,7 @@
     }
   }
   .sd-poll-option:is([aria-pressed="true"], [data-chosen]) {
-    border-color: var(--sd-fg);
+    border-color: var(--sd-line-control);
     background: color-mix(in srgb, var(--sd-fg) 10%, var(--sd-card));
     color: var(--sd-fg);
   }
@@ -874,6 +868,17 @@
     border-color: transparent;
     background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
     color: var(--sd-fg-muted);
+  }
+  .sd-poll-option[data-tone] {
+    border-color: transparent;
+    color: var(--sd-fg);
+    font-weight: var(--font-weight-medium);
+  }
+  .sd-poll-option[data-tone]::before {
+    background: color-mix(in srgb, var(--tone) 30%, var(--sd-card));
+  }
+  .sd-poll-option[data-tone] > :last-child {
+    color: color-mix(in srgb, var(--tone) 60%, var(--sd-fg));
   }
   /* Locked options show the result, so they are not dimmed like a disabled button. */
   .sd-poll-option:disabled {
@@ -892,13 +897,11 @@
   }
   .sd-poll-voters > b {
     color: color-mix(in srgb, var(--who, var(--sd-extra)) 70%, var(--sd-fg));
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
   }
   .sd-poll-meta {
     color: var(--sd-fg-subtle);
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
     font-variant-numeric: tabular-nums;
   }
 
@@ -934,14 +937,14 @@
     gap: 7px;
     color: var(--sd-fg-subtle);
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    font-weight: 500;
   }
   .sd-event-card-title {
     margin: 2px 0 0;
     color: var(--sd-fg);
     font-size: var(--text-md);
     font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
     overflow-wrap: anywhere;
   }
   .sd-event-card-line {
@@ -1031,8 +1034,7 @@
     gap: 8px;
     color: var(--sd-fg-subtle);
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    font-weight: 500;
   }
   .sd-tasklist-label {
     display: flex;
@@ -1050,6 +1052,7 @@
     color: var(--sd-fg);
     font-size: var(--text-md);
     font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
     overflow-wrap: anywhere;
   }
   .sd-tasklist > .sd-progress {
@@ -1097,7 +1100,7 @@
     overflow: hidden;
     color: color-mix(in srgb, var(--who, var(--sd-extra)) 70%, var(--sd-fg));
     font-size: var(--text-3xs);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1176,7 +1179,7 @@
   }
   .sd-ack-waiting > b {
     color: color-mix(in srgb, var(--who, var(--sd-extra)) 70%, var(--sd-fg));
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
   }
 
   /*
@@ -1217,12 +1220,11 @@
     box-shadow: inset 0 0 0 1px var(--sd-success), var(--sd-shadow-1);
   }
   .sd-tile[data-muted] .sd-tile-name::after {
-    content: var(--sd-tile-muted-label, "muted");
+    content: var(--sd-tile-muted-label, "Muted");
     margin-inline-start: auto;
     color: var(--sd-fg-subtle);
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    font-weight: 500;
   }
   .sd-tile[data-hand] .sd-tile-name::before {
     content: "";

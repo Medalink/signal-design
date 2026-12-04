@@ -2,7 +2,7 @@
 export default {
   when: [
     "A frameless desktop app (Tauri, or anything else) draws its own title bar with window buttons.",
-    "A page needs the full Signal App Shell: rail, sidebar panels, crumb and action bars, content box and status bar.",
+    "A page needs the full Signal App Shell: rail, sidebar panels, crumb and action bars, content box. A bottom bar is optional and off by default.",
     "A solid header bar sits above the content, as the alternative to the floating crumb bars.",
     "An app shows a box under the content, such as a composer, in <code>sd-shell-dock</code>.",
   ],

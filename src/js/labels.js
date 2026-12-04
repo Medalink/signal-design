@@ -37,6 +37,10 @@ export const DEFAULT_LABELS = Object.freeze({
   "stream.raid.detail": "Incoming raid",
   "stream.bits.label": "Bits",
   "stream.bits.detail": "Thanks for the bits",
+  "sort.picked": "{name} picked up. Arrow keys move it, Space drops it, Escape puts it back.",
+  "sort.moved": "{name}, position {index} of {count}",
+  "sort.dropped": "{name} dropped at position {index} of {count}",
+  "sort.back": "{name} left at position {index} of {count}",
 });
 
 const custom = new Map();

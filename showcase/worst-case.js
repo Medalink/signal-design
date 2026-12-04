@@ -39,21 +39,21 @@ function worstPeople() {
   const roster = WORST.names
     .map((name, i) => `<li><button class="sd-roster-row" data-presence="online" style="--who: ${who(i)}"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="${["extra", "warning", "accent", "success", "pending"][i]}">${name.slice(0, 2)}</span></span><span class="sd-roster-name">${esc(name)}</span></button></li>`)
     .join("");
-  const empty = `<section class="sd-roster-group"><h3 class="sd-roster-head"><button aria-expanded="false"><span class="sd-roster-label">Guests</span><span class="sd-roster-count"><b>0</b> / 0</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"><path d="M4 6l4 4 4-4"/></svg></button></h3></section>`;
+  const empty = `<section class="sd-roster-group"><h3 class="sd-roster-head"><button aria-expanded="false"><span class="sd-roster-label">Guests</span><span class="sd-roster-count"><b>0</b> / 0</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button></h3></section>`;
   const emailRows = WORST.emails
     .map((email) => `<li><button class="sd-roster-row"><span class="sd-roster-avatar" data-unresolved>7f</span><span class="sd-roster-name">${esc(email)}<span class="sd-roster-sub">${esc(email)}</span></span></button></li>`)
     .join("");
   const counts = WORST.counts.map((n) => `<span class="sd-badge-count" data-tone="danger">${n}</span>`).join("");
   return [
     block("worst-people-items", "Worst data · items, presence, counts", `${panel(`<div class="sd-item-group">Online <span>5</span></div>${rows}${missing}`)}${panel(`<div class="sd-cluster" style="--gap: 18px">${counts}</div>`)}`, "Long, one-letter and non-Latin names; a sub that is an unbreakable email; a missing sub and time; an empty avatar. Nothing here should spill out of its row."),
-    block("worst-people-roster", "Worst data · roster", panel(`<div class="sd-roster"><section class="sd-roster-group"><h3 class="sd-roster-head"><button aria-expanded="true"><span class="sd-roster-label">Members</span><span class="sd-roster-count"><b>5</b> / 1284</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"><path d="M4 6l4 4 4-4"/></svg></button></h3><ul>${roster}${emailRows}</ul></section>${empty}</div>`), "Long names and an unresolved row whose name and sub are both a long email; a group with no rows."),
+    block("worst-people-roster", "Worst data · roster", panel(`<div class="sd-roster"><section class="sd-roster-group"><h3 class="sd-roster-head"><button aria-expanded="true"><span class="sd-roster-label">Members</span><span class="sd-roster-count"><b>5</b> / 1284</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button></h3><ul>${roster}${emailRows}</ul></section>${empty}</div>`), "Long names and an unresolved row whose name and sub are both a long email; a group with no rows."),
   ];
 }
 
 
 function worstRows() {
   const rows = WORST.names
-    .map((name, i) => `<article class="sd-row"${i === 1 ? ' data-tone="danger" data-edge' : ""}><div class="sd-row-body"><p class="sd-row-title">${esc(name)} — ${esc(WORST.nonLatin[i % WORST.nonLatin.length])}</p><p class="sd-meta"><span>${esc(WORST.emails[i % WORST.emails.length])}</span><span>07:57</span><span data-tone="${i === 1 ? "danger" : "pending"}">${WORST.counts[i % WORST.counts.length]}</span></p></div></article>`)
+    .map((name, i) => `<article class="sd-row"${i === 1 ? ' data-tone="danger"' : ""}><div class="sd-row-body"><p class="sd-row-title">${esc(name)} — ${esc(WORST.nonLatin[i % WORST.nonLatin.length])}</p><p class="sd-meta"><span>${esc(WORST.emails[i % WORST.emails.length])}</span><span>07:57</span><span data-tone="${i === 1 ? "danger" : "pending"}">${WORST.counts[i % WORST.counts.length]}</span></p></div></article>`)
     .join("");
   const unbreakable = `<article class="sd-row"><div class="sd-row-body"><p class="sd-row-title">${esc(WORST.unbreakable[0])}</p><p class="sd-meta"><span>Support</span></p></div></article>`;
   return [block("worst-rows", "Worst data · rows", `${panel(`<div class="sd-checks">${rows}</div>`)}${panel(`<div class="sd-checks">${unbreakable}</div>`)}`, "Titles that mix a long name with non-Latin text, a meta line that is an unbreakable email, counts of 0, 1 and 1284, and a title that is one long token.")];

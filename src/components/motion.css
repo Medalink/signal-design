@@ -8,18 +8,9 @@
 
 @layer components {
   /*
-   * Hover shimmer: the text dims, a band of its own color pushed toward
-   * --sd-flash (lighter on dark themes, darker on light) sweeps across it
-   * from left to right, and the text settles on its hover color behind the
-   * band. Every color comes from the text's own, so a toned button sweeps in
-   * its tone. Once per hover. The band is clipped to the glyphs, so
-   * icons, borders and hover backgrounds stay as they are. Off with
-   * prefers-reduced-motion (base layer).
-   *
    * The band's place is the progress --sd-sweep: 0 has it just past the right
    * edge with all the text dim, 1 has it gone past the left with all the text
    * settled. Tune it on any element or ancestor:
-   *   --sd-sweep-duration  how long one sweep takes (1s; 1.4s on links)
    *   --sd-sweep-easing    progress over time: linear(0, 0.7 30%, 1) runs the
    *                        first 70% in 30% of the time, then slows
    * A sweep plays to the end after the pointer leaves: the JS sets
@@ -39,7 +30,7 @@
 
   /* Links, navigation included, and link buttons. */
   :where(a[href], .sd-btn-link) {
-    --_sd-sweep-base: 1.4s;
+    --_sd-sweep-base: 700ms;
   }
 
   /* One line per link and button the shimmer covers, written out so the browser
@@ -80,11 +71,14 @@
        90% puts the band's front edge on the right edge, 10% its back edge
        on the left, so every step of progress moves something. */
     background-image:
-      linear-gradient(
-        90deg,
-        currentColor 0 40%,
-        color-mix(in oklab, currentColor 50%, var(--sd-flash)) 50%,
-        color-mix(in oklab, currentColor 55%, transparent) 60% 100%
+      var(
+        --_sd-sweep-image,
+        linear-gradient(
+          90deg,
+          currentColor 0 40%,
+          color-mix(in oklab, currentColor 50%, var(--sd-flash)) 50%,
+          color-mix(in oklab, currentColor 55%, transparent) 60% 100%
+        )
       ),
       linear-gradient(transparent, transparent) !important;
     background-size: 300% 100%, auto !important;
@@ -120,11 +114,14 @@
     .sd-sidebar-group > :where(summary):hover:hover,
     :where(a):not([class]):hover:hover {
       background-image:
-      linear-gradient(
-        90deg,
-        currentColor 0 40%,
-        color-mix(in oklab, currentColor 50%, var(--sd-flash)) 50%,
-        color-mix(in oklab, currentColor 55%, transparent) 60% 100%
+      var(
+        --_sd-sweep-image,
+        linear-gradient(
+          90deg,
+          currentColor 0 40%,
+          color-mix(in oklab, currentColor 50%, var(--sd-flash)) 50%,
+          color-mix(in oklab, currentColor 55%, transparent) 60% 100%
+        )
       ),
       linear-gradient(transparent, transparent) !important;
       background-size: 300% 100%, auto !important;
@@ -160,8 +157,16 @@
   .sd-seg > :where(label):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
   .sd-sidebar-group > :where(summary):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
   :where(a):not([class]):not([data-sd-sweep="progress"]):is([data-sd-sweeping]):is([data-sd-sweeping]),
-  [data-sd-sweeping] {
-    animation: sd-sweep-progress var(--sd-sweep-duration, var(--_sd-sweep-base, 1s)) var(--sd-sweep-easing, linear) 1;
+  [data-sd-sweeping]:not([data-sd-sweep="progress"]) {
+    --_sd-sweep-image: linear-gradient(
+      90deg,
+      currentColor 0 40%,
+      color-mix(in oklab, currentColor 62%, transparent) 46%,
+      color-mix(in oklab, currentColor 50%, var(--sd-flash)) 50%,
+      color-mix(in oklab, currentColor 62%, transparent) 54%,
+      currentColor 60% 100%
+    );
+    animation: sd-sweep-progress var(--sd-sweep-duration, var(--_sd-sweep-base, 500ms)) var(--sd-sweep-easing, linear) 1;
   }
   @media (hover: hover) {
     .sd-nav :where(a):not([data-sd-sweep="progress"]):hover:hover,
@@ -188,7 +193,15 @@
     .sd-seg > :where(label):not([data-sd-sweep="progress"]):hover:hover,
     .sd-sidebar-group > :where(summary):not([data-sd-sweep="progress"]):hover:hover,
     :where(a):not([class]):not([data-sd-sweep="progress"]):hover:hover {
-      animation: sd-sweep-progress var(--sd-sweep-duration, var(--_sd-sweep-base, 1s)) var(--sd-sweep-easing, linear) 1;
+      --_sd-sweep-image: linear-gradient(
+        90deg,
+        currentColor 0 40%,
+        color-mix(in oklab, currentColor 62%, transparent) 46%,
+        color-mix(in oklab, currentColor 50%, var(--sd-flash)) 50%,
+        color-mix(in oklab, currentColor 62%, transparent) 54%,
+        currentColor 60% 100%
+      );
+      animation: sd-sweep-progress var(--sd-sweep-duration, var(--_sd-sweep-base, 500ms)) var(--sd-sweep-easing, linear) 1;
     }
   }
 
@@ -535,8 +548,17 @@
   .sd-glints[data-sticky] {
     position: sticky;
     display: block;
+    float: left;
+    float: inline-start;
+    flex: none;
+    align-self: flex-start;
+    justify-self: start;
     inset: auto;
+    grid-column: 1 / -1;
+    width: 100%;
     height: 0;
+    margin-block-end: calc(-1 * var(--sd-glints-gap-block, 0px)) !important;
+    margin-inline-end: calc(-100% - var(--sd-glints-gap-inline, 0px)) !important;
     overflow: visible;
   }
   .sd-glints-box {

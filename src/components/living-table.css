@@ -75,11 +75,8 @@
     overflow-wrap: anywhere;
     align-content: center;
   }
-  /* The head sits a step off the body so it reads as a band; rows are
-     separated by spacing, and a wide table by a faint zebra. */
   .sd-living-table[data-mounted] thead th {
     padding-inline: 12px;
-    background: var(--sd-tone-2);
   }
   .sd-living-table[data-mounted] tbody tr:not(.sd-living-table-group) {
     transition: background-color var(--sd-motion-fast) var(--ease-out);

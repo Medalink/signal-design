@@ -1,6 +1,6 @@
 export const page = "messages";
 
-/** Message edges: --edge for the author, state edges over it in a fixed order, the grey own edge (no fill) and the selected fill. */
+/** Message states: no row draws a start edge; a mentioned, current or selected row takes a fill and an own row takes none. */
 export default async function checkMessageStates(page, where, fail) {
   const got = await page.evaluate(() => {
     const block = document.getElementById("conversation-message-edges-and-selection");
@@ -20,23 +20,19 @@ export default async function checkMessageStates(page, where, fail) {
       for (const [k, v] of Object.entries(attrs)) k.startsWith("--") ? m.style.setProperty(k, v) : m.setAttribute(k, v);
       block.append(m);
       const s = getComputedStyle(m);
-      const out = { edge: s.borderInlineStartColor, fill: s.backgroundColor };
+      const out = { edge: s.borderInlineStartWidth, fill: s.backgroundColor, inset: s.boxShadow };
       m.remove();
       return out;
     };
-    const role = { "--edge": "var(--sd-extra)" };
+    const clear = "rgba(0, 0, 0, 0)";
+    const states = [{}, { "data-own": "" }, { "data-mention": "" }, { "data-selected": "" }, { "aria-current": "true" }, { "data-editing": "" }, { "data-failed": "" }, { "data-failed": "", "aria-current": "true" }, { "--edge": "var(--sd-extra)" }];
     return {
-      author: make(role).edge === color("--sd-extra"),
-      plain: make({}).edge === "rgba(0, 0, 0, 0)",
-      mention: make({ ...role, "data-mention": "" }).edge === color("--sd-fg"),
-      selected: make({ ...role, "data-mention": "", "data-selected": "" }).edge === color("--sd-accent"),
-      current: make({ ...role, "data-selected": "", "aria-current": "true" }).edge === color("--sd-fg-subtle"),
-      failed: make({ ...role, "data-selected": "", "aria-current": "true", "data-failed": "" }).edge === color("--sd-danger"),
-      currentFalse: make({ ...role, "aria-current": "false" }).edge === color("--sd-extra"),
-      ownEdge: make({ ...role, "data-own": "" }).edge === color("--sd-line-strong"),
-      ownNoFill: make({ "data-own": "" }).fill === "rgba(0, 0, 0, 0)",
-      ownMention: make({ "data-own": "", "data-mention": "" }).edge === color("--sd-fg"),
-      ownSelected: make({ "data-own": "", "data-selected": "" }).edge === color("--sd-accent"),
+      noEdge: states.every((attrs) => make(attrs).edge === "0px" && make(attrs).inset === "none"),
+      plainNoFill: make({}).fill === clear,
+      ownNoFill: make({ "data-own": "" }).fill === clear,
+      mentionFill: make({ "data-mention": "" }).fill !== clear,
+      currentFill: make({ "aria-current": "true" }).fill !== clear,
+      currentFalse: make({ "aria-current": "false" }).fill === clear,
       selectedFill: make({ "data-own": "", "data-selected": "" }).fill === color("--sd-raised"),
     };
   });

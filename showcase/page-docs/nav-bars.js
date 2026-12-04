@@ -16,7 +16,7 @@ export default {
   ],
   usage: "&lt;nav class=\"sd-nav\" aria-label=\"Filters\"&gt;\n  &lt;a href=\"/all\" aria-current=\"page\"&gt;All&lt;/a&gt;\n  &lt;a href=\"/risk\"&gt;High risk&lt;/a&gt;\n&lt;/nav&gt;\n&lt;div class=\"sd-tabs\" role=\"tablist\" aria-label=\"Item detail\"&gt;\n  &lt;button role=\"tab\" id=\"t-overview\" aria-selected=\"true\" aria-controls=\"p-overview\"&gt;Overview&lt;/button&gt;\n  &lt;button role=\"tab\" id=\"t-checks\" aria-controls=\"p-checks\"&gt;Checks&lt;/button&gt;\n&lt;/div&gt;\n&lt;div class=\"sd-tabpanel\" role=\"tabpanel\" id=\"p-overview\" aria-labelledby=\"t-overview\"&gt;Summary.&lt;/div&gt;\n&lt;div class=\"sd-tabpanel\" role=\"tabpanel\" id=\"p-checks\" aria-labelledby=\"t-checks\" hidden&gt;Checks.&lt;/div&gt;",
   api: [
-    { name: "sd-nav", type: "class", desc: "A slim strip of uppercase links or buttons. Current is <code>aria-current</code>, <code>aria-selected=\"true\"</code>, or <code>aria-pressed=\"true\"</code>." },
+    { name: "sd-nav", type: "class", desc: "A slim strip of links or buttons. Current is <code>aria-current</code>, <code>aria-selected=\"true\"</code>, or <code>aria-pressed=\"true\"</code>." },
     { name: "sd-tabs, sd-tabpanel", type: "class", desc: "A tab list and its panels. A panel with <code>hidden</code> is not shown." },
     { name: "role=\"tab\"", type: "ARIA", desc: "A tab, with <code>aria-selected</code> for the chosen one and <code>aria-controls</code> naming its panel." },
     { name: "aria-orientation", type: "ARIA", def: "horizontal", desc: "<code>vertical</code> on a tablist also moves with Up and Down." },
@@ -24,10 +24,13 @@ export default {
     { name: "selectTab(tab)", type: "function", desc: "Selects a tab from code, updating <code>aria-selected</code>, <code>tabindex</code>, and the panels." },
     { name: "sd-breadcrumb", type: "class", desc: "An ordered list of crumbs. The current one carries <code>aria-current=\"page\"</code>." },
     { name: "sd-pagination", type: "class", desc: "Square page cells. The current page is <code>aria-current</code>; a <code>span</code> cell is a gap." },
-    { name: "sd-sidenav", type: "class", desc: "A list of links for a side panel. <code>sd-sidenav-group</code> is a caps heading between lists." },
+    { name: "sd-sidenav", type: "class", desc: "A list of links for a side panel. <code>sd-sidenav-group</code> is a heading between lists." },
     { name: "sd-count", type: "class", desc: "A small number in a link; <code>data-tone</code> colors it." },
     { name: "sd-topbar", type: "class", desc: "A bar at least 56px tall: <code>sd-wordmark</code>, an <code>sd-nav</code>, and <code>sd-topbar-end</code> for actions." },
     { name: "sd-statusbar", type: "class", desc: "A bar of key hints. <code>sd-statusbar-end</code> pushes one to the far edge, and <code>sd-statusbar-fixed</code> pins the bar to the bottom of the window." },
+    { name: "sd-statusbar-rail", type: "class", desc: "In an app shell's bottom bar: a cell as wide as the rail, holding one icon button or mark." },
+    { name: "sd-statusbar-start", type: "class", desc: "A group of <code>sd-statusbar-seg</code> facts and buttons at the left of the bottom bar." },
+    { name: "sd-statusbar-value", type: "class", desc: "A number in the text color beside its muted label in a segment." },
   ],
   keyboard: [
     ["Left / Right", "Moves to the previous or next tab and selects it, wrapping at the ends and skipping disabled tabs."],

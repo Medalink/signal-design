@@ -1,6 +1,6 @@
 ---
 name: Signal
-description: A square, monochrome design library with soft depth, where color is reserved for meaning.
+description: A quiet, monochrome design library with soft depth and soft-cornered controls, where color is reserved for meaning.
 colors:
   canvas: "#000000"
   surface: "#0a0a0a"
@@ -81,6 +81,9 @@ typography:
     lineHeight: 1.7
 rounded:
   none: "0px"
+  mark: "2px"
+  control: "4px"
+  round: "999px"
 spacing:
   unit: "4px"
   page-top: "56px"
@@ -92,7 +95,7 @@ components:
     backgroundColor: "transparent"
     textColor: "{colors.fg}"
     typography: "{typography.body}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     padding: "7px 16px"
     height: "34px"
   button-hover:
@@ -100,13 +103,13 @@ components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     padding: "7px 16px"
     height: "34px"
   button-ghost:
     backgroundColor: "transparent"
     textColor: "{colors.fg}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     padding: "7px 16px"
   button-link:
     backgroundColor: "transparent"
@@ -119,24 +122,24 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.fg}"
     typography: "{typography.body}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     padding: "6px 10px"
     height: "34px"
   badge:
     backgroundColor: "transparent"
     textColor: "{colors.fg-subtle}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.mark}"
     padding: "2px 7px"
   chip:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.fg}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     padding: "3px 10px"
     height: "28px"
   pill:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.fg-muted}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.control}"
     padding: "5px 12px"
   panel:
     backgroundColor: "transparent"
@@ -159,15 +162,16 @@ components:
 
 Signal is the black face of a lab instrument. At rest it is greys on near-black: quiet labels, numbers in a monospaced face, panels that sit a step above the surface behind them. Nothing is lit until something reads out. When a check passes, a job fails, a cost lands or a value is selected, one small mark lights in the one color that means that thing, and goes dark again when the state ends. The panel is the same on every app it is fitted to; Whisper, Publighter and Watcher differ in what they measure, not in how the readouts look.
 
-Parts are square and quiet, and they have a place in depth. A region is a tone; a card rests one step above it on a soft shadow; a menu floats above that; a dialog above everything. State changes the tone, the text or the step (a background steps from canvas to raised, a label brightens, a card that can be pressed rises under the pointer), never the shape. Density is that of a working tool: 34px controls, 16px body, uppercase tracked labels, content in a 720px column or a full app shell.
+Parts are quiet, and they have a place in depth. A region is a tone with square edges; a card rests one step above it on a soft shadow; a menu floats above that; a dialog above everything. A control a person presses or types into, a text label and an icon part have a soft corner from a three-step radius scale; what holds content is square. Sets of content are set apart by space: the gap between two groups is at least twice the gap inside one. A tile or card holds one thing, and its fill groups that thing's parts. State changes the tone, the text or the step (a background steps from canvas to raised, a label brightens, a card that can be pressed rises under the pointer), never the shape. Density is that of a working tool: 34px controls, 16px body, sentence-case labels, content in a 720px column or a full app shell.
 
-The system rejects the default look of neighboring kits: rounded corners, hand-written drop shadows, glass, glow and decorative color are all forbidden, and the `signal-design check` command fails a page that uses them. Depth comes only from the elevation scale.
+The system rejects the default look of neighboring kits: pill buttons, a radius picked per part, hand-written drop shadows, glass, glow and decorative color are all forbidden, and the `signal-design check` command fails a page that uses them. Depth comes only from the elevation scale and corners only from the radius scale.
 
 **Key Characteristics:**
-- Square corners everywhere, avatars and checkboxes included (0px).
+- Radius has roles: mark 2px, control 4px, round for a radio. Cards, menus, dialogs, regions, tables and small marks stay square.
+- Space groups content: 48px between regions, 24px between blocks, 12px between items. A tile or card holds one thing; cards do not nest.
 - Soft depth: tonal steps for regions, a four-step elevation scale for what sits above them. Lines only where they mean something.
 - Monochrome by default; six signal colors, each with one meaning.
-- One text face in two weights (400, 500); Source Code Pro for code and numbers; Literata only for long-form prose.
+- One text face in three weights (400 text, 500 labels and controls, 600 headings); Source Code Pro for code and numbers; Literata only for long-form prose.
 - Transitions of 80–200ms, each in a motion role (press, state, enter, exit, move); loops are allowed (the ornament sparkle, the typing squares, the rain while work runs).
 - Four themes from one set of role tokens: ink (default), graphite, paper, auto.
 
@@ -180,8 +184,8 @@ Near-black greys carry everything; six saturated signals are reserved for meanin
 
 ### Signals
 Each signal is a role, set through `data-tone` or a `--sd-*` token, and appears as a dot, an edge, a hairline border, a word or an 8% wash. Never as a large fill.
-- **Selection Cyan** (`--sd-accent`): selected, active, now: a selected message's edge, text marks and highlights, a resize grip while dragged or focused, the timeline's "now" line, an Active badge, the bar beside the current rail tile, the edge and corner of a chosen option card, the start edge of the command palette's active result. Focus rings and current nav links and tabs are Text, not cyan.
-- **Pass Green** (`--sd-success`): approved, passing, online, your position.
+- **Selection Cyan** (`--sd-accent`): selected, active, now: text marks and highlights, a resize grip while dragged or focused, the timeline's "now" line, an Active badge, the ring around the current rail tile, the edge and corner of a chosen option card, the start edge of the command palette's active result. Focus rings and current nav links and tabs are Text, not cyan.
+- **Pass Green** (`--sd-success`): approved, passing, your position.
 - **Risk Pink** (`--sd-danger`): irreversible, high risk, reject, invalid fields.
 - **Cost Orange** (`--sd-warning`): costly. A deep orange, warmer than the amber.
 - **Pending Amber** (`--sd-pending`): unproven, waiting, low confidence. A gold, and told from orange by shape too: its dot and status square are ringed with a centre pip, its badge edge is dashed.
@@ -234,7 +238,7 @@ On paper every signal takes its `-deep` value. The full per-theme set is in `ai/
 **Label/Mono Font:** Source Code Pro (bundled), through `--sd-font-mono`, for code, charts and numbers
 **Reading Font:** Literata (bundled), through `--sd-font-reading`, for prose read at length only
 
-**Character:** one plain system face does all interface work at two weights, so hierarchy comes from size, case, tracking and grey, never from boldness. The mono face is the instrument's readout.
+**Character:** one plain system face does all interface work at three weights, so hierarchy comes from size, weight and grey. Headings are semibold and tracked tight; nothing is bold and no label is set in capitals. The mono face is the instrument's readout.
 
 A font picker (`data-font`) can swap the text face for Leon Sans or Source Code Pro; code, charts and the rain stay mono, and Literata is unaffected.
 
@@ -245,12 +249,12 @@ A font picker (`data-font`) can swap the text face for Leon Sans or Source Code 
 - **Panel title** (400, 1.1875rem, 1.4, -0.025em, text color): a panel's or a row's title, in sentence case.
 - **Lead** (400, 1.1875rem, 1.55, muted): the sentence under a title.
 - **Body** (400, 1rem, 1.5): all running text and controls.
-- **Label** (400, 0.875rem, 0.12em, uppercase, subtle): section heads, field labels, badges, status lines.
+- **Label** (500, 0.875rem, sentence case, subtle): section heads, field labels, badges, status lines.
 - **Wordmark** (500, 0.90625rem, 0.28em, uppercase): the product name.
 - **Data** (Source Code Pro 400, 0.75rem, tabular): chart labels, counts, initials. Nothing is set smaller than 0.75rem.
 
 ### Named Rules
-**The Two Weights Rule.** Only 400 and 500 exist; `font-bold` resolves to 500. Medium is for the primary button, the wordmark and strong labels. Never reach for 600 or 700 in interface text.
+**The Three Weights Rule.** Only 400, 500 and 600 exist; `font-semibold` and `font-bold` resolve to 600. Regular is text, medium is labels, controls and strong text, semibold is headings and titles. Never reach for 700.
 
 **The Names Not Families Rule.** Set families through `font-sans`, `font-mono`, `font-reading` or their variables, never by name, so the font picker works.
 
@@ -264,7 +268,7 @@ Spacing runs on Tailwind's 4px unit. Controls are 34px tall (26px small); panels
 
 ## Elevation & Depth
 
-Regions are tonal: canvas, then surface, then the tone ladder (`--sd-tone-0` chrome, `-1` side panels, `-2` content, `-3` raised), each a small step lighter on dark themes. What sits above a region takes one of four elevation steps. Each step is two neutral shadows, a short contact shadow and a longer ambient one, tuned per theme. On paper a step also draws a faint rim so a white card reads on white. On ink and graphite, where black cannot darken black, a step adds a 1px glint on the top edge and a floating layer takes a faint light rim.
+Regions are tonal: canvas, then surface, then the tone ladder (`--sd-tone-0` chrome, `-1` side panels, `-2` content, `-3` raised), each a small step lighter on dark themes. What sits above a region takes one of four elevation steps. Each step is two neutral shadows, a short contact shadow and a longer ambient one, tuned per theme. A step draws no rim and no hairline: a raised part is told from what it sits on by a small tone step and the shadow. On paper a card is one tone step darker than the white content box.
 
 | Step | Token | What takes it |
 |---|---|---|
@@ -273,20 +277,20 @@ Regions are tonal: canvas, then surface, then the tone ladder (`--sd-tone-0` chr
 | 3 | `--sd-shadow-3` | A menu, popover, tooltip, toast, hovercard. `--sd-lift` is the older name. |
 | 4 | `--sd-shadow-4` | A dialog, the command panel, a sheet. |
 
-A plain button, chip, pill and flow job take `--sd-shadow-control`: a top glint on dark themes, a soft edge and a 1px drop on paper. Where a bar or panel meets what scrolls beside it, it takes an edge shadow (`--sd-edge-below`, `-above`, `-left`, `-right`). Tailwind's `shadow-sm` to `shadow-2xl` resolve to the four steps; its inset-shadow, drop-shadow and text-shadow utilities stay cleared.
+A plain button, chip, pill and flow job take `--sd-shadow-control`: a slight 1px drop. Where a bar or panel meets what scrolls beside it, it takes an edge shadow (`--sd-edge-below`, `-above`, `-left`, `-right`): a short soft falloff with no hard line. Tailwind's `shadow-sm` to `shadow-2xl` resolve to the four steps; its inset-shadow, drop-shadow and text-shadow utilities stay cleared.
 
 ### Named Rules
 **The Scale Only Rule.** Every shadow is a token from the scale. A hand-written `box-shadow`, a colored shadow, glow, glass and backdrop blur are forbidden. A higher step means closer to the reader and nothing else: do not raise a part to make it look important.
 
 ## Shapes
 
-Every corner is square. Every radius token resolves to 0, avatars and checkboxes included; presence dots and status marks are 6px squares. Lines are rare and 1px where they appear (a field's bottom edge, a badge, a toned button); emphasis moves to a 2–3px edge on one side (the current rail item's 2px fg bar, a selected message's start edge, a toned card's top edge). Forms are rectangles and lines; no circles and no notches. Even the parts named for round shapes (the counter pill, chips, avatars) are square.
+Corners come from the radius scale (2px, 4px and round) and belong to controls, text labels and icon parts; cards, menus, dialogs, regions, tables and rows are square, and the away and busy squares and status marks are 6px squares. Lines are rare and 1px where they appear (a field's bottom edge, a badge, a toned button); emphasis moves to a 2–3px edge on one side (the current rail item's 3px fg bar, a selected message's start edge, a toned card's top edge). Forms are rectangles and lines; no circles and no notches. The parts named for round shapes (the counter pill, chips, avatars) are squares with the control corner.
 
 ## Components
 
 ### Buttons
 Quiet fills that brighten under the pointer.
-- **Shape:** square (0px), no visible border on a plain button.
+- **Shape:** the control radius (4px), no visible border on a plain button.
 - **Default:** `--sd-field-fill` (the text color at 4% over whatever it sits on) with `--sd-shadow-control`, fg text, 34px tall, 7px 16px padding, 0.02em tracking.
 - **Hover / Focus:** the fill gains 6% of the text color over 120ms; the label shimmers once. Focus is a 1px fg outline 2px out. Pressed drops 1px.
 - **Primary:** filled with Instrument White, on-primary text, weight 500, no border; hover dims to 88% opacity. One per view.
@@ -295,26 +299,26 @@ Quiet fills that brighten under the pointer.
 - **Disabled / Busy:** disabled takes the label in `--sd-fg-faint` (4.5:1 or better in every theme) on a near-empty fill, with no tone or primary fill; busy dims to 70% and says so in words.
 
 ### Chips and Badges
-- **Chip:** a square token on `--sd-field-fill` with `--sd-shadow-control`, 28px tall, 3px 10px padding, fg text at 0.9375rem; a button chip shimmers on hover.
-- **Pill:** a square counter ("↑ 21 new above"): `--sd-field-fill` with `--sd-shadow-control`, muted uppercase text tracked 0.12em, tabular numbers.
-- **Badge:** uppercase label type, 0.1em tracking, 2px 7px padding, a hairline border at 45% of its tone (subtle grey by default), text in the tone, no fill. The solid badge fills with the tone, with canvas-colored medium text.
+- **Chip:** a token with the control radius on `--sd-field-fill` with `--sd-shadow-control`, 28px tall, 3px 10px padding, fg text at 0.9375rem; a button chip shimmers on hover.
+- **Pill:** a counter with the control radius ("↑ 21 new above"): `--sd-field-fill` with `--sd-shadow-control`, muted text in medium weight, tabular numbers.
+- **Badge:** sentence-case label in medium weight, 2px 7px padding, a fill of its tone at 14% (the field fill by default), text in the tone mixed 20% toward the text color so it keeps 4.5:1, no border (pending keeps a dashed edge). The solid badge fills with the tone, with canvas-colored medium text.
 - **Status:** a 6px square dot in the tone, then a word in muted text with tabular numbers.
 
 ### Cards / Containers
-- **Corner Style:** square (0px).
+- **Corner Style:** square. A card, panel, menu, popover, dialog, sheet and toast have no radius.
 - **Background:** `--sd-card` for cards and panels: the raised tone on dark themes, white on paper.
 - **Shadow Strategy:** the first elevation step at rest; the second under the pointer when the card can be pressed (see Elevation & Depth).
 - **Border:** none. Header, body and footer are set apart by type and spacing. A toned card colors only its top edge.
 - **Internal Padding:** 22px for panels.
 
 ### Inputs / Fields
-- **Style:** surface fill, 1px control-edge border (3:1), square, 34px tall, 6px 10px padding. Inputs are styled unclassed.
-- **Focus:** the border turns fg; no outline, no glow.
+- **Style:** surface fill, 1px control-edge border (3:1), the control radius (4px), 34px tall, 6px 10px padding. Inputs are styled unclassed.
+- **Focus:** the fill steps up (fg at 10% over the field fill) and the bottom edge stays; no glow. A `select` focused from the keyboard also takes the 1px fg outline, since it has no caret. An invalid field keeps its danger ring.
 - **Error / Disabled:** invalid fields take a Risk Pink border (`:user-invalid` or `aria-invalid`).
-- **Field:** an uppercase label above, the control, a faint hint below.
+- **Field:** a label above, the control, a faint hint below.
 
 ### Navigation
-- **Style:** grey. Slim nav is uppercase tracked words in subtle text; tabs are subtle text tracked 0.08em on a hairline, with a 1px fg line under the selected one; sidebar links and list items take a raised fill and a 2px fg start edge when current.
+- **Style:** grey. Slim nav is sentence-case words in subtle text; tabs are subtle text on a hairline, with a 1px fg line under the selected one; sidebar links and list items take a raised fill and a 2px fg start edge when current.
 - **States:** hover and current brighten to fg; navigation text is never colored. Current is marked with `aria-current`, `aria-selected` or `aria-pressed`, and the CSS keys on those attributes.
 - **Mobile:** the slim nav strip scrolls; the shell collapses its sidebar and swaps chrome at 768px.
 
@@ -331,7 +335,9 @@ Faint, still line art behind content (`data-sd-ornaments`): dust by default, or 
 
 ### Do:
 - **Do** read every color from a `--sd-*` role or its Tailwind utility, so all four themes work.
-- **Do** keep every corner square (0px), and keep a line 1px where one is needed.
+- **Do** take every corner from the radius scale, keep containers, regions and small marks square, and keep a line 1px where one is needed.
+- **Do** set groups apart with space, at least twice the gap between groups as inside one; a tile or card holds one thing.
+- **Do** write labels in sentence case, and set headings in semibold with tight tracking.
 - **Do** separate regions by tone (canvas, surface, the tone ladder) and what sits above them by an elevation step.
 - **Do** color only status, risk and selection, through `data-tone` and the six roles, as small marks.
 - **Do** use one primary button per view.
@@ -341,10 +347,12 @@ Faint, still line art behind content (`data-sd-ornaments`): dust by default, or 
 - **Do** copy markup from `ai/components.json` and run `signal-design check --a11y` on the result.
 
 ### Don't:
-- **Don't** use `rounded-*` or any `border-radius`, on avatars and checkboxes too.
+- **Don't** write a radius of your own (`rounded-[7px]`, `border-radius: 12px`), round a card, menu, dialog, bar, sidebar or table, or make a pill or circle of a button, chip or avatar.
+- **Don't** put a card inside a card, or a box around a whole page section.
+- **Don't** set a label in capitals with wide tracking (only a wordmark is), or use a weight above 600.
 - **Don't** write a `box-shadow` by hand, color a shadow, or use glow, glass or backdrop blur.
 - **Don't** color navigation, headings or icons, or use a hue directly (`text-pink`, `#ff3366`).
 - **Don't** fill a header, panel or region with a signal color; only a toned primary button and a solid badge are solid.
-- **Don't** use weights other than 400 and 500, or name a font family directly.
+- **Don't** name a font family directly.
 - **Don't** set interface text in Literata.
 - **Don't** build a custom dropdown, tooltip, modal, tabs or sidebar layout; use the native element plus Signal, and `sd-shell` for app frames.

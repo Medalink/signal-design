@@ -19,6 +19,7 @@ const html = (strings, ...values) =>
   strings.reduce((out, s, i) => out + s + (i < values.length ? String(values[i]).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`) : ""), "");
 const clock = (t) => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 const seconds = (v) => `${Number(v).toFixed(1)} s`;
+const capitalize = (word) => word[0].toUpperCase() + word.slice(1);
 
 const figure = $("machine");
 const byId = new Map(MACHINES.map((m) => [m.id, m]));
@@ -103,7 +104,7 @@ function renderInspector() {
   const hold = [spec.hold ?? 1].flat();
   const [lo, hi] = hold.length > 1 ? hold : [hold[0], hold[0]];
   const parts = [
-    html`<div class="ship-station"><span class="sd-badge">${spec.kind ?? "box"}</span><b>${spec.label ?? spec.id}</b></div>`,
+    html`<div class="ship-station"><span class="sd-badge">${capitalize(spec.kind ?? "box")}</span><b>${spec.label ?? spec.id}</b></div>`,
     `<dl class="sd-kv sd-kv-plain" id="station-counts"></dl>`,
   ];
   if (spec.kind === "source") {
@@ -119,7 +120,7 @@ function renderInspector() {
   const out = typeof spec.out === "object" && spec.out ? Object.entries(spec.out) : [];
   if (out.length > 1) {
     parts.push(`<h3 class="sd-label">Outcomes</h3>`);
-    for (const [key, o] of out) parts.push(range(`f-out-${key}`, `${key}${o.to ? ` → ${o.to}` : ""}`, o.weight ?? 1, 0, 20, 1, String));
+    for (const [key, o] of out) parts.push(range(`f-out-${key}`, `${capitalize(key)}${o.to ? ` → ${o.to}` : ""}`, o.weight ?? 1, 0, 20, 1, String));
   }
   if (!["source", "line", "sink"].includes(spec.kind)) {
     const latest = spec.queue === "latest";

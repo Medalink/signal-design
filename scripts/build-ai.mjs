@@ -72,7 +72,7 @@ const ATTRIBUTES = {
   "data-sd-key": "Clicks the element when this key combo is pressed (not while typing), e.g. \"a\", \"shift+n\", \"mod+k\".",
   "data-sd-tip": "Tooltip text shown on hover and focus.",
   "data-sd-tip-side": "Tooltip side: top, bottom, left or right.",
-  "data-sd-side": "Popover side: top, bottom, left or right.",
+  "data-sd-side": "Popover side: top, bottom, left, right, or start and end, which follow the text direction.",
   "data-sd-align": "Popover alignment: start, center or end.",
   "data-sd-anchor": "Positions a popover against this selector instead of its trigger.",
   "data-sd-copy": "Copies the text of the element matched by this selector and confirms with a toast. If copying is unavailable or denied, shows a danger toast asking the user to select the line instead.",
@@ -114,7 +114,7 @@ const ATTRIBUTES = {
   "data-sd-trigger": "Character that opens the suggestion list (default @). Several characters may be given (\"@#\").",
   "data-sd-trigger-start": "On the textarea: a character that opens the suggestion list only as the first character of the text (\"/\" for slash commands).",
   "data-sd-contextmenu": "Id of a menu opened at the pointer on right click, Shift+F10 or the menu key.",
-  "data-sd-follow": "On a feed scroller: keeps the newest row in view while the reader is at the bottom and runs the .sd-feed-jump bar after it.",
+  "data-sd-follow": "On a feed scroller: keeps the newest row in view while the reader is at the bottom and runs the .sd-feed-jump button after it.",
   "data-sd-reaction": "Reaction toggle with a count; fires sd:reaction.",
   "data-sd-poll": "Poll: choosing an option marks it and reveals the shares.",
   "data-sd-spoiler": "On an .sd-spoiler: click, Enter or Space toggles aria-expanded to reveal or hide its text; fires sd:spoiler.",
@@ -149,7 +149,7 @@ const ROLES = {
   primary: "Primary button background.",
   "on-primary": "Text on primary.",
   accent: "Signal: selected, active, now: the current rail tile's bar, a chosen option card, the palette's active result. Focus rings and current nav links use fg, not accent.",
-  success: "Signal: approved, passing, online.",
+  success: "Signal: approved, passing.",
   danger: "Signal: irreversible, risk, reject, errors.",
   warning: "Signal: costly.",
   pending: "Signal: unproven, waiting, low confidence.",
@@ -278,7 +278,15 @@ try {
           size: sizes,
           tracking,
         },
-        shape: { radius: { $type: "dimension", $value: "0px", $description: "Square corners everywhere. Never round." } },
+        shape: {
+          radius: Object.fromEntries(
+            [
+              ["mark", "A checkbox, switch, badge, count, kbd, tag, inline code."],
+              ["control", "A button, icon button, chip, pill, text field, avatar, rail tile, rail item, tooltip."],
+              ["round", "A radio."],
+            ].map(([step, use]) => [step, { $type: "dimension", $value: read(`--sd-radius-${step}`), $description: use }]),
+          ),
+        },
         motion: { "ease-out": { $type: "cubicBezier", $value: read("--ease-out") }, duration: { $type: "duration", $value: "120ms–200ms", $description: "State changes only." } },
       };
     },

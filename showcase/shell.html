@@ -62,6 +62,18 @@
           <button class="sd-btn sd-btn-sm" type="button" data-expand-all>Expand all</button>
         </header>
 
+        <div class="sd-field">
+          <span class="sd-field-label" id="bar-label">Bottom bar</span>
+          <div class="sd-seg sd-seg-wrap" role="group" aria-labelledby="bar-label" data-bar-choice>
+            <button type="button" value="off" aria-pressed="true">Off</button>
+            <button type="button" value="status" aria-pressed="false">Status line</button>
+            <button type="button" value="tools" aria-pressed="false">Tools</button>
+            <button type="button" value="keys" aria-pressed="false">Key hints</button>
+            <button type="button" value="metrics" aria-pressed="false">Metrics</button>
+            <button type="button" value="activity" aria-pressed="false">Activity</button>
+          </div>
+        </div>
+
         <section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Totals">
           <div class="sd-stat-box">
             <span class="sd-stat-label">Running</span>
@@ -119,13 +131,92 @@
     </div>
   </main>
 
-  <footer class="sd-statusbar sd-shell-status">
-    <span class="sd-status" data-tone="success">Live</span>
-    <span class="sd-statusbar-end"><span class="sd-fps" data-sd-fps data-sd-tip="Frame rate" data-sd-tip-side="top"><b>--</b> fps</span></span>
-  </footer>
-
   <div class="sd-shell-scrim" data-sd-shell="close"></div>
 </div>
+
+<template id="bar-status">
+  <footer class="sd-statusbar sd-shell-status">
+    <div class="sd-statusbar-rail">
+      <button class="sd-statusbar-seg" type="button" popovertarget="bar-notices" aria-haspopup="menu" aria-label="Notifications, 2" data-sd-tip="Notifications" data-sd-tip-side="top"><i data-ic="bell"></i></button>
+    </div>
+    <div class="sd-statusbar-start">
+      <span class="sd-statusbar-seg sd-status" data-tone="success"><span data-bar="health">All clear<span class="max-lg:hidden"> · no outages, services healthy, no jobs running</span></span></span>
+    </div>
+    <div class="sd-statusbar-end">
+      <span class="sd-statusbar-seg"><span class="sd-badge" data-tone="success">API</span><span class="sd-badge" data-tone="success">DB</span><span class="sd-badge" data-tone="pending">Queue</span></span>
+      <span class="sd-statusbar-seg"><span class="sd-fps" data-sd-fps data-sd-tip="Frame rate" data-sd-tip-side="top"><b>--</b> FPS</span></span>
+      <span class="sd-statusbar-seg max-lg:hidden">v2.3.2</span>
+    </div>
+  </footer>
+  <div class="sd-popover" id="bar-notices" popover data-sd-side="top" aria-label="Notifications">
+    <div class="sd-menu" role="menu" aria-label="Notifications">
+      <div class="sd-menu-label" role="presentation">Notifications</div>
+      <button type="button" role="menuitem">storefront became unhealthy</button>
+      <button type="button" role="menuitem">blog-db finished a backup</button>
+      <button type="button" role="menuitem">Mark all as read</button>
+    </div>
+  </div>
+</template>
+
+<template id="bar-tools">
+  <footer class="sd-statusbar sd-shell-status">
+    <div class="sd-statusbar-start">
+      <span class="sd-statusbar-seg sd-status" data-tone="success" data-bar="live-status">Live</span>
+      <button class="sd-statusbar-seg" type="button" aria-pressed="false" data-bar-act="live"><i data-ic="pause"></i>Pause updates</button>
+      <button class="sd-statusbar-seg" type="button" aria-pressed="false" data-bar-act="expand"><i data-ic="expand"></i>Expand all</button>
+      <button class="sd-statusbar-seg" type="button" aria-pressed="false" data-bar-act="dense"><i data-ic="list-bullet"></i>Compact rows</button>
+    </div>
+    <div class="sd-statusbar-end">
+      <span class="sd-statusbar-seg"><span class="sd-fps" data-sd-fps data-sd-tip="Frame rate" data-sd-tip-side="top"><b>--</b> FPS</span></span>
+    </div>
+  </footer>
+</template>
+
+<template id="bar-keys">
+  <footer class="sd-statusbar sd-shell-status">
+    <div class="sd-statusbar-start">
+      <button class="sd-statusbar-seg" type="button" data-bar-act="expand" data-sd-key="e"><kbd>E</kbd> Expand all</button>
+      <button class="sd-statusbar-seg" type="button" data-bar-act="live" data-sd-key="l"><kbd>L</kbd> Pause updates</button>
+      <button class="sd-statusbar-seg" type="button" data-sd-theme-cycle><kbd>Shift T</kbd> Theme</button>
+    </div>
+    <div class="sd-statusbar-end">
+      <span class="sd-statusbar-seg sd-status" data-tone="success">Connected</span>
+      <span class="sd-statusbar-seg max-lg:hidden">38 ms</span>
+    </div>
+  </footer>
+</template>
+
+<template id="bar-metrics">
+  <footer class="sd-statusbar sd-shell-status">
+    <div class="sd-statusbar-rail">
+      <span class="sd-statusbar-seg" role="img" aria-label="Host healthy"><span class="sd-dot" data-tone="success" data-bar="host-dot"></span></span>
+    </div>
+    <div class="sd-statusbar-start">
+      <span class="sd-statusbar-seg sd-status" data-tone="success" data-bar="running">0 of 0 running</span>
+      <span class="sd-statusbar-seg">CPU <span class="sd-statusbar-value" data-bar="cpu">0%</span></span>
+      <span class="sd-statusbar-seg">Memory <span class="sd-statusbar-value" data-bar="memory">0 GiB</span></span>
+      <span class="sd-statusbar-seg max-md:hidden">Orphaned <span class="sd-statusbar-value" data-bar="orphans">0</span></span>
+    </div>
+    <div class="sd-statusbar-end">
+      <span class="sd-statusbar-seg max-lg:hidden">Synced <span class="sd-statusbar-value" data-bar="synced">now</span></span>
+    </div>
+  </footer>
+</template>
+
+<template id="bar-activity">
+  <footer class="sd-statusbar sd-shell-status">
+    <div class="sd-statusbar-rail">
+      <button class="sd-statusbar-seg" type="button" aria-pressed="false" aria-label="Pause the job" data-bar-act="job" data-sd-tip="Pause the job" data-sd-tip-side="top"><i data-ic="pause"></i></button>
+    </div>
+    <div class="sd-statusbar-start">
+      <span class="sd-statusbar-seg sd-status" data-tone="pending" data-bar="job-name">Pulling node:22-alpine</span>
+      <span class="sd-statusbar-seg"><span class="sd-progress" role="progressbar" aria-label="Job progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-bar="job-bar"></span><span class="sd-statusbar-value" data-bar="job-pct">0%</span></span>
+    </div>
+    <div class="sd-statusbar-end">
+      <span class="sd-statusbar-seg"><span class="sd-avatar-stack" role="img" aria-label="Maya, Kai and Leo are online"><span class="sd-avatar sd-avatar-sm" data-tone="success">MA</span><span class="sd-avatar sd-avatar-sm" data-tone="extra">KA</span><span class="sd-avatar sd-avatar-sm" data-tone="accent">LE</span></span>3 online</span>
+    </div>
+  </footer>
+</template>
 
 <dialog class="sd-dialog sd-dialog-sm" id="confirm-remove" aria-labelledby="confirm-remove-h">
   <header class="sd-dialog-head"><span id="confirm-remove-h" data-confirm-title></span></header>

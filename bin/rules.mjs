@@ -7,10 +7,17 @@
  */
 
 /** Every rule the gate checks, by the name a finding, --skip and data-sd-check-ignore use. */
-export const RULES = ["corners", "shadows", "type", "color", "nav-color", "primary", "label", "hover", "overflow", "shift", "fonts", "console", "a11y"];
+export const RULES = ["corners", "shadows", "type", "color", "nav-color", "primary", "label", "hover", "overflow", "shift", "fonts", "console", "a11y", "target", "transition", "zoom", "scheme"];
+
+/** The smallest hit area, in px, the target rule accepts on a fine pointer and on a coarse one (WCAG 2.5.8 and the phone pass). */
+export const TARGET_MIN = 24;
+export const TARGET_MIN_COARSE = 44;
 
 /**
- * Rounded corners (corners) and blurred shadows (shadows) anywhere on the page.
+ * Corners off the radius scale (corners) and blurred shadows (shadows) anywhere on the page.
+ * A corner passes when it is 0, the resolved value of --sd-radius-mark, -control
+ * or -round, a percentage of 50 or more, or at least half the element's shorter
+ * side (a circle or a stadium).
  * The blurred parts Signal itself draws (the elevation steps and edge shadows) are read
  * off the tokens, per theme holder, since a subtree with data-theme resolves
  * them to its own colors, and allowed. A shadow in transition is judged by
@@ -22,6 +29,27 @@ export function sweep() {
   const describe = (el) =>
     el.tagName.toLowerCase() + (el.id ? `#${el.id}` : "") + (el.className && typeof el.className === "string" ? `.${el.className.trim().split(/\s+/).join(".")}` : "");
   const landing = (el) => el.getAnimations().find((a) => a.transitionProperty === "box-shadow" && a.playState === "running")?.effect.getKeyframes().at(-1)?.boxShadow;
+  const scale = (() => {
+    const probe = document.createElement("i");
+    probe.style.display = "none";
+    document.documentElement.append(probe);
+    const values = new Set();
+    for (const token of ["mark", "control", "round"]) {
+      probe.style.borderRadius = `var(--sd-radius-${token})`;
+      values.add(getComputedStyle(probe).borderTopLeftRadius);
+    }
+    probe.remove();
+    return values;
+  })();
+  const offScale = (value, el, s) => {
+    const rect = el.getBoundingClientRect();
+    const shorter = Math.min(parseFloat(s.width) || rect.width, parseFloat(s.height) || rect.height);
+    const parts = value.split(" ");
+    const full = (part) => (part.endsWith("%") ? parseFloat(part) >= 50 : parseFloat(part) >= shorter / 2);
+    if (parts.every(full)) return false;
+    if (new Set(parts).size > 1) return true;
+    return !(parseFloat(parts[0]) === 0 || scale.has(parts[0]));
+  };
   const allowed = new Map();
   for (const holder of [...new Set([document.documentElement, ...document.querySelectorAll("[data-theme]")])]) {
     const probe = document.createElement("i");
@@ -39,8 +67,9 @@ export function sweep() {
       const s = getComputedStyle(el, pseudo);
       if (pseudo && (s.content === "none" || s.content === "normal")) continue;
       const where = describe(el) + (pseudo || "");
-      for (const corner of skipCorners ? [] : ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomLeftRadius", "borderBottomRightRadius"]) {
-        if (s[corner] !== "0px") bad.push(`corners: ${where}: rounded corner ${s[corner]} (Signal is square)`);
+      const radii = skipCorners ? [] : [...new Set(["borderTopLeftRadius", "borderTopRightRadius", "borderBottomLeftRadius", "borderBottomRightRadius"].map((corner) => s[corner]))];
+      for (const value of radii) {
+        if (offScale(value, el, s)) bad.push(`corners: ${where}: radius ${value} is not on the radius scale (use --sd-radius-mark, -control or -round)`);
       }
       const shadow = skipShadows || s.boxShadow === "none" ? "none" : ((!pseudo && landing(el)) || s.boxShadow);
       if (shadow !== "none") {
@@ -57,13 +86,18 @@ export function sweep() {
 }
 
 /**
- * Text uses two weights and the families Signal sets (type). The weights are
- * 400 and 500, plus 600 in the reading face. The family is whichever of
+ * Text uses the weights, families and sizes Signal sets (type). The weights are 400,
+ * 500 and 600, in any face. The family is whichever of
  * --sd-font-sans, --sd-font-mono and --sd-font-reading is set on the element,
  * which a data-font on a subtree can change, so each is read there.
+ * No text is under 12px, and navigation, buttons, fields and their labels are at
+ * least 14px. A key hint, badge or count inside one of those is a mark, so it
+ * keeps the 12px floor.
  */
-export function typeRule() {
+export function typeRule(floor = { text: 12, control: 14 }) {
   const found = new Set();
+  const control = "nav a, .sd-sidebar-link, .sd-rail-item, [role=tab], .sd-breadcrumb a, [role=menuitem], .sd-btn, .sd-field-label";
+  const mark = 'kbd, .sd-kbd, [class*="sd-badge"], .sd-count, .sd-avatar';
   const ignored = (el, rule) => !!el.closest(`[data-sd-check-ignore~="${rule}"]`);
   const describe = (el) =>
     el.tagName.toLowerCase() + (el.id ? `#${el.id}` : "") + (el.getAttribute("class")?.trim() ? `.${el.getAttribute("class").trim().split(/\s+/).slice(0, 3).join(".")}` : "");
@@ -79,7 +113,12 @@ export function typeRule() {
     const face = ["sans", "mono", "reading"].find((name) => norm(s.getPropertyValue(`--sd-font-${name}`)) === family);
     if (!face) found.add(`type: ${describe(el)}: font-family "${s.fontFamily.split(",")[0].replace(/["']/g, "").trim()}" (set it with font-sans or font-mono)`);
     const weight = parseInt(s.fontWeight, 10);
-    if (!(weight === 400 || weight === 500 || (weight === 600 && face === "reading"))) found.add(`type: ${describe(el)}: font-weight ${s.fontWeight} (Signal uses 400 and 500)`);
+    if (weight !== 400 && weight !== 500 && weight !== 600) found.add(`type: ${describe(el)}: font-weight ${s.fontWeight} (Signal uses 400, 500 and 600)`);
+    const size = parseFloat(s.fontSize);
+    if (!size || el.closest('[role="img"]')) continue;
+    if (size < floor.text) found.add(`type: ${describe(el)}: font-size ${s.fontSize} (no text under ${floor.text}px)`);
+    else if (size < floor.control && (el.matches(field) || el.closest(control)) && !el.closest(mark))
+      found.add(`type: ${describe(el)}: font-size ${s.fontSize} (navigation, buttons, fields and labels are at least ${floor.control}px)`);
   }
   return [...found];
 }
@@ -359,7 +398,183 @@ export function hoverRule() {
   return [...found];
 }
 
-/** Source Code Pro faces after loading: ["400:loaded", "600:loaded", …]. The local() fallback faces are left out; they have nothing to load. */
+/**
+ * A control needs a hit area of at least `min` by `min` px (target): 24 by
+ * default (WCAG 2.5.8), 44 on the phone pass. The hit area is what answers
+ * elementFromPoint along the control's own centre lines, so a pseudo-element
+ * that extends the control counts and a bigger drawing is not needed; a
+ * checkbox counts its label. Pass the minimum as the argument of page.evaluate.
+ * Anything inline in a sentence (a link, a mark, a spoiler) is exempt, as
+ * WCAG 2.5.8 allows, since the line of text sets its size; so are disabled controls and ones that something covers at their centre.
+ * A control cut by the viewport edge or a sticky bar is measured again at the
+ * centre of the viewport.
+ */
+export function targetRule(min = 24) {
+  const found = [];
+  const describe = (el) =>
+    el.tagName.toLowerCase() + (el.id ? `#${el.id}` : "") + (el.getAttribute("class")?.trim() ? `.${el.getAttribute("class").trim().split(/\s+/).slice(0, 3).join(".")}` : "");
+  const selector =
+    'a[href], button, input:not([type=hidden]), select, textarea, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="switch"], [role="checkbox"], [role="radio"]';
+  const CAP = 60;
+  const saved = new Map();
+  const [x0, y0] = [scrollX, scrollY];
+  for (const el of document.querySelectorAll(selector)) {
+    if (!el.getClientRects().length || el.matches(":disabled") || el.getAttribute("aria-disabled") === "true" || el.closest('[data-sd-check-ignore~="target"], [inert]')) continue;
+    const s = getComputedStyle(el);
+    if (s.visibility === "hidden" || s.pointerEvents === "none") continue;
+    if (s.display === "inline" && [...el.parentNode.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const own = (hit) => !!hit && (hit === el || el.contains(hit) || [...(el.labels ?? [])].some((l) => l.contains(hit)));
+    const inView = (r) => r.left + r.width / 2 >= 0 && r.top + r.height / 2 >= 0 && r.left + r.width / 2 < innerWidth && r.top + r.height / 2 < innerHeight;
+    const centre = () => {
+      for (let p = el.parentElement; p; p = p.parentElement) if (!saved.has(p) && (p.scrollTop || p.scrollLeft || p.scrollHeight > p.clientHeight || p.scrollWidth > p.clientWidth)) saved.set(p, [p.scrollLeft, p.scrollTop]);
+      el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+    };
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      if (!inView(r) || !own(document.elementFromPoint(cx, cy))) return null;
+      if (r.width >= min && r.height >= min) return [min, min];
+      const reach = (dx, dy) => {
+        let n = 0;
+        while (n < CAP) {
+          const x = cx + dx * (n + 1);
+          const y = cy + dy * (n + 1);
+          if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight || !own(document.elementFromPoint(x, y))) break;
+          n++;
+        }
+        return n;
+      };
+      return [reach(-1, 0) + reach(1, 0) + 1, reach(0, -1) + reach(0, 1) + 1];
+    };
+    const short = (size) => !!size && (size[0] < min || size[1] < min);
+    let centred = !inView(el.getBoundingClientRect());
+    if (centred) centre();
+    let size = measure();
+    if (short(size) && !centred) {
+      centre();
+      size = measure();
+    }
+    if (short(size)) found.push(`target: ${describe(el)}: hit area ${size[0]} by ${size[1]}px (needs ${min} by ${min}; grow it with a pseudo-element, not a bigger drawing)`);
+  }
+  for (const [p, [left, top]] of saved) p.scrollTo({ left, top, behavior: "instant" });
+  scrollTo({ left: x0, top: y0, behavior: "instant" });
+  return found;
+}
+
+/**
+ * Never `transition: all` (transition). A style rule that sets
+ * transition-property to all, by the longhand or by a shorthand that leaves
+ * the property out, animates every property, layout ones included. Like the
+ * hover rule it reads the style sheets, so it runs once per URL, and skips a
+ * sheet from another origin.
+ */
+export function transitionRule() {
+  const found = new Set();
+  const topLevel = (text, separator) => {
+    const parts = [];
+    let depth = 0;
+    let start = 0;
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === "(") depth++;
+      else if (text[i] === ")") depth--;
+      else if (depth === 0 && separator.test(text[i])) {
+        if (i > start) parts.push(text.slice(start, i));
+        start = i + 1;
+      }
+    }
+    if (start < text.length) parts.push(text.slice(start));
+    return parts.map((part) => part.trim()).filter(Boolean);
+  };
+  const keywords = /^(ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end|normal|allow-discrete|none|initial|inherit|unset|revert|revert-layer)$/;
+  const implicitAll = (shorthand) =>
+    !!shorthand &&
+    topLevel(shorthand, /,/).some((item) => {
+      const words = topLevel(item, /\s/);
+      if (words.length === 1 && words[0] === "none") return false;
+      const named = words.find((word) => /^-?[a-z_-][\w-]*$/i.test(word) && !keywords.test(word.toLowerCase()));
+      return !named || named === "all";
+    });
+  const walk = (rules, where) => {
+    for (const rule of rules) {
+      if (rule.type === CSSRule.STYLE_RULE) {
+        const property = rule.style.getPropertyValue("transition-property").trim();
+        const shorthand = rule.style.getPropertyValue("transition").trim();
+        if ((property && property.split(",").some((part) => part.trim() === "all")) || (!property && implicitAll(shorthand))) {
+          found.add(`transition: ${rule.selectorText.replace(/\s+/g, " ").slice(0, 100)} in ${where} transitions every property (list the properties: transition: background-color var(--sd-motion-fast) ...)`);
+        }
+        if (rule.cssRules?.length) walk(rule.cssRules, where);
+      } else if (rule.cssRules) walk(rule.cssRules, where);
+    }
+  };
+  for (const sheet of [...document.styleSheets, ...document.adoptedStyleSheets]) {
+    let rules;
+    try {
+      rules = sheet.cssRules;
+    } catch {
+      continue;
+    }
+    walk(rules, sheet.href ?? "inline style");
+  }
+  return [...found];
+}
+
+/**
+ * A page must not disable zoom (zoom): a viewport meta with user-scalable=no
+ * (or 0) or a maximum-scale under 2 stops people with low vision enlarging it
+ * (WCAG 1.4.4).
+ */
+export function zoomRule() {
+  const found = [];
+  for (const meta of document.querySelectorAll('meta[name="viewport" i]')) {
+    if (meta.closest('[data-sd-check-ignore~="zoom"]')) continue;
+    const content = (meta.getAttribute("content") ?? "").toLowerCase();
+    const props = Object.fromEntries(content.split(/[,;]/).map((part) => part.split("=").map((x) => x.trim())).filter(([name]) => name));
+    const scale = parseFloat(props["maximum-scale"]);
+    if (props["user-scalable"] === "no" || props["user-scalable"] === "0") found.push(`zoom: meta viewport "${content}" sets user-scalable=${props["user-scalable"]} (let people zoom)`);
+    else if (scale < 2) found.push(`zoom: meta viewport "${content}" sets maximum-scale=${props["maximum-scale"]} (allow at least 2, or leave it out)`);
+  }
+  return found;
+}
+
+/**
+ * color-scheme must match the theme (scheme). The browser draws native
+ * scrollbars, form controls and the select picker from the root's computed
+ * color-scheme, so a dark page needs dark and a light page must not be dark
+ * only. "light dark" follows the OS and is accepted. Every element with
+ * data-theme and an opaque background is read too.
+ */
+export function schemeRule() {
+  const found = [];
+  const ctx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+  const describe = (el) =>
+    el.tagName.toLowerCase() + (el.id ? `#${el.id}` : "") + (el.getAttribute("class")?.trim() ? `.${el.getAttribute("class").trim().split(/\s+/).slice(0, 3).join(".")}` : "");
+  const luma = (value) => {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = "#010203";
+    ctx.fillStyle = value;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    return a < 255 || (r === 1 && g === 2 && b === 3) ? null : (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  };
+  const html = document.documentElement;
+  for (const el of new Set([html, ...document.querySelectorAll("[data-theme]")])) {
+    if (el.closest('[data-sd-check-ignore~="scheme"]')) continue;
+    let l = luma(getComputedStyle(el).backgroundColor);
+    if (l === null && el === html) l = luma(getComputedStyle(document.body).backgroundColor) ?? 1;
+    if (l === null) continue;
+    const words = getComputedStyle(el).colorScheme.split(/\s+/).filter((w) => w && w !== "only" && w !== "normal");
+    const dark = words.includes("dark");
+    const light = words.includes("light");
+    if (dark && light) continue;
+    const shown = getComputedStyle(el).colorScheme;
+    if (l < 0.5 && !dark) found.push(`scheme: ${describe(el)}: color-scheme is "${shown}" on a dark background (set color-scheme: dark; native scrollbars and form controls would draw light)`);
+    if (l >= 0.5 && dark) found.push(`scheme: ${describe(el)}: color-scheme is "${shown}" on a light background (set color-scheme: light)`);
+  }
+  return found;
+}
+
+/** Source Code Pro faces after loading:["400:loaded", "600:loaded", …]. The local() fallback faces are left out; they have nothing to load. */
 export async function fontFaces() {
   const web = [...document.fonts].filter((f) => !f.family.includes(" Fallback"));
   await Promise.all(web.map((f) => f.load().catch(() => {})));

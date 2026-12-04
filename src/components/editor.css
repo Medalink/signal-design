@@ -45,8 +45,7 @@
   }
   .sd-btn.sd-toolbar-btn[aria-pressed="true"] {
     --btn-fg: var(--sd-fg);
-    --btn-bg: color-mix(in srgb, var(--sd-fg) 10%, transparent);
-    box-shadow: inset 0 -1px 0 var(--sd-fg);
+    --btn-bg: color-mix(in srgb, var(--sd-fg) 14%, transparent);
   }
   .sd-btn.sd-toolbar-btn[aria-pressed="false"] {
     --btn-fg: var(--sd-fg-muted);

@@ -318,7 +318,7 @@
     outline-offset: 2px;
   }
   .sd-flow-job:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
-    border-color: var(--sd-fg);
+    border-color: var(--sd-line-control);
     background-color: color-mix(in srgb, var(--sd-fg) 10%, var(--job-fill));
   }
 

@@ -13,7 +13,7 @@ export default {
   usage: "&lt;div class=\"sd-callout\" data-tone=\"danger\"&gt;\n  &lt;p class=\"sd-callout-title\"&gt;High risk&lt;/p&gt;\n  &lt;p&gt;Expires in 45 min. Review before approving.&lt;/p&gt;\n&lt;/div&gt;\n&lt;button data-sd-toast=\"Saved\"&gt;Save&lt;/button&gt;",
   api: [
     { name: "sd-note", type: "class", desc: "An inline line of text that takes a tone and can hold a button." },
-    { name: "sd-callout, sd-callout-title", type: "class", desc: "A boxed note with a titled edge in its tone." },
+    { name: "sd-callout, sd-callout-title", type: "class", desc: "A boxed note; its title takes the tone." },
     { name: "toast(text, { tone })", type: "function", desc: "Shows a short result at the edge; data-sd-toast does it from a click." },
     { name: "sd-progress", type: "class", desc: "A bar driven by --value, or data-state=\"indeterminate\" when the amount is unknown." },
     { name: "sd-progress-label", type: "class", desc: "The row above a bar: name and value at the ends." },

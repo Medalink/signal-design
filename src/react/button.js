@@ -1,5 +1,5 @@
 import { createElement as h } from "react";
-import { autofocus, cx } from "./util.js";
+import { autofocus, cx, useBusy } from "./util.js";
 
 /** The `sd-btn` classes, for a link or any other element that should look like a button. */
 export function buttonClass({ variant = "default", size = "md", block = false, className } = {}) {
@@ -7,11 +7,12 @@ export function buttonClass({ variant = "default", size = "md", block = false, c
 }
 
 export function Button({ variant, size, block, tone, busy, className, type = "button", ...props }) {
+  const shown = useBusy(busy);
   return h("button", {
     type,
     className: buttonClass({ variant, size, block, className }),
     "data-tone": tone,
-    "aria-busy": busy || undefined,
+    "aria-busy": shown || undefined,
     ...autofocus(props),
     ...props,
   });

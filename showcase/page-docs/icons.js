@@ -2,7 +2,7 @@
 export default {
   when: [
     "An icon beside a word: <code>sd-icon-text</code> puts the icon and the text on one baseline.",
-    "An icon-only button or toolbar control: the set has 112 line icons with square caps and mitered corners.",
+    "An icon-only button or toolbar control: the set has 115 line icons with round caps, soft corners, a steady 1.5px stroke and a 16% fill in their closed shapes.",
     "An icon inside a button, row, navigation link, or the shell: they use the same <code>1.5cap</code> sizing, so the icon follows the text.",
   ],
   notWhen: [
@@ -16,7 +16,8 @@ export default {
     { name: "sd-icon-text", type: "class", desc: "An inline-flex row that sets an icon and a word on one baseline, 0.5em apart." },
     { name: "data-icon", type: "attribute", desc: "The set name of an icon, written by <code>icon(name)</code>." },
     { name: "icon(name, label?)", type: "function", desc: "Returns the SVG markup of one icon from <code>signal-design/js/icons</code>. An unknown name throws a <code>RangeError</code>." },
-    { name: "ICONS, ICON_NAMES", type: "token", desc: "The paths keyed by name, and the list of names, from <code>signal-design/js/icons</code>." },
+    { name: "ICONS, ICON_FILLS, ICON_NAMES", type: "token", desc: "The paths keyed by name, the shapes that take the 16% fill, and the list of names, from <code>signal-design/js/icons</code>." },
+    { name: "sd-icon-tone", type: "class", desc: "The filled shapes under an icon's lines. Set <code>fill-opacity</code> on it to make the fill stronger or to turn it off." },
     { name: "Icon", type: "function", desc: "The React component, <code>&lt;Icon name=\"undo\" /&gt;</code>, from <code>signal-design/react</code>." },
     { name: "size-[1.5cap]", type: "class", desc: "The Tailwind form of the same size; pair it with <code>items-baseline</code> on the label." },
   ],

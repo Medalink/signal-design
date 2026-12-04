@@ -8,7 +8,7 @@
       <div class="sd-stack" id="demo-countdown" data-sd-countdown data-state="paused">
         <p class="sd-note" data-tone="pending">Next step in <span data-sd-countdown-value>5</span>s.</p>
         <div class="sd-progress" role="progressbar" aria-label="Elapsed countdown time" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--value: 0"></div>
-        <p class="sd-meta" id="countdown-state" role="status">paused</p>
+        <p class="sd-meta" id="countdown-state" role="status">Paused</p>
       </div>
       <div class="sd-actions"><button class="sd-btn sd-btn-sm" id="countdown-resume">Resume</button><button class="sd-btn sd-btn-sm" id="countdown-pause">Pause</button><button class="sd-btn sd-btn-sm" id="countdown-resync">Resync to 5s</button></div>
       <script type="text/plain" data-demo-js>
@@ -18,7 +18,7 @@ const countdown = mountCountdown(root);
 let remainingMs = 5000;
 let startedAt = null;
 root.addEventListener("sd:countdown", ({ detail }) => {
-  document.getElementById("countdown-state").textContent = detail.state;
+  document.getElementById("countdown-state").textContent = detail.state[0].toUpperCase() + detail.state.slice(1);
   if (detail.state === "complete") { remainingMs = 0; startedAt = null; }
 });
 function set(running) {

@@ -1,0 +1,3 @@
+order: 25
+
+| `sd-name-kind` | A suffix inside a name that says what the account is, such as `-agent` in `<b class="sd-message-author">Sprout<span class="sd-name-kind">-agent</span></b>`. Faint and regular weight, so the name leads. |

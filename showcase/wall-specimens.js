@@ -12,7 +12,7 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ICONS } from "../src/js/icons.js";
+import { icon } from "../src/js/icons.js";
 
 const blocks = JSON.parse(readFileSync(resolve(import.meta.dirname, "../ai/components.json"), "utf8"));
 const list = Array.isArray(blocks) ? blocks : blocks.components;
@@ -48,7 +48,6 @@ function ns(html, id) {
     .replace(/href="#[^"]*"/g, `href="./lib-${id}.html"`);
 }
 
-const icon = (name) => `<svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
 
 /**
  * The roster page's board, cut to fit a tile: four drivers, only the blocks long enough to
@@ -73,7 +72,7 @@ function shortSchedule(figure) {
 const SPECIMENS = {
   /* ---- Foundations ---- */
   rules: () => `<ul class="sd-checks">
-  <li data-tone="success">Square corners everywhere</li>
+  <li data-tone="success">Radius by role, containers square</li>
   <li data-tone="success">Tone separates regions, not lines</li>
   <li data-tone="success">Color marks status and selection</li>
   <li data-tone="success">Tokens, never hex values</li>
@@ -235,14 +234,14 @@ const SPECIMENS = {
     <div class="sd-stat"><span class="sd-stat-value">6</span><span class="sd-stat-label">High risk</span><span class="sd-stat-delta" data-tone="danger">+2 today</span></div>
   </div>
   <div class="sd-table-wrap"><table class="sd-table sd-table-compact">
-    <thead><tr><th data-sort="text">Service</th><th data-sort="number" class="sd-num">p95 ms</th></tr></thead>
+    <thead><tr><th data-sort="text">Service</th><th data-sort="number" class="sd-num">P95 ms</th></tr></thead>
     <tbody><tr><td>checkout</td><td class="sd-num">260</td></tr><tr><td>search</td><td class="sd-num">118</td></tr><tr><td>billing</td><td class="sd-num">410</td></tr></tbody>
   </table></div>
 </div>`,
 
   rows: () => `<div class="grid gap-1">
   <article class="sd-row"><span class="sd-dot" data-shape="hollow"></span><div class="sd-row-body"><p class="sd-row-title">Triage 9 new tickets</p><p class="sd-meta"><span>Support</span><span>07:57</span></p></div></article>
-  <article class="sd-row" data-tone="danger" data-edge><span class="sd-dot"></span><div class="sd-row-body"><p class="sd-row-title">Stop double charges</p><p class="sd-meta"><span>Billing</span><span data-tone="danger">risk</span></p></div><div class="sd-row-end"><button class="sd-btn sd-btn-sm" data-tone="danger">Review</button></div></article>
+  <article class="sd-row" data-tone="danger"><span class="sd-dot"></span><div class="sd-row-body"><p class="sd-row-title">Stop double charges</p><p class="sd-meta"><span>Billing</span><span data-tone="danger">Risk</span></p></div><div class="sd-row-end"><button class="sd-btn sd-btn-sm" data-tone="danger">Review</button></div></article>
   <article class="sd-row" aria-current="true"><span class="sd-dot" data-tone="warning"></span><div class="sd-row-body"><p class="sd-row-title">Rotate the signing key</p><p class="sd-meta"><span>Platform</span><span>07:51</span></p></div></article>
 </div>`,
 
@@ -288,7 +287,7 @@ const SPECIMENS = {
   feed: () => `<div class="wall-feed">
   <div class="sd-divider sd-feed-day">Today</div>
   <article class="sd-message" style="--who: var(--sd-warning)"><time class="sd-message-time" datetime="16:02">16:02</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Sam</b>The day line sticks to the top of the scroller.</div></div></article>
-  <div class="sd-event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" aria-hidden="true"><path d="M2 8h8M7 5l3 3-3 3M10.5 2.5h3v11h-3"/></svg><span><b>Mina</b> joined<time>16:05</time></span></div>
+  <div class="sd-event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h8M7 5l3 3-3 3M10.5 2.5h3v11h-3"/></svg><span><b>Mina</b> joined<time>16:05</time></span></div>
   <article class="sd-message" style="--who: var(--sd-accent)"><time class="sd-message-time" datetime="16:09">16:09</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Mina</b>Scroll up to reveal a jump-to-latest bar.</div></div></article>
 </div>`,
 
@@ -302,8 +301,8 @@ const SPECIMENS = {
 
   attachments: () => `<div class="grid gap-3">
   <div class="sd-banner" data-tone="pending" role="status"><b>Update ready</b> Version 1.4 installs on restart.</div>
-  <div class="sd-file"><span class="sd-file-type">pdf</span><span class="sd-file-body"><span class="sd-file-name">onboarding.pdf</span><span class="sd-file-meta">2.4 MB</span></span><button class="sd-btn sd-btn-sm">Open</button></div>
-  <div class="sd-file"><span class="sd-file-type">zip</span><span class="sd-file-body"><span class="sd-file-name">assets.zip</span><span class="sd-file-meta">Uploading · 64%</span></span><div class="sd-progress" style="--value: 64"></div></div>
+  <div class="sd-file"><span class="sd-file-type">PDF</span><span class="sd-file-body"><span class="sd-file-name">onboarding.pdf</span><span class="sd-file-meta">2.4 MB</span></span><button class="sd-btn sd-btn-sm">Open</button></div>
+  <div class="sd-file"><span class="sd-file-type">ZIP</span><span class="sd-file-body"><span class="sd-file-name">assets.zip</span><span class="sd-file-meta">Uploading · 64%</span></span><div class="sd-progress" style="--value: 64"></div></div>
 </div>`,
 
   /* ---- App shell ---- */

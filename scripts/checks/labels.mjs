@@ -198,6 +198,6 @@ export default async function checkLabels(page, where, fail) {
     el.remove();
     return { english, german };
   });
-  if (tile.english !== '"muted"') fail(where, `tile muted label default: got ${tile.english}`);
+  if (tile.english !== '"Muted"') fail(where, `tile muted label default: got ${tile.english}`);
   if (tile.german !== '"stumm"') fail(where, `--sd-tile-muted-label did not apply: got ${tile.german}`);
 }

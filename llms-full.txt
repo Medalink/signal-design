@@ -234,6 +234,16 @@ it breaks:
   `local()` face), or reserve the space. Content that moves on purpose takes
   `data-sd-check-ignore="shift"`.
 - `fonts`: a font that did not load.
+- `target`: a control with a hit area under 24 by 24px, or 44 by 44px on the
+  375px pass (a touch screen). Grow it with a pseudo-element or padding, not a
+  bigger drawing.
+- `transition`: a style rule with `transition-property: all`, or a `transition`
+  shorthand that names no property. List the properties.
+- `zoom`: a viewport meta that disables zoom (`user-scalable=no`, or a
+  `maximum-scale` under 2).
+- `scheme`: the root `color-scheme` disagrees with the theme background (dark
+  scheme on a light page, or light on a dark one), so native controls and
+  scrollbars would clash.
 - `console`: a console error.
 - `a11y`: an accessibility violation (with `--a11y`).
 

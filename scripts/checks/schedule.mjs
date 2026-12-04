@@ -132,7 +132,7 @@ export default async function checkSchedule(page, where, fail, only) {
               nowAt: close(now.getBoundingClientRect().left - grid.left, (at - start) / (end - start) * grid.width),
               tickOnLine: close(tick.left + tick.width / 2 - line.left, 0.5),
               legend: el.querySelectorAll(".sd-schedule-legend > span").length === 6,
-              conflict: getComputedStyle(el.querySelector('[data-state="conflict"]')).boxShadow !== "none",
+              conflict: getComputedStyle(el.querySelector('[data-state="conflict"]')).boxShadow === "none" && getComputedStyle(el.querySelector('[data-state="conflict"]')).backgroundColor !== getComputedStyle(el.querySelector(".sd-schedule-row:not([data-state], [data-selected], [aria-selected])")).backgroundColor,
               staticSelection: [...el.querySelectorAll(".sd-schedule-row[data-selected]")].some((row) =>
                 !row.hasAttribute("aria-selected") && !row.hasAttribute("role") &&
                 getComputedStyle(row).backgroundColor !== getComputedStyle(el.querySelector(".sd-schedule-row")).backgroundColor,

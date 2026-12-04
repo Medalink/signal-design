@@ -59,7 +59,7 @@
         <div class="border border-dashed border-line"><div class="sd-page border-x border-line" style="padding-block: 14px"><span class="sd-subtle text-sm">sd-page: the 720px reading column, centered</span></div></div>
         <div class="border border-dashed border-line"><div class="sd-page sd-page-wide border-x border-line" style="padding-block: 14px"><span class="sd-subtle text-sm">sd-page sd-page-wide: 1024px for dashboards</span></div></div>
       </div>
-      <div class="sd-divider">or</div>
+      <div class="sd-divider">Or</div>
       <div class="grid gap-6 md:grid-cols-2">
         <div class="grid gap-2 content-start">
           <p class="sd-label">sd-stack</p>
@@ -79,6 +79,35 @@
         </div>
       </div>
       <p class="demo-usage"><code>sd-page</code> (720px column) · <code>sd-header</code> · <code>sd-panel</code> · <code>sd-card</code> · <code>sd-divider</code> (with a word; empty, it is a plain rule) · <code>sd-stack</code> / <code>sd-cluster</code> / <code>sd-split</code> / <code>sd-grid</code> (with <code>--gap</code> and <code>--min</code>) for apps without Tailwind</p>
+    </div>
+
+    <div class="demo-block" id="components-regions">
+      <h2 class="sd-label">Regions</h2>
+      <div class="sd-regions" data-divided>
+        <section class="sd-region" aria-labelledby="regions-demo-totals">
+          <header class="sd-region-head">
+            <h3 class="sd-region-title" id="regions-demo-totals">Totals</h3>
+            <span class="sd-region-meta">updated now</span>
+          </header>
+          <div class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+            <div class="sd-stat"><span class="sd-stat-label">Running</span><span class="sd-stat-value">5<small>/ 7</small></span><span class="sd-stat-sub">2 stopped</span></div>
+            <div class="sd-stat"><span class="sd-stat-label">Memory</span><span class="sd-stat-value">2.7 GiB</span><span class="sd-stat-sub">5.8% of 45.9 GiB</span></div>
+            <div class="sd-stat" data-tone="danger"><span class="sd-stat-label">CPU</span><span class="sd-stat-value">91%</span><span class="sd-stat-sub">over the limit</span></div>
+            <div class="sd-stat"><span class="sd-stat-label">Orphaned</span><span class="sd-stat-value">0</span><span class="sd-stat-end"><button class="sd-btn sd-btn-sm" type="button" disabled>Reap</button></span></div>
+          </div>
+        </section>
+        <section class="sd-region" aria-labelledby="regions-demo-containers">
+          <header class="sd-region-head">
+            <h3 class="sd-region-title" id="regions-demo-containers">Containers</h3>
+            <span class="sd-region-meta">3 containers</span>
+          </header>
+          <div class="sd-regions" data-axis="x">
+            <div class="grid content-start gap-3"><p class="sd-muted">checkout-api</p><p class="sd-muted">worker</p><p class="sd-muted">storefront</p></div>
+            <div class="grid content-start gap-3"><p class="sd-muted">3 d 4 h</p><p class="sd-muted">3 d 4 h</p><p class="sd-muted">2 h 18 m</p></div>
+          </div>
+        </section>
+      </div>
+      <p class="demo-usage"><code>sd-regions</code> (<code>data-divided</code> adds a faint rule between bands; <code>data-axis="x"</code> sets columns side by side, stacked at 48rem) · <code>sd-region</code> · <code>sd-region-head</code> · <code>sd-region-title</code> · <code>sd-region-meta</code> · <code>sd-stat</code> with <code>sd-stat-sub</code>, <code>sd-stat-end</code> and <code>sd-stat-sm</code> · spacing <code>--sd-space-item</code> 12px, <code>--sd-space-block</code> 24px, <code>--sd-space-region</code> 48px</p>
     </div>
 
     <div class="demo-block" id="components-panel-widths">
@@ -101,8 +130,8 @@
     <div class="demo-block" id="components-visibility-helpers">
       <h2 class="sd-label">Visibility helpers</h2>
       <div class="sd-cluster">
-        <span class="sd-badge sd-desktop-only">shown above 48rem</span>
-        <span class="sd-badge sd-phone-only">shown on phones</span>
+        <span class="sd-badge sd-desktop-only">Shown above 48rem</span>
+        <span class="sd-badge sd-phone-only">Shown on phones</span>
         <button class="sd-btn sd-btn-icon" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="11" height="11"/><path d="M15 15l5.5 5.5"/></svg><span class="sd-sr-only">Search the library</span></button>
       </div>
       <p class="demo-usage"><code>sd-desktop-only</code> · <code>sd-phone-only</code> · <code>sd-sr-only</code> (read by screen readers, not shown). Resize the window to see the first two swap.</p>

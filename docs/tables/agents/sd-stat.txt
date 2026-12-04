@@ -1,4 +1,4 @@
 order: 640
 row: Data
 
-`sd-stat`
+`sd-stat` (a number with no box; `sd-stat-sub`, `sd-stat-end`, `sd-stat-sm`)

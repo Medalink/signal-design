@@ -5,12 +5,14 @@
  *   npx signal-design check <url> [more urls] [--a11y] [--widths 1280,768,375] [--theme ink] [--skip rule,rule]
  *
  * Loads each URL in Chromium and fails (exit 1) on what Signal does not allow:
- * rounded corners, blurred shadows, a font weight or family outside Signal's,
+ * corners off the radius scale, blurred shadows, a font weight or family outside Signal's,
  * a color written by hand, colored navigation or headings, a second primary
  * button in one view, a text field named only by its placeholder, a :hover
  * rule outside @media (hover: hover), horizontal overflow, a layout shift of
  * 0.1 or more while the fonts arrive (each font is held back 600ms), fonts
- * that did not load, and console errors. --a11y adds an axe-core audit (WCAG
+ * that did not load, console errors, a control with a hit area under 24 by 24px
+ * (44 by 44 on a phone), `transition: all`, a viewport that disables zoom and a
+ * color-scheme that disagrees with the theme. --a11y adds an axe-core audit (WCAG
  * 2.2 A/AA). Every finding
  * starts with its rule (see RULES in rules.mjs). --skip turns rules off for the
  * run; data-sd-check-ignore="rule …" on an element exempts that element and
@@ -21,17 +23,19 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { RULES, sweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, fontFaces, overflow, holdFonts, watchShifts, shiftFindings } from "./rules.mjs";
+import { RULES, TARGET_MIN, TARGET_MIN_COARSE, sweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, targetRule, transitionRule, zoomRule, schemeRule, fontFaces, overflow, holdFonts, watchShifts, shiftFindings } from "./rules.mjs";
 
 const USAGE = `Usage: signal-design check <url> [url…] [--a11y] [--widths 1280,768,375] [--theme ink|graphite|paper] [--skip rule,rule]
 
-Checks a page against Signal's rules: square corners, no blurred shadows, two
-font weights and Signal's font families, no hard-coded colors, grey navigation
+Checks a page against Signal's rules: corners on the radius scale, no blurred shadows, font
+weights 400, 500 and 600 only, Signal's font families, no hard-coded colors, grey navigation
 and headings, one primary button per view, a label on every text field, hover styles
 only under @media (hover: hover), no horizontal overflow, no layout shift of 0.1 or
 more when the fonts arrive (it holds each font back 600ms to see), Source Code Pro
-loaded, no console errors. --a11y also runs axe-core
-(WCAG 2.2 A/AA).
+loaded, no console errors, a hit area of 24 by 24px or more on every control
+(44 by 44 at 480px and narrower, on an emulated touch screen), no
+"transition: all", a viewport that allows zoom, and a color-scheme that
+matches the theme. --a11y also runs axe-core (WCAG 2.2 A/AA).
 
 Every finding starts with its rule: ${RULES.join(", ")}.
 --skip turns rules off for the whole run. To exempt one part of a page, put
@@ -48,6 +52,7 @@ if (command !== "check" || rest.includes("--help") || !rest.some((a) => /^https?
 const values = (name) => rest.flatMap((a, i) => (a === `--${name}` ? [rest[i + 1]] : a.startsWith(`--${name}=`) ? [a.slice(name.length + 3)] : []));
 const flag = (name) => values(name)[0];
 const urls = rest.filter((a) => /^https?:|^file:/.test(a));
+const PHONE = 480;
 const widths = (flag("widths") || "1280,768,375").split(",").map(Number);
 const theme = flag("theme");
 const a11y = rest.includes("--a11y");
@@ -134,6 +139,10 @@ for (const url of urls) {
     }
 
     if (!skip.has("hover") && width === widths[0]) for (const b of (await page.evaluate(hoverRule)).slice(0, 20)) report(where, b);
+    if (!skip.has("transition") && width === widths[0]) for (const b of (await page.evaluate(transitionRule)).slice(0, 20)) report(where, b);
+    if (!skip.has("zoom") && width === widths[0]) for (const b of (await page.evaluate(zoomRule)).slice(0, 20)) report(where, b);
+    if (!skip.has("scheme") && width === widths[0]) for (const b of (await page.evaluate(schemeRule)).slice(0, 20)) report(where, b);
+    if (!skip.has("target") && width > PHONE) for (const b of (await page.evaluate(targetRule, TARGET_MIN)).slice(0, 20)) report(where, b);
 
     if (axeSource && width === widths[0]) {
       await page.addScriptTag({ content: axeSource });
@@ -145,6 +154,17 @@ for (const url of urls) {
       }
     }
     await page.close();
+    if (!skip.has("target") && width <= PHONE) {
+      const touch = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: true, isMobile: true });
+      const phone = await touch.newPage();
+      if (theme) await phone.addInitScript((t) => localStorage.setItem("sd-theme", t), theme);
+      await phone.goto(url, { waitUntil: "networkidle" });
+      await phone.evaluate(() => document.fonts.ready);
+      await phone.addStyleTag({ content: "*{content-visibility:visible!important}" });
+      await phone.waitForTimeout(200);
+      for (const b of (await phone.evaluate(targetRule, TARGET_MIN_COARSE)).slice(0, 20)) report(where, b);
+      await touch.close();
+    }
     if (problems === before) console.log(`ok   ${where}`);
   }
 }

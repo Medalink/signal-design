@@ -6,12 +6,12 @@ mountLibrary();
 
 const ROLES = ["canvas", "surface", "raised", "overlay", "line", "line-strong", "fg", "fg-muted", "fg-subtle", "fg-faint", "primary", "on-primary"];
 const SIGNALS = [
-  ["accent", "selected, active"],
-  ["success", "approved, passing"],
-  ["danger", "irreversible, risk"],
-  ["warning", "costly"],
-  ["pending", "unproven, waiting"],
-  ["extra", "people, presence"],
+  ["accent", "Selected, active"],
+  ["success", "Approved, passing"],
+  ["danger", "Irreversible, risk"],
+  ["warning", "Costly"],
+  ["pending", "Unproven, waiting"],
+  ["extra", "People, presence"],
 ];
 const INK = [1000, 950, 900, 850, 800, 700, 600, 500, 400, 300, 200, 100, 50];
 const GRAPHITE = [950, 900, 850, 800, 700, 600, 500, 400, 300, 200];
@@ -21,10 +21,10 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
 function swatch(varName, title, sub) {
   const el = document.createElement("div");
   el.className = "swatch";
-  el.innerHTML = `<div class="swatch-chip"></div><div><p class="text-sm"></p><p class="text-2xs text-fg-subtle uppercase tracking-caps"></p><p class="text-2xs text-fg-faint"></p></div>`;
+  el.innerHTML = `<div class="swatch-chip"></div><div><p class="text-sm"></p><p class="text-2xs text-fg-subtle"></p><p class="text-2xs text-fg-faint"></p></div>`;
   el.querySelector(".swatch-chip").style.background = `var(${varName})`;
   el.querySelector(".text-sm").textContent = title;
-  el.querySelector(".tracking-caps").textContent = sub;
+  el.querySelector(".text-fg-subtle").textContent = sub;
   el.querySelector(".text-fg-faint").dataset.value = varName;
   return el;
 }

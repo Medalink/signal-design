@@ -12,6 +12,13 @@
  * data-sd-align on the popover pick the side). Inside a role="menu",
  * arrows move, Home/End jump, a letter jumps to the next item starting
  * with it, and choosing an item closes the menu.
+ *
+ * A menu item with its own `popovertarget` opens a menu beside it
+ * (`data-sd-side="end"` on that popover: right of the item, left in a
+ * right-to-left page; "start" is the other side). The arrow key that points
+ * that way opens it, the opposite one goes back, Escape closes it and returns
+ * to the item, and choosing an item in it closes the menus it came from.
+ * Items in a `.sd-menu-tiles` row move with the left and right arrows.
  */
 import { place } from "./position.js";
 
@@ -19,13 +26,18 @@ const ITEM = '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox
 const invokers = new WeakMap();
 
 function items(menu) {
-  return [...menu.querySelectorAll(ITEM)].filter((el) => el.getAttribute("aria-disabled") !== "true" && !el.disabled);
+  return [...menu.querySelectorAll(ITEM)].filter((el) => el.getAttribute("aria-disabled") !== "true" && !el.disabled && !el.closest("[hidden]"));
 }
 
 function position(pop) {
   const anchor = invokers.get(pop);
   if (!anchor) return;
-  place(pop, anchor, { side: pop.dataset.sdSide || "bottom", align: pop.dataset.sdAlign || "start" });
+  place(pop, anchor, { side: physicalSide(pop.dataset.sdSide || "bottom", anchor), align: pop.dataset.sdAlign || "start" });
+}
+
+function physicalSide(side, anchor) {
+  if (side !== "start" && side !== "end") return side;
+  return (side === "end") === (getComputedStyle(anchor).direction !== "rtl") ? "right" : "left";
 }
 
 export function onPopoverClick(event) {
@@ -38,9 +50,18 @@ export function onPopoverClick(event) {
   const item = event.target.closest(ITEM);
   const pop = item?.closest("[popover]");
   if (pop && !("sdKeepOpen" in item.dataset) && item.getAttribute("role") !== "menuitemcheckbox") {
-    pop.hidePopover();
-    invokers.get(pop)?.focus();
+    const first = outermost(pop);
+    first.hidePopover();
+    invokers.get(first)?.focus();
   }
+}
+
+const parentMenu = (pop) => invokers.get(pop)?.closest(ITEM)?.closest("[popover]") ?? null;
+
+function outermost(pop) {
+  let first = pop;
+  for (let up = parentMenu(first); up; up = parentMenu(first)) first = up;
+  return first;
 }
 
 /** Hide the popover until it is positioned, so it never flashes in the wrong place. */
@@ -62,6 +83,8 @@ export function onPopoverToggle(event) {
     first?.focus();
   } else {
     invoker?.setAttribute("aria-expanded", "false");
+    const lost = document.activeElement === document.body || pop.contains(document.activeElement);
+    if (lost && parentMenu(pop)?.matches(":popover-open")) invoker.focus();
   }
 }
 
@@ -72,10 +95,25 @@ export function onMenuKeydown(event) {
   const menu = event.target.closest('[role="menu"], [role="listbox"]');
   if (!menu) return;
   const list = items(menu);
-  const i = list.indexOf(document.activeElement);
+  const at = document.activeElement;
+  const i = list.indexOf(at);
+  const row = at?.closest(".sd-menu-tiles");
+  const tiles = row ? list.filter((el) => row.contains(el)) : [];
+  const pop = menu.closest("[popover]");
   let next = null;
-  if (event.key === "ArrowDown") next = list[(i + 1) % list.length];
-  else if (event.key === "ArrowUp") next = list[(i - 1 + list.length) % list.length];
+  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+    const forward = (event.key === "ArrowRight") === (getComputedStyle(menu).direction !== "rtl");
+    if (row) next = tiles[tiles.indexOf(at) + (forward ? 1 : -1)] ?? null;
+    else if (forward && at?.matches("[popovertarget]")) {
+      event.preventDefault();
+      if (at.getAttribute("aria-expanded") !== "true") at.click();
+    } else if (!forward && pop && parentMenu(pop)) {
+      event.preventDefault();
+      pop.hidePopover();
+      invokers.get(pop).focus();
+    }
+  } else if (event.key === "ArrowDown") next = row ? (list[list.indexOf(tiles.at(-1)) + 1] ?? list[0]) : list[(i + 1) % list.length];
+  else if (event.key === "ArrowUp") next = row ? list.at(list.indexOf(tiles[0]) - 1) : list[(i - 1 + list.length) % list.length];
   else if (event.key === "Home") next = list[0];
   else if (event.key === "End") next = list[list.length - 1];
   else if (event.key.length === 1 && /\S/.test(event.key) && !event.ctrlKey && !event.metaKey) {

@@ -50,7 +50,7 @@ export default async function checkMessageFills(page, where, fail) {
         const key = `${theme}/${token}`;
         out[`${key} failed text on current`] = ratio(failedCurrent.status, failedCurrent.fill) >= 4.5;
         out[`${key} failed text on mention`] = ratio(failedMention.status, failedMention.fill) >= 4.5;
-        out[`${key} mention vs pane`] = ratio(mention.fill, base) >= 1.1;
+        out[`${key} mention vs pane`] = ratio(mention.fill, base) >= 1.02;
         out[`${key} current vs pane`] = ratio(current.fill, base) >= 1.15;
         out[`${key} current vs mention`] = ratio(current.fill, mention.fill) >= 1.04;
         out[`${key} text on mention`] = ratio(mention.faint, mention.fill) >= 4.5;

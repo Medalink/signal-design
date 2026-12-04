@@ -1,5 +1,5 @@
 import { mountBar, savedScrollbars } from "./viewport.js";
-import { init, toast, setExpanded, openDialog, drawSpark } from "../src/js/index.js";
+import { init, toast, setExpanded, openDialog, drawSpark, fps } from "../src/js/index.js";
 import { icon } from "../src/js/icons.js";
 
 mountBar();
@@ -44,11 +44,11 @@ const removed = [
 ];
 
 const STATE = {
-  running: { tone: "success", label: "running", order: 1 },
-  restarting: { tone: "pending", label: "restarting", order: 2 },
-  unhealthy: { tone: "danger", label: "unhealthy", order: 0 },
-  exited: { tone: "danger", label: "exited (1)", order: 3 },
-  stopped: { tone: null, label: "stopped", order: 4 },
+  running: { tone: "success", label: "Running", order: 1 },
+  restarting: { tone: "pending", label: "Restarting", order: 2 },
+  unhealthy: { tone: "danger", label: "Unhealthy", order: 0 },
+  exited: { tone: "danger", label: "Exited (1)", order: 3 },
+  stopped: { tone: null, label: "Stopped", order: 4 },
 };
 const isUp = (c) => c.state === "running" || c.state === "unhealthy";
 const find = (id) => containers.find((c) => c.id === id);
@@ -245,6 +245,7 @@ function renderTotals() {
   $("[data-reap]").disabled = !orphans;
   $("[data-win-cpu]").textContent = fmtCpu(winCpu);
   $("[data-win-mem]").textContent = fmtMem(winMem * 1024);
+  renderBar();
 }
 
 let winCpu = 14.2;
@@ -377,6 +378,7 @@ const allOpen = () => containers.length > 0 && detailIds().every((id) => "open" 
 
 function syncExpandAll() {
   expandAll.textContent = allOpen() ? "Collapse all" : "Expand all";
+  renderBar();
 }
 expandAll.addEventListener("click", () => {
   const open = !allOpen();
@@ -393,6 +395,8 @@ const jitter = (spread) => (Math.random() - 0.5) * 2 * spread;
 const bounded = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 function tick() {
+  if (!live) return;
+  advanceJob();
   for (const c of containers.filter(isUp)) {
     c.cpu = bounded(c.cpu + jitter(0.08), 0.1, 1.2);
     c.mem = bounded(c.mem + jitter(c.mem * 0.012), 64, 2048);
@@ -416,6 +420,106 @@ setTimeout(() => {
   toast("blog-search lost its folder", { tone: "danger" });
 }, 16_000);
 
+const BAR_KEY = "sd-shell-bar";
+const BARS = ["off", "status", "tools", "keys", "metrics", "activity"];
+const JOBS = ["Pulling node:22-alpine", "Pulling postgres:17", "Building storefront", "Pulling redis:7"];
+const shell = $("#shell");
+const barChoice = $("[data-bar-choice]");
+let mounted = { footer: null, extras: [] };
+let live = true;
+let dense = false;
+let jobPaused = false;
+let jobIndex = 0;
+let jobPercent = 8;
+
+const stored = (() => {
+  try {
+    return localStorage.getItem(BAR_KEY);
+  } catch {
+    return null;
+  }
+})();
+
+function advanceJob() {
+  if (jobPaused) return;
+  jobPercent += 6 + Math.round(Math.random() * 6);
+  if (jobPercent < 100) return;
+  jobPercent = 0;
+  jobIndex = (jobIndex + 1) % JOBS.length;
+}
+
+function renderBar() {
+  const footer = mounted.footer;
+  if (!footer) return;
+  const up = containers.filter(isUp);
+  const text = {
+    running: `${up.length} of ${containers.length} running`,
+    cpu: fmtCpu(up.reduce((sum, c) => sum + c.cpu, 0)),
+    memory: fmtMem(up.reduce((sum, c) => sum + c.mem, 0)),
+    orphans: String(containers.filter((c) => c.orphan).length),
+    synced: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+    "live-status": live ? "Live" : "Paused",
+    "job-name": jobPaused ? `${JOBS[jobIndex]} (paused)` : JOBS[jobIndex],
+    "job-pct": `${jobPercent}%`,
+  };
+  for (const [key, value] of Object.entries(text)) for (const node of footer.querySelectorAll(`[data-bar="${key}"]`)) node.textContent = value;
+  const troubled = up.some((c) => c.state === "unhealthy") || containers.some((c) => c.orphan);
+  for (const node of footer.querySelectorAll('[data-bar="running"], [data-bar="host-dot"]')) node.dataset.tone = troubled ? "danger" : "success";
+  for (const node of footer.querySelectorAll('[data-bar="live-status"]')) node.dataset.tone = live ? "success" : "pending";
+  const bar = footer.querySelector('[data-bar="job-bar"]');
+  if (bar) {
+    bar.style.setProperty("--value", String(jobPercent));
+    bar.setAttribute("aria-valuenow", String(jobPercent));
+  }
+  const pressed = { live: !live, expand: allOpen(), dense, job: jobPaused };
+  for (const [act, value] of Object.entries(pressed)) {
+    for (const button of footer.querySelectorAll(`[data-bar-act="${act}"][aria-pressed]`)) button.setAttribute("aria-pressed", String(value));
+  }
+}
+
+function setBar(name) {
+  mounted.footer?.remove();
+  for (const el of mounted.extras) el.remove();
+  mounted = { footer: null, extras: [] };
+  const template = document.getElementById(`bar-${name}`);
+  if (template) {
+    const fragment = template.content.cloneNode(true);
+    swap(fragment);
+    const footer = fragment.querySelector("footer");
+    const extras = [...fragment.children].filter((el) => el !== footer);
+    shell.insertBefore(footer, shell.querySelector(".sd-shell-scrim"));
+    document.body.append(...extras);
+    mounted = { footer, extras };
+    if (footer.querySelector("[data-sd-fps]")) {
+      for (const b of footer.querySelectorAll("[data-sd-fps] > b")) b.textContent = String(fps.value || "--");
+      fps.subscribe(() => {})();
+    }
+    renderBar();
+  }
+  for (const button of barChoice.children) button.setAttribute("aria-pressed", String(button.value === name));
+  try {
+    localStorage.setItem(BAR_KEY, name);
+  } catch {}
+}
+
+barChoice.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (button) setBar(button.value);
+});
+
+document.addEventListener("click", (event) => {
+  const act = event.target.closest("[data-bar-act]")?.dataset.barAct;
+  if (act === "live") live = !live;
+  else if (act === "job") jobPaused = !jobPaused;
+  else if (act === "dense") {
+    dense = !dense;
+    $(".sd-shell-content").classList.toggle("sd-table-compact", dense);
+  } else if (act === "expand") expandAll.click();
+  else return;
+  renderBar();
+});
+
 renderGroups();
 renderTotals();
 renderRemoved();
+setBar(BARS.includes(stored) ? stored : "off");

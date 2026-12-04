@@ -1,12 +1,12 @@
 ---
 name: signal-design
-description: Build or change UI with the Signal design library (signal-design) - square, monochrome CSS components with token-only depth (sd- classes) on Tailwind v4 or plain CSS, attribute-driven JS, optional Chart.js charts. Use when a project depends on signal-design, imports "signal-design" CSS or "signal-design/js", uses sd- classes or data-sd- attributes, or the user asks for Signal-styled pages, app shells, forms, dashboards or charts.
+description: Build or change UI with the Signal design library (signal-design) - quiet, monochrome CSS components with token-only depth and radius (sd- classes) on Tailwind v4 or plain CSS, attribute-driven JS, optional Chart.js charts. Use when a project depends on signal-design, imports "signal-design" CSS or "signal-design/js", uses sd- classes or data-sd- attributes, or the user asks for Signal-styled pages, app shells, forms, dashboards or charts.
 ---
 
 # Building UI with Signal
 
-Signal has a strict look: square corners, depth only from its elevation tokens, color only for status,
-tokens instead of values, two faces (one text face, chosen by the font picker, and one code face), plus a reading serif for long-form prose only. Generic UI habits (rounded cards, hand-written shadows,
+Signal has a strict look: corners only from its radius scale, depth only from its elevation tokens, groups set apart by space, color only for status,
+tokens instead of values, two faces (one text face, chosen by the font picker, and one code face), plus a reading serif for long-form prose only. Generic UI habits (pill buttons, a card around every group, hand-written shadows,
 colored nav, custom dropdowns) break it. Work from the library's own
 parts and check the result.
 
@@ -50,8 +50,8 @@ Run the checker against the running page(s):
 npx signal-design check http://localhost:5173/ --a11y
 ```
 
-Fix every failure it reports: rounded corners, shadows off the elevation scale, a font weight
-other than 400 and 500 or a family set by name, a color written by hand (use a
+Fix every failure it reports: corners off the radius scale, shadows off the elevation scale, a font weight
+other than 400, 500 and 600 or a family set by name, a color written by hand (use a
 `--sd-*` token), a signal color on navigation or headings (keep them grey), more
 than one primary button in a view, a text field named only by its placeholder
 (add a `<label>`), a `:hover` rule outside `@media (hover: hover)`, horizontal overflow at 1280/768/375px,
@@ -68,7 +68,7 @@ to hide a real violation.
 
 ## Quick don'ts
 
-- No `rounded-*`, `shadow-*` (blurred), hex colors or new fonts.
+- No `rounded-[...]` or `rounded-full`, no `shadow-*` (blurred), hex colors or new fonts.
 - No color on navigation, headings or decorative icons.
 - No custom modal, tooltip, tabs, dropdown or sidebar layout: use `<dialog class="sd-dialog">`,
   `data-sd-tip`, `role="tab"`, `<select>`/`sd-combobox`, and `sd-shell`.

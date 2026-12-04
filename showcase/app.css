@@ -348,7 +348,6 @@
     font-size: var(--text-2xs);
     font-weight: 400;
   }
-  /* Group: a caps label in fg, smaller than the links under it, so it reads as a heading and not as one more link. */
   .doc-nav-sub {
     display: flex;
     align-items: center;
@@ -359,8 +358,6 @@
     color: var(--sd-fg);
     font-size: var(--text-2xs);
     font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
   .doc-nav-sub .sd-count {
     margin-inline-start: auto;
@@ -687,6 +684,15 @@
       width: 40px;
       height: 40px;
       padding: 0;
+    }
+    @media (pointer: coarse) {
+      .doc-menu-btn,
+      .doc-topbar-search,
+      .doc-topbar-appearance,
+      .doc-topbar-btn {
+        width: var(--sd-hit);
+        height: var(--sd-hit);
+      }
     }
     .doc-menu-btn svg,
     .doc-topbar-search svg,
@@ -2054,6 +2060,7 @@
     display: inline-flex;
     flex: none;
     align-items: center;
+    min-height: 24px;
     gap: 8px;
     color: var(--sd-fg);
     text-decoration: none;
@@ -2174,15 +2181,6 @@
       display: none;
     }
   }
-  /* Nine pages plus home and search: tighter rail items so the whole rail shows at 768px tall and up. Shorter windows scroll the list. A rail inside a demo block keeps the library spacing. */
-  .sd-rail:not(.demo-block *) > .sd-rail-list {
-    gap: 2px;
-    padding-block: 4px;
-  }
-  .sd-rail:not(.demo-block *) > .sd-rail-list > .sd-rail-item {
-    padding-block: 4px 3px;
-    gap: 2px;
-  }
   /* The app shell fills the window under the bar. */
   .has-vp-bar .sd-shell {
     height: calc(100dvh - var(--vp-bar-h));
@@ -2286,5 +2284,29 @@
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .doc-icon-btn,
+  .doc-tool {
+    min-width: var(--sd-hit);
+    min-height: var(--sd-hit);
+  }
+}
+
+@media (pointer: coarse) {
+  .doc-copy-page > button,
+  .home-theme > button {
+    min-width: var(--sd-hit);
+    min-height: var(--sd-hit);
+  }
+  :is(.home-cell, .home-inner) a {
+    position: relative;
+  }
+  :is(.home-cell, .home-inner) a::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--sd-hit) - 1lh) / -2) -6px;
   }
 }

@@ -3,7 +3,7 @@ export default {
   when: [
     "A list of work where each item has an outcome to read: the row shows a one-line outcome and a status line, and detail opens under it.",
     "A queue the user clears in order: a marker line between handled and new rows says where they stopped, and a pill above says how many arrived.",
-    "Items that carry risk: a toned edge on the row flags the ones that need a look before the rest.",
+    "Items that carry risk: a toned dot and a toned word in the meta line flag the ones that need a look before the rest.",
   ],
   notWhen: [
     "Comparable records with columns: a table lines the values up (see Stats and tables).",
@@ -16,7 +16,6 @@ export default {
     { name: "sd-row-body, sd-row-title", type: "class", desc: "The body holds a one-line outcome and a status line; the title truncates, or wraps to two lines on a phone." },
     { name: "sd-row-end", type: "class", desc: "Trailing actions such as a review or details button." },
     { name: "aria-current", type: "ARIA", desc: "On a row: the focused row, drawn with a 1px foreground edge." },
-    { name: "data-edge", type: "attribute", desc: "Draws a 1px edge in the row's <code>data-tone</code>, for risk." },
     { name: "data-done", type: "attribute", desc: "A handled row: the title drops to the subtle grey, and a marker inside dims." },
     { name: "sd-marker", type: "class", desc: "A labeled divider line; <code>sd-marker-plain</code> is a sentence-case label, <code>sd-marker-end</code> is pushed to the end." },
     { name: "sd-expand", type: "class", desc: "Detail under a row: a block whose one child opens by animating its height." },
@@ -49,7 +48,7 @@ export default {
   notes: [
     "Write the title as an outcome, a full line a reader can act on, not a ticket code.",
     "Place the <code>sd-expand</code> as the next sibling after its row, in the same column.",
-    "Use <code>data-tone</code> with <code>data-edge</code> for risk; do not color the title.",
+    "Use <code>data-tone</code> on the row for risk: the dot and a word in the meta line take it. Do not color the title.",
     "In React, render <code>aria-expanded</code> and <code>data-open</code> yourself and leave out <code>data-sd-toggle</code>: one writer per state.",
   ],
   related: [

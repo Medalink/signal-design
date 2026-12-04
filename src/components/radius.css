@@ -1,0 +1,72 @@
+@layer components {
+  :where(input[type="checkbox"]),
+  :where(kbd),
+  :where(.sd-kbd),
+  :where(.sd-badge),
+  :where(.sd-badge-count),
+  :where(.sd-count),
+  :where(code),
+  :where(.sd-seg > button),
+  :where(.sd-seg > a),
+  :where(.sd-seg > label),
+  :where(.sd-tags > *) {
+    border-radius: var(--sd-radius-mark);
+  }
+
+  :where(.sd-btn),
+  :where(button:not([class])),
+  :where(input[type="submit"]),
+  :where(input[type="button"]),
+  :where(input[type="reset"]),
+  ::file-selector-button,
+  :where(.sd-icon-btn),
+  :where(.sd-chip),
+  :where(.sd-pill),
+  :where(.sd-voice-play),
+  :where(.sd-voice-speed),
+  :where(.sd-seg),
+  :where(.sd-rail-tile),
+  :where(.sd-rail-item),
+  :where(.sd-toolbar-btn),
+  :where(.sd-flow-job),
+  :where(.sd-tooltip),
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="hidden"])),
+  :where(select),
+  :where(textarea),
+  :where(input[type="color"]),
+  :where(.sd-composer) {
+    border-radius: var(--sd-radius-control);
+  }
+  :where(.sd-btn-group > .sd-btn:not(:first-child, :last-child)),
+  :where(.sd-window-controls > button) {
+    border-radius: 0;
+  }
+
+  :where(input[type="radio"]) {
+    border-radius: var(--sd-radius-round);
+  }
+
+  :where(.sd-avatar),
+  :where(.sd-avatar-grid) {
+    border-radius: clamp(var(--sd-radius-mark), (var(--sd-avatar-size, 24px) - 24px) * 1000, var(--sd-radius-control));
+  }
+  :where(.sd-avatar-grid > .sd-avatar) {
+    border-radius: 0;
+  }
+  :where(.sd-rail-tile > img) {
+    border-radius: inherit;
+  }
+  :where(.sd-composer-reply) {
+    border-radius: var(--sd-radius-control) var(--sd-radius-control) 0 0;
+  }
+  :where(.sd-shell-dock > .sd-composer),
+  :where(.sd-shell-dock > .sd-composer > .sd-composer-reply) {
+    border-radius: 0;
+  }
+  :where(.sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer) {
+    border-radius: var(--sd-radius-control);
+  }
+  :where(.sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer > .sd-composer-reply) {
+    border-radius: var(--sd-radius-control) var(--sd-radius-control) 0 0;
+  }
+}

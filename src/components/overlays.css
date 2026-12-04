@@ -24,6 +24,7 @@
     padding: 16px 20px;
     font-size: var(--text-lg);
     letter-spacing: var(--tracking-tight);
+    font-weight: var(--font-weight-semibold);
   }
   .sd-dialog-head > :last-child:not(:first-child) {
     margin-inline-start: auto;
@@ -214,7 +215,6 @@
     margin-block-end: 12px;
     overflow: hidden;
     font-size: var(--text-sm);
-    letter-spacing: var(--tracking-wider);
     color: var(--sd-fg-subtle);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -256,8 +256,6 @@
   .sd-command-foot {
     margin-block-start: 10px;
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
     color: var(--sd-fg-subtle);
   }
 }

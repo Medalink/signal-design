@@ -226,8 +226,9 @@ function openContextMenu(target, x, y) {
   menu.showPopover();
   const vw = document.documentElement.clientWidth;
   const vh = document.documentElement.clientHeight;
-  const left = Math.min(x - INSIDE, vw - menu.offsetWidth - 8);
-  const top = Math.min(y - INSIDE, vh - menu.offsetHeight - 8);
+  const under = (point, size, limit) => Math.min(point - INSIDE, limit - size, Math.max(limit - size - 8, point + INSIDE - size));
+  const left = under(x, menu.offsetWidth, vw);
+  const top = under(y, menu.offsetHeight, vh);
   menu.style.left = `${left}px`;
   menu.style.top = `${top}px`;
   menu.style.transformOrigin = `${x - left}px ${y - top}px`;

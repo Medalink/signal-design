@@ -503,7 +503,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Uppercase section heads, field labels, badges, status lines."
+        "purpose": "Sentence-case section heads, field labels, badges, status lines."
       },
       "wordmark": {
         "displayName": "Wordmark",
@@ -586,7 +586,7 @@
       "refersTo": "button",
       "description": "Default outline button.",
       "html": "<button class=\"ds-btn\">Export</button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:34px;padding:7px 16px;border:1px solid var(--sd-line-strong);border-radius:0;background:transparent;color:var(--sd-fg);font:inherit;font-size:1rem;line-height:22px;letter-spacing:.02em;white-space:nowrap;cursor:pointer;transition:background-color 120ms cubic-bezier(.2,.8,.2,1),border-color 120ms cubic-bezier(.2,.8,.2,1),color 120ms cubic-bezier(.2,.8,.2,1),opacity 120ms cubic-bezier(.2,.8,.2,1)}.ds-btn:hover{background:var(--sd-raised);border-color:var(--sd-fg-faint)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:1px solid var(--sd-fg);outline-offset:2px}"
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:34px;padding:7px 16px;border:1px solid var(--sd-line-strong);border-radius:4px;background:transparent;color:var(--sd-fg);font:inherit;font-size:1rem;line-height:22px;letter-spacing:.02em;white-space:nowrap;cursor:pointer;transition:background-color 120ms cubic-bezier(.2,.8,.2,1),border-color 120ms cubic-bezier(.2,.8,.2,1),color 120ms cubic-bezier(.2,.8,.2,1),opacity 120ms cubic-bezier(.2,.8,.2,1)}.ds-btn:hover{background:var(--sd-raised);border-color:var(--sd-fg-faint)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:1px solid var(--sd-fg);outline-offset:2px}"
     },
     {
       "name": "Primary Button",
@@ -594,7 +594,7 @@
       "refersTo": "button-primary",
       "description": "The one filled action per view.",
       "html": "<button class=\"ds-btn ds-btn-primary\">Save changes</button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:34px;padding:7px 16px;border:1px solid var(--sd-line-strong);border-radius:0;background:transparent;color:var(--sd-fg);font:inherit;font-size:1rem;line-height:22px;letter-spacing:.02em;white-space:nowrap;cursor:pointer;transition:background-color 120ms cubic-bezier(.2,.8,.2,1),border-color 120ms cubic-bezier(.2,.8,.2,1),color 120ms cubic-bezier(.2,.8,.2,1),opacity 120ms cubic-bezier(.2,.8,.2,1)}.ds-btn:hover{background:var(--sd-raised);border-color:var(--sd-fg-faint)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:1px solid var(--sd-fg);outline-offset:2px}.ds-btn-primary{background:var(--sd-primary);color:var(--sd-on-primary);border-color:transparent;font-weight:500}.ds-btn-primary:hover{background:var(--sd-primary);border-color:transparent;opacity:.88}"
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:34px;padding:7px 16px;border:1px solid var(--sd-line-strong);border-radius:4px;background:transparent;color:var(--sd-fg);font:inherit;font-size:1rem;line-height:22px;letter-spacing:.02em;white-space:nowrap;cursor:pointer;transition:background-color 120ms cubic-bezier(.2,.8,.2,1),border-color 120ms cubic-bezier(.2,.8,.2,1),color 120ms cubic-bezier(.2,.8,.2,1),opacity 120ms cubic-bezier(.2,.8,.2,1)}.ds-btn:hover{background:var(--sd-raised);border-color:var(--sd-fg-faint)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:1px solid var(--sd-fg);outline-offset:2px}.ds-btn-primary{background:var(--sd-primary);color:var(--sd-on-primary);border-color:transparent;font-weight:500}.ds-btn-primary:hover{background:var(--sd-primary);border-color:transparent;opacity:.88}"
     },
     {
       "name": "Ghost Button",
@@ -602,7 +602,7 @@
       "refersTo": "button-ghost",
       "description": "Borderless secondary action.",
       "html": "<button class=\"ds-btn ds-btn-ghost\">Cancel</button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:34px;padding:7px 16px;border:1px solid var(--sd-line-strong);border-radius:0;background:transparent;color:var(--sd-fg);font:inherit;font-size:1rem;line-height:22px;letter-spacing:.02em;white-space:nowrap;cursor:pointer;transition:background-color 120ms cubic-bezier(.2,.8,.2,1),border-color 120ms cubic-bezier(.2,.8,.2,1),color 120ms cubic-bezier(.2,.8,.2,1),opacity 120ms cubic-bezier(.2,.8,.2,1)}.ds-btn:hover{background:var(--sd-raised);border-color:var(--sd-fg-faint)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:1px solid var(--sd-fg);outline-offset:2px}.ds-btn-ghost,.ds-btn-ghost:hover{border-color:transparent}"
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:34px;padding:7px 16px;border:1px solid var(--sd-line-strong);border-radius:4px;background:transparent;color:var(--sd-fg);font:inherit;font-size:1rem;line-height:22px;letter-spacing:.02em;white-space:nowrap;cursor:pointer;transition:background-color 120ms cubic-bezier(.2,.8,.2,1),border-color 120ms cubic-bezier(.2,.8,.2,1),color 120ms cubic-bezier(.2,.8,.2,1),opacity 120ms cubic-bezier(.2,.8,.2,1)}.ds-btn:hover{background:var(--sd-raised);border-color:var(--sd-fg-faint)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:1px solid var(--sd-fg);outline-offset:2px}.ds-btn-ghost,.ds-btn-ghost:hover{border-color:transparent}"
     },
     {
       "name": "Danger Button",
@@ -610,7 +610,7 @@
       "refersTo": "button",
       "description": "Toned hairline for an irreversible action.",
       "html": "<button class=\"ds-btn ds-btn-danger\">Delete project</button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:34px;padding:7px 16px;border:1px solid var(--sd-line-strong);border-radius:0;background:transparent;color:var(--sd-fg);font:inherit;font-size:1rem;line-height:22px;letter-spacing:.02em;white-space:nowrap;cursor:pointer;transition:background-color 120ms cubic-bezier(.2,.8,.2,1),border-color 120ms cubic-bezier(.2,.8,.2,1),color 120ms cubic-bezier(.2,.8,.2,1),opacity 120ms cubic-bezier(.2,.8,.2,1)}.ds-btn:hover{background:var(--sd-raised);border-color:var(--sd-fg-faint)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:1px solid var(--sd-fg);outline-offset:2px}.ds-btn-danger,.ds-btn-danger:hover{color:var(--sd-danger);border-color:color-mix(in srgb,var(--sd-danger) 40%,transparent)}.ds-btn-danger:hover{background:color-mix(in srgb,var(--sd-danger) 8%,transparent)}"
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:34px;padding:7px 16px;border:1px solid var(--sd-line-strong);border-radius:4px;background:transparent;color:var(--sd-fg);font:inherit;font-size:1rem;line-height:22px;letter-spacing:.02em;white-space:nowrap;cursor:pointer;transition:background-color 120ms cubic-bezier(.2,.8,.2,1),border-color 120ms cubic-bezier(.2,.8,.2,1),color 120ms cubic-bezier(.2,.8,.2,1),opacity 120ms cubic-bezier(.2,.8,.2,1)}.ds-btn:hover{background:var(--sd-raised);border-color:var(--sd-fg-faint)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:1px solid var(--sd-fg);outline-offset:2px}.ds-btn-danger,.ds-btn-danger:hover{color:var(--sd-danger);border-color:color-mix(in srgb,var(--sd-danger) 40%,transparent)}.ds-btn-danger:hover{background:color-mix(in srgb,var(--sd-danger) 8%,transparent)}"
     },
     {
       "name": "Text Field",
@@ -618,7 +618,7 @@
       "refersTo": "input",
       "description": "Label, control and hint.",
       "html": "<label class=\"ds-field\"><span class=\"ds-label\">Project name</span><input class=\"ds-input\" value=\"Watcher\"><span class=\"ds-hint\">Shown in the rail.</span></label>",
-      "css": ".ds-field{display:grid;gap:6px;max-width:320px}.ds-label{font-size:.875rem;letter-spacing:.16em;text-transform:uppercase;color:var(--sd-fg-subtle)}.ds-hint{font-size:.9375rem;color:var(--sd-fg-faint)}.ds-input{appearance:none;min-height:34px;padding:6px 10px;border:1px solid var(--sd-line-control);border-radius:0;background:var(--sd-surface);color:var(--sd-fg);font:inherit;font-size:1rem;line-height:20px;transition:border-color 120ms cubic-bezier(.2,.8,.2,1)}.ds-input:hover:not(:focus){border-color:var(--sd-fg-faint)}.ds-input:focus{outline:none;border-color:var(--sd-fg)}"
+      "css": ".ds-field{display:grid;gap:6px;max-width:320px}.ds-label{font-size:.875rem;color:var(--sd-fg-subtle)}.ds-hint{font-size:.9375rem;color:var(--sd-fg-faint)}.ds-input{appearance:none;min-height:34px;padding:6px 10px;border:1px solid var(--sd-line-control);border-radius:4px;background:var(--sd-surface);color:var(--sd-fg);font:inherit;font-size:1rem;line-height:20px;transition:border-color 120ms cubic-bezier(.2,.8,.2,1)}.ds-input:hover:not(:focus){border-color:var(--sd-fg-faint)}.ds-input:focus{outline:none;border-color:var(--sd-fg)}"
     },
     {
       "name": "Tabs",
@@ -642,15 +642,15 @@
       "refersTo": "badge",
       "description": "Toned hairline badges and dot-plus-word status.",
       "html": "<div class=\"ds-row\"><span class=\"ds-badge\">Draft</span><span class=\"ds-badge\" style=\"--tone:var(--sd-success)\">Passing</span><span class=\"ds-badge\" style=\"--tone:var(--sd-danger)\">Failed</span><span class=\"ds-status\" style=\"--tone:var(--sd-pending)\">3 waiting</span></div>",
-      "css": ".ds-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ds-badge{display:inline-flex;padding:2px 7px;border:1px solid color-mix(in srgb,var(--tone,var(--sd-fg-subtle)) 45%,transparent);color:var(--tone,var(--sd-fg-subtle));font-size:.875rem;line-height:18px;letter-spacing:.14em;text-transform:uppercase}.ds-status{display:inline-flex;align-items:center;gap:8px;font-size:.9375rem;color:var(--sd-fg-muted);font-variant-numeric:tabular-nums}.ds-status::before{content:\"\";width:6px;height:6px;background:var(--tone,var(--sd-fg-subtle))}"
+      "css": ".ds-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ds-badge{display:inline-flex;padding:2px 7px;border:1px solid color-mix(in srgb,var(--tone,var(--sd-fg-subtle)) 45%,transparent);color:var(--tone,var(--sd-fg-subtle));font-size:.875rem;line-height:18px;}.ds-status{display:inline-flex;align-items:center;gap:8px;font-size:.9375rem;color:var(--sd-fg-muted);font-variant-numeric:tabular-nums}.ds-status::before{content:\"\";width:6px;height:6px;background:var(--tone,var(--sd-fg-subtle))}"
     },
     {
       "name": "Chip and Pill",
       "kind": "chip",
       "refersTo": "chip",
-      "description": "Square chip on surface; square counter pill in uppercase.",
+      "description": "Chip on the field fill; counter pill. Both take the control radius.",
       "html": "<div class=\"ds-row\"><span class=\"ds-chip\">status: open</span><span class=\"ds-pill\">↑ 21 new above</span></div>",
-      "css": ".ds-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ds-chip{display:inline-flex;align-items:center;gap:8px;min-height:28px;padding:3px 10px;border:1px solid var(--sd-line-strong);background:var(--sd-surface);color:var(--sd-fg);font-size:.9375rem;white-space:nowrap}.ds-pill{display:inline-flex;align-items:center;gap:10px;padding:5px 12px;border:1px solid var(--sd-line);background:var(--sd-canvas);color:var(--sd-fg-muted);font-size:.90625rem;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;font-variant-numeric:tabular-nums}"
+      "css": ".ds-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ds-chip{display:inline-flex;align-items:center;gap:8px;min-height:28px;padding:3px 10px;border:1px solid var(--sd-line-strong);background:var(--sd-surface);color:var(--sd-fg);font-size:.9375rem;white-space:nowrap}.ds-pill{display:inline-flex;align-items:center;gap:10px;padding:5px 12px;border:1px solid var(--sd-line);background:var(--sd-canvas);color:var(--sd-fg-muted);font-size:.90625rem;white-space:nowrap;font-variant-numeric:tabular-nums}"
     },
     {
       "name": "Card",
@@ -658,7 +658,7 @@
       "refersTo": "card",
       "description": "Hairline card with a head and body; a toned card colors its top edge.",
       "html": "<article class=\"ds-card\" style=\"--tone:var(--sd-warning)\"><header class=\"ds-card-head\">Monthly spend</header><div class=\"ds-card-body\"><span class=\"ds-num\">$4,210</span><span class=\"ds-quiet\">of $5,000</span></div></article>",
-      "css": ".ds-card{display:flex;flex-direction:column;max-width:320px;border:1px solid var(--sd-line);border-top-color:var(--tone,var(--sd-line));background:var(--sd-canvas)}.ds-card-head{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 16px;border-bottom:1px solid var(--sd-line);font-size:.875rem;letter-spacing:.16em;text-transform:uppercase;color:var(--sd-fg-subtle)}.ds-card-body{display:flex;align-items:baseline;gap:10px;padding:16px}.ds-num{font-family:var(--sd-font-mono);font-size:1.75rem;font-variant-numeric:tabular-nums;color:var(--sd-fg)}.ds-quiet{color:var(--sd-fg-faint)}"
+      "css": ".ds-card{display:flex;flex-direction:column;max-width:320px;border:1px solid var(--sd-line);border-top-color:var(--tone,var(--sd-line));background:var(--sd-canvas)}.ds-card-head{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 16px;border-bottom:1px solid var(--sd-line);font-size:.875rem;color:var(--sd-fg-subtle)}.ds-card-body{display:flex;align-items:baseline;gap:10px;padding:16px}.ds-num{font-family:var(--sd-font-mono);font-size:1.75rem;font-variant-numeric:tabular-nums;color:var(--sd-fg)}.ds-quiet{color:var(--sd-fg-faint)}"
     },
     {
       "name": "Display Line",
@@ -671,12 +671,13 @@
   ],
   "narrative": {
     "northStar": "The Instrument Panel",
-    "overview": "Signal is the black face of a lab instrument. At rest it is greys on near-black: hairline edges, quiet labels, numbers in a monospaced face. Nothing is lit until something reads out. When a check passes, a job fails, a cost lands or a value is selected, one small mark lights in the one color that means that thing, and goes dark again when the state ends. The panel is the same on every app it is fitted to; Whisper, Publighter and Watcher differ in what they measure, not in how the readouts look.\n\nParts are drawn, not built. A button, a field, a panel is an outline on the canvas, never an object with bulk: no rounding, no shading, no lift. State changes the line or the text (an edge goes from line to fg, a background steps from canvas to raised, a label brightens), never the shape. Density is that of a working tool: 34px controls, 16px body, uppercase tracked labels, content in a 720px column or a full app shell.\n\nThe system rejects the default look of neighboring kits: rounded corners, drop shadows, glass, glow and decorative color are all forbidden, and the `signal-design check` command fails a page that uses them.",
+    "overview": "Signal is the black face of a lab instrument. At rest it is greys on near-black: hairline edges, quiet labels, numbers in a monospaced face. Nothing is lit until something reads out. When a check passes, a job fails, a cost lands or a value is selected, one small mark lights in the one color that means that thing, and goes dark again when the state ends. The panel is the same on every app it is fitted to; Whisper, Publighter and Watcher differ in what they measure, not in how the readouts look.\n\nParts are quiet, and they have a place in depth. A region is a tone with square edges; a card rests one step above it on a soft shadow; a menu floats above that; a dialog above everything. What a person presses, picks up or sees float has a soft corner from a five-step radius scale. Sets of content are set apart by space: the gap between two groups is at least twice the gap inside one. A tile or card holds one thing, and its fill groups that thing's parts. State changes the tone, the text or the step (a background steps from canvas to raised, a label brightens, a card that can be pressed rises under the pointer), never the shape. Density is that of a working tool: 34px controls, 16px body, sentence-case labels, content in a 720px column or a full app shell.\n\nThe system rejects the default look of neighboring kits: pill buttons, a radius picked per part, hand-written drop shadows, glass, glow and decorative color are all forbidden, and the `signal-design check` command fails a page that uses them. Depth comes only from the elevation scale and corners only from the radius scale.",
     "keyCharacteristics": [
-      "Square corners everywhere, avatars and checkboxes included (0px).",
+      "Radius has roles: mark 2px, control 4px, round for a radio. Cards, menus, dialogs, regions, tables and small marks stay square.",
+      "Space groups content: 48px between regions, 24px between blocks, 12px between items. A tile or card holds one thing; cards do not nest.",
       "Soft depth: tonal steps for regions, a four-step elevation scale for what sits above them. Lines only where they mean something.",
       "Monochrome by default; six signal colors, each with one meaning.",
-      "One text face in two weights (400, 500); Source Code Pro for code and numbers; Literata only for long-form prose.",
+      "One text face in three weights (400 text, 500 labels and controls, 600 headings); Source Code Pro for code and numbers; Literata only for long-form prose.",
       "Transitions of 80–200ms, each in a motion role (press, state, enter, exit, move); loops are allowed (the ornament sparkle, the typing squares, the rain while work runs).",
       "Four themes from one set of role tokens: ink (default), graphite, paper, auto."
     ],
@@ -697,8 +698,8 @@
         "section": "colors"
       },
       {
-        "name": "The Two Weights Rule",
-        "body": "Only 400 and 500 exist; `font-bold` resolves to 500. Medium is for the primary button, the wordmark and strong labels. Never reach for 600 or 700 in interface text.",
+        "name": "The Three Weights Rule",
+        "body": "Only 400, 500 and 600 exist; `font-semibold` and `font-bold` resolve to 600. Regular is text, medium is labels, controls and strong text, semibold is headings and titles. Never reach for 700.",
         "section": "typography"
       },
       {
@@ -719,7 +720,9 @@
     ],
     "dos": [
       "**Do** read every color from a `--sd-*` role or its Tailwind utility, so all four themes work.",
-      "**Do** keep every corner square (0px), and keep a line 1px where one is needed.",
+      "**Do** take every corner from the radius scale, keep containers, regions and small marks square, and keep a line 1px where one is needed.",
+      "**Do** set groups apart with space, at least twice the gap between groups as inside one; a tile or card holds one thing.",
+      "**Do** write labels in sentence case, and set headings in semibold with tight tracking.",
       "**Do** separate regions by tone (canvas, surface, the tone ladder) and what sits above them by an elevation step.",
       "**Do** color only status, risk and selection, through `data-tone` and the six roles, as small marks.",
       "**Do** use one primary button per view.",
@@ -729,11 +732,13 @@
       "**Do** copy markup from `ai/components.json` and run `signal-design check --a11y` on the result."
     ],
     "donts": [
-      "**Don't** use `rounded-*` or any `border-radius`, on avatars and checkboxes too.",
+      "**Don't** write a radius of your own (`rounded-[7px]`, `border-radius: 12px`), round a card, menu, dialog, bar, sidebar or table, or make a pill or circle of a button, chip or avatar.",
+      "**Don't** put a card inside a card, or a box around a whole page section.",
+      "**Don't** set a label in capitals with wide tracking (only a wordmark is), or use a weight above 600.",
       "**Don't** write a `box-shadow` by hand, color a shadow, or use glow, glass or backdrop blur.",
       "**Don't** color navigation, headings or icons, or use a hue directly (`text-pink`, `#ff3366`).",
       "**Don't** fill a header, panel or region with a signal color; only a toned primary button and a solid badge are solid.",
-      "**Don't** use weights other than 400 and 500, or name a font family directly.",
+      "**Don't** name a font family directly.",
       "**Don't** set interface text in Literata.",
       "**Don't** build a custom dropdown, tooltip, modal, tabs or sidebar layout; use the native element plus Signal, and `sd-shell` for app frames."
     ]

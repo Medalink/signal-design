@@ -79,5 +79,12 @@ export {
   ShellDock,
   ShellAside,
   Statusbar,
+  ShellUser,
+  ShellUserName,
+  ShellUserActions,
+  StatusbarRail,
+  StatusbarStart,
+  StatusbarEnd,
+  StatusbarValue,
   useShell,
 } from "./shell.js";

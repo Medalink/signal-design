@@ -102,15 +102,21 @@ document.getElementById("drifting").style.boxShadow = "0 2px 8px #000";`,
 <div data-font="leon-sans"><p id="face" style="font-family:var(--sd-font-sans)">text</p></div>
 <svg width="40" height="20"><text id="graphic" y="14" style="font-weight:700;font-family:Inter">s</text></svg>
 <div data-sd-check-ignore="type"><p id="silent" style="font-weight:700;font-family:Inter">text</p></div>
+<p id="tiny" style="font-size:11px">text</p>
+<p id="dense" style="font-size:12px">text</p>
+<nav><a id="small-link" href="#" style="font-size:13px">text</a></nav>
+<button id="small-button" class="sd-btn" style="font-size:13px">text <kbd id="hint" style="font-size:12px">K</kbd></button>
+<div role="img" aria-label="Picture"><span id="drawn" style="font-size:6px">text</span></div>
 <div data-sd-check-ignore="color"><p id="other-rule" style="font-weight:700">text</p></div>`,
     }),
-    named: ["bold", "semibold", "family", "field", "button", "both", "reading-bold", "other-rule"],
+    named: ["bold", "family", "field", "button", "both", "reading-bold", "other-rule", "tiny", "small-link", "small-button"],
     times: { both: 2 },
     says: {
-      bold: "h2#bold: font-weight 700 (Signal uses 400 and 500)",
-      semibold: "font-weight 600",
+      bold: "h2#bold: font-weight 700 (Signal uses 400, 500 and 600)",
       family: 'font-family "Inter" (set it with font-sans or font-mono)',
       button: 'font-family "Courier"',
+      tiny: "p#tiny: font-size 11px (no text under 12px)",
+      "small-link": "a#small-link: font-size 13px (navigation, buttons, fields and labels are at least 14px)",
     },
   },
   {
@@ -309,6 +315,109 @@ ${primary("Hidden", " hidden")}
     lines: [],
   },
   {
+    name: "transition, every property",
+    rule: "transition",
+    html: page({
+      head: `<style>
+.all-long{transition-property:all}
+.all-short{transition:200ms}
+.all-var{transition:var(--sd-motion-fast)}
+.all-word{transition:all 1s ease}
+.all-second{transition:opacity 1s,200ms}
+.listed{transition:opacity 1s,color var(--sd-motion-fast) ease}
+.listed-var{transition:background-color var(--sd-motion-fast) var(--ease-out)}
+.listed-delay{transition:transform 1s linear 100ms}
+.stopped{transition:none}
+@media (min-width:1px){.nested{transition:all 1s}}
+</style>`,
+      body: `<p class="all-long all-short all-var all-word all-second listed listed-var listed-delay stopped nested">Item</p>`,
+    }),
+    lines: [
+      ["transition: .all-long in inline style", "transitions every property"],
+      ["transition: .all-short in inline style"],
+      ["transition: .all-var in inline style"],
+      ["transition: .all-word in inline style"],
+      ["transition: .all-second in inline style"],
+      ["transition: .nested in inline style"],
+    ],
+  },
+  {
+    name: "zoom, user-scalable=no",
+    rule: "zoom",
+    html: page({ head: '<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">', body: "<p>Item</p>" }),
+    lines: [["zoom: meta viewport", "user-scalable=no", "let people zoom"]],
+  },
+  {
+    name: "zoom, a low maximum-scale",
+    rule: "zoom",
+    html: page({ head: '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.5">', body: "<p>Item</p>" }),
+    lines: [["zoom: meta viewport", "maximum-scale=1.5"]],
+  },
+  {
+    name: "zoom, zoom allowed",
+    rule: "zoom",
+    html: page({
+      head: '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">',
+      body: "<p>Item</p>",
+    }),
+    lines: [],
+  },
+  {
+    name: "scheme",
+    rule: "scheme",
+    html: page({
+      head: "<style>html[data-theme]{color-scheme:light}</style>",
+      body: `<div id="light" data-theme="paper" style="background:var(--sd-canvas)"><p>Item</p></div>
+<div id="bad" data-theme="paper" style="background:#fff;color-scheme:dark"><p>Item</p></div>
+<div id="dark" data-theme="graphite" style="background:var(--sd-canvas)"><p>Item</p></div>
+<div id="both" style="background:#000;color-scheme:light dark"><p>Item</p></div>
+<div id="clear" data-theme="paper" style="background:transparent;color-scheme:dark"><p>Item</p></div>
+<div data-sd-check-ignore="scheme" data-theme="paper" style="background:#fff;color-scheme:dark"><p>Item</p></div>`,
+    }),
+    lines: [
+      ["scheme: html", 'color-scheme is "light" on a dark background', "set color-scheme: dark"],
+      ["scheme: div#bad", 'color-scheme is "dark" on a light background'],
+    ],
+  },
+  {
+    name: "target, hit areas",
+    rule: "target",
+    html: page({
+      head: `<style>.ext{position:relative}.ext::after{content:"";position:absolute;inset:-6px}.row>*{display:block;margin:14px}</style>`,
+      body: `<div class="row">
+<button id="tiny" aria-label="Tiny" style="width:16px;height:16px;padding:0"></button>
+<button id="tiny-link" class="ext-none" aria-label="Link" style="width:16px;height:16px;padding:0"></button>
+<button id="extended" class="ext" aria-label="Extended" style="width:16px;height:16px;padding:0"></button>
+<button id="big" style="min-width:40px;min-height:40px">Big</button>
+<p>Read <a id="inline" href="#" style="font-size:12px">this</a> before you go.</p>
+<a id="lone" href="#" style="display:block;width:20px;height:12px;overflow:hidden">x</a>
+<label style="display:flex;gap:8px;padding:8px;align-items:center"><input id="check" type="checkbox"> Remember me</label>
+<input id="bare-check" type="checkbox" aria-label="Bare" style="width:14px;height:14px">
+<button id="off" disabled aria-label="Off" style="width:16px;height:16px;padding:0"></button>
+<div data-sd-check-ignore="target"><button id="silent" aria-label="Silent" style="width:16px;height:16px;padding:0"></button></div>
+<div data-sd-check-ignore="type"><button id="other-rule" aria-label="Other" style="width:16px;height:16px;padding:0"></button></div>
+</div>`,
+    }),
+    named: ["tiny", "tiny-link", "lone", "bare-check", "other-rule"],
+    says: { tiny: "hit area 16 by 16px (needs 24 by 24;" },
+  },
+  {
+    name: "target, a phone",
+    rule: "target",
+    widths: "375",
+    html: page({
+      head: '<meta name="viewport" content="width=device-width, initial-scale=1"><style>.row>*{display:block;margin:14px}</style>',
+      body: `<div class="row">
+<button id="short" style="min-height:0;height:30px;width:80px;padding:0">Short</button>
+<button id="narrow" style="min-width:0;width:30px;height:60px;padding:0" aria-label="Narrow"></button>
+<button id="plain" style="width:80px">Plain</button>
+<button id="tall" style="min-height:0;height:48px;width:80px;padding:0">Tall</button>
+</div>`,
+    }),
+    named: ["short", "narrow"],
+    says: { short: "needs 44 by 44;" },
+  },
+  {
     name: "shift, a late font moves the page",
     rule: "shift",
     html: page({ head: lateFont, body: late("Late, monospace") }),
@@ -328,12 +437,20 @@ ${primary("Hidden", " hidden")}
   },
 ];
 
-// A page Signal's CSS is not on: its base layer would hold every radius at
-// zero. The page has no text, so only the corner and shadow rules speak.
 const box = "width:20px;height:20px";
+const big = "width:100px;height:100px";
 const shadow = "box-shadow:0 2px 8px #000";
 const bare = `<!doctype html><title>t</title>
+<style>:root{--sd-radius-mark:4px;--sd-radius-control:6px;--sd-radius-round:999px}</style>
+<div id="tok-mark" style="${big};border-radius:var(--sd-radius-mark)"></div>
+<div id="tok-control" style="${big};border-radius:var(--sd-radius-control)"></div>
+<div id="tok-round" style="${big};border-radius:var(--sd-radius-round)"></div>
+<div id="circle" style="${big};border-radius:50%"></div>
+<div id="stadium" style="width:100px;height:30px;border-radius:15px"></div>
 <div id="round" style="${box};border-radius:8px"></div>
+<div id="off-scale" style="${big};border-radius:7px"></div>
+<div id="ellipse" style="${big};border-radius:8px / 4px"></div>
+<div id="pct" style="${big};border-radius:30%"></div>
 <div id="glow" style="${box};${shadow}"></div>
 <div id="hairline" style="${box};box-shadow:0 0 0 1px #888"></div>
 <div data-sd-check-ignore="corners shadows"><div id="exempt" style="${box};border-radius:8px;${shadow}"></div></div>
@@ -358,7 +475,8 @@ const base = `http://127.0.0.1:${server.address().port}`;
 /** Runs the CLI at one width; the server keeps serving while it does. */
 const run = (url, ...args) =>
   new Promise((done) => {
-    const child = spawn(process.execPath, [cli, "check", url, "--widths", "1280", ...args], { cwd: root });
+    const widths = args.includes("--widths") ? [] : ["--widths", "1280"];
+    const child = spawn(process.execPath, [cli, "check", url, ...widths, ...args], { cwd: root });
     let out = "";
     child.stdout.on("data", (chunk) => (out += chunk));
     child.stderr.on("data", (chunk) => (out += chunk));
@@ -378,7 +496,7 @@ const check = (name, body) => checks.push({ name, body });
 
 for (const [i, sample] of samples.entries()) {
   check(sample.name, async (fail) => {
-    const { out } = await run(`${base}/${i}.html`);
+    const { out } = await run(`${base}/${i}.html`, ...(sample.widths ? ["--widths", sample.widths] : []));
     const all = findings(out);
     const mine = all.filter((f) => f.startsWith(`${sample.rule}: `));
     if (sample.lines) {
@@ -440,6 +558,15 @@ check("hover skips an unreadable stylesheet", async (fail) => {
   return "the unreadable sheet is skipped, the inline one is read";
 });
 
+for (const rule of ["transition", "zoom", "scheme", "target"]) {
+  check(`${rule} --skip`, async (fail) => {
+    const i = samples.findIndex((s) => s.rule === rule && (s.lines?.length || s.named?.length));
+    const { out } = await run(`${base}/${i}.html`, ...(samples[i].widths ? ["--widths", samples[i].widths] : []), "--skip", rule);
+    if (out.includes(`${rule}:`)) fail(`--skip ${rule} still reported: ${out.trim()}`);
+    return "no findings";
+  });
+}
+
 check("hover --skip", async (fail) => {
   const { out } = await run(`${base}/${samples.findIndex((s) => s.rule === "hover")}.html`, "--skip", "hover");
   if (out.includes("hover:")) fail(`--skip hover still reported: ${out.trim()}`);
@@ -453,11 +580,12 @@ check("names", async (fail) => {
   const { code, out } = await run(bareUrl, "--skip", "fonts");
   const all = findings(out);
   if (code !== 1) fail(`the CLI exited ${code} on a page with a rounded corner and a blurred shadow`);
-  // A radius is reported once per corner, so each id counts once here.
   const said = (rule) => [...new Set(all.filter((f) => f.startsWith(`${rule}: `)).map(subject))].sort().join();
-  if (said("corners") !== "round") fail(`corners: wanted #round, got ${JSON.stringify(all)}`);
+  if (said("corners") !== "ellipse,off-scale,pct,round") fail(`corners: wanted #ellipse, #off-scale, #pct and #round only, got ${JSON.stringify(all)}`);
+  const offScale = all.find((f) => f.startsWith("corners: ") && subject(f) === "off-scale");
+  if (!offScale?.includes("radius 7px is not on the radius scale (use --sd-radius-mark, -control or -round)")) fail(`corners: the finding on #off-scale reads ${JSON.stringify(offScale)}`);
   if (said("shadows") !== "glow,lookalike,other") fail(`shadows: wanted #glow, #lookalike and #other, got ${JSON.stringify(all)}`);
-  return "corners and shadows name their rule, and data-sd-check-ignore silences what it lists";
+  return "corners and shadows name their rule, every radius token and a circle pass, and data-sd-check-ignore silences what it lists";
 });
 
 // --skip turns rules off, in either form and repeated, and refuses a name

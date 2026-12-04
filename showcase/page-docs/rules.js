@@ -36,7 +36,7 @@ export default {
     "prefers-reduced-motion stops the loops and the transitions; the state change stays visible.",
   ],
   notes: [
-    "Never write <code>rounded-*</code>, <code>shadow-lg</code>, or a hex value. Corners are square, surfaces are told apart by tone, and colors come from <code>--sd-*</code> tokens.",
+    "Never write a hex value or a shadow of your own; <code>rounded-*</code> utilities resolve to the radius scale. Radius has roles. Controls, text labels and icon parts are rounded on a three-step scale; containers, menus and page regions stay square. Surfaces are told apart by tone, and colors come from <code>--sd-*</code> tokens.",
     "Navigation, headings, and icons stay grey. Color means status or selection.",
     "Dimming text with <code>opacity</code> drops its contrast under 4.5:1; use <code>text-fg-muted</code> or <code>text-fg-faint</code>.",
     "One <code>sd-btn-primary</code> per view, and one writer per state: React, Vue, or Svelte renders the ARIA state, or the <code>data-sd-*</code> attribute does, never both.",

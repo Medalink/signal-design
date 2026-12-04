@@ -1,3 +1,3 @@
 order: 80
 
-| `sd-message-menu`, `sd-add-menu`, `sd-emoji-picker` | The More menu (icon, label, key), the composer's + menu, and the emoji picker (search, categories, grid, a footer naming the emoji). |
+| `sd-message-menu`, `sd-add-menu`, `sd-emoji-picker` | The More menu (icon, label, key; a long one opens with a `sd-menu-tiles` row for Reply, Thread, React and Forward, groups the rest by space, and folds choices such as Remind me into a menu beside the item), the composer's + menu, and the emoji picker (search, categories, grid, a footer naming the emoji). |

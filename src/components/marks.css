@@ -83,7 +83,7 @@
   .sd-mark[data-mark="mention"] {
     --mark: transparent;
     color: color-mix(in srgb, var(--who, var(--sd-extra)) 70%, var(--sd-fg));
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
   }
   @media (hover: hover) {
     .sd-mark[data-mark="mention"]:is(a, [role="button"], [tabindex]):hover {

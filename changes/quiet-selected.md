@@ -1,0 +1,4 @@
+### Changed
+- A poll option's share bar is 20% of the text color instead of 12%, so it shows against the option, and its count is `--sd-fg-muted` so it keeps 4.5:1 over the bar.
+- A selected box no longer takes a full-strength outline. A pressed or checked `sd-chip`, the current `sd-pagination` page, a current or selected `sd-flow-job` and a pressed `sd-machine-node` take `--sd-line-control` (3:1), and the page and a chip with no tone also take a fill step (a toned chip keeps its fill, so its colored text stays at 4.5:1). Focus rings stay `--sd-fg`.
+- `sd-rail-home` is the rail's head cell: `--shell-head` tall, in the content tone, square, with an edge shadow under it like the sidebar head and the bar. It held an inset rounded mark before. A `sd-rail-tile` inside it is the rail's first place.

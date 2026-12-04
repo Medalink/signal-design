@@ -7,6 +7,7 @@
       <div class="sd-actions">
         <button class="sd-btn" popovertarget="snooze-menu" aria-haspopup="menu" aria-expanded="false">Save for later <kbd>t</kbd></button>
         <button class="sd-btn sd-btn-icon" popovertarget="row-menu" aria-haspopup="menu" aria-label="More" aria-expanded="false">⋯</button>
+        <button class="sd-btn" popovertarget="long-menu" aria-haspopup="menu" aria-expanded="false">Long menu</button>
         <button class="sd-btn" popovertarget="info-pop" aria-expanded="false">Popover panel</button>
         <button class="sd-btn" popovertarget="above-pop" aria-expanded="false">Opens above</button>
       </div>
@@ -32,11 +33,34 @@
           <a class="sd-menu-item" href="#components">A link styled as an item</a>
         </div>
       </div>
+      <div popover id="long-menu" class="sd-popover">
+        <div class="sd-menu" role="menu" aria-label="Message">
+          <div class="sd-menu-tiles" role="group" aria-label="Respond">
+            <button role="menuitem" data-demo-toast="Reply"><svg class="sd-icon" data-icon="reply" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4.5L5.42 9.08Q4.5 10 5.42 10.92L10 15.5M4.5 10L18.2 10Q19.5 10 19.5 11.3L19.5 19.5" vector-effect="non-scaling-stroke"/></svg>Reply</button>
+            <button role="menuitem" data-demo-toast="Thread opened"><svg class="sd-icon" data-icon="comment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M5.3 5L18.7 5Q20 5 20 6.3L20 13.7Q20 15 18.7 15L13.3 15Q12 15 11.08 15.92L8.92 18.08Q8 19 8 17.7L8 16.3Q8 15 6.7 15L5.3 15Q4 15 4 13.7L4 6.3Q4 5 5.3 5Z" fill="currentColor" fill-opacity="0.16" stroke="none"/><path d="M5.3 5L18.7 5Q20 5 20 6.3L20 13.7Q20 15 18.7 15L13.3 15Q12 15 11.08 15.92L8.92 18.08Q8 19 8 17.7L8 16.3Q8 15 6.7 15L5.3 15Q4 15 4 13.7L4 6.3Q4 5 5.3 5Z" vector-effect="non-scaling-stroke"/></svg>Thread</button>
+            <button role="menuitem" data-demo-toast="React"><svg class="sd-icon" data-icon="smile" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M5.8 4.5L18.2 4.5Q19.5 4.5 19.5 5.8L19.5 18.2Q19.5 19.5 18.2 19.5L5.8 19.5Q4.5 19.5 4.5 18.2L4.5 5.8Q4.5 4.5 5.8 4.5Z" fill="currentColor" fill-opacity="0.16" stroke="none"/><path d="M5.8 4.5L18.2 4.5Q19.5 4.5 19.5 5.8L19.5 18.2Q19.5 19.5 18.2 19.5L5.8 19.5Q4.5 19.5 4.5 18.2L4.5 5.8Q4.5 4.5 5.8 4.5ZM9 9L9 11M15 9L15 11M8 14L9.19 15.48Q10 16.5 11.3 16.5L12.7 16.5Q14 16.5 14.81 15.48L16 14" vector-effect="non-scaling-stroke"/></svg>React</button>
+            <button role="menuitem" data-demo-toast="Forward"><svg class="sd-icon" data-icon="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5L18.58 9.08Q19.5 10 18.58 10.92L14 15.5M19.5 10L5.8 10Q4.5 10 4.5 11.3L4.5 19.5" vector-effect="non-scaling-stroke"/></svg>Forward</button>
+          </div>
+          <hr class="sd-menu-sep">
+          <button role="menuitem" data-demo-toast="Copied">Copy text <span class="sd-menu-hint">c</span></button>
+          <button role="menuitem" data-demo-toast="Pinned">Pin <span class="sd-menu-hint">p</span></button>
+          <button role="menuitem" aria-haspopup="menu" aria-expanded="false" popovertarget="long-menu-remind">Remind me</button>
+          <hr class="sd-menu-sep">
+          <button role="menuitem" data-tone="danger" data-demo-toast="Deleted">Delete</button>
+        </div>
+      </div>
+      <div popover id="long-menu-remind" class="sd-popover" data-sd-side="end">
+        <div class="sd-menu" role="menu" aria-label="Remind me">
+          <button role="menuitem" data-demo-toast="Reminder set for 20 minutes from now">In 20 minutes</button>
+          <button role="menuitem" data-demo-toast="Reminder set for 1 hour from now">In 1 hour</button>
+          <button role="menuitem" data-demo-toast="Reminder set for tomorrow 09:00">Tomorrow at 9:00</button>
+        </div>
+      </div>
       <div popover id="info-pop" class="sd-popover sd-popover-pad">
         <p class="sd-label">Why this is flagged</p>
         <p class="mt-2 sd-muted">It sends money to a customer, which can't be undone.</p>
       </div>
-      <p class="demo-usage">Native <code>popover</code> + <code>popovertarget</code>, positioned by the JS. In a <code>role="menu"</code>: arrows, Home/End, type to jump, Esc closes.</p>
+      <p class="demo-usage">Native <code>popover</code> + <code>popovertarget</code>, positioned by the JS. In a <code>role="menu"</code>: arrows, Home/End, type to jump, Esc closes. A long menu puts its most used actions in a <code>sd-menu-tiles</code> row and folds a set of choices into a menu beside the item: give the item its own <code>popovertarget</code> and that popover <code>data-sd-side="end"</code>.</p>
     </div>
 </body>
 </html>

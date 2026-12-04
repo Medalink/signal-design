@@ -30,7 +30,7 @@ export function homeIntro() {
   return `  <header class="home-intro">
     <div class="home-intro-copy">
       <h1 id="home-h">Signal Design</h1>
-      <p>Square, monochrome-first UI components driven by ARIA and data attributes. Built for Tailwind v4, plain HTML, and Tauri.</p>
+      <p>Monochrome-first UI components with soft depth driven by ARIA and data attributes. Built for Tailwind v4, plain HTML, and Tauri.</p>
     </div>
     <div class="home-intro-act">
       <div class="home-install"><code id="home-install-cmd">${INSTALL}</code><button class="home-install-copy" type="button" data-sd-copy="#home-install-cmd" aria-label="Copy install command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
@@ -116,10 +116,10 @@ ${feedHtml(ch)}
             </section>
 
             <section class="home-cell home-stats" aria-labelledby="home-stats-h">
-              ${head("home-stats-h", doc("stats"), `<span class="home-sub"><span class="sd-cluster"><span class="sd-status" data-tone="success">healthy</span><span class="sd-badge" data-tone="pending">canary</span><span class="sd-badge" id="home-version">v${version}</span></span>${doc("badges")}</span>`)}
+              ${head("home-stats-h", doc("stats"), `<span class="home-sub"><span class="sd-cluster"><span class="sd-status" data-tone="success">healthy</span><span class="sd-badge" data-tone="pending">Canary</span><span class="sd-badge" id="home-version">v${version}</span></span>${doc("badges")}</span>`)}
               <div class="home-stat-row">
                 <div class="sd-stat"><span class="sd-stat-value" id="home-deploys">18</span><span class="sd-stat-label">Deploys today</span><span class="sd-stat-delta" data-tone="success">+3 since 09:00</span></div>
-                <div class="sd-stat"><span class="sd-stat-value"><span id="home-p95">${hist.p95.at(-1)}</span><small>ms</small></span><span class="sd-stat-label">p95 latency</span><span class="sd-stat-delta" id="home-p95-delta" data-tone="success">steady</span></div>
+                <div class="sd-stat"><span class="sd-stat-value"><span id="home-p95">${hist.p95.at(-1)}</span><small>ms</small></span><span class="sd-stat-label">P95 latency</span><span class="sd-stat-delta" id="home-p95-delta" data-tone="success">steady</span></div>
                 <div class="sd-stat"><span class="sd-stat-value">0.4<small>%</small></span><span class="sd-stat-label">Error rate</span><span class="sd-stat-delta">of 1.2M requests</span></div>
               </div>
             </section>
@@ -176,7 +176,7 @@ ${feedHtml(ch)}
               ${head("home-people-h", doc("people"))}
               <div class="sd-roster" id="home-roster">
                 <section class="sd-roster-group">
-                  <h3 class="sd-roster-head"><button type="button" aria-expanded="true" aria-controls="home-roster-online"><span class="sd-roster-label">Online</span><span class="sd-roster-count"><b>4</b> / 5</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"><path d="M4 6l4 4 4-4"></path></svg></button></h3>
+                  <h3 class="sd-roster-head"><button type="button" aria-expanded="true" aria-controls="home-roster-online"><span class="sd-roster-label">Online</span><span class="sd-roster-count"><b>4</b> / 5</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></button></h3>
                   <ul id="home-roster-online">
                     <li><button class="sd-roster-row" type="button" data-mention="Maya" data-presence="online" style="--who: var(--sd-extra)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">MA</span></span><span class="sd-roster-name">Maya<span class="sd-roster-sub">Lead</span></span></button></li>
                     <li><button class="sd-roster-row" type="button" data-mention="Jonas" data-presence="online" style="--who: var(--sd-accent)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">JO</span></span><span class="sd-roster-name">Jonas</span></button></li>
@@ -185,7 +185,7 @@ ${feedHtml(ch)}
                   </ul>
                 </section>
                 <section class="sd-roster-group">
-                  <h3 class="sd-roster-head"><button type="button" aria-expanded="true" aria-controls="home-roster-away"><span class="sd-roster-label">Away</span><span class="sd-roster-count"><b>1</b></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"><path d="M4 6l4 4 4-4"></path></svg></button></h3>
+                  <h3 class="sd-roster-head"><button type="button" aria-expanded="true" aria-controls="home-roster-away"><span class="sd-roster-label">Away</span><span class="sd-roster-count"><b>1</b></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></button></h3>
                   <ul id="home-roster-away">
                     <li><button class="sd-roster-row" type="button" data-mention="Lena" data-presence="offline"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="warning">LE</span></span><span class="sd-roster-name">Lena</span></button></li>
                   </ul>

@@ -1,0 +1,4 @@
+order: 42
+row: Channel list
+
+`sd-sidebar-link` rows with an icon per channel (`hash`, `megaphone`, `speaker`, `lock`, `comment` or one the group picked); `<details class="sd-sidebar-group">` for a collapsible channel group, with a `sd-count` in its `summary`; `sd-sidebar-sub` on the rows of people inside a voice channel

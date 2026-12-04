@@ -6,20 +6,10 @@
  * (components layer) and utilities (utilities layer) always win over
  * them, whatever the specificity. Flow margins apply only to unclassed
  * elements, so a classed <p> or <h2> never gets surprise spacing.
- * The only !important rules enforce the hard rules (square corners,
- * reduced motion) and the instant theme swap.
  */
 
 @layer base {
   /* ---- Hard rules ------------------------------------------------- */
-
-  *,
-  ::before,
-  ::after,
-  ::backdrop,
-  ::file-selector-button {
-    border-radius: 0 !important;
-  }
 
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -185,17 +175,20 @@
   :is(h1) {
     font-size: var(--text-3xl);
     line-height: var(--text-3xl--line-height);
+    font-weight: var(--font-weight-semibold);
     letter-spacing: var(--tracking-display);
   }
   :is(h2) {
     font-size: var(--text-2xl);
     line-height: var(--text-2xl--line-height);
-    letter-spacing: var(--tracking-tight);
+    letter-spacing: var(--tracking-display);
+    font-weight: var(--font-weight-semibold);
   }
   :is(h3) {
     font-size: var(--text-xl);
     line-height: var(--text-xl--line-height);
     letter-spacing: var(--tracking-tight);
+    font-weight: var(--font-weight-semibold);
   }
   :is(h4) {
     font-size: var(--text-lg);
@@ -205,12 +198,11 @@
   }
   :is(h5) {
     font-size: var(--text-base);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
   }
   :is(h6) {
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-widest);
-    text-transform: uppercase;
+    font-weight: 500;
     color: var(--sd-fg-subtle);
   }
   /* Two-tone headings: <h1>32 open. <em>8 done.</em></h1> */
@@ -241,7 +233,7 @@
 
   strong,
   b {
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
   }
   em,
   i,
@@ -253,7 +245,7 @@
     color: var(--sd-fg-muted);
   }
   :is(dfn) {
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
   }
   :is(small) {
     font-size: var(--text-sm);
@@ -306,7 +298,7 @@
   }
   sub,
   sup {
-    font-size: 0.72em;
+    font-size: max(0.72em, var(--text-3xs));
   }
 
   /* ---- Code ------------------------------------------------------- */
@@ -368,8 +360,6 @@
     margin-block-start: 0.75em;
     font-size: var(--text-2xs);
     font-style: normal;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
     color: var(--sd-fg-subtle);
   }
 
@@ -412,8 +402,7 @@
 
   :is(dt) {
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    font-weight: 500;
     color: var(--sd-fg-subtle);
   }
   :is(dd) {
@@ -436,19 +425,15 @@
     text-align: start;
     padding-block-end: 10px;
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
     color: var(--sd-fg-subtle);
   }
   :is(th) {
     padding: 8px 12px;
-    background: var(--sd-tone-3);
+    border-block-end: 1px solid var(--sd-line);
     text-align: start;
     font-size: var(--text-2xs);
-    font-weight: 400;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--sd-fg-subtle);
+    font-weight: 500;
+    color: var(--sd-fg-muted);
     white-space: nowrap;
   }
   :is(td) {
@@ -456,15 +441,14 @@
     vertical-align: top;
   }
   :is(tbody th) {
-    background: none;
+    border-block-end: 0;
     color: var(--sd-fg);
     font-size: inherit;
-    letter-spacing: normal;
-    text-transform: none;
+    font-weight: 400;
   }
   :is(tfoot td),
   :is(tfoot th) {
-    background: none;
+    border-block-end: 0;
     color: var(--sd-fg-muted);
   }
 
@@ -481,8 +465,7 @@
     margin-inline-start: 0;
     margin-block-end: 10px;
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    font-weight: 500;
     color: var(--sd-fg-subtle);
   }
   :is(label) {
@@ -509,13 +492,6 @@
     line-height: 20px;
     transition: border-color var(--sd-motion-fast) var(--ease-out), background-color var(--sd-motion-fast) var(--ease-out);
   }
-  /* A text field is a tone with one line: --sd-field-fill (the fg at 4% over
-     whatever the field sits on) and a 1px bottom edge in --sd-line-control,
-     3:1 against what surrounds it (WCAG 1.4.11), so the field reads as a field
-     and the box keeps its size. The other three edges stay transparent. Hover
-     lifts the fill; focus, invalid and read-only recolor the whole edge. A
-     composite that is itself the field (a tag list, the composer) takes the
-     bottom edge and its input has none. */
   @media (hover: hover) {
     :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="hidden"])):is(:hover:not(:disabled, :focus, input:read-only, textarea:read-only)),
     textarea:is(:hover:not(:disabled, :focus, input:read-only, textarea:read-only)):is(*, :root),
@@ -523,13 +499,18 @@
       background-color: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
     }
   }
-  /* Text-like controls show focus on their own edge. Checkboxes, radios and
-     button-like inputs keep the outline: their edge is already that color. */
   :is(input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"]))):is(:focus, :focus-visible),
-  textarea:is(:focus, :focus-visible),
+  textarea:is(:focus, :focus-visible) {
+    outline: none;
+    background-color: color-mix(in srgb, var(--sd-fg) 10%, var(--sd-field-fill));
+  }
   select:is(:focus, :focus-visible) {
     outline: none;
-    border-color: var(--sd-fg);
+    background-color: color-mix(in srgb, var(--sd-fg) 10%, var(--sd-field-fill));
+  }
+  select:focus-visible {
+    outline: 1px solid var(--sd-fg);
+    outline-offset: 2px;
   }
   input:is(:user-invalid, [aria-invalid="true"]),
   textarea:is(:user-invalid, [aria-invalid="true"]),
@@ -674,7 +655,6 @@
     padding: 0;
   }
 
-  /* Checkbox and radio: squares. A checked radio is a square in a square. */
   input[type="checkbox"],
   input[type="radio"] {
     appearance: none;
@@ -765,8 +745,6 @@
     }
   }
 
-  /* Range: a hairline track and a square thumb. The box is 24px tall (44px on
-     a coarse pointer, touch.css); the track and thumb stay centred in it. */
   :is(input[type="range"]) {
     appearance: none;
     width: 100%;
@@ -832,11 +810,11 @@
   }
   :is(input[type="color"])::-webkit-color-swatch {
     border: 0;
-    border-radius: 0;
+    border-radius: var(--sd-radius-mark);
   }
   :is(input[type="color"])::-moz-color-swatch {
     border: 0;
-    border-radius: 0;
+    border-radius: var(--sd-radius-mark);
   }
 
   /* File */
@@ -895,7 +873,7 @@
     border-color: transparent;
     background: var(--sd-primary);
     color: var(--sd-on-primary);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
   }
   @media (hover: hover) {
     :is(input[type="submit"]):is(:not([class])):is(:hover:not(:disabled)) {
@@ -919,7 +897,6 @@
     opacity: 1;
   }
 
-  /* Progress and meter: 4px flat bars. */
   progress,
   meter {
     appearance: none;
@@ -1130,8 +1107,6 @@
   :is(figcaption) {
     margin-block-start: 8px;
     font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
     color: var(--sd-fg-subtle);
   }
   img,
@@ -1153,7 +1128,6 @@
   :is(audio) {
     width: 100%;
   }
-  /* Native media controls live in a shadow tree the global radius rule can't reach. */
   ::-webkit-media-controls-enclosure,
   ::-webkit-media-controls-panel {
     border-radius: 0;

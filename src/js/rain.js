@@ -175,6 +175,9 @@ export function mountRain(canvas, { playing = false, style = canvas.dataset.sdRa
   intersection.observe(canvas);
   const skip = canvas.dataset.sdRainSkip ?? (canvas.closest(".sd-shell") ? SHELL_SKIP : "");
   if (skip) for (const el of (canvas.closest(".sd-shell") ?? document).querySelectorAll(skip)) resizeObserver.observe(el);
+  const alignObserver = new MutationObserver(remeasure);
+  const shellMain = canvas.closest(".sd-shell")?.querySelector(".sd-shell-main");
+  if (shellMain) alignObserver.observe(shellMain, { attributes: true, attributeFilter: ["data-align"] });
   document.addEventListener("sd:shell", remeasure);
   document.addEventListener("visibilitychange", onVisibility);
   document.addEventListener("sd:theme", onTheme);
@@ -202,6 +205,7 @@ export function mountRain(canvas, { playing = false, style = canvas.dataset.sdRa
       worker?.terminate();
       renderer?.destroy();
       resizeObserver.disconnect();
+      alignObserver.disconnect();
       intersection.disconnect();
       document.removeEventListener("sd:shell", remeasure);
       document.removeEventListener("visibilitychange", onVisibility);

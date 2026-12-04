@@ -21,15 +21,15 @@
     <div class="demo-block" id="icon-set-block">
       <h2 class="sd-label">Icon set</h2>
       <div class="sd-actions">
-        <button class="sd-btn sd-btn-icon sd-btn-ghost" aria-label="Undo"><svg class="sd-icon" data-icon="undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M9 5L4.5 9.5 9 14M4.5 9.5H15v8H9"/></svg></button>
-        <button class="sd-btn sd-btn-icon sd-btn-ghost" aria-label="Delete"><svg class="sd-icon" data-icon="delete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M5 7h14M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
-        <span class="sd-icon-text"><svg class="sd-icon" data-icon="warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 4l8.5 16h-17zM12 10v4.5M12 17.5v.01"/></svg>Not saved</span>
+        <button class="sd-btn sd-btn-icon sd-btn-ghost" aria-label="Undo"><svg class="sd-icon" data-icon="undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5.5L7.42 9.08Q6.5 10 7.42 10.92L11 14.5M6.5 10L16.2 10Q17.5 10 17.5 11.3L17.5 17.2Q17.5 18.5 16.2 18.5L11 18.5" vector-effect="non-scaling-stroke"/></svg></button>
+        <button class="sd-btn sd-btn-icon sd-btn-ghost" aria-label="Delete"><svg class="sd-icon" data-icon="delete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M6.6 8.3L7.4 18.2Q7.5 19.5 8.8 19.5L15.2 19.5Q16.5 19.5 16.6 18.2L17.4 8.3Q17.5 7 16.2 7L7.8 7Q6.5 7 6.6 8.3Z" fill="currentColor" fill-opacity="0.16" stroke="none"/><path d="M5 7L19 7M9 7L9 5.64Q9 4.5 10.14 4.5L13.86 4.5Q15 4.5 15 5.64L15 7M6.5 7L7.4 18.2Q7.5 19.5 8.8 19.5L15.2 19.5Q16.5 19.5 16.6 18.2L17.5 7M10 11L10 16.5M14 11L14 16.5" vector-effect="non-scaling-stroke"/></svg></button>
+        <span class="sd-icon-text"><svg class="sd-icon" data-icon="warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M12.64 6.13L19.36 17.87Q20 19 18.7 19L5.3 19Q4 19 4.64 17.87L11.36 6.13Q12 5 12.64 6.13Z" fill="currentColor" fill-opacity="0.16" stroke="none"/><path d="M12.64 6.13L19.36 17.87Q20 19 18.7 19L5.3 19Q4 19 4.64 17.87L11.36 6.13Q12 5 12.64 6.13ZM12 10L12 14M12 16.5L12 16.51" vector-effect="non-scaling-stroke"/></svg>Not saved</span>
       </div>
       <ul class="demo-icons" id="icon-set" aria-label="Icon set"></ul>
       <script type="text/plain" data-demo-js>import { ICON_NAMES, icon } from "signal-design/js/icons";
 
 document.getElementById("icon-set").innerHTML = ICON_NAMES.map((name) => `<li>${icon(name)}<code>${name}</code></li>`).join("");</script>
-      <p class="demo-usage"><code>sd-icon</code> with <code>data-icon</code> · line icons, 1.5 stroke, square caps, on the 24 grid with the 4-unit inset · <code>icon(name)</code> from <code>signal-design/js/icons</code> returns the markup, <code>ICONS</code> the paths · React: <code>&lt;Icon name="undo" /&gt;</code></p>
+      <p class="demo-usage"><code>sd-icon</code> with <code>data-icon</code> · line icons with round caps and soft corners, a stroke that stays 1.5px at any size and a 16% fill in closed shapes, on the 24 grid with the 4-unit inset · <code>icon(name)</code> from <code>signal-design/js/icons</code> returns the markup, <code>ICONS</code> the paths, <code>ICON_FILLS</code> the filled shapes · React: <code>&lt;Icon name="undo" /&gt;</code></p>
     </div>
 </body>
 </html>

@@ -1,0 +1,2 @@
+### Changed
+- `sd-feed-jump` is one button at the end of the row, not a bar: no fill, no edge shadow and no text on the left. The button takes an opaque `--sd-overlay` fill and `--sd-shadow-3`, so it reads over the rows under it, and the row lets clicks through to those rows. Text beside the button (`<span>Viewing older messages</span>`) is still read out and is no longer shown; leave it out, or keep it for a count. `sd-btn-ghost` on the button is no longer needed.

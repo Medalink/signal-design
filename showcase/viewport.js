@@ -144,6 +144,22 @@ function mountSettings(panel) {
   pick("#set-scrollbars", savedScrollbars());
 }
 
+const ALIGNS = [
+  { label: "Full", value: "full" },
+  { label: "Left", value: "start" },
+  { label: "Center", value: "center" },
+];
+const shellMain = () => document.querySelector(".sd-shell > .sd-shell-main:has(> :is(.sd-shell-header, .sd-shell-bar, .sd-shell-content, .sd-shell-dock))");
+const savedPageAlign = () => ALIGNS.find((a) => a.value === store.get("sd-shell-align"))?.value ?? "full";
+
+function setPageAlign(value) {
+  const main = shellMain();
+  if (!main) return;
+  main.dataset.align = value;
+  for (const b of document.querySelectorAll("[data-vp-align]")) b.setAttribute("aria-pressed", String(b.dataset.vpAlign === value));
+  store.set("sd-shell-align", value);
+}
+
 function buildBar() {
   const bar = document.createElement("nav");
   bar.className = "vp-bar";
@@ -154,6 +170,11 @@ function buildBar() {
     (page ? `<span class="vp-here"><span class="sd-badge">Mock</span><span class="vp-title">${page.title}</span></span>` : "") +
     `<button type="button" class="sd-btn sd-btn-ghost sd-btn-sm vp-pages-btn" popovertarget="vp-pages">Pages</button>` +
     `<span class="vp-end">` +
+    (shellMain()
+      ? `<span class="vp-widths"><span id="vp-align-label">Page</span><span class="sd-seg sd-seg-sm sd-seg-inline" role="group" aria-labelledby="vp-align-label">${ALIGNS.map(
+          (a) => `<button type="button" data-vp-align="${a.value}" aria-pressed="false">${a.label}</button>`,
+        ).join("")}</span></span>`
+      : "") +
     `<span class="vp-widths"><span id="vp-label">Width</span><span class="sd-seg sd-seg-sm sd-seg-inline" role="group" aria-labelledby="vp-label">${SIZES.map(
       (s) => `<button type="button" data-vp="${s.w}" aria-pressed="${s.w === 0}" ${s.name ? `aria-label="${s.name}"` : ""}>${s.label}</button>`,
     ).join("")}</span></span>` +
@@ -215,6 +236,8 @@ function buildBar() {
   }
 
   document.addEventListener("click", (e) => {
+    const align = e.target.closest("[data-vp-align]");
+    if (align) setPageAlign(align.dataset.vpAlign);
     const b = e.target.closest("[data-vp]");
     if (b) show(Number(b.dataset.vp));
     else if (e.target === dialog || e.target === stage) show(0);
@@ -259,6 +282,7 @@ export function mountBar() {
   }
   // After the bar, so the bar's own settings panel is wired and marked too.
   mountSettings(document.getElementById("doc-appearance"));
+  setPageAlign(savedPageAlign());
 
   // After the page script has run, so a library page has already snapshotted its blocks as authored, whether or not the bar mounted.
   document.addEventListener("DOMContentLoaded", () => {

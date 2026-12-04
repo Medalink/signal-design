@@ -102,10 +102,11 @@ export async function checkReactGaps(page, base) {
   expect(await iconBar.locator("svg.sd-icon").count() === named.length && await iconBar.locator("svg.sd-icon:not([aria-hidden='true'])").count() === 0, "an icon in a named button is decorative");
   const glyph = await iconBar.getByRole("button", { name: "Bold", exact: true }).locator("svg").evaluate((svg) => {
     const box = svg.getBoundingClientRect();
-    const s = getComputedStyle(svg.querySelector("path"));
-    return { width: box.width, height: box.height, cap: s.strokeLinecap, join: s.strokeLinejoin, fill: s.fill, stroke: s.stroke !== "none" };
+    const s = getComputedStyle(svg.querySelector("path:last-of-type"));
+    const tone = svg.querySelector("path.sd-icon-tone");
+    return { width: box.width, height: box.height, cap: s.strokeLinecap, join: s.strokeLinejoin, fill: s.fill, stroke: s.stroke !== "none", steady: s.vectorEffect, tone: tone ? getComputedStyle(tone).fillOpacity : null };
   });
-  expect(glyph.width > 12 && glyph.width === glyph.height && glyph.cap === "square" && glyph.join === "miter" && glyph.fill === "none" && glyph.stroke, `an icon is a square, outlined with square caps, got ${JSON.stringify(glyph)}`);
+  expect(glyph.width > 12 && glyph.width === glyph.height && glyph.cap === "round" && glyph.join === "round" && glyph.fill === "none" && glyph.stroke && glyph.steady === "non-scaling-stroke" && glyph.tone === "0.16", `an icon is a square, outlined with round caps at a steady width over a 16% tone fill, got ${JSON.stringify(glyph)}`);
   await iconBar.getByRole("button", { name: "Italic", exact: true }).focus();
   await page.keyboard.press("Space");
   expect(await iconBar.getByRole("button", { name: "Italic", exact: true }).getAttribute("aria-pressed") === "false", "an icon button still toggles");

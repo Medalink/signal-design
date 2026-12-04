@@ -3,7 +3,7 @@ export default {
   when: [
     "A banner states something about the whole view, such as an update or a lost connection.",
     "A message carries a file, an image, a link preview, a voice note, a poll, an event or a checklist.",
-    "A decision waits on someone: <code>sd-poll</code> with <code>data-tone</code> lights its edge while it waits.",
+    "A decision waits on someone: <code>sd-poll</code> opens with a state badge in its tone while it waits.",
     "Media should be hidden until the reader chooses: <code>sd-cw</code> covers it with a content warning.",
     "An announcement needs acknowledging: <code>sd-ack</code> counts who has answered.",
     "A call grid shows speaking, muted and raised-hand states with <code>sd-tiles</code>.",
@@ -13,7 +13,7 @@ export default {
     "A result or a note about an action: feedback does that (see Feedback).",
     "Fetching previews, storing files or counting votes: these parts style state; the app owns the data.",
   ],
-  usage: "&lt;div class=\"sd-file\"&gt;\n  &lt;span class=\"sd-file-type\"&gt;pdf&lt;/span&gt;\n  &lt;span class=\"sd-file-body\"&gt;\n    &lt;span class=\"sd-file-name\"&gt;onboarding-flow-v3.pdf&lt;/span&gt;\n    &lt;span class=\"sd-file-meta\"&gt;2.4 MB&lt;/span&gt;\n  &lt;/span&gt;\n  &lt;button class=\"sd-btn sd-btn-sm\"&gt;Open&lt;/button&gt;\n&lt;/div&gt;\n&lt;a class=\"sd-link-card\" href=\"https://acme.example/post\"&gt;\n  &lt;span class=\"sd-link-card-site\"&gt;acme.example&lt;/span&gt;\n  &lt;span class=\"sd-link-card-title\"&gt;Designing empty states that teach&lt;/span&gt;\n&lt;/a&gt;",
+  usage: "&lt;div class=\"sd-file\"&gt;\n  &lt;span class=\"sd-file-type\"&gt;PDF&lt;/span&gt;\n  &lt;span class=\"sd-file-body\"&gt;\n    &lt;span class=\"sd-file-name\"&gt;onboarding-flow-v3.pdf&lt;/span&gt;\n    &lt;span class=\"sd-file-meta\"&gt;2.4 MB&lt;/span&gt;\n  &lt;/span&gt;\n  &lt;button class=\"sd-btn sd-btn-sm\"&gt;Open&lt;/button&gt;\n&lt;/div&gt;\n&lt;a class=\"sd-link-card\" href=\"https://acme.example/post\"&gt;\n  &lt;span class=\"sd-link-card-site\"&gt;acme.example&lt;/span&gt;\n  &lt;span class=\"sd-link-card-title\"&gt;Designing empty states that teach&lt;/span&gt;\n&lt;/a&gt;",
   api: [
     { name: "sd-banner", type: "class", desc: "A full-width notice with a <code>data-tone</code>; <code>sd-banner-actions</code> holds buttons. Use <code>role=\"status\"</code> or <code>role=\"alert\"</code>." },
     { name: "sd-file", type: "class", desc: "A file row with <code>-type</code>, <code>-body</code>, <code>-name</code> and <code>-meta</code>. A <code>button.sd-file</code> opens the file on click." },
@@ -24,7 +24,7 @@ export default {
     { name: "button.sd-shot", type: "class", desc: "An image attachment that opens a viewer. <code>sd-shot-hint</code> is a decorative icon on hover; <code>aria-busy</code> shows <code>sd-shot-status</code>; <code>data-failed</code> shows <code>sd-shot-note</code>. Set <code>--ratio</code> and a width." },
     { name: "sd-voice", type: "class", desc: "A voice note, <code>role=\"group\"</code>, <code>data-playing</code> while it plays: <code>-play</code>, <code>-wave</code> (a slider of <code>i</code> bars with <code>--h</code>, <code>--at</code> and <code>--progress</code>), <code>-time</code> and <code>-speed</code>. React <code>VoiceNote</code>." },
     { name: "sd-cw, data-sd-cw", type: "attribute", desc: "Media behind a solid cover. <code>aria-expanded</code> on <code>sd-cw-toggle</code> is the state; <code>data-sd-cw</code> flips it and fires <code>sd:cw</code> with <code>detail.open</code>. React <code>ContentWarning</code>." },
-    { name: "sd-poll, data-sd-poll", type: "attribute", desc: "A poll or decision. A click on an <code>sd-poll-option</code> sets <code>aria-pressed</code> and fires <code>change</code> with <code>detail.selected</code>; <code>data-multiple</code> allows several. <code>--share</code> sizes a result bar." },
+    { name: "sd-poll, data-sd-poll", type: "attribute", desc: "A poll or decision. A click on an <code>sd-poll-option</code> sets <code>aria-pressed</code> and fires <code>change</code> with <code>detail.selected</code>; <code>data-multiple</code> allows several. <code>--share</code> sizes a result bar, and <code>data-tone</code> on an option colors its bar and count: <code>success</code> for the one in the lead." },
     { name: "data-chosen, sd-poll-voters", type: "attribute", desc: "The decided option, with a check icon labelled \"Chosen\", and the names of voters in <code>--who</code>. Options are <code>disabled</code> once decided or closed." },
     { name: "sd-event-card", type: "class", desc: "An event in a message: <code>-head</code>, <code>-title</code>, <code>-line</code>, <code>-who</code>, <code>-count</code>, <code>-rsvp</code> and <code>-add</code>. The viewer's answer is a button with <code>aria-pressed</code>. React <code>EventCard</code>." },
     { name: "sd-tasklist", type: "class", desc: "A shared checklist: <code>-head</code>, <code>-label</code>, <code>-count</code>, <code>-title</code>, <code>-items</code> and <code>-add</code>; a real checkbox per item. React <code>TaskList</code>." },

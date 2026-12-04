@@ -2,6 +2,7 @@
 export default {
   when: [
     "A reading page or a dashboard: <code>sd-page</code> is a centered 720px column, and <code>sd-page-wide</code> is 1024px.",
+    "Groups on a page or dashboard: <code>sd-regions</code> holds <code>sd-region</code>s, each with a sentence-case title and a muted note, set apart by space instead of boxes.",
     "Grouped settings: <code>sd-panel</code> holds a title, a description, and controls at 560px, 1024px, or the full width.",
     "A framed block with a head, body, and foot: <code>sd-card</code>, or a link card when the whole card is a link.",
     "Spacing in an app that uses the prebuilt CSS without Tailwind: <code>sd-stack</code>, <code>sd-cluster</code>, <code>sd-split</code>, and <code>sd-grid</code>.",
@@ -9,6 +10,7 @@ export default {
   ],
   notWhen: [
     "An app with navigation: use the App Shell, <code>sd-shell</code>, not your own sidebar layout (see Window and bars).",
+    "A box around a group: <code>sd-panel</code>, <code>sd-card</code> and <code>sd-stat-box</code> are for an object a person opens, picks, moves or dismisses as a unit; a group takes <code>sd-region</code>.",
     "A pixel value for spacing or width: use the 4px base unit and the <code>max-w-column</code>, <code>max-w-narrow</code>, and <code>max-w-wide</code> tokens.",
     "Separating regions with borders: regions are told apart by background tone.",
   ],
@@ -20,6 +22,12 @@ export default {
     { name: "sd-panel-wide, sd-panel-fluid", type: "class", desc: "A 1024px cap, and no cap so the panel fills its parent." },
     { name: "sd-card", type: "class", desc: "A box with <code>sd-card-head</code>, <code>sd-card-body</code>, and <code>sd-card-foot</code>. On an <code>a</code> the whole card is a link." },
     { name: "data-tone", type: "attribute", def: "unset", desc: "On <code>sd-card</code>, colors a 2px top edge." },
+    { name: "sd-regions", type: "class", desc: "A column of regions, <code>--sd-space-region</code> apart (48px; 32px at 40rem and narrower). <code>data-divided</code> draws a 1px <code>--sd-line-faint</code> rule halfway between regions. <code>data-axis=\"x\"</code> makes columns, stacked at 48rem and narrower." },
+    { name: "sd-region", type: "class", desc: "One group: a column with <code>--sd-space-block</code> between its head and content. Put <code>aria-labelledby</code> on it." },
+    { name: "sd-region-head, sd-region-title, sd-region-meta", type: "class", desc: "A baseline row that wraps. The title is an <code>h2</code> or <code>h3</code> at 16px, weight 500; the muted note, or a link or <code>sd-btn-ghost</code>, sits at the end." },
+    { name: "sd-stat-sm, sd-stat-sub, sd-stat-end", type: "class", desc: "On <code>sd-stat</code>: a smaller value, a note line, and an action under the value." },
+    { name: "--sd-space-item, --sd-space-block, --sd-space-region", type: "token", desc: "12px, 24px and 48px; 24px becomes 16px and 48px becomes 32px at 40rem and narrower." },
+    { name: "--sd-line-faint", type: "token", desc: "The text color at 6% over the surface: a decorative rule with no contrast minimum." },
     { name: "sd-divider", type: "class", desc: "A rule with a word in it; empty, it is a plain rule." },
     { name: "sd-stack", type: "class", desc: "A column. <code>--gap</code> defaults to 16px." },
     { name: "sd-cluster", type: "class", desc: "A wrapping row, centered on the cross axis. <code>--gap</code> defaults to 10px." },
@@ -47,12 +55,14 @@ export default {
     "At 40rem and narrower <code>sd-page</code> takes 28px 16px 40px of padding instead of 56px 24px 32px, and <code>sd-header</code> tightens its gap.",
     "<code>sd-grid</code> uses <code>min(var(--min), 100%)</code>, so one column never overflows its container.",
     "<code>sd-cluster</code> and <code>sd-split</code> wrap, so a row of controls folds onto more lines.",
+    "<code>sd-regions</code> with <code>data-axis=\"x\"</code> falls back to one column at 48rem and narrower; a region head wraps its note under the title.",
     "<code>sd-desktop-only</code> hides below 48rem and <code>sd-phone-only</code> hides from 48rem up.",
   ],
   notes: [
     "Spacing comes from the 4px base unit (<code>--spacing</code>); widths come from <code>max-w-column</code>, <code>max-w-narrow</code>, and <code>max-w-wide</code>.",
     "Without Tailwind, use <code>sd-stack</code>, <code>sd-cluster</code>, <code>sd-split</code>, and <code>sd-grid</code> with <code>--gap</code> and <code>--min</code> in place of utilities.",
     "A page inside an app shell takes <code>sd-panel-fluid</code>, not <code>max-w-none</code>.",
+    "Keep the space between two regions at least twice the space inside one; give each <code>sd-region</code> a heading and <code>aria-labelledby</code>.",
     "Regions are told apart by tone (<code>--sd-tone-0</code> to <code>-3</code>), not by borders.",
   ],
   related: [

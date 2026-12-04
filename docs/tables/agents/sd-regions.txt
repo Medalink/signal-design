@@ -1,0 +1,4 @@
+order: 205
+row: Settings groups
+
+`sd-regions` > `sd-region` > `sd-region-head` (`sd-region-title`, `sd-region-meta`): groups set apart by space, not boxes; `data-divided`, `data-axis="x"`

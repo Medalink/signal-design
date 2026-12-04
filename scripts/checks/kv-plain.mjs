@@ -1,5 +1,5 @@
 export const page = "stats";
-/** sd-kv keeps its small-caps keys; sd-kv-plain shows sentence case and truncates a long key inside the list. */
+/** sd-kv and sd-kv-plain show keys as written; sd-kv-plain truncates a long key inside the list. */
 export default async function checkKvPlain(page, where, fail) {
   const got = await page.evaluate(() => {
     const block = document.getElementById("components-key-value-list-with-long-keys");
@@ -11,7 +11,7 @@ export default async function checkKvPlain(page, where, fail) {
     const box = plain.getBoundingClientRect();
     const value = plain.querySelector("dd").getBoundingClientRect();
     return {
-      capsKept: capsKey.textTransform === "uppercase",
+      capsGone: capsKey.textTransform === "none",
       plainCase: style.textTransform === "none" && ["normal", "0px"].includes(style.letterSpacing),
       truncated: key.scrollWidth > key.clientWidth && style.textOverflow === "ellipsis",
       noOverflow: plain.scrollWidth <= plain.clientWidth,

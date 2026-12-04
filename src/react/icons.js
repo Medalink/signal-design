@@ -5,7 +5,7 @@
  * decorative.
  */
 import { createElement as h } from "react";
-import { ICONS } from "../js/icons.js";
+import { ICONS, ICON_FILLS } from "../js/icons.js";
 import { cx } from "./util.js";
 
 export function Icon({ name, label, className, ...props }) {
@@ -18,8 +18,8 @@ export function Icon({ name, label, className, ...props }) {
       fill: "none",
       stroke: "currentColor",
       strokeWidth: 1.5,
-      strokeLinecap: "square",
-      strokeLinejoin: "miter",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
       focusable: "false",
       role: label === undefined ? undefined : "img",
       "aria-label": label,
@@ -28,6 +28,7 @@ export function Icon({ name, label, className, ...props }) {
       className: cx("sd-icon", className),
       ...props,
     },
-    h("path", { d }),
+    ICON_FILLS[name] ? h("path", { className: "sd-icon-tone", d: ICON_FILLS[name], fill: "currentColor", fillOpacity: 0.16, stroke: "none" }) : null,
+    h("path", { d, vectorEffect: "non-scaling-stroke" }),
   );
 }

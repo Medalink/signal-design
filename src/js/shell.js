@@ -92,7 +92,7 @@ export function setDrawer(shell, open) {
     drawerOpeners.delete(shell);
     // Focus left in the drawer, or dropped to the page, goes back to the control that opened it.
     const active = document.activeElement;
-    const lost = !active || active === document.body || active.closest(".sd-rail, .sd-sidebar");
+    const lost = !active || active === document.body || active.closest(".sd-rail, .sd-sidebar, .sd-shell-user");
     if (opener?.isConnected && lost) opener.focus({ preventScroll: true });
   }
   emit(shell);
@@ -278,6 +278,7 @@ export function onShellClick(event) {
   }
 
   // A link chosen in a peeking sidebar or the drawer closes it.
+  if (event.target.closest("[data-sd-sorting]")) return;
   if (event.target.closest(".sd-sidebar-link") && ("peek" in shell.dataset || "drawer" in shell.dataset)) {
     closeOverlays(shell);
   }
@@ -285,6 +286,22 @@ export function onShellClick(event) {
   if ("drawer" in shell.dataset && event.target.closest('a[href]:not([href="#"]):is(.sd-rail-item, .sd-rail-home)')) {
     closeOverlays(shell);
   }
+}
+
+/**
+ * Shake a rail tile once and ring its edge: something new arrived in a place that is not open.
+ * It sets `data-nudge` and clears it when the shake ends, so it can be called again.
+ */
+export function nudgeTile(tile) {
+  const done = (event) => {
+    if (event.animationName !== "sd-rail-nudge") return;
+    tile.removeEventListener("animationend", done);
+    tile.removeAttribute("data-nudge");
+  };
+  tile.removeAttribute("data-nudge");
+  tile.getBoundingClientRect();
+  tile.addEventListener("animationend", done);
+  tile.setAttribute("data-nudge", "");
 }
 
 export function onShellKeydown(event) {
@@ -295,7 +312,7 @@ export function onShellKeydown(event) {
   }
   const handle = event.target.closest?.(RESIZE);
   if (handle && !drag && onResizeKeydown(event, handle)) return;
-  if (event.key !== "Escape") return;
+  if (event.key !== "Escape" || event.defaultPrevented) return;
   for (const shell of document.querySelectorAll(".sd-shell[data-peek], .sd-shell[data-drawer], .sd-shell[data-aside='open']")) {
     if (closeOverlays(shell)) event.preventDefault();
   }

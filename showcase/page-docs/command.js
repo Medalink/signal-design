@@ -24,7 +24,7 @@ export default {
     { name: "setOptions(dialog, items)", type: "function", desc: "Replaces the options from code with <code>{ label, hint, leading, group, href, keywords, run }</code> items." },
     { name: "filterList(list, query)", type: "function", desc: "Applies the filter to a listbox and returns how many options show." },
     { name: "data-sd-shortcuts", type: "attribute", desc: "On a <code>sd-dialog</code>: opens on <kbd>?</kbd> when focus is not in a text field." },
-    { name: "sd-shortcuts, sd-shortcuts-group", type: "class", desc: "A <code>dl</code> of keys and what they do, under a small caps group heading." },
+    { name: "sd-shortcuts, sd-shortcuts-group", type: "class", desc: "A <code>dl</code> of keys and what they do, under a small group heading." },
     { name: "aria-selected", type: "ARIA", desc: "Marks the active option; the JS moves it and a 2px accent edge shows it." },
   ],
   keyboard: [

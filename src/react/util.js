@@ -89,3 +89,23 @@ export function liftManual(node) {
   node?.hidePopover?.();
   node?.showPopover?.();
 }
+
+/**
+ * A busy flag that does not flash. A wait shorter than `show` milliseconds
+ * never shows as busy; once shown it stays for at least `hold`. A part that is
+ * busy on its first render shows it at once, so server output matches.
+ */
+export function useBusy(busy, show = 200, hold = 500) {
+  const [on, setOn] = useState(!!busy);
+  const since = useRef(performance.now());
+  useEffect(() => {
+    if (!!busy === on) return;
+    const wait = busy ? show : Math.max(0, hold - (performance.now() - since.current));
+    const timer = setTimeout(() => {
+      since.current = performance.now();
+      setOn(!!busy);
+    }, wait);
+    return () => clearTimeout(timer);
+  }, [busy, on, show, hold]);
+  return on;
+}

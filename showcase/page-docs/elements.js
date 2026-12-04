@@ -55,7 +55,7 @@ export default {
   notes: [
     "Write the right element first and add an <code>sd-</code> class only when the element cannot say enough.",
     "The base layer comes after Tailwind's reset, and an <code>sd-</code> class or a utility sits in a later layer, so it wins.",
-    "Inputs, checkboxes, and media have square corners and no shadow of their own.",
+    "Inputs and checkboxes take a small radius from the scale and no shadow of their own.",
     "Prefer the native element: <code>dialog</code>, <code>[popover]</code>, and <code>details</code> get their behavior from the browser.",
   ],
   related: [

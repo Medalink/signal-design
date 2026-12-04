@@ -44,6 +44,7 @@ export type IconName =
   | "file"
   | "fire"
   | "flag"
+  | "forward"
   | "gift"
   | "globe"
   | "hash"
@@ -86,6 +87,7 @@ export type IconName =
   | "reply"
   | "restore"
   | "rocket"
+  | "save"
   | "search"
   | "select"
   | "send"
@@ -107,14 +109,18 @@ export type IconName =
   | "underline"
   | "undo"
   | "unlink"
+  | "unlock"
   | "view"
   | "view-off"
   | "warning"
   | "wrench"
   | "write";
 
-/** The `d` of each icon's path, on the 24 grid, drawn with a 1.5 stroke and square caps. */
+/** The `d` of each icon's path, on the 24 grid, drawn with a 1.5px stroke, round caps and soft corners. */
 export const ICONS: Readonly<Record<IconName, string>>;
+
+/** The `d` of the shapes in each icon that take its 16% tone fill; an empty string for an icon of lines only. */
+export const ICON_FILLS: Readonly<Record<IconName, string>>;
 
 export const ICON_NAMES: readonly IconName[];
 

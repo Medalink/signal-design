@@ -32,7 +32,7 @@ const initials = (name) =>
     .map((part) => part.charAt(0).toUpperCase())
     .join("");
 
-/** A square avatar: the picture when there is `src`, else the initials of `name`. */
+/** A rounded-square avatar: the picture when there is `src`, else the initials of `name`. */
 export function Avatar({ name, src, size, tone, status, className, ...props }) {
   return h(
     "span",

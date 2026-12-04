@@ -10,8 +10,8 @@
  * Pages: every page in showcase/pages.js (the overview, the library pages and
  * the example apps; a page's name here is its file without .html), and the
  * prebuilt dist/signal.css loaded without Tailwind (scripts/standalone.html).
- * Fails on: console errors, a font face that did not load, any rounded
- * corner, any blurred shadow outside Signal's elevation steps and edge
+ * Fails on: console errors, a font face that did not load, any corner
+ * off the radius scale, any blurred shadow outside Signal's elevation steps and edge
  * shadows, a font weight or family outside Signal's,
  * a hard-coded color, colored navigation, a second primary button on an example
  * screen, a text field named only by its placeholder, horizontal scroll at
@@ -26,7 +26,7 @@ import { join } from "node:path";
 import ts from "typescript";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
-import { sweep as rulesSweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, fontFaces, holdFonts, watchShifts, shiftFindings } from "../bin/rules.mjs";
+import { sweep as rulesSweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, transitionRule, zoomRule, schemeRule, targetRule, TARGET_MIN, TARGET_MIN_COARSE, fontFaces, holdFonts, watchShifts, shiftFindings } from "../bin/rules.mjs";
 import { checkLivingTable, checkLivingTableTypes } from "./check-living-table.mjs";
 import { checkReact, checkReactSsr, checkReactTypes, reactSuites } from "./check-react.mjs";
 import { checkFonts } from "./check-fonts.mjs";
@@ -694,7 +694,22 @@ async function checkPage(page, where, name, pageName, url, width, theme) {
     for (const rule of [typeRule, colorRule, navColorRule, labelRule, ...(examplePages.has(pageName) ? [primaryRule] : [])]) for (const b of (await page.evaluate(rule)).slice(0, 15)) fail(where, b);
   }
 
-  if (width === widths[0] && theme === themes[0]) for (const b of (await page.evaluate(hoverRule)).slice(0, 15)) fail(where, b);
+  if (width === widths[0] && theme === themes[0]) for (const rule of [hoverRule, transitionRule, zoomRule]) for (const b of (await page.evaluate(rule)).slice(0, 15)) fail(where, b);
+  if (width === widths[0]) for (const b of (await page.evaluate(schemeRule)).slice(0, 15)) fail(where, b);
+  if (width === widths[0] || width === widths.at(-1)) if (theme === themes[0]) for (const b of (await page.evaluate(targetRule, TARGET_MIN)).slice(0, 15)) fail(where, b);
+  if (name === "chromium" && width === widths.at(-1) && theme === themes[0] && url.startsWith(base)) {
+    const touch = await page.context().browser().newContext({ viewport: { width, height: 900 }, hasTouch: true, isMobile: true });
+    try {
+      const phone = await touch.newPage();
+      await startIn(phone, theme);
+      await renderWhole(phone);
+      await gotoSettled(phone, url);
+      await phone.evaluate(() => document.fonts.ready);
+      for (const b of (await phone.evaluate(targetRule, TARGET_MIN_COARSE)).slice(0, 15)) fail(where, `touch ${b}`);
+    } finally {
+      await touch.close();
+    }
+  }
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 0) {
@@ -742,9 +757,9 @@ async function checkPage(page, where, name, pageName, url, width, theme) {
       const open = await page.evaluate(() => ({ h: document.getElementById("detail-checkout-api").getBoundingClientRect().height, expanded: document.querySelector('[data-sd-toggle="detail-checkout-api"]').getAttribute("aria-expanded") }));
       if (open.h < 100 || open.expanded !== "true") fail(where, `container row did not open ${JSON.stringify(open)}`);
       await page.click('[data-id="checkout-api"] [data-act="restart"]');
-      if ((await badge("checkout-api")) !== "restarting|pending") fail(where, `Restart did not show restarting: ${await badge("checkout-api")}`);
-      await page.waitForFunction(() => document.querySelector('[data-id="checkout-api"] .sd-badge').textContent === "running", null, { timeout: 5000 }).catch(() => {});
-      if ((await badge("checkout-api")) !== "running|success") fail(where, `Restart did not end running: ${await badge("checkout-api")}`);
+      if ((await badge("checkout-api")) !== "Restarting|pending") fail(where, `Restart did not show Restarting: ${await badge("checkout-api")}`);
+      await page.waitForFunction(() => document.querySelector('[data-id="checkout-api"] .sd-badge').textContent === "Running", null, { timeout: 5000 }).catch(() => {});
+      if ((await badge("checkout-api")) !== "Running|success") fail(where, `Restart did not end Running: ${await badge("checkout-api")}`);
       await page.click('th[data-sort="memory"]');
       const sorted = await page.evaluate(() => document.querySelector('th[data-sort="memory"]').getAttribute("aria-sort"));
       if (sorted !== "ascending") fail(where, `sorting by Memory gave aria-sort ${sorted}`);

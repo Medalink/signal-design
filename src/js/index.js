@@ -30,6 +30,7 @@ import { onListboxInput, onListboxKeydown, onListboxClick, initPalettes } from "
 import { onInputsKeydown, onInputsClick, onInputsInput, onShortcutsKey, initInputs } from "./inputs.js";
 import { onConversationClick, onConversationInput, onConversationKeydown, onSuggestClick, onContextMenu, onContextMenuKey, onPressDown, onPressMove, onPressUp, onPressTouchEnd, initConversation } from "./conversation.js";
 import { initGlobe, onGlobeClick } from "./globe.js";
+import { onSortClick, onSortKeydown, onSortPointerdown, onSortPointermove, onSortPointerup, onSortDragstart } from "./sort.js";
 
 export { openDialog, closeDialog } from "./dialog.js";
 export { selectTab } from "./tabs.js";
@@ -47,7 +48,7 @@ export { setExpanded } from "./controls.js";
 export { setTheme, getTheme, restoreTheme, cycleTheme, THEMES } from "./theme.js";
 export { setFont, getFont, restoreFont, FONTS } from "./font.js";
 export { place } from "./position.js";
-export { setSidebar, setSidebarWidth, setAside, setDrawer, selectSection } from "./shell.js";
+export { setSidebar, setSidebarWidth, setAside, setDrawer, selectSection, nudgeTile } from "./shell.js";
 export { rain, mountRain } from "./rain.js";
 export { fps } from "./fps.js";
 export { paintOrnaments, ornamentShapes, ORNAMENT_STYLES } from "./ornaments.js";
@@ -110,8 +111,10 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
     onInputsClick(event);
     onSuggestClick(event);
     onMascotClick(event);
+    onSortClick(event);
   });
   document.addEventListener("keydown", (event) => {
+    onSortKeydown(event);
     onListboxKeydown(event);
     onInputsKeydown(event);
     onShortcutsKey(event);
@@ -148,6 +151,10 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   document.addEventListener("pointerdown", onPressDown, { passive: true });
   document.addEventListener("pointermove", onPressMove, { passive: true });
   for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, onPressUp);
+  document.addEventListener("pointerdown", onSortPointerdown);
+  document.addEventListener("pointermove", onSortPointermove);
+  for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, onSortPointerup);
+  document.addEventListener("dragstart", onSortDragstart);
   document.addEventListener("touchend", onPressTouchEnd, { passive: false });
   document.addEventListener("contextmenu", onContextMenu);
   document.addEventListener("dblclick", onWindowDblClick);

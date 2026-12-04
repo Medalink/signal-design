@@ -42,13 +42,19 @@
   .sd-btn:active {
     transform: translateY(1px);
   }
+  .sd-btn:active:not(.sd-btn-primary, .sd-btn-ghost, .sd-btn-link, [data-tone], :disabled, [aria-disabled="true"]) {
+    --btn-bg: color-mix(in srgb, var(--sd-fg) 10%, var(--sd-field-fill));
+  }
+  .sd-btn-ghost:active:not([data-tone], :disabled, [aria-disabled="true"]) {
+    --btn-bg: color-mix(in srgb, var(--sd-fg) 10%, transparent);
+  }
 
   .sd-btn-primary {
     --btn-fg: var(--sd-on-primary);
     --btn-bg: var(--sd-primary);
     --btn-border: transparent;
     --btn-shadow: none;
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
   }
   @media (hover: hover) {
     .sd-btn-primary:hover {

@@ -159,7 +159,7 @@ export const RailList = ({ className, ...props }) => h("div", { className: cx("s
 export const RailTools = ({ className, ...props }) => h("div", { className: cx("sd-rail-tools", className), ...props });
 export const RailSeparator = ({ className, ...props }) => h("div", { className: cx("sd-rail-sep", className), ...props });
 
-function RailEntry({ kind, section, current, unread, pending, href, onClick, className, ...props }) {
+function RailEntry({ kind, section, current, unread, pending, unreachable, href, onClick, className, ...props }) {
   const shell = useShell();
   const chosen = section !== undefined && shell.section === section;
   return h(href !== undefined ? "a" : "button", {
@@ -169,6 +169,7 @@ function RailEntry({ kind, section, current, unread, pending, href, onClick, cla
     "aria-current": current ? "page" : chosen ? "true" : undefined,
     "data-unread": unread ? "" : undefined,
     "data-pending": pending ? "" : undefined,
+    "data-unreachable": unreachable ? "" : undefined,
     ...props,
     onClick: (event) => {
       onClick?.(event);
@@ -241,14 +242,27 @@ export function SidebarLink({ current, onClick, className, ...props }) {
   });
 }
 
-/** The page. It is `inert` while the drawer is open. */
-export function ShellMain({ className, ...props }) {
+/** The page. It is `inert` while the drawer is open. `align` holds it to `--shell-measure` at the start or in the center. */
+export function ShellMain({ className, align, ...props }) {
   const { drawerOpen } = useShell();
-  return h("main", { className: cx("sd-shell-main", className), inert: drawerOpen || undefined, ...props });
+  return h("main", { className: cx("sd-shell-main", className), "data-align": align, inert: drawerOpen || undefined, ...props });
 }
 export const ShellHeader = ({ className, ...props }) => h("div", { className: cx("sd-shell-header", className), ...props });
 export const ShellBar = ({ className, ...props }) => h("header", { className: cx("sd-shell-bar", className), ...props });
 export const ShellContent = ({ className, ...props }) => h("div", { className: cx("sd-shell-content", className), ...props });
 export const ShellDock = ({ className, ...props }) => h("div", { className: cx("sd-shell-dock", className), ...props });
 export const ShellAside = ({ className, ...props }) => h("aside", { className: cx("sd-shell-aside", className), ...props });
+/** The signed-in user's cell under the rail and the sidebar. `folded` shows its one menu button (`sd-shell-user-more`) in place of the actions. */
+export const ShellUser = ({ className, folded, ...props }) => h("div", { className: cx("sd-shell-user", className), "data-folded": folded ? "" : undefined, ...props });
+/** The user's name: a button when it has an `onClick` or a `popoverTarget`, text otherwise. */
+export const ShellUserName = ({ className, ...props }) => {
+  const pressable = props.onClick != null || props.popoverTarget != null;
+  return h(pressable ? "button" : "span", { className: cx("sd-shell-user-name", className), type: pressable ? "button" : undefined, ...props });
+};
+export const ShellUserActions = ({ className, ...props }) => h("div", { className: cx("sd-shell-user-actions", className), ...props });
+/** The optional bottom bar. A shell has none until you render one. */
 export const Statusbar = ({ className, ...props }) => h("footer", { className: cx("sd-statusbar sd-shell-status", className), ...props });
+export const StatusbarRail = ({ className, ...props }) => h("div", { className: cx("sd-statusbar-rail", className), ...props });
+export const StatusbarStart = ({ className, ...props }) => h("div", { className: cx("sd-statusbar-start", className), ...props });
+export const StatusbarEnd = ({ className, ...props }) => h("div", { className: cx("sd-statusbar-end", className), ...props });
+export const StatusbarValue = ({ className, ...props }) => h("span", { className: cx("sd-statusbar-value", className), ...props });

@@ -6,7 +6,7 @@ export function mountCountdownDemo() {
   let remainingMs = 5000;
   let startedAt = null;
   root.addEventListener("sd:countdown", ({ detail }) => {
-    document.getElementById("countdown-state").textContent = detail.state;
+    document.getElementById("countdown-state").textContent = detail.state[0].toUpperCase() + detail.state.slice(1);
     if (detail.state === "complete") { remainingMs = 0; startedAt = null; }
   });
   function set(running) {
