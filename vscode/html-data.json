@@ -55,7 +55,7 @@
   },
   {
    "name": "data-sd-side",
-   "description": "Popover side: top, bottom, left or right."
+   "description": "Popover side: top, bottom, left, right, or start and end, which follow the text direction."
   },
   {
    "name": "data-sd-align",
@@ -223,7 +223,7 @@
   },
   {
    "name": "data-sd-follow",
-   "description": "On a feed scroller: keeps the newest row in view while the reader is at the bottom and runs the .sd-feed-jump bar after it."
+   "description": "On a feed scroller: keeps the newest row in view while the reader is at the bottom and runs the .sd-feed-jump button after it."
   },
   {
    "name": "data-sd-reaction",
