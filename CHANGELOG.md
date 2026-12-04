@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.9 (2026-12-04)
+
+### Changed
+- The ornament sparkle layer no longer shifts content in grid and gapped flex scrollers
+
 ## 1.5.8 (2026-12-04)
 
 ### Changed
