@@ -2,6 +2,143 @@
 
 ## Unreleased
 
+## 1.5.8 (2026-12-04)
+
+### Changed
+- The bottom bar is optional and off by default. The README shell block, the app-with-navigation row and `showcase/chat.html` no longer include it.
+- On a tablet with a touch screen the bar is 44px tall so its buttons reach the touch size, and the toaster stays above it.
+- A chosen `sd-poll-option` is outlined in `--sd-line-control` (3:1 against the card) instead of the full-strength text color; its fill step is unchanged.
+- A message row no longer takes a fill under the pointer, so the hover fills of the controls inside it stand out. The actions bar, `:focus-within`, `data-hover` and `data-sd-held` behave as before.
+- `data-mention` is quieter: `--sd-mention-fill` drops from 7% to 2.5% of the text color and the start edge is `--sd-fg-subtle` instead of `--sd-fg`. The reply reference line (`sd-message-ref`) is `--sd-fg-faint` instead of `--sd-fg-subtle`, still above 4.5:1.
+- A `sd-composer` that fills the shell's dock is a bar, so its corners are square, and so is its `sd-composer-reply` strip. That is the dock of a plain `sd-shell-main`, and of a joined one beside a `sd-shell-user` panel on a desktop. A composer used as a field (on its own, or inset in a joined dock) keeps its 4px corners.
+- Labels in the showcase, `fps.js` and the docs samples are written in sentence
+  case in the source (`Running`, `Optional`, `Shown on phones`), so they read
+  correctly when a stylesheet stops uppercasing them. Acronyms, units, file
+  names and code identifiers keep their own case; avatar and rail-tile initials,
+  wordmarks and `kbd` stay capitals.
+- `sd-emoji-cats`: each category button is a 32px square around its emoji (44px on a touch screen, where the row wraps instead of squeezing them) and the row starts at the picker's edge. Before, the buttons stretched to share the row's width. The current category has a fill, and a hovered one a lighter fill and its color; the underline is gone. A `data-group` button's initials are `--sd-fg-subtle` at rest instead of faded.
+- The vanilla tooltip (`data-sd-tip`) waits 400ms for a resting mouse; moving to another trigger while a tip is open, or within 300ms of one closing, shows at once. Keyboard focus and touch still show at once; a mouse press no longer skips the wait.
+- On a touch screen, steppers, pagination, breadcrumbs, segmented controls, nav tabs, file download and add-reaction buttons, text-link buttons, a bare switch, the message select box, the edit-hint keys and a link that fills a table cell reach 44px, with no change to their look at rest. A title bar with window controls is 44px tall there.
+- A plain button and a ghost button fill one step darker while pressed than while hovered.
+- The React `Button` shows `busy` only after 200ms and keeps it for at least 500ms, so a short wait does not flash. The label stays.
+- `sd-feed-jump` is one button at the end of the row, not a bar: no fill, no edge shadow and no text on the left. The button takes an opaque `--sd-overlay` fill and `--sd-shadow-3`, so it reads over the rows under it, and the row lets clicks through to those rows. Text beside the button (`<span>Viewing older messages</span>`) is still read out and is no longer shown; leave it out, or keep it for a count. `sd-btn-ghost` on the button is no longer needed.
+- A focused text field no longer turns its edge to `--sd-fg`. Its fill steps up (`--sd-fg` at 10% over `--sd-field-fill`) and the bottom edge keeps `--sd-line-control`. This covers `input`, `textarea`, `select` and `sd-tags`; `sd-composer` lifts its fill by 4%, joined to the shell or not, and the field of `sd-message-edit` steps up to `--sd-fg` at 12% over `--sd-tone-3`. A `select` focused from the keyboard takes the 1px focus ring, since it has no caret. In a Windows contrast theme a focused field still takes a `Highlight` edge.
+- A poll option with `data-tone` has no border when it is also `aria-pressed`: the tone fill marks it.
+- A card inside a hovered or focused message (`sd-file`, `sd-link-card`, `sd-poll`, `sd-event-card`, `sd-tasklist`, `sd-voice`) lifts `--sd-card` itself, so the fills inside it lift with it. Before, the card rose to the fill of a poll option's track and of a file's type tile, and they disappeared.
+- The icon set has a new look. `icon(name)` and `<Icon>` draw round caps and corners that are small curves (they were square and mitered), the stroke stays 1.5px on screen at any size (`vector-effect="non-scaling-stroke"`; a 16px icon had a 1px stroke), and an icon's closed shapes carry a 16% fill of its color in a `path.sd-icon-tone` under the lines. The 112 icons keep their names and their size; each path in `ICONS` now has curves at its corners.
+- 68 of the 112 icons are redrawn on one set of proportions. Every drawing is centered on the 24 grid, mirrored where its shape is symmetric, and on the half grid (a dot mark is a line 0.01 long). A wide or tall shape sits in a 16 by 10 box (8:5, the golden ratio to 1%): `check`, `container`, `link`, `view`, the bubble of `comment` and the screen of `desktop`, and upright `bolt`, `bookmark`, `file` and `logs`. A round shape is 16 across (`clock`, `block`, `globe`), a square 15, and parts take their sizes from 16, 10, 6, 4 and 2.5 where the drawing allows. `play` is 12 by 14 with its center of mass on the middle of the grid (it was 10 by 14, two thirds of a unit left of it). `shield-alert` and `shield-check` have a new outline with twelve points (it had five). `minimize` stays low, as before.
+- The check mark of a checkbox and the chevron of a select have round caps.
+- `sd-voice-play` no longer sets a 2.5 stroke on its icon; the steady stroke replaces it.
+- `sd-message-menu` is 272px wide when it has a tile row. A `sd-menu-sep` in it is space, as in every other menu; it used to be a 6px bar.
+- No card, box or content row draws a colored line on its start edge. What each one says now:
+  - `sd-message`: no edge for an own, mentioned, selected, current, edited or failed message. The fills stay (`--sd-mention-fill`, `--sd-current-fill`, `--sd-raised`), and a failed row has its `sd-message-status`. The row's start padding is 16px (was 14px plus the 2px edge), so text does not move.
+  - `sd-poll` with `data-tone`: no edge; its `sd-poll-head` badge carries the state.
+  - `sd-link-card`: no grey, tone or hover edge. A linked card underlines its title on hover. A `data-blocked` card keeps its dashed border and toned note.
+  - `sd-banner`: no edge; its `<b>` lead keeps the tone.
+  - `sd-callout` with `data-tone`: no edge; its title keeps the tone.
+  - `sd-stat-box` with `data-tone`: no edge; a 6px square in the tone sits before the label (ringed for `pending`), drawn in `CanvasText` in a Windows contrast theme.
+  - `sd-schedule-row` in conflict: no edge; the row keeps its alert fill.
+- Presence is told by color, not by a dot. `sd-avatar[data-status="online"]` has no corner square: the avatar keeps its `data-tone` color, or takes `extra` when it has none. `data-status="offline"` turns the avatar grey (grey initials on a grey fill, a picture in greyscale at 45%) and has no hollow square. `away`, `afk` and `busy` keep their corner square.
+- `sd-roster-row[data-presence="online"]` no longer draws a green square on `sd-roster-avatar`; the name's `--who` color says the person is here. An offline row greys its `sd-avatar` as well as its picture.
+- The items of an `sd-menu` sit 2px apart, so the fill of a focused item and the fill of a hovered one do not touch. A menu of ten items is 18px taller.
+- A poll option's share bar is 20% of the text color instead of 12%, so it shows against the option, and its count is `--sd-fg-muted` so it keeps 4.5:1 over the bar.
+- A selected box no longer takes a full-strength outline. A pressed or checked `sd-chip`, the current `sd-pagination` page, a current or selected `sd-flow-job` and a pressed `sd-machine-node` take `--sd-line-control` (3:1), and the page and a chip with no tone also take a fill step (a toned chip keeps its fill, so its colored text stays at 4.5:1). Focus rings stay `--sd-fg`.
+- `sd-rail-home` is the rail's head cell: `--shell-head` tall, in the content tone, square, with an edge shadow under it like the sidebar head and the bar. It held an inset rounded mark before. A `sd-rail-tile` inside it is the rail's first place.
+- The `corners` rule of `signal-design check` passes a corner that is 0, one of the three tokens, a circle (50% or more) or at least half the shorter side. Any other radius is reported as off the radius scale.
+- `sd-avatar` is a rounded square: mark up to 24px, control above. `sd-avatar-grid` clips to the same radius. Dots, status squares, presence squares and typing squares stay square.
+- A checkbox and a switch take the mark radius, and a radio is round. A slider and its thumb stay square.
+- `sd-seg` gains 2px of padding and 4px shorter buttons, so its mark-radius buttons sit inside the control-radius track at the same overall height; `sd-seg-sm` buttons stay 24px tall, so it grows 2px.
+- The chat mock's rail has two menus: the dashed tile opens Create group and Join group, and the tile at the foot opens Activity, Inbox, Address book, Scheduled, Saved, Create group, Join group and Getting started.
+- `sd-rail-item` is a box with the control radius, set 8px in from the rail's edges: a 22px icon over a 15px label in medium weight. It was edge to edge, with a 26px icon and a 15px label in regular weight.
+- The current `sd-rail-item` is marked by a 3px bar 20px tall at the rail's outer edge, which grows in when the item becomes current. It was a 2px bar the height of the item.
+- Items in `sd-rail-list` and `sd-rail-tools` are 2px apart, and `sd-rail-home` is inset 8px with the control radius, so its hover fill matches an item's.
+- The current `sd-rail-tile` is marked by an accent ring around the tile, 2px out, that fades to 40% and back in a slow loop. The 40px accent bar on the rail's outer side is gone. The ring is drawn around the tile, so it reads the same on initials, an icon and an uploaded picture.
+- `data-unread` on `sd-rail-tile` no longer draws a 10px bar on the rail's outer side. A tile with a corner count needs no other mark; a tile without one gets a 10px square on its top corner.
+- Tiles in `sd-rail-list` sit 12px apart (was 6px), so the ring and a corner count on the next tile never meet.
+- Reduced motion keeps the rings and stops the loops and the shake. A Windows contrast theme draws the current ring in `Highlight`.
+- A lone button or link in an `sd-item-group` sits at the end of the row. It sat right after the label when the label was plain text.
+- A `data-sd-sort` block inside an `sd-sidebar-group` has no start padding, so its links line up with links placed straight in the group.
+- The selected button of an `sd-seg` and a pressed `sd-toolbar-btn` no longer draw a 1px line in `--sd-fg` along their bottom edge. The selected one has a stronger fill (14% of `--sd-fg`, was 10%) and, in `sd-seg`, `--sd-shadow-control`. A selected segment that is disabled keeps a 1px ring in `--sd-line-strong`.
+- The elevation steps `--sd-shadow-1` to `-4` are two soft shadows and nothing else. The 1px top glint on ink and graphite and the 1px rim (around a card on paper, and around a floating layer in every theme) are gone, so a raised part is told apart by its tone step and a slight shadow.
+- The edge shadows `--sd-edge-below`, `-above`, `-left` and `-right` are a soft 8px falloff with no 1px line.
+- `--sd-shadow-control` is a slight 1px drop in every theme. It was a top glint on dark themes and a 1px ring on paper.
+- On paper `--sd-card` is `--sd-tone-1`, one step darker than the white content box. It was white.
+- The chat mock uses the 6rem rail and the 4rem top bars, a user cell with four actions (security, network, relay stats, settings) in place of the sidebar foot, and a mic beside the composer's add button.
+- The hover shimmer no longer dims the whole label on its first frame. The band now crosses text that keeps its color before and after it, so nothing jumps when a sweep starts or ends. One sweep takes 500ms (was 1s), and 700ms on links (was 1.4s); `--sd-sweep-duration` still overrides both. `data-sd-sweep="progress"` is unchanged: the text ahead of its band stays dimmed.
+- `sd-message-ref`, `sd-thread-chip`, `sd-roster-more`, `sd-feed-jump` and `sd-message-edit-hint` are 14px (were 13px), and `sd-voice-speed` is 14px (was 12px).
+- With `data-phone-nav="bottom"`, a rail item's label in the phone tab bar is 14px (was 11px).
+- The unit in `sd-stat-value small`, and `sub` and `sup`, are never under 12px.
+- Labels, table heads, nav links, badges, counts, status lines and section
+  heads show as written: no uppercase and no wide tracking, in weight 500
+  (400 for hints and meta lines). Only `sd-wordmark` and the title-bar name
+  stay uppercase and tracked.
+- Headings and titles are semibold (600): display sizes at `-0.035em`, titles at
+  `-0.02em`. `--font-weight-semibold` and `--font-weight-bold` are 600,
+  `--tracking-display` is `-0.035em` and `--tracking-tight` is `-0.02em`.
+  `strong` and `b` stay 500.
+- `sd-badge` has no hairline and takes a 14% fill of its tone; a pending badge
+  keeps its dashed edge, and a badge without a tone takes the field fill.
+- A table head has no fill and a 1px bottom rule in `--sd-line`.
+- The `type` check accepts weights 400, 500 and 600 in any face.
+
+### Added
+- The app shell's bottom bar has three compartments: `sd-statusbar-rail` (a cell exactly as wide as the rail, content centered, one tone step off the bar with an edge shadow toward it), `sd-statusbar-start` and `sd-statusbar-end` (groups of `sd-statusbar-seg` facts, toggles, buttons and links). `sd-statusbar-value` sets a readout in the text color beside its muted label. On phones the bar still keeps only `.sd-status`.
+- React: `StatusbarRail`, `StatusbarStart`, `StatusbarEnd` and `StatusbarValue`.
+- The shell demo has a "Bottom bar" control with Off and five variations to copy from: status line, tools, key hints, metrics and activity. The choice is remembered and the demo opens with the bar off.
+- README "Bottom bar" documents the compartments and copyable markup for a toggle, an icon button with a popover, a status mark, a readout, key hints and service badges.
+- `signal-design check` rules `target` (hit area under 24 by 24px, or 44 by 44px on the 375px pass), `transition` (`transition-property: all`), `zoom` (a viewport meta that disables zoom) and `scheme` (root `color-scheme` against the theme background). Each can be skipped with `--skip` or exempted with `data-sd-check-ignore`.
+- `src/components/interface.css`: `touch-action: manipulation` on controls, `overscroll-behavior: contain` on dialogs, sheets, popovers and menus, `scroll-margin` on headings and targets, `scroll-padding` on the page (`--sd-scroll-pad` for a sticky bar), a 24px hit area for table-cell links, machine nodes and gutter markers, and no text selection on drag grips.
+- `sd-regions`, `sd-region`, `sd-region-head`, `sd-region-title`, `sd-region-meta`: groups told apart by space instead of boxes. `data-divided` draws a faint rule between bands, and `data-axis="x"` sets columns that stack at 48rem.
+- `--sd-space-item` (12px), `--sd-space-block` (24px) and `--sd-space-region` (48px; 32px and 16px at 40rem and narrower), and the `--sd-line-faint` rule color in every theme.
+- `sd-stat-sm`, and `sd-stat` takes `sd-stat-end` and a `data-tone` on its `sd-stat-sub`, so a number needs no box.
+- `ICON_FILLS` from `signal-design/js/icons`: the shapes of each icon that take the fill, or an empty string for an icon of lines only.
+- `sd-menu-tiles`: a row of equal tiles in a `sd-menu`, icon over label, for the few actions a long menu is opened for most. Each tile is a `role="menuitem"`; Left and Right move along the row, and Down leaves it.
+- A menu item with its own `popovertarget` opens a menu beside it. It gets a chevron and stays filled while that menu is open; Right arrow opens it, Left arrow or Escape goes back to the item, and choosing an item in it closes the menus it came from. Put `data-sd-side="end"` on the popover.
+- `data-sd-side` takes `start` and `end`, which follow the text direction: `end` is right of the trigger, and left of it in a right-to-left page.
+- Icon `forward`.
+- A poll option takes `data-tone`: its share bar is 30% of the tone, its count 60% of it, and its text is `--sd-fg` in medium. `data-tone="success"` marks the option in the lead, so the winner is green and the viewer's own vote keeps its outline. Text stays at 4.5:1 over the bar in every tone and theme.
+- A three-step radius scale: `--sd-radius-mark` (2px), `-control` (4px) and `-round` (999px). Tailwind's `rounded-xs` resolves to mark and `rounded-sm` to `rounded-4xl` to control.
+- `src/components/radius.css`, one registry that gives each part its role. Buttons, icon buttons, chips, pills, text fields, the composer, segmented controls, badges, counts, tags, keys, inline code, avatars, rail tiles, rail items and tooltips are rounded. Cards, tiles, menus and their items, popovers, dialogs, sheets, toasts, code blocks, shell chrome, tables, rows, progress tracks and charts stay square.
+- `sd-rail-tile` takes `data-add`: a dashed tile with no fill for a button that adds a place, such as one that opens a create or join menu. It fills on hover and while its menu is open.
+- `data-unreachable` on `sd-rail-tile`: a place that cannot be reached shows a danger ring that pulses, a corner mark with an exclamation point, and a dimmed tile or picture. React: `<RailTile unreachable>`.
+- `nudgeTile(tile)` in `signal-design/js`: shakes a rail tile once (400ms) and spreads a ring from it, for something new in a place that is not open. It sets `data-nudge` and clears it when the shake ends.
+- `data-sd-sort`: lists a person can reorder. While an ancestor carries `data-sd-sorting`, the direct children of each `data-sd-sort="name"` move inside their list and into other lists of the same name. They move by drag (mouse or pen), by clicking an item and then the place it goes, or by Space or Enter, the arrow keys and Space again; Escape puts the item back. Each move fires `sd:sort` on the list it landed in, with `detail.item`, `from`, `to` and `index`. `init()` wires it; the page turns the mode on and off and saves the order.
+- Labels `sort.picked`, `sort.moved`, `sort.dropped` and `sort.back` for what a screen reader hears during a move.
+- Icons `save`, `unlock` and `forward`. The set has 115 icons.
+- `sd-sidebar-sub`: an indented 16px row under a sidebar link, such as a person inside a voice channel.
+- `sd-name-kind`: a faint suffix inside a name, such as `-agent` after an agent's name.
+- `--sd-card-lift`: the card fill one step up, for a card on a hovered row.
+- `--sd-card-on-raised`: the fill of a card that sits on `--sd-raised`. It is `--sd-card-lift` in ink and graphite, where a card and `--sd-raised` are the same color, and `--sd-card` in paper, where they already differ.
+- The app shell's page has three alignments. `data-align="start"` or `"center"` on `sd-shell-main` holds the header, content and dock to `--shell-measure` (64rem, set on `sd-shell` or `sd-shell-main`) at the left or in the center of the main area; `full`, or no attribute, fills it as before. A window narrower than the measure and every phone show the page full width. In a `data-joined` main the surface and the bar stay full width and the content and the dock's contents take the measure.
+- React: `<ShellMain align="full | start | center">`.
+- Every app mock in the showcase has a "Page" control (Full, Left, Center) in its top bar.
+- `sd-shell-user`: a cell under the rail and the sidebar for the signed-in user, `--shell-foot` (4rem) tall, with `sd-shell-user-name`, `sd-shell-user-actions` (icon buttons; `data-tone` colors one as a status) and `sd-shell-user-more`. The actions fold into the one menu button when the cell is narrow or carries `data-folded`; beside a collapsed sidebar the cell keeps the avatar and that button. On phones it sits at the bottom of the drawer.
+- In a `data-joined` main beside a user cell, a dock with a composer is `--shell-foot` tall and fills the bottom of the main area, its buttons are 36px with 22px icons, and the typing line floats over the bottom of the content.
+- React: `ShellUser` (with `folded`), `ShellUserName` and `ShellUserActions`.
+- The `type` rule of `signal-design check` has a size floor. It fails any text under 12px, and a nav link, sidebar link, rail item, tab, breadcrumb, menu item, button, field or field label under 14px. A key hint, badge, count or avatar inside one keeps the 12px floor, and text inside a `role="img"` picture is not checked.
+- `--font-weight-medium` (500), also usable as `font-medium`.
+- Source Code Pro as the text face has a 600 weight. Leon Sans keeps 400 and
+  500, and its headings render at 500 (`font-synthesis-weight: none`).
+
+### Fixed
+- A hovered or focused emoji in `sd-emoji-grid` shows its fill in ink and graphite. The fill was the popover's own color there, so nothing changed.
+- A reaction you added keeps a stronger fill than the others on a hovered, selected, mentioned, current or edited message.
+- A context menu opened within 8px of the right or bottom edge of the window sat beside the pointer, so releasing the button could dismiss it. It now slides under the pointer.
+- Arrow keys in a menu skip hidden items. Before, moving onto a hidden item left focus where it was.
+- A scrolling box with `data-sd-ornaments` (the shell's content box in a chat page, for one) no longer grows a second pair of scrollbars. Its sparkle layer was sized in whole pixels from the box's outer size, so at a fractional size (browser zoom, a scaled display) it was a fraction of a pixel too tall; the scrollbar that caused took its width from the box, the layer was then too wide as well, and both scrollbars stayed. The layer's width now follows the box in CSS, its height is the exact height of the visible area, and squares that belong under a scrollbar are clipped there.
+- The sparkle on a padded scrolling box sits on the corner art. In Chromium it was drawn one top padding lower, off the art and past the bottom edge, which gave a short page a scrollbar it did not need. A long page also had a hidden sideways scroll range as wide as its scrollbar.
+- A flex scrolling box with a `gap` and `data-sd-ornaments` lays its content out as it does without ornaments. The sparkle layer is the box's first child, so it took one gap: every row sat 12px lower in a column with `gap: 12px`, and the scroll range was 12px longer.
+- What sits inside a message keeps its own fill on every row fill, in every theme. Cards, the thread chip, a content warning cover and reaction buttons now take a fill from the row they are in: a row on `--sd-raised` (focused, held, `data-hover`, `data-selected`, a failed mention or current row) and a `data-mention` row lift them at rest, and a current or edited row gives chips `--sd-fg` at 12% over `--sd-tone-3`. Before, a card was invisible on a mention row in ink, on a selected row in paper, and a chip matched a hovered current row in graphite and paper.
+- A thread chip or a reaction under the pointer inside a message steps one fill above the row's lift. The row's rule used to win, so hovering one changed nothing.
+- `sd-item-mark` lifts with its row when the row is hovered or current. It used to end on the same fill as the row.
+- The rain backdrop measures the page again when `data-align` changes, so it is drawn up to the page's new edges.
+
+### Removed
+- `--edge` on `sd-message`. Put an author or role color on the name with `--who`.
+- `data-edge` on `sd-row`. A risk row shows its `data-tone` on the dot and on a word in the meta line.
+- The global `border-radius: 0 !important` rule in the base layer.
+- `--sd-glint`, `--sd-rim`, `--sd-rim-float` and `--sd-edge`.
+
 ## 1.5.7 (2026-12-03)
 
 ### Changed
