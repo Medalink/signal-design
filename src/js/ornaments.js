@@ -453,10 +453,16 @@ function layGlints(el, glints, color, style, edgeWidth) {
   let layer = el.querySelector(":scope > .sd-glints");
   if (!glints.length) {
     layer?.remove();
+    followCtl.get(el)?.abort();
+    followCtl.delete(el);
     return;
   }
   const scroller = /(auto|scroll)/.test(style.overflowY);
   const px = (v) => parseFloat(v) || 0;
+  const display = style.display;
+  const grid = display.includes("grid");
+  const follow = grid || (display.includes("flex") && (px(style.rowGap) > 0 || px(style.columnGap) > 0));
+  const vertical = /^(vertical|sideways)/.test(style.writingMode);
   const bt = px(style.borderTopWidth);
   const bl = px(style.borderLeftWidth);
   const br = px(style.borderRightWidth);
@@ -473,12 +479,38 @@ function layGlints(el, glints, color, style, edgeWidth) {
   }
   if (style.position === "static") el.style.position = "relative";
   el.style.isolation = "isolate";
+  layer.style.cssText = "";
   layer.style.color = color;
+  layer.removeAttribute("data-sticky");
+  layer.removeAttribute("data-vertical");
+  layer.removeAttribute("data-follow");
+  if (!scroller) {
+    followCtl.get(el)?.abort();
+    followCtl.delete(el);
+  }
   let box = layer;
   let underStart = 0;
   let underEnd = 0;
   let underBottom = 0;
-  if (scroller) {
+  if (scroller && follow) {
+    layer.dataset.follow = "";
+    followScroll(el, layer, vertical);
+    box = layer.firstElementChild || layer.appendChild(document.createElement("span"));
+    box.className = "sd-glints-box";
+    Object.assign(box.style, { top: "0px", left: "0px", right: "", width: `${W - bl - br}px`, height: `${H - bt - bb}px` });
+  } else if (scroller && vertical) {
+    layer.dataset.sticky = "";
+    layer.dataset.vertical = "";
+    layer.style.insetBlockStart = `${px(style.paddingBlockStart)}px`;
+    box = layer.firstElementChild || layer.appendChild(document.createElement("span"));
+    box.className = "sd-glints-box";
+    Object.assign(box.style, {
+      insetBlockStart: `${-px(style.paddingBlockStart)}px`,
+      insetInlineStart: `${-px(style.paddingInlineStart)}px`,
+      blockSize: `${W - bl - br}px`,
+      inlineSize: `${H - bt - bb}px`,
+    });
+  } else if (scroller) {
     // Pinned at the top of the visible area; the box inside covers it.
     const padTop = px(style.paddingTop);
     const padBottom = px(style.paddingBottom);
@@ -546,6 +578,16 @@ function layGlints(el, glints, color, style, edgeWidth) {
 // groups drift apart and the twinkles never line up into a pattern.
 const GLINT_RHYTHMS = [7.3, 9.7, 12.1];
 
+const followCtl = new WeakMap();
+function followScroll(el, layer, vertical) {
+  followCtl.get(el)?.abort();
+  const ctl = new AbortController();
+  followCtl.set(el, ctl);
+  const update = () => layer.style.setProperty(vertical ? "left" : "top", `${vertical ? -el.scrollLeft : el.scrollTop}px`);
+  update();
+  el.addEventListener("scroll", update, { signal: ctl.signal, passive: true });
+}
+
 const SELECTOR = "[data-sd-ornaments], [data-sd-edges], .sd-empty";
 
 // Painting reads an element's size, which would force layout of content the
@@ -584,7 +626,7 @@ const resize = (el) =>
       const content = contentBoxSize?.[0];
       if (border && content) measured.set(target, { borderInline: border.inlineSize, borderBlock: border.blockSize, contentInline: content.inlineSize, contentBlock: content.blockSize });
       if (!rendered(target)) continue;
-      const scroller = target.querySelector(":scope > .sd-glints[data-sticky]");
+      const scroller = target.querySelector(":scope > .sd-glints[data-sticky], :scope > .sd-glints[data-follow]");
       if (scroller || target.matches(".sd-empty") || "sdEdges" in target.dataset || /(top|bottom|center)/.test(target.dataset.sdOrnaments || "")) paintOrnaments(target);
     }
   })).observe(el);
