@@ -22,6 +22,7 @@
   .sd-nav :where(button) {
     display: inline-flex;
     align-items: center;
+    flex-shrink: 0;
     gap: 6px;
     min-width: 24px;
     padding: 4px 0;
