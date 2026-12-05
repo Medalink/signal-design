@@ -164,6 +164,9 @@
   .sd-check-bare > input:not([role="switch"]) {
     margin-top: 0;
   }
+  .sd-check-bare > input[role="switch"] {
+    margin-top: 0;
+  }
   /* Disabled: the text drops to --sd-fg-faint (4.5:1) and the box keeps the
      control's own fade (base.css), so the words stay readable. */
   .sd-check:has(:disabled),
