@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.11 (2026-12-05)
+
+### Fixed
+- `sd-tabs`: the selected tab's underline is no longer clipped. A tab hung 1px below its row, and the row scrolls sideways, so the row cut the line off. The tab now sits inside the row.
+
 ## 1.5.10 (2026-12-05)
 
 ### Fixed
