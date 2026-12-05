@@ -48,6 +48,11 @@
       min-width: var(--sd-hit);
       min-height: var(--sd-hit);
     }
+    .sd-dialog-head > :is([data-sd-close], .sd-btn-icon:last-child) {
+      min-width: var(--sd-hit);
+      min-height: var(--sd-hit);
+      margin-block: calc((32px - var(--sd-hit)) / 2 - 4px);
+    }
     /* A tab with a short label ("All") still gets a --sd-hit wide box; its
        text stays centered and longer tabs are already wider. */
     .sd-tabs > :where(a, button) {
