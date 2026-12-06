@@ -210,6 +210,10 @@
    "description": "Text input with a filtered listbox (role=combobox, aria-controls)."
   },
   {
+   "name": "data-sd-input-hint",
+   "description": "Opt-in on an input or textarea: warns under the field about leading or trailing spaces, tabs, line breaks, non-breaking and zero-width characters, with a Clean button. Value whitespace, or empty."
+  },
+  {
    "name": "data-sd-tags",
    "description": "Tag entry: Enter or comma adds, Backspace removes; hidden inputs carry the values."
   },

@@ -431,6 +431,22 @@
    "html": "<div class=\"sd-actions\">\n  <button class=\"sd-btn sd-btn-primary\">Approve <kbd>a</kbd></button>\n  <button class=\"sd-btn\">Save for later <kbd>t</kbd></button>\n  <button class=\"sd-btn\">Request changes <kbd>s</kbd></button>\n  <button class=\"sd-btn\" data-tone=\"danger\">Reject <kbd>x</kbd></button>\n  <button class=\"sd-btn sd-btn-ghost\">Cancel</button>\n  <button class=\"sd-btn sd-btn-link\">Reset to defaults</button>\n</div>\n\n<div class=\"sd-actions\">\n  <button class=\"sd-btn\" data-tone=\"success\">Approve</button>\n  <button class=\"sd-btn\" data-tone=\"accent\">Select</button>\n  <button class=\"sd-btn\" data-tone=\"warning\">Costly</button>\n  <button class=\"sd-btn\" data-tone=\"pending\">Pending</button>\n  <button class=\"sd-btn sd-btn-primary\" data-tone=\"success\">Solid success</button>\n  <button class=\"sd-btn sd-btn-primary\" data-tone=\"danger\">Solid danger</button>\n</div>\n\n<div class=\"sd-actions\">\n  <button class=\"sd-btn sd-btn-sm\">Small</button>\n  <button class=\"sd-btn\">Default</button>\n  <button class=\"sd-btn sd-btn-lg\">Large</button>\n  <button class=\"sd-btn sd-btn-icon\" aria-label=\"Settings\" data-sd-tip=\"Settings\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\"></rect><path d=\"M4 9h16M9 4v16\"></path></svg></button>\n  <button class=\"sd-btn\" disabled=\"\">Disabled</button>\n  <button class=\"sd-btn\" aria-busy=\"true\">Merging</button>\n  <div class=\"sd-btn-group\" role=\"group\" aria-label=\"View\">\n    <button class=\"sd-btn sd-btn-sm\">Day</button><button class=\"sd-btn sd-btn-sm\">Week</button><button class=\"sd-btn sd-btn-sm\">Month</button>\n  </div>\n</div>\n\n<div class=\"grid gap-3 max-w-[22rem]\">\n  <button class=\"sd-btn sd-btn-primary sd-btn-block\">Continue</button>\n  <p class=\"text-sm sd-subtle\">Press <span class=\"sd-kbd\">Ctrl</span> <span class=\"sd-kbd\">Enter</span> to send · <span class=\"sd-chip\"><span class=\"sd-chip-key\">a</span> approve</span></p>\n</div>"
   },
   {
+   "id": "components-input-hint",
+   "section": "Forms",
+   "title": "Hidden characters",
+   "classes": [
+    "sd-field",
+    "sd-field-label",
+    "sd-form"
+   ],
+   "attributes": [
+    "data-sd-input-hint"
+   ],
+   "usage": "data-sd-input-hint=\"whitespace\" on an input or textarea shows what a paste carried in (spaces at the ends, tabs, line breaks, non-breaking and zero-width characters) with a Clean button · React: whitespaceHint on Input and Textarea, without the attribute",
+   "js": "JS: init() from signal-design/js wires data-sd-input-hint.",
+   "html": "<form class=\"sd-form max-w-narrow\" onsubmit=\"return false\" novalidate=\"\">\n  <div class=\"sd-field\">\n    <label class=\"sd-field-label\" for=\"f-token\">API token</label>\n    <input id=\"f-token\" class=\"font-mono\" data-sd-input-hint=\"whitespace\" autocomplete=\"off\" spellcheck=\"false\" value=\"acme_token_9f3c2a1b7d4e \">\n  </div>\n</form>"
+  },
+  {
    "id": "components-fields",
    "section": "Forms",
    "title": "Fields",
