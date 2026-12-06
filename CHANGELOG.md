@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.22 (2026-12-06)
+
+### Fixed
+- Calibrated `Geist Fallback` `size-adjust` (`102.5122%`, `ascent-override: 98.0372%`, `descent-override: 28.7771%`) to match Geist Sans's rendered Latin prose width and prevent line-wrap layout shifts (`CLS`) when the font loads.
+
 ## 1.5.21 (2026-12-06)
 
 ### Changed
