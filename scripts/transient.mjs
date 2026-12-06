@@ -8,9 +8,12 @@
  * loads with ERR_NETWORK_CHANGED. A font face it kills mid-fetch shows no
  * network text of its own, only an `error` status in the fonts rule's FAIL
  * line. A burst can also starve a page's first requests past the settle
- * window without any of them failing; the settle throw names that itself.
+ * window without any of them failing; the settle throw names that itself. The
+ * busy-host marker the warm-window timing check appends matches too: the job
+ * re-runs on a fresh page and still fails when every attempt loses the budget;
+ * the check's waits failure carries no marker and fails on the first pass.
  */
-export const transient = /ERR_CONNECTION_REFUSED|ERR_CONNECTION_RESET|ERR_NETWORK_CHANGED|Could not connect to server|fonts:.*:error|network did not settle/;
+export const transient = /ERR_CONNECTION_REFUSED|ERR_CONNECTION_RESET|ERR_NETWORK_CHANGED|Could not connect to server|fonts:.*:error|network did not settle|busy host/;
 
 /**
  * How many attempts a job that keeps meeting transient errors gets. One retry

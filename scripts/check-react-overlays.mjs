@@ -315,7 +315,7 @@ window.__sdDialog = { onDialogClick, onDialogKeydown };` });
     if (!(await shows("First tip", 2500))) break;
     run = await escapeSteps();
   }
-  expect(run.spent < 280, `the steps fit inside the 300 ms warm window, took ${Math.round(run.spent)} ms`);
+  expect(run.spent < 280, `the steps fit inside the 300 ms warm window, took ${Math.round(run.spent)} ms (busy host; the job re-runs on a fresh page)`);
   expect(run.waits, `after Escape closed a tip the next trigger waits its delay even inside the warm window, got ${JSON.stringify(run.tips)} after ${Math.round(run.spent)} ms of steps (page focused: ${run.hasFocus})`);
   await trigger("Second").blur();
 
