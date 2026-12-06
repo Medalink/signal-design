@@ -122,8 +122,8 @@ and `data-sd-prefetch`.
    `--tracking-display` on display sizes, `--tracking-tight` on titles); Source Code Pro (bundled) for code.
    Labels, table heads, nav links and badges are written in sentence case and shown as written:
    no `uppercase` and no wide tracking, except on a wordmark.
-   The text face is SF Pro (the system UI font; Segoe UI Variable on Windows 11, Segoe UI before it) unless the
-   font picker swaps it (see Fonts). Set families through `font-sans` / `font-mono`
+   The text face is Geist Sans unless the font picker swaps it, for example for the system UI font
+   (SF Pro; Segoe UI Variable on Windows 11, Segoe UI before it) (see Fonts). Set families through `font-sans` / `font-mono`
    or `var(--sd-font-sans)` / `var(--sd-font-mono)`, never by name. No other weights, and no bold.
    The one exception is prose to be read at length (a manuscript, an article):
    `font-reading` / `var(--sd-font-reading)`, Literata, with real italics and a
@@ -161,7 +161,7 @@ Any element can carry `data-theme` to theme a subtree. Charts add
 
 ## Fonts
 
-`<html data-font="system">` (default, SF Pro) · `geist` (Geist Sans, bundled) ·
+`<html data-font="geist">` (default, Geist Sans, bundled) · `system` (SF Pro, Segoe UI) ·
 `leon-sans` (Leon Sans, bundled) ·
 `source-code-pro` (Source Code Pro as the text face). `setFont("leon-sans")`
 loads the face, then switches and remembers it; `<button data-sd-font="leon-sans">`
@@ -427,7 +427,7 @@ No JS needed: the HTML works with the CSS alone.
     </details>
   </li>
   <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-    <p class="text-fg-muted">SF Pro for text in regular and medium; Source Code Pro for code. The font picker swaps the text face.</p>
+    <p class="text-fg-muted">Geist Sans for text in regular and medium; Source Code Pro for code. The font picker swaps the text face.</p>
     <p>Regular <span class="font-medium">Medium</span> <code>mono</code></p>
   </li>
 </ul>
@@ -580,8 +580,8 @@ No JS needed: the HTML works with the CSS alone.
 
 ```html
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <div class="sd-card" data-font="system"><div class="sd-card-body"><p class="sd-label">system</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
   <div class="sd-card" data-font="geist"><div class="sd-card-body"><p class="sd-label">geist</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
+  <div class="sd-card" data-font="system"><div class="sd-card-body"><p class="sd-label">system</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
   <div class="sd-card" data-font="leon-sans"><div class="sd-card-body"><p class="sd-label">leon-sans</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
   <div class="sd-card" data-font="source-code-pro"><div class="sd-card-body"><p class="sd-label">source-code-pro</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
 </div>
@@ -607,8 +607,8 @@ JS: init() from signal-design/js wires data-sd-seg.
   <div class="sd-field">
     <span class="sd-field-label">Face</span>
     <div class="sd-seg sd-seg-sm sd-seg-wrap" data-sd-seg="" data-play="face" aria-label="Face">
-      <button type="button" value="system" aria-pressed="true">system</button>
-      <button type="button" value="geist" aria-pressed="false">geist</button>
+      <button type="button" value="geist" aria-pressed="true">geist</button>
+      <button type="button" value="system" aria-pressed="false">system</button>
       <button type="button" value="leon-sans" aria-pressed="false">leon-sans</button>
       <button type="button" value="source-code-pro" aria-pressed="false">source-code-pro</button>
       <button type="button" value="reading" aria-pressed="false">reading</button>
@@ -654,8 +654,8 @@ JS: init() from signal-design/js wires data-sd-seg.
 </div>
 
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <div class="sd-card" data-font="system"><div class="sd-card-body"><p class="sd-label">system</p><p class="mt-2" style="overflow-wrap: anywhere" data-play-text="" data-play-compare="">Approved 21 of 24 checks in 148ms — 0123456789</p></div></div>
   <div class="sd-card" data-font="geist"><div class="sd-card-body"><p class="sd-label">geist</p><p class="mt-2" style="overflow-wrap: anywhere" data-play-text="" data-play-compare="">Approved 21 of 24 checks in 148ms — 0123456789</p></div></div>
+  <div class="sd-card" data-font="system"><div class="sd-card-body"><p class="sd-label">system</p><p class="mt-2" style="overflow-wrap: anywhere" data-play-text="" data-play-compare="">Approved 21 of 24 checks in 148ms — 0123456789</p></div></div>
   <div class="sd-card" data-font="leon-sans"><div class="sd-card-body"><p class="sd-label">leon-sans</p><p class="mt-2" style="overflow-wrap: anywhere" data-play-text="" data-play-compare="">Approved 21 of 24 checks in 148ms — 0123456789</p></div></div>
   <div class="sd-card" data-font="source-code-pro"><div class="sd-card-body"><p class="sd-label">source-code-pro</p><p class="mt-2" style="overflow-wrap: anywhere" data-play-text="" data-play-compare="">Approved 21 of 24 checks in 148ms — 0123456789</p></div></div>
 </div>
