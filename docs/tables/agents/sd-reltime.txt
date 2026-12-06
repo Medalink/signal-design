@@ -1,0 +1,4 @@
+order: 361
+row: Chat and feeds
+
+`sd-reltime` (`<time class="sd-reltime" datetime="…" data-sd-reltime tabindex="0">`: "3m ago" or "in 2h", refreshed every 30s, exact local and UTC time on hover and focus; React `RelativeTime`)

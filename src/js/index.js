@@ -25,6 +25,7 @@ import { initSweep } from "./sweep.js";
 import { initPredict } from "./predict.js";
 import { initScrollTabs } from "./scrolltabs.js";
 import { initKeyboard } from "./keyboard.js";
+import { initRelativeTime } from "./reltime.js";
 import { onWindowClick, onWindowDblClick, initWindow } from "./window.js";
 import { onListboxInput, onListboxKeydown, onListboxClick, initPalettes } from "./listbox.js";
 import { onInputsKeydown, onInputsClick, onInputsInput, onShortcutsKey, initInputs } from "./inputs.js";
@@ -57,6 +58,7 @@ export { ornamentArt, ORNAMENT_ART } from "./ornament-art.js";
 export { initArt, ART, ART_SETS, MASCOTS, MASCOT_MOODS, IRIS_MOODS, artSVG, artRects, defineArt, defineMascot, mascotSVG, irisSVG, setMood, setMascot, lookAt } from "./art.js";
 export { setScrollbars, initScrollbars } from "./scrollbars.js";
 export { initKeyboard } from "./keyboard.js";
+export { initRelativeTime, syncRelativeTimes, formatRelativeTime, formatExactTimestamp } from "./reltime.js";
 export { initSweep } from "./sweep.js";
 export { initPredict, predict, prefetch, prerender } from "./predict.js";
 export { setOptions, filterList } from "./listbox.js";
@@ -94,6 +96,7 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   initWindow();
   initScrollTabs();
   initConfirm();
+  initRelativeTime();
   if (started) return;
   started = true;
 

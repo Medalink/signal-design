@@ -590,6 +590,18 @@ export interface TooltipProps {
 /** One tip is open at a time on the page: showing a tip closes the one that was open. */
 export function Tooltip(props: TooltipProps): ReactElement;
 
+export interface RelativeTimeProps extends Omit<ComponentProps<"time">, "children" | "dateTime"> {
+  /** The moment shown. An invalid value renders an empty `<time>`. */
+  date: Date | number | string;
+  locale?: string | undefined;
+  /** Default "narrow". */
+  formatStyle?: "long" | "short" | "narrow" | undefined;
+  /** Refresh every 30 seconds while the page is visible. Default true. */
+  live?: boolean | undefined;
+}
+/** "3m ago" in a focusable `<time>`; hover and focus show the exact local and UTC time in a `Tooltip`. */
+export function RelativeTime(props: RelativeTimeProps): ReactElement;
+
 type TabsBase = Omit<ComponentProps<"div">, "defaultValue" | "onChange">;
 export type TabsProps = TabsBase &
   (

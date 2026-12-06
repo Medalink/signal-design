@@ -28,7 +28,7 @@ export function checkReactTypes() {
     `import { useRef, useState, type ComponentProps } from "react";
 import { AppShell, AvatarGrid, Button, Dialog, DialogBody, Menu, MenuContent, DialogHeader, Field, Icon, IconButton, Input, MenuItem, HoverCard, Manuscript, Mark, Spoiler, ContentWarning, ThreadChip, EventCard, TaskList, AckBar, VoiceNote, HoverCardHost, type HoverCardHandle, GutterBlock, GutterMarker, WeightedBar, RailItem, StatusSegment, Tab, TabList, TabPanel, Tabs, TableHeader, Toolbar, ToolbarButton, ToolbarMore, Combobox, CommandPalette, MenuItemCheckbox, MenuItemRadio, MenuRadioGroup, Radio, RadioGroup, ResizablePanel, Segment, SegmentedControl, Tree, TreeItem, type ListItem, type TreeMove, useToast, buttonClass, type ButtonProps } from "signal-design/react";
 import { initScrollbars } from "signal-design/js";
-import { Checkbox, Switch, Tooltip, type BareCheckboxProps, type BareSwitchProps, type CheckboxProps, type SwitchProps } from "signal-design/react";
+import { Checkbox, RelativeTime, Switch, Tooltip, type BareCheckboxProps, type BareSwitchProps, type CheckboxProps, type SwitchProps } from "signal-design/react";
 
 initScrollbars();
 initScrollbars("always");
@@ -96,6 +96,8 @@ export function Consumer() {
       <Button tone={undefined} size={undefined} busy={undefined} onClick={undefined}>Undefined props</Button>
       <Manuscript measure={undefined} face={undefined} wrapClassName={undefined} wrapRef={undefined} />
       <WeightedBar label="3 of 6" goal={6} segments={[{ weight: 2, state: "drafted", label: undefined }]} />
+      <RelativeTime date={new Date()} locale="en" formatStyle="short" live={false} className="x" style={{ color: "var(--sd-fg)" }} />
+      <RelativeTime date="2026-12-06T17:30:00Z" locale={undefined} formatStyle={undefined} live={undefined} />
       <Tree label="Undefined props" selected={undefined} defaultExpanded={undefined} onMove={undefined} />
       <a className={buttonClass({ variant: "ghost", size: "sm" })} href="/">Link</a>
       <IconButton label="Settings" size="sm"><Icon name="edit" label={undefined} /></IconButton>
@@ -314,6 +316,8 @@ export async function checkReactSsr() {
           h(sd.GutterBlock, { as: "p", marker: { label: "2 comments", count: 2, active: true } }, "b"),
           h(sd.GutterMarker, { label: "1 suggestion", kind: "suggestion", resolved: true }, "s"),
           h(sd.WeightedBar, { label: "3 of 6 words", goal: 6, segments: [{ weight: 2, state: "drafted", label: "One" }, { weight: 1, state: "current" }] }),
+          h(sd.RelativeTime, { date: "2026-12-06T17:30:00Z", locale: "en", formatStyle: "short", live: false, className: "extra" }),
+          h(sd.RelativeTime, { date: "not a date" }),
           h(sd.AvatarStack, null, h(sd.Avatar, { name: "B C", src: "/a.png" })),
           h(sd.AvatarGrid, { members: [{ name: "Maya Lee", tone: "extra" }, { name: "Kai", src: "/k.png" }], size: "sm" }),
           h(sd.ThreadChip, { participants: [{ name: "Maya Lee", tone: "extra" }], label: "4 replies", time: "12:41 PM", dateTime: "12:41", open: true, controls: "thread" }),

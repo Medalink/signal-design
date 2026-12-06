@@ -117,4 +117,10 @@
   .sd-subtle { color: var(--sd-fg-subtle); }
   .sd-faint { color: var(--sd-fg-faint); }
   .sd-num { font-variant-numeric: tabular-nums; }
+  .sd-reltime {
+    font-variant-numeric: tabular-nums;
+    text-decoration: underline dotted var(--sd-line-strong);
+    text-underline-offset: 3px;
+    cursor: default;
+  }
 }

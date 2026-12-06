@@ -644,6 +644,27 @@ export function initScrollbars(mode?: "auto" | "always"): void;
  */
 export function initKeyboard(): void;
 
+export type RelativeTimeStyle = "long" | "short" | "narrow";
+export type TimeInput = Date | number | string;
+
+/** "3m ago", "in 2h", "now"; an empty string for an invalid date. `now` defaults to `Date.now()`, `style` to "narrow". */
+export function formatRelativeTime(date: TimeInput, options?: { now?: TimeInput; locale?: string; style?: RelativeTimeStyle }): string;
+
+/** The exact time in the viewer's zone (`local`), in UTC (`utc`) and as ISO 8601 (`iso`); all empty for an invalid date. */
+export function formatExactTimestamp(date: TimeInput, options?: { locale?: string }): { local: string; utc: string; iso: string };
+
+/**
+ * Writes the relative text and a `data-sd-tip` with the exact local and UTC time on every
+ * `[data-sd-reltime]` `<time datetime>` under `root`. Returns how many it found.
+ */
+export function syncRelativeTimes(root?: ParentNode, now?: TimeInput): number;
+
+/**
+ * Runs `syncRelativeTimes()` and refreshes every 30 seconds while the page is visible, with
+ * no timer when no `[data-sd-reltime]` element exists. `init()` calls it.
+ */
+export function initRelativeTime(): void;
+
 /**
  * Let every hover shimmer play to the end, and anything with
  * `data-sd-sweep="hold"`: it sets `data-sd-sweeping` on pointerover and
