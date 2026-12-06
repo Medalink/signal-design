@@ -2721,6 +2721,28 @@
    "html": "<div class=\"sd-code\">\n  <div class=\"sd-code-head\">Command <button class=\"sd-btn sd-btn-sm sd-btn-ghost\" data-sd-copy=\"#copy-command\">Copy</button></div>\n  <pre id=\"copy-command\" tabindex=\"0\"><code>npm test</code></pre>\n</div>"
   },
   {
+   "id": "components-snippet",
+   "section": "Setup",
+   "title": "Snippet",
+   "classes": [
+    "sd-btn",
+    "sd-btn-ghost",
+    "sd-btn-sm",
+    "sd-snippet",
+    "sd-snippet-copy",
+    "sd-snippet-inline",
+    "sd-snippet-prompt",
+    "sd-snippet-text",
+    "sd-stack"
+   ],
+   "attributes": [
+    "data-sd-copy"
+   ],
+   "usage": "One copyable line for a command, SHA, URL or token. The prompt stays out of a selection, and a line longer than the box scrolls instead of being cut. sd-snippet-inline fits it into a sentence.",
+   "js": "JS: init() from signal-design/js wires data-sd-copy.",
+   "html": "<div class=\"sd-stack\">\n  <div class=\"sd-snippet\">\n    <span class=\"sd-snippet-prompt\" aria-hidden=\"true\">$</span>\n    <code class=\"sd-snippet-text\" id=\"snippet-install\" tabindex=\"0\">pnpm add github:Medalink/signal-design</code>\n    <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy\" data-sd-copy=\"#snippet-install\">Copy</button>\n  </div>\n  <div class=\"sd-snippet\">\n    <code class=\"sd-snippet-text\" id=\"snippet-url\" tabindex=\"0\">https://github.com/Medalink/signal-design/commit/7984441</code>\n    <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy\" data-sd-copy=\"#snippet-url\">Copy</button>\n  </div>\n  <p>Built from <span class=\"sd-snippet sd-snippet-inline\"><code class=\"sd-snippet-text\" id=\"snippet-sha\" tabindex=\"0\">7984441</code><button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy\" data-sd-copy=\"#snippet-sha\">Copy</button></span> on main.</p>\n</div>"
+  },
+  {
    "id": "js-framework-owned",
    "section": "Setup",
    "title": "Framework-owned state",
