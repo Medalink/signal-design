@@ -21,6 +21,23 @@
         <span class="sd-fps" data-sd-fps><b>--</b> FPS</span>
       </div>
       <p class="demo-usage"><code>sd-avatar</code> + <code>-sm|md|lg|xl</code> · <code>sd-avatar-stack</code> · <code>sd-status</code> · <code>sd-count</code> · <code>sd-fps</code> + <code>data-sd-fps</code></p>
+      <script type="text/plain" data-demo-react>
+      import { Avatar, AvatarStack, CountBadge } from "signal-design/react";
+
+      <Avatar name="Jane Doe" size="sm" tone="success" />
+      <Avatar name="Alex Lee" tone="extra" />
+      <Avatar name="Sam Kim" size="lg" tone="warning" />
+      <Avatar name="Tess Park" size="xl" tone="accent" />
+
+      <AvatarStack>
+        <Avatar name="Jane Doe" tone="success" />
+        <Avatar name="Alex Lee" tone="extra" />
+        <Avatar name="Sam Kim" tone="warning" />
+      </AvatarStack>
+
+      <CountBadge value={3} label="Saved" />
+      <CountBadge value={6} label="High risk" tone="danger" />
+      </script>
     </div>
 
     <div class="demo-block" id="components-group-chat-avatar">
@@ -44,6 +61,20 @@
         </div>
       </div>
       <p class="demo-usage"><code>sd-avatar-grid</code> + <code>-sm|md|lg|xl</code> or <code>--sd-avatar-size</code> · four <code>sd-avatar</code> children, one letter or an <code>img</code> each (letters show from 40px up; under that the tones carry it) · React <code>AvatarGrid</code></p>
+      <script type="text/plain" data-demo-react>
+      import { AvatarGrid } from "signal-design/react";
+
+      <AvatarGrid
+        label="Maya, Kai, Leo, Priya"
+        size="lg"
+        members={[
+          { name: "Maya", tone: "extra" },
+          { name: "Kai", tone: "success" },
+          { name: "Leo", tone: "warning" },
+          { name: "Priya", tone: "accent" },
+        ]}
+      />
+      </script>
     </div>
 
     <div class="demo-block" id="components-avatar-sizes-and-presence">
@@ -63,6 +94,15 @@
         <div class="grid gap-3"><span class="sd-meta">On a current row (raised)</span><a class="sd-item" href="#components" aria-current="true"><span class="sd-avatar sd-avatar-md" data-tone="warning" data-status="away">SK</span><span class="sd-item-body"><span class="sd-item-title">Sam</span><span class="sd-item-sub">Away</span></span></a></div>
       </div>
       <p class="demo-usage"><code>--sd-avatar-size</code> · <code>sd-avatar-md</code> · <code>data-status="online|away|afk|busy|offline"</code> · <code>--sd-ring</code></p>
+      <script type="text/plain" data-demo-react>
+      import { Avatar } from "signal-design/react";
+
+      <Avatar name="Jane Doe" size="sm" tone="success" status="online" />
+      <Avatar name="Alex Lee" tone="extra" status="online" />
+      <Avatar name="Sam Kim" size="md" tone="warning" status="afk" />
+      <Avatar name="Tess Park" size="lg" tone="accent" status="busy" />
+      <Avatar name="Jane Doe" size="xl" tone="success" status="offline" />
+      </script>
     </div>
 </body>
 </html>

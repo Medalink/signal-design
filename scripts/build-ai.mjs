@@ -189,7 +189,7 @@ try {
     blocks.push(
       ...(await page.evaluate((section) =>
         [...document.querySelectorAll(".demo-block")].map((b) => {
-          const pres = [...b.querySelectorAll(":scope > .demo-code pre")];
+          const pres = [...b.querySelectorAll(":scope > .demo-code pre:not([id$='-react'])")];
           const html = pres[0]?.textContent ?? "";
           const usage = [...b.querySelectorAll(":scope > .demo-usage")].map((u) => u.textContent.trim().replace(/\s+/g, " ")).join(" ");
           return {

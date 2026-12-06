@@ -82,6 +82,44 @@
         <p class="sd-command-foot">Esc to cancel</p>
       </dialog>
       <p class="demo-usage"><code>sd-dialog</code> + <code>-head|-body|-foot</code> · <code>sd-dialog-sm|lg</code> · <code>sd-sheet</code> + <code>-left|-bottom</code> · <code>sd-command</code> · <code>data-sd-open</code> / <code>data-sd-close</code> · <code>data-sd-confirm</code> + <code>-input</code> / <code>-action</code> · <code>data-sd-tip</code></p>
+      <script type="text/plain" data-demo-react>
+      import { Button, Dialog, DialogBody, DialogClose, DialogFooter, DialogHeader, Field, Sheet, Textarea, Tooltip } from "signal-design/react";
+
+      <Dialog trigger={<Button>Dialog</Button>}>
+        <DialogHeader>Request changes on ACME-421?</DialogHeader>
+        <DialogBody>
+          <Field label="Note for Platform">
+            <Textarea defaultValue="Also handle an expired card." />
+          </Field>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose><Button variant="ghost">Cancel</Button></DialogClose>
+          <DialogClose><Button tone="danger">Request changes</Button></DialogClose>
+        </DialogFooter>
+      </Dialog>
+
+      <Dialog size="sm" trigger={<Button>Small dialog</Button>}>
+        <DialogHeader closeButton={false}>Discard draft?</DialogHeader>
+        <DialogBody>Your note will be lost.</DialogBody>
+        <DialogFooter>
+          <DialogClose><Button variant="ghost">Keep</Button></DialogClose>
+          <DialogClose><Button tone="danger">Discard</Button></DialogClose>
+        </DialogFooter>
+      </Dialog>
+
+      <Sheet side="left" trigger={<Button>Sheet from the left</Button>}>
+        <DialogHeader>Filters</DialogHeader>
+        <DialogBody>A sheet can come from either side.</DialogBody>
+      </Sheet>
+
+      <Tooltip content="Tooltips show on hover and focus">
+        <Button>Hover for tooltip</Button>
+      </Tooltip>
+
+      <Tooltip content="Below" side="bottom">
+        <Button>Tooltip below</Button>
+      </Tooltip>
+      </script>
     </div>
 </body>
 </html>

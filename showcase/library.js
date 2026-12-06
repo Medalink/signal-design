@@ -45,7 +45,7 @@ function jsNote(html) {
 function decorateBlocks(blocks) {
   const snapshots = new Map();
   for (const block of blocks) {
-    const parts = [...block.children].filter((el) => !el.matches("h2.sd-label, .demo-usage, script[data-demo-js]"));
+    const parts = [...block.children].filter((el) => !el.matches("h2.sd-label, .demo-usage, script[data-demo-js], script[data-demo-react]"));
     // outerHTML starts each part at column 0; strip its source indent too.
     snapshots.set(block, parts.map((el) => dedent(el.outerHTML)).join("\n\n"));
   }
@@ -63,9 +63,13 @@ function decorateBlocks(blocks) {
     code.className = "demo-code";
     const html = snapshots.get(block);
     const js = block.querySelector(":scope > script[data-demo-js]")?.textContent.trim();
+    const react = block.querySelector(":scope > script[data-demo-react]")?.textContent;
+    const codeBlock = (label, id, text) =>
+      `<div class="sd-code"><div class="sd-code-head">${label} <button class="sd-btn sd-btn-sm sd-btn-ghost" data-sd-copy="#${id}">Copy</button></div><pre id="${id}"><code>${esc(text)}</code></pre></div>`;
     code.innerHTML =
-      `<div class="sd-code"><div class="sd-code-head">HTML <button class="sd-btn sd-btn-sm sd-btn-ghost" data-sd-copy="#code-${n}">Copy</button></div><pre id="code-${n}"><code>${esc(html)}</code></pre></div>` +
-      (js ? `<div class="sd-code"><div class="sd-code-head">JS <button class="sd-btn sd-btn-sm sd-btn-ghost" data-sd-copy="#code-${n}-js">Copy</button></div><pre id="code-${n}-js"><code>${esc(js)}</code></pre></div>` : "") +
+      codeBlock("HTML", `code-${n}`, html) +
+      (js ? codeBlock("JS", `code-${n}-js`, js) : "") +
+      (react ? codeBlock("React", `code-${n}-react`, dedent(react).trim()) : "") +
       `<p class="demo-usage">${jsNote(snapshots.get(block))} CSS: <code>@import "signal-design"</code> after Tailwind, or link <code>dist/signal.css</code>.</p>`;
     head.after(code);
   });

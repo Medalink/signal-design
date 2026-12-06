@@ -79,6 +79,26 @@
         </div>
       </form>
       <p class="demo-usage"><code>sd-form</code> > <code>sd-form-row</code> (side by side) > <code>sd-field</code> > <code>sd-field-label</code> + control + <code>sd-field-hint</code> + <code>sd-field-error</code> · <code>sd-field-aside</code> for "optional" · <code>data-invalid</code> or <code>aria-invalid="true"</code> shows the error and reddens the label · <code>sd-input-group</code> + <code>sd-addon</code> joins a prefix or button to an input · <code>sd-seg</code> with radios in labels is a segmented choice with no JS</p>
+      <script type="text/plain" data-demo-react>
+      import { Checkbox, Field, Input, Segment, SegmentedControl, Switch } from "signal-design/react";
+
+      <Field label="Name" hint="Shown on your profile." required>
+        <Input placeholder="Jane Doe" />
+      </Field>
+
+      <Field label="Email" aside="Optional" error="Enter an address like jane@acme.example.">
+        <Input type="email" defaultValue="jane@acme" />
+      </Field>
+
+      <SegmentedControl label="Billing cycle" defaultValue="yearly">
+        <Segment value="monthly">monthly</Segment>
+        <Segment value="yearly">yearly</Segment>
+        <Segment value="custom">custom</Segment>
+      </SegmentedControl>
+
+      <Checkbox label="Email me a weekly summary" description="Sent every Monday morning." defaultChecked />
+      <Switch label="Push notifications" description="Only for items marked high risk." />
+      </script>
     </div>
 </body>
 </html>

@@ -36,6 +36,21 @@
         <p class="text-sm sd-subtle">Press <span class="sd-kbd">Ctrl</span> <span class="sd-kbd">Enter</span> to send · <span class="sd-chip"><span class="sd-chip-key">a</span> approve</span></p>
       </div>
       <p class="demo-usage"><code>sd-btn</code> · <code>sd-btn-primary</code> · <code>sd-btn-ghost</code> · <code>sd-btn-link</code> · <code>sd-btn-sm|lg|icon|block</code> · <code>data-tone</code> · <code>aria-busy</code> · <code>sd-kbd</code> (a <code>kbd</code> look for any element) · <code>sd-chip-key</code></p>
+      <script type="text/plain" data-demo-react>
+      import { Button } from "signal-design/react";
+
+      <Button variant="primary">Approve</Button>
+      <Button>Save for later</Button>
+      <Button tone="danger">Reject</Button>
+      <Button tone="success">Approve</Button>
+      <Button variant="ghost">Cancel</Button>
+      <Button variant="link">Reset to defaults</Button>
+      <Button size="sm">Small</Button>
+      <Button size="lg">Large</Button>
+      <Button busy>Merging</Button>
+      <Button disabled>Disabled</Button>
+      <Button variant="primary" block>Continue</Button>
+      </script>
     </div>
 </body>
 </html>
