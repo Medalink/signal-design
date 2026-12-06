@@ -352,7 +352,7 @@ The table of Signal parts. `AGENTS.md` ("Building pages") points here; `llms-ful
 | Icons | `sd-icon-text` > `sd-icon` + text; icons are sized to the text's cap height (`1.5cap`) and scale with it; the set of line icons is `icon(name)` from `signal-design/js/icons` (React `<Icon name>`), never a hand-copied path or another icon library |
 | Forms | `sd-field` > `sd-field-label` + control + `sd-field-hint`; inputs are styled unclassed |
 | Choices | `sd-seg` (segmented; `sd-seg-wrap` in a narrow container), `sd-options` > `sd-option` (cards with a description or preview), `role="switch"` checkbox, `sd-combobox`, `sd-tags`, `sd-number` |
-| Overlays | `<dialog class="sd-dialog">` + `data-sd-open`; `popover` + `.sd-popover`; `data-sd-tip`; `toast()` |
+| Overlays | `<dialog class="sd-dialog">` + `data-sd-open`; `popover` + `.sd-popover`; `data-sd-tip`; `toast()`, `data-sd-confirm="phrase"` on a `<dialog class="sd-dialog sd-dialog-sm sd-confirm">` (or a form): a visible `sd-field-label` with `<code class="sd-confirm-phrase">`, an input with `data-sd-confirm-input`, and action buttons with `data-sd-confirm-action` and `disabled` stay locked until the input holds the phrase exactly; React `ConfirmInput` |
 | Lists and rows | `sd-item`, `sd-item-row` (a box around an `sd-item` link and an `sd-item-actions` cell with a trailing button such as Mark read or Remove; hover, focus and `aria-current` cover both), `sd-row`, `sd-table`, `sd-kv` (`sd-kv-plain` for sentence-case, truncating keys) |
 | Settings groups | `sd-panel` (560px), `sd-regions` > `sd-region` > `sd-region-head` (`sd-region-title`, `sd-region-meta`): groups set apart by space, not boxes; `data-divided`, `data-axis="x"`, `sd-panel-wide` (1024px), `sd-panel-fluid` (no cap) |
 | Profile card | `sd-profile` (a person's card in an `sd-hovercard` or `sd-dialog-body`, no frame of its own: `-head` with `sd-avatar-xl`, `-name` in `--who`, `-status`; `-section` + `-label` over `-about` or `-groups`; `-actions` for Message and Call) |
@@ -1467,11 +1467,11 @@ JS: init() from signal-design/js wires popovertarget (placement, menu keys).
 
 ## Navigation / Overlays
 
-sd-dialog + -head|-body|-foot · sd-dialog-sm|lg · sd-sheet + -left|-bottom · sd-command · data-sd-open / data-sd-close · data-sd-tip
+sd-dialog + -head|-body|-foot · sd-dialog-sm|lg · sd-sheet + -left|-bottom · sd-command · data-sd-open / data-sd-close · data-sd-confirm + -input / -action · data-sd-tip
 
-Classes: sd-actions, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-link, sd-btn-sm, sd-command, sd-command-foot, sd-command-head, sd-dialog, sd-dialog-body, sd-dialog-foot, sd-dialog-head, sd-dialog-lg, sd-dialog-sm, sd-diff, sd-field, sd-field-aside, sd-field-label, sd-menu, sd-muted, sd-seg, sd-seg-sm, sd-sheet, sd-sheet-bottom, sd-sheet-left, sd-subtle
+Classes: sd-actions, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-link, sd-btn-sm, sd-command, sd-command-foot, sd-command-head, sd-confirm, sd-confirm-phrase, sd-dialog, sd-dialog-body, sd-dialog-foot, sd-dialog-head, sd-dialog-lg, sd-dialog-sm, sd-diff, sd-field, sd-field-aside, sd-field-label, sd-menu, sd-muted, sd-seg, sd-seg-sm, sd-sheet, sd-sheet-bottom, sd-sheet-left, sd-subtle
 
-JS: init() from signal-design/js wires data-sd-open · data-sd-tip · data-sd-close · data-sd-seg.
+JS: init() from signal-design/js wires data-sd-open · data-sd-tip · data-sd-close · data-sd-seg · data-sd-confirm · data-sd-confirm-input · data-sd-confirm-action.
 
 ```html
 <div class="sd-actions">
@@ -1480,6 +1480,7 @@ JS: init() from signal-design/js wires data-sd-open · data-sd-tip · data-sd-cl
   <button class="sd-btn" data-sd-open="demo-command">Command panel</button>
   <button class="sd-btn" data-sd-open="demo-dialog-sm">Small dialog</button>
   <button class="sd-btn" data-sd-open="demo-dialog-lg">Large dialog</button>
+  <button class="sd-btn" data-tone="danger" data-sd-open="demo-confirm">Typed confirmation</button>
   <button class="sd-btn" data-sd-open="demo-sheet-left">Sheet from the left</button>
   <button class="sd-btn" data-sd-open="demo-sheet-bottom">Sheet from the bottom</button>
   <button class="sd-btn" data-sd-tip="Tooltips show on hover and focus">Hover for tooltip</button>
@@ -1516,6 +1517,17 @@ JS: init() from signal-design/js wires data-sd-open · data-sd-tip · data-sd-cl
   <header class="sd-dialog-head"><span id="demo-dialog-sm-h">Discard draft?</span></header>
   <div class="sd-dialog-body sd-muted">Your note will be lost.</div>
   <footer class="sd-dialog-foot"><button class="sd-btn sd-btn-ghost" data-sd-close="">Keep</button><button class="sd-btn" data-tone="danger" data-sd-close="">Discard</button></footer>
+</dialog>
+
+<dialog class="sd-dialog sd-dialog-sm sd-confirm" id="demo-confirm" data-sd-confirm="prod-cluster" aria-labelledby="demo-confirm-h">
+  <header class="sd-dialog-head"><span id="demo-confirm-h">Delete cluster?</span></header>
+  <div class="sd-dialog-body">
+    <div class="sd-field">
+      <label class="sd-field-label" for="demo-confirm-input">Type <code class="sd-confirm-phrase">prod-cluster</code> to confirm</label>
+      <input id="demo-confirm-input" data-sd-confirm-input="" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+  <footer class="sd-dialog-foot"><button class="sd-btn sd-btn-ghost" data-sd-close="">Cancel</button><button class="sd-btn" data-tone="danger" data-sd-confirm-action="" data-sd-close="delete" disabled="">Delete cluster</button></footer>
 </dialog>
 
 <dialog class="sd-dialog sd-dialog-lg" id="demo-dialog-lg" aria-labelledby="demo-dialog-lg-h">

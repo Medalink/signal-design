@@ -30,6 +30,18 @@
    "description": "Closes the nearest dialog; a value becomes its returnValue."
   },
   {
+   "name": "data-sd-confirm",
+   "description": "On a dialog or form: the exact phrase its [data-sd-confirm-input] must hold before [data-sd-confirm-action] enables. Sets data-matched; clears the input when the dialog closes."
+  },
+  {
+   "name": "data-sd-confirm-input",
+   "description": "The text field inside a [data-sd-confirm] root that the user types the phrase into. Enter with a match clicks the first enabled action; Enter without one does nothing."
+  },
+  {
+   "name": "data-sd-confirm-action",
+   "description": "A button inside a [data-sd-confirm] root. Start it disabled; the JS disables it again until the phrase matches."
+  },
+  {
    "name": "data-sd-static",
    "description": "On a dialog: Escape and a backdrop click do not close it. data-sd-static=\"escape\" or \"backdrop\" switches off only that one."
   },
