@@ -61,6 +61,7 @@ const ATTRIBUTES = {
   "data-sd-living-table": "Grouped native table mounted explicitly with mountLivingTable(root), independent of init(). Metadata folds at container widths of 48rem and 32rem.",
   "data-sd-living-resize": "Hidden until mountLivingTable runs. Width separator supports pointer capture, arrow keys, Shift arrows, Home, End, and Escape to cancel a drag.",
   "data-sd-countdown": "Countdown root mounted explicitly with mountCountdown(root), then set({ remainingMs, running }). Not mounted by init().",
+  "data-sd-json": "JSON viewer root mounted explicitly with mountJson(root, data, { expandDepth, copy, label }), then set(next), expandAll(), collapseAll(). Not mounted by init().",
   "data-sd-countdown-value": "Whole seconds remaining, written by mountCountdown. Progress uses an optional labeled role=progressbar child.",
 
   "data-sd-feed": "Scrollable stable-ID rows controlled by an explicit mountFeed(root, options) call, not init().",

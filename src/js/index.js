@@ -40,6 +40,7 @@ export { toast } from "./toast.js";
 export { setLabels, getLabel, DEFAULT_LABELS } from "./labels.js";
 export { hotkeys, keyOf } from "./hotkeys.js";
 export { mountCountdown } from "./countdown.js";
+export { mountJson } from "./json.js";
 export { mountStream, ALERT_KINDS } from "./broadcast.js";
 
 export { mountFeed } from "./feed.js";

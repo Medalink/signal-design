@@ -1134,3 +1134,21 @@ export interface CommandPaletteProps extends Omit<DialogProps, "open" | "default
 }
 /** A command palette: a search box over a filtered list, on a modal dialog. */
 export function CommandPalette(props: CommandPaletteProps): ReactElement;
+
+export interface JsonViewProps extends Omit<ComponentProps<"div">, "children"> {
+  /** Any value. Circular references, functions, `undefined` and BigInt are shown as text. */
+  data: unknown;
+  /** Levels open at first and after Collapse all or Expand all remounts; the root is level 0. Default 2. */
+  expandDepth?: number | undefined;
+  /** The viewer's name, shown in its header and used as its accessible name. Default "JSON". */
+  label?: string | undefined;
+  /** Show the Copy JSON button. Default true. */
+  copy?: boolean | undefined;
+  expandLabel?: string | undefined;
+  collapseLabel?: string | undefined;
+  copyLabel?: string | undefined;
+  /** Called with whether the clipboard accepted the JSON; show your own toast. */
+  onCopied?: ((copied: boolean) => void) | undefined;
+}
+/** A read-only JSON tree on native <details> (`sd-json`), with arrow-key navigation and Copy JSON. */
+export function JsonView(props: JsonViewProps): ReactElement;

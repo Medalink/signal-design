@@ -1,0 +1,4 @@
+order: 736
+row: Data
+
+`sd-json` (a JSON viewer on nested native `<details>` in one grey ramp: `mountJson(root, data, { expandDepth, copy, label })` returns `set()`, `expandAll()`, `collapseAll()` and `dispose()`; arrow keys walk the nodes; circular references, functions, `undefined` and BigInt show as text; React `JsonView` with `data`, `expandDepth`, `onCopied`)

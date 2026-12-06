@@ -26,7 +26,7 @@ export function checkReactTypes() {
   writeFileSync(
     fixture,
     `import { useRef, useState, type ComponentProps } from "react";
-import { AppShell, AvatarGrid, Button, Dialog, DialogBody, Menu, MenuContent, DialogHeader, Field, Icon, IconButton, Input, MenuItem, HoverCard, Manuscript, Mark, Spoiler, ContentWarning, ThreadChip, EventCard, TaskList, AckBar, VoiceNote, HoverCardHost, type HoverCardHandle, GutterBlock, GutterMarker, WeightedBar, RailItem, StatusSegment, Tab, TabList, TabPanel, Tabs, TableHeader, Toolbar, ToolbarButton, ToolbarMore, Combobox, CommandPalette, MenuItemCheckbox, MenuItemRadio, MenuRadioGroup, Radio, RadioGroup, ResizablePanel, Segment, SegmentedControl, Tree, TreeItem, type ListItem, type TreeMove, useToast, buttonClass, type ButtonProps } from "signal-design/react";
+import { AppShell, AvatarGrid, JsonView, Button, Dialog, DialogBody, Menu, MenuContent, DialogHeader, Field, Icon, IconButton, Input, MenuItem, HoverCard, Manuscript, Mark, Spoiler, ContentWarning, ThreadChip, EventCard, TaskList, AckBar, VoiceNote, HoverCardHost, type HoverCardHandle, GutterBlock, GutterMarker, WeightedBar, RailItem, StatusSegment, Tab, TabList, TabPanel, Tabs, TableHeader, Toolbar, ToolbarButton, ToolbarMore, Combobox, CommandPalette, MenuItemCheckbox, MenuItemRadio, MenuRadioGroup, Radio, RadioGroup, ResizablePanel, Segment, SegmentedControl, Tree, TreeItem, type ListItem, type TreeMove, useToast, buttonClass, type ButtonProps } from "signal-design/react";
 import { initScrollbars } from "signal-design/js";
 import { Checkbox, RelativeTime, Switch, Tooltip, type BareCheckboxProps, type BareSwitchProps, type CheckboxProps, type SwitchProps } from "signal-design/react";
 
@@ -174,6 +174,7 @@ export function Consumer() {
       <Spoiler defaultOpen onOpenChange={(next) => next} label="Hidden">text</Spoiler>
       <ContentWarning label="CW · spiders" defaultOpen onOpenChange={(next) => next} showLabel="Show" hideLabel="Hide"><button className="sd-shot" type="button" /></ContentWarning>
       <AvatarGrid members={[{ name: "Maya Lee", tone: "extra" }, { name: "Kai" }]} label="Maya, Kai" size="sm" />
+      <JsonView data={{ a: 1, b: [true, null] }} expandDepth={1} label="Payload" onCopied={(copied) => copied} />
       <ThreadChip participants={[{ name: "Maya Lee", tone: "extra" }]} label="4 replies" time="12:41 PM" dateTime="12:41" open controls="thread" onClick={(event) => event.currentTarget.blur()} />
       <VoiceNote peaks={[0.2, 0.8, 0.5]} duration={23} position={8} playing speed={1.5} onPlayingChange={(next) => next} onSeek={(seconds) => seconds.toFixed()} onSpeedChange={(next) => next.toFixed(1)} label="Voice message from Maya" />
       {/* @ts-expect-error speed must be one of the three the chip cycles */}
@@ -278,6 +279,8 @@ export async function checkReactSsr() {
   const all = await import("../src/react/index.js");
   const used = new Set();
   const sd = new Proxy(all, { get: (target, name) => (used.add(name), target[name]) });
+  const loop = { a: 1, list: [1] };
+  loop.self = loop;
   const tree = h(sd.ToastProvider, null,
     h(sd.AppShell, { defaultSection: "a" },
       h(sd.ShellTopbar, null, "top"),
@@ -320,6 +323,7 @@ export async function checkReactSsr() {
           h(sd.RelativeTime, { date: "not a date" }),
           h(sd.AvatarStack, null, h(sd.Avatar, { name: "B C", src: "/a.png" })),
           h(sd.AvatarGrid, { members: [{ name: "Maya Lee", tone: "extra" }, { name: "Kai", src: "/k.png" }], size: "sm" }),
+          h(sd.JsonView, { data: loop, expandDepth: 1, label: "Payload" }),
           h(sd.ThreadChip, { participants: [{ name: "Maya Lee", tone: "extra" }], label: "4 replies", time: "12:41 PM", dateTime: "12:41", open: true, controls: "thread" }),
           h(sd.VoiceNote, { peaks: [0.2, 0.8, 0.5], duration: 23, position: 8, playing: true, speed: 1.5 }),
           h(sd.EventCard, { label: "Event", title: "Brunch", when: "Sat", where: "Kin Khao", going: [{ name: "Maya Lee", tone: "extra" }], count: "5 going", answers: [{ value: "going", label: "Going" }, { value: "no", label: "Can't" }], answer: "going", answerLabel: "Your answer", calendarLabel: "Add to calendar" }),
@@ -386,6 +390,8 @@ export async function checkReactSsr() {
     ['class="sd-shell"', "the shell"],
     ['class="sd-toaster" popover="manual" role="status" aria-live="polite"', "the toaster as a manual popover and polite live region"],
     ['role="tree"', "the tree"],
+    ['<details class="sd-json-node" open="">', "the open JSON root"],
+    ['<span class="sd-json-val" data-type="special">[Circular]</span>', "a circular JSON reference as text"],
     ['role="combobox"', "the combobox"],
     ['role="radiogroup"', "the radio group"],
     ['role="menuitemcheckbox" aria-checked="true"', "the checked menu checkbox"],

@@ -55,6 +55,9 @@ export type LabelKey =
   | "countdown.running"
   | "countdown.paused"
   | "countdown.complete"
+  | "json.expand"
+  | "json.collapse"
+  | "json.copy"
   | `stream.${AlertKind}.${"label" | "detail"}`;
 /** A string with `{name}` placeholders, or a function of the values (for plurals). */
 export type LabelValue = string | ((vars: Record<string, string | number>) => string);
@@ -110,6 +113,28 @@ export interface CountdownMount {
 /** Explicit mount, independent of init(). Progress uses the largest remaining
  * time since mount or the last completion as its duration. Remount for a new task. */
 export function mountCountdown(root: HTMLElement): CountdownMount;
+
+export interface JsonOptions {
+  /** Levels open on mount and after `set()`; the root is level 0. Default 2. */
+  expandDepth?: number;
+  /** Show the Copy JSON button. Default true. */
+  copy?: boolean;
+  /** The viewer's name, shown in its header and used as its accessible name. Default "JSON". */
+  label?: string;
+}
+export interface JsonMount {
+  /** Replace the data and redraw with `expandDepth`. */
+  set(next: unknown): void;
+  expandAll(): void;
+  collapseAll(): void;
+  dispose(): void;
+}
+/**
+ * Explicit mount, independent of init(): draws any value into `root` as nested native
+ * <details> (`sd-json`). Circular references, functions, `undefined` and BigInt are shown as
+ * text and never throw. Arrow keys move between nodes; the header expands, collapses and copies.
+ */
+export function mountJson(root: HTMLElement, data: unknown, options?: JsonOptions): JsonMount;
 
 /* Stream scenes */
 export type AlertKind = "follow" | "sub" | "raid" | "bits";

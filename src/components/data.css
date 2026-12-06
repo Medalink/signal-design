@@ -333,6 +333,116 @@
     flex: none;
   }
 
+  .sd-json {
+    min-width: 0;
+    max-width: 100%;
+    background: var(--sd-surface);
+    font-family: var(--sd-font-mono);
+    font-size: var(--text-2xs);
+    line-height: 1.4;
+  }
+  .sd-json-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-height: 34px;
+    padding: 0 6px 0 14px;
+    font-weight: 500;
+    color: var(--sd-fg-subtle);
+  }
+  .sd-json-label {
+    margin-inline-end: auto;
+  }
+  .sd-json-body {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    padding: 4px 14px 10px;
+    color: var(--sd-fg);
+    white-space: pre;
+  }
+  .sd-json-node,
+  .sd-json-node[open] {
+    padding: 0;
+    transition: none;
+  }
+  .sd-json-node::details-content {
+    transition: none;
+  }
+  .sd-json-node > summary {
+    display: flex;
+    align-items: baseline;
+    gap: 0;
+    min-height: 24px;
+    padding: 0 8px 0 0;
+    list-style: none;
+    cursor: pointer;
+  }
+  .sd-json-node > summary::-webkit-details-marker {
+    display: none;
+  }
+  .sd-json-node > summary::before {
+    content: "";
+    flex: none;
+    align-self: center;
+    box-sizing: content-box;
+    width: 0;
+    height: 0;
+    margin-inline-end: 6px;
+    background: none;
+    border-inline-start: 6px solid var(--sd-fg-faint);
+    border-block: 4px solid transparent;
+  }
+  .sd-json-node[open] > summary::before {
+    border-inline-start: 4px solid transparent;
+    border-inline-end: 4px solid transparent;
+    border-block-start: 6px solid var(--sd-fg-faint);
+    border-block-end: 0;
+    margin-inline-end: 4px;
+  }
+  .sd-json-node[open] > summary > .sd-json-count {
+    display: none;
+  }
+  .sd-json-children {
+    padding-inline-start: 16px;
+  }
+  .sd-json-row {
+    min-height: 24px;
+    padding-inline-start: 12px;
+  }
+  .sd-json-key {
+    color: var(--sd-fg);
+  }
+  .sd-json-punct,
+  .sd-json-count {
+    color: var(--sd-fg-faint);
+  }
+  .sd-json-val {
+    color: var(--sd-fg-muted);
+  }
+  .sd-json-val:is([data-type="number"], [data-type="boolean"]) {
+    color: var(--sd-fg);
+    font-variant-numeric: tabular-nums;
+  }
+  .sd-json-val[data-type="boolean"] {
+    font-weight: 500;
+  }
+  .sd-json-val:is([data-type="null"], [data-type="special"], [data-type="empty"]) {
+    color: var(--sd-fg-subtle);
+    font-style: italic;
+  }
+  @media (hover: hover) {
+    .sd-json-node > summary:hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
+    }
+  }
+  @media (pointer: coarse) {
+    .sd-json-node > summary {
+      min-height: 44px;
+    }
+  }
+
   /*
    * Media frame: screenshot or video proof. As a button (or a link) it is an
    * image attachment that opens a viewer: the fill lifts on hover and focus,
