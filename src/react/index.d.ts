@@ -138,6 +138,24 @@ export interface BadgeProps extends ComponentProps<"span"> {
 }
 export function Badge(props: BadgeProps): ReactElement;
 
+export interface SnippetProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "onCopy"> {
+  ref?: Ref<HTMLElement> | undefined;
+  /** The line shown and copied. It scrolls sideways when long and is never cut. */
+  text: string;
+  /** A leading mark such as `$`, left out of a selection. Omit it for a SHA or a URL. */
+  prompt?: string | undefined;
+  /** Shrinks the snippet to its text instead of the full row. */
+  inline?: boolean | undefined;
+  tone?: Tone | undefined;
+  /** The button's text. Default "Copy". */
+  copyLabel?: string | undefined;
+  /** The button's text for a moment after a copy. Default "Copied". */
+  copiedLabel?: string | undefined;
+  /** Called with `text` after it reached the clipboard. */
+  onCopy?: ((text: string) => void) | undefined;
+}
+export function Snippet(props: SnippetProps): ReactElement;
+
 export interface CountBadgeProps extends Omit<ComponentProps<"span">, "children"> {
   value: number;
   /** Shows `max+` above it. Default 99. */

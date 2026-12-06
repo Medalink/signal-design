@@ -81,6 +81,23 @@ setTheme("paper");                        // ink | graphite | paper | auto</code
       </div>
     </div>
 
+    <div class="demo-block" id="components-snippet">
+      <h2 class="sd-label">Snippet</h2>
+      <p class="demo-usage">One copyable line for a command, SHA, URL or token. The prompt stays out of a selection, and a line longer than the box scrolls instead of being cut. <code>sd-snippet-inline</code> fits it into a sentence.</p>
+      <div class="sd-stack">
+        <div class="sd-snippet">
+          <span class="sd-snippet-prompt" aria-hidden="true">$</span>
+          <code class="sd-snippet-text" id="snippet-install" tabindex="0">pnpm add github:Medalink/signal-design</code>
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy" data-sd-copy="#snippet-install">Copy</button>
+        </div>
+        <div class="sd-snippet">
+          <code class="sd-snippet-text" id="snippet-url" tabindex="0">https://github.com/Medalink/signal-design/commit/7984441</code>
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy" data-sd-copy="#snippet-url">Copy</button>
+        </div>
+        <p>Built from <span class="sd-snippet sd-snippet-inline"><code class="sd-snippet-text" id="snippet-sha" tabindex="0">7984441</code><button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy" data-sd-copy="#snippet-sha">Copy</button></span> on main.</p>
+      </div>
+    </div>
+
   <!-- The "Try" button in the shortcuts block opens this sheet; the Overlays page holds the full one. -->
   <dialog class="sd-dialog sd-sheet" id="demo-sheet" aria-labelledby="demo-sheet-h">
     <header class="sd-dialog-head"><span id="demo-sheet-h">Item details</span><button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" data-sd-close aria-label="Close">×</button></header>

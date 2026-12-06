@@ -1,0 +1,4 @@
+order: 645
+row: Data
+
+`sd-snippet` (one copyable line: a command, SHA, URL or token: `sd-snippet-prompt` (`$`, `aria-hidden`, not selectable, optional), `code.sd-snippet-text` with an `id` and `tabindex="0"`, scrolls sideways and is never cut, and `button.sd-btn-ghost.sd-btn-sm.sd-snippet-copy[data-sd-copy="#id"]`; `sd-snippet-inline` shrinks it to its text; React `Snippet` with `text`, `prompt`, `inline`, `onCopy`, no `data-sd-copy`)

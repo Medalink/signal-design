@@ -12,6 +12,7 @@ export { Art } from "./art.js";
 export { Field, Input, Textarea, Select, Checkbox, Switch, ConfirmInput } from "./form.js";
 export {
   Badge,
+  Snippet,
   CountBadge,
   Avatar,
   AvatarStack,

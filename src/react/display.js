@@ -1,6 +1,7 @@
 /** Static parts: badges, avatars, cards, panels, empty states and tables. State is props; there is no behavior. */
-import { createElement as h, useId, useRef } from "react";
+import { createElement as h, useEffect, useId, useRef, useState } from "react";
 import { Icon } from "./icons.js";
+import { buttonClass } from "./button.js";
 import { cx, mergeRefs } from "./util.js";
 import { usePredicted } from "./predict.js";
 
@@ -21,6 +22,37 @@ export function CountBadge({ value, max = 99, label, tone, corner, hideZero, cla
       ...props,
     },
     value > max ? `${max}+` : value,
+  );
+}
+
+/** One copyable line. React owns the copied state; leave `data-sd-copy` off it. A failed copy selects the text instead. */
+export function Snippet({ text, prompt, inline, tone, copyLabel = "Copy", copiedLabel = "Copied", onCopy, className, ...props }) {
+  const [copied, setCopied] = useState(false);
+  const code = useRef(null);
+  useEffect(() => {
+    if (!copied) return undefined;
+    const timer = setTimeout(() => setCopied(false), 1600);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  const copy = () => {
+    const select = () => {
+      const selection = window.getSelection?.();
+      if (!code.current || !selection) return;
+      selection.selectAllChildren(code.current);
+    };
+    if (!navigator.clipboard?.writeText) return select();
+    navigator.clipboard.writeText(text).then(() => {
+      onCopy?.(text);
+      setCopied(true);
+    }, select);
+  };
+  return h(
+    inline ? "span" : "div",
+    { className: cx("sd-snippet", inline && "sd-snippet-inline", className), "data-tone": tone, ...props },
+    prompt ? h("span", { className: "sd-snippet-prompt", "aria-hidden": true }, prompt) : null,
+    h("code", { className: "sd-snippet-text", tabIndex: 0, ref: code }, text),
+    h("button", { type: "button", className: cx(buttonClass({ variant: "ghost", size: "sm" }), "sd-snippet-copy"), onClick: copy }, copied ? copiedLabel : copyLabel),
+    h("span", { className: "sd-sr-only", role: "status", "aria-live": "polite" }, copied ? copiedLabel : null),
   );
 }
 

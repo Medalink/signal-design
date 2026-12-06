@@ -292,6 +292,47 @@
       var(--sd-pre-bg, var(--sd-tone-3));
   }
 
+  .sd-snippet {
+    display: flex;
+    align-items: center;
+    gap: var(--sd-space-item);
+    min-width: 0;
+    padding-inline: 14px 6px;
+    background: var(--sd-field-fill);
+    color: var(--sd-fg);
+  }
+  .sd-snippet-inline {
+    display: inline-flex;
+    max-inline-size: 100%;
+    vertical-align: middle;
+  }
+  .sd-snippet-prompt {
+    flex: none;
+    font-family: var(--sd-font-mono);
+    font-size: var(--text-2xs);
+    color: var(--sd-fg-subtle);
+    user-select: none;
+  }
+  .sd-snippet-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-block: 8px;
+    border-radius: 0;
+    background: none;
+    font-family: var(--sd-font-mono);
+    font-size: var(--text-2xs);
+    white-space: pre;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+  .sd-snippet[data-tone] .sd-snippet-prompt {
+    color: var(--tone);
+  }
+  .sd-snippet-copy {
+    flex: none;
+  }
+
   /*
    * Media frame: screenshot or video proof. As a button (or a link) it is an
    * image attachment that opens a viewer: the fill lifts on hover and focus,
