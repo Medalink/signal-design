@@ -52,6 +52,7 @@ const FAMILIES = [
     family: "Geist",
     woff2: "geist-sans.woff2",
     css: "font-geist.css",
+    xWidthAvg: 457,
     fallbacks: [{ metrics: "arial", local: ["Arial", "ArialMT", "Liberation Sans", "Arimo"] }],
   },
 ];
@@ -68,8 +69,11 @@ const rule = (face, locals) =>
   descent-override: ${face.descentOverride};${face.lineGapOverride ? `\n  line-gap-override: ${face.lineGapOverride};` : ""}
 }`;
 
-for (const { family, woff2, css, fallbacks } of FAMILIES) {
-  const web = await fromFile(fileURLToPath(new URL(`fonts/${woff2}`, dir)));
+for (const { family, woff2, css, xWidthAvg, fallbacks } of FAMILIES) {
+  const unpacked = await fromFile(fileURLToPath(new URL(`fonts/${woff2}`, dir)));
+  const web = xWidthAvg
+    ? { ...unpacked, xWidthAvg, subsets: { ...unpacked.subsets, latin: { ...unpacked.subsets?.latin, xWidthAvg } } }
+    : unpacked;
   const system = await Promise.all(fallbacks.map(async ({ metrics }) => (await import(`@capsizecss/metrics/${metrics}`)).default));
   const { fontFaces } = createFontStack([web, ...system], { fontFaceFormat: "styleObject" });
   const block = fontFaces.map((entry, i) => rule(entry["@font-face"], fallbacks[i].local)).join("\n");
