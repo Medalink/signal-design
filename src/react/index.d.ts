@@ -88,6 +88,20 @@ export interface FieldProps extends Omit<ComponentProps<"div">, "children"> {
 export function Field(props: FieldProps): ReactElement;
 
 export function Input(props: ComponentProps<"input">): ReactElement;
+export interface ConfirmInputProps extends Omit<ComponentProps<"input">, "value" | "defaultValue" | "id"> {
+  /** The exact phrase to type. No trimming, no case folding. */
+  expected: string;
+  /** Replaces the default "Type <phrase> to confirm" label text before the phrase. */
+  label?: ReactNode | undefined;
+  /** Controlled value; leave out for an uncontrolled input. */
+  value?: string | undefined;
+  onValueChange?: ((value: string) => void) | undefined;
+  /** Called with whether the value equals `expected`, on mount and on every change of that answer. */
+  onMatchChange?: ((matched: boolean) => void) | undefined;
+  id?: string | undefined;
+}
+/** A field that unlocks a dangerous action once its input holds `expected` (never matches empty `expected`). React renders the state, so it carries no `data-sd-confirm` attribute. Inside a `Dialog`, reset controlled `value` on close or pass `unmountOnClose`. */
+export function ConfirmInput(props: ConfirmInputProps): ReactElement;
 export function Textarea(props: ComponentProps<"textarea">): ReactElement;
 export function Select(props: ComponentProps<"select">): ReactElement;
 

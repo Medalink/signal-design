@@ -1,0 +1,4 @@
+order: 152
+row: Overlays
+
+`data-sd-confirm="phrase"` on a `<dialog class="sd-dialog sd-dialog-sm sd-confirm">` (or a form): a visible `sd-field-label` with `<code class="sd-confirm-phrase">`, an input with `data-sd-confirm-input`, and action buttons with `data-sd-confirm-action` and `disabled` stay locked until the input holds the phrase exactly; React `ConfirmInput`

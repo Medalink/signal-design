@@ -29,6 +29,16 @@
     font-size: var(--text-2xs);
     color: var(--sd-fg-subtle);
   }
+  .sd-field-label:has(> .sd-confirm-phrase) {
+    display: block;
+  }
+  .sd-confirm-phrase {
+    font-family: var(--sd-font-mono);
+    font-size: inherit;
+    font-weight: 500;
+    color: var(--sd-fg);
+    user-select: all;
+  }
   .sd-field-hint {
     font-size: var(--text-sm);
     color: var(--sd-fg-subtle);

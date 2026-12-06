@@ -22,6 +22,16 @@ export function init(options?: {
 export function openDialog(target: string | HTMLDialogElement): HTMLDialogElement | null;
 export function closeDialog(target: string | HTMLDialogElement, returnValue?: string): HTMLDialogElement | null;
 
+/* Typed confirmation */
+/**
+ * Locks every `[data-sd-confirm-action]` in a `[data-sd-confirm]` root until its `[data-sd-confirm-input]`
+ * holds exactly the root's phrase (no trimming), and sets `data-matched`. Returns whether it matched.
+ * `init()` wires it to input, Enter and dialog close.
+ */
+export function syncConfirm(root: HTMLElement): boolean;
+/** Locks the actions of every `[data-sd-confirm]` under `root`. `init()` calls it. */
+export function initConfirm(root?: ParentNode): void;
+
 /* Labels: the words Signal's JS writes into the page. English by default. */
 export type LabelKey =
   | "copy.done"

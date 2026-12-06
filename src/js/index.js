@@ -29,6 +29,7 @@ import { onWindowClick, onWindowDblClick, initWindow } from "./window.js";
 import { onListboxInput, onListboxKeydown, onListboxClick, initPalettes } from "./listbox.js";
 import { onInputsKeydown, onInputsClick, onInputsInput, onShortcutsKey, initInputs } from "./inputs.js";
 import { onConversationClick, onConversationInput, onConversationKeydown, onSuggestClick, onContextMenu, onContextMenuKey, onPressDown, onPressMove, onPressUp, onPressTouchEnd, initConversation } from "./conversation.js";
+import { initConfirm, onConfirmInput, onConfirmKeydown, onConfirmClose } from "./confirm.js";
 import { initGlobe, onGlobeClick } from "./globe.js";
 import { onSortClick, onSortKeydown, onSortPointerdown, onSortPointermove, onSortPointerup, onSortDragstart } from "./sort.js";
 
@@ -61,6 +62,7 @@ export { initPredict, predict, prefetch, prerender } from "./predict.js";
 export { setOptions, filterList } from "./listbox.js";
 export { drawSpark } from "./inputs.js";
 export { windowAction } from "./window.js";
+export { initConfirm, syncConfirm } from "./confirm.js";
 
 let started = false;
 
@@ -91,6 +93,7 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   initInputs();
   initWindow();
   initScrollTabs();
+  initConfirm();
   if (started) return;
   started = true;
 
@@ -116,6 +119,7 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   document.addEventListener("keydown", (event) => {
     onSortKeydown(event);
     onListboxKeydown(event);
+    onConfirmKeydown(event);
     onInputsKeydown(event);
     onShortcutsKey(event);
     onConversationKeydown(event);
@@ -146,7 +150,9 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
     onConversationInput(event);
     onListboxInput(event);
     onInputsInput(event);
+    onConfirmInput(event);
   });
+  document.addEventListener("close", onConfirmClose, true);
   document.addEventListener("pointerdown", onShellPointerdown);
   document.addEventListener("pointerdown", onPressDown, { passive: true });
   document.addEventListener("pointermove", onPressMove, { passive: true });

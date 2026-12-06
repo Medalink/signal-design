@@ -3,7 +3,7 @@
  * and ARIA wiring to the control inside it through context, so the control
  * can be any component that renders one of these.
  */
-import { createContext, createElement as h, useContext, useId, useMemo } from "react";
+import { createContext, createElement as h, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { autofocus, cx, drawn } from "./util.js";
 
 const FieldContext = createContext(null);
@@ -77,4 +77,36 @@ export function Checkbox(props) {
 /** A checkbox rendered as a switch (`role="switch"`). */
 export function Switch(props) {
   return h(Check, { ...props, role: "switch" });
+}
+
+/** A field that names the phrase to type. `onMatchChange` reports whether the value equals `expected` exactly; lock the action on that. */
+export function ConfirmInput({ expected, label, value, onValueChange, onMatchChange, id, placeholder, className, onChange, ...props }) {
+  const generated = useId();
+  const controlId = id ?? generated;
+  const [inner, setInner] = useState("");
+  const current = value ?? inner;
+  const matched = expected !== "" && current === expected;
+  const onMatchRef = useRef(onMatchChange);
+  onMatchRef.current = onMatchChange;
+  useEffect(() => {
+    onMatchRef.current?.(matched);
+  }, [matched]);
+  return h(
+    "div",
+    { className: cx("sd-field", className) },
+    h("label", { className: "sd-field-label", htmlFor: controlId }, label ?? "Type ", h("code", { className: "sd-confirm-phrase" }, expected), label ? null : " to confirm"),
+    h("input", {
+      autoComplete: "off",
+      spellCheck: false,
+      ...props,
+      id: controlId,
+      placeholder,
+      value: current,
+      onChange: (event) => {
+        if (value === undefined) setInner(event.target.value);
+        onValueChange?.(event.target.value);
+        onChange?.(event);
+      },
+    }),
+  );
 }

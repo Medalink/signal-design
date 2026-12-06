@@ -295,6 +295,7 @@ export async function checkReactSsr() {
           h(sd.Field, { label: "Name", hint: "hint", error: "bad" }, h(sd.Input)),
           h(sd.Field, { label: "Bio" }, h(sd.Textarea)),
           h(sd.Field, { label: "Pick" }, h(sd.Select, null, h("option", null, "a"))),
+          h(sd.ConfirmInput, { expected: "prod-cluster", id: "confirm-x" }),
           h(sd.Checkbox, { label: "c", description: "d" }),
           h(sd.Checkbox, { label: 0, description: 0 }),
           h(sd.Switch, { label: "s" }),
@@ -427,6 +428,7 @@ export async function checkReactSsr() {
   assert.ok(!/closeonescape|closeonbackdrop/i.test(html), "closeOnEscape or closeOnBackdrop reached the DOM");
   assert.ok(!html.includes("Unmounted header"), "a closed dialog that unmounts on close rendered its header");
   assert.ok(!html.includes('<span class="sd-check-desc"></span>'), "a description that draws nothing (an empty array or fragment) rendered an empty description span");
+  assert.ok(html.includes('<code class="sd-confirm-phrase">prod-cluster</code>') && !html.includes("data-sd-confirm"), "ConfirmInput lost its phrase or rendered a data-sd-confirm attribute");
   assert.ok(!html.includes("sd-tooltip"), "a closed tooltip rendered on the server");
   assert.ok(!html.includes("sd-hovercard"), "an open hover card rendered on the server");
   const names = Object.keys(all).filter((name) => /^[A-Z]/.test(name));

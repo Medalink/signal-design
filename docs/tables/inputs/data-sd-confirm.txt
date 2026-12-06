@@ -1,0 +1,3 @@
+order: 96
+
+| `data-sd-confirm` | `data-sd-confirm`, `data-sd-confirm-input`, `data-sd-confirm-action` | Typed confirmation for a dangerous action. The root (a dialog or form) carries the phrase. Each `[data-sd-confirm-action]` stays `disabled` until the `[data-sd-confirm-input]` holds the phrase exactly, with no trimming and no case folding, and the root's `data-matched` reads `true` or `false`. Enter in the input clicks the first enabled action once matched and does nothing before. A dialog clears the input when it closes, so it opens locked. In React, `ConfirmInput` reports `onMatchChange` and renders no `data-sd-confirm`. |

@@ -10,6 +10,7 @@
         <button class="sd-btn" data-sd-open="demo-command">Command panel</button>
         <button class="sd-btn" data-sd-open="demo-dialog-sm">Small dialog</button>
         <button class="sd-btn" data-sd-open="demo-dialog-lg">Large dialog</button>
+        <button class="sd-btn" data-tone="danger" data-sd-open="demo-confirm">Typed confirmation</button>
         <button class="sd-btn" data-sd-open="demo-sheet-left">Sheet from the left</button>
         <button class="sd-btn" data-sd-open="demo-sheet-bottom">Sheet from the bottom</button>
         <button class="sd-btn" data-sd-tip="Tooltips show on hover and focus">Hover for tooltip</button>
@@ -47,6 +48,16 @@
         <div class="sd-dialog-body sd-muted">Your note will be lost.</div>
         <footer class="sd-dialog-foot"><button class="sd-btn sd-btn-ghost" data-sd-close>Keep</button><button class="sd-btn" data-tone="danger" data-sd-close>Discard</button></footer>
       </dialog>
+      <dialog class="sd-dialog sd-dialog-sm sd-confirm" id="demo-confirm" data-sd-confirm="prod-cluster" aria-labelledby="demo-confirm-h">
+        <header class="sd-dialog-head"><span id="demo-confirm-h">Delete cluster?</span></header>
+        <div class="sd-dialog-body">
+          <div class="sd-field">
+            <label class="sd-field-label" for="demo-confirm-input">Type <code class="sd-confirm-phrase">prod-cluster</code> to confirm</label>
+            <input id="demo-confirm-input" data-sd-confirm-input autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <footer class="sd-dialog-foot"><button class="sd-btn sd-btn-ghost" data-sd-close>Cancel</button><button class="sd-btn" data-tone="danger" data-sd-confirm-action data-sd-close="delete" disabled>Delete cluster</button></footer>
+      </dialog>
       <dialog class="sd-dialog sd-dialog-lg" id="demo-dialog-lg" aria-labelledby="demo-dialog-lg-h">
         <header class="sd-dialog-head"><span id="demo-dialog-lg-h">Compare versions</span><button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" data-sd-close aria-label="Close">×</button></header>
         <div class="sd-dialog-body"><pre class="sd-diff"><span data-line="@">@@ -1,3 +1,3 @@</span><span data-line="-">price: 12</span><span data-line="+">price: 14</span><span>currency: USD</span></pre></div>
@@ -70,7 +81,7 @@
         </div>
         <p class="sd-command-foot">Esc to cancel</p>
       </dialog>
-      <p class="demo-usage"><code>sd-dialog</code> + <code>-head|-body|-foot</code> · <code>sd-dialog-sm|lg</code> · <code>sd-sheet</code> + <code>-left|-bottom</code> · <code>sd-command</code> · <code>data-sd-open</code> / <code>data-sd-close</code> · <code>data-sd-tip</code></p>
+      <p class="demo-usage"><code>sd-dialog</code> + <code>-head|-body|-foot</code> · <code>sd-dialog-sm|lg</code> · <code>sd-sheet</code> + <code>-left|-bottom</code> · <code>sd-command</code> · <code>data-sd-open</code> / <code>data-sd-close</code> · <code>data-sd-confirm</code> + <code>-input</code> / <code>-action</code> · <code>data-sd-tip</code></p>
     </div>
 </body>
 </html>

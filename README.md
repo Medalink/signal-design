@@ -858,6 +858,7 @@ return key reads Send when `data-sd-enter-submit` sends on Enter.
 | `sd-diff` | | Diff lines with `data-line="+"`, `"-"`, `"@"`. |
 | `sd-options`, `sd-option` | `data-sd-seg` (buttons only) | Option cards in a wrapping grid: title, description, optional preview. |
 | `data-sd-sort` | `data-sd-sort` | Lists a person can reorder. While an ancestor has `data-sd-sorting`, the direct children of each `data-sd-sort="name"` move by drag, by click then click, or by Space and the arrow keys, inside the list and into other lists of the same name. Each move fires `sd:sort` with `detail.item`, `from`, `to` and `index`. A `summary` or a `data-sd-sort-fixed` child stays put. Lists are vertical, an item needs a link, button or `tabindex` to move by keyboard, and the script moves the nodes itself, so use it on markup no framework renders. |
+| `data-sd-confirm` | `data-sd-confirm`, `data-sd-confirm-input`, `data-sd-confirm-action` | Typed confirmation for a dangerous action. The root (a dialog or form) carries the phrase. Each `[data-sd-confirm-action]` stays `disabled` until the `[data-sd-confirm-input]` holds the phrase exactly, with no trimming and no case folding, and the root's `data-matched` reads `true` or `false`. Enter in the input clicks the first enabled action once matched and does nothing before. A dialog clears the input when it closes, so it opens locked. In React, `ConfirmInput` reports `onMatchChange` and renders no `data-sd-confirm`. |
 <!-- /doc-table:inputs -->
 
 Option cards are for a choice that needs more than a word: a theme with a
