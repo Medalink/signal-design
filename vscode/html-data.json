@@ -14,6 +14,10 @@
    "description": "Countdown root mounted explicitly with mountCountdown(root), then set({ remainingMs, running }). Not mounted by init()."
   },
   {
+   "name": "data-sd-json",
+   "description": "JSON viewer root mounted explicitly with mountJson(root, data, { expandDepth, copy, label }), then set(next), expandAll(), collapseAll(). Not mounted by init()."
+  },
+  {
    "name": "data-sd-countdown-value",
    "description": "Whole seconds remaining, written by mountCountdown. Progress uses an optional labeled role=progressbar child."
   },
