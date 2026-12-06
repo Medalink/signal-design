@@ -29,7 +29,7 @@ document.querySelector("[data-type-scale]").innerHTML =
 
 const playground = document.getElementById("tokens-playground");
 const playInput = document.getElementById("type-play-text");
-const play = { face: "system", weight: "normal", size: "base", tracking: "normal", numerals: "proportional" };
+const play = { face: "geist", weight: "normal", size: "base", tracking: "normal", numerals: "proportional" };
 
 function paintPlayground() {
   const text = playInput.value || playInput.defaultValue;

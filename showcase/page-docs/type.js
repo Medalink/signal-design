@@ -25,7 +25,7 @@ export default {
     { name: "sd-muted, sd-subtle, sd-faint", type: "class", desc: "Three steps down in text color." },
     { name: "sd-meta", type: "class", desc: "A line of small facts, such as owner, time, and a toned status." },
     { name: "sd-reading", type: "class", desc: "Prose in Literata, with real italics and a semibold for <code>strong</code>. React: <code>face=\"reading\"</code> on <code>Manuscript</code>." },
-    { name: "data-font", type: "attribute", def: "system", desc: "system, geist, leon-sans, or source-code-pro, on <code>&lt;html&gt;</code> or on any element. It does not change code or the reading face." },
+    { name: "data-font", type: "attribute", def: "geist", desc: "geist, system, leon-sans, or source-code-pro, on <code>&lt;html&gt;</code> or on any element. It does not change code or the reading face." },
     { name: "setFont(name)", type: "function", desc: "Loads the face, then sets <code>data-font</code> on the root and remembers it. An unknown name throws. <code>getFont()</code> and <code>restoreFont()</code> read and apply it." },
     { name: "data-sd-font", type: "attribute", desc: "On a button, sets that font on click and keeps <code>aria-pressed</code> current." },
     { name: "sd:font", type: "event", desc: "Fires on the document after the font applies, with <code>detail.font</code>." },
@@ -46,7 +46,7 @@ export default {
     "The scale is in rem, so it follows the user's browser text size.",
   ],
   notes: [
-    "Two faces and three weights: one text face in 400 (text), 500 (labels and controls) and 600 (headings), and Source Code Pro for code. The text face is SF Pro, or Segoe UI Variable on Windows 11 and Segoe UI before it, until the font picker swaps it.",
+    "Two faces and three weights: one text face in 400 (text), 500 (labels and controls) and 600 (headings), and Source Code Pro for code. The text face is Geist Sans until the font picker swaps it, for example for the system UI font (SF Pro, or Segoe UI Variable on Windows 11 and Segoe UI before it).",
     "Set families through <code>font-sans</code> or <code>var(--sd-font-sans)</code>, never by name.",
     "Prose read at length is the one use of <code>font-reading</code>; <code>data-font</code> does not change it.",
     "<code>text-2xs</code> in medium weight, written in sentence case, is the label pattern; capitals and <code>tracking-wordmark</code> belong to the wordmark.",

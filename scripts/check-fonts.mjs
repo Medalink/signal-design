@@ -18,7 +18,7 @@ const FAMILIES = ["source-code-pro", "leon-sans", "geist", "literata"];
 const pageHtml = (styles, body) =>
   `<!doctype html><html lang="en" data-theme="ink"><head><meta charset="utf-8"><title>faces</title>${styles.map((href) => `<link rel="stylesheet" href="/${href}">`).join("")}</head><body>${body}</body></html>`;
 
-const READING = '<article id="page" class="sd-manuscript-page" data-face="reading"><p>Plain <em>italic</em> and <strong id="strong">strong</strong>.</p><p id="more"></p></article><code id="code">code</code>';
+const READING = '<article id="page" class="sd-manuscript-page" data-face="reading"><p>Plain <em>italic</em> and <strong id="strong">strong</strong>.</p><p id="more"></p></article><p id="sans" style="font-family:var(--sd-font-sans)">Plain text</p><code id="code">code</code>';
 
 export async function checkFonts(page) {
   const errors = [];
@@ -66,6 +66,8 @@ export async function checkFonts(page) {
   expect(files().length === 0, `the core alone fetched font files: ${files().join(", ")}`);
   expect((await family("#page")).startsWith("Literata, Literata Fallback: Georgia, Literata Fallback: Times New Roman, Iowan Old Style"), `the reading token lost its stack: ${await family("#page")}`);
   expect((await family("#code")).includes("monospace"), `code has no monospace fallback: ${await family("#code")}`);
+  expect((await family("#sans")).startsWith("Geist, Geist Fallback"), `the core alone resolves the text face to ${await family("#sans")}`);
+  expect((await family("#sans")).includes("system-ui"), `the default text face has no system fallback: ${await family("#sans")}`);
 
   /* ---- The core plus Literata: only Literata is declared and fetched ---- */
   await open(["signal-core.css", "font-literata.css"], READING);
@@ -98,6 +100,7 @@ export async function checkFonts(page) {
   });
   for (let i = 0; i < 40 && !files().includes("source-code-pro-400.woff2"); i++) await page.waitForTimeout(100);
   expect(files().includes("source-code-pro-400.woff2"), `Greek in code did not fetch the whole mono font, got ${files().join(", ")}`);
+  expect(used.includes("geist-sans.woff2"), `the default stylesheet did not fetch Geist for body text, got ${used.join(", ")}`);
   expect(!used.some((name) => name.startsWith("leon-sans")), `the default stylesheet fetched Leon Sans without data-font, got ${used.join(", ")}`);
 
   await open(["signal-core.css", "font-geist.css"], '<div data-font="geist"><p id="geist" style="font-weight:400">Geist <b id="g5" style="font-weight:500">500</b> <b id="g6" style="font-weight:600">600</b></p></div>');

@@ -29,42 +29,42 @@ colors:
   extra-deep: "#5b2fd1"
 typography:
   display-xl:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
+    fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "4.125rem"
     fontWeight: 400
     lineHeight: 1.04
     letterSpacing: "-0.02em"
   display:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
+    fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "2.375rem"
     fontWeight: 400
     lineHeight: 1.18
     letterSpacing: "-0.02em"
   title:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
+    fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "1.4375rem"
     fontWeight: 400
     lineHeight: 1.3
     letterSpacing: "-0.025em"
   lead:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
+    fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "1.1875rem"
     fontWeight: 400
     lineHeight: 1.55
     letterSpacing: "-0.025em"
   body:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
+    fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
+    fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.4
     letterSpacing: "0.12em"
   wordmark:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
+    fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "0.90625rem"
     fontWeight: 500
     letterSpacing: "0.28em"
@@ -233,14 +233,14 @@ On paper every signal takes its `-deep` value. The full per-theme set is in `ai/
 
 ## Typography
 
-**Display Font:** SF Pro, the system UI face (Segoe UI Variable on Windows 11, Segoe UI before it), through `--sd-font-sans`
+**Display Font:** Geist Sans (bundled), through `--sd-font-sans`
 **Body Font:** the same face
 **Label/Mono Font:** Source Code Pro (bundled), through `--sd-font-mono`, for code, charts and numbers
 **Reading Font:** Literata (bundled), through `--sd-font-reading`, for prose read at length only
 
-**Character:** one plain system face does all interface work at three weights, so hierarchy comes from size, weight and grey. Headings are semibold and tracked tight; nothing is bold and no label is set in capitals. The mono face is the instrument's readout.
+**Character:** one plain face does all interface work at three weights, so hierarchy comes from size, weight and grey. Headings are semibold and tracked tight; nothing is bold and no label is set in capitals. The mono face is the instrument's readout.
 
-A font picker (`data-font`) can swap the text face for Geist, Leon Sans or Source Code Pro; code, charts and the rain stay mono, and Literata is unaffected.
+A font picker (`data-font`) can swap the text face for the system UI face (SF Pro, Segoe UI), Leon Sans or Source Code Pro; code, charts and the rain stay mono, and Literata is unaffected.
 
 ### Hierarchy
 - **Display XL** (400, 4.125rem, 1.04): hero lines on landing surfaces; 3.125rem on phones.

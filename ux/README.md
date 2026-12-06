@@ -71,9 +71,9 @@ drops its page's other numbers:
   (`read.chat.hoverCoveredChars`) or a touch (`targets.under44Share`) is not expected on the other
   profile.
 
-Numbers compare between runs on one machine. Text is laid out in the system UI font (Segoe UI on
-Windows, SF Pro on macOS), so a baseline filed on one operating system is not a reference for
-another.
+Numbers compare between runs on one machine. Text is laid out in Geist by default, while subpixel
+hinting and fallback glyphs still differ across platforms, so a baseline filed on one operating
+system is not a reference for another.
 
 ## Two runs agree
 

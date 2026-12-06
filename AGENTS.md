@@ -122,8 +122,8 @@ and `data-sd-prefetch`.
    `--tracking-display` on display sizes, `--tracking-tight` on titles); Source Code Pro (bundled) for code.
    Labels, table heads, nav links and badges are written in sentence case and shown as written:
    no `uppercase` and no wide tracking, except on a wordmark.
-   The text face is SF Pro (the system UI font; Segoe UI Variable on Windows 11, Segoe UI before it) unless the
-   font picker swaps it (see Fonts). Set families through `font-sans` / `font-mono`
+   The text face is Geist Sans unless the font picker swaps it, for example for the system UI font
+   (SF Pro; Segoe UI Variable on Windows 11, Segoe UI before it) (see Fonts). Set families through `font-sans` / `font-mono`
    or `var(--sd-font-sans)` / `var(--sd-font-mono)`, never by name. No other weights, and no bold.
    The one exception is prose to be read at length (a manuscript, an article):
    `font-reading` / `var(--sd-font-reading)`, Literata, with real italics and a
@@ -161,7 +161,7 @@ Any element can carry `data-theme` to theme a subtree. Charts add
 
 ## Fonts
 
-`<html data-font="system">` (default, SF Pro) · `geist` (Geist Sans, bundled) ·
+`<html data-font="geist">` (default, Geist Sans, bundled) · `system` (SF Pro, Segoe UI) ·
 `leon-sans` (Leon Sans, bundled) ·
 `source-code-pro` (Source Code Pro as the text face). `setFont("leon-sans")`
 loads the face, then switches and remembers it; `<button data-sd-font="leon-sans">`

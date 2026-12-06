@@ -63,8 +63,8 @@ opposite by rule, and the rules are enforced, not suggested.
   (`accent`, `success`, `danger`, `warning`, `pending`, `extra`); tokens, never
   hard-coded values; three text weights; transitions of 80–200ms in motion roles; style
   keyed on ARIA and `data-*` state; one writer per state.
-- Themes: `ink` (default), `graphite`, `paper`, `auto`. Fonts: system (SF Pro /
-  Segoe UI) by default, Geist, Leon Sans and Source Code Pro selectable; Source Code
+- Themes: `ink` (default), `graphite`, `paper`, `auto`. Fonts: Geist Sans by
+  default, system (SF Pro / Segoe UI), Leon Sans and Source Code Pro selectable; Source Code
   Pro for code and numbers; Literata only for long-form prose.
 - Labels Signal's JS writes are English by default and translatable through
   `setLabels`.

@@ -41,9 +41,9 @@ export default async function checkDevInspector(page, where, fail) {
     setTheme("graphite");
     const synced = panel().querySelector('[data-inspector-theme="graphite"]').getAttribute("aria-pressed");
 
-    panel().querySelector('[data-inspector-font="geist"]').click();
-    const fontApplied = await wait(() => root.dataset.font === "geist");
-    const fontPressed = await wait(() => panel().querySelector('[data-inspector-font="geist"]').getAttribute("aria-pressed") === "true");
+    panel().querySelector('[data-inspector-font="system"]').click();
+    const fontApplied = await wait(() => root.dataset.font === "system");
+    const fontPressed = await wait(() => panel().querySelector('[data-inspector-font="system"]').getAttribute("aria-pressed") === "true");
 
     const clean = inspector.scan().filter((f) => f.element.closest(".sd-inspector")).length;
 

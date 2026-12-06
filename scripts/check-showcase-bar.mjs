@@ -68,14 +68,14 @@ export async function checkShowcaseBar(browser, base, name) {
     charts: !!document.getElementById("set-chart-colors"),
     scrollbars: document.documentElement.dataset.sdScrollbars,
   }));
-  expect(panel.groups === "Theme,Text font,Scrollbars" && panel.themes === "ink,graphite,paper,auto" && panel.fonts === "system,geist,leon-sans,source-code-pro" && panel.pressed === "ink" && panel.font === "system" && !panel.charts && panel.scrollbars === "auto", `appearance popover ${JSON.stringify(panel)}`);
+  expect(panel.groups === "Theme,Text font,Scrollbars" && panel.themes === "ink,graphite,paper,auto" && panel.fonts === "geist,system,leon-sans,source-code-pro" && panel.pressed === "ink" && panel.font === "geist" && !panel.charts && panel.scrollbars === "auto", `appearance popover ${JSON.stringify(panel)}`);
   await page.click('#doc-appearance [data-sd-theme="paper"]');
   expect((await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("sd-theme"), document.querySelector("#doc-appearance [data-sd-theme][aria-pressed=true]")?.dataset.sdTheme].join())) === "paper,paper,paper", "the theme seg sets, remembers and shows paper");
   await page.click('#doc-appearance [data-sd-theme="ink"]');
   await page.click('#doc-appearance [data-sd-font="leon-sans"]');
   await page.waitForFunction(() => document.documentElement.dataset.font === "leon-sans", null, { timeout: 3000 }).catch(() => {});
   expect((await page.evaluate(() => [document.documentElement.dataset.font, document.querySelector("#doc-appearance [data-sd-font][aria-pressed=true]")?.dataset.sdFont].join())) === "leon-sans,leon-sans", "the font seg sets and shows leon sans");
-  await page.click('#doc-appearance [data-sd-font="system"]');
+  await page.click('#doc-appearance [data-sd-font="geist"]');
   await page.keyboard.press("Escape");
   await page.keyboard.press("Shift+T");
   expect((await page.evaluate(() => [document.documentElement.dataset.theme, document.querySelector("#doc-appearance [data-sd-theme][aria-pressed=true]")?.dataset.sdTheme].join())) === "graphite,graphite", "Shift+T steps the theme and the seg follows");

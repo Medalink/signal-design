@@ -10,16 +10,17 @@ export default async function checkFontPicker(page, where, fail) {
     const button = (name) => document.querySelector(`[data-sd-font="${name}"]`);
     const settled = () => new Promise((r) => setTimeout(r, 600));
 
+    await document.fonts.ready;
     const defaultFamily = family(document.body);
     const geistCard = document.querySelector('.sd-card[data-font="geist"]');
     const geistSubtree = family(geistCard.querySelector(".font-semibold"));
-    button("geist").click();
+    const defaultLoaded = ["400", "500", "600"].every((weight) => document.fonts.check(`${weight} 1em Geist`));
+    const defaultPressed = button("geist").getAttribute("aria-pressed");
+    button("system").click();
     await new Promise((r) => document.addEventListener("sd:font", r, { once: true }));
-    await document.fonts.ready;
-    const geist = {
+    const system = {
       body: family(document.body),
-      loaded: ["400", "500", "600"].every((weight) => document.fonts.check(`${weight} 1em Geist`)),
-      pressed: button("geist").getAttribute("aria-pressed"),
+      pressed: button("system").getAttribute("aria-pressed"),
       saved: localStorage.getItem("sd-font"),
     };
     const codeBefore = family(code);
@@ -43,25 +44,26 @@ export default async function checkFontPicker(page, where, fail) {
     };
 
     button("source-code-pro").click();
-    button("system").click();
+    button("geist").click();
     await settled();
     const raced = root.dataset.font;
     localStorage.removeItem("sd-font");
 
-    return { geistSubtree, geist, defaultFamily, codeBefore, subtree, utilityWins, picked, raced };
+    return { geistSubtree, defaultLoaded, defaultPressed, system, defaultFamily, codeBefore, subtree, utilityWins, picked, raced };
   });
 
-  const { geistSubtree, geist, defaultFamily, codeBefore, subtree, utilityWins, picked, raced } = got;
-  if (!defaultFamily.startsWith("-apple-system")) fail(`${where} font picker`, `default text face is ${defaultFamily}`);
+  const { geistSubtree, defaultLoaded, defaultPressed, system, defaultFamily, codeBefore, subtree, utilityWins, picked, raced } = got;
+  if (!defaultFamily.startsWith("Geist")) fail(`${where} font picker`, `default text face is ${defaultFamily}`);
   if (!geistSubtree.startsWith("Geist")) fail(`${where} font picker`, `data-font geist subtree is ${geistSubtree}`);
-  if (!geist.body.startsWith("Geist")) fail(`${where} font picker`, `picked geist, body is ${geist.body}`);
-  if (!geist.loaded) fail(`${where} font picker`, "Geist 400, 500 or 600 did not load");
-  if (geist.pressed !== "true" || geist.saved !== "geist") fail(`${where} font picker`, `geist pressed ${geist.pressed}, saved ${geist.saved}`);
+  if (!defaultLoaded) fail(`${where} font picker`, "Geist 400, 500 or 600 did not load by default");
+  if (defaultPressed !== "true") fail(`${where} font picker`, `geist pressed ${defaultPressed} by default`);
+  if (!system.body.startsWith("-apple-system")) fail(`${where} font picker`, `picked system, body is ${system.body}`);
+  if (system.pressed !== "true" || system.saved !== "system") fail(`${where} font picker`, `system pressed ${system.pressed}, saved ${system.saved}`);
   if (!subtree.startsWith("Leon Sans")) fail(`${where} font picker`, `data-font subtree is ${subtree}`);
   if (!utilityWins) fail(`${where} font picker`, "data-font on <code> replaced the code face");
   if (!picked.body.startsWith("Leon Sans")) fail(`${where} font picker`, `picked leon-sans, body is ${picked.body}`);
   if (!picked.loaded) fail(`${where} font picker`, "Leon Sans 500 did not load");
   if (picked.code !== codeBefore) fail(`${where} font picker`, `code face changed to ${picked.code}`);
   if (picked.pressed !== "true" || picked.saved !== "leon-sans") fail(`${where} font picker`, `pressed ${picked.pressed}, saved ${picked.saved}`);
-  if (raced !== "system") fail(`${where} font picker`, `last pick was system, page is ${raced}`);
+  if (raced !== "geist") fail(`${where} font picker`, `last pick was geist, page is ${raced}`);
 }

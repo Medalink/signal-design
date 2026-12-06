@@ -492,14 +492,6 @@
   }
 }
 
-/*
- * Fonts. The text face is a role like the colors: set data-font on <html>
- * or on any element: system (default) | leon-sans | source-code-pro. Code
- * stays in --sd-font-mono whatever the text face is. Every stack ends in
- * the system one, so a face that has not loaded yet falls back cleanly.
- * Prose to be read at length (a manuscript, an article) uses --sd-font-reading,
- * a serif that does not follow data-font.
- */
 @font-face {
   font-family: "Segoe UI Variable Signal";
   font-style: normal;
@@ -531,7 +523,8 @@
   --sd-font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable Signal", "Segoe UI", system-ui, sans-serif;
   --sd-font-mono: "Source Code Pro", "Source Code Pro Fallback", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sd-font-reading: "Literata", "Literata Fallback: Georgia", "Literata Fallback: Times New Roman", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-  --sd-font-sans: var(--sd-font-system);
+  --sd-font-geist: "Geist", "Geist Fallback", var(--sd-font-system);
+  --sd-font-sans: var(--sd-font-geist);
 }
 @media (max-width: 40rem) {
   :root {
@@ -547,7 +540,7 @@
   font-synthesis-weight: none;
 }
 [data-font="geist"] {
-  --sd-font-sans: "Geist", "Geist Fallback", var(--sd-font-system);
+  --sd-font-sans: var(--sd-font-geist);
 }
 [data-font="source-code-pro"] {
   --sd-font-sans: "Source Code Pro Text", "Source Code Pro Fallback", var(--sd-font-system);

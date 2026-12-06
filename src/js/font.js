@@ -1,11 +1,11 @@
 /**
- * Text fonts: system (default), geist, leon-sans, source-code-pro. Code stays in
+ * Text fonts: geist (default), system, leon-sans, source-code-pro. Code stays in
  * Source Code Pro whichever one is picked.
  *
  *   setFont("leon-sans")               sets <html data-font> and remembers it
  *   <button data-sd-font="leon-sans">  sets a font on click
  */
-export const FONTS = ["system", "geist", "leon-sans", "source-code-pro"];
+export const FONTS = ["geist", "system", "leon-sans", "source-code-pro"];
 const KEY = "sd-font";
 const FACES = {
   geist: { family: "Geist", weights: ["400", "500", "600"] },
@@ -18,7 +18,7 @@ let request = 0;
 
 export function getFont() {
   const name = document.documentElement.dataset.font;
-  return FONTS.includes(name) ? name : "system";
+  return FONTS.includes(name) ? name : "geist";
 }
 
 function apply(name, persist) {
@@ -57,7 +57,7 @@ export function setFont(name, { persist = true } = {}) {
 }
 
 /** Apply the remembered font right away. Call early to avoid a flash. */
-export function restoreFont(fallback = "system") {
+export function restoreFont(fallback = "geist") {
   let saved = null;
   try {
     saved = localStorage.getItem(KEY);
@@ -65,7 +65,7 @@ export function restoreFont(fallback = "system") {
     /* storage blocked */
   }
   request++;
-  apply(FONTS.includes(saved) ? saved : FONTS.includes(fallback) ? fallback : "system", false);
+  apply(FONTS.includes(saved) ? saved : FONTS.includes(fallback) ? fallback : "geist", false);
 }
 
 export function onFontClick(event) {

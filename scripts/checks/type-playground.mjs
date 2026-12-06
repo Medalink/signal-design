@@ -11,7 +11,7 @@ export default async function checkTypePlayground(page, where, fail) {
   }, NEXT);
   if (typed.count !== 5 || !typed.all) fail(where, `typed text reached ${typed.count} of 5 targets, all matching: ${typed.all}`);
 
-  for (const [group, value] of [["face", "geist"], ["weight", "semibold"], ["size", "3xl"], ["numerals", "tabular"]]) {
+  for (const [group, value] of [["face", "system"], ["weight", "semibold"], ["size", "3xl"], ["numerals", "tabular"]]) {
     await page.click(`#tokens-playground [data-play="${group}"] button[value="${value}"]`);
   }
   const got = await page.evaluate(() => {
@@ -25,12 +25,12 @@ export default async function checkTypePlayground(page, where, fail) {
       numerals: style.fontVariantNumeric,
       cardWeights: cards.map((c) => c.fontWeight),
       cardSizes: cards.map((c) => c.fontSize),
-      faces: [face("system"), face("geist"), face("leon-sans"), face("source-code-pro")],
+      faces: [face("geist"), face("system"), face("leon-sans"), face("source-code-pro")],
       glyphs: getComputedStyle(document.getElementById("type-play-glyphs")).fontFamily,
     };
   });
-  if (!/Geist/.test(got.family)) fail(where, `specimen family ${got.family}`);
-  if (!/Geist/.test(got.glyphs)) fail(where, `glyph strip family ${got.glyphs}`);
+  if (!/apple-system/.test(got.family)) fail(where, `specimen family ${got.family}`);
+  if (!/apple-system/.test(got.glyphs)) fail(where, `glyph strip family ${got.glyphs}`);
   if (got.weight !== "600") fail(where, `specimen weight ${got.weight}`);
   if (got.size !== "38px") fail(where, `specimen size ${got.size}`);
   if (!/tabular-nums/.test(got.numerals)) fail(where, `specimen numerals ${got.numerals}`);

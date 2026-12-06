@@ -3,7 +3,7 @@
 A quiet, mono design library with soft depth and soft-cornered controls for Tailwind CSS v4. It works in web apps,
 Tauri apps and plain HTML.
 
-- **Two faces, three weights, and one face to read.** SF Pro (system UI font; Segoe UI Variable on Windows 11, Segoe UI before it) in regular for text, medium for labels and controls and semibold for headings; Source Code Pro (bundled, OFL) for code, charts and numbers. A font picker swaps the text face for Geist, Leon Sans or Source Code Pro. Literata (bundled, OFL) is for prose read at length, such as a manuscript, and never for interface text.
+- **Two faces, three weights, and one face to read.** Geist Sans (bundled, OFL) in regular for text, medium for labels and controls and semibold for headings; Source Code Pro (bundled, OFL) for code, charts and numbers. A font picker swaps the text face for the system UI font (SF Pro, Segoe UI), Leon Sans or Source Code Pro. Literata (bundled, OFL) is for prose read at length, such as a manuscript, and never for interface text.
 - **Radius has roles.** Buttons, pills, text fields, text labels and icon parts are rounded a little, on a three-step scale (2px, 4px and round); cards, menus, dialogs, regions, tables and small marks stay square.
 - **Space groups content.** Groups sit 48px apart; a tile or card holds one thing, and cards do not nest.
 - **Labels read as written.** Sentence case in medium weight, headings in semibold; only a wordmark is in capitals.
@@ -175,8 +175,8 @@ text face is.
 
 | Font | |
 |---|---|
-| `system` (default) | SF Pro, the system UI font (Segoe UI Variable on Windows 11, Segoe UI before it) |
-| `geist` | Geist Sans by Vercel (bundled, OFL, 69 KB variable file, weights 400 to 600, fetched only when picked) |
+| `geist` (default) | Geist Sans by Vercel (bundled, OFL, 69 KB variable file, weights 400 to 600) |
+| `system` | SF Pro, the system UI font (Segoe UI Variable on Windows 11, Segoe UI before it) |
 | `leon-sans` | Leon Sans, a geometric sans by Jongmin Kim (bundled, OFL, 115 KB, fetched only when picked) |
 | `source-code-pro` | Source Code Pro for all text, with a real medium weight |
 
@@ -193,6 +193,7 @@ Never name a family in your own CSS. Use the tokens, which follow the picker:
 | `--sd-font-sans` | `font-sans` | The current text face |
 | `--sd-font-mono` | `font-mono` | Source Code Pro, for code, charts and numbers |
 | `--sd-font-reading` | `font-reading` | Literata, for prose read at length; `data-font` does not change it |
+| `--sd-font-geist` | | Geist Sans, the default text face |
 | `--sd-font-system` | | The system UI stack every text face falls back to |
 
 To change a face for the whole app, override the `--sd-font-*` token, not
@@ -222,20 +223,21 @@ and every `sd-` component but no `@font-face`, and then one file per face:
 ```css
 @import "tailwindcss";
 @import "signal-design/css/core";
+@import "signal-design/css/fonts/geist";
 @import "signal-design/css/fonts/literata";
 @import "signal-design/css/fonts/source-code-pro";
 ```
 
 | Face file | Declares |
 |---|---|
+| `css/fonts/geist` | Geist, the default text face and `data-font="geist"` |
 | `css/fonts/source-code-pro` | Source Code Pro (code) and its text-face cut for `data-font="source-code-pro"` |
-| `css/fonts/geist` | Geist, for `data-font="geist"` |
 | `css/fonts/leon-sans` | Leon Sans, for `data-font="leon-sans"` |
 | `css/fonts/literata` | Literata, for `face="reading"`, `sd-reading` and `font-reading` |
 
 Without Tailwind, link `dist/signal-core.css` and the `dist/font-<family>.css` of
 each face, and keep `dist/fonts/` next to them. A face you leave out falls back
-to the next family in its token: code to the system monospace, the reading face
+to the next family in its token: text to the system UI font, code to the system monospace, the reading face
 to Iowan Old Style, Palatino or Georgia. `setFont("leon-sans")` with its face left
 out switches the attribute and changes nothing visible.
 
