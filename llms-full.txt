@@ -552,7 +552,7 @@ No JS needed: the HTML works with the CSS alone.
 
 ## Design / Tracking and weight
 
-tracking-display and tracking-tight for large text and row titles · tracking-caps on uppercase labels and status lines · tracking-widest for labels · tracking-wordmark for the wordmark only · weights are font-normal (400) and font-semibold (500); font-bold also maps to 500
+tracking-display and tracking-tight for large text and row titles · tracking-caps on uppercase labels and status lines · tracking-widest for labels · tracking-wordmark for the wordmark only · weights are font-normal (400), font-medium (500) and font-semibold (600); font-bold also maps to 600
 
 Classes: none
 
@@ -560,12 +560,12 @@ No JS needed: the HTML works with the CSS alone.
 
 ```html
 <div class="grid gap-3">
-  <p class="text-3xl tracking-display">display −0.02em</p>
-  <p class="text-lg tracking-tight">tight −0.025em for row titles</p>
+  <p class="text-3xl tracking-display">display −0.035em</p>
+  <p class="text-lg tracking-tight">tight −0.02em for row titles</p>
   <p class="text-2xs tracking-caps text-fg-subtle">Caps 0.1em · status line</p>
   <p class="text-2xs tracking-widest text-fg-subtle">Widest 0.12em · labels</p>
   <p class="text-xs uppercase tracking-wordmark font-semibold">wordmark 0.28em</p>
-  <p class="text-lg"><span class="font-normal">400 regular</span> · <span class="font-semibold">500 medium</span></p>
+  <p class="text-lg"><span class="font-normal">400 regular</span> · <span class="font-medium">500 medium</span> · <span class="font-semibold">600 semibold</span></p>
 </div>
 ```
 
@@ -579,13 +579,89 @@ No JS needed: the HTML works with the CSS alone.
 
 ```html
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <div class="sd-card" data-font="system"><div class="sd-card-body"><p class="sd-label">system</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Medium</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
-  <div class="sd-card" data-font="geist"><div class="sd-card-body"><p class="sd-label">geist</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Medium</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
-  <div class="sd-card" data-font="leon-sans"><div class="sd-card-body"><p class="sd-label">leon-sans</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Medium</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
-  <div class="sd-card" data-font="source-code-pro"><div class="sd-card-body"><p class="sd-label">source-code-pro</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Medium</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
+  <div class="sd-card" data-font="system"><div class="sd-card-body"><p class="sd-label">system</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
+  <div class="sd-card" data-font="geist"><div class="sd-card-body"><p class="sd-label">geist</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
+  <div class="sd-card" data-font="leon-sans"><div class="sd-card-body"><p class="sd-label">leon-sans</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
+  <div class="sd-card" data-font="source-code-pro"><div class="sd-card-body"><p class="sd-label">source-code-pro</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
 </div>
 
 <div class="sd-card" id="tokens-reading"><p class="sd-label">reading</p><div class="sd-reading text-md mt-2 max-w-[38rem]"><p>The harbour was <em>quiet</em> at that hour, and she walked the length of the quay before she let herself think about the letter. <strong>Nothing</strong> in it was unkind. That was the difficulty.</p><p class="mt-3">“Lisbon,” he said, “is a city that forgives you slowly.” Naïve, façade, Żółć, 1,284 words, 0123456789.</p></div></div>
+```
+
+## Design / Playground
+
+The face sets data-font (or font-reading); size, weight, tracking and numerals read --text-*, --font-weight-* and --tracking-*. The four cards show the same text in each face at the chosen size, weight and tracking.
+
+Classes: sd-card, sd-card-body, sd-field, sd-field-label, sd-label, sd-seg, sd-seg-sm, sd-seg-wrap
+
+JS: init() from signal-design/js wires data-sd-seg.
+
+```html
+<div class="sd-field max-w-narrow">
+  <label class="sd-field-label" for="type-play-text">Sample text</label>
+  <input id="type-play-text" value="Approved 21 of 24 checks in 148ms — 0123456789" autocomplete="off" spellcheck="false">
+</div>
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <div class="sd-field">
+    <span class="sd-field-label">Face</span>
+    <div class="sd-seg sd-seg-sm sd-seg-wrap" data-sd-seg="" data-play="face" aria-label="Face">
+      <button type="button" value="system" aria-pressed="true">system</button>
+      <button type="button" value="geist" aria-pressed="false">geist</button>
+      <button type="button" value="leon-sans" aria-pressed="false">leon-sans</button>
+      <button type="button" value="source-code-pro" aria-pressed="false">source-code-pro</button>
+      <button type="button" value="reading" aria-pressed="false">reading</button>
+    </div>
+  </div>
+  <div class="sd-field">
+    <span class="sd-field-label">Weight</span>
+    <div class="sd-seg sd-seg-sm sd-seg-wrap" data-sd-seg="" data-play="weight" aria-label="Weight">
+      <button type="button" value="normal" aria-pressed="true">400</button>
+      <button type="button" value="medium" aria-pressed="false">500</button>
+      <button type="button" value="semibold" aria-pressed="false">600</button>
+    </div>
+  </div>
+  <div class="sd-field">
+    <span class="sd-field-label">Size</span>
+    <div class="sd-seg sd-seg-sm sd-seg-wrap" data-sd-seg="" data-play="size" aria-label="Size">
+      <button type="button" value="2xs" aria-pressed="false">2xs 14px</button>
+      <button type="button" value="base" aria-pressed="true">base 16px</button>
+      <button type="button" value="lg" aria-pressed="false">lg 19px</button>
+      <button type="button" value="xl" aria-pressed="false">xl 23px</button>
+      <button type="button" value="3xl" aria-pressed="false">3xl 38px</button>
+    </div>
+  </div>
+  <div class="sd-field">
+    <span class="sd-field-label">Tracking</span>
+    <div class="sd-seg sd-seg-sm sd-seg-wrap" data-sd-seg="" data-play="tracking" aria-label="Tracking">
+      <button type="button" value="display" aria-pressed="false">display</button>
+      <button type="button" value="tight" aria-pressed="false">tight</button>
+      <button type="button" value="normal" aria-pressed="true">normal</button>
+    </div>
+  </div>
+  <div class="sd-field">
+    <span class="sd-field-label">Numerals</span>
+    <div class="sd-seg sd-seg-sm sd-seg-wrap" data-sd-seg="" data-play="numerals" aria-label="Numerals">
+      <button type="button" value="proportional" aria-pressed="true">proportional</button>
+      <button type="button" value="tabular" aria-pressed="false">tabular</button>
+    </div>
+  </div>
+</div>
+
+<div class="sd-card">
+  <div class="sd-card-body"><p class="sd-label">Specimen</p><p class="mt-2" style="overflow-wrap: anywhere" id="type-play-specimen" data-play-text="" data-play-face="">Approved 21 of 24 checks in 148ms — 0123456789</p></div>
+</div>
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="sd-card" data-font="system"><div class="sd-card-body"><p class="sd-label">system</p><p class="mt-2" style="overflow-wrap: anywhere" data-play-text="" data-play-compare="">Approved 21 of 24 checks in 148ms — 0123456789</p></div></div>
+  <div class="sd-card" data-font="geist"><div class="sd-card-body"><p class="sd-label">geist</p><p class="mt-2" style="overflow-wrap: anywhere" data-play-text="" data-play-compare="">Approved 21 of 24 checks in 148ms — 0123456789</p></div></div>
+  <div class="sd-card" data-font="leon-sans"><div class="sd-card-body"><p class="sd-label">leon-sans</p><p class="mt-2" style="overflow-wrap: anywhere" data-play-text="" data-play-compare="">Approved 21 of 24 checks in 148ms — 0123456789</p></div></div>
+  <div class="sd-card" data-font="source-code-pro"><div class="sd-card-body"><p class="sd-label">source-code-pro</p><p class="mt-2" style="overflow-wrap: anywhere" data-play-text="" data-play-compare="">Approved 21 of 24 checks in 148ms — 0123456789</p></div></div>
+</div>
+
+<div class="sd-card">
+  <div class="sd-card-body"><p class="sd-label">Glyphs</p><p class="mt-2" style="overflow-wrap: anywhere" id="type-play-glyphs" data-play-face="" data-play-glyphs="">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 .,;:!?'"()[]{}&lt;&gt;/\|@#$%&amp;*+-=_~^ ← → ↑ ↓ ┌─┐ │ └─┘</p></div>
+</div>
 ```
 
 ## Design / Text styles
