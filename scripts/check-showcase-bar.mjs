@@ -68,7 +68,7 @@ export async function checkShowcaseBar(browser, base, name) {
     charts: !!document.getElementById("set-chart-colors"),
     scrollbars: document.documentElement.dataset.sdScrollbars,
   }));
-  expect(panel.groups === "Theme,Text font,Scrollbars" && panel.themes === "ink,graphite,paper,auto" && panel.fonts === "system,leon-sans,source-code-pro" && panel.pressed === "ink" && panel.font === "system" && !panel.charts && panel.scrollbars === "auto", `appearance popover ${JSON.stringify(panel)}`);
+  expect(panel.groups === "Theme,Text font,Scrollbars" && panel.themes === "ink,graphite,paper,auto" && panel.fonts === "system,geist,leon-sans,source-code-pro" && panel.pressed === "ink" && panel.font === "system" && !panel.charts && panel.scrollbars === "auto", `appearance popover ${JSON.stringify(panel)}`);
   await page.click('#doc-appearance [data-sd-theme="paper"]');
   expect((await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("sd-theme"), document.querySelector("#doc-appearance [data-sd-theme][aria-pressed=true]")?.dataset.sdTheme].join())) === "paper,paper,paper", "the theme seg sets, remembers and shows paper");
   await page.click('#doc-appearance [data-sd-theme="ink"]');
@@ -192,7 +192,7 @@ export async function checkShowcaseBar(browser, base, name) {
     fonts: document.querySelectorAll("#vp-settings [data-sd-font]").length,
     themes: document.querySelectorAll("#vp-settings [data-sd-theme]").length,
   }));
-  expect(barPanel.rain && barPanel.fonts === 3 && barPanel.themes === 4, `the example bar's settings come from the shared builder ${JSON.stringify(barPanel)}`);
+  expect(barPanel.rain && barPanel.fonts === 4 && barPanel.themes === 4, `the example bar's settings come from the shared builder ${JSON.stringify(barPanel)}`);
   await page.keyboard.press("Escape");
 
   // The width frame is modal, so its header carries the theme and the framed page follows it.

@@ -161,7 +161,8 @@ Any element can carry `data-theme` to theme a subtree. Charts add
 
 ## Fonts
 
-`<html data-font="system">` (default, SF Pro) · `leon-sans` (Leon Sans, bundled) ·
+`<html data-font="system">` (default, SF Pro) · `geist` (Geist Sans, bundled) ·
+`leon-sans` (Leon Sans, bundled) ·
 `source-code-pro` (Source Code Pro as the text face). `setFont("leon-sans")`
 loads the face, then switches and remembers it; `<button data-sd-font="leon-sans">`
 does the same on click. Any element can carry `data-font`. Only the text face
@@ -172,13 +173,13 @@ renders the choice sets `data-font` itself.
 long-form prose in Literata, which `data-font` does not change.
 
 **Ship only the faces you use.** The default stylesheet declares all of them
-(Source Code Pro 6 files, Leon Sans, Literata 4). To ship fewer, import the core
+(Source Code Pro 6 files, Leon Sans, Geist, Literata 4). To ship fewer, import the core
 and one file per face:
 
 ```css
 @import "tailwindcss";
 @import "signal-design/css/core";            /* no font files */
-@import "signal-design/css/fonts/literata";  /* also: source-code-pro, leon-sans */
+@import "signal-design/css/fonts/literata";  /* also: source-code-pro, leon-sans, geist */
 ```
 
 Without Tailwind, link `dist/signal-core.css` and `dist/font-<family>.css`.

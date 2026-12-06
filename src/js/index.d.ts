@@ -3,7 +3,7 @@
 export type Theme = "ink" | "graphite" | "paper" | "auto";
 /** "light" is the older name for "paper" and is still accepted. */
 export type ThemeName = Theme | "light";
-export type Font = "system" | "leon-sans" | "source-code-pro";
+export type Font = "system" | "geist" | "leon-sans" | "source-code-pro";
 export type Tone = "accent" | "success" | "danger" | "warning" | "pending" | "extra" | "neutral";
 
 /** Wire up every behavior (delegated, so later markup works too). Call once. */

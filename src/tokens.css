@@ -546,6 +546,9 @@
   --sd-font-sans: "Leon Sans", "Leon Sans Fallback", var(--sd-font-system);
   font-synthesis-weight: none;
 }
+[data-font="geist"] {
+  --sd-font-sans: "Geist", "Geist Fallback", var(--sd-font-system);
+}
 [data-font="source-code-pro"] {
   --sd-font-sans: "Source Code Pro Text", "Source Code Pro Fallback", var(--sd-font-system);
 }

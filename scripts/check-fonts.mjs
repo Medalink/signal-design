@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const origin = "http://signal-fonts.test";
 const TYPES = { css: "text/css", woff2: "font/woff2", html: "text/html" };
-const FAMILIES = ["source-code-pro", "leon-sans", "literata"];
+const FAMILIES = ["source-code-pro", "leon-sans", "geist", "literata"];
 
 const pageHtml = (styles, body) =>
   `<!doctype html><html lang="en" data-theme="ink"><head><meta charset="utf-8"><title>faces</title>${styles.map((href) => `<link rel="stylesheet" href="/${href}">`).join("")}</head><body>${body}</body></html>`;
@@ -83,8 +83,8 @@ export async function checkFonts(page) {
 
   /* ---- The default stylesheet declares every face and still fetches by use ---- */
   await open(["signal.css"], READING);
-  expect(new Set(await faceRules()).size === 4, `signal.css declares ${[...new Set(await faceRules())].join(", ")}`);
-  expect((await fallbackRules()).length === 4, `signal.css declares the fallbacks ${(await fallbackRules()).join(", ")}`);
+  expect(new Set(await faceRules()).size === 5, `signal.css declares ${[...new Set(await faceRules())].join(", ")}`);
+  expect((await fallbackRules()).length === 5, `signal.css declares the fallbacks ${(await fallbackRules()).join(", ")}`);
   const used = files();
   expect(used.includes("literata-latin.woff2") && used.includes("source-code-pro-400-latin.woff2"), `the default stylesheet did not fetch the faces the text uses, got ${used.join(", ")}`);
   expect(!used.includes("source-code-pro-400.woff2"), `plain Latin code fetched the whole mono font, got ${used.join(", ")}`);
@@ -99,6 +99,13 @@ export async function checkFonts(page) {
   for (let i = 0; i < 40 && !files().includes("source-code-pro-400.woff2"); i++) await page.waitForTimeout(100);
   expect(files().includes("source-code-pro-400.woff2"), `Greek in code did not fetch the whole mono font, got ${files().join(", ")}`);
   expect(!used.some((name) => name.startsWith("leon-sans")), `the default stylesheet fetched Leon Sans without data-font, got ${used.join(", ")}`);
+
+  await open(["signal-core.css", "font-geist.css"], '<div data-font="geist"><p id="geist" style="font-weight:400">Geist <b id="g5" style="font-weight:500">500</b> <b id="g6" style="font-weight:600">600</b></p></div>');
+  expect([...new Set(await faceRules())].join() === "Geist", `core plus Geist declares ${[...new Set(await faceRules())].join(", ")}`);
+  expect((await fallbackRules()).join() === "Geist Fallback", `core plus Geist declares the fallbacks ${(await fallbackRules()).join(", ")}`);
+  expect((await family("#geist")).startsWith("Geist, Geist Fallback"), `data-font geist resolves to ${await family("#geist")}`);
+  expect(await page.evaluate(() => ["400", "500", "600"].every((weight) => document.fonts.check(`${weight} 1em Geist`))), "Geist 400, 500 or 600 did not load");
+  expect(files().join() === "geist-sans.woff2", `Geist fetched ${files().join(", ")}`);
 
   await page.unroute(`${origin}/**`);
   return { errors, passed };

@@ -3,7 +3,7 @@
 A quiet, mono design library with soft depth and soft-cornered controls for Tailwind CSS v4. It works in web apps,
 Tauri apps and plain HTML.
 
-- **Two faces, three weights, and one face to read.** SF Pro (system UI font; Segoe UI Variable on Windows 11, Segoe UI before it) in regular for text, medium for labels and controls and semibold for headings; Source Code Pro (bundled, OFL) for code, charts and numbers. A font picker swaps the text face for Leon Sans or Source Code Pro. Literata (bundled, OFL) is for prose read at length, such as a manuscript, and never for interface text.
+- **Two faces, three weights, and one face to read.** SF Pro (system UI font; Segoe UI Variable on Windows 11, Segoe UI before it) in regular for text, medium for labels and controls and semibold for headings; Source Code Pro (bundled, OFL) for code, charts and numbers. A font picker swaps the text face for Geist, Leon Sans or Source Code Pro. Literata (bundled, OFL) is for prose read at length, such as a manuscript, and never for interface text.
 - **Radius has roles.** Buttons, pills, text fields, text labels and icon parts are rounded a little, on a three-step scale (2px, 4px and round); cards, menus, dialogs, regions, tables and small marks stay square.
 - **Space groups content.** Groups sit 48px apart; a tile or card holds one thing, and cards do not nest.
 - **Labels read as written.** Sentence case in medium weight, headings in semibold; only a wordmark is in capitals.
@@ -176,6 +176,7 @@ text face is.
 | Font | |
 |---|---|
 | `system` (default) | SF Pro, the system UI font (Segoe UI Variable on Windows 11, Segoe UI before it) |
+| `geist` | Geist Sans by Vercel (bundled, OFL, 69 KB variable file, weights 400 to 600, fetched only when picked) |
 | `leon-sans` | Leon Sans, a geometric sans by Jongmin Kim (bundled, OFL, 115 KB, fetched only when picked) |
 | `source-code-pro` | Source Code Pro for all text, with a real medium weight |
 
@@ -213,7 +214,7 @@ buttons or tables.
 ### Ship only the faces you use
 
 `@import "signal-design"` and `dist/signal.css` declare every bundled face: Source
-Code Pro (six files, 202 KB), Leon Sans (115 KB) and Literata (four files, 130 KB).
+Code Pro (six files, 202 KB), Leon Sans (115 KB), Geist (69 KB) and Literata (four files, 130 KB).
 A browser fetches a file only when text uses it, but a bundler copies every file
 the CSS names. An app that wants fewer takes the core, which has the tokens, base
 and every `sd-` component but no `@font-face`, and then one file per face:
@@ -228,6 +229,7 @@ and every `sd-` component but no `@font-face`, and then one file per face:
 | Face file | Declares |
 |---|---|
 | `css/fonts/source-code-pro` | Source Code Pro (code) and its text-face cut for `data-font="source-code-pro"` |
+| `css/fonts/geist` | Geist, for `data-font="geist"` |
 | `css/fonts/leon-sans` | Leon Sans, for `data-font="leon-sans"` |
 | `css/fonts/literata` | Literata, for `face="reading"`, `sd-reading` and `font-reading` |
 
@@ -1343,7 +1345,7 @@ const off = hotkeys({ j: next, k: prev, "shift+n": newest, "mod+k": search });
 | `data-sd-copy="#id"` | Copy text and confirm with a toast; if the browser cannot copy, explain that the text can be selected instead. |
 | `data-sd-toast="text"` | Show a toast on click. |
 | `data-sd-theme="name"` | Switch theme and remember it. |
-| `data-sd-font="name"` | Switch the text font (`system`, `leon-sans`, `source-code-pro`) and remember it. |
+| `data-sd-font="name"` | Switch the text font (`system`, `geist`, `leon-sans`, `source-code-pro`) and remember it. |
 | <kbd>Shift</kbd>+<kbd>T</kbd> | Steps the theme on every page (`init({ themeKey })` changes or turns it off; `cycleTheme()` does it from code). |
 | `data-sd-window="minimize\|maximize\|close"` | Window buttons (Tauri or `sd:window`). |
 
@@ -2265,4 +2267,4 @@ request.
 
 ## License
 
-MIT. Source Code Pro, Leon Sans and Literata are under the SIL Open Font License 1.1 (`src/fonts/OFL.txt`, `src/fonts/OFL-LeonSans.txt`, `src/fonts/OFL-Literata.txt`).
+MIT. Source Code Pro, Leon Sans, Geist and Literata are under the SIL Open Font License 1.1 (`src/fonts/OFL.txt`, `src/fonts/OFL-LeonSans.txt`, `src/fonts/OFL-Geist.txt`, `src/fonts/OFL-Literata.txt`).

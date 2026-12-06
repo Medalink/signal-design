@@ -30,7 +30,7 @@ const themePicker = () =>
   `<span class="sd-seg sd-seg-sm set-themes" role="group" aria-label="Theme">${THEMES.map((t) => `<button type="button" data-sd-theme="${t}" aria-pressed="false">${swatch(t)}<span>${t}</span></button>`).join("")}</span>`;
 
 /** Each font option is set in its own face, so the choice shows what it does. */
-const FONT_CHOICES = [["system", "system"], ["leon-sans", "leon sans"], ["source-code-pro", "mono"]];
+const FONT_CHOICES = [["system", "system"], ["geist", "geist"], ["leon-sans", "leon sans"], ["source-code-pro", "mono"]];
 const fontPicker = () =>
   `<div class="sd-seg sd-seg-sm set-fonts" role="group" aria-labelledby="set-font-label">${FONT_CHOICES.map(([f, text]) => `<button type="button" data-sd-font="${f}" aria-pressed="false"${f === "source-code-pro" ? ' aria-label="Source Code Pro"' : ""}><span data-font="${f}">${text}</span></button>`).join("")}</div>`;
 

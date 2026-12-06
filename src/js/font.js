@@ -1,15 +1,17 @@
 /**
- * Text fonts: system (default), leon-sans, source-code-pro. Code stays in
+ * Text fonts: system (default), geist, leon-sans, source-code-pro. Code stays in
  * Source Code Pro whichever one is picked.
  *
  *   setFont("leon-sans")               sets <html data-font> and remembers it
  *   <button data-sd-font="leon-sans">  sets a font on click
  */
-export const FONTS = ["system", "leon-sans", "source-code-pro"];
+export const FONTS = ["system", "geist", "leon-sans", "source-code-pro"];
 const KEY = "sd-font";
-// Families to fetch before switching, so text changes face once instead of
-// flashing through the fallback.
-const FACES = { "leon-sans": "Leon Sans", "source-code-pro": "Source Code Pro Text" };
+const FACES = {
+  geist: { family: "Geist", weights: ["400", "500", "600"] },
+  "leon-sans": { family: "Leon Sans", weights: ["400", "500"] },
+  "source-code-pro": { family: "Source Code Pro Text", weights: ["400", "500", "600"] },
+};
 // Past this, switch anyway; font-display: swap fills in when the file lands.
 const LOAD_WAIT_MS = 400;
 let request = 0;
@@ -35,9 +37,9 @@ function apply(name, persist) {
 }
 
 function whenLoaded(name) {
-  const family = FACES[name];
-  if (!family || !document.fonts?.load) return Promise.resolve();
-  const loads = ["400", "500"].map((weight) => document.fonts.load(`${weight} 1em "${family}"`));
+  const face = FACES[name];
+  if (!face || !document.fonts?.load) return Promise.resolve();
+  const loads = face.weights.map((weight) => document.fonts.load(`${weight} 1em "${face.family}"`));
   const wait = new Promise((resolve) => setTimeout(resolve, LOAD_WAIT_MS));
   return Promise.race([Promise.all(loads), wait]).catch(() => {});
 }

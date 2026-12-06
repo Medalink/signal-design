@@ -240,7 +240,7 @@ On paper every signal takes its `-deep` value. The full per-theme set is in `ai/
 
 **Character:** one plain system face does all interface work at three weights, so hierarchy comes from size, weight and grey. Headings are semibold and tracked tight; nothing is bold and no label is set in capitals. The mono face is the instrument's readout.
 
-A font picker (`data-font`) can swap the text face for Leon Sans or Source Code Pro; code, charts and the rain stay mono, and Literata is unaffected.
+A font picker (`data-font`) can swap the text face for Geist, Leon Sans or Source Code Pro; code, charts and the rain stay mono, and Literata is unaffected.
 
 ### Hierarchy
 - **Display XL** (400, 4.125rem, 1.04): hero lines on landing surfaces; 3.125rem on phones.

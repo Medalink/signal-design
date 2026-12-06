@@ -25,7 +25,7 @@ export default {
     { name: "sd-muted, sd-subtle, sd-faint", type: "class", desc: "Three steps down in text color." },
     { name: "sd-meta", type: "class", desc: "A line of small facts, such as owner, time, and a toned status." },
     { name: "sd-reading", type: "class", desc: "Prose in Literata, with real italics and a semibold for <code>strong</code>. React: <code>face=\"reading\"</code> on <code>Manuscript</code>." },
-    { name: "data-font", type: "attribute", def: "system", desc: "system, leon-sans, or source-code-pro, on <code>&lt;html&gt;</code> or on any element. It does not change code or the reading face." },
+    { name: "data-font", type: "attribute", def: "system", desc: "system, geist, leon-sans, or source-code-pro, on <code>&lt;html&gt;</code> or on any element. It does not change code or the reading face." },
     { name: "setFont(name)", type: "function", desc: "Loads the face, then sets <code>data-font</code> on the root and remembers it. An unknown name throws. <code>getFont()</code> and <code>restoreFont()</code> read and apply it." },
     { name: "data-sd-font", type: "attribute", desc: "On a button, sets that font on click and keeps <code>aria-pressed</code> current." },
     { name: "sd:font", type: "event", desc: "Fires on the document after the font applies, with <code>detail.font</code>." },

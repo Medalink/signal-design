@@ -48,6 +48,12 @@ const FAMILIES = [
     css: "font-leon-sans.css",
     fallbacks: [{ metrics: "arial", local: ["Arial", "ArialMT", "Liberation Sans", "Arimo"] }],
   },
+  {
+    family: "Geist",
+    woff2: "geist-sans.woff2",
+    css: "font-geist.css",
+    fallbacks: [{ metrics: "arial", local: ["Arial", "ArialMT", "Liberation Sans", "Arimo"] }],
+  },
 ];
 
 const FALLBACK_FACE = /\n*@font-face\s*\{[^}]*font-family:\s*"[^"]* Fallback[^"]*";[^}]*\}/g;
