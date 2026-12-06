@@ -66,6 +66,18 @@
    "description": "Tooltip side: top, bottom, left or right."
   },
   {
+   "name": "data-sd-reltime",
+   "description": "On <time datetime>: shows \"3m ago\" or \"in 2h\", refreshes every 30s, and fills data-sd-tip with the exact local and UTC time. Use with class sd-reltime and tabindex=\"0\"."
+  },
+  {
+   "name": "data-sd-reltime-locale",
+   "description": "Locale of the relative text and the exact time, e.g. \"en\"."
+  },
+  {
+   "name": "data-sd-reltime-style",
+   "description": "Relative text style: narrow (default), short or long."
+  },
+  {
    "name": "data-sd-side",
    "description": "Popover side: top, bottom, left, right, or start and end, which follow the text direction."
   },
