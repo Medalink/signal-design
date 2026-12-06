@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 1.5.20 (2026-12-06)
+
+### Added
+- `signal-design/dev` and `mountInspector({ shortcut, open })`: an opt-in development panel that switches theme and font live and runs Signal's `corners`, `shadows`, `type`, `primary`, `label`, `overflow` and `target` rules on the live page, outlining each offender. It shares its rules with `signal-design check`, and an app that never imports it ships none of it.
+- Showcase: a type playground on the Type page (face, weight, size, tracking and numerals on typed text, a side-by-side comparison of the four faces and a glyph strip), and copyable React tabs next to HTML and JS on the buttons, fields, overlays, badges, avatars, JSON viewer and relative time blocks.
+
+### Fixed
+- Showcase: the Type page quoted `tracking-display` as −0.02em, `tracking-tight` as −0.025em and `font-semibold` as 500; they are −0.035em, −0.02em and 600.
+
 ## 1.5.19 (2026-12-06)
 
 ### Added
