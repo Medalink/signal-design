@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.18 (2026-12-06)
+
+### Added
+- `sd-json`, `mountJson(root, data, { expandDepth, copy, label })` and React `JsonView`: a collapsible JSON viewer on native `<details>` in the grey ramp, with arrow-key navigation, Expand all, Collapse all and Copy JSON. Circular references, functions, `undefined` and BigInt show as text and never throw.
+
 ## 1.5.17 (2026-12-06)
 
 ### Added
