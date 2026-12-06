@@ -72,6 +72,14 @@ setTheme("paper");                        // ink | graphite | paper | auto</code
       <p class="demo-usage">Call <code>init()</code> once after the DOM exists. Without it, no <code>data-sd-*</code> attribute does anything. Listeners are delegated, so later markup works. <code>hotkeys()</code> returns its off function. A framework that renders the state leaves the attribute out and sets ARIA and <code>data-*</code> itself.</p>
     </div>
 
+    <div class="demo-block" id="js-dev-inspector">
+      <h2 class="sd-label">Design inspector</h2>
+      <p class="demo-usage">A development panel that switches theme and font live and outlines what breaks Signal's rules (corners, shadows, type, primary, label, overflow, target) in place. It is opt-in: <code>import { mountInspector } from "signal-design/dev"</code>, so apps that never import it ship none of it. <kbd>Alt Shift I</kbd> toggles it.</p>
+      <div class="sd-actions">
+        <button class="sd-btn sd-btn-sm" id="demo-dev-inspector-toggle">Toggle inspector</button>
+      </div>
+    </div>
+
     <div class="demo-block" id="js-copy-feedback">
       <h2 class="sd-label">Copy feedback</h2>
       <p class="demo-usage">Copy needs clipboard access. Without it (an insecure connection or a denied permission), a danger toast says "Copy unavailable. Select the line instead." and the text stays selectable. A successful copy says "Copied".</p>

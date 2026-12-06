@@ -23,7 +23,7 @@ export const TARGET_MIN_COARSE = 44;
  * them to its own colors, and allowed. A shadow in transition is judged by
  * the value it is heading to, not the mix it shows on the way.
  */
-export function sweep() {
+export function sweep(elements) {
   const bad = [];
   const ignored = (el, rule) => !!el.closest(`[data-sd-check-ignore~="${rule}"]`);
   const describe = (el) =>
@@ -69,7 +69,11 @@ export function sweep() {
       const where = describe(el) + (pseudo || "");
       const radii = skipCorners ? [] : [...new Set(["borderTopLeftRadius", "borderTopRightRadius", "borderBottomLeftRadius", "borderBottomRightRadius"].map((corner) => s[corner]))];
       for (const value of radii) {
-        if (offScale(value, el, s)) bad.push(`corners: ${where}: radius ${value} is not on the radius scale (use --sd-radius-mark, -control or -round)`);
+        if (offScale(value, el, s)) {
+          const message = `corners: ${where}: radius ${value} is not on the radius scale (use --sd-radius-mark, -control or -round)`;
+          bad.push(message);
+          elements?.push([message, el]);
+        }
       }
       const shadow = skipShadows || s.boxShadow === "none" ? "none" : ((!pseudo && landing(el)) || s.boxShadow);
       if (shadow !== "none") {
@@ -77,7 +81,11 @@ export function sweep() {
         for (const part of shadow.split(/,(?![^(]*\))/)) {
           const nums = part.replace(/rgba?\([^)]*\)|#[0-9a-f]+/gi, "").match(/-?[\d.]+px/g) || [];
           const [, , blur = "0px"] = nums;
-          if (parseFloat(blur) > 0 && !ok.has(part.trim())) bad.push(`shadows: ${where}: blurred shadow ${part.trim()} (use an elevation step: --sd-shadow-1 to -4)`);
+          if (parseFloat(blur) > 0 && !ok.has(part.trim())) {
+            const message = `shadows: ${where}: blurred shadow ${part.trim()} (use an elevation step: --sd-shadow-1 to -4)`;
+            bad.push(message);
+            elements?.push([message, el]);
+          }
         }
       }
     }
@@ -94,8 +102,12 @@ export function sweep() {
  * least 14px. A key hint, badge or count inside one of those is a mark, so it
  * keeps the 12px floor.
  */
-export function typeRule(floor = { text: 12, control: 14 }) {
+export function typeRule(floor = { text: 12, control: 14 }, elements) {
   const found = new Set();
+  const add = (el, message) => {
+    found.add(message);
+    elements?.push([message, el]);
+  };
   const control = "nav a, .sd-sidebar-link, .sd-rail-item, [role=tab], .sd-breadcrumb a, [role=menuitem], .sd-btn, .sd-field-label";
   const mark = 'kbd, .sd-kbd, [class*="sd-badge"], .sd-count, .sd-avatar';
   const ignored = (el, rule) => !!el.closest(`[data-sd-check-ignore~="${rule}"]`);
@@ -111,14 +123,14 @@ export function typeRule(floor = { text: 12, control: 14 }) {
     if (ignored(el, "type")) continue;
     const family = norm(s.fontFamily);
     const face = ["sans", "mono", "reading"].find((name) => norm(s.getPropertyValue(`--sd-font-${name}`)) === family);
-    if (!face) found.add(`type: ${describe(el)}: font-family "${s.fontFamily.split(",")[0].replace(/["']/g, "").trim()}" (set it with font-sans or font-mono)`);
+    if (!face) add(el, `type: ${describe(el)}: font-family "${s.fontFamily.split(",")[0].replace(/["']/g, "").trim()}" (set it with font-sans or font-mono)`);
     const weight = parseInt(s.fontWeight, 10);
-    if (weight !== 400 && weight !== 500 && weight !== 600) found.add(`type: ${describe(el)}: font-weight ${s.fontWeight} (Signal uses 400, 500 and 600)`);
+    if (weight !== 400 && weight !== 500 && weight !== 600) add(el, `type: ${describe(el)}: font-weight ${s.fontWeight} (Signal uses 400, 500 and 600)`);
     const size = parseFloat(s.fontSize);
     if (!size || el.closest('[role="img"]')) continue;
-    if (size < floor.text) found.add(`type: ${describe(el)}: font-size ${s.fontSize} (no text under ${floor.text}px)`);
+    if (size < floor.text) add(el, `type: ${describe(el)}: font-size ${s.fontSize} (no text under ${floor.text}px)`);
     else if (size < floor.control && (el.matches(field) || el.closest(control)) && !el.closest(mark))
-      found.add(`type: ${describe(el)}: font-size ${s.fontSize} (navigation, buttons, fields and labels are at least ${floor.control}px)`);
+      add(el, `type: ${describe(el)}: font-size ${s.fontSize} (navigation, buttons, fields and labels are at least ${floor.control}px)`);
   }
   return [...found];
 }
@@ -307,7 +319,7 @@ export function navColorRule() {
  * dialog or popover a button is in, so a confirm dialog may have its own.
  * A finding names the view and its buttons.
  */
-export function primaryRule() {
+export function primaryRule(elements) {
   const describe = (el) =>
     el.tagName.toLowerCase() + (el.id ? `#${el.id}` : "") + (el.getAttribute("class")?.trim() ? `.${el.getAttribute("class").trim().split(/\s+/).slice(0, 3).join(".")}` : "");
   const views = new Map();
@@ -325,7 +337,11 @@ export function primaryRule() {
   const text = (el) => (el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 30);
   return [...views]
     .filter(([, buttons]) => buttons.length > 1)
-    .map(([view, buttons]) => `primary: ${view ? describe(view) : "the page"} has ${buttons.length} primary buttons (one per view): ${buttons.map((b) => `${describe(b)} "${text(b)}"`).join(", ")}`);
+    .map(([view, buttons]) => {
+      const message = `primary: ${view ? describe(view) : "the page"} has ${buttons.length} primary buttons (one per view): ${buttons.map((b) => `${describe(b)} "${text(b)}"`).join(", ")}`;
+      elements?.push([message, buttons]);
+      return message;
+    });
 }
 
 /**
@@ -334,7 +350,7 @@ export function primaryRule() {
  * aria-labelledby or title. axe takes the placeholder as a name; WCAG 3.3.2
  * does not, because it disappears.
  */
-export function labelRule() {
+export function labelRule(elements) {
   const found = [];
   const describe = (el) =>
     el.tagName.toLowerCase() + (el.id ? `#${el.id}` : "") + (el.getAttribute("class")?.trim() ? `.${el.getAttribute("class").trim().split(/\s+/).slice(0, 3).join(".")}` : "");
@@ -343,7 +359,9 @@ export function labelRule() {
   for (const el of document.querySelectorAll(fields)) {
     if (!el.placeholder?.trim() || !el.getClientRects().length || getComputedStyle(el).visibility === "hidden") continue;
     if (el.labels?.length || named(el, "aria-label") || named(el, "aria-labelledby") || named(el, "title") || el.closest('[data-sd-check-ignore~="label"]')) continue;
-    found.push(`label: ${describe(el)}: the placeholder "${el.placeholder.trim().slice(0, 30)}" is the only name (add a label, aria-label or aria-labelledby; a placeholder disappears when you type)`);
+    const message = `label: ${describe(el)}: the placeholder "${el.placeholder.trim().slice(0, 30)}" is the only name (add a label, aria-label or aria-labelledby; a placeholder disappears when you type)`;
+    found.push(message);
+    elements?.push([message, el]);
   }
   return found;
 }
@@ -409,7 +427,7 @@ export function hoverRule() {
  * A control cut by the viewport edge or a sticky bar is measured again at the
  * centre of the viewport.
  */
-export function targetRule(min = 24) {
+export function targetRule(min = 24, elements) {
   const found = [];
   const describe = (el) =>
     el.tagName.toLowerCase() + (el.id ? `#${el.id}` : "") + (el.getAttribute("class")?.trim() ? `.${el.getAttribute("class").trim().split(/\s+/).slice(0, 3).join(".")}` : "");
@@ -455,7 +473,11 @@ export function targetRule(min = 24) {
       centre();
       size = measure();
     }
-    if (short(size)) found.push(`target: ${describe(el)}: hit area ${size[0]} by ${size[1]}px (needs ${min} by ${min}; grow it with a pseudo-element, not a bigger drawing)`);
+    if (short(size)) {
+      const message = `target: ${describe(el)}: hit area ${size[0]} by ${size[1]}px (needs ${min} by ${min}; grow it with a pseudo-element, not a bigger drawing)`;
+      found.push(message);
+      elements?.push([message, el]);
+    }
   }
   for (const [p, [left, top]] of saved) p.scrollTo({ left, top, behavior: "instant" });
   scrollTo({ left: x0, top: y0, behavior: "instant" });
@@ -582,14 +604,14 @@ export async function fontFaces() {
 }
 
 /** Horizontal overflow in px and the first elements sticking out. */
-export function overflow() {
+export function overflow(nodes) {
   const px = document.documentElement.scrollWidth - document.documentElement.clientWidth;
   if (px <= 0) return { px: 0, culprits: [] };
-  const culprits = [...document.querySelectorAll("body *")]
+  const sticking = [...document.querySelectorAll("body *")]
     .filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
-    .slice(0, 5)
-    .map((el) => el.outerHTML.slice(0, 90));
-  return { px, culprits };
+    .slice(0, 5);
+  nodes?.push(...sticking);
+  return { px, culprits: sticking.map((el) => el.outerHTML.slice(0, 90)) };
 }
 
 /** A page whose layout shift reaches this value, while its fonts arrive late, fails the shift rule. */

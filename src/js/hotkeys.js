@@ -22,7 +22,7 @@ export function keyOf(event) {
   if (isMac ? event.metaKey : event.ctrlKey) parts.push("mod");
   if (event.altKey) parts.push("alt");
   // Shift is already in the character for symbols like "?"; only name it for letters and named keys.
-  const key = event.key.toLowerCase();
+  const key = event.altKey && !/^[a-z]$/i.test(event.key) && !event.getModifierState?.("AltGraph") && /^Key[A-Z]$/.test(event.code) ? event.code.slice(3).toLowerCase() : event.key.toLowerCase();
   if (event.shiftKey && (/^[a-z]$/.test(key) || event.key.length > 1)) parts.push("shift");
   parts.push(key === " " ? "space" : key);
   return parts.join("+");

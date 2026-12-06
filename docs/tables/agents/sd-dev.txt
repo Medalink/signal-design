@@ -1,0 +1,4 @@
+order: 1000
+row: JS
+
+`signal-design/dev` `mountInspector()` (opt-in dev panel: live theme and font switch, scans the page for the check rules and outlines offenders; not in `init()`)

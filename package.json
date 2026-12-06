@@ -35,6 +35,10 @@
       "types": "./src/js/index.d.ts",
       "default": "./src/js/index.js"
     },
+    "./dev": {
+      "types": "./src/js/dev.d.ts",
+      "default": "./src/js/dev.js"
+    },
     "./js/*": "./src/js/*.js",
     "./fonts/*": "./src/fonts/*",
     "./charts": {
