@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.19 (2026-12-06)
+
+### Added
+- `data-sd-input-hint="whitespace"` on an input or textarea warns about leading or trailing spaces, tabs, line breaks, non-breaking spaces and zero-width characters, with a Clean button. `findWhitespaceIssues` and `cleanWhitespace` are exported from `signal-design/js`; React `Input` and `Textarea` take `whitespaceHint`.
+
 ## 1.5.18 (2026-12-06)
 
 ### Added
