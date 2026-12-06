@@ -87,7 +87,15 @@ export interface FieldProps extends Omit<ComponentProps<"div">, "children"> {
 /** Owns the label, hint and error. The `Input`, `Textarea` or `Select` inside takes its id and ARIA from it. */
 export function Field(props: FieldProps): ReactElement;
 
-export function Input(props: ComponentProps<"input">): ReactElement;
+export interface WhitespaceHintProps {
+  /**
+   * Draws a warning under the field, with a Clean button, while the value has leading or trailing spaces,
+   * tabs, exotic spaces, zero-width characters or separators (and line breaks in an `Input`). React renders
+   * it, so leave out `data-sd-input-hint`. Words come from `setLabels` (`inputhint.*`).
+   */
+  whitespaceHint?: boolean | undefined;
+}
+export function Input(props: ComponentProps<"input"> & WhitespaceHintProps): ReactElement;
 export interface ConfirmInputProps extends Omit<ComponentProps<"input">, "value" | "defaultValue" | "id"> {
   /** The exact phrase to type. No trimming, no case folding. */
   expected: string;
@@ -102,7 +110,7 @@ export interface ConfirmInputProps extends Omit<ComponentProps<"input">, "value"
 }
 /** A field that unlocks a dangerous action once its input holds `expected` (never matches empty `expected`). React renders the state, so it carries no `data-sd-confirm` attribute. Inside a `Dialog`, reset controlled `value` on close or pass `unmountOnClose`. */
 export function ConfirmInput(props: ConfirmInputProps): ReactElement;
-export function Textarea(props: ComponentProps<"textarea">): ReactElement;
+export function Textarea(props: ComponentProps<"textarea"> & WhitespaceHintProps): ReactElement;
 export function Select(props: ComponentProps<"select">): ReactElement;
 
 export interface CheckboxProps extends Omit<ComponentProps<"input">, "type" | "className" | "children"> {

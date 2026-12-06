@@ -111,6 +111,7 @@ const ATTRIBUTES = {
   "data-sd-globe-zoom": "Zoom button (in, out, reset) acting on the canvas named by aria-controls.",
   "data-sd-fps": "Frame-rate counter; the number goes in a child <b>.",
   "data-sd-combobox": "Text input with a filtered listbox (role=combobox, aria-controls).",
+  "data-sd-input-hint": "Opt-in on an input or textarea: warns under the field about leading or trailing spaces, tabs, line breaks, non-breaking and zero-width characters, with a Clean button. Value whitespace, or empty.",
   "data-sd-tags": "Tag entry: Enter or comma adds, Backspace removes; hidden inputs carry the values.",
   "data-sd-number": "Number stepper: − and + buttons with data-step.",
   "data-sd-palette": "On a <dialog class=\"sd-command\">: a command palette with filtering and arrow keys.",

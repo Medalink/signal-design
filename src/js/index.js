@@ -32,6 +32,7 @@ import { onInputsKeydown, onInputsClick, onInputsInput, onShortcutsKey, initInpu
 import { onConversationClick, onConversationInput, onConversationKeydown, onSuggestClick, onContextMenu, onContextMenuKey, onPressDown, onPressMove, onPressUp, onPressTouchEnd, initConversation } from "./conversation.js";
 import { initConfirm, onConfirmInput, onConfirmKeydown, onConfirmClose } from "./confirm.js";
 import { initGlobe, onGlobeClick } from "./globe.js";
+import { onInputHintInput, onInputHintClick, onInputHintReset, initInputHints } from "./input-hint.js";
 import { onSortClick, onSortKeydown, onSortPointerdown, onSortPointermove, onSortPointerup, onSortDragstart } from "./sort.js";
 
 export { openDialog, closeDialog } from "./dialog.js";
@@ -64,6 +65,7 @@ export { initSweep } from "./sweep.js";
 export { initPredict, predict, prefetch, prerender } from "./predict.js";
 export { setOptions, filterList } from "./listbox.js";
 export { drawSpark } from "./inputs.js";
+export { initInputHints, findWhitespaceIssues, cleanWhitespace } from "./input-hint.js";
 export { windowAction } from "./window.js";
 export { initConfirm, syncConfirm } from "./confirm.js";
 
@@ -94,6 +96,7 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   initConversation();
   initPalettes();
   initInputs();
+  initInputHints();
   initWindow();
   initScrollTabs();
   initConfirm();
@@ -116,6 +119,7 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
     onListboxClick(event);
     onWindowClick(event);
     onInputsClick(event);
+    onInputHintClick(event);
     onSuggestClick(event);
     onMascotClick(event);
     onSortClick(event);
@@ -155,8 +159,11 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
     onListboxInput(event);
     onInputsInput(event);
     onConfirmInput(event);
+    onInputHintInput(event);
   });
   document.addEventListener("close", onConfirmClose, true);
+  document.addEventListener("change", onInputHintInput);
+  document.addEventListener("reset", onInputHintReset);
   document.addEventListener("pointerdown", onShellPointerdown);
   document.addEventListener("pointerdown", onPressDown, { passive: true });
   document.addEventListener("pointermove", onPressMove, { passive: true });

@@ -1,0 +1,3 @@
+order: 45
+
+| `sd-input-hint` | `data-sd-input-hint="whitespace"` | Warns under an input or textarea about hidden spaces, tabs, line breaks and zero-width characters, with a Clean button. React: `whitespaceHint` on `Input` and `Textarea`. |

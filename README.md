@@ -852,6 +852,7 @@ return key reads Send when `data-sd-enter-submit` sends on Enter.
 | `dialog[data-sd-palette]` | `setOptions(dialog, items)` | Command palette; arrows, Enter, groups. |
 | `sd-tags` | `data-sd-tags`, `data-name` | Tag entry with hidden inputs per tag. |
 | `sd-number` | `data-sd-number`, `data-step` | Stepper with − and + buttons. |
+| `sd-input-hint` | `data-sd-input-hint="whitespace"` | Warns under an input or textarea about hidden spaces, tabs, line breaks and zero-width characters, with a Clean button. React: `whitespaceHint` on `Input` and `Textarea`. |
 | `sd-steps` | | Numbered wizard steps. |
 | `sd-shortcuts` | `dialog[data-sd-shortcuts]` | Shortcut sheet; `?` opens it. |
 | `sd-spark`, `sd-bars` | `data-values` | Sparkline and bar chart, no library. |
@@ -2167,6 +2168,7 @@ setLabels({ "copy.done": "Kopiert", "tags.remove": "{value} entfernen" });
 | `countdown.remaining` | `count`, `state` | `{count} second(s) remaining, {state}` |
 | `countdown.running`, `.paused`, `.complete` | | `running`, `paused`, `complete` |
 | `stream.<kind>.label`, `.detail` | | `New follower`, `Welcome to the stream`, … for `follow`, `sub`, `raid`, `bits` |
+| `inputhint.text`, `.fix`, `.nbsp`, `.zero-width`, `.separator`, `.tab`, `.newline`, `.leading`, `.trailing` | `issues` | `Contains {issues}`, `Clean`, and each whitespace issue label |
 
 `DEFAULT_LABELS` lists every key with its English value. A stream alert's own
 `label` and `detail` win over the table.

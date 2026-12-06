@@ -3,8 +3,11 @@
  * and ARIA wiring to the control inside it through context, so the control
  * can be any component that renders one of these.
  */
-import { createContext, createElement as h, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
-import { autofocus, cx, drawn } from "./util.js";
+import { createContext, createElement as h, Fragment, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import { cleanWhitespace, findWhitespaceIssues } from "../js/input-hint.js";
+import { getLabel } from "../js/labels.js";
+import { buttonClass } from "./button.js";
+import { autofocus, cx, drawn, mergeRefs } from "./util.js";
 
 const FieldContext = createContext(null);
 
@@ -47,12 +50,63 @@ export function useControl(props) {
   };
 }
 
+function HintedControl({ tag, control }) {
+  const node = useRef(null);
+  const hintId = useId();
+  const [typed, setTyped] = useState(String(control.value ?? control.defaultValue ?? ""));
+  const value = control.value === undefined ? typed : String(control.value);
+  const options = { multiline: tag === "textarea" };
+  const active = !control.disabled && !control.readOnly;
+  const issues = active ? findWhitespaceIssues(value, options) : [];
+  useEffect(() => {
+    const form = node.current?.form;
+    if (!form || control.value !== undefined) return undefined;
+    const onReset = () => setTimeout(() => setTyped(node.current?.value ?? ""), 0);
+    form.addEventListener("reset", onReset);
+    return () => form.removeEventListener("reset", onReset);
+  }, [control.value]);
+  const clean = () => {
+    const el = node.current;
+    if (!el || el.disabled || el.readOnly) return;
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value").set.call(el, cleanWhitespace(el.value, options));
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    el.focus();
+  };
+  const setRef = useMemo(() => mergeRefs(node, control.ref), [control.ref]);
+  return h(
+    Fragment,
+    null,
+    h(tag, {
+      ...control,
+      ref: setRef,
+      "aria-describedby": cx(control["aria-describedby"], issues.length > 0 && hintId) || undefined,
+      onChange: (event) => {
+        setTyped(event.target.value);
+        control.onChange?.(event);
+      },
+    }),
+    issues.length > 0 &&
+      h(
+        "div",
+        { id: hintId, className: "sd-input-hint", role: "status", "data-tone": "warning" },
+        h("span", { className: "sd-input-hint-text" }, getLabel("inputhint.text", { issues: issues.map((issue) => issue.label).join(", ") })),
+        h("button", { type: "button", className: buttonClass({ variant: "ghost", size: "sm", className: "sd-input-hint-fix" }), onClick: clean }, getLabel("inputhint.fix")),
+      ),
+  );
+}
+
+function hinted(tag, { whitespaceHint, ...props }) {
+  const control = useControl(props);
+  return whitespaceHint ? h(HintedControl, { tag, control }) : h(tag, control);
+}
+
 export function Input(props) {
-  return h("input", useControl(props));
+  return hinted("input", props);
 }
 
 export function Textarea(props) {
-  return h("textarea", useControl(props));
+  return hinted("textarea", props);
 }
 
 export function Select(props) {

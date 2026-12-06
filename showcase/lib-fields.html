@@ -2,6 +2,16 @@
 <html lang="en" data-theme="ink">
 <head></head>
 <body>
+    <div class="demo-block" id="components-input-hint">
+      <h2 class="sd-label">Hidden characters</h2>
+      <form class="sd-form max-w-narrow" onsubmit="return false" novalidate>
+        <div class="sd-field">
+          <label class="sd-field-label" for="f-token">API token</label>
+          <input id="f-token" class="font-mono" data-sd-input-hint="whitespace" autocomplete="off" spellcheck="false" value="acme_token_9f3c2a1b7d4e ">
+        </div>
+      </form>
+      <p class="demo-usage"><code>data-sd-input-hint="whitespace"</code> on an input or textarea shows what a paste carried in (spaces at the ends, tabs, line breaks, non-breaking and zero-width characters) with a Clean button · React: <code>whitespaceHint</code> on <code>Input</code> and <code>Textarea</code>, without the attribute</p>
+    </div>
     <div class="demo-block" id="components-fields">
       <h2 class="sd-label">Fields</h2>
       <form class="sd-form max-w-narrow" onsubmit="return false" novalidate>

@@ -47,6 +47,9 @@ export type LabelKey =
   | "window.maximize"
   | "window.restore"
   | "spoiler.label"
+  | "inputhint.text"
+  | "inputhint.fix"
+  | `inputhint.${WhitespaceIssueId}`
   | "sort.picked"
   | "sort.moved"
   | "sort.dropped"
@@ -751,6 +754,20 @@ export function filterList(list: HTMLElement, query: string): number;
 
 /* Charts */
 export function drawSpark(element: HTMLElement): void;
+
+/* Hidden-character hints */
+export type WhitespaceIssueId = "leading" | "trailing" | "tab" | "newline" | "nbsp" | "zero-width" | "separator";
+export interface WhitespaceIssue {
+  id: WhitespaceIssueId;
+  /** The label for this issue, from `setLabels` (`inputhint.<id>`). */
+  label: string;
+}
+/** What is wrong with a value: leading or trailing spaces, tabs, exotic spaces, zero-width characters, separators, and line breaks unless `multiline`. */
+export function findWhitespaceIssues(value: string, options?: { multiline?: boolean }): WhitespaceIssue[];
+/** The value without those characters. Exotic spaces become plain spaces first, then the ends are trimmed. */
+export function cleanWhitespace(value: string, options?: { multiline?: boolean }): string;
+/** Wires `[data-sd-input-hint]` fields under `root`, checking values already filled in. `init()` calls it. */
+export function initInputHints(root?: ParentNode): void;
 
 /* Events the library dispatches */
 declare global {

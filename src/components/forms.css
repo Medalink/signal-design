@@ -139,6 +139,34 @@
     border-block-end-color: var(--sd-field-edge, var(--sd-line-control));
   }
 
+  .sd-input-group:has(> .sd-input-hint) {
+    flex-wrap: wrap;
+  }
+  .sd-input-group:has(> .sd-input-hint) > :is(input, select, textarea) {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .sd-input-group > .sd-input-hint {
+    order: 1;
+    flex: 0 0 100%;
+    margin-inline-start: 0;
+  }
+
+  .sd-input-hint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sd-space-item);
+    font-size: var(--text-2xs);
+    color: var(--sd-warning);
+  }
+  .sd-input-hint-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   /* Checkbox, radio or switch with its text. */
   .sd-check {
     display: flex;

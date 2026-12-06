@@ -1,0 +1,4 @@
+order: 85
+row: Forms
+
+`sd-input-hint` (`data-sd-input-hint="whitespace"` on an input or textarea warns about hidden spaces and zero-width characters with a Clean button; React `Input` and `Textarea` take `whitespaceHint` instead)
