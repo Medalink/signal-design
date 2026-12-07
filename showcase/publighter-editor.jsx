@@ -364,7 +364,7 @@ function DocumentHeader({ work, scene, tree, onSelectScene, onUpdateCheck, onOpe
                       size="sm"
                       variant="ghost"
                       className={`min-w-6 max-w-full px-1.5 ${isLeaf ? "text-base font-semibold text-fg" : "text-sm font-medium text-fg-subtle"}`}
-                      aria-label={`Switch ${isLeaf ? "scene" : "folder"}: ${level.fullTitle}`}
+                      aria-label={`Switch ${isLeaf ? "scene" : "folder"}: ${level.label}`}
                     >
                       <span data-tone={crumbTone} className={crumbTone ? "truncate text-(--tone)" : "truncate"}>
                         {level.label}
