@@ -111,6 +111,7 @@ const ATTRIBUTES = {
   "data-sd-globe-view": "Start view \"lat,lon,zoom\" (zoom 1 fits the sphere in the canvas).",
   "data-sd-globe-static": "Turns interaction off; the canvas becomes role=img.",
   "data-sd-globe-zoom": "Zoom button (in, out, reset) acting on the canvas named by aria-controls.",
+  "data-sd-arcs": "Mounts arc rings on the host: concentric rings cut into arcs on a canvas that morph between data-state (wait, think, work, search, write, step, parallel, progress, done). Reads data-state, data-value, data-active, data-lines, data-cuts, data-paused and data-tone and writes none; the author sets role and aria-label.",
   "data-sd-fps": "Frame-rate counter; the number goes in a child <b>.",
   "data-sd-combobox": "Text input with a filtered listbox (role=combobox, aria-controls).",
   "data-sd-input-hint": "Opt-in on an input or textarea: warns under the field about leading or trailing spaces, tabs, line breaks, non-breaking and zero-width characters, with a Clean button. Value whitespace, or empty.",

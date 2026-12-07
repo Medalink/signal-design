@@ -1,0 +1,3 @@
+order: 135
+
+| `sd-arcs` | `data-state`, `data-value`, `data-active`, `data-lines`, `data-cuts`, `data-paused`, `data-tone` and the `aria-label` | `data-sd-arcs` | Calling `mountArcs(host)` once and `destroy()` on teardown; React `Arcs` does both. |
