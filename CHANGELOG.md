@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.24 (2026-12-07)
+
+### Changed
+- Redesign Publighter showcase and polish Signal menus
+
 ## 1.5.23 (2026-12-07)
 
 ### Fixed
