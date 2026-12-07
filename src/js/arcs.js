@@ -409,7 +409,7 @@ export function mountArcs(host) {
   let destroyed = false;
   const geometry = { s: 0, dpr: 1, stroke: 1, pitch: 3, reach: 0.5, outer: 0 };
   const shape = { tail: 0, length: 0, dir: 1, closed: false, rot: 0 };
-  const paint = { colors: "", sweep: "", size: 0, host: "", nth: [], stops: null, gradient: null };
+  const paint = { colors: "", sweep: "", size: 0, dpr: 1, host: "", nth: [], stops: null, gradient: null, turning: null, matrix: null };
   const mixProbe = getComputedStyle(canvas);
 
   function measure() {
@@ -456,12 +456,45 @@ export function mountArcs(host) {
     return g;
   }
 
+  function turningPattern(gradient) {
+    if (typeof DOMMatrix !== "function") return null;
+    const px = Math.max(1, Math.round(size * geometry.dpr));
+    const sheet = document.createElement("canvas");
+    sheet.width = sheet.height = px;
+    const sheetCtx = sheet.getContext("2d");
+    if (!sheetCtx) return null;
+    sheetCtx.setTransform(geometry.dpr, 0, 0, geometry.dpr, 0, 0);
+    sheetCtx.fillStyle = gradient;
+    sheetCtx.fillRect(0, 0, size, size);
+    const pattern = ctx.createPattern(sheet, "no-repeat");
+    if (!pattern || typeof pattern.setTransform !== "function") return null;
+    paint.matrix ??= new DOMMatrix();
+    return pattern;
+  }
+
+  function turnedPattern(turn) {
+    const m = paint.matrix;
+    const c = size / 2;
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    const k = 1 / paint.dpr;
+    m.a = cos * k;
+    m.b = sin * k;
+    m.c = -sin * k;
+    m.d = cos * k;
+    m.e = c - (cos * c - sin * c);
+    m.f = c - (sin * c + cos * c);
+    paint.turning.setTransform(m);
+    return paint.turning;
+  }
+
   function rebuildPaint(colors, sweep) {
     paint.colors = colors;
     paint.sweep = sweep;
     paint.size = size;
+    paint.dpr = geometry.dpr;
     paint.nth = splitColors(colors);
-    paint.stops = paint.gradient = null;
+    paint.stops = paint.gradient = paint.turning = null;
     const list = splitColors(sweep);
     if (!list.length) return;
     if (typeof ctx.createConicGradient !== "function") {
@@ -472,6 +505,7 @@ export function mountArcs(host) {
       try {
         paint.gradient = conic(stops, -HALF_PI);
         paint.stops = stops;
+        paint.turning = turningPattern(paint.gradient);
         return;
       } catch {
         paint.gradient = null;
@@ -483,11 +517,12 @@ export function mountArcs(host) {
     paint.host = style.color;
     const colors = style.getPropertyValue("--sd-arcs-colors").trim();
     const sweep = style.getPropertyValue("--sd-arcs-sweep").trim();
-    if (colors !== paint.colors || sweep !== paint.sweep || size !== paint.size) rebuildPaint(colors, sweep);
+    if (colors !== paint.colors || sweep !== paint.sweep || size !== paint.size || geometry.dpr !== paint.dpr) rebuildPaint(colors, sweep);
   }
 
   function ringPaint(j, turn) {
-    if (paint.gradient) return turn && LINES[want.line].upright ? conic(paint.stops, turn - HALF_PI) : paint.gradient;
+    if (paint.gradient && turn && LINES[want.line].upright) return paint.turning ? turnedPattern(turn) : conic(paint.stops, turn - HALF_PI);
+    if (paint.gradient) return paint.gradient;
     return paint.nth.length ? paint.nth[j % paint.nth.length] : paint.host;
   }
 
@@ -784,6 +819,7 @@ export function mountArcs(host) {
     { rootMargin: "64px" },
   );
   const attributes = new MutationObserver(() => refresh());
+  const rootTheme = new MutationObserver(() => wake());
   const onColor = (event) => {
     if (event.propertyName !== "color") return;
     colorUntil = performance.now() + fast + 80;
@@ -812,6 +848,7 @@ export function mountArcs(host) {
   resize.observe(host);
   intersect.observe(host);
   attributes.observe(host, { attributes: true, attributeFilter: ["data-state", "data-value", "data-active", "data-lines", "data-cuts", "data-paused", "data-tone", "data-line", "data-sweep", "style", "class"] });
+  rootTheme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style", "class"] });
   host.addEventListener("transitionrun", onColor);
   document.addEventListener("sd:theme", onWake);
   document.addEventListener("visibilitychange", onWake);
@@ -826,6 +863,7 @@ export function mountArcs(host) {
       resize.disconnect();
       intersect.disconnect();
       attributes.disconnect();
+      rootTheme.disconnect();
       host.removeEventListener("transitionrun", onColor);
       document.removeEventListener("sd:theme", onWake);
       document.removeEventListener("visibilitychange", onWake);
