@@ -4,7 +4,6 @@ mountLibrary();
 
 const byId = (id) => document.getElementById(id);
 
-
 const play = byId("arcs-play");
 const attribute = (name, value) => (value === null ? play.removeAttribute(name) : play.setAttribute(name, value));
 const pick = (id, apply) =>
@@ -37,7 +36,6 @@ for (const [name, write] of Object.entries(sliders)) {
 }
 measured.addEventListener("change", sliders.value);
 byId("arcs-paused").addEventListener("change", (event) => attribute("data-paused", event.target.checked ? "" : null));
-
 
 const host = byId("arcs-run-host");
 const text = byId("arcs-run-step");
