@@ -115,6 +115,9 @@ modes of `sd-glow` (and `flashGlow()`).
    `sd-badge` edge.
    An `sd-glow` takes the part's `data-tone` or a signal role; a glow in a
    color of the user's own is set with `--glow`, like a person's `--who`.
+   An `sd-arcs` takes signal roles or a person's own colors through
+   `--sd-arcs-colors` (one per ring, cycling) or `--sd-arcs-sweep` (a gradient
+   around the rings).
    Never use hues directly (`text-pink`, `#ff3366`). In a conversation every
    name is colored: names take the person's color through `--who` (user data)
    and fall back to `extra`.

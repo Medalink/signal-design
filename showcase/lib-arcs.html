@@ -45,6 +45,64 @@
       <p class="demo-usage"><code>&lt;span class="sd-arcs" data-sd-arcs data-state="think" role="status" aria-label="Thinking"&gt;</code> · <code>data-state="wait | think | work | search | write | step | parallel | progress | done"</code> · <code>data-value</code> · <code>data-active</code></p>
     </div>
 
+    <div class="demo-block" id="arcs-line-styles">
+      <h2 class="sd-label">Line styles</h2>
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-x-6 gap-y-10">
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="think" data-line="flat" role="status" aria-label="Thinking"></span>
+          <figcaption><code>data-line="flat"</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="think" data-line="bold" role="status" aria-label="Thinking"></span>
+          <figcaption><code>data-line="bold"</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="think" data-line="hairline" data-lines="6" role="status" aria-label="Thinking"></span>
+          <figcaption><code>data-line="hairline"</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="think" data-line="squares" role="status" aria-label="Thinking"></span>
+          <figcaption><code>data-line="squares"</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="think" data-line="cells" role="status" aria-label="Thinking"></span>
+          <figcaption><code>data-line="cells"</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="think" data-line="ticks" role="status" aria-label="Thinking"></span>
+          <figcaption><code>data-line="ticks"</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="think" data-line="taper" role="status" aria-label="Thinking"></span>
+          <figcaption><code>data-line="taper"</code></figcaption>
+        </figure>
+      </div>
+      <p class="demo-usage"><code>data-line="flat | bold | hairline | squares | cells | ticks | taper"</code> · every style takes <code>data-lines</code> and <code>data-cuts</code> · <code>hairline</code> is shown with 6 rings</p>
+    </div>
+
+    <div class="demo-block" id="arcs-colors">
+      <h2 class="sd-label">Colors</h2>
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-x-6 gap-y-10">
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px; --sd-arcs-colors: var(--sd-accent), var(--sd-extra), var(--sd-success)" data-sd-arcs data-state="think"  role="status" aria-label="Thinking"></span>
+          <figcaption><code>--sd-arcs-colors</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px; --sd-arcs-sweep: var(--sd-accent), var(--sd-extra), var(--sd-danger)" data-sd-arcs data-state="think"  role="status" aria-label="Thinking"></span>
+          <figcaption><code>--sd-arcs-sweep</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px; --sd-arcs-sweep: var(--sd-accent), var(--sd-extra), var(--sd-danger)" data-sd-arcs data-state="think" data-sweep="spin" role="status" aria-label="Thinking"></span>
+          <figcaption><code>data-sweep="spin"</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px; --sd-arcs-sweep: var(--sd-accent), var(--sd-extra), var(--sd-danger)" data-sd-arcs data-state="think" data-sweep="ride" role="status" aria-label="Thinking"></span>
+          <figcaption><code>data-sweep="ride"</code></figcaption>
+        </figure>
+      </div>
+      <p class="demo-usage"><code>--sd-arcs-colors: var(--sd-accent), var(--sd-extra), var(--sd-success)</code> · <code>--sd-arcs-sweep</code> · <code>data-sweep="pinned | spin | ride"</code></p>
+    </div>
+
     <div class="demo-block" id="arcs-playground">
       <h2 class="sd-label">Playground</h2>
       <div class="grid items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)]">
@@ -89,6 +147,34 @@
             <label class="sd-check"><input type="checkbox" role="switch" id="arcs-paused"><span class="sd-check-text">Paused</span></label>
           </div>
           <div class="sd-field">
+            <p class="sd-field-label" id="arcs-style-label">Line style</p>
+            <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="arcs-style-label" id="arcs-style">
+              <button type="button" value="flat" aria-pressed="true">flat</button>
+              <button type="button" value="bold" aria-pressed="false">bold</button>
+              <button type="button" value="hairline" aria-pressed="false">hairline</button>
+              <button type="button" value="squares" aria-pressed="false">squares</button>
+              <button type="button" value="cells" aria-pressed="false">cells</button>
+              <button type="button" value="ticks" aria-pressed="false">ticks</button>
+              <button type="button" value="taper" aria-pressed="false">taper</button>
+            </div>
+          </div>
+          <div class="sd-field">
+            <p class="sd-field-label" id="arcs-paint-label">Colors</p>
+            <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="arcs-paint-label" id="arcs-paint">
+              <button type="button" value="none" aria-pressed="true">none</button>
+              <button type="button" value="nth" aria-pressed="false">nth</button>
+              <button type="button" value="sweep" aria-pressed="false">sweep</button>
+            </div>
+          </div>
+          <div class="sd-field">
+            <p class="sd-field-label" id="arcs-sweep-mode-label">Sweep mode</p>
+            <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="arcs-sweep-mode-label" id="arcs-sweep-mode">
+              <button type="button" value="pinned" aria-pressed="true">pinned</button>
+              <button type="button" value="spin" aria-pressed="false">spin</button>
+              <button type="button" value="ride" aria-pressed="false">ride</button>
+            </div>
+          </div>
+          <div class="sd-field">
             <p class="sd-field-label" id="arcs-tone-label">Tone</p>
             <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="arcs-tone-label" id="arcs-tone">
               <button type="button" value="" aria-pressed="true">none</button>
@@ -102,7 +188,7 @@
           </div>
         </div>
       </div>
-      <p class="demo-usage"><code>data-lines</code> 1 to 6 · <code>data-cuts</code> 1 to 8 · <code>data-value</code> 0 to 100 · <code>data-active</code> · <code>data-paused</code> · <code>data-tone</code></p>
+      <p class="demo-usage"><code>data-lines</code> 1 to 6 · <code>data-cuts</code> 1 to 8 · <code>data-value</code> 0 to 100 · <code>data-active</code> · <code>data-paused</code> · <code>data-tone</code> · <code>data-line</code> · <code>--sd-arcs-colors</code> · <code>--sd-arcs-sweep</code> · <code>data-sweep</code></p>
     </div>
 
     <div class="demo-block" id="arcs-run">

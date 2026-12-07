@@ -1522,7 +1522,7 @@ These classes work with CSS alone once you render their state:
 | `sd-composer` | your textarea height, `hidden` on `.sd-suggest`, `aria-selected` on its options | `data-sd-autogrow`, `data-sd-enter-submit`, `data-sd-suggest` | Growing, Enter to send, mentions. |
 | `sd-feed-jump` | `hidden` on the jump row, the feed's scroll position | `data-sd-follow` | Staying at the newest row, the jump back down. |
 | `sd-combobox`, `sd-tags`, `sd-number`, `sd-command` | `aria-expanded`, `aria-selected`, `hidden` on options, chips, the value | `data-sd-combobox`, `data-sd-tags`, `data-sd-number`, `data-sd-palette` | Filtering, keys, values. |
-| `sd-arcs` | `data-state`, `data-value`, `data-active`, `data-lines`, `data-cuts`, `data-paused`, `data-tone` and the `aria-label` | `data-sd-arcs` | Calling `mountArcs(host)` once and `destroy()` on teardown; React `Arcs` does both. |
+| `sd-arcs` | `data-state`, `data-value`, `data-active`, `data-lines`, `data-cuts`, `data-paused`, `data-tone`, `data-line`, `data-sweep`, `--sd-arcs-colors`, `--sd-arcs-sweep` and the `aria-label` | `data-sd-arcs` | Calling `mountArcs(host)` once and `destroy()` on teardown; React `Arcs` does both. |
 | `sd-progress`, `sd-table th[data-sort]`, `data-tone` | `--value`, `aria-sort`, `data-tone` | (none) | Nothing: these have no JS. |
 <!-- /doc-table:framework-state -->
 

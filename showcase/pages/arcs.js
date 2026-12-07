@@ -14,6 +14,20 @@ const pick = (id, apply) =>
 
 pick("arcs-state", (state) => attribute("data-state", state));
 pick("arcs-tone", (tone) => attribute("data-tone", tone || null));
+pick("arcs-style", (line) => attribute("data-line", line));
+pick("arcs-sweep-mode", (mode) => attribute("data-sweep", mode));
+
+const PAINTS = {
+  none: { colors: "", sweep: "" },
+  nth: { colors: "var(--sd-accent), var(--sd-extra), var(--sd-success)", sweep: "" },
+  sweep: { colors: "", sweep: "var(--sd-accent), var(--sd-extra), var(--sd-danger)" },
+};
+pick("arcs-paint", (name) => {
+  for (const [property, value] of Object.entries(PAINTS[name])) {
+    if (value) play.style.setProperty(`--sd-arcs-${property}`, value);
+    else play.style.removeProperty(`--sd-arcs-${property}`);
+  }
+});
 
 const measured = byId("arcs-measured");
 const sliders = {
