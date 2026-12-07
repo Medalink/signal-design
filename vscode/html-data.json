@@ -211,7 +211,7 @@
   },
   {
    "name": "data-sd-arcs",
-   "description": "Mounts arc rings on the host: concentric rings cut into arcs on a canvas that morph between data-state (wait, think, work, search, write, step, parallel, progress, done). Reads data-state, data-value, data-active, data-lines, data-cuts, data-paused and data-tone and writes none; the author sets role and aria-label."
+   "description": "Mounts arc rings on the host: concentric rings cut into arcs on a canvas that morph between data-state (wait, think, work, search, write, step, parallel, progress, done). Reads data-state, data-value, data-active, data-lines, data-cuts, data-paused, data-tone, data-line, data-sweep, --sd-arcs-colors and --sd-arcs-sweep and writes none; the author sets role and aria-label."
   },
   {
    "name": "data-sd-fps",

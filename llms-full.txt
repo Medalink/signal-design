@@ -115,6 +115,9 @@ modes of `sd-glow` (and `flashGlow()`).
    `sd-badge` edge.
    An `sd-glow` takes the part's `data-tone` or a signal role; a glow in a
    color of the user's own is set with `--glow`, like a person's `--who`.
+   An `sd-arcs` takes signal roles or a person's own colors through
+   `--sd-arcs-colors` (one per ring, cycling) or `--sd-arcs-sweep` (a gradient
+   around the rings).
    Never use hues directly (`text-pink`, `#ff3366`). In a conversation every
    name is colored: names take the person's color through `--who` (user data)
    and fall back to `extra`.
@@ -363,7 +366,7 @@ The table of Signal parts. `AGENTS.md` ("Building pages") points here; `llms-ful
 | Lists and rows | `sd-item`, `sd-item-row` (a box around an `sd-item` link and an `sd-item-actions` cell with a trailing button such as Mark read or Remove; hover, focus and `aria-current` cover both), `sd-row`, `sd-table`, `sd-kv` (`sd-kv-plain` for sentence-case, truncating keys) |
 | Settings groups | `sd-panel` (560px), `sd-regions` > `sd-region` > `sd-region-head` (`sd-region-title`, `sd-region-meta`): groups set apart by space, not boxes; `data-divided`, `data-axis="x"`, `sd-panel-wide` (1024px), `sd-panel-fluid` (no cap) |
 | Profile card | `sd-profile` (a person's card in an `sd-hovercard` or `sd-dialog-body`, no frame of its own: `-head` with `sd-avatar-xl`, `-name` in `--who`, `-status`; `-section` + `-label` over `-about` or `-groups`; `-actions` for Message and Call) |
-| Status | `sd-badge`, `sd-status`, `sd-dot`, `sd-count`, `sd-progress` (`data-state="indeterminate"` when the amount is unknown), `sd-arcs` (arc rings for running work: `<span class="sd-arcs" data-sd-arcs data-state="think" role="status" aria-label="Thinking">` draws concentric rings cut into arcs on a canvas and morphs between `data-state` wait, think, work, search, write, step, parallel (`data-active` calls still running), progress (`data-value` 0 to 100) and done; `data-lines` 1 to 6, `data-cuts` 1 to 8, `data-paused`, `data-tone`; `sd-arcs-sm` beside text, `sd-arcs-lg`, `--sd-arcs-size`; the engine reads these attributes and writes none, so name it with `aria-label` and change that with the state; `mountArcs(host)` without `init()`; React `<Arcs state value active label>`), `sd-checks`, `sd-level` (live level from `--level`, 0–1) |
+| Status | `sd-badge`, `sd-status`, `sd-dot`, `sd-count`, `sd-progress` (`data-state="indeterminate"` when the amount is unknown), `sd-arcs` (arc rings for running work: `<span class="sd-arcs" data-sd-arcs data-state="think" role="status" aria-label="Thinking">` draws concentric rings cut into arcs on a canvas and morphs between `data-state` wait, think, work, search, write, step, parallel (`data-active` calls still running), progress (`data-value` 0 to 100) and done; `data-lines` 1 to 6, `data-cuts` 1 to 8, `data-paused`, `data-tone`; `data-line` flat, bold, hairline, squares, cells, ticks or taper; `--sd-arcs-colors` (one signal role or own color per ring, cycling from the outer ring) or `--sd-arcs-sweep` (a gradient around the rings, wins over the colors) with `data-sweep` pinned, spin or ride; `sd-arcs-sm` beside text, `sd-arcs-lg`, `--sd-arcs-size`; the engine reads these attributes and writes none, so name it with `aria-label` and change that with the state; `mountArcs(host)` without `init()`; React `<Arcs state value active line colors sweep sweepMode label>`), `sd-checks`, `sd-level` (live level from `--level`, 0–1) |
 | Group welcome | `sd-welcome` (+ `-head`, `-name`, `-count`, `-rules`, `-labels`): a frameless block for the conversation area or an `sd-dialog-body`: `sd-rail-tile` tile, name and mono member count, `sd-label` over numbered rules, label over `sd-chip` toggles (`aria-pressed`, check `svg` shows when pressed, success tone), one `sd-btn-primary sd-btn-block` |
 | Group emoji | A group's image emoji in `sd-emoji-picker`: a `data-group` category button (initials or an `img`), `img` buttons in `sd-emoji-grid` (`aria-current="true"` for the one the footer names), a `button[data-add]` slot, a footer of image and `:name:`; in text, `img.sd-emoji` (1.25em) with `alt=":name:"` |
 | People | `sd-avatar` (`-sm` `-md` `-lg` `-xl`, or `--sd-avatar-size`) with `data-status` (online keeps its color, offline is grey, away and busy add a corner square); on your own panel set `--sd-ring` to its background so the square's ring matches, `sd-avatar-grid` (a group chat: four `sd-avatar` two by two in one square, `role="img"` + `aria-label`; React `AvatarGrid`) |
@@ -1978,9 +1981,79 @@ JS: init() from signal-design/js wires data-sd-arcs.
 </div>
 ```
 
+## Status / Line styles
+
+data-line="flat | bold | hairline | squares | cells | ticks | taper" · every style takes data-lines and data-cuts · hairline is shown with 6 rings
+
+Classes: sd-arcs
+
+JS: init() from signal-design/js wires data-sd-arcs.
+
+```html
+<div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-x-6 gap-y-10">
+  <figure class="m-0 grid justify-items-center gap-3">
+    <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs="" data-state="think" data-line="flat" role="status" aria-label="Thinking"></span>
+    <figcaption><code>data-line="flat"</code></figcaption>
+  </figure>
+  <figure class="m-0 grid justify-items-center gap-3">
+    <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs="" data-state="think" data-line="bold" role="status" aria-label="Thinking"></span>
+    <figcaption><code>data-line="bold"</code></figcaption>
+  </figure>
+  <figure class="m-0 grid justify-items-center gap-3">
+    <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs="" data-state="think" data-line="hairline" data-lines="6" role="status" aria-label="Thinking"></span>
+    <figcaption><code>data-line="hairline"</code></figcaption>
+  </figure>
+  <figure class="m-0 grid justify-items-center gap-3">
+    <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs="" data-state="think" data-line="squares" role="status" aria-label="Thinking"></span>
+    <figcaption><code>data-line="squares"</code></figcaption>
+  </figure>
+  <figure class="m-0 grid justify-items-center gap-3">
+    <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs="" data-state="think" data-line="cells" role="status" aria-label="Thinking"></span>
+    <figcaption><code>data-line="cells"</code></figcaption>
+  </figure>
+  <figure class="m-0 grid justify-items-center gap-3">
+    <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs="" data-state="think" data-line="ticks" role="status" aria-label="Thinking"></span>
+    <figcaption><code>data-line="ticks"</code></figcaption>
+  </figure>
+  <figure class="m-0 grid justify-items-center gap-3">
+    <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs="" data-state="think" data-line="taper" role="status" aria-label="Thinking"></span>
+    <figcaption><code>data-line="taper"</code></figcaption>
+  </figure>
+</div>
+```
+
+## Status / Colors
+
+--sd-arcs-colors: var(--sd-accent), var(--sd-extra), var(--sd-success) · --sd-arcs-sweep · data-sweep="pinned | spin | ride"
+
+Classes: sd-arcs
+
+JS: init() from signal-design/js wires data-sd-arcs.
+
+```html
+<div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-x-6 gap-y-10">
+  <figure class="m-0 grid justify-items-center gap-3">
+    <span class="sd-arcs" style="--sd-arcs-size: 96px; --sd-arcs-colors: var(--sd-accent), var(--sd-extra), var(--sd-success)" data-sd-arcs="" data-state="wait" role="status" aria-label="Loading"></span>
+    <figcaption><code>--sd-arcs-colors</code></figcaption>
+  </figure>
+  <figure class="m-0 grid justify-items-center gap-3">
+    <span class="sd-arcs" style="--sd-arcs-size: 96px; --sd-arcs-sweep: var(--sd-accent), var(--sd-extra), var(--sd-danger)" data-sd-arcs="" data-state="wait" role="status" aria-label="Loading"></span>
+    <figcaption><code>--sd-arcs-sweep</code></figcaption>
+  </figure>
+  <figure class="m-0 grid justify-items-center gap-3">
+    <span class="sd-arcs" style="--sd-arcs-size: 96px; --sd-arcs-sweep: var(--sd-accent), var(--sd-extra), var(--sd-danger)" data-sd-arcs="" data-state="wait" data-sweep="spin" role="status" aria-label="Loading"></span>
+    <figcaption><code>data-sweep="spin"</code></figcaption>
+  </figure>
+  <figure class="m-0 grid justify-items-center gap-3">
+    <span class="sd-arcs" style="--sd-arcs-size: 96px; --sd-arcs-sweep: var(--sd-accent), var(--sd-extra), var(--sd-danger)" data-sd-arcs="" data-state="wait" data-sweep="ride" role="status" aria-label="Loading"></span>
+    <figcaption><code>data-sweep="ride"</code></figcaption>
+  </figure>
+</div>
+```
+
 ## Status / Playground
 
-data-lines 1 to 6 · data-cuts 1 to 8 · data-value 0 to 100 · data-active · data-paused · data-tone
+data-lines 1 to 6 · data-cuts 1 to 8 · data-value 0 to 100 · data-active · data-paused · data-tone · data-line · --sd-arcs-colors · --sd-arcs-sweep · data-sweep
 
 Classes: sd-arcs, sd-arcs-lg, sd-check, sd-check-text, sd-cluster, sd-field, sd-field-label, sd-seg, sd-seg-wrap
 
@@ -2027,6 +2100,34 @@ JS: init() from signal-design/js wires data-sd-arcs · data-sd-seg.
     <div class="sd-cluster">
       <label class="sd-check"><input type="checkbox" role="switch" id="arcs-measured"><span class="sd-check-text">Send value</span></label>
       <label class="sd-check"><input type="checkbox" role="switch" id="arcs-paused"><span class="sd-check-text">Paused</span></label>
+    </div>
+    <div class="sd-field">
+      <p class="sd-field-label" id="arcs-style-label">Line style</p>
+      <div class="sd-seg sd-seg-wrap" data-sd-seg="" role="group" aria-labelledby="arcs-style-label" id="arcs-style">
+        <button type="button" value="flat" aria-pressed="true">flat</button>
+        <button type="button" value="bold" aria-pressed="false">bold</button>
+        <button type="button" value="hairline" aria-pressed="false">hairline</button>
+        <button type="button" value="squares" aria-pressed="false">squares</button>
+        <button type="button" value="cells" aria-pressed="false">cells</button>
+        <button type="button" value="ticks" aria-pressed="false">ticks</button>
+        <button type="button" value="taper" aria-pressed="false">taper</button>
+      </div>
+    </div>
+    <div class="sd-field">
+      <p class="sd-field-label" id="arcs-paint-label">Colors</p>
+      <div class="sd-seg sd-seg-wrap" data-sd-seg="" role="group" aria-labelledby="arcs-paint-label" id="arcs-paint">
+        <button type="button" value="none" aria-pressed="true">none</button>
+        <button type="button" value="nth" aria-pressed="false">nth</button>
+        <button type="button" value="sweep" aria-pressed="false">sweep</button>
+      </div>
+    </div>
+    <div class="sd-field">
+      <p class="sd-field-label" id="arcs-sweep-mode-label">Sweep mode</p>
+      <div class="sd-seg sd-seg-wrap" data-sd-seg="" role="group" aria-labelledby="arcs-sweep-mode-label" id="arcs-sweep-mode">
+        <button type="button" value="pinned" aria-pressed="true">pinned</button>
+        <button type="button" value="spin" aria-pressed="false">spin</button>
+        <button type="button" value="ride" aria-pressed="false">ride</button>
+      </div>
     </div>
     <div class="sd-field">
       <p class="sd-field-label" id="arcs-tone-label">Tone</p>
