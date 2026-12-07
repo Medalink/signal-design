@@ -58,7 +58,7 @@ let frame = 0;
 function follow() {
   frame = 0;
   const spans = [...document.querySelectorAll(`${SPAN}[data-sd-glow~="follow"]`)];
-  const reads = spans.map((span) => [span, span.getBoundingClientRect(), parseFloat(getComputedStyle(span).getPropertyValue("--glow-reach")) || 80]);
+  const reads = spans.map((span) => [span, span.getBoundingClientRect(), parseFloat(getComputedStyle(span).getPropertyValue("--glow-reach")) || 96]);
   for (const [span, rect, reach] of reads) {
     const lit = span.style.getPropertyValue("--_glow-on") === "1";
     if (!pointer || !rect.width || rect.bottom < -reach || rect.top > innerHeight + reach) {

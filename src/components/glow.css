@@ -47,17 +47,26 @@
   .sd-glow {
     --_glow-c: var(--glow, var(--tone, var(--sd-accent)));
     --_glow-p: var(--glow-progress, 0);
-    --_glow-hot: light-dark(var(--_glow-c), color-mix(in oklab, var(--_glow-c), white 65%));
+    --_glow-white: 65%;
+    --_glow-hot: light-dark(var(--_glow-c), color-mix(in oklab, var(--_glow-c), white var(--_glow-white)));
     --_glow-reach: var(--glow-reach, 96px);
     --_glow-base: calc(80% + var(--_glow-flash) * 20%);
     --_glow-halo: min(100%, calc(var(--_glow-on) * 80% + var(--_glow-flash) * 40%));
-    --_glow-halo-near: light-dark(
+    --_glow-halo-top: light-dark(
       color-mix(in oklab, var(--_glow-c) calc(var(--_glow-halo) * 0.5), transparent),
       color-mix(in oklab, var(--_glow-c) var(--_glow-halo), transparent)
     );
+    --_glow-halo-near: light-dark(
+      color-mix(in oklab, var(--_glow-c) calc(var(--_glow-halo) * 0.35), transparent),
+      color-mix(in oklab, var(--_glow-c) calc(var(--_glow-halo) * 0.7), transparent)
+    );
+    --_glow-halo-mid: light-dark(
+      color-mix(in oklab, var(--_glow-c) calc(var(--_glow-halo) * 0.12), transparent),
+      color-mix(in oklab, var(--_glow-c) calc(var(--_glow-halo) * 0.38), transparent)
+    );
     --_glow-halo-far: light-dark(
-      color-mix(in oklab, var(--_glow-c) calc(var(--_glow-halo) * 0.15), transparent),
-      color-mix(in oklab, var(--_glow-c) calc(var(--_glow-halo) * 0.4), transparent)
+      color-mix(in oklab, var(--_glow-c) calc(var(--_glow-halo) * 0.06), transparent),
+      color-mix(in oklab, var(--_glow-c) calc(var(--_glow-halo) * 0.18), transparent)
     );
     --_glow-rest: radial-gradient(
       circle var(--_glow-reach) at var(--glow-x) var(--glow-y),
@@ -69,8 +78,8 @@
     --_glow-light: var(--_glow-rest);
     --_glow-edge: linear-gradient(
       color-mix(in oklab, var(--_glow-hot) var(--_glow-base), transparent),
-      color-mix(in oklab, var(--_glow-hot) calc(var(--_glow-base) * 0.7), transparent) 45%,
-      color-mix(in oklab, var(--_glow-hot) calc(var(--_glow-base) * 0.35), transparent)
+      color-mix(in oklab, var(--_glow-hot) calc(var(--_glow-base) * 0.4), transparent) 40%,
+      color-mix(in oklab, var(--_glow-hot) calc(var(--_glow-base) * 0.15), transparent)
     );
     --_glow-wash: radial-gradient(
       var(--_glow-reach) calc(var(--_glow-reach) * 0.45) at var(--glow-x) var(--glow-y),
@@ -83,9 +92,11 @@
     pointer-events: none;
     opacity: max(var(--_glow-vis), var(--_glow-flash));
     box-shadow:
+      0 -2px 4px -1px var(--_glow-halo-top),
+      0 -8px 14px -6px var(--_glow-halo-near),
       0 0 3px var(--_glow-halo-near),
-      0 0 12px var(--_glow-halo-far),
-      inset 0 0 8px var(--_glow-halo-far);
+      0 0 24px var(--_glow-halo-mid),
+      0 0 52px var(--_glow-halo-far);
     transition:
       --_glow-c var(--sd-motion-move) var(--sd-ease-move),
       --_glow-on var(--sd-motion-move) var(--sd-ease-move),
@@ -117,6 +128,10 @@
   }
   .sd-glow::after {
     background: var(--_glow-wash);
+  }
+
+  .sd-glow-saturated {
+    --_glow-white: 0%;
   }
 
   .sd-glow[data-sd-glow~="hover"] {

@@ -15,6 +15,7 @@ export default {
   usage: "&lt;button class=\"sd-btn\" data-tone=\"success\"&gt;\n  Deploy\n  &lt;span class=\"sd-glow\" aria-hidden=\"true\" data-sd-glow=\"press\"&gt;&lt;/span&gt;\n&lt;/button&gt;\n&lt;article class=\"sd-card\" aria-busy=\"true\" style=\"--glow: var(--sd-extra)\"&gt;\n  Syncing\n  &lt;span class=\"sd-glow\" aria-hidden=\"true\"&gt;&lt;/span&gt;\n&lt;/article&gt;",
   api: [
     { name: "sd-glow", type: "class", desc: "A span, the last child of any part. It draws the lit 1px edge and its halo in the part's corners. Void elements (input, textarea, select) take it on their wrapper." },
+    { name: "sd-glow-saturated", type: "class", desc: "On the span: the line is drawn in the pure color, with no white core." },
     { name: "--glow", type: "token", desc: "The color, set on the part or the span. First of --glow, the part's --tone (from data-tone) and --sd-accent. A color change fades." },
     { name: "data-sd-glow", type: "attribute", def: "none", desc: "Mode words, space separated: hover, follow, keys, press, progress, breathe. No attribute is a steady lit edge with the light at the top center." },
     { name: "hover", type: "attribute", desc: "Unlit until the part is hovered (fine pointers), focused, busy or flashed." },
@@ -24,7 +25,7 @@ export default {
     { name: "progress", type: "attribute", desc: "A lit arc from the top center, clockwise, to --glow-progress." },
     { name: "breathe", type: "attribute", desc: "A slow brightness loop." },
     { name: "--glow-progress", type: "token", def: "0", desc: "How far a progress arc runs, 0 to 1. It transitions." },
-    { name: "--glow-reach", type: "token", def: "80px", desc: "How far the light reaches, in px, and how near the pointer must come for follow." },
+    { name: "--glow-reach", type: "token", def: "96px", desc: "How far the light reaches, in px, and how near the pointer must come for follow." },
     { name: "--glow-x, --glow-y", type: "token", desc: "Where the light sits. The JS writes them for follow; set them to place it yourself." },
     { name: "aria-busy=\"true\"", type: "ARIA", desc: "On the part: a light runs around the edge. Set data-tone when it ends and the color fades to the result." },
     { name: "data-sd-glow-key", type: "attribute", desc: "On the span: it flashes when that key is pressed anywhere, typing included. Display only." },
@@ -50,7 +51,7 @@ export default {
   ],
   notes: [
     "Put the span last in the part. The part gets <code>position: relative</code> from the span unless its own class sets a position.",
-    "A part that clips its overflow cuts the halo off; the 1px edge still shows. Put the glow on a wrapper that does not clip.",
+    "A part that clips its overflow or contains its paint (<code>overflow: hidden</code>, <code>content-visibility: auto</code>) cuts the halo off; the 1px edge still shows. The halo reaches about 50px, so put the glow on a wrapper that does not clip, with room around it.",
     "Every glow color is a signal role or the user's own <code>--glow</code>. Do not tint a part to dress it up.",
     "In a framework that owns the part's state, render <code>aria-busy</code> and <code>data-tone</code> yourself and call <code>initGlow()</code> once.",
   ],

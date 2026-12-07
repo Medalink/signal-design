@@ -1982,6 +1982,9 @@
     padding: 32px;
     background: var(--sd-tone-1);
   }
+  .demo-block:has(.sd-glow) {
+    content-visibility: visible;
+  }
   .demo-glow-row {
     display: flex;
     flex-wrap: wrap;

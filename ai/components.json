@@ -2581,6 +2581,19 @@
    "html": "<div class=\"demo-glow-row\" id=\"glow-tones\">\n  <div class=\"demo-glow-tile\" data-tone=\"accent\">Accent<span class=\"sd-glow\" aria-hidden=\"true\"></span></div>\n  <div class=\"demo-glow-tile\" data-tone=\"success\">Success<span class=\"sd-glow\" aria-hidden=\"true\"></span></div>\n  <div class=\"demo-glow-tile\" data-tone=\"danger\">Danger<span class=\"sd-glow\" aria-hidden=\"true\"></span></div>\n  <div class=\"demo-glow-tile\" data-tone=\"warning\">Warning<span class=\"sd-glow\" aria-hidden=\"true\"></span></div>\n  <div class=\"demo-glow-tile\" data-tone=\"pending\">Pending<span class=\"sd-glow\" aria-hidden=\"true\"></span></div>\n  <div class=\"demo-glow-tile\" data-tone=\"extra\">Extra<span class=\"sd-glow\" aria-hidden=\"true\"></span></div>\n  <div class=\"demo-glow-tile\" id=\"glow-custom\">Custom<span class=\"sd-glow\" aria-hidden=\"true\"></span></div>\n</div>\n\n<div class=\"sd-field max-w-[12rem]\">\n  <label class=\"sd-field-label\" for=\"glow-color\">Custom color</label>\n  <input id=\"glow-color\" type=\"color\" value=\"#8b7bff\" data-sd-check-ignore=\"color\">\n</div>"
   },
   {
+   "id": "effects-glow-saturated",
+   "section": "Effects",
+   "title": "Saturated line",
+   "classes": [
+    "sd-glow",
+    "sd-glow-saturated"
+   ],
+   "attributes": [],
+   "usage": "The line is a white-hot core by default. sd-glow-saturated on the span draws it in the pure color instead.",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"demo-glow-row\" id=\"glow-saturated\">\n  <div class=\"demo-glow-tile\" data-tone=\"accent\">Accent<span class=\"sd-glow sd-glow-saturated\" aria-hidden=\"true\"></span></div>\n  <div class=\"demo-glow-tile\" data-tone=\"success\">Success<span class=\"sd-glow sd-glow-saturated\" aria-hidden=\"true\"></span></div>\n  <div class=\"demo-glow-tile\" data-tone=\"danger\">Danger<span class=\"sd-glow sd-glow-saturated\" aria-hidden=\"true\"></span></div>\n  <div class=\"demo-glow-tile\" data-tone=\"extra\">Extra<span class=\"sd-glow sd-glow-saturated\" aria-hidden=\"true\"></span></div>\n</div>"
+  },
+  {
    "id": "effects-glow-parts",
    "section": "Effects",
    "title": "On Signal parts",
