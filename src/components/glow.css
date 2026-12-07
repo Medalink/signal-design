@@ -1,0 +1,205 @@
+@property --_glow-c {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+@property --_glow-flash {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --_glow-on {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --_glow-vis {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --_glow-breath {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --_glow-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --glow-x {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --glow-y {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --_glow-p {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer components {
+  :where(:has(> .sd-glow):not(dialog, [popover])) {
+    position: relative;
+  }
+
+  .sd-glow {
+    --_glow-c: var(--glow, var(--tone, var(--sd-accent)));
+    --_glow-p: var(--glow-progress, 0);
+    --_glow-hot: light-dark(var(--_glow-c), color-mix(in oklab, var(--_glow-c), white 55%));
+    --_glow-reach: var(--glow-reach, 80px);
+    --_glow-base: calc(28% + var(--_glow-flash) * 60%);
+    --_glow-halo: calc(12% + var(--_glow-on) * 38% + var(--_glow-flash) * 58%);
+    --_glow-halo-color: light-dark(
+      color-mix(in oklab, var(--_glow-c) calc(var(--_glow-halo) * 0.5), transparent),
+      color-mix(in oklab, var(--_glow-c) var(--_glow-halo), transparent)
+    );
+    --_glow-rest: radial-gradient(
+      circle var(--_glow-reach) at var(--glow-x) var(--glow-y),
+      color-mix(in oklab, var(--_glow-hot) calc(var(--_glow-on) * 100%), transparent),
+      color-mix(in oklab, var(--_glow-c) calc(var(--_glow-on) * 88%), transparent) 26%,
+      color-mix(in oklab, var(--_glow-c) calc(var(--_glow-on) * 26%), transparent) 62%,
+      transparent 100%
+    );
+    --_glow-light: var(--_glow-rest);
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: calc(max(var(--_glow-vis), var(--_glow-flash)) * var(--_glow-breath));
+    filter: drop-shadow(0 0 1px var(--_glow-halo-color)) drop-shadow(0 0 8px var(--_glow-halo-color));
+    transition:
+      --_glow-c var(--sd-motion-move) var(--sd-ease-move),
+      --_glow-on var(--sd-motion-move) var(--sd-ease-move),
+      --_glow-vis var(--sd-motion-fast) var(--ease-out),
+      --glow-x var(--sd-motion-fast) var(--ease-out),
+      --glow-y var(--sd-motion-fast) var(--ease-out),
+      --_glow-p var(--sd-motion-move) var(--sd-ease-move);
+  }
+  .sd-glow::before,
+  .sd-glow::after {
+    --_glow-flash: inherit;
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .sd-glow::before {
+    padding: 1px;
+    background:
+      var(--_glow-light),
+      linear-gradient(color-mix(in oklab, var(--_glow-hot) var(--_glow-base), transparent) 0 0);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  .sd-glow::after {
+    inset: -1px;
+    border: 3px solid transparent;
+    border-image: var(--_glow-light) 1;
+    filter: blur(6px);
+    opacity: calc(0.85 + var(--_glow-flash) * 0.6);
+  }
+
+  .sd-glow[data-sd-glow~="hover"] {
+    --_glow-vis: 0;
+  }
+  @media (hover: hover) {
+    :hover > .sd-glow[data-sd-glow~="hover"] {
+      --_glow-vis: 1;
+    }
+  }
+  :is(:focus-visible, :has(:focus-visible), [aria-busy="true"]) > .sd-glow[data-sd-glow~="hover"] {
+    --_glow-vis: 1;
+  }
+
+  .sd-glow[data-sd-glow~="follow"] {
+    --_glow-on: 0;
+    --_glow-base: calc(10% + var(--_glow-flash) * 70%);
+  }
+  .sd-glow[data-sd-glow~="follow"][data-sd-glow~="hover"] {
+    --_glow-vis: 1;
+  }
+
+  :is(:focus-visible, :has(:focus-visible)) > .sd-glow {
+    --_glow-base: calc(60% + var(--_glow-flash) * 40%);
+  }
+  :is(:focus-visible, :has(:focus-visible)) > .sd-glow[data-sd-glow~="follow"] {
+    --_glow-on: 1;
+  }
+
+  .sd-glow[data-sd-glow~="progress"] {
+    --_glow-light: conic-gradient(
+      from 0deg at 50% 50%,
+      var(--_glow-hot) calc(var(--_glow-p) * 1turn),
+      transparent calc(var(--_glow-p) * 1turn)
+    );
+    --_glow-base: calc(14% + var(--_glow-flash) * 60%);
+  }
+
+  [aria-busy="true"] > .sd-glow {
+    --_glow-light: conic-gradient(
+      from var(--_glow-a) at 50% 50%,
+      transparent 0turn,
+      color-mix(in oklab, var(--_glow-c) 30%, transparent) 0.15turn,
+      color-mix(in oklab, var(--_glow-c) 75%, transparent) 0.32turn,
+      var(--_glow-hot) 0.42turn,
+      transparent 0.45turn
+    );
+    --_glow-base: calc(12% + var(--_glow-flash) * 60%);
+    --_glow-on: 1;
+    animation: sd-glow-orbit var(--sd-motion-glow-orbit) linear infinite;
+  }
+
+  .sd-glow[data-sd-glow~="breathe"] {
+    animation: sd-glow-breathe var(--sd-motion-glow-breathe) var(--sd-ease-move) infinite alternate;
+  }
+  [aria-busy="true"] > .sd-glow[data-sd-glow~="breathe"] {
+    animation: sd-glow-orbit var(--sd-motion-glow-orbit) linear infinite;
+  }
+
+  @keyframes sd-glow-orbit {
+    to {
+      --_glow-a: 1turn;
+    }
+  }
+  @keyframes sd-glow-breathe {
+    from {
+      --_glow-breath: 0.4;
+    }
+    to {
+      --_glow-breath: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sd-glow {
+      transition-property: --_glow-c, --_glow-vis;
+    }
+    .sd-glow[data-sd-glow~="breathe"] {
+      animation: none;
+    }
+    [aria-busy="true"] > .sd-glow,
+    [aria-busy="true"] > .sd-glow[data-sd-glow~="breathe"] {
+      animation: none;
+      --_glow-light: var(--_glow-rest);
+      --_glow-base: calc(70% + var(--_glow-flash) * 30%);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sd-glow {
+      display: none;
+    }
+  }
+}

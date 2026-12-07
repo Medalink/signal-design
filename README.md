@@ -7,7 +7,7 @@ Tauri apps and plain HTML.
 - **Radius has roles.** Buttons, pills, text fields, text labels and icon parts are rounded a little, on a three-step scale (2px, 4px and round); cards, menus, dialogs, regions, tables and small marks stay square.
 - **Space groups content.** Groups sit 48px apart; a tile or card holds one thing, and cards do not nest.
 - **Labels read as written.** Sentence case in medium weight, headings in semibold; only a wordmark is in capitals.
-- **Soft depth.** Regions differ by tone; cards, menus and dialogs sit above them on a four-step elevation scale (`--sd-shadow-1` to `-4`). No glass, no glow, no shadow written by hand.
+- **Soft depth.** Regions differ by tone; cards, menus and dialogs sit above them on a four-step elevation scale (`--sd-shadow-1` to `-4`). No glass, no shadow written by hand, and no glow of your own: the one glow is `sd-glow`, a part's edge lit in a signal color.
 - **Color is for important things:** risk, status, success and selection. Everything else, navigation included, is black, white and grey; focus rings and current nav links are too. The current rail tile, a chosen option card and the command palette's active result take an accent marker.
 - **Motion:** every transition takes a role (`--sd-motion-press` 80ms, `-fast` 120ms, `-enter` 180ms, `-exit` 120ms, `-move` 200ms), so a layer leaves faster than it arrives and a press answers first; plus a one-pass hover shimmer whose speed and curve you set per element. Loops are allowed: the ornament sparkle, and the rain while work runs. `prefers-reduced-motion` turns motion off.
 
@@ -1743,7 +1743,9 @@ once at startup (`initScrollbars("always")` keeps them visible): it sets
 off the top. Call `initSweep()` so hover shimmers play
 through; it writes only `data-sd-sweeping`. Call `initPredict()` for
 `sd:predict` and `data-sd-prefetch`; it writes only `data-sd-predicted` and
-prefetch links. `init()` calls all four.
+prefetch links. Call `initGlow()` for the `follow`, `keys` and `press` modes of
+`sd-glow`; it writes only custom properties and an animation on the glow span.
+`init()` calls all five.
 `react.html` and `react-shell.html` in the showcase use every component above, and `react-editor.html` the editor parts below.
 
 ### Editor parts

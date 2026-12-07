@@ -1,0 +1,63 @@
+/** The doc sections of lib-glow.html: see page-docs/index.js. */
+export default {
+  when: [
+    "A selected or live part that should read as lit: a tile in a grid, a card being edited, a rail tile with news.",
+    "Work in progress on one part: a button or card whose edge runs a light while it loads, then lands on success or danger.",
+    "Feedback tied to the keyboard: a composer that flashes as you type, a keycap that lights with its key.",
+    "A part that gives its place away to the pointer: tiles that light on the side nearest the pointer.",
+  ],
+  notWhen: [
+    "Decoration. Light the edge to say something: selected, busy, done, focused, or a person's own color.",
+    "A whole page of glowing parts. One lit tile among quiet ones is what reads; light everything and nothing does.",
+    "A border for a card or a divider between regions. Use a tone step and space (see Surfaces).",
+    "A mono ornament border at the corners. That is <code>data-sd-edges</code> (see Ornaments).",
+  ],
+  usage: "&lt;button class=\"sd-btn\" data-tone=\"success\"&gt;\n  Deploy\n  &lt;span class=\"sd-glow\" aria-hidden=\"true\" data-sd-glow=\"press\"&gt;&lt;/span&gt;\n&lt;/button&gt;\n&lt;article class=\"sd-card\" aria-busy=\"true\" style=\"--glow: var(--sd-extra)\"&gt;\n  Syncing\n  &lt;span class=\"sd-glow\" aria-hidden=\"true\"&gt;&lt;/span&gt;\n&lt;/article&gt;",
+  api: [
+    { name: "sd-glow", type: "class", desc: "A span, the last child of any part. It draws the lit 1px edge and its halo in the part's corners. Void elements (input, textarea, select) take it on their wrapper." },
+    { name: "--glow", type: "token", desc: "The color, set on the part or the span. First of --glow, the part's --tone (from data-tone) and --sd-accent. A color change fades." },
+    { name: "data-sd-glow", type: "attribute", def: "none", desc: "Mode words, space separated: hover, follow, keys, press, progress, breathe. No attribute is a steady lit edge with the light at the top center." },
+    { name: "hover", type: "attribute", desc: "Unlit until the part is hovered (fine pointers), focused, busy or flashed." },
+    { name: "follow", type: "attribute", desc: "The light tracks the pointer and lights the edge nearest it, from outside the part too, while the pointer is within --glow-reach. Needs the JS." },
+    { name: "keys", type: "attribute", desc: "Each keystroke inside the part flashes the edge. Needs the JS." },
+    { name: "press", type: "attribute", desc: "A pointer press, or Enter or Space on the part, flashes the edge. Needs the JS." },
+    { name: "progress", type: "attribute", desc: "A lit arc from the top center, clockwise, to --glow-progress." },
+    { name: "breathe", type: "attribute", desc: "A slow brightness loop." },
+    { name: "--glow-progress", type: "token", def: "0", desc: "How far a progress arc runs, 0 to 1. It transitions." },
+    { name: "--glow-reach", type: "token", def: "80px", desc: "How far the light reaches, in px, and how near the pointer must come for follow." },
+    { name: "--glow-x, --glow-y", type: "token", desc: "Where the light sits. The JS writes them for follow; set them to place it yourself." },
+    { name: "aria-busy=\"true\"", type: "ARIA", desc: "On the part: a light runs around the edge. Set data-tone when it ends and the color fades to the result." },
+    { name: "data-sd-glow-key", type: "attribute", desc: "On the span: it flashes when that key is pressed anywhere, typing included. Display only." },
+    { name: "data-sd-key", type: "attribute", desc: "A part with a hotkey flashes its glow when the hotkey fires, and not while you type in a field." },
+    { name: "initGlow()", type: "function", desc: "Wires follow, keys, press and the key flashes. init() calls it; call it yourself on a page that skips init(), such as a React page." },
+    { name: "flashGlow(target)", type: "function", desc: "Flashes the span, or the part that holds it. A repeat restarts the flash. Call it when a message arrives." },
+  ],
+  a11y: [
+    "The glow is <code>aria-hidden</code> and takes no clicks. It adds nothing to the accessibility tree, so state still lives in ARIA: <code>aria-busy</code>, <code>aria-pressed</code>, <code>aria-current</code>.",
+    "Never carry meaning in light alone. A busy part says so with <code>aria-busy</code>, and a result says so in words or <code>data-tone</code> text.",
+    "The JS writes only custom properties and an animation on the span, never ARIA.",
+    "In a Windows contrast theme (<code>forced-colors: active</code>) the glow is hidden; the system's focus and selection colors stay.",
+  ],
+  motion: [
+    "A flash jumps to bright and fades over <code>--sd-motion-glow-flash</code> (420ms). A repeat restarts it.",
+    "The busy light circles the edge every <code>--sd-motion-glow-orbit</code> (2.4s). <code>breathe</code> loops every <code>--sd-motion-glow-breathe</code> (3.6s).",
+    "A color change, a progress change and a hover fade use <code>--sd-motion-move</code> and <code>--sd-motion-fast</code>.",
+    "<code>prefers-reduced-motion</code>: no orbit, no breathe and no follow transition. Busy shows a steady, brighter ring, and a flash stays as a fade.",
+  ],
+  responsive: [
+    "The glow is the size of its part and follows its corners at any width.",
+    "Follow is skipped for coarse pointers (touch), and the light only moves for parts near the viewport.",
+  ],
+  notes: [
+    "Put the span last in the part. The part gets <code>position: relative</code> from the span unless its own class sets a position.",
+    "A part that clips its overflow cuts the halo off; the 1px edge still shows. Put the glow on a wrapper that does not clip.",
+    "Every glow color is a signal role or the user's own <code>--glow</code>. Do not tint a part to dress it up.",
+    "In a framework that owns the part's state, render <code>aria-busy</code> and <code>data-tone</code> yourself and call <code>initGlow()</code> once.",
+  ],
+  related: [
+    "ornaments",
+    "surfaces",
+    "color",
+    "buttons",
+  ],
+};

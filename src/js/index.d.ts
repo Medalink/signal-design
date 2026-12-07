@@ -701,6 +701,21 @@ export function initRelativeTime(): void;
  */
 export function initSweep(): void;
 
+/**
+ * Wire the edge glow modes that need the pointer or the keyboard: `follow`,
+ * `keys` and `press` in `data-sd-glow`, `data-sd-glow-key` on a glow span, and
+ * a `data-sd-key` part that flashes when its hotkey fires. `init()` calls it; a
+ * framework app can call it on its own, since it writes only custom properties
+ * and an animation on the glow span, never ARIA. Safe to call twice.
+ */
+export function initGlow(): void;
+/**
+ * Flash an edge glow: it jumps to bright and fades out over
+ * `--sd-motion-glow-flash`. `target` is the `.sd-glow` span or the part that
+ * holds it. A repeat restarts the flash.
+ */
+export function flashGlow(target: Element): void;
+
 /** What an `sd:sort` event carries: the item that moved, the lists it left and landed in, and its new place. */
 export interface SortDetail {
   item: HTMLElement;

@@ -1975,6 +1975,63 @@
   }
   /* Preview / code flip, in place. */
   /* The icon set: one cell per icon with its name. */
+  .demo-glow-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 96px);
+    gap: 16px;
+    padding: 32px;
+    background: var(--sd-tone-1);
+  }
+  .demo-glow-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .demo-glow-tile {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 8px;
+    inline-size: 96px;
+    block-size: 96px;
+    padding: 8px;
+    border: 0;
+    background: var(--sd-card);
+    box-shadow: var(--sd-shadow-1);
+    color: var(--sd-fg-muted);
+    font: inherit;
+    font-size: var(--text-2xs);
+    text-align: center;
+  }
+  button.demo-glow-tile {
+    cursor: pointer;
+  }
+  .demo-glow-tile .sd-icon {
+    inline-size: 28px;
+    block-size: 28px;
+  }
+  .demo-glow-tile[aria-pressed="true"] {
+    color: var(--sd-fg);
+  }
+  .demo-glow-key {
+    display: grid;
+    place-items: center;
+    inline-size: 56px;
+    block-size: 56px;
+    background: var(--sd-card);
+    box-shadow: var(--sd-shadow-1);
+    color: var(--sd-fg);
+    font: inherit;
+    font-size: var(--text-2xs);
+  }
+  .demo-glow-key-wide {
+    inline-size: 112px;
+  }
+  .demo-glow-part {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+  }
   .demo-icons {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));

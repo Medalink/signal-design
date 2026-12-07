@@ -59,7 +59,7 @@ opposite by rule, and the rules are enforced, not suggested.
 ## Capabilities and Constraints
 
 - The hard rules in `AGENTS.md` are binding: corners only from the radius scale; depth only from the elevation scale (no hand-written
-  shadow, glow or glass); color only through status and selection roles
+  shadow, glow of your own or glass; `sd-glow` is the one glow); color only through status and selection roles
   (`accent`, `success`, `danger`, `warning`, `pending`, `extra`); tokens, never
   hard-coded values; three text weights; transitions of 80–200ms in motion roles; style
   keyed on ARIA and `data-*` state; one writer per state.

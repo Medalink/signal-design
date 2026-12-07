@@ -101,6 +101,8 @@ const ATTRIBUTES = {
   "data-sd-iris": "Shorthand for data-sd-mascot=\"iris\".",
   "data-sd-iris-still": "Same as data-sd-mascot-still.",
   "data-sd-edges": "Replaces the border with the glowing edge (bright corners, faint sides).",
+  "data-sd-glow": "On a <span class=\"sd-glow\"> (the last child of a part): mode words hover (unlit until hovered, focused, busy or flashed), follow (the light tracks the pointer, lighting the nearest edge from outside the part), keys (flash on each keystroke inside), press (flash on a press, Enter or Space), progress (an arc to --glow-progress) and breathe (a slow brightness loop). No attribute is a steady lit edge. Color is --glow, else the part's data-tone, else accent.",
+  "data-sd-glow-key": "On a <span class=\"sd-glow\">: flashes when this key is pressed anywhere, typing included (display only). Same key form as data-sd-key.",
   "data-sd-rain": "Turns a <canvas class=\"sd-rain\"> into the digital rain backdrop.",
   "data-sd-rain-style": "Rain style: glyphs (default) or squares.",
   "data-sd-rain-skip": "Selector for elements that cover the rain, so it skips drawing under them.",

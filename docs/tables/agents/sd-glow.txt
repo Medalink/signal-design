@@ -1,0 +1,4 @@
+order: 795
+row: Edge glow
+
+`<span class="sd-glow" aria-hidden="true" data-sd-glow="<modes>">` as the last child of any part lights its edge (void elements: on the wrapper). Color: `--glow`, else the part's `data-tone`, else accent. Modes `hover` `follow` `keys` `press` `progress` `breathe`; `aria-busy="true"` on the part runs a light round the edge. `--glow-progress`, `--glow-reach`. `data-sd-glow-key="k"` flashes on a key; `initGlow()`, `flashGlow(part)`. Not `data-sd-edges`

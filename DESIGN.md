@@ -164,7 +164,7 @@ Signal is the black face of a lab instrument. At rest it is greys on near-black:
 
 Parts are quiet, and they have a place in depth. A region is a tone with square edges; a card rests one step above it on a soft shadow; a menu floats above that; a dialog above everything. A control a person presses or types into, a text label and an icon part have a soft corner from a three-step radius scale; what holds content is square. Sets of content are set apart by space: the gap between two groups is at least twice the gap inside one. A tile or card holds one thing, and its fill groups that thing's parts. State changes the tone, the text or the step (a background steps from canvas to raised, a label brightens, a card that can be pressed rises under the pointer), never the shape. Density is that of a working tool: 34px controls, 16px body, sentence-case labels, content in a 720px column or a full app shell.
 
-The system rejects the default look of neighboring kits: pill buttons, a radius picked per part, hand-written drop shadows, glass, glow and decorative color are all forbidden, and the `signal-design check` command fails a page that uses them. Depth comes only from the elevation scale and corners only from the radius scale.
+The system rejects the default look of neighboring kits: pill buttons, a radius picked per part, hand-written drop shadows, glass, a glow of your own and decorative color are all forbidden (the one glow is `sd-glow`, a part's edge lit in a signal color), and the `signal-design check` command fails a page that uses them. Depth comes only from the elevation scale and corners only from the radius scale.
 
 **Key Characteristics:**
 - Radius has roles: mark 2px, control 4px, round for a radio. Cards, menus, dialogs, regions, tables and small marks stay square.
@@ -280,7 +280,7 @@ Regions are tonal: canvas, then surface, then the tone ladder (`--sd-tone-0` chr
 A plain button, chip, pill and flow job take `--sd-shadow-control`: a slight 1px drop. Where a bar or panel meets what scrolls beside it, it takes an edge shadow (`--sd-edge-below`, `-above`, `-left`, `-right`): a short soft falloff with no hard line. Tailwind's `shadow-sm` to `shadow-2xl` resolve to the four steps; its inset-shadow, drop-shadow and text-shadow utilities stay cleared.
 
 ### Named Rules
-**The Scale Only Rule.** Every shadow is a token from the scale. A hand-written `box-shadow`, a colored shadow, glow, glass and backdrop blur are forbidden. A higher step means closer to the reader and nothing else: do not raise a part to make it look important.
+**The Scale Only Rule.** Every shadow is a token from the scale. A hand-written `box-shadow`, a colored shadow, a glow of your own, glass and backdrop blur are forbidden. `sd-glow` lights a part's 1px edge and draws its own halo; it is the only glow. A higher step means closer to the reader and nothing else: do not raise a part to make it look important.
 
 ## Shapes
 
@@ -350,7 +350,7 @@ Faint, still line art behind content (`data-sd-ornaments`): dust by default, or 
 - **Don't** write a radius of your own (`rounded-[7px]`, `border-radius: 12px`), round a card, menu, dialog, bar, sidebar or table, or make a pill or circle of a button, chip or avatar.
 - **Don't** put a card inside a card, or a box around a whole page section.
 - **Don't** set a label in capitals with wide tracking (only a wordmark is), or use a weight above 600.
-- **Don't** write a `box-shadow` by hand, color a shadow, or use glow, glass or backdrop blur.
+- **Don't** write a `box-shadow` by hand, color a shadow, or use a glow of your own, glass or backdrop blur.
 - **Don't** color navigation, headings or icons, or use a hue directly (`text-pink`, `#ff3366`).
 - **Don't** fill a header, panel or region with a signal color; only a toned primary button and a solid badge are solid.
 - **Don't** name a font family directly.

@@ -12,7 +12,7 @@ const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigat
 
 const CONTROL = 'button, a[href], summary, [role="button"], [role="menuitem"], [role="option"], [role="tab"]';
 
-function typing(target) {
+export function typing(target) {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 }
 
@@ -28,7 +28,7 @@ export function keyOf(event) {
   return parts.join("+");
 }
 
-function normalize(combo) {
+export function normalize(combo) {
   const parts = combo.toLowerCase().split("+");
   const key = parts.pop();
   const order = ["mod", "alt", "shift"];

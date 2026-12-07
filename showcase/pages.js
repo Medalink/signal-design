@@ -93,6 +93,7 @@ const library = [
       group("Effects", [
         { id: "rain", title: "Rain", summary: "The digital rain backdrop, and a job that speeds it up." },
         { id: "ornaments", title: "Ornaments", summary: "Corner ornaments, border glow, art ornaments, and edge dust." },
+        { id: "glow", title: "Edge glow", summary: "A part's edge lit in a signal color or your own, with the light following the pointer, keys, loading and progress.", find: "border glow neon light halo outline highlight" },
         { id: "surfaces", title: "Shimmer and scrollbars", summary: "The hover shimmer and the scrollbar styles." },
         { id: "art", title: "Art", summary: "Pixel pieces in the theme's ink, mascots, scenes, and circuit ornaments, drawn from attributes." },
         { id: "ascii", title: "ASCII", summary: "Animated art drawn in greys, still until the work behind it is running." },

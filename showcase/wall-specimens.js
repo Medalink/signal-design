@@ -317,6 +317,12 @@ const SPECIMENS = {
 
   ornaments: () => `<div class="wall-ornament" data-sd-ornaments="tr lattice" data-sd-ornaments-seed="4"><p class="sd-muted">Faint art in a corner, behind the content.</p></div>`,
 
+  glow: () => `<div class="demo-glow-row" data-tone="extra">
+  <button type="button" class="demo-glow-tile" aria-pressed="true" aria-label="Bolt">${icon("bolt")}<span class="sd-glow" aria-hidden="true" data-sd-glow="press"></span></button>
+  <button type="button" class="demo-glow-tile" aria-pressed="false" aria-label="Sparkle">${icon("sparkle")}<span class="sd-glow" aria-hidden="true" data-sd-glow="follow press"></span></button>
+  <button type="button" class="demo-glow-tile" aria-pressed="false" aria-label="Key">${icon("key")}<span class="sd-glow" aria-hidden="true" data-sd-glow="follow press"></span></button>
+</div>`,
+
   surfaces: () => `<div class="sd-cluster" style="--gap: 12px">
   <nav class="sd-nav" aria-label="Hover demo"><a href="#">Overview</a><a href="#">Activity</a><a href="#">Settings</a></nav>
   <button class="sd-btn">Hover me</button>

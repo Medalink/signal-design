@@ -47,6 +47,7 @@ export default {
   ],
   related: [
     "art",
+    "glow",
     "rain",
     "feedback",
   ],

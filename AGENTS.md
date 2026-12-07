@@ -52,8 +52,9 @@ typed components that render the `sd-` classes with React as the only writer.
 They need no `init()`; do not call it on those pages. For auto-hiding
 scrollbars there, call `initScrollbars()` from `signal-design/js` instead, and
 `initKeyboard()` so a shell stays above the phone keyboard, `initSweep()` so
-hover shimmers play through to the end, and `initPredict()` for `sd:predict`
-and `data-sd-prefetch`.
+hover shimmers play through to the end, `initPredict()` for `sd:predict`
+and `data-sd-prefetch`, and `initGlow()` for the `follow`, `keys` and `press`
+modes of `sd-glow` (and `flashGlow()`).
 
 ## Hard rules (do not break these)
 
@@ -91,7 +92,8 @@ and `data-sd-prefetch`.
    `shadow-2xl` resolve to these steps. Where a bar or panel meets what
    scrolls beside it, it takes an edge shadow
    (`--sd-edge-below`, `-above`, `-left`, `-right`). No shadow of your own, no
-   colored shadow, no glow, no glass. Lines stay only where
+   colored shadow, no glass, and no glow of your own: the one glow is `sd-glow`,
+   a part's 1px edge lit in a signal color or a person's own color (below). Lines stay only where
    they mean something: focus, a status color, the current or selected item, a
    dashed pending or drop zone, chart axes, the timeline, the outline of a
    checkbox, radio, switch or slider, the rule under a table head, and the bottom edge of a text field. A
@@ -111,6 +113,8 @@ and `data-sd-prefetch`.
    ring. Pending marks differ from
    warning by shape too: a ringed `sd-dot` and `sd-status` square, a dashed
    `sd-badge` edge.
+   An `sd-glow` takes the part's `data-tone` or a signal role; a glow in a
+   color of the user's own is set with `--glow`, like a person's `--who`.
    Never use hues directly (`text-pink`, `#ff3366`). In a conversation every
    name is colored: names take the person's color through `--who` (user data)
    and fall back to `extra`.
@@ -139,6 +143,8 @@ and `data-sd-prefetch`.
    the side of what opened it (`--sd-motion-enter`, `--sd-ease-enter`) and leaves in 120ms,
    speeding up (`--sd-motion-exit`, `--sd-ease-exit`). What changes size or place takes 200ms
    (`--sd-motion-move`, `--sd-ease-move`). Nothing bounces. Write the tokens, not durations.
+   An edge glow flashes for 420ms (`--sd-motion-glow-flash`), runs its busy light
+   once round in `--sd-motion-glow-orbit` and breathes over `--sd-motion-glow-breathe`.
    Loops are allowed, decoration included (the ornament sparkle, the `sd-typing` squares);
    `prefers-reduced-motion` stops them.
 7. **Style state, not classes.** The JS writes ARIA and `data-*` (`aria-pressed`,

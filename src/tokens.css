@@ -90,6 +90,9 @@
   --sd-motion-enter: 180ms;
   --sd-motion-exit: 120ms;
   --sd-motion-move: 200ms;
+  --sd-motion-glow-flash: 420ms;
+  --sd-motion-glow-orbit: 2.4s;
+  --sd-motion-glow-breathe: 3.6s;
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: var(--sd-ease-move);
