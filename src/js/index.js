@@ -33,6 +33,7 @@ import { onInputsKeydown, onInputsClick, onInputsInput, onShortcutsKey, initInpu
 import { onConversationClick, onConversationInput, onConversationKeydown, onSuggestClick, onContextMenu, onContextMenuKey, onPressDown, onPressMove, onPressUp, onPressTouchEnd, initConversation } from "./conversation.js";
 import { initConfirm, onConfirmInput, onConfirmKeydown, onConfirmClose } from "./confirm.js";
 import { initGlobe, onGlobeClick } from "./globe.js";
+import { initArcs } from "./arcs.js";
 import { onInputHintInput, onInputHintClick, onInputHintReset, initInputHints } from "./input-hint.js";
 import { onSortClick, onSortKeydown, onSortPointerdown, onSortPointermove, onSortPointerup, onSortDragstart } from "./sort.js";
 
@@ -48,6 +49,7 @@ export { mountStream, ALERT_KINDS } from "./broadcast.js";
 export { mountFeed } from "./feed.js";
 export { mountMachine, defineKind, machineKinds } from "./machine.js";
 export { mountGlobe, getGlobe } from "./globe.js";
+export { mountArcs, initArcs, ARC_STATES } from "./arcs.js";
 export { mountLivingTable } from "./living-table.js";
 export { setExpanded } from "./controls.js";
 export { setTheme, getTheme, restoreTheme, cycleTheme, THEMES } from "./theme.js";
@@ -93,6 +95,7 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   initShell();
   initRain();
   initGlobe();
+  initArcs();
   initFps();
   initOrnaments();
   initArt();

@@ -1,0 +1,25 @@
+@layer components {
+  .sd-arcs {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    vertical-align: middle;
+    inline-size: var(--sd-arcs-size, 48px);
+    aspect-ratio: 1;
+    color: var(--tone, var(--sd-fg));
+    transition: color var(--sd-motion-fast) var(--ease-out);
+  }
+  .sd-arcs > canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    display: block;
+  }
+  .sd-arcs-sm {
+    --sd-arcs-size: 1.25em;
+  }
+  .sd-arcs-lg {
+    --sd-arcs-size: 160px;
+  }
+}

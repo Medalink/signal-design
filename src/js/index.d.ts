@@ -471,6 +471,22 @@ export function mountGlobe(canvas: HTMLCanvasElement, options?: GlobeOptions): G
 /** The mount for a canvas, or undefined. */
 export function getGlobe(canvas: HTMLCanvasElement): GlobeMount | undefined;
 
+/* Arc rings */
+export type ArcState = "wait" | "think" | "work" | "search" | "write" | "step" | "parallel" | "progress" | "done";
+/** Every state the rings can show, in the order the engine blends them. */
+export const ARC_STATES: readonly ArcState[];
+export interface ArcsMount {
+  /** Stops the loop, disconnects every observer and listener, and removes the canvas. */
+  destroy(): void;
+}
+/**
+ * Draws rings on a host element and follows its attributes: `data-state`, `data-value`, `data-active`, `data-lines`,
+ * `data-cuts`, `data-paused`. Reads them and never writes them, nor any ARIA. Mounting twice returns the same handle.
+ */
+export function mountArcs(host: HTMLElement): ArcsMount;
+/** Mounts every `[data-sd-arcs]` under `root`, then the ones added later. `init()` calls it. */
+export function initArcs(root?: ParentNode): void;
+
 /* Living tables */
 export interface LivingTableState {
   width: number;
