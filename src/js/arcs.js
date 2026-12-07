@@ -253,7 +253,19 @@ export function mountArcs(host) {
     return cuts;
   }
 
+  function anchorEntering(state) {
+    if (weights[state].x > 0) return;
+    const seg = TAU / shownCuts;
+    ring.seg = seg;
+    for (let j = 0; j < MAX_LINES; j++) {
+      const shown = blend(j).turn;
+      MOTION_LIST[state](ring, clocks, live, resetPose(pose));
+      shifts[state * MAX_LINES + j] = Math.round((shown - pose.turn) / seg) * seg;
+    }
+  }
+
   function aim(cuts, snap) {
+    if (!snap && cuts === shownCuts) anchorEntering(want.state);
     const done = ARC_STATES[want.state] === "done";
     const target = want.paused || done || reduced ? 0 : 1;
     weights.forEach((g, i) => g.to(i === want.state ? 1 : 0));
@@ -502,6 +514,17 @@ export function mountArcs(host) {
     refresh(true);
   };
   const onWake = () => wake();
+  let dprQuery = null;
+  const onDpr = () => {
+    watchDpr();
+    wake();
+  };
+  function watchDpr() {
+    dprQuery?.removeEventListener("change", onDpr);
+    dprQuery = matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    dprQuery.addEventListener("change", onDpr);
+  }
+  watchDpr();
 
   size = host.clientWidth;
   measure();
@@ -528,6 +551,7 @@ export function mountArcs(host) {
       document.removeEventListener("visibilitychange", onWake);
       reducedQuery.removeEventListener("change", onReduced);
       schemeQuery.removeEventListener("change", onWake);
+      dprQuery.removeEventListener("change", onDpr);
       canvas.remove();
       mounts.delete(host);
       fromDocument.delete(host);
