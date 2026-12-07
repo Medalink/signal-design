@@ -204,10 +204,10 @@
   }
 
   @media (pointer: coarse) and (min-width: 48rem) {
-    :root:not([data-sd-keyboard]) .sd-shell:has(> .sd-shell-status) {
+    :root:not([data-sd-keyboard]) .sd-shell {
       --shell-status: var(--sd-hit);
     }
-    :root:not([data-sd-keyboard]):has(.sd-shell > .sd-shell-status) .sd-toaster {
+    :root:not([data-sd-keyboard])[data-sd-shell-status] .sd-toaster {
       bottom: calc(var(--sd-hit) + 12px);
     }
   }

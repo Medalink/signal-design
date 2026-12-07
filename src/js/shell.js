@@ -16,6 +16,7 @@
  * Fires "sd:shell" on the shell with detail { sidebar, aside, drawer, section, width }.
  */
 import { getLabel } from "./labels.js";
+import { watchStructure } from "./shell-structure.js";
 
 const KEY = "sd-shell-sidebar";
 const phone = () => matchMedia("(max-width: 47.99rem)").matches;
@@ -345,6 +346,7 @@ export function initShell(root = document) {
     } else handle.setAttribute("aria-valuenow", String(renderedWidth(target)));
   }
   for (const shell of root.querySelectorAll(".sd-shell")) {
+    watchStructure(shell);
     if (saved === "collapsed") shell.dataset.sidebar = "collapsed";
     else if (saved === "pinned") delete shell.dataset.sidebar;
     // Where the right panel would cover the page, it starts closed.

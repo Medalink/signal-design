@@ -1,5 +1,5 @@
 @layer components {
-  /*
+  /**
    * Signal App Shell: rail, sidebar, main, optional aside, status bar.
    * On phones a top bar replaces the rail and the rail + sidebar open
    * together as a drawer.
@@ -25,6 +25,7 @@
    * Set by the app:
    *   data-phone-nav="bottom"    phones: the rail becomes a tab bar under the
    *                              page (a shell with no sidebar)
+   * Set by init(), AppShell, or the app (see js/shell-structure.js): data-has-* attributes mirroring which parts exist.
    */
   .sd-shell {
     --shell-rail: 6rem;
@@ -37,8 +38,8 @@
     --shell-foot: 4rem;
     position: relative;
     display: grid;
-    grid-template-columns: var(--shell-rail) var(--shell-sidebar) minmax(0, 1fr) auto;
-    grid-template-rows: auto auto minmax(0, 1fr) var(--shell-status);
+    grid-template-columns: var(--shell-rail) minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) minmax(0, var(--shell-status));
     grid-template-areas:
       "title title title title"
       "top top top top"
@@ -65,12 +66,6 @@
   [data-sd-keyboard] .sd-shell-status {
     display: none;
   }
-  /* An app with no sidebar at all gets the collapsed track too: the reserved
-     18rem column would otherwise sit beside the rail as an empty hole. */
-  .sd-shell:not(:has(> .sd-sidebar)) {
-    grid-template-columns: var(--shell-rail) 0 minmax(0, 1fr) auto;
-  }
-
   /* Named grid areas only apply to direct children of the shell grid.
      The same components used standalone in an app's own layout must not
      create implicit tracks there. */
@@ -883,7 +878,7 @@
   }
   /* A flush dock rests on the bottom of the window: no gap under it.
      <div class="sd-shell-dock" data-flush> */
-  .sd-shell-main:has(> .sd-shell-dock[data-flush]) {
+  .sd-shell-main[data-has-flush-dock] {
     padding-bottom: 0;
   }
 
@@ -1011,9 +1006,6 @@
   /* ---- Status bar, scrim, phone top bar ----------------------------- */
 
   /* The status bar is optional; without one its row collapses. */
-  .sd-shell:not(:has(> .sd-shell-status)) {
-    --shell-status: 0px;
-  }
   /* Its row is one line tall, so the bar scrolls sideways there instead of
      wrapping. */
   .sd-shell-status {
@@ -1135,13 +1127,13 @@
     }
   }
   .sd-shell[data-sidebar="collapsed"] > .sd-shell-user,
-  .sd-shell:not(:has(> .sd-sidebar)) > .sd-shell-user {
+  .sd-shell:not([data-has-sidebar]) > .sd-shell-user {
     justify-content: center;
     gap: 4px;
     padding-inline: 0;
   }
   @media (min-width: 48rem) {
-    .sd-shell:has(> .sd-shell-user) {
+    .sd-shell[data-has-user] {
       grid-template-rows: auto auto minmax(0, 1fr) auto var(--shell-status);
       grid-template-areas:
         "title title title title"
@@ -1154,44 +1146,44 @@
       grid-area: user;
       display: flex;
     }
-    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined] > .sd-shell-dock:has(> .sd-composer) {
+    .sd-shell[data-has-user] > .sd-shell-main[data-joined] > .sd-shell-dock:has(> .sd-composer) {
       padding: 0;
       box-shadow: none;
     }
-    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer-status {
+    .sd-shell[data-has-user] > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer-status {
       position: absolute;
       inset-inline: 0;
       bottom: 100%;
       background: none;
       pointer-events: none;
     }
-    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined]:has(> .sd-shell-dock > .sd-composer-status) > .sd-shell-content {
+    .sd-shell[data-has-user] > .sd-shell-main[data-joined][data-has-composer-status] > .sd-shell-content {
       padding-block-end: 36px;
     }
-    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer {
+    .sd-shell[data-has-user] > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer {
       min-height: var(--shell-foot);
       padding: calc((var(--shell-foot) - 36px) / 2) 12px calc((var(--shell-foot) - 36px) / 2 - 1px);
       border-block-end-color: transparent;
       border-radius: 0;
       box-shadow: var(--sd-edge-above);
     }
-    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer > .sd-composer-reply {
+    .sd-shell[data-has-user] > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer > .sd-composer-reply {
       border-radius: 0;
     }
   }
   @media (min-width: 48rem) and (pointer: fine) {
-    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined] > .sd-shell-dock .sd-composer-row > .sd-btn-icon.sd-btn-icon {
+    .sd-shell[data-has-user] > .sd-shell-main[data-joined] > .sd-shell-dock .sd-composer-row > .sd-btn-icon.sd-btn-icon {
       width: 36px;
       min-width: 36px;
       height: 36px;
     }
-    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined] > .sd-shell-dock .sd-composer-row > .sd-btn-icon > svg {
+    .sd-shell[data-has-user] > .sd-shell-main[data-joined] > .sd-shell-dock .sd-composer-row > .sd-btn-icon > svg {
       width: 22px;
       height: 22px;
     }
   }
   @media (min-width: 48rem) and (max-width: 74.99rem) {
-    .sd-shell:has(> .sd-shell-user)[data-aside="open"] .sd-shell-aside {
+    .sd-shell[data-has-user][data-aside="open"] .sd-shell-aside {
       grid-row-end: 5;
     }
   }
@@ -1205,14 +1197,14 @@
       width: calc(var(--shell-rail) + min(var(--shell-sidebar), 100vw - var(--shell-rail) - 40px));
       animation: sd-drawer-in var(--sd-motion-enter) var(--sd-ease-enter);
     }
-    .sd-shell[data-drawer]:has(> .sd-shell-user) > :is(.sd-rail, .sd-sidebar) {
+    .sd-shell[data-drawer][data-has-user] > :is(.sd-rail, .sd-sidebar) {
       bottom: var(--shell-foot);
     }
   }
   /* Toasts rise above the status bar so they never cover what it shows. The
      toaster is a child of <body>, outside the shell, so it cannot read
      --shell-status; 2.25rem is that default. */
-  :root:not([data-sd-keyboard]):has(.sd-shell > .sd-shell-status) .sd-toaster {
+  :root:not([data-sd-keyboard])[data-sd-shell-status] .sd-toaster {
     bottom: calc(2.25rem + 12px);
   }
 
@@ -1299,8 +1291,7 @@
   /* Phones and narrow windows: top bar, and rail + sidebar as a drawer. */
   @media (max-width: 47.99rem) {
     .sd-shell,
-    .sd-shell[data-sidebar="collapsed"],
-    .sd-shell:not(:has(> .sd-sidebar)) {
+    .sd-shell[data-sidebar="collapsed"] {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
         "title"
@@ -1367,14 +1358,14 @@
     }
     /* The top bar already names the page, so its crumb chip would say it
        twice: the chip and the bridge under it go, the actions stay. */
-    .sd-shell:has(> .sd-shell-topbar > .sd-shell-topbar-label) .sd-shell-crumbs,
-    .sd-shell:has(> .sd-shell-topbar > .sd-shell-topbar-label) .sd-shell-header::before {
+    .sd-shell[data-has-topbar-label] .sd-shell-crumbs,
+    .sd-shell[data-has-topbar-label] .sd-shell-header::before {
       display: none;
     }
-    .sd-shell:has(> .sd-shell-topbar > .sd-shell-topbar-label) .sd-shell-header {
+    .sd-shell[data-has-topbar-label] .sd-shell-header {
       justify-content: flex-end;
     }
-    .sd-shell:has(> .sd-shell-topbar > .sd-shell-topbar-label) .sd-shell-header:not(:has(> .sd-shell-header-end:not(.sd-desktop-only))) {
+    .sd-shell[data-has-topbar-label] .sd-shell-header:not(:has(> .sd-shell-header-end:not(.sd-desktop-only))) {
       display: none;
     }
   }
@@ -1383,7 +1374,7 @@
      top bar's menu button. The rail's home link and separator drop out; its
      tools stay at the end. Phones with the keyboard up hide the bar. */
   @media (max-width: 47.99rem) {
-    .sd-shell[data-phone-nav="bottom"]:not(:has(> .sd-sidebar)) {
+    .sd-shell[data-phone-nav="bottom"]:not([data-has-sidebar]) {
       grid-template-rows: auto auto minmax(0, 1fr) auto var(--shell-status);
       grid-template-areas:
         "title"
@@ -1392,7 +1383,7 @@
         "rail"
         "status";
     }
-    .sd-shell[data-phone-nav="bottom"]:not(:has(> .sd-sidebar)) > .sd-rail {
+    .sd-shell[data-phone-nav="bottom"]:not([data-has-sidebar]) > .sd-rail {
       display: flex;
       flex-direction: row;
       box-shadow: var(--sd-edge-above);
@@ -1401,10 +1392,10 @@
     [data-sd-keyboard] .sd-shell[data-phone-nav="bottom"] > .sd-rail {
       display: none;
     }
-    .sd-shell[data-phone-nav="bottom"]:not(:has(> .sd-sidebar)) > .sd-rail :is(.sd-rail-home, .sd-rail-sep) {
+    .sd-shell[data-phone-nav="bottom"]:not([data-has-sidebar]) > .sd-rail :is(.sd-rail-home, .sd-rail-sep) {
       display: none;
     }
-    .sd-shell[data-phone-nav="bottom"]:not(:has(> .sd-sidebar)) .sd-shell-topbar [data-sd-shell="drawer"] {
+    .sd-shell[data-phone-nav="bottom"]:not([data-has-sidebar]) .sd-shell-topbar [data-sd-shell="drawer"] {
       display: none;
     }
     .sd-shell[data-phone-nav="bottom"] > .sd-rail :is(.sd-rail-list, .sd-rail-tools) {

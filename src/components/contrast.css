@@ -63,7 +63,7 @@
     /* The composer's edge is its focus cue; a field's own edge gets the
        system's focus color from the browser, the composer's does not. */
     .sd-composer:has(textarea:focus),
-    .sd-shell:has(> .sd-shell-user) > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer:has(textarea:focus) {
+    .sd-shell[data-has-user] > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer:has(textarea:focus) {
       border-block-end-color: Highlight;
     }
     :is(input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"])), textarea, select):focus,

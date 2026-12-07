@@ -2,7 +2,7 @@ export const page = "window";
 
 /** A shell with a rail and a main area but no sidebar, laid over the page. */
 const BARE = `
-  <div class="sd-shell" data-test-bare style="position: fixed; inset: 0; z-index: 99999">
+  <div class="sd-shell" data-has-topbar-label data-test-bare style="position: fixed; inset: 0; z-index: 99999">
     <header class="sd-shell-topbar"><span class="sd-shell-topbar-label">Stats</span></header>
     <nav class="sd-rail" aria-label="Pages"><div class="sd-rail-list"></div></nav>
     <main class="sd-shell-main" data-test-main><div class="sd-shell-header" data-test-header>

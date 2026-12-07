@@ -8,6 +8,7 @@
  */
 import { createContext, createElement as h, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { chain, cx, mergeRefs, onPhone, useControllable, useIsomorphicLayoutEffect } from "./util.js";
+import { watchStructure } from "../js/shell-structure.js";
 
 const ShellContext = createContext(null);
 
@@ -82,6 +83,10 @@ export function AppShell({
   }, [closable, closeOverlays]);
 
   const drawerOpener = useRef(null);
+  useIsomorphicLayoutEffect(() => {
+    if (!root.current) return;
+    watchStructure(root.current);
+  }, []);
   useEffect(() => {
     if (drawerOpen) {
       const opener = document.activeElement;
