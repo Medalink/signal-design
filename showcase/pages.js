@@ -139,6 +139,7 @@ const examples = {
       { file: "react.html", title: "React", summary: "Every React binding on one page, with no init(). Buttons, fields, overlays, menus, tabs, tables, and toasts." },
       { file: "react-shell.html", title: "React app shell", summary: "The Signal App Shell as React components: rail sections, sidebar panels, drawer, and details panel owned by React state." },
       { file: "react-editor.html", title: "React editor", summary: "The React components a document editor is built from: toolbar, manuscript, marks, document tree, combobox, command palette, and choice controls." },
+      { file: "publighter.html", title: "Publighter", summary: "The Publighter desktop app: a binder of chapters and scenes, the editor with its toolbar, manuscript and marks, an inspector for comments and checks, and a status bar. Open it with ?state=update-required for the update banner." },
     ]),
   ],
 };
