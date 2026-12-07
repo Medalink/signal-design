@@ -50,6 +50,7 @@ export type LabelKey =
   | "inputhint.text"
   | "inputhint.fix"
   | `inputhint.${WhitespaceIssueId}`
+  | `arcs.${ArcState}`
   | "sort.picked"
   | "sort.moved"
   | "sort.dropped"

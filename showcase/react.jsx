@@ -4,6 +4,7 @@ import { mountBar } from "./viewport.js";
 import { Demo } from "./react-demo.jsx";
 import { cycleTheme, hotkeys } from "../src/js/index.js";
 import {
+  Arcs,
   Avatar,
   AvatarStack,
   Badge,
@@ -173,7 +174,8 @@ function Status() {
       code={`<Badge tone="success">Passing</Badge>
 <CountBadge value={120} label="Unread" />
 <Avatar name="Ada Lovelace" status="online" />
-<AvatarStack><Avatar name="Ada Lovelace" /><Avatar name="Grace Hopper" /></AvatarStack>`}
+<AvatarStack><Avatar name="Ada Lovelace" /><Avatar name="Grace Hopper" /></AvatarStack>
+<Arcs state="parallel" active={2} />`}
     >
       <div className="sd-cluster">
         <Badge tone="danger">Risk</Badge>
@@ -195,6 +197,8 @@ function Status() {
         <Avatar name="Alex Lee" tone="extra" status="online" />
         <Avatar name="Sam Kim" size="lg" tone="warning" status="away" />
         <Avatar name="Tess Park" size="xl" tone="accent" status="busy" />
+        <Arcs state="parallel" active={2} />
+        <Arcs state="progress" value={64} size="sm" />
         <AvatarStack aria-label="Four collaborators">
           <Avatar name="Jane Doe" tone="success" />
           <Avatar name="Alex Lee" tone="extra" />

@@ -2169,6 +2169,7 @@ setLabels({ "copy.done": "Kopiert", "tags.remove": "{value} entfernen" });
 | `window.maximize`, `window.restore` | | `Maximize`, `Restore` |
 | `spoiler.label` | | `Spoiler` |
 | `sort.picked`, `sort.moved`, `sort.dropped`, `sort.back` | `name`, `index`, `count` | `{name} picked up. Arrow keys move it, Space drops it, Escape puts it back.`, `{name}, position {index} of {count}`, `{name} dropped at position {index} of {count}`, `{name} left at position {index} of {count}` |
+| `arcs.<state>` | | `Loading`, `Thinking`, `Working`, `Searching`, `Writing`, `Working through steps`, `Running in parallel`, `Progress`, `Done` for `wait`, `think`, `work`, `search`, `write`, `step`, `parallel`, `progress`, `done` (the `Arcs` name when `label` is not given) |
 | `countdown.remaining` | `count`, `state` | `{count} second(s) remaining, {state}` |
 | `countdown.running`, `.paused`, `.complete` | | `running`, `paused`, `complete` |
 | `stream.<kind>.label`, `.detail` | | `New follower`, `Welcome to the stream`, … for `follow`, `sub`, `raid`, `bits` |

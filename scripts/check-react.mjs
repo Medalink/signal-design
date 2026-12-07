@@ -313,6 +313,8 @@ export async function checkReactSsr() {
           h(sd.Icon, { name: "undo" }),
           h(sd.Art, { name: "router", label: "Router", tone: "success" }),
           h(sd.Art, { name: "signal" }),
+          h(sd.Arcs, { state: "progress", value: 64, size: "sm", tone: "success" }),
+          h(sd.Arcs, { state: "bogus" }),
           h(sd.HoverCardHost, { closeDelay: 100 }),
           h(sd.ResizablePanel, { edge: "start", size: 300, minSize: 200, label: "Resize inspector" }, "panel"),
           h(sd.Icon, { name: "warning", label: "Not saved", className: "extra" }),
@@ -417,6 +419,9 @@ export async function checkReactSsr() {
     ['aria-valuenow="300"', "the handle's value"],
     ['role="img" aria-label="Not saved"', "a labeled icon"],
     ['<span class="sd-art" data-tone="success" role="img" aria-label="Router"', "a labeled Art"],
+    ['class="sd-arcs sd-arcs-sm"', "a small Arcs"],
+    ['role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" aria-label="Progress"', "a measured Arcs progress bar"],
+    ['data-state="bogus" role="status" aria-label="Loading"', "an unknown Arcs state named as wait"],
     ['<span class="sd-art" aria-hidden="true"', "a decorative Art hidden from the tree"],
     ['shape-rendering="crispEdges"', "the Art svg drawn with crisp edges"],
   ]) assert.ok(html.includes(needle), `server output is missing ${what}`);

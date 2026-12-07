@@ -10,6 +10,7 @@ export { Button, IconButton, buttonClass } from "./button.js";
 export { Icon } from "./icons.js";
 export { JsonView } from "./json.js";
 export { Art } from "./art.js";
+export { Arcs } from "./arcs.js";
 export { Field, Input, Textarea, Select, Checkbox, Switch, ConfirmInput } from "./form.js";
 export {
   Badge,

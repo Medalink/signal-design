@@ -4,7 +4,7 @@
  * accepted and passed through.
  */
 import type { IconName } from "../js/icons.js";
-import type { PlaceAnchor, PredictDetail } from "../js/index.js";
+import type { ArcState, PlaceAnchor, PredictDetail } from "../js/index.js";
 import type { ComponentProps, ElementType, HTMLAttributes, MouseEvent, MouseEventHandler, ReactElement, ReactNode, Ref, SyntheticEvent } from "react";
 
 export type Tone = "accent" | "success" | "danger" | "warning" | "pending" | "extra" | "neutral";
@@ -70,6 +70,30 @@ export interface ArtProps extends Omit<ComponentProps<"span">, "children"> {
   label?: string | undefined;
 }
 export function Art(props: ArtProps): ReactElement;
+
+/* ---- Arc rings ---------------------------------------------------------- */
+
+export interface ArcsProps extends Omit<ComponentProps<"span">, "children"> {
+  /** What the work is doing. An unknown name is `wait`. Write the matching `label` when it changes. */
+  state?: ArcState | undefined;
+  /** 1 to 6 rings. Default 3. */
+  lines?: number | undefined;
+  /** 1 to 8 arcs per ring. Default 3. */
+  cuts?: number | undefined;
+  /** 0 to 100, read by `progress` only. Without it the ring fills and empties in a loop. */
+  value?: number | undefined;
+  /** Calls still running, counted inward from the outer ring; read by `parallel` only. Default all. */
+  active?: number | undefined;
+  /** The clock coasts to a stop on the current frame. */
+  paused?: boolean | undefined;
+  tone?: Tone | undefined;
+  /** `sm` sits beside text (1.25em), `lg` is 160px. Default 48px. */
+  size?: "sm" | "md" | "lg" | undefined;
+  /** The accessible name. Default: the `arcs.<state>` label. */
+  label?: string | undefined;
+}
+/** Arc rings. `role="status"`, or a `progressbar` for `progress` with a `value`. */
+export function Arcs(props: ArcsProps): ReactElement;
 
 /* ---- Fields and controls ----------------------------------------------- */
 
