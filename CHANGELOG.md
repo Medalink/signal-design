@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.27 (2026-12-07)
+
+### Changed
+- Brighten the edge glow to match the reference tile
+
 ## 1.5.26 (2026-12-07)
 
 ### Added
