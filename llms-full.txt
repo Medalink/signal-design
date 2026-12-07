@@ -242,7 +242,8 @@ it breaks:
   (`--sd-radius-mark`, `-control`, `-round`). Square
   passes, and so does a full circle or stadium.
 - `shadows`: a blurred shadow that is not an elevation step or an edge shadow
-  (`--sd-shadow-1` to `-4`, `--sd-shadow-control`, `--sd-edge-*`).
+  (`--sd-shadow-1` to `-4`, `--sd-shadow-control`, `--sd-edge-*`). The halo of
+  an `sd-glow` passes.
 - `type`: text in a weight other than 400, 500 and 600, or in a family that is not `--sd-font-sans`, `--sd-font-mono` or
   `--sd-font-reading`, or under the size floor: any text under 12px, or a
   nav link, sidebar link, rail item, tab, breadcrumb, menu item, button, field
