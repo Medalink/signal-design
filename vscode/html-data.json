@@ -170,6 +170,14 @@
    "description": "Replaces the border with the glowing edge (bright corners, faint sides)."
   },
   {
+   "name": "data-sd-glow",
+   "description": "On a <span class=\"sd-glow\"> (the last child of a part): mode words hover (unlit until hovered, focused, busy or flashed), follow (the light tracks the pointer, lighting the nearest edge from outside the part), keys (flash on each keystroke inside), press (flash on a press, Enter or Space), progress (an arc to --glow-progress) and breathe (a slow brightness loop). No attribute is a steady lit edge. Color is --glow, else the part's data-tone, else accent."
+  },
+  {
+   "name": "data-sd-glow-key",
+   "description": "On a <span class=\"sd-glow\">: flashes when this key is pressed anywhere, typing included (display only). Same key form as data-sd-key."
+  },
+  {
    "name": "data-sd-rain",
    "description": "Turns a <canvas class=\"sd-rain\"> into the digital rain backdrop."
   },
