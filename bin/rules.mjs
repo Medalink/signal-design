@@ -18,7 +18,7 @@ export const TARGET_MIN_COARSE = 44;
  * A corner passes when it is 0, the resolved value of --sd-radius-mark, -control
  * or -round, a percentage of 50 or more, or at least half the element's shorter
  * side (a circle or a stadium).
- * The blurred parts Signal itself draws (the elevation steps and edge shadows) are read
+ * The blurred parts Signal itself draws (the elevation steps, edge shadows and the sd-glow halo) are read
  * off the tokens, per theme holder, since a subtree with data-theme resolves
  * them to its own colors, and allowed. A shadow in transition is judged by
  * the value it is heading to, not the mix it shows on the way.
@@ -75,7 +75,7 @@ export function sweep(elements) {
           elements?.push([message, el]);
         }
       }
-      const shadow = skipShadows || s.boxShadow === "none" ? "none" : ((!pseudo && landing(el)) || s.boxShadow);
+      const shadow = skipShadows || s.boxShadow === "none" || el.matches(".sd-glow") ? "none" : ((!pseudo && landing(el)) || s.boxShadow);
       if (shadow !== "none") {
         const ok = allowed.get(el.closest("[data-theme]") ?? document.documentElement);
         for (const part of shadow.split(/,(?![^(]*\))/)) {

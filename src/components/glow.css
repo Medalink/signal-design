@@ -18,11 +18,6 @@
   inherits: false;
   initial-value: 1;
 }
-@property --_glow-breath {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
 @property --_glow-a {
   syntax: "<angle>";
   inherits: false;
@@ -55,10 +50,14 @@
     --_glow-hot: light-dark(var(--_glow-c), color-mix(in oklab, var(--_glow-c), white 65%));
     --_glow-reach: var(--glow-reach, 96px);
     --_glow-base: calc(80% + var(--_glow-flash) * 20%);
-    --_glow-halo: min(100%, calc(45% + var(--_glow-on) * 25% + var(--_glow-flash) * 45%));
-    --_glow-halo-color: light-dark(
+    --_glow-halo: min(100%, calc(var(--_glow-on) * 80% + var(--_glow-flash) * 40%));
+    --_glow-halo-near: light-dark(
       color-mix(in oklab, var(--_glow-c) calc(var(--_glow-halo) * 0.5), transparent),
       color-mix(in oklab, var(--_glow-c) var(--_glow-halo), transparent)
+    );
+    --_glow-halo-far: light-dark(
+      color-mix(in oklab, var(--_glow-c) calc(var(--_glow-halo) * 0.15), transparent),
+      color-mix(in oklab, var(--_glow-c) calc(var(--_glow-halo) * 0.4), transparent)
     );
     --_glow-rest: radial-gradient(
       circle var(--_glow-reach) at var(--glow-x) var(--glow-y),
@@ -82,8 +81,11 @@
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    opacity: calc(max(var(--_glow-vis), var(--_glow-flash)) * var(--_glow-breath));
-    filter: drop-shadow(0 0 2px var(--_glow-halo-color)) drop-shadow(0 0 6px var(--_glow-halo-color)) drop-shadow(0 0 16px var(--_glow-halo-color));
+    opacity: max(var(--_glow-vis), var(--_glow-flash));
+    box-shadow:
+      0 0 3px var(--_glow-halo-near),
+      0 0 12px var(--_glow-halo-far),
+      inset 0 0 8px var(--_glow-halo-far);
     transition:
       --_glow-c var(--sd-motion-move) var(--sd-ease-move),
       --_glow-on var(--sd-motion-move) var(--sd-ease-move),
@@ -114,12 +116,7 @@
       linear-gradient(#000 0 0);
   }
   .sd-glow::after {
-    inset: -1px;
-    border: 3px solid transparent;
-    border-image: var(--_glow-light) 1;
-    background: var(--_glow-wash) padding-box;
-    filter: blur(6px);
-    opacity: calc(var(--sd-glow-bloom, 0.85) + var(--_glow-flash) * 0.6);
+    background: var(--_glow-wash);
   }
 
   .sd-glow[data-sd-glow~="hover"] {
@@ -188,10 +185,10 @@
   }
   @keyframes sd-glow-breathe {
     from {
-      --_glow-breath: 0.4;
+      opacity: 0.4;
     }
     to {
-      --_glow-breath: 1;
+      opacity: 1;
     }
   }
 

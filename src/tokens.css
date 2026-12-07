@@ -215,7 +215,6 @@
 :root,
 [data-theme="ink"] {
   color-scheme: dark;
-  --sd-glow-bloom: 0.85;
   /* A black backdrop, #0a0a0a panels and #191a1d hover. Text has two
      clear levels: neutral white for content, #b8b8b8 for everything
      secondary. Hairlines are solid #262626 so dividers read at a glance. */
@@ -291,7 +290,6 @@
      app is #0f0f0f, content sits on #1a1a1a cards, controls and borders use
      #2e2e2e and #3d3d3d. */
   color-scheme: dark;
-  --sd-glow-bloom: 0.85;
   --sd-canvas: #151515;
   --sd-surface: #1a1a1a;
   --sd-raised: #242424;
@@ -360,7 +358,6 @@
 [data-theme="paper"],
 [data-theme="light"] {
   color-scheme: light;
-  --sd-glow-bloom: 0.3;
   --sd-on-tone: #ffffff;
   --sd-canvas: #ffffff;
   --sd-surface: #f4f4f6;
@@ -431,7 +428,6 @@
 @media (prefers-color-scheme: light) {
   [data-theme="auto"] {
     color-scheme: light;
-    --sd-glow-bloom: 0.3;
     --sd-on-tone: #ffffff;
     --sd-canvas: #ffffff;
     --sd-surface: #f4f4f6;

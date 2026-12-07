@@ -73,6 +73,7 @@ const samples = [
 <div id="card" class="sd-card"></div>
 <div id="off-scale" class="box" style="box-shadow:0 2px 8px #000"></div>
 <div id="glow" class="box" style="box-shadow:0 0 12px var(--sd-accent)"></div>
+<div id="edge-glow" class="box"><span id="edge-glow-halo" class="sd-glow"></span></div>
 <div id="rising" class="box" style="box-shadow:var(--sd-shadow-1);transition:box-shadow 600s linear"></div>
 <div id="drifting" class="box" style="box-shadow:var(--sd-shadow-1);transition:box-shadow 600s linear"></div>
 <div data-sd-check-ignore="shadows"><div id="silent" class="box" style="box-shadow:0 2px 8px #000"></div></div>`,

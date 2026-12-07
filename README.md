@@ -59,7 +59,7 @@ npx signal-design check http://localhost:5173/ --a11y
 
 It fails on corners off the radius scale, blurred shadows off the elevation scale
 (`--sd-shadow-1` to `-4`, `--sd-shadow-control` and the edge shadows
-`--sd-edge-*` pass), text in a weight other than 400
+`--sd-edge-*` pass, and so does an `sd-glow` halo), text in a weight other than 400
 and 500 (600 in the reading face) or in a family that is not a Signal font
 token, a color written by hand (the same in every theme and no `--sd-*` token's value;
 a hex copied from a token passes),
