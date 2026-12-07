@@ -855,6 +855,80 @@
    "script": "// Feed it your own level, for example the RMS of an AnalyserNode frame.\nconst meter = document.getElementById(\"demo-level\");\nfunction setLevel(level) {\n  meter.style.setProperty(\"--level\", level);\n  meter.setAttribute(\"aria-valuenow\", level.toFixed(2));\n}\ndocument.getElementById(\"demo-level-input\").addEventListener(\"input\", (e) => setLevel(Number(e.target.value)));"
   },
   {
+   "id": "arcs-states",
+   "section": "Status",
+   "title": "States",
+   "classes": [
+    "sd-arcs"
+   ],
+   "attributes": [
+    "data-sd-arcs"
+   ],
+   "usage": "<span class=\"sd-arcs\" data-sd-arcs data-state=\"think\" role=\"status\" aria-label=\"Thinking\"> · data-state=\"wait | think | work | search | write | step | parallel | progress | done\" · data-value · data-active",
+   "js": "JS: init() from signal-design/js wires data-sd-arcs.",
+   "html": "<div class=\"grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-x-6 gap-y-10\">\n  <figure class=\"m-0 grid justify-items-center gap-3\">\n    <span class=\"sd-arcs\" style=\"--sd-arcs-size: 96px\" data-sd-arcs=\"\" data-state=\"wait\" role=\"status\" aria-label=\"Loading\"></span>\n    <figcaption><code>wait</code></figcaption>\n  </figure>\n  <figure class=\"m-0 grid justify-items-center gap-3\">\n    <span class=\"sd-arcs\" style=\"--sd-arcs-size: 96px\" data-sd-arcs=\"\" data-state=\"think\" role=\"status\" aria-label=\"Thinking\"></span>\n    <figcaption><code>think</code></figcaption>\n  </figure>\n  <figure class=\"m-0 grid justify-items-center gap-3\">\n    <span class=\"sd-arcs\" style=\"--sd-arcs-size: 96px\" data-sd-arcs=\"\" data-state=\"work\" role=\"status\" aria-label=\"Working\"></span>\n    <figcaption><code>work</code></figcaption>\n  </figure>\n  <figure class=\"m-0 grid justify-items-center gap-3\">\n    <span class=\"sd-arcs\" style=\"--sd-arcs-size: 96px\" data-sd-arcs=\"\" data-state=\"search\" role=\"status\" aria-label=\"Searching\"></span>\n    <figcaption><code>search</code></figcaption>\n  </figure>\n  <figure class=\"m-0 grid justify-items-center gap-3\">\n    <span class=\"sd-arcs\" style=\"--sd-arcs-size: 96px\" data-sd-arcs=\"\" data-state=\"write\" role=\"status\" aria-label=\"Writing\"></span>\n    <figcaption><code>write</code></figcaption>\n  </figure>\n  <figure class=\"m-0 grid justify-items-center gap-3\">\n    <span class=\"sd-arcs\" style=\"--sd-arcs-size: 96px\" data-sd-arcs=\"\" data-state=\"step\" role=\"status\" aria-label=\"Working through steps\"></span>\n    <figcaption><code>step</code></figcaption>\n  </figure>\n  <figure class=\"m-0 grid justify-items-center gap-3\">\n    <span class=\"sd-arcs\" style=\"--sd-arcs-size: 96px\" data-sd-arcs=\"\" data-state=\"parallel\" data-active=\"2\" role=\"status\" aria-label=\"Running in parallel\"></span>\n    <figcaption><code>parallel</code></figcaption>\n  </figure>\n  <figure class=\"m-0 grid justify-items-center gap-3\">\n    <span class=\"sd-arcs\" style=\"--sd-arcs-size: 96px\" data-sd-arcs=\"\" data-state=\"progress\" data-value=\"64\" role=\"progressbar\" aria-label=\"Progress\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"64\"></span>\n    <figcaption><code>progress</code></figcaption>\n  </figure>\n  <figure class=\"m-0 grid justify-items-center gap-3\">\n    <span class=\"sd-arcs\" style=\"--sd-arcs-size: 96px\" data-sd-arcs=\"\" data-state=\"done\" role=\"status\" aria-label=\"Done\"></span>\n    <figcaption><code>done</code></figcaption>\n  </figure>\n</div>"
+  },
+  {
+   "id": "arcs-playground",
+   "section": "Status",
+   "title": "Playground",
+   "classes": [
+    "sd-arcs",
+    "sd-arcs-lg",
+    "sd-check",
+    "sd-check-text",
+    "sd-cluster",
+    "sd-field",
+    "sd-field-label",
+    "sd-seg",
+    "sd-seg-wrap"
+   ],
+   "attributes": [
+    "data-sd-arcs",
+    "data-sd-seg"
+   ],
+   "usage": "data-lines 1 to 6 · data-cuts 1 to 8 · data-value 0 to 100 · data-active · data-paused · data-tone",
+   "js": "JS: init() from signal-design/js wires data-sd-arcs · data-sd-seg.",
+   "html": "<div class=\"grid items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)]\">\n  <div class=\"grid place-items-center p-6\">\n    <span class=\"sd-arcs sd-arcs-lg\" id=\"arcs-play\" data-sd-arcs=\"\" data-state=\"think\" role=\"status\" aria-label=\"Preview\"></span>\n  </div>\n  <div class=\"grid content-start gap-6\">\n    <div class=\"sd-field\">\n      <p class=\"sd-field-label\" id=\"arcs-state-label\">State</p>\n      <div class=\"sd-seg sd-seg-wrap\" data-sd-seg=\"\" role=\"group\" aria-labelledby=\"arcs-state-label\" id=\"arcs-state\">\n        <button type=\"button\" value=\"wait\" aria-pressed=\"false\">wait</button>\n        <button type=\"button\" value=\"think\" aria-pressed=\"true\">think</button>\n        <button type=\"button\" value=\"work\" aria-pressed=\"false\">work</button>\n        <button type=\"button\" value=\"search\" aria-pressed=\"false\">search</button>\n        <button type=\"button\" value=\"write\" aria-pressed=\"false\">write</button>\n        <button type=\"button\" value=\"step\" aria-pressed=\"false\">step</button>\n        <button type=\"button\" value=\"parallel\" aria-pressed=\"false\">parallel</button>\n        <button type=\"button\" value=\"progress\" aria-pressed=\"false\">progress</button>\n        <button type=\"button\" value=\"done\" aria-pressed=\"false\">done</button>\n      </div>\n    </div>\n    <div class=\"grid gap-6 sm:grid-cols-2\">\n      <div class=\"sd-field\">\n        <label class=\"sd-field-label\" for=\"arcs-lines\">Lines</label>\n        <div class=\"flex items-center gap-4\"><input id=\"arcs-lines\" type=\"range\" min=\"1\" max=\"6\" step=\"1\" value=\"3\"><output class=\"tabular-nums\" for=\"arcs-lines\" id=\"arcs-lines-out\">3</output></div>\n      </div>\n      <div class=\"sd-field\">\n        <label class=\"sd-field-label\" for=\"arcs-cuts\">Cuts</label>\n        <div class=\"flex items-center gap-4\"><input id=\"arcs-cuts\" type=\"range\" min=\"1\" max=\"8\" step=\"1\" value=\"3\"><output class=\"tabular-nums\" for=\"arcs-cuts\" id=\"arcs-cuts-out\">3</output></div>\n      </div>\n      <div class=\"sd-field\">\n        <label class=\"sd-field-label\" for=\"arcs-value\">Value</label>\n        <div class=\"flex items-center gap-4\"><input id=\"arcs-value\" type=\"range\" min=\"0\" max=\"100\" step=\"1\" value=\"64\"><output class=\"tabular-nums\" for=\"arcs-value\" id=\"arcs-value-out\">64</output></div>\n      </div>\n      <div class=\"sd-field\">\n        <label class=\"sd-field-label\" for=\"arcs-active\">Active</label>\n        <div class=\"flex items-center gap-4\"><input id=\"arcs-active\" type=\"range\" min=\"0\" max=\"3\" step=\"1\" value=\"3\"><output class=\"tabular-nums\" for=\"arcs-active\" id=\"arcs-active-out\">3</output></div>\n      </div>\n    </div>\n    <div class=\"sd-cluster\">\n      <label class=\"sd-check\"><input type=\"checkbox\" role=\"switch\" id=\"arcs-measured\"><span class=\"sd-check-text\">Send value</span></label>\n      <label class=\"sd-check\"><input type=\"checkbox\" role=\"switch\" id=\"arcs-paused\"><span class=\"sd-check-text\">Paused</span></label>\n    </div>\n    <div class=\"sd-field\">\n      <p class=\"sd-field-label\" id=\"arcs-tone-label\">Tone</p>\n      <div class=\"sd-seg sd-seg-wrap\" data-sd-seg=\"\" role=\"group\" aria-labelledby=\"arcs-tone-label\" id=\"arcs-tone\">\n        <button type=\"button\" value=\"\" aria-pressed=\"true\">none</button>\n        <button type=\"button\" value=\"accent\" aria-pressed=\"false\">accent</button>\n        <button type=\"button\" value=\"success\" aria-pressed=\"false\">success</button>\n        <button type=\"button\" value=\"danger\" aria-pressed=\"false\">danger</button>\n        <button type=\"button\" value=\"warning\" aria-pressed=\"false\">warning</button>\n        <button type=\"button\" value=\"pending\" aria-pressed=\"false\">pending</button>\n        <button type=\"button\" value=\"extra\" aria-pressed=\"false\">extra</button>\n      </div>\n    </div>\n  </div>\n</div>"
+  },
+  {
+   "id": "arcs-run",
+   "section": "Status",
+   "title": "An agent run",
+   "classes": [
+    "sd-arcs",
+    "sd-btn"
+   ],
+   "attributes": [
+    "data-sd-arcs"
+   ],
+   "usage": "data-state · data-tone=\"success\" · aria-label written by your code",
+   "js": "JS: init() from signal-design/js wires data-sd-arcs.",
+   "html": "<div class=\"flex flex-wrap items-center gap-6\">\n  <button class=\"sd-btn\" type=\"button\" id=\"arcs-run-button\">Run agent</button>\n  <span class=\"sd-arcs\" id=\"arcs-run-host\" data-sd-arcs=\"\" data-state=\"wait\" data-paused=\"\" role=\"status\" aria-label=\"Idle\"></span>\n  <p class=\"m-0\" id=\"arcs-run-step\">Idle</p>\n</div>",
+   "script": "const host = document.getElementById(\"arcs-run-host\");\nconst text = document.getElementById(\"arcs-run-step\");\nconst steps = [\n  { state: \"think\", label: \"Reading the failing test\" },\n  { state: \"search\", label: \"Searching the repository\" },\n  { state: \"write\", label: \"Writing the fix\" },\n  { state: \"done\", label: \"Done\", tone: \"success\" },\n];\n\nfunction show({ state, label, tone }) {\n  host.dataset.state = state;\n  host.removeAttribute(\"data-paused\");\n  if (tone) host.dataset.tone = tone;\n  else delete host.dataset.tone;\n  host.setAttribute(\"aria-label\", label);\n  text.textContent = label;\n}\n\ndocument.getElementById(\"arcs-run-button\").addEventListener(\"click\", () => {\n  steps.forEach((step, i) => setTimeout(() => show(step), i * 2400));\n});"
+  },
+  {
+   "id": "arcs-sizes",
+   "section": "Status",
+   "title": "Sizes and inline use",
+   "classes": [
+    "sd-arcs",
+    "sd-arcs-lg",
+    "sd-arcs-sm",
+    "sd-message",
+    "sd-message-author",
+    "sd-message-body",
+    "sd-message-text",
+    "sd-message-time"
+   ],
+   "attributes": [
+    "data-sd-arcs"
+   ],
+   "usage": "sd-arcs-sm (1.25em) · sd-arcs (48px) · sd-arcs-lg (160px) · --sd-arcs-size",
+   "js": "JS: init() from signal-design/js wires data-sd-arcs.",
+   "html": "<article class=\"sd-message max-w-narrow\" style=\"--who: var(--sd-extra)\">\n  <time class=\"sd-message-time\" datetime=\"09:42\">09:42</time>\n  <div class=\"sd-message-body\">\n    <div class=\"sd-message-text\"><b class=\"sd-message-author\">Agent</b><span class=\"sd-arcs sd-arcs-sm\" data-sd-arcs=\"\" data-state=\"think\" role=\"status\" aria-label=\"Thinking\"></span> Thinking</div>\n  </div>\n</article>\n\n<div class=\"flex flex-wrap items-end gap-12\">\n  <figure class=\"m-0 grid justify-items-center gap-3\">\n    <span class=\"sd-arcs\" style=\"--sd-arcs-size: 20px\" data-sd-arcs=\"\" data-state=\"work\" role=\"status\" aria-label=\"Working\"></span>\n    <figcaption><code>20px</code></figcaption>\n  </figure>\n  <figure class=\"m-0 grid justify-items-center gap-3\">\n    <span class=\"sd-arcs\" data-sd-arcs=\"\" data-state=\"work\" role=\"status\" aria-label=\"Working\"></span>\n    <figcaption><code>sd-arcs</code></figcaption>\n  </figure>\n  <figure class=\"m-0 grid justify-items-center gap-3\">\n    <span class=\"sd-arcs sd-arcs-lg\" data-sd-arcs=\"\" data-state=\"work\" data-lines=\"6\" role=\"status\" aria-label=\"Working\"></span>\n    <figcaption><code>sd-arcs-lg</code></figcaption>\n  </figure>\n</div>"
+  },
+  {
    "id": "components-data",
    "section": "Data",
    "title": "Data",

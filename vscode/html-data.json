@@ -210,6 +210,10 @@
    "description": "Zoom button (in, out, reset) acting on the canvas named by aria-controls."
   },
   {
+   "name": "data-sd-arcs",
+   "description": "Mounts arc rings on the host: concentric rings cut into arcs on a canvas that morph between data-state (wait, think, work, search, write, step, parallel, progress, done). Reads data-state, data-value, data-active, data-lines, data-cuts, data-paused and data-tone and writes none; the author sets role and aria-label."
+  },
+  {
    "name": "data-sd-fps",
    "description": "Frame-rate counter; the number goes in a child <b>."
   },
