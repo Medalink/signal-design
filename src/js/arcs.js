@@ -6,9 +6,12 @@
  *
  * The engine reads data-state (wait, think, work, search, write, step,
  * parallel, progress, done), data-value (0 to 100, progress), data-active
- * (running calls, parallel), data-lines (1 to 6), data-cuts (1 to 8) and
- * data-paused from the host and never writes them, nor any ARIA. Size and
- * color come from CSS (--sd-arcs-size, color or --tone).
+ * (running calls, parallel), data-lines (1 to 6), data-cuts (1 to 8), data-line
+ * (flat, bold, hairline, squares, cells, ticks, taper), data-sweep (pinned, spin,
+ * ride) and data-paused from the host and never writes them, nor any ARIA. Size
+ * and color come from CSS: --sd-arcs-size, color or --tone, and, for a color per
+ * ring or a gradient around the rings, --sd-arcs-colors or --sd-arcs-sweep (a
+ * comma list of colors; the sweep wins).
  *
  *   import { mountArcs } from "signal-design/js";
  *   const arcs = mountArcs(host);   // arcs.destroy() on teardown
@@ -33,6 +36,187 @@ const CALL_PACE = [1, 1.4, 0.7, 1.2, 0.9, 1.6];
 
 /** The states a host may name, in the order the engine blends them. */
 export const ARC_STATES = ["wait", "think", "work", "search", "write", "step", "parallel", "progress", "done"];
+
+const SWEEPS = ["pinned", "spin", "ride"];
+const SWEEP_STOPS = 8;
+
+const onGrid = (x, dpr) => Math.round(x * dpr) / dpr;
+const solid = (px, dpr) => Math.max(1 / dpr, onGrid(px, dpr));
+const atX = (c, r, angle) => c + Math.sin(angle) * r;
+const atY = (c, r, angle) => c - Math.cos(angle) * r;
+
+const onArc = { from: 0, to: 0 };
+const lay = { from: 0, to: 0, step: 1, first: 0, last: -1 };
+
+function along(a, lo, hi) {
+  onArc.from = a.dir > 0 ? lo - a.tail : a.tail - hi;
+  onArc.to = a.dir > 0 ? hi - a.tail : a.tail - lo;
+  return onArc;
+}
+
+function lattice(a, r, lo, hi, item, period) {
+  const { from, to } = along(a, lo, hi);
+  const length = a.closed ? TAU * r : a.length * r;
+  const step = a.closed ? length / Math.max(1, Math.round(length / period)) : period;
+  lay.from = Math.max(0, from * r);
+  lay.to = Math.min(length, to * r);
+  lay.step = step;
+  lay.first = Math.max(0, Math.floor((lay.from - item) / step));
+  lay.last = a.closed ? Math.min(Math.round(length / step) - 1, Math.floor(lay.to / step)) : Math.floor(lay.to / step);
+  return lay;
+}
+
+function band(ctx, g, c, r, lo, hi) {
+  ctx.lineWidth = g.stroke;
+  ctx.beginPath();
+  if (hi - lo >= TAU - 1e-6) ctx.arc(c, c, r, 0, TAU);
+  else ctx.arc(c, c, r, lo - HALF_PI, hi - HALF_PI);
+  ctx.stroke();
+}
+
+function dots(ctx, g, c, r, lo, hi, a) {
+  const side = g.stroke;
+  const { from, to, step, first, last } = lattice(a, r, lo, hi, side, side * 2);
+  const room = a.closed ? Infinity : a.length * r;
+  for (let i = first; i <= last; i++) {
+    const start = i * step;
+    const mid = start + side / 2;
+    if (mid < from || mid >= to || start + side > room + 1e-6) continue;
+    const angle = a.tail + (a.dir * mid) / r;
+    ctx.fillRect(onGrid(atX(c, r, angle) - side / 2, g.dpr), onGrid(atY(c, r, angle) - side / 2, g.dpr), side, side);
+  }
+}
+
+function cells(ctx, g, c, r, lo, hi, a) {
+  const cell = g.stroke * 2.4;
+  const { from, to, step, first, last } = lattice(a, r, lo, hi, cell, g.stroke * 3.25);
+  ctx.lineWidth = g.stroke;
+  ctx.beginPath();
+  for (let i = first; i <= last; i++) {
+    const x0 = Math.max(i * step, from);
+    const x1 = Math.min(i * step + cell, to);
+    if (x1 - x0 < 0.05) continue;
+    const a0 = a.tail + (a.dir * (a.dir > 0 ? x0 : x1)) / r - HALF_PI;
+    const a1 = a.tail + (a.dir * (a.dir > 0 ? x1 : x0)) / r - HALF_PI;
+    ctx.moveTo(c + Math.cos(a0) * r, c + Math.sin(a0) * r);
+    ctx.arc(c, c, r, a0, a1);
+  }
+  ctx.stroke();
+}
+
+function ticks(ctx, g, c, r, lo, hi, a) {
+  const width = g.stroke;
+  const half = g.pitch * 0.275;
+  const { from, to, step, first, last } = lattice(a, r, lo, hi, width, Math.max(3, g.s / 22));
+  const room = a.closed ? Infinity : a.length * r;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  for (let i = first; i <= last; i++) {
+    const start = i * step;
+    const mid = start + width / 2;
+    if (mid < from || mid >= to || start + width > room + 1e-6) continue;
+    const angle = a.tail + (a.dir * mid) / r;
+    ctx.moveTo(atX(c, r - half, angle), atY(c, r - half, angle));
+    ctx.lineTo(atX(c, r + half, angle), atY(c, r + half, angle));
+  }
+  ctx.stroke();
+}
+
+function taper(ctx, g, c, r, lo, hi, a) {
+  if (a.closed) return band(ctx, g, c, r, lo, hi);
+  const { from, to } = along(a, lo, hi);
+  for (let q = 0; q < TAIL_STEPS.length; q++) {
+    const x0 = Math.max((a.length * (TAIL_STEPS.length - 1 - q)) / TAIL_STEPS.length, from);
+    const x1 = Math.min((a.length * (TAIL_STEPS.length - q)) / TAIL_STEPS.length, to);
+    if (x1 - x0 <= 0 || (x1 - x0) * r < 0.05) continue;
+    const a0 = a.tail + a.dir * (a.dir > 0 ? x0 : x1);
+    const a1 = a.tail + a.dir * (a.dir > 0 ? x1 : x0);
+    ctx.lineWidth = solid(g.stroke * (1 - q / TAIL_STEPS.length), g.dpr);
+    ctx.beginPath();
+    ctx.arc(c, c, r, a0 - HALF_PI, a1 - HALF_PI);
+    ctx.stroke();
+  }
+}
+
+const LINES = {
+  flat: {
+    size(s, dpr, g) {
+      g.stroke = Math.max(1, onGrid(s / 72, dpr));
+      g.pitch = Math.max(g.stroke * 3, s * 0.075);
+      g.reach = g.stroke / 2;
+    },
+    span: band,
+  },
+  bold: {
+    size(s, dpr, g) {
+      g.stroke = onGrid(Math.max(2, s / 22), dpr);
+      g.pitch = g.stroke * 2;
+      g.reach = g.stroke / 2;
+    },
+    span: band,
+  },
+  hairline: {
+    size(s, dpr, g) {
+      g.stroke = 1;
+      g.pitch = Math.max(4, s * 0.05);
+      g.reach = 0.5;
+    },
+    span: band,
+  },
+  squares: {
+    upright: true,
+    size(s, dpr, g) {
+      g.stroke = onGrid(Math.max(2, s / 36), dpr);
+      g.pitch = Math.max(g.stroke * 2.5, s * 0.075);
+      g.reach = g.stroke / 2;
+    },
+    span: dots,
+  },
+  cells: {
+    size(s, dpr, g) {
+      g.stroke = onGrid(Math.max(2, s / 36), dpr);
+      g.pitch = Math.max(g.stroke * 2.5, s * 0.075);
+      g.reach = g.stroke / 2;
+    },
+    span: cells,
+  },
+  ticks: {
+    size(s, dpr, g) {
+      g.stroke = Math.max(1, onGrid(s / 72, dpr));
+      g.pitch = Math.max(g.stroke * 4, s * 0.09);
+      g.reach = g.pitch * 0.275;
+    },
+    span: ticks,
+  },
+  taper: {
+    size(s, dpr, g) {
+      g.stroke = onGrid(Math.max(1, s / 26), dpr);
+      g.pitch = Math.max(g.stroke * 2.5, s * 0.075);
+      g.reach = g.stroke / 2;
+    },
+    span: taper,
+  },
+};
+
+/** The line styles a host may name in data-line. */
+export const ARC_LINES = Object.keys(LINES);
+
+function splitColors(raw) {
+  const out = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i <= raw.length; i++) {
+    const ch = raw[i];
+    if (ch === "(") depth++;
+    else if (ch === ")") depth--;
+    else if (i === raw.length || (ch === "," && depth === 0)) {
+      const part = raw.slice(start, i).trim();
+      if (part) out.push(part);
+      start = i + 1;
+    }
+  }
+  return out;
+}
 
 const REDUCED_MOTION_CLOCK = [0.1, 0.1, 0.25, 1.4, 0.25, 0.12, 0.35, 0.2, 0.1];
 
@@ -199,7 +383,7 @@ export function mountArcs(host) {
   const reducedQuery = matchMedia("(prefers-reduced-motion: reduce)");
   const schemeQuery = matchMedia("(prefers-color-scheme: dark)");
 
-  const want = { state: 0, value: null, active: null, lines: 3, cuts: 3, paused: false };
+  const want = { state: 0, value: null, active: null, lines: 3, cuts: 3, paused: false, line: "flat", sweep: "pinned" };
   const weights = ARC_STATES.map((_, i) => new Glide(i === 0 ? 1 : 0, move));
   const rings = new Glide(3, move);
   const rate = new Glide(1, move);
@@ -223,26 +407,100 @@ export function mountArcs(host) {
   let last = 0;
   let colorUntil = 0;
   let destroyed = false;
-  const geometry = { s: 0, dpr: 1, stroke: 1, pitch: 3, outer: 0 };
+  const geometry = { s: 0, dpr: 1, stroke: 1, pitch: 3, reach: 0.5, outer: 0 };
+  const shape = { tail: 0, length: 0, dir: 1, closed: false, rot: 0 };
+  const paint = { colors: "", sweep: "", size: 0, host: "", nth: [], stops: null, gradient: null };
+  const mixProbe = getComputedStyle(canvas);
 
   function measure() {
     const dpr = Math.min(3, window.devicePixelRatio || 1);
     const s = size;
-    const stroke = Math.max(1, Math.round((s / 72) * dpr) / dpr);
-    const pitch = Math.max(stroke * 3, s * 0.075);
-    const outer = s / 2 - stroke / 2;
     geometry.s = s;
     geometry.dpr = dpr;
-    geometry.stroke = stroke;
-    geometry.pitch = pitch;
+    LINES[want.line].size(s, dpr, geometry);
+    const { pitch } = geometry;
+    const outer = s / 2 - geometry.reach;
     geometry.outer = outer;
     let count = 0;
     while (count < MAX_LINES && outer - count * pitch >= s * FLOOR) count++;
     fit = Math.max(1, count);
   }
 
+  function mixed(a, b, t) {
+    canvas.style.color = `color-mix(in oklch, ${a} ${Math.round((1 - t) * 100)}%, ${b})`;
+    const out = canvas.style.color ? mixProbe.color : a;
+    canvas.style.color = "";
+    return out;
+  }
+
+  function sweepStops(list) {
+    const ring = [...list, list[0]];
+    const count = list.length;
+    const offsets = [];
+    const colors = [];
+    for (let i = 0; i < count; i++) {
+      for (let k = 0; k < SWEEP_STOPS; k++) {
+        const t = k / SWEEP_STOPS;
+        offsets.push((i + t) / count);
+        colors.push(k === 0 || ring[i] === ring[i + 1] ? ring[i] : mixed(ring[i], ring[i + 1], t));
+      }
+    }
+    offsets.push(1);
+    colors.push(ring[count]);
+    return { offsets, colors };
+  }
+
+  function conic(stops, start) {
+    const g = ctx.createConicGradient(start, size / 2, size / 2);
+    for (let i = 0; i < stops.offsets.length; i++) g.addColorStop(stops.offsets[i], stops.colors[i]);
+    return g;
+  }
+
+  function rebuildPaint(colors, sweep) {
+    paint.colors = colors;
+    paint.sweep = sweep;
+    paint.size = size;
+    paint.nth = splitColors(colors);
+    paint.stops = paint.gradient = null;
+    const list = splitColors(sweep);
+    if (!list.length) return;
+    if (typeof ctx.createConicGradient !== "function") {
+      paint.nth = list;
+      return;
+    }
+    for (const stops of [sweepStops(list), { offsets: list.map((_, i) => i / list.length).concat(1), colors: [...list, list[0]] }]) {
+      try {
+        paint.gradient = conic(stops, -HALF_PI);
+        paint.stops = stops;
+        return;
+      } catch {
+        paint.gradient = null;
+      }
+    }
+  }
+
+  function readPaint() {
+    paint.host = style.color;
+    const colors = style.getPropertyValue("--sd-arcs-colors").trim();
+    const sweep = style.getPropertyValue("--sd-arcs-sweep").trim();
+    if (colors !== paint.colors || sweep !== paint.sweep || size !== paint.size) rebuildPaint(colors, sweep);
+  }
+
+  function ringPaint(j, turn) {
+    if (paint.gradient) return turn && LINES[want.line].upright ? conic(paint.stops, turn - HALF_PI) : paint.gradient;
+    return paint.nth.length ? paint.nth[j % paint.nth.length] : paint.host;
+  }
+
+  function sweepTurn(p) {
+    if (!paint.gradient || want.sweep === "pinned") return 0;
+    if (want.sweep === "ride") return p.turn;
+    return reduced ? 0 : clocks.c * TAU;
+  }
+
   function read() {
     const d = host.dataset;
+    want.line = ARC_LINES.includes(d.line) ? d.line : "flat";
+    want.sweep = SWEEPS.includes(d.sweep) ? d.sweep : "pinned";
     want.state = Math.max(0, ARC_STATES.indexOf(d.state));
     want.lines = Math.round(number(d.lines, 1, MAX_LINES, 3));
     const cuts = Math.round(number(d.cuts, 1, 8, 3));
@@ -265,6 +523,7 @@ export function mountArcs(host) {
   }
 
   function aim(cuts, snap) {
+    measure();
     if (!snap && cuts === shownCuts) anchorEntering(want.state);
     const done = ARC_STATES[want.state] === "done";
     const target = want.paused || done || reduced ? 0 : 1;
@@ -367,10 +626,7 @@ export function mountArcs(host) {
   function arc(c, r, lo, hi, alpha) {
     if (alpha < 0.004 || (hi - lo) * r < 0.05) return;
     ctx.globalAlpha = alpha;
-    ctx.beginPath();
-    if (hi - lo >= TAU - 1e-6) ctx.arc(c, c, r, 0, TAU);
-    else ctx.arc(c, c, r, lo - HALF_PI, hi - HALF_PI);
-    ctx.stroke();
+    LINES[want.line].span(ctx, geometry, c, r, lo - shape.rot, hi - shape.rot, shape);
   }
 
   function strokeSpan(c, r, lo, hi, alpha, litFrom, litTo) {
@@ -401,59 +657,83 @@ export function mountArcs(host) {
     }
   }
 
+  function drawRing(c, r, j, p, alpha, cuts, seg) {
+    const dir = j % 2 ? -1 : 1;
+    const close = clamp01(p.close);
+    const gap = seg * GAP * (1 - close);
+    const length = clamp01(p.span) * (seg - gap);
+    const litFrom = clamp01(p.litFrom);
+    const litTo = clamp01(p.litTo);
+    const flat = p.tail < 1e-3;
+    shape.dir = dir;
+    if (flat && close >= 0.985 && p.span >= 0.999) {
+      shape.closed = true;
+      shape.tail = -shape.rot;
+      shape.length = TAU;
+      shape.dir = 1;
+      strokeSpan(c, r, 0, TAU, alpha, litFrom, litTo);
+      return;
+    }
+    shape.closed = false;
+    shape.length = length;
+    for (let i = 0; i < cuts; i++) {
+      const tail = (j * seg) / 2 + p.turn + i * seg + (dir * gap) / 2;
+      shape.tail = tail - shape.rot;
+      if (flat) {
+        const end = tail + dir * length;
+        strokeSpan(c, r, Math.min(tail, end), Math.max(tail, end), alpha, litFrom, litTo);
+        continue;
+      }
+      for (let k = 0; k < TAIL_STEPS.length; k++) {
+        const a = tail + (dir * length * (TAIL_STEPS.length - k - 1)) / TAIL_STEPS.length;
+        const b = tail + (dir * length * (TAIL_STEPS.length - k)) / TAIL_STEPS.length;
+        const piece = alpha * (1 - clamp01(p.tail) * (1 - TAIL_STEPS[k]));
+        strokeSpan(c, r, Math.min(a, b), Math.max(a, b), piece, litFrom, litTo);
+      }
+    }
+  }
+
   function drawLayer(cuts, layerFade) {
     const { s, dpr, outer, pitch } = geometry;
     const c = s / 2;
     const seg = TAU / cuts;
     ring.seg = seg;
     const shown = rings.x;
+    const upright = LINES[want.line].upright === true;
     for (let j = 0; j < MAX_LINES; j++) {
       const presence = clamp01(shown - j);
       if (presence <= 0) break;
       const r = Math.round((outer - j * pitch) * dpr * 2) / (dpr * 2);
       if (r < s * FLOOR) break;
       const p = blend(j);
-      const dir = j % 2 ? -1 : 1;
       const base = 1 - 0.55 * Math.min(1, j / Math.max(shown - 1, 1));
       const alpha = (base + (1 - base) * clamp01(p.lift)) * (1 - 0.35 * clamp01(p.dim)) * presence * layerFade;
-      const close = clamp01(p.close);
-      const gap = seg * GAP * (1 - close);
-      const length = clamp01(p.span) * (seg - gap);
-      const litFrom = clamp01(p.litFrom);
-      const litTo = clamp01(p.litTo);
-      const flat = p.tail < 1e-3;
-      if (flat && close >= 0.985 && p.span >= 0.999) {
-        strokeSpan(c, r, 0, TAU, alpha, litFrom, litTo);
-        continue;
+      const turn = sweepTurn(p);
+      ctx.strokeStyle = ctx.fillStyle = ringPaint(j, turn);
+      const rotated = turn !== 0 && !upright;
+      shape.rot = rotated ? turn : 0;
+      if (rotated) {
+        ctx.save();
+        ctx.translate(c, c);
+        ctx.rotate(turn);
+        ctx.translate(-c, -c);
       }
-      for (let i = 0; i < cuts; i++) {
-        const tail = (j * seg) / 2 + p.turn + i * seg + (dir * gap) / 2;
-        if (flat) {
-          const end = tail + dir * length;
-          strokeSpan(c, r, Math.min(tail, end), Math.max(tail, end), alpha, litFrom, litTo);
-          continue;
-        }
-        for (let k = 0; k < TAIL_STEPS.length; k++) {
-          const a = tail + (dir * length * (TAIL_STEPS.length - k - 1)) / TAIL_STEPS.length;
-          const b = tail + (dir * length * (TAIL_STEPS.length - k)) / TAIL_STEPS.length;
-          const piece = alpha * (1 - clamp01(p.tail) * (1 - TAIL_STEPS[k]));
-          strokeSpan(c, r, Math.min(a, b), Math.max(a, b), piece, litFrom, litTo);
-        }
-      }
+      drawRing(c, r, j, p, alpha, cuts, seg);
+      if (rotated) ctx.restore();
     }
+    shape.rot = 0;
   }
 
   function draw() {
     if (!ctx || size <= 0) return;
     measure();
-    const { s, dpr, stroke: width } = geometry;
+    readPaint();
+    const { s, dpr } = geometry;
     const px = Math.round(s * dpr);
     if (canvas.width !== px) canvas.width = canvas.height = px;
     ctx.setTransform(px / s, 0, 0, px / s, 0, 0);
     ctx.clearRect(0, 0, s, s);
-    ctx.lineWidth = width;
     ctx.lineCap = "butt";
-    ctx.strokeStyle = style.color;
     if (steady()) alignShifts();
     drawLayer(shownCuts, fadingCuts ? fade.x : 1);
     if (fadingCuts) drawLayer(fadingCuts, 1 - fade.x);
@@ -531,7 +811,7 @@ export function mountArcs(host) {
   aim(read(), true);
   resize.observe(host);
   intersect.observe(host);
-  attributes.observe(host, { attributes: true, attributeFilter: ["data-state", "data-value", "data-active", "data-lines", "data-cuts", "data-paused", "data-tone"] });
+  attributes.observe(host, { attributes: true, attributeFilter: ["data-state", "data-value", "data-active", "data-lines", "data-cuts", "data-paused", "data-tone", "data-line", "data-sweep", "style", "class"] });
   host.addEventListener("transitionrun", onColor);
   document.addEventListener("sd:theme", onWake);
   document.addEventListener("visibilitychange", onWake);

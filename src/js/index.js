@@ -49,7 +49,7 @@ export { mountStream, ALERT_KINDS } from "./broadcast.js";
 export { mountFeed } from "./feed.js";
 export { mountMachine, defineKind, machineKinds } from "./machine.js";
 export { mountGlobe, getGlobe } from "./globe.js";
-export { mountArcs, initArcs, ARC_STATES } from "./arcs.js";
+export { mountArcs, initArcs, ARC_STATES, ARC_LINES } from "./arcs.js";
 export { mountLivingTable } from "./living-table.js";
 export { setExpanded } from "./controls.js";
 export { setTheme, getTheme, restoreTheme, cycleTheme, THEMES } from "./theme.js";

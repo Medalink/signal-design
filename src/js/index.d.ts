@@ -476,13 +476,20 @@ export function getGlobe(canvas: HTMLCanvasElement): GlobeMount | undefined;
 export type ArcState = "wait" | "think" | "work" | "search" | "write" | "step" | "parallel" | "progress" | "done";
 /** Every state the rings can show, in the order the engine blends them. */
 export const ARC_STATES: readonly ArcState[];
+export type ArcLine = "flat" | "bold" | "hairline" | "squares" | "cells" | "ticks" | "taper";
+/** Every line style a host may name in `data-line`. */
+export const ARC_LINES: readonly ArcLine[];
+/** How a `--sd-arcs-sweep` gradient moves: `pinned` stays put, `spin` turns at the base pace, `ride` turns with each ring's arcs. */
+export type ArcSweep = "pinned" | "spin" | "ride";
 export interface ArcsMount {
   /** Stops the loop, disconnects every observer and listener, and removes the canvas. */
   destroy(): void;
 }
 /**
  * Draws rings on a host element and follows its attributes: `data-state`, `data-value`, `data-active`, `data-lines`,
- * `data-cuts`, `data-paused`. Reads them and never writes them, nor any ARIA. Mounting twice returns the same handle.
+ * `data-cuts`, `data-paused`, `data-line` and `data-sweep`, and its custom properties `--sd-arcs-colors` (one color per
+ * ring, cycling from the outer ring) and `--sd-arcs-sweep` (a gradient around the rings; wins over the colors).
+ * Reads them and never writes them, nor any ARIA. Mounting twice returns the same handle.
  */
 export function mountArcs(host: HTMLElement): ArcsMount;
 /** Mounts every `[data-sd-arcs]` under `root`, then the ones added later. `init()` calls it. */
