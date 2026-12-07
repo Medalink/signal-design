@@ -1,0 +1,62 @@
+/** The doc sections of lib-arcs.html: see page-docs/index.js. */
+export default {
+  when: [
+    "Work that is running with no known end: a model thinking, a search, a build, a deploy.",
+    "Work whose kind matters. The motion says whether it is waiting, thinking, working, searching, writing or stepping through a plan.",
+    "Several calls running at once, one ring per call, closing as each finishes.",
+    "Measurable progress that still needs to fit beside a line of text.",
+  ],
+  notWhen: [
+    "A plain bar toward a known amount: <code>sd-progress</code> says it with less.",
+    "Someone typing: <code>sd-typing</code> is the conversation's own mark.",
+    "Loading a layout that has a known shape: <code>sd-skeleton</code> holds the space.",
+  ],
+  usage: "&lt;span class=\"sd-arcs\" data-sd-arcs data-state=\"think\" role=\"status\" aria-label=\"Thinking\"&gt;&lt;/span&gt;\n\n&lt;script type=\"module\"&gt;\n  import { init } from \"signal-design/js\";\n  init();\n&lt;/script&gt;\n\n// Change what it shows by writing the attribute and the name.\nhost.dataset.state = \"search\";\nhost.setAttribute(\"aria-label\", \"Searching\");",
+  api: [
+    { name: "sd-arcs", type: "class", desc: "The host: an inline square, 48px by default, in the text color or <code>--tone</code>. The engine adds the canvas." },
+    { name: "sd-arcs-sm", type: "class", desc: "1.25em, to sit beside text." },
+    { name: "sd-arcs-lg", type: "class", desc: "160px." },
+    { name: "data-sd-arcs", type: "attribute", desc: "<code>init()</code> mounts the host. Leave it out when React or your own code calls <code>mountArcs()</code>." },
+    { name: "data-state", type: "attribute", def: "wait", desc: "<code>wait</code>, <code>think</code>, <code>work</code>, <code>search</code>, <code>write</code>, <code>step</code>, <code>parallel</code>, <code>progress</code> or <code>done</code>. An unknown or missing value is <code>wait</code>." },
+    { name: "data-value", type: "attribute", desc: "0 to 100, the scale of <code>--value</code> on <code>sd-progress</code>. Only <code>progress</code> reads it. Without it the ring fills and empties in a loop." },
+    { name: "data-active", type: "attribute", desc: "0 up to the line count. Only <code>parallel</code> reads it: calls still running, counted inward from the outer ring. Rings past it have finished and close. Without it every call runs." },
+    { name: "data-lines", type: "attribute", def: "3", desc: "1 to 6 rings. A ring that would fall inside 18% of the size is not drawn, so a 20px host shows 2 and a 160px host shows 5." },
+    { name: "data-cuts", type: "attribute", def: "3", desc: "1 to 8 arcs per ring. A change fades the old arcs out while the new ones fade in." },
+    { name: "data-paused", type: "attribute", desc: "The clock coasts to a stop on the current frame. Removing it eases back up." },
+    { name: "data-tone", type: "attribute", desc: "Any tone. It colors the arcs through <code>--tone</code>." },
+    { name: "mountArcs(host)", type: "function", desc: "Mounts one host without <code>init()</code> and returns <code>{ destroy() }</code>. Mounting twice returns the same handle." },
+    { name: "initArcs(root)", type: "function", desc: "Mounts every <code>[data-sd-arcs]</code> under <code>root</code>, and the ones added later. A mount whose host leaves the document is destroyed. <code>init()</code> calls it." },
+    { name: "ARC_STATES", type: "property", desc: "The nine state names." },
+    { name: "--sd-arcs-size", type: "token", def: "48px", desc: "Width and height of the host." },
+    { name: "--tone, --sd-fg", type: "token", desc: "The arcs take the host's computed color: <code>--tone</code> when a tone is set, otherwise <code>--sd-fg</code>." },
+    { name: "--sd-motion-move, --sd-motion-fast", type: "token", desc: "Read once at mount: 200ms for blends, ring count, value, active count and pause, 120ms for the cut-count cross-fade." },
+  ],
+  a11y: [
+    "The host is <code>role=\"status\"</code> with an <code>aria-label</code>. For <code>progress</code> with a known value use <code>role=\"progressbar\"</code> with <code>aria-valuenow</code>, <code>aria-valuemin=\"0\"</code> and <code>aria-valuemax=\"100\"</code>.",
+    "Name what is running: \"Searching\", not \"Loading\". When the state changes, change the <code>aria-label</code> in the same step. The engine never writes ARIA or any attribute.",
+    "The canvas is <code>aria-hidden</code>. The drawing carries nothing a screen reader needs.",
+    "Say the outcome in text as well: a line beside the rings that names the step is enough.",
+  ],
+  motion: [
+    "One clock turns the outer ring once every 3 seconds. Each state is a motion of its own, and the drawing blends them by weight, so a state change morphs from one motion into the next on <code>--sd-motion-move</code> instead of jumping.",
+    "<code>done</code> and <code>data-paused</code> bring the clock to a stop over the same 200ms. Resuming takes twice as long, so the rings wind back up.",
+    "A finished <code>parallel</code> call stops where it is and its ring closes; the boundary ring closes part of the way while the count changes.",
+    "The drawing sleeps while the host is off screen, while the tab is hidden, and once it has settled with the clock stopped.",
+    "Under <code>prefers-reduced-motion</code> each state holds one frame (tails visible for <code>think</code>, arcs part-written for <code>write</code>, the lit part for <code>progress</code>), and every change snaps. No loop runs.",
+  ],
+  responsive: [
+    "The host is a square of <code>--sd-arcs-size</code>; the stroke is 1 device pixel per 72 CSS pixels, never under 1, so a small host stays crisp and a large one gets heavier lines.",
+    "The canvas follows the host with a <code>ResizeObserver</code> and the device pixel ratio, capped at 3.",
+  ],
+  notes: [
+    "The arcs are flat strokes with square ends in the host's color; opacity steps from the outer ring to the inner one, and a tail is four flat bands, never a gradient.",
+    "Each ring rests half an arc on from the ring outside it, and even rings (counting from the outer one) turn clockwise, odd rings counter-clockwise.",
+    "The host's width and height never change when the engine mounts, so a loader beside text causes no layout shift.",
+  ],
+  related: [
+    "feedback",
+    "level",
+    "messages",
+    "art",
+  ],
+};

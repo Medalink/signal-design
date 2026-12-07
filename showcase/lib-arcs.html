@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="arcs-states">
+      <h2 class="sd-label">States</h2>
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-x-6 gap-y-10">
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="wait" role="status" aria-label="Loading"></span>
+          <figcaption><code>wait</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="think" role="status" aria-label="Thinking"></span>
+          <figcaption><code>think</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="work" role="status" aria-label="Working"></span>
+          <figcaption><code>work</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="search" role="status" aria-label="Searching"></span>
+          <figcaption><code>search</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="write" role="status" aria-label="Writing"></span>
+          <figcaption><code>write</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="step" role="status" aria-label="Working through steps"></span>
+          <figcaption><code>step</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="parallel" data-active="2" role="status" aria-label="Running in parallel"></span>
+          <figcaption><code>parallel</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="progress" data-value="64" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64"></span>
+          <figcaption><code>progress</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 96px" data-sd-arcs data-state="done" role="status" aria-label="Done"></span>
+          <figcaption><code>done</code></figcaption>
+        </figure>
+      </div>
+      <p class="demo-usage"><code>&lt;span class="sd-arcs" data-sd-arcs data-state="think" role="status" aria-label="Thinking"&gt;</code> · <code>data-state="wait | think | work | search | write | step | parallel | progress | done"</code> · <code>data-value</code> · <code>data-active</code></p>
+    </div>
+
+    <div class="demo-block" id="arcs-playground">
+      <h2 class="sd-label">Playground</h2>
+      <div class="grid items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)]">
+        <div class="grid place-items-center p-6">
+          <span class="sd-arcs sd-arcs-lg" id="arcs-play" data-sd-arcs data-state="think" role="status" aria-label="Preview"></span>
+        </div>
+        <div class="grid content-start gap-6">
+          <div class="sd-field">
+            <p class="sd-field-label" id="arcs-state-label">State</p>
+            <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="arcs-state-label" id="arcs-state">
+              <button type="button" value="wait" aria-pressed="false">wait</button>
+              <button type="button" value="think" aria-pressed="true">think</button>
+              <button type="button" value="work" aria-pressed="false">work</button>
+              <button type="button" value="search" aria-pressed="false">search</button>
+              <button type="button" value="write" aria-pressed="false">write</button>
+              <button type="button" value="step" aria-pressed="false">step</button>
+              <button type="button" value="parallel" aria-pressed="false">parallel</button>
+              <button type="button" value="progress" aria-pressed="false">progress</button>
+              <button type="button" value="done" aria-pressed="false">done</button>
+            </div>
+          </div>
+          <div class="grid gap-6 sm:grid-cols-2">
+            <div class="sd-field">
+              <label class="sd-field-label" for="arcs-lines">Lines</label>
+              <div class="flex items-center gap-4"><input id="arcs-lines" type="range" min="1" max="6" step="1" value="3"><output class="tabular-nums" for="arcs-lines" id="arcs-lines-out">3</output></div>
+            </div>
+            <div class="sd-field">
+              <label class="sd-field-label" for="arcs-cuts">Cuts</label>
+              <div class="flex items-center gap-4"><input id="arcs-cuts" type="range" min="1" max="8" step="1" value="3"><output class="tabular-nums" for="arcs-cuts" id="arcs-cuts-out">3</output></div>
+            </div>
+            <div class="sd-field">
+              <label class="sd-field-label" for="arcs-value">Value</label>
+              <div class="flex items-center gap-4"><input id="arcs-value" type="range" min="0" max="100" step="1" value="64"><output class="tabular-nums" for="arcs-value" id="arcs-value-out">64</output></div>
+            </div>
+            <div class="sd-field">
+              <label class="sd-field-label" for="arcs-active">Active</label>
+              <div class="flex items-center gap-4"><input id="arcs-active" type="range" min="0" max="3" step="1" value="3"><output class="tabular-nums" for="arcs-active" id="arcs-active-out">3</output></div>
+            </div>
+          </div>
+          <div class="sd-cluster">
+            <label class="sd-check"><input type="checkbox" role="switch" id="arcs-measured"><span class="sd-check-text">Send value</span></label>
+            <label class="sd-check"><input type="checkbox" role="switch" id="arcs-paused"><span class="sd-check-text">Paused</span></label>
+          </div>
+          <div class="sd-field">
+            <p class="sd-field-label" id="arcs-tone-label">Tone</p>
+            <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="arcs-tone-label" id="arcs-tone">
+              <button type="button" value="" aria-pressed="true">none</button>
+              <button type="button" value="accent" aria-pressed="false">accent</button>
+              <button type="button" value="success" aria-pressed="false">success</button>
+              <button type="button" value="danger" aria-pressed="false">danger</button>
+              <button type="button" value="warning" aria-pressed="false">warning</button>
+              <button type="button" value="pending" aria-pressed="false">pending</button>
+              <button type="button" value="extra" aria-pressed="false">extra</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="demo-usage"><code>data-lines</code> 1 to 6 · <code>data-cuts</code> 1 to 8 · <code>data-value</code> 0 to 100 · <code>data-active</code> · <code>data-paused</code> · <code>data-tone</code></p>
+    </div>
+
+    <div class="demo-block" id="arcs-run">
+      <h2 class="sd-label">An agent run</h2>
+      <div class="flex flex-wrap items-center gap-6">
+        <button class="sd-btn" type="button" id="arcs-run-button">Run agent</button>
+        <span class="sd-arcs" id="arcs-run-host" data-sd-arcs data-state="wait" data-paused role="status" aria-label="Idle"></span>
+        <p class="m-0" id="arcs-run-step">Idle</p>
+      </div>
+      <script type="text/plain" data-demo-js>
+const host = document.getElementById("arcs-run-host");
+const text = document.getElementById("arcs-run-step");
+const steps = [
+  { state: "think", label: "Reading the failing test" },
+  { state: "search", label: "Searching the repository" },
+  { state: "write", label: "Writing the fix" },
+  { state: "done", label: "Done", tone: "success" },
+];
+
+function show({ state, label, tone }) {
+  host.dataset.state = state;
+  host.removeAttribute("data-paused");
+  if (tone) host.dataset.tone = tone;
+  else delete host.dataset.tone;
+  host.setAttribute("aria-label", label);
+  text.textContent = label;
+}
+
+document.getElementById("arcs-run-button").addEventListener("click", () => {
+  steps.forEach((step, i) => setTimeout(() => show(step), i * 2400));
+});
+      </script>
+      <p class="demo-usage"><code>data-state</code> · <code>data-tone="success"</code> · <code>aria-label</code> written by your code</p>
+    </div>
+
+    <div class="demo-block" id="arcs-sizes">
+      <h2 class="sd-label">Sizes and inline use</h2>
+      <article class="sd-message max-w-narrow" style="--who: var(--sd-extra)">
+        <time class="sd-message-time" datetime="09:42">09:42</time>
+        <div class="sd-message-body">
+          <div class="sd-message-text"><b class="sd-message-author">Agent</b><span class="sd-arcs sd-arcs-sm" data-sd-arcs data-state="think" role="status" aria-label="Thinking"></span> Thinking</div>
+        </div>
+      </article>
+      <div class="flex flex-wrap items-end gap-12">
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" style="--sd-arcs-size: 20px" data-sd-arcs data-state="work" role="status" aria-label="Working"></span>
+          <figcaption><code>20px</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs" data-sd-arcs data-state="work" role="status" aria-label="Working"></span>
+          <figcaption><code>sd-arcs</code></figcaption>
+        </figure>
+        <figure class="m-0 grid justify-items-center gap-3">
+          <span class="sd-arcs sd-arcs-lg" data-sd-arcs data-state="work" data-lines="6" role="status" aria-label="Working"></span>
+          <figcaption><code>sd-arcs-lg</code></figcaption>
+        </figure>
+      </div>
+      <p class="demo-usage"><code>sd-arcs-sm</code> (1.25em) · <code>sd-arcs</code> (48px) · <code>sd-arcs-lg</code> (160px) · <code>--sd-arcs-size</code></p>
+    </div>
+</body>
+</html>

@@ -226,6 +226,8 @@ const SPECIMENS = {
   <input id="level" type="range" min="0" max="100" value="60" data-wall-level-input>
 </div>`,
 
+  arcs: () => `<span class="sd-arcs" data-sd-arcs data-state="think" role="status" aria-label="Thinking"></span>`,
+
   /* ---- Data ---- */
   stats: () => `<div class="grid gap-4">
   <div class="grid gap-4 grid-cols-3">

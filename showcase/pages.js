@@ -61,6 +61,7 @@ const library = [
         { id: "avatars", title: "Avatars", summary: "Square pictures and initials in every size, with presence, status, and counts." },
         { id: "feedback", title: "Feedback", summary: "Callouts, notes, progress, skeletons, checks, empty states, and toasts." },
         { id: "level", title: "Level meter", summary: "A live level from one custom property." },
+        { id: "arcs", title: "Arc rings", summary: "Concentric rings that show what running work is doing and morph between states." },
       ]),
       group("Data", [
         { id: "stats", title: "Stats and tables", summary: "Stats, numbers, tables, and key-value lists." },
