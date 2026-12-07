@@ -1,14 +1,15 @@
 /**
  * Arc rings (`signal-design/js` arcs) drawn by React: the span carries the state as `data-*` and ARIA, and
  * `mountArcs()` draws the rings inside it. No init() and no `data-sd-arcs`. The name is `label`, or the
- * `arcs.<state>` label; a `progress` with a `value` is a progressbar, every other state a status.
+ * `arcs.<state>` label; a `progress` with a `value` is a progressbar, every other state a status. `line`,
+ * `sweepMode`, `colors` and `sweep` render `data-line`, `data-sweep`, `--sd-arcs-colors` and `--sd-arcs-sweep`.
  */
 import { createElement as h, useEffect, useRef } from "react";
 import { ARC_STATES, mountArcs } from "../js/arcs.js";
 import { getLabel } from "../js/labels.js";
 import { cx } from "./util.js";
 
-export function Arcs({ state = "wait", lines, cuts, value, active, paused, tone, size = "md", label, className, style, ...props }) {
+export function Arcs({ state = "wait", lines, cuts, value, active, paused, line, colors, sweep, sweepMode, tone, size = "md", label, className, style, ...props }) {
   const ref = useRef(null);
   useEffect(() => {
     const mount = mountArcs(ref.current);
@@ -16,11 +17,16 @@ export function Arcs({ state = "wait", lines, cuts, value, active, paused, tone,
   }, []);
   const known = ARC_STATES.includes(state) ? state : "wait";
   const measured = known === "progress" && value != null;
+  const painted = colors?.length || sweep?.length;
   return h("span", {
     ref,
     className: cx("sd-arcs", size !== "md" && `sd-arcs-${size}`, className),
-    style,
+    style: painted
+      ? { ...style, ...(colors?.length && { "--sd-arcs-colors": colors.join(", ") }), ...(sweep?.length && { "--sd-arcs-sweep": sweep.join(", ") }) }
+      : style,
     "data-state": state,
+    "data-line": line,
+    "data-sweep": sweepMode,
     "data-value": value,
     "data-active": active,
     "data-lines": lines,

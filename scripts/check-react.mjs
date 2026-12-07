@@ -315,6 +315,7 @@ export async function checkReactSsr() {
           h(sd.Art, { name: "signal" }),
           h(sd.Arcs, { state: "progress", value: 64, size: "sm", tone: "success" }),
           h(sd.Arcs, { state: "bogus" }),
+          h(sd.Arcs, { state: "think", line: "taper", colors: ["var(--sd-accent)", "var(--sd-extra)"], sweep: ["var(--sd-accent)", "var(--sd-danger)"], sweepMode: "spin" }),
           h(sd.HoverCardHost, { closeDelay: 100 }),
           h(sd.ResizablePanel, { edge: "start", size: 300, minSize: 200, label: "Resize inspector" }, "panel"),
           h(sd.Icon, { name: "warning", label: "Not saved", className: "extra" }),
@@ -422,6 +423,9 @@ export async function checkReactSsr() {
     ['class="sd-arcs sd-arcs-sm"', "a small Arcs"],
     ['role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" aria-label="Progress"', "a measured Arcs progress bar"],
     ['data-state="bogus" role="status" aria-label="Loading"', "an unknown Arcs state named as wait"],
+    ['--sd-arcs-colors:var(--sd-accent), var(--sd-extra);--sd-arcs-sweep:var(--sd-accent), var(--sd-danger)', "the Arcs color lists as custom properties"],
+    ['data-line="taper"', "the Arcs line style"],
+    ['data-sweep="spin"', "the Arcs sweep mode"],
     ['<span class="sd-art" aria-hidden="true"', "a decorative Art hidden from the tree"],
     ['shape-rendering="crispEdges"', "the Art svg drawn with crisp edges"],
   ]) assert.ok(html.includes(needle), `server output is missing ${what}`);

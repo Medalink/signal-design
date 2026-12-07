@@ -4,7 +4,7 @@
  * accepted and passed through.
  */
 import type { IconName } from "../js/icons.js";
-import type { ArcState, PlaceAnchor, PredictDetail } from "../js/index.js";
+import type { ArcLine, ArcState, ArcSweep, PlaceAnchor, PredictDetail } from "../js/index.js";
 import type { ComponentProps, ElementType, HTMLAttributes, MouseEvent, MouseEventHandler, ReactElement, ReactNode, Ref, SyntheticEvent } from "react";
 
 export type Tone = "accent" | "success" | "danger" | "warning" | "pending" | "extra" | "neutral";
@@ -86,6 +86,14 @@ export interface ArcsProps extends Omit<ComponentProps<"span">, "children"> {
   active?: number | undefined;
   /** The clock coasts to a stop on the current frame. */
   paused?: boolean | undefined;
+  /** How the arcs are drawn. Default `flat`. */
+  line?: ArcLine | undefined;
+  /** One color per ring from the outer ring, cycling, as CSS colors or `var(--sd-*)` tokens. */
+  colors?: readonly string[] | undefined;
+  /** Colors spread evenly in a gradient around the rings, closing back to the first. Wins over `colors`. */
+  sweep?: readonly string[] | undefined;
+  /** How the `sweep` moves. Default `pinned`. */
+  sweepMode?: ArcSweep | undefined;
   tone?: Tone | undefined;
   /** `sm` sits beside text (1.25em), `lg` is 160px. Default 48px. */
   size?: "sm" | "md" | "lg" | undefined;

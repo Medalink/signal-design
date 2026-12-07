@@ -175,7 +175,8 @@ function Status() {
 <CountBadge value={120} label="Unread" />
 <Avatar name="Ada Lovelace" status="online" />
 <AvatarStack><Avatar name="Ada Lovelace" /><Avatar name="Grace Hopper" /></AvatarStack>
-<Arcs state="parallel" active={2} />`}
+<Arcs state="parallel" active={2} />
+<Arcs state="think" line="squares" sweep={["var(--sd-accent)", "var(--sd-extra)", "var(--sd-danger)"]} sweepMode="ride" />`}
     >
       <div className="sd-cluster">
         <Badge tone="danger">Risk</Badge>
@@ -199,6 +200,7 @@ function Status() {
         <Avatar name="Tess Park" size="xl" tone="accent" status="busy" />
         <Arcs state="parallel" active={2} />
         <Arcs state="progress" value={64} size="sm" />
+        <Arcs state="think" line="squares" sweep={["var(--sd-accent)", "var(--sd-extra)", "var(--sd-danger)"]} sweepMode="ride" />
         <AvatarStack aria-label="Four collaborators">
           <Avatar name="Jane Doe" tone="success" />
           <Avatar name="Alex Lee" tone="extra" />
