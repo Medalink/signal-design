@@ -37,6 +37,10 @@
   :where(.sd-composer) {
     border-radius: var(--sd-radius-control);
   }
+  .sd-menu :where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], .sd-menu-item),
+  .sd-tabs > :where(button, a) {
+    border-radius: 0;
+  }
   :where(.sd-btn-group > .sd-btn:not(:first-child, :last-child)),
   :where(.sd-window-controls > button) {
     border-radius: 0;

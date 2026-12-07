@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Avatar,
   Badge,
@@ -20,37 +20,41 @@ import {
   Tabs,
   Textarea,
 } from "../src/react/index.js";
-import { HISTORY, SOURCES } from "./publighter-data.js";
+import { DEFAULT_COLOR_MAP, HISTORY, SOURCES, toneOf } from "./publighter-data.js";
 
 const CARD = "flex flex-col gap-2 p-3";
 
-const Count = ({ value }) => (value > 0 ? <span className="sd-count">{value}</span> : null);
+const Count = ({ value, tone }) =>
+  value > 0 ? (
+    <span className="sd-count" data-tone={tone}>
+      {value}
+    </span>
+  ) : null;
 
-function AssistPanel({ auto, onAuto, checkOpen, checks, onCheckView, onCheckDismiss, onOpenAi }) {
-  const [direction, setDirection] = useState("");
+function AssistPanel({ auto, onAuto, checkOpen, checks, onCheckView, onCheckDismiss, onOpenAi, direction, onDirection, connected, onRecord, onRunAi, colorMap = DEFAULT_COLOR_MAP }) {
   const [scope, setScope] = useState("sentence");
   const [part, setPart] = useState("checks");
   return (
     <div className="@container flex flex-col gap-4" data-landmark="assist-panel">
-      <div className="flex flex-col gap-2" data-landmark="assist-actions">
-        <Input aria-label="Direction" placeholder="Direction" value={direction} onChange={(event) => setDirection(event.target.value)} />
+      <div className="flex flex-col gap-2" data-landmark="assist-actions" data-cable-source="ai:draft">
+        <Input aria-label="Direction" placeholder="Direction" value={direction} onChange={(event) => onDirection(event.target.value)} />
         <div className="flex items-center gap-2">
-          <Button size="sm" disabled>
+          <Button size="sm" disabled={!connected} onClick={() => onRunAi?.("Continue", scope)}>
             Continue
           </Button>
-          <Button size="sm" disabled>
+          <Button size="sm" disabled={!connected} onClick={() => onRunAi?.("Rewrite", scope)}>
             Rewrite
           </Button>
           <Menu>
             <MenuTrigger>
-              <Button size="sm" variant="ghost" disabled>
+              <Button size="sm" variant="ghost" disabled={!connected}>
                 More
                 <Icon name="chevron-down" />
               </Button>
             </MenuTrigger>
             <MenuContent label="More writing actions">
-              <MenuItem>Expand</MenuItem>
-              <MenuItem>Condense</MenuItem>
+              <MenuItem onSelect={() => onRunAi?.("Expand", scope)}>Expand</MenuItem>
+              <MenuItem onSelect={() => onRunAi?.("Condense", scope)}>Condense</MenuItem>
             </MenuContent>
           </Menu>
         </div>
@@ -61,22 +65,24 @@ function AssistPanel({ auto, onAuto, checkOpen, checks, onCheckView, onCheckDism
               <option value="paragraph">Paragraph</option>
               <option value="length">To length</option>
             </Select>
-            <Button variant="primary" size="sm" disabled>
+            <Button variant="primary" size="sm" disabled={!connected} onClick={() => onRunAi?.("Write on", scope)}>
               Write on
             </Button>
           </div>
-          <Button size="sm" className="ms-auto" aria-pressed={auto} onClick={() => onAuto(!auto)}>
+          <Button size="sm" className="ms-auto" tone={auto ? toneOf(colorMap.ai) : undefined} aria-pressed={auto} onClick={() => onAuto(!auto)}>
             <Icon name="sparkle" />
             {auto ? "Auto on" : "Auto off"}
           </Button>
         </div>
       </div>
-      <p className="m-0 text-sm text-fg-subtle" role="status">
-        Connect a local model to use AI.{" "}
-        <Button variant="link" size="sm" onClick={onOpenAi}>
-          Open AI settings
-        </Button>
-      </p>
+      {!connected && (
+        <p className="m-0 text-sm text-fg-subtle" role="status">
+          Connect a local model to use AI.{" "}
+          <Button variant="link" size="sm" onClick={onOpenAi}>
+            Open AI settings
+          </Button>
+        </p>
+      )}
       <Tabs value={part} onValueChange={setPart} className="flex flex-col gap-3">
         <TabList label="Checks and review">
           <Tab value="checks">Checks</Tab>
@@ -88,14 +94,14 @@ function AssistPanel({ auto, onAuto, checkOpen, checks, onCheckView, onCheckDism
           </h2>
           {checks.length === 0 && <p className="m-0 text-sm text-fg-subtle">Nothing repeated or overused in this scene.</p>}
           {checks.map((check) => (
-            <Card key={check.id} tone="warning" className={CARD}>
+            <Card key={check.id} data-cable-source={`check:${check.id}`} tone={toneOf(colorMap.attention)} className={CARD}>
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-medium">{check.kind}</span>
                 <span className="text-sm text-fg-subtle">{check.places} places</span>
               </div>
               <p className="m-0 text-sm">{check.message}</p>
               <div className="flex items-center gap-2">
-                <Button size="sm" disabled>
+                <Button size="sm" disabled={!connected}>
                   Fix
                 </Button>
                 <Button size="sm" aria-pressed={checkOpen} onClick={onCheckView}>
@@ -112,14 +118,16 @@ function AssistPanel({ auto, onAuto, checkOpen, checks, onCheckView, onCheckDism
           <h2 className="m-0 flex items-baseline gap-2 text-sm font-medium">
             Continuity <span className="sd-count">1</span>
           </h2>
-          <Card tone="warning" className={CARD}>
+          <Card tone={toneOf(colorMap.attention)} className={CARD}>
             <div className="flex items-baseline justify-between gap-2">
               <span className="font-medium">Years of service</span>
               <span className="text-sm text-fg-subtle">Tomas Veale</span>
             </div>
             <p className="m-0 text-sm">This scene says thirty years as an apprentice. Chapter 4 says twenty-six.</p>
             <div className="flex items-center gap-2">
-              <Button size="sm">Open record</Button>
+              <Button size="sm" onClick={() => onRecord?.("r-tomas")}>
+                Open record
+              </Button>
               <Button size="sm" variant="ghost">
                 Dismiss
               </Button>
@@ -179,7 +187,7 @@ function CommentsPanel({ threads, active, onActive, onResolve, onReply, onNote }
                 <ul className="m-0 flex list-none flex-col gap-3 p-0">
                   {list.map((thread) => (
                     <li key={thread.id}>
-                      <Card tone={thread.resolved ? undefined : "warning"} className={CARD} aria-current={active === thread.id ? "true" : undefined}>
+                      <Card data-cable-source={`comment:${thread.id}`} tone={thread.resolved ? undefined : "warning"} className={CARD} aria-current={active === thread.id ? "true" : undefined}>
                         <div className="flex items-start justify-between gap-2">
                           <p className="m-0 min-w-0 text-sm font-medium">{thread.unanchored ? thread.quote : `“${thread.quote}”`}</p>
                           <Badge tone={thread.resolved ? "success" : "warning"}>{thread.resolved ? "Resolved" : "Open"}</Badge>
@@ -253,7 +261,7 @@ function SuggestionsPanel({ suggestion, onDecide, mode }) {
           </Button>
         </EmptyState>
       ) : (
-        <Card className={CARD}>
+        <Card data-cable-source={`suggestion:${suggestion.id}`} className={CARD}>
           <div className="flex items-baseline justify-between gap-2">
             <span className="font-medium">Replace</span>
             <span className="text-sm text-fg-subtle">by You</span>
@@ -263,10 +271,10 @@ function SuggestionsPanel({ suggestion, onDecide, mode }) {
           </p>
           <p className="m-0 text-sm text-fg-subtle">{suggestion.note}</p>
           <div className="flex items-center gap-2">
-            <Button size="sm" onClick={() => onDecide("accepted")}>
+            <Button size="sm" tone="success" onClick={() => onDecide("accepted")}>
               Accept
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => onDecide("rejected")}>
+            <Button size="sm" tone="danger" onClick={() => onDecide("rejected")}>
               Reject
             </Button>
           </div>
@@ -276,31 +284,56 @@ function SuggestionsPanel({ suggestion, onDecide, mode }) {
   );
 }
 
-function AskPanel({ onOpenAi }) {
+function AskPanel({ onOpenAi, connected, model }) {
   const [question, setQuestion] = useState("");
+  const [asked, setAsked] = useState(null);
+  const ask = () => {
+    const text = question.trim();
+    if (text) setAsked(text);
+  };
   return (
     <div className="flex flex-col gap-3" data-landmark="ask-panel">
-      <Input aria-label="Ask about this book" placeholder="Ask about this book" value={question} onChange={(event) => setQuestion(event.target.value)} />
+      <Input aria-label="Ask about this book" placeholder="Ask about this book" value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={(event) => event.key === "Enter" && connected && ask()} />
       <p className="m-0 text-sm text-fg-subtle">Answers come from your own documents and cite the scene they read.</p>
-      <p className="m-0 text-sm text-fg-subtle" role="status">
-        Connect a local model to use AI.{" "}
-        <Button variant="link" size="sm" onClick={onOpenAi}>
-          Open AI settings
-        </Button>
-      </p>
+      {connected ? (
+        <>
+          <div>
+            <Button size="sm" disabled={!question.trim()} onClick={ask}>
+              Ask {model}
+            </Button>
+          </div>
+          {asked && (
+            <Card className={CARD} aria-live="polite">
+              <span className="text-sm text-fg-subtle">You asked: {asked}</span>
+              <p className="m-0 text-sm">Tomas keeps the second key, and the scene in his kitchen is where Ines first notices it is missing from the ring.</p>
+              <div className="flex flex-wrap items-center gap-2 text-sm text-fg-subtle">
+                <Badge>Tomas's kitchen</Badge>
+                <Badge>Who has the other key</Badge>
+              </div>
+            </Card>
+          )}
+        </>
+      ) : (
+        <p className="m-0 text-sm text-fg-subtle" role="status">
+          Connect a local model to use AI.{" "}
+          <Button variant="link" size="sm" onClick={onOpenAi}>
+            Open AI settings
+          </Button>
+        </p>
+      )}
     </div>
   );
 }
 
-function ResearchPanel() {
+function ResearchPanel({ sources = SOURCES, onOpenSource }) {
   const [cited, setCited] = useState([]);
   return (
     <div className="flex flex-col gap-3" data-landmark="research-panel">
       <h2 className="m-0 flex items-baseline gap-2 text-sm font-medium">
-        Sources for this scene <span className="sd-count">{SOURCES.length}</span>
+        Sources for this scene <span className="sd-count">{sources.length}</span>
       </h2>
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
-        {SOURCES.map((source) => (
+        {sources.map((source) => (
           <li key={source.id}>
             <Card className={CARD}>
               <span className="font-medium">{source.title}</span>
@@ -310,7 +343,7 @@ function ResearchPanel() {
                 <Button size="sm" aria-pressed={cited.includes(source.id)} onClick={() => setCited((now) => (now.includes(source.id) ? now.filter((id) => id !== source.id) : [...now, source.id]))}>
                   {cited.includes(source.id) ? "Cited" : "Cite"}
                 </Button>
-                <Button size="sm" variant="ghost">
+                <Button size="sm" variant="ghost" onClick={() => onOpenSource?.(source.id)}>
                   Open in Sources
                 </Button>
               </div>
@@ -351,6 +384,7 @@ function HistoryPanel() {
   );
 }
 
+const TAB_TONE = { comments: "warning", suggestions: "pending" };
 const TABS = [
   ["assist", "Assist"],
   ["comments", "Comments"],
@@ -378,28 +412,31 @@ export function Inspector({ tab, onTab, onCollapse, work }) {
   const [shown, setShown] = useState([0, 1, 2]);
   const open = work.threads.filter((thread) => !thread.resolved && !thread.unanchored).length;
   const counts = { comments: open, suggestions: work.suggestion.state === "pending" ? 1 : 0 };
-  const at = TABS.findIndex(([id]) => id === tab);
-  const fit = () => {
+  const current = useRef(-1);
+  current.current = TABS.findIndex(([id]) => id === tab);
+  const fit = useCallback(() => {
     const widths = [...twin.current.children].map((child) => child.offsetWidth);
-    const next = fitTabs(widths, list.current.clientWidth, at);
+    const next = fitTabs(widths, list.current.clientWidth, current.current);
     setShown((now) => (now.join() === next.join() ? now : next));
-  };
+  }, []);
   useLayoutEffect(fit);
   useEffect(() => {
     const observer = new ResizeObserver(fit);
     observer.observe(list.current);
     return () => observer.disconnect();
-  });
+  }, [fit]);
+  const colorMap = work.colorMap ?? DEFAULT_COLOR_MAP;
+  const tabTone = { comments: toneOf(colorMap.attention), suggestions: toneOf(colorMap.draft) };
   const strip = TABS.filter((_, index) => shown.includes(index));
   const folded = TABS.filter((_, index) => !shown.includes(index));
   return (
     <Tabs value={tab} onValueChange={onTab} className="flex min-h-0 min-w-0 flex-1 flex-col" data-landmark="inspector">
       <div className="flex min-h-10 shrink-0 items-center gap-1 bg-tone-1 pe-2 shadow-(--sd-edge-below)">
-        <TabList label="Inspector tabs" className="min-w-0 flex-1 ps-1" data-rail-tabs="" ref={list}>
+        <TabList label="Inspector tabs" className="min-w-0 flex-1 ps-1 [&>button]:text-base" data-rail-tabs="" ref={list}>
           {strip.map(([id, label]) => (
             <Tab key={id} value={id} className="gap-1">
               {label}
-              <Count value={counts[id] ?? 0} />
+              <Count value={counts[id] ?? 0} tone={tabTone[id]} />
             </Tab>
           ))}
         </TabList>
@@ -422,18 +459,18 @@ export function Inspector({ tab, onTab, onCollapse, work }) {
         <IconButton label="Collapse inspector" size="sm" variant="ghost" onClick={onCollapse}>
           <Icon name="chevrons-right" />
         </IconButton>
-        <div aria-hidden="true" className="sd-tabs invisible absolute" ref={twin}>
+        <div aria-hidden="true" className="sd-tabs invisible absolute [&>button]:text-base" ref={twin}>
           {TABS.map(([id, label]) => (
             <button key={id} type="button" tabIndex={-1} className="gap-1 font-semibold">
               {label}
-              <Count value={counts[id] ?? 0} />
+              <Count value={counts[id] ?? 0} tone={tabTone[id]} />
             </button>
           ))}
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         <TabPanel value="assist">
-          <AssistPanel auto={work.auto} onAuto={work.setAuto} checkOpen={work.checkView} checks={work.checks} onCheckView={() => work.setCheckView(!work.checkView)} onCheckDismiss={work.dismissCheck} onOpenAi={work.openAi} />
+          <AssistPanel auto={work.auto} onAuto={work.setAuto} checkOpen={work.checkView} checks={work.checks} onCheckView={() => work.setCheckView(!work.checkView)} onCheckDismiss={work.dismissCheck} onOpenAi={work.openAi} direction={work.direction} onDirection={work.setDirection} connected={work.aiConnected} onRecord={work.onRecord} onRunAi={work.runAi} colorMap={colorMap} />
         </TabPanel>
         <TabPanel value="comments">
           <CommentsPanel threads={work.threads} active={work.activeThread} onActive={work.onThread} onResolve={work.resolve} onReply={work.reply} onNote={work.addNote} />
@@ -442,10 +479,10 @@ export function Inspector({ tab, onTab, onCollapse, work }) {
           <SuggestionsPanel suggestion={work.suggestion} onDecide={work.decide} mode={work.mode} />
         </TabPanel>
         <TabPanel value="ask">
-          <AskPanel onOpenAi={work.openAi} />
+          <AskPanel onOpenAi={work.openAi} connected={work.aiConnected} model={work.aiModelName} />
         </TabPanel>
         <TabPanel value="research">
-          <ResearchPanel />
+          <ResearchPanel sources={work.sources} onOpenSource={work.openSource} />
         </TabPanel>
         <TabPanel value="history">
           <HistoryPanel />

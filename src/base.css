@@ -617,22 +617,30 @@
       padding: 5px 10px;
       border-radius: 0;
       background: transparent;
+      cursor: pointer;
       outline: none;
+      transition: background-color var(--sd-motion-fast) var(--ease-out);
     }
     :is(select) :is(option)::checkmark {
       display: none;
     }
     :is(select) :is(option):is(:focus-visible) {
-      background: var(--sd-raised);
+      background: color-mix(in srgb, var(--sd-fg) 10%, transparent);
     }
     @media (hover: hover) {
       :is(select) :is(option):hover {
-        background: var(--sd-raised);
+        background: color-mix(in srgb, var(--sd-fg) 10%, transparent);
       }
     }
     :is(select) :is(option):is(:checked) {
       background: var(--sd-primary);
       color: var(--sd-on-primary);
+    }
+    @media (hover: hover) {
+      :is(select) :is(option):is(:checked):hover {
+        background: var(--sd-primary);
+        color: var(--sd-on-primary);
+      }
     }
     :is(select) :is(option):is(:disabled) {
       color: var(--sd-fg-faint);

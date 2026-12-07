@@ -63,6 +63,8 @@ export const WORD_GOAL = 80000;
 export const OPENINGS = {
   "sc-1-2": "The shutters had been painted the green of old bottle glass, and every one of them had been oiled.",
   "sc-1-3": "Tomas kept his kitchen the way other men keep a promise: warm, plain and always ready.",
+  "sc-1-4": "From the viaduct the town looked like a drawing of itself, one lamp lit and the rest left for later.",
+  "sc-1-5": "The stationmaster would say only that the nine o'clock had never once been on time since the war.",
   "sc-2-1": "The ledgers began in her aunt's upright hand and ended, three years ago, in someone else's.",
   "sc-2-2": "Every debt in the book was written in black except one, and that one was written in green.",
   "sc-2-3": "The second letter was shorter than the first and did not use the word regret once.",
@@ -114,12 +116,272 @@ export const SEARCH_INDEX = [
 ];
 
 export const SOURCES = [
-  { id: "src-1", title: "A manual of hand bookbinding", detail: "Chapter 4, sewing on tapes", fit: "Matches the sewing in chapter 6" },
-  { id: "src-2", title: "Railways and the small valley town", detail: "Timetables, 1894 to 1951", fit: "Supports the nine o'clock train" },
+  {
+    id: "src-1",
+    title: "A manual of hand bookbinding",
+    detail: "Chapter 4, sewing on tapes",
+    fit: "Matches the sewing in chapter 6",
+    kind: "Book",
+    year: 1911,
+    excerpt: "Each signature is sewn to the tapes in turn, and the thread is drawn tight before the next is laid on.",
+    scenes: ["sc-6-1"],
+  },
+  {
+    id: "src-2",
+    title: "Railways and the small valley town",
+    detail: "Timetables, 1894 to 1951",
+    fit: "Supports the nine o'clock train",
+    kind: "Archive",
+    year: 1951,
+    excerpt: "The 9.00 down service called at every halt between the junction and the terminus, and was seldom punctual.",
+    scenes: ["sc-1-1", "sc-1-5"],
+  },
+  {
+    id: "src-3",
+    title: "Oral history of the guild presses",
+    detail: "Interview 7, the last compositor",
+    fit: "Explains why one press has no dust",
+    kind: "Interview",
+    year: 1987,
+    excerpt: "We oiled the nearest press every Friday. Nobody asked us to. It was how you knew the shop was still yours.",
+    scenes: ["sc-3-2"],
+  },
+  {
+    id: "src-4",
+    title: "Parish ledger of Pell Street",
+    detail: "Entries for 1923 to 1931",
+    fit: "Gives the debt in green ink a real hand",
+    kind: "Archive",
+    year: 1931,
+    excerpt: "Owing to Mrs Calloway, four pounds eleven, entered in green by request and not to be struck out.",
+    scenes: ["sc-2-1", "sc-2-2"],
+  },
+  {
+    id: "src-5",
+    title: "Winter damp in paper stores",
+    detail: "Conservation note, section 2",
+    fit: "Backs the flooded cellar in chapter 5",
+    kind: "Article",
+    year: 2004,
+    excerpt: "Paper held below 45 percent humidity keeps for centuries; above 65 it begins to foxe within a single season.",
+    scenes: ["sc-5-1"],
+  },
+];
+
+export const EXPORTS = [
+  { id: "ex-1", name: "Brindle Cross, full manuscript", format: "DOCX", scope: "All scenes", when: "Yesterday, 17:20", size: "212 KB" },
+  { id: "ex-2", name: "Chapters 1 to 3, reader copy", format: "PDF", scope: "Part I", when: "3 days ago", size: "1.4 MB" },
+  { id: "ex-3", name: "Brindle Cross, ebook draft", format: "EPUB", scope: "All scenes", when: "Last week", size: "96 KB" },
 ];
 
 export const HISTORY = [
   { id: "h-1", title: "Autosaved", when: "Today, 10:42", words: 270 },
   { id: "h-2", title: "Accepted a suggestion", when: "Today, 09:15", words: 498 },
   { id: "h-3", title: "Autosaved", when: "Yesterday, 17:03", words: 471 },
+];
+
+const OPENING_SCENE = "The nine o'clock train to Brindle Cross was late, and by the time it reached the viaduct the snow had stopped pretending to be anything but permanent.";
+
+export const SCENE_STATUS = { done: "success", draft: "pending", outline: undefined };
+export const RECORD_TONE = { Character: "extra", Place: "accent", Object: "pending" };
+export const SOURCE_TONE = { Book: "accent", Archive: "pending", Interview: "extra", Article: "success" };
+export const FORMAT_TONE = { EPUB: "accent", PDF: "extra", DOCX: "pending", MD: undefined };
+
+export const statusOf = (words) => (words >= 1000 ? "done" : words >= 600 ? "draft" : "outline");
+
+const sceneNode = (id, title, words) => ({ kind: "scene", id, title, words, status: statusOf(words), excerpt: id === "sc-1-1" ? OPENING_SCENE : OPENINGS[id] });
+const folderNode = (id, title, children) => ({ kind: "folder", id, title, children });
+const chapterScenes = (chapterId) => CHAPTERS.find((chapter) => chapter.id === chapterId).scenes.map((scene) => sceneNode(scene.id, scene.title, scene.words));
+const chapterNode = (id, title) => folderNode(id, title, chapterScenes(id));
+
+/** The same book as a tree of folders and scenes up to four levels deep, with long titles to stress the binder. */
+export const BOOK_TREE = folderNode("book", BOOK.title, [
+  folderNode("part-1", "Part I: Arrival in the Valley", [
+    folderNode("ch-1", "Chapter 1: The nine o'clock train to Brindle Cross", [
+      sceneNode("sc-1-1", "The nine o'clock train", 270),
+      sceneNode("sc-1-2", "The shuttered shop on Station Road", 906),
+      sceneNode("sc-1-3", "Tomas's kitchen", 884),
+      folderNode("sub-1-alt", "Draft alternates & cut scenes", [
+        sceneNode("sc-1-4", "Alternate opening from the viaduct bridge", 412),
+        folderNode("sub-1-notes", "Early character notes", [sceneNode("sc-1-5", "Stationmaster conversation sketch (unused)", 198)]),
+      ]),
+    ]),
+    chapterNode("ch-2", "Chapter 2: Ledgers and accounts in green ink"),
+    chapterNode("ch-3", "Chapter 3: The guild room above Pell Street"),
+  ]),
+  folderNode("part-2", "Part II: The Winter Inventory", [
+    chapterNode("ch-4", "Chapter 4: Pell Street"),
+    chapterNode("ch-5", "Chapter 5: Thaw"),
+    chapterNode("ch-6", "Chapter 6: The long weekend at the bindery"),
+  ]),
+]);
+
+/** Rebuilds the flat chapter list the app already holds as a book tree, so the binder shows either shape. */
+export const treeFromChapters = (chapters) =>
+  folderNode(
+    BOOK.id,
+    BOOK.title,
+    chapters.map((chapter) => folderNode(chapter.id, chapter.title, chapter.scenes.map((scene) => sceneNode(scene.id, scene.title, scene.words)))),
+  );
+
+/** Every scene under `node` in reading order, each with the titles and ids of the folders above it (the book itself excluded). */
+export function flattenTreeScenes(node, path = []) {
+  if (node.kind === "scene") return [{ ...node, path: path.map((folder) => folder.title), pathIds: path.map((folder) => folder.id) }];
+  const here = node.id === BOOK.id ? path : [...path, node];
+  return node.children.flatMap((child) => flattenTreeScenes(child, here));
+}
+
+export const shortFolderName = (title) => title.split(":")[0].replace(/^Chapter\s+/, "Ch. ");
+
+export const sceneMonogram = (scene) => {
+  const folder = scene.path?.at(-1) ?? scene.chapter;
+  if (!folder) return "BK";
+  const chapter = folder.match(/^Chapter\s+(\d+)/);
+  if (chapter) return `C${chapter[1]}`;
+  if (/^Draft alternates/i.test(folder)) return "ALT";
+  if (/^Early /i.test(folder)) return "N1";
+  return folder.slice(0, 2).toUpperCase();
+};
+
+function findTrail(node, id, trail = []) {
+  const next = [...trail, node];
+  if (node.id === id) return next;
+  if (node.kind === "scene") return null;
+  for (const child of node.children) {
+    const hit = findTrail(child, id, next);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+const firstSceneOf = (node) => {
+  if (node.kind === "scene") return node;
+  for (const child of node.children) {
+    const hit = firstSceneOf(child);
+    if (hit) return hit;
+  }
+  return null;
+};
+
+export function hierarchyRoleOf(title = "", depth = 0) {
+  if (/^Part\b/i.test(title) || depth === 0) return "part";
+  if (/^Ch(?:apter|\.)/i.test(title)) return "chapter";
+  return "folder";
+}
+
+export function toneOf(value) {
+  return value && value !== "neutral" ? value : undefined;
+}
+
+export function breadcrumbLevels(tree, sceneId) {
+  const trail = findTrail(tree, sceneId);
+  if (!trail || trail.length < 2) return [];
+  const levels = [];
+  for (let i = 1; i < trail.length; i += 1) {
+    const parent = trail[i - 1];
+    const node = trail[i];
+    const siblings = parent.children
+      .filter((child) => (node.kind === "scene" ? child.kind === "scene" : child.kind === "folder"))
+      .map((child) => {
+        const target = firstSceneOf(child);
+        if (!target) return null;
+        const hint = child.kind === "scene" ? `${child.words.toLocaleString("en-US")}w` : String(flattenTreeScenes(child).length);
+        return { id: child.id, title: child.title, sceneId: target.id, hint };
+      })
+      .filter(Boolean);
+    levels.push({
+      id: node.id,
+      kind: node.kind,
+      role: node.kind === "scene" ? "scene" : hierarchyRoleOf(node.title, i - 1),
+      label: node.kind === "scene" ? node.title : shortFolderName(node.title),
+      fullTitle: node.title,
+      options: siblings,
+    });
+  }
+  return levels;
+}
+
+/** A copy of the tree without the trashed scenes, with `openWords` (scene id to live count) replacing stored word counts. */
+export function filterTree(node, trashedIds = [], openWords = {}) {
+  if (node.kind === "scene") {
+    if (trashedIds.includes(node.id)) return null;
+    const words = openWords[node.id] ?? node.words;
+    return { ...node, words, status: statusOf(words) };
+  }
+  return { ...node, children: node.children.map((child) => filterTree(child, trashedIds, openWords)).filter(Boolean) };
+}
+
+export const PAPER_STOCKS = {
+  charcoal: { name: "Charcoal", group: "dark", theme: "ink", hint: "Default", swatch: "var(--sd-stock-charcoal)" },
+  obsidian: { name: "Obsidian", group: "dark", theme: "ink", hint: "Deep dark", swatch: "var(--sd-stock-obsidian)" },
+  cream: { name: "Cream", group: "light", theme: "paper", hint: "Warm book", swatch: "var(--sd-stock-cream)" },
+  white: { name: "White", group: "light", theme: "paper", hint: "Crisp white", swatch: "var(--sd-stock-white)" },
+};
+
+export const DESK_ORNAMENTS = {
+  stream: { name: "Knowledge dust", hint: "Inward drift", ornaments: "none", size: "340", custom: "stream" },
+  contours: { name: "Contours", hint: "Animated hills", ornaments: "tl br contours", size: "980", seed: "brindle-cross", custom: "contours" },
+  dust: { name: "Corner dust", hint: "Blocks & glints", ornaments: "tl br", size: "420" },
+  lattice: { name: "Lattice", hint: "Drafting grid", ornaments: "tl br lattice", size: "440", seed: "brindle-cross" },
+  waveform: { name: "Waveform", hint: "Horizon wave", ornaments: "bottom waveform", size: "340", seed: "brindle-cross" },
+  none: { name: "None", hint: "Plain desk", ornaments: "none", size: "340" },
+};
+
+export const SIGNAL_TONES = [
+  { id: "neutral", label: "Neutral" },
+  { id: "accent", label: "Accent · Cyan" },
+  { id: "extra", label: "Extra · Violet" },
+  { id: "pending", label: "Pending · Gold" },
+  { id: "warning", label: "Warning · Orange" },
+  { id: "success", label: "Success · Green" },
+  { id: "danger", label: "Danger · Pink" },
+];
+
+export const DEFAULT_COLOR_MAP = {
+  book: "extra",
+  part: "neutral",
+  chapter: "extra",
+  folder: "warning",
+  scene: "neutral",
+  done: "success",
+  draft: "pending",
+  outline: "accent",
+  attention: "warning",
+  ai: "extra",
+  danger: "danger",
+  character: "extra",
+  place: "accent",
+  object: "pending",
+};
+
+export const COLOR_MAP_GROUPS = [
+  {
+    title: "Document hierarchy",
+    items: [
+      { id: "book", label: "Book title", where: "Sidebar masthead, Publish, Studio" },
+      { id: "part", label: "Part / Act", where: "Header breadcrumbs, Binder path, Outline" },
+      { id: "chapter", label: "Chapter", where: "Monogram badge, breadcrumbs, chapter kicker" },
+      { id: "folder", label: "Subfolder / Notes", where: "Nested Binder folders, alternate drafts" },
+      { id: "scene", label: "Scene title", where: "Active document header, Binder rows" },
+    ],
+  },
+  {
+    title: "Editorial status",
+    items: [
+      { id: "done", label: "Done & resolved", where: "Finished scenes, Accept, Saved status" },
+      { id: "draft", label: "Draft & suggestions", where: "In-progress scenes, Suggestions count" },
+      { id: "outline", label: "Outline", where: "Outlined scenes, Manuscript progress bar" },
+      { id: "attention", label: "Comments & checks", where: "Open comments, writing checks, No AI, Suggesting" },
+      { id: "ai", label: "AI & Assist", where: "Connected sparkles, Auto on, AI status" },
+      { id: "danger", label: "Destructive & reject", where: "Reject suggestion, Trash count, removal" },
+    ],
+  },
+  {
+    title: "Knowledge records",
+    items: [
+      { id: "character", label: "Characters", where: "Character badges, inline prose mentions" },
+      { id: "place", label: "Places", where: "Place badges, location references" },
+      { id: "object", label: "Objects", where: "Object badges, story bible items" },
+    ],
+  },
 ];

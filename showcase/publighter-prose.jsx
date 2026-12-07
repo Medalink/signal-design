@@ -1,5 +1,6 @@
-import { GutterBlock, HoverCard, Mark } from "../src/react/index.js";
-import { RECORDS } from "./publighter-data.js";
+import { Avatar, Badge, Button, GutterBlock, HoverCard, Mark } from "../src/react/index.js";
+import { DEFAULT_COLOR_MAP, RECORDS, toneOf } from "./publighter-data.js";
+import { PreviewCard } from "./publighter-card.jsx";
 
 /**
  * The open scene as data, so the page and its word count read the same text.
@@ -105,49 +106,149 @@ export function findCount(query, suggestion, opening) {
 }
 
 function Part({ part, work }) {
-  const { find: { query: find }, suggestion, threads, checks, activeThread, checkView, onThread, onRecord } = work;
+  const { find: { query: find }, suggestion, threads, checks, activeThread, checkView, onThread, onRecord, colorMap = DEFAULT_COLOR_MAP } = work;
   const at = work.firstFind;
   const found = (text) => <Found text={text} query={find} at={at} />;
   if (typeof part === "string") return found(part);
   if (part.em) return <em>{found(part.em)}</em>;
   if (part.check) {
     if (checks.length === 0) return found(part.check);
+    const check = checks[0];
     return (
-      <Mark kind="check" active={checkView && part === work.firstCheck}>
-        {found(part.check)}
-      </Mark>
+      <HoverCard
+        openDelay={70}
+        closeDelay={100}
+        label="Writing check"
+        className="p-0!"
+        content={
+          <PreviewCard
+            tone={colorMap.attention}
+            kicker="Writing check"
+            title={check.kind}
+            badge={`${check.places} places`}
+            footer={
+              <>
+                <Button size="sm" variant="ghost" onClick={() => (work.setInspector(true), work.setTab("assist"), work.setCheckView(true))}>
+                  Open in Assist
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => work.dismissCheck(check.id)}>
+                  Dismiss
+                </Button>
+              </>
+            }
+          >
+            <p className="m-0">{check.message}</p>
+          </PreviewCard>
+        }
+      >
+        <Mark kind="check" tabIndex={0} data-cable-target="check:k-1" active={checkView && part === work.firstCheck} onClick={() => (work.setInspector(true), work.setTab("assist"), work.setCheckView(true))}>
+          {found(part.check)}
+        </Mark>
+      </HoverCard>
     );
   }
   if (part.comment) {
     const thread = threads.find((item) => item.id === part.comment);
+    const first = thread.replies[0];
+    const more = thread.replies.length - 1;
     return (
-      <Mark kind="comment" resolved={thread.resolved} active={activeThread === thread.id} onClick={() => onThread(thread.id)}>
-        {found(part.text)}
-      </Mark>
+      <HoverCard
+        openDelay={70}
+        closeDelay={100}
+        label="Comment preview"
+        className="p-0!"
+        content={
+          <PreviewCard
+            tone={thread.resolved ? colorMap.done : colorMap.attention}
+            landmark="comment-preview"
+            kicker="Comment"
+            title={first ? first.who : "Thread"}
+            badge={thread.resolved ? "Resolved" : "Open"}
+            footer={
+              <>
+                <Button size="sm" variant="ghost" onClick={() => onThread(thread.id)}>
+                  Open thread
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => work.resolve(thread.id)}>
+                  {thread.resolved ? "Reopen" : "Resolve"}
+                </Button>
+              </>
+            }
+          >
+            {first && (
+              <>
+                <div className="flex items-center gap-2 text-3xs text-fg-subtle">
+                  <Avatar name={first.who} size="sm" />
+                  <span>{first.when}</span>
+                  {more > 0 && <span>· {more === 1 ? "1 reply" : `${more} replies`}</span>}
+                </div>
+                <p className="m-0 text-fg">{first.text}</p>
+              </>
+            )}
+          </PreviewCard>
+        }
+      >
+        <Mark kind="comment" data-cable-target={`comment:${thread.id}`} resolved={thread.resolved} active={activeThread === thread.id} onClick={() => onThread(thread.id)}>
+          {found(part.text)}
+        </Mark>
+      </HoverCard>
     );
   }
   if (part.mention) {
+    const record = RECORDS.find((item) => item.id === part.mention);
     return (
-      <Mark kind="mention" who="var(--sd-fg)" href="#knowledge" onClick={(event) => (event.preventDefault(), onRecord(part.mention))}>
-        {found(part.text)}
-      </Mark>
+      <HoverCard
+        openDelay={70}
+        closeDelay={100}
+        label={record.name}
+        className="p-0!"
+        content={
+          <PreviewCard
+            tone={colorMap[record.kind.toLowerCase()]}
+            kicker={`${record.mentions} mentions in book`}
+            title={record.name}
+            badge={record.kind}
+            footer={
+              <Button size="sm" variant="ghost" onClick={() => onRecord(part.mention)}>
+                Open record
+              </Button>
+            }
+          >
+            <p className="m-0">{record.note}</p>
+          </PreviewCard>
+        }
+      >
+        <Mark kind="mention" data-cable-target={`record:${part.mention}`} who={toneOf(colorMap.character) ? `var(--sd-${toneOf(colorMap.character)})` : undefined} href="#knowledge" onClick={(event) => (event.preventDefault(), onRecord(part.mention))}>
+          {found(part.text)}
+        </Mark>
+      </HoverCard>
     );
   }
   if (part.place) {
     const record = RECORDS.find((item) => item.id === part.place);
     return (
       <HoverCard
+        openDelay={70}
+        closeDelay={100}
+        label={record.name}
+        className="p-0!"
         content={
-          <>
-            <p className="sd-hovercard-title">{record.name}</p>
-            <p className="sd-hovercard-meta">
-              {record.kind} · {record.mentions} mentions
-            </p>
-            <p>{record.note}</p>
-          </>
+          <PreviewCard
+            tone={colorMap[record.kind.toLowerCase()]}
+            kicker={`${record.mentions} mentions in book`}
+            title={record.name}
+            badge={record.kind}
+            footer={
+              <Button size="sm" variant="ghost" onClick={() => onRecord(part.place)}>
+                Open record
+              </Button>
+            }
+          >
+            <p className="m-0">{record.note}</p>
+          </PreviewCard>
         }
       >
-        <Mark kind="entity" tabIndex={0}>
+        <Mark kind="entity" tabIndex={0} data-cable-target={`record:${part.place}`} onClick={() => onRecord(part.place)}>
           {found(part.text)}
         </Mark>
       </HoverCard>
@@ -156,7 +257,17 @@ function Part({ part, work }) {
   if (part.footnote) {
     return (
       <sup>
-        <HoverCard content={<p>{FOOTNOTE}</p>}>
+        <HoverCard
+          openDelay={70}
+          closeDelay={100}
+          label={`Footnote ${part.footnote}`}
+          className="p-0!"
+          content={
+            <PreviewCard tone={colorMap.chapter} kicker="Footnote" title={`Note ${part.footnote}`}>
+              <p className="m-0">{FOOTNOTE}</p>
+            </PreviewCard>
+          }
+        >
           <Mark kind="entity" className="relative after:absolute after:-inset-x-5 after:-inset-y-4 after:content-['']" aria-label={`Footnote ${part.footnote}`} onClick={() => document.getElementById("fn-1")?.scrollIntoView({ block: "center" })}>
             {part.footnote}
           </Mark>
@@ -167,14 +278,48 @@ function Part({ part, work }) {
   if (suggestion.state === "accepted") return found(suggestion.to);
   if (suggestion.state === "rejected") return found(suggestion.from);
   return (
-    <>
-      <Mark kind="delete" data-suggestion-id={suggestion.id}>
-        {found(suggestion.from)}
-      </Mark>{" "}
-      <Mark kind="insert" data-suggestion-id={suggestion.id}>
-        {found(suggestion.to)}
-      </Mark>
-    </>
+    <HoverCard
+      openDelay={70}
+      closeDelay={100}
+      label="Suggestion preview"
+      className="p-0!"
+      content={
+        <PreviewCard
+          tone={colorMap.draft}
+          landmark="suggestion-preview"
+          kicker={`Suggestion · by ${suggestion.by}`}
+          title="Replace phrase"
+          badge="Pending"
+          footer={
+            <>
+              <Button size="sm" tone={toneOf(colorMap.done)} onClick={() => work.decide("accepted")}>
+                Accept
+              </Button>
+              <Button size="sm" tone={toneOf(colorMap.danger)} onClick={() => work.decide("rejected")}>
+                Reject
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => (work.setInspector(true), work.setTab("suggestions"))}>
+                Open in rail
+              </Button>
+            </>
+          }
+        >
+          <p className="m-0 text-fg">
+            <Mark kind="delete">{suggestion.from}</Mark> <Mark kind="insert">{suggestion.to}</Mark>
+          </p>
+          <p className="m-0 text-fg-subtle">{suggestion.note}</p>
+        </PreviewCard>
+      }
+    >
+      <span tabIndex={0} className="inline" data-cable-target={`suggestion:${suggestion.id}`}>
+        <Mark kind="delete" data-suggestion-id={suggestion.id}>
+          {found(suggestion.from)}
+        </Mark>{" "}
+        <Mark kind="insert" data-suggestion-id={suggestion.id}>
+          {found(suggestion.to)}
+        </Mark>
+      </span>
+    </HoverCard>
   );
 }
 
@@ -182,21 +327,53 @@ function Part({ part, work }) {
 export function Prose({ work }) {
   const firstCheck = BODY.flatMap((block) => block.parts).find((part) => part.check);
   const view = { ...work, firstFind: { n: 0 }, firstCheck };
-  return BODY.map((block) => {
-    const thread = block.comment ? work.threads.find((item) => item.id === block.comment) : null;
-    const marker = thread && {
-      count: thread.replies.length,
-      label: `${thread.replies.length} ${thread.replies.length === 1 ? "comment" : "comments"}`,
-      resolved: thread.resolved,
-      active: work.activeThread === thread.id,
-      onClick: () => work.onThread(thread.id),
-    };
-    return (
-      <GutterBlock key={block.id} as="p" marker={marker} data-caret={block.id === "p3" ? "" : undefined}>
-        {block.parts.map((part, index) => (
-          <Part key={index} part={part} work={view} />
-        ))}
-      </GutterBlock>
-    );
-  });
+  const aiTone = toneOf(work.colorMap?.ai ?? "extra");
+  const doneTone = toneOf(work.colorMap?.done ?? "success");
+  const dangerTone = toneOf(work.colorMap?.danger ?? "danger");
+  return (
+    <>
+      {BODY.map((block) => {
+        const thread = block.comment ? work.threads.find((item) => item.id === block.comment) : null;
+        const marker = thread && {
+          count: thread.replies.length,
+          label: `${thread.replies.length} ${thread.replies.length === 1 ? "comment" : "comments"}`,
+          resolved: thread.resolved,
+          active: work.activeThread === thread.id,
+          onClick: () => work.onThread(thread.id),
+        };
+        return (
+          <GutterBlock key={block.id} as="p" marker={marker} data-caret={block.id === "p3" ? "" : undefined}>
+            {block.parts.map((part, index) => (
+              <Part key={index} part={part} work={view} />
+            ))}
+          </GutterBlock>
+        );
+      })}
+      {work.aiCommitted?.map((text, index) => (
+        <p key={`committed-${index}`}>
+          <Found text={text} query={work.find.query} at={view.firstFind} />
+        </p>
+      ))}
+      {work.aiDraft && (
+        <div
+          data-cable-target="ai:draft"
+          data-tone={aiTone}
+          className="my-4 border-s-2 border-(--tone) ps-4 indent-0!"
+        >
+          <p className="m-0 indent-0!">
+            <Found text={work.aiDraft.text} query={work.find.query} at={view.firstFind} />
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2 font-sans text-2xs">
+            <Badge tone={aiTone}>AI · {work.aiDraft.action}</Badge>
+            <Button size="sm" tone={doneTone} onClick={work.keepAi}>
+              Keep
+            </Button>
+            <Button size="sm" variant="ghost" tone={dangerTone} onClick={work.discardAi}>
+              Discard
+            </Button>
+          </div>
+        </div>
+      )}
+    </>
+  );
 }

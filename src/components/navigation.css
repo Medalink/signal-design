@@ -286,7 +286,7 @@
   .sd-menu :where([role="menuitemcheckbox"]):is(:focus, [data-active]),
   .sd-menu :where([role="option"]):is(:focus, [data-active]),
   .sd-menu :where(.sd-menu-item):is(:focus, [data-active]) {
-    background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
+    background: color-mix(in srgb, var(--sd-fg) 10%, transparent);
   }
   @media (hover: hover) {
     .sd-menu :where([role="menuitem"]):hover,
@@ -294,12 +294,33 @@
     .sd-menu :where([role="menuitemcheckbox"]):hover,
     .sd-menu :where([role="option"]):hover,
     .sd-menu :where(.sd-menu-item):hover {
-      background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
+      background: color-mix(in srgb, var(--sd-fg) 10%, transparent);
     }
   }
-  .sd-menu :where([aria-checked="true"]),
-  .sd-menu :where([aria-selected="true"]) {
-    box-shadow: inset 1px 0 0 var(--sd-fg);
+  .sd-menu :is([aria-checked="true"], [aria-selected="true"]) {
+    background: color-mix(in srgb, var(--sd-fg) 8%, transparent);
+    font-weight: var(--font-weight-medium);
+  }
+  @media (hover: hover) {
+    .sd-menu :is([aria-checked="true"], [aria-selected="true"]):hover {
+      background: color-mix(in srgb, var(--sd-fg) 14%, transparent);
+    }
+  }
+  .sd-menu :where([role="menuitemradio"], [role="menuitemcheckbox"])[aria-checked="true"]:not(.sd-menu-tiles > *)::after {
+    content: "";
+    flex-shrink: 0;
+    width: 9px;
+    height: 5px;
+    margin-inline-start: auto;
+    border-inline-start: 1.5px solid currentColor;
+    border-block-end: 1.5px solid currentColor;
+    transform: translateY(-1px) rotate(-45deg);
+  }
+  .sd-menu :where([role="menuitemradio"], [role="menuitemcheckbox"])[aria-checked="true"]:not(.sd-menu-tiles > *):has(> .sd-menu-hint)::after {
+    margin-inline-start: 0;
+  }
+  .sd-menu :where([role="menuitemradio"], [role="menuitemcheckbox"])[aria-checked="true"]:not(.sd-menu-tiles > *):dir(rtl)::after {
+    transform: translateY(-1px) rotate(45deg);
   }
   /* Disabled: faint words (4.5:1), pictures at 45%. Specific enough to beat
      the hint, lead and tone colors below. */

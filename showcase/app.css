@@ -2310,3 +2310,165 @@
     inset: calc((var(--sd-hit) - 1lh) / -2) -6px;
   }
 }
+
+html[data-page="publighter"] {
+  --text-3xs: 0.875rem;
+  --text-2xs: 1rem;
+  --text-xs: 1rem;
+  --text-sm: 1rem;
+  --text-base: 1.0625rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --sd-stock-charcoal: #191a1d;
+  --sd-stock-obsidian: #0b0b0d;
+  --sd-stock-obsidian-fg: #e6e6ea;
+  --sd-stock-obsidian-muted: #ababba;
+  --sd-stock-obsidian-subtle: #9a9aa6;
+  --sd-stock-cream: #f4efe2;
+  --sd-stock-cream-fg: #1b1814;
+  --sd-stock-cream-muted: #474138;
+  --sd-stock-cream-subtle: #595247;
+  --sd-stock-white: #ffffff;
+}
+html[data-page="publighter"] .sd-sidebar-head,
+html[data-page="publighter"] .sd-sidebar-link {
+  font-size: 1.1875rem;
+}
+html[data-page="publighter"] .sd-manuscript-page[data-stock] {
+  transition:
+    background-color var(--sd-motion-move) var(--sd-ease-move),
+    color var(--sd-motion-move) var(--sd-ease-move);
+}
+html[data-page="publighter"] .sd-manuscript-page[data-theme="ink"][data-stock="obsidian"] {
+  --sd-card: var(--sd-stock-obsidian);
+  --sd-fg: var(--sd-stock-obsidian-fg);
+  --sd-fg-muted: var(--sd-stock-obsidian-muted);
+  --sd-fg-subtle: var(--sd-stock-obsidian-subtle);
+}
+html[data-page="publighter"] .sd-manuscript-page[data-theme="paper"][data-stock="cream"] {
+  --sd-card: var(--sd-stock-cream);
+  --sd-fg: var(--sd-stock-cream-fg);
+  --sd-fg-muted: var(--sd-stock-cream-muted);
+  --sd-fg-subtle: var(--sd-stock-cream-subtle);
+}
+html[data-page="publighter"] .sd-manuscript-page[data-theme="paper"][data-stock="white"] {
+  --sd-card: var(--sd-stock-white);
+}
+@keyframes sd-contour-flow {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(var(--sd-contour-tile, 640px) * -1), calc(var(--sd-contour-tile, 640px) * -1), 0);
+  }
+}
+html[data-page="publighter"] .sd-contour-flow {
+  animation: sd-contour-flow 110s linear infinite;
+  will-change: transform;
+}
+html[data-page="publighter"] .sd-contour-mask-corners {
+  mask-image:
+    radial-gradient(ellipse 46% 52% at 0% 0%, rgb(0 0 0 / 0.95) 0%, transparent 100%),
+    radial-gradient(ellipse 46% 52% at 100% 100%, rgb(0 0 0 / 0.95) 0%, transparent 100%),
+    radial-gradient(ellipse 36% 42% at 100% 0%, rgb(0 0 0 / 0.65) 0%, transparent 100%),
+    radial-gradient(ellipse 36% 42% at 0% 100%, rgb(0 0 0 / 0.65) 0%, transparent 100%);
+  mask-composite: add;
+  -webkit-mask-image:
+    radial-gradient(ellipse 46% 52% at 0% 0%, rgb(0 0 0 / 0.95) 0%, transparent 100%),
+    radial-gradient(ellipse 46% 52% at 100% 100%, rgb(0 0 0 / 0.95) 0%, transparent 100%),
+    radial-gradient(ellipse 36% 42% at 100% 0%, rgb(0 0 0 / 0.65) 0%, transparent 100%),
+    radial-gradient(ellipse 36% 42% at 0% 100%, rgb(0 0 0 / 0.65) 0%, transparent 100%);
+}
+html[data-page="publighter"] .sd-contour-mask-head {
+  mask-image: linear-gradient(to left, rgb(0 0 0 / 0.95) 0%, rgb(0 0 0 / 0.45) 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, rgb(0 0 0 / 0.95) 0%, rgb(0 0 0 / 0.45) 55%, transparent 100%);
+}
+@keyframes sd-cable-flow {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sd-dust-to-right {
+  from {
+    transform: translate3d(calc(var(--sd-dust-tile, 300px) * -1), 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes sd-dust-to-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(var(--sd-dust-tile, 300px) * -1), 0, 0);
+  }
+}
+html[data-page="publighter"] .sd-cable-pulse {
+  animation: sd-cable-flow 1.8s linear infinite;
+}
+html[data-page="publighter"] .sd-dust-right {
+  animation: sd-dust-to-right 22s linear infinite;
+  will-change: transform;
+}
+html[data-page="publighter"] .sd-dust-left {
+  animation: sd-dust-to-left 22s linear infinite;
+  will-change: transform;
+}
+html[data-page="publighter"] .sd-dust-mask-left {
+  mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 1) 16%, rgb(0 0 0 / 1) calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 1) 16%, rgb(0 0 0 / 1) calc(100% - 14px), transparent 100%);
+}
+html[data-page="publighter"] .sd-dust-mask-right {
+  mask-image: linear-gradient(to left, transparent 0%, rgb(0 0 0 / 1) 16%, rgb(0 0 0 / 1) calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, rgb(0 0 0 / 1) 16%, rgb(0 0 0 / 1) calc(100% - 14px), transparent 100%);
+}
+html[data-page="publighter"] [data-motion-paused="true"] .sd-dust-right,
+html[data-page="publighter"] [data-motion-paused="true"] .sd-dust-left,
+html[data-page="publighter"] [data-motion-paused="true"] .sd-contour-flow {
+  animation-play-state: paused;
+}
+html[data-page="publighter"] [data-cable-hover="true"] {
+  outline: 1.5px solid var(--tone, var(--sd-fg));
+  outline-offset: 2px;
+  background-color: color-mix(in srgb, var(--tone, var(--sd-fg)) 10%, transparent);
+}
+html[data-page="publighter"] .sd-brand-spectrum {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--sd-extra) 76%, var(--sd-fg)) 0%,
+    var(--sd-extra) 46%,
+    color-mix(in srgb, var(--sd-extra) 62%, var(--sd-accent)) 82%,
+    color-mix(in srgb, var(--sd-accent) 72%, var(--sd-extra)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-page="publighter"] .sd-slogan-fade {
+  background-image: linear-gradient(90deg, var(--sd-fg-faint) 0%, var(--sd-fg-subtle) 48%, var(--sd-fg) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (forced-colors: active) {
+  html[data-page="publighter"] .sd-brand-spectrum,
+  html[data-page="publighter"] .sd-slogan-fade {
+    background-image: none;
+    color: CanvasText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-page="publighter"] .sd-contour-flow,
+  html[data-page="publighter"] .sd-contour-flow-head,
+  html[data-page="publighter"] .sd-cable-pulse,
+  html[data-page="publighter"] .sd-dust-right,
+  html[data-page="publighter"] .sd-dust-left {
+    animation: none;
+    transform: none;
+  }
+}
