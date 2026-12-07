@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.28 (2026-12-07)
+
+### Changed
+- Make the edge glow smooth and keep the glow around it quiet
+
 ## 1.5.27 (2026-12-07)
 
 ### Changed
