@@ -265,7 +265,6 @@ export function mountArcs(host) {
     if (cuts !== shownCuts) {
       fadingCuts = snap || reduced ? 0 : shownCuts;
       shownCuts = cuts;
-      shifts.fill(0);
       fade.snap(fadingCuts ? 0 : 1);
       fade.to(1);
     }
@@ -554,8 +553,8 @@ export function initArcs(root = document) {
   if (watching) return;
   watching = true;
   new MutationObserver((records) => {
+    for (const host of fromDocument) if (!host.isConnected) mounts.get(host)?.destroy();
     for (const record of records) {
-      for (const host of fromDocument) if (!host.isConnected) mounts.get(host)?.destroy();
       for (const node of record.addedNodes) if (node.nodeType === 1) mountAll(node);
       if (record.type === "attributes") mountAll(record.target);
     }
