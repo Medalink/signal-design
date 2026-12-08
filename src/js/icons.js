@@ -95,6 +95,7 @@ const LINES = {
   person: "M9 4.5h6v6H9zM5 19.5v-4h14v4",
   "person-remove": "M7 4.5h5v5H7zM4.5 19.5v-4h10v4M16 11h3.5",
   phone: "M4.5 4.5h5l1 3.5l-2 1l6.5 6.5l1 -2l3.5 1v5h-5.5l-9.5 -9.5z",
+  "phone-down": "M3.5 16V12.5L6.5 8H17.5L20.5 12.5V16H15.5V13H8.5V16Z",
   "phone-off": "M4.5 4.5h5l1 3.5l-2 1l6.5 6.5l1 -2l3.5 1v5h-5.5l-9.5 -9.5zM14.5 4.5l5 5M19.5 4.5l-5 5",
   pin: "M8 4.5h8M9.5 4.5v6L6.5 14h11l-3-3.5v-6M12 14v5.5",
   place: "M5.5 4.5h13V11L12 19.5 5.5 11zM11 7h2v2h-2z",

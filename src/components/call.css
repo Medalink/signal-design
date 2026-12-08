@@ -2,10 +2,13 @@
   /**
    * Call dock: the live call as one flat piece of chrome under the rail and
    * sidebar, above the user cell. Quiet until something reads out: a title
-   * row with the link readout, one status sentence when there is something to
-   * say, the controls, and a shared file or a hint only while they apply.
-   * Tone, not lines: the dock takes --sd-tone-1, one step off the user cell
-   * under it.
+   * row with the link readout, the controls, and a status sentence, a shared
+   * file or a hint only while they apply. The controls say their own state
+   * (a pressed, toned mute or deafen button), so the status sentence is only
+   * for what no icon says or what needs an action: connecting, reconnecting, a
+   * dropped call with Retry, removal with Dismiss, push to talk held in a text
+   * field. Tone, not lines: the dock takes --sd-tone-1, one step off the user
+   * cell under it.
    *
    *   <div class="sd-call" role="region" aria-label="Voice call">
    *     <div class="sd-call-head">
@@ -16,8 +19,7 @@
    *     </div>
    *     <p class="sd-call-status" role="status">…</p>
    *     <div class="sd-call-controls" role="toolbar" aria-label="Call controls">
-   *       <button class="sd-icon-btn sd-call-mic" aria-label="Mute" aria-pressed="false" data-sd-tip="Mute">
-   *         <svg class="sd-icon">…</svg><span class="sd-level" role="meter" aria-label="Microphone level"><i></i><i></i><i></i></span></button>
+   *       <button class="sd-icon-btn sd-call-mic" aria-label="Mute" aria-pressed="false" data-sd-tip="Mute"><svg class="sd-icon">…</svg></button>
    *       <button class="sd-icon-btn" aria-label="Deafen" aria-pressed="false">…</button>
    *       <button class="sd-icon-btn sd-call-end" data-tone="danger" aria-label="Leave call">…</button>
    *     </div>
@@ -34,7 +36,6 @@
    * keeps mute, deafen and leave in a column. The dock takes height from the
    * rail, so a rail whose tiles no longer fit keeps its add tile (data-add)
    * pinned at the bottom of the list.
-   * The mic button carries the input level, so the bars belong to the mic.
    * State is ARIA and data attributes the app writes: aria-pressed, aria-disabled,
    * data-tone, hidden.
    *
@@ -182,17 +183,6 @@
     .sd-call .sd-icon-btn[aria-disabled="true"]:hover {
       background: none;
     }
-  }
-  .sd-call-mic {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    width: auto;
-    padding-inline: var(--call-edge) 8px;
-  }
-  .sd-call-mic > .sd-level {
-    --h: 16px;
   }
   .sd-call-end {
     margin-inline-start: auto;

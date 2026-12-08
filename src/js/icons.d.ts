@@ -79,6 +79,7 @@ export type IconName =
   | "person"
   | "person-remove"
   | "phone"
+  | "phone-down"
   | "phone-off"
   | "pin"
   | "place"

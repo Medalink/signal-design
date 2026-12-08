@@ -147,15 +147,13 @@ function statusOf(c) {
   if (c.phase === "joining") return { text: "Connecting" };
   if (c.phase === "ended") return { text: `You were removed from ${c.reason.from}.`, action: "dismiss" };
   if (me.mode === "ptt" && me.held && me.inField) return { text: FIELD_NOTE };
-  if (me.deafened) return { text: "You cannot hear anyone." };
-  if (me.muted) return { text: "You are muted." };
-  if (!c.people.length) return { text: c.kind === "dm" ? `Waiting for ${c.place.name} to join.` : "Waiting for someone to join." };
-  if (me.mode === "ptt" && !me.held) return { text: `Hold ${KEY} to talk`, key: KEY };
   return null;
 }
 
+const micTip = ({ me }) => (me.muted ? "Unmute" : me.mode === "ptt" ? `Mute · hold ${KEY} to talk` : "Mute");
+
 const CONTROLS = {
-  mic: (c) => ({ icon: c.me.muted ? "mic-off" : "mic", pressed: c.me.muted, tone: c.me.muted ? "danger" : null, tip: c.me.muted ? "Unmute" : "Mute" }),
+  mic: (c) => ({ icon: c.me.muted ? "mic-off" : "mic", pressed: c.me.muted, tone: c.me.muted ? "danger" : null, tip: micTip(c) }),
   deafen: (c) => ({ icon: c.me.deafened ? "headphones-off" : "headphones", pressed: c.me.deafened, tone: c.me.deafened ? "danger" : null, tip: c.me.deafened ? "Undeafen" : "Deafen" }),
   camera: (c) => ({ pressed: c.me.camera, tone: c.me.camera ? "pending" : null, tip: c.me.camera ? "Turn off camera" : "Turn on camera", needsPeer: `Turn on camera once ${c.place.name} joins` }),
   screen: (c) => ({ pressed: c.me.screen, tone: c.me.screen ? "pending" : null, tip: c.me.screen ? "Stop sharing" : "Share screen", needsPeer: `Share screen once ${c.place.name} joins` }),
@@ -237,15 +235,7 @@ function writeDock(c) {
   show(refs.status, !!status);
   if (status) {
     attr(refs.status, "data-tone", status.tone);
-    const signature = status.text + (status.key ?? "");
-    if (refs["status-text"].dataset.shown !== signature) {
-      refs["status-text"].dataset.shown = signature;
-      if (status.key) {
-        const kbd = document.createElement("kbd");
-        kbd.textContent = status.key;
-        refs["status-text"].replaceChildren("Hold ", kbd, " to talk");
-      } else refs["status-text"].textContent = status.text;
-    }
+    text(refs["status-text"], status.text);
     show(refs.retry, status.action === "retry");
     show(refs.dismiss, status.action === "dismiss");
   }
@@ -260,7 +250,6 @@ function writeDock(c) {
     attr(button, "data-tone", state.tone);
     setIcon(button, state.icon);
   }
-  show(refs["mic-level"], inRoom(c) && !c.me.muted);
   const a = c.me.audio;
   show(refs.share, !!a && c.phase !== "idle");
   if (a) {
@@ -524,8 +513,6 @@ function writeLevels(input) {
   const { me } = call;
   const db = -60 + 60 * input;
   transmitting = call.phase === "live" && !me.muted && !me.deafened && (me.mode === "ptt" ? me.held && !me.inField : db >= me.threshold);
-  setLevel(refs["mic-level"], input);
-  attr(refs["mic-level"], "data-tone", transmitting ? "success" : null);
   setLevel(refs["settings-level"], input);
   for (const row of document.querySelectorAll("[data-person]")) {
     const mine = row.dataset.person === "me";
