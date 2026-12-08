@@ -4,19 +4,32 @@
  *
  *   w, h        canvas size in CSS pixels      dpr    device pixels per CSS pixel
  *   t           the mount's clock in seconds   k      0 to 1, the fade-in
+ *   lead        0 to 1, how near the pointer is predicted to be (already in `t`'s pace); bright is 1 + 0.5 * lead, which `ink` folds into `hot.am`
  *   dir         1 left to right, -1 right to left
  *   density, mode ("around" | "behind" | "front"), hues (see colors.js), cm (color mode)
+ *   avoid       0 to 3, how strongly particles keep off the label box when mode is "around"
+ *   pile        0 to 3, how far leaves build up on the bottom edge before the oldest fade
  *   lab, ob     the label box, and the same box grown by CLEAR as center and half sizes
  *   p, s        particles and state of the kind, cleared whenever the geometry or kind changes
  *
  * Helpers return their answer through `hot`, one shared record, so no frame
  * allocates: `ink` leaves its brightness in `hot.am`, `sdf` the distance to the
- * label box and its normal, `steer` the heading it chose.
+ * label box and its normal, `steer` the heading it chose, `repel` the dimming
+ * to draw with in `hot.dim`.
  */
 
 export const PI = Math.PI;
 export const CLEAR = 3;
 const BAND = 24;
+const SKIP_GROW = 6;
+const PUSH = 50;
+const GAIN = 0.5;
+const TANGENT = 1.5;
+const POW = 3;
+const DEPTH = 6;
+const DIM_FROM = -2;
+const DIM_TO = 5;
+const SPEED_CAP = 120;
 
 export const rand = (a, b) => a + Math.random() * (b - a);
 export const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
@@ -27,7 +40,7 @@ export const ss = (a, b, x) => {
 };
 export const ci6 = () => (Math.random() * 6) | 0;
 
-export const hot = { sd: 0, nx: 0, ny: 0, vx: 0, vy: 0, am: 1 };
+export const hot = { sd: 0, nx: 0, ny: 0, vx: 0, vy: 0, am: 1, dim: 1 };
 
 let paths = null;
 
@@ -68,14 +81,19 @@ export function sdf(r, x, y) {
   }
 }
 
-/** Bends a heading (vx, vy) around the label box when the text goes around; leaves it in `hot.vx`, `hot.vy`. */
+/**
+ * Bends a heading (vx, vy) around the label box when the text goes around; leaves it in `hot.vx`, `hot.vy`.
+ * `r.avoid` scales it: 1 is the band and weight the kinds were tuned with, 0 leaves the heading alone, and
+ * more than 1 widens the band.
+ */
 export function steer(r, p, vx, vy, sp, dt) {
   hot.vx = vx;
   hot.vy = vy;
-  if (r.mode !== "around") return;
+  if (r.mode !== "around" || r.avoid <= 0) return;
   sdf(r, p.x, p.y);
-  if (hot.sd >= BAND) return;
-  const w = 1 - ss(0, BAND, Math.max(hot.sd, 0));
+  const band = BAND * r.avoid;
+  if (hot.sd >= band) return;
+  const w = (1 - ss(0, band, Math.max(hot.sd, 0))) * Math.min(1, r.avoid);
   const vn = vx * hot.nx + vy * hot.ny;
   if (vn < 0) {
     const tx = -hot.ny;
@@ -98,7 +116,8 @@ export function steer(r, p, vx, vy, sp, dt) {
 /** The paint at (x, y) for particle color index `ci` and life fraction `u`, by the mount's color mode; sets `hot.am`. */
 export function ink(r, ci, x, y, u) {
   const h = r.hues;
-  hot.am = h.gain;
+  const gain = h.gain * r.bright;
+  hot.am = gain;
   switch (r.cm) {
     case "custom":
       return h.custom;
@@ -113,7 +132,7 @@ export function ink(r, ci, x, y, u) {
     case "radiance": {
       sdf(r, x, y);
       const t = clamp(Math.max(hot.sd, 0) / (r.w * 0.28));
-      hot.am = (1.3 - 0.9 * t) * h.gain;
+      hot.am = (1.3 - 0.9 * t) * gain;
       return h.radiance[(t * (h.radiance.length - 1)) | 0];
     }
     default:
@@ -136,9 +155,41 @@ export function line(r, c, ci, x0, y0, x1, y1, a, u) {
   c.stroke();
 }
 
-/** True when (x, y) lies inside the label box and the text goes around it. */
+/** True when (x, y) lies inside the label box and the text goes around it. Never at `avoid` 0; the box grows by 6px per step of `avoid` above 1. */
 export function boxed(r, x, y) {
-  return r.mode === "around" && Math.abs(x - r.ob.cx) < r.ob.hw && Math.abs(y - r.ob.cy) < r.ob.hh;
+  if (r.mode !== "around" || r.avoid <= 0) return false;
+  const grow = Math.max(0, r.avoid - 1) * SKIP_GROW;
+  return Math.abs(x - r.ob.cx) < r.ob.hw + grow && Math.abs(y - r.ob.cy) < r.ob.hh + grow;
+}
+
+/**
+ * Pushes a particle with velocity (p.vx, p.vy) off the label box for a step of `h` seconds when the text goes
+ * around. The push is zero at the edge of a field `BAND * (0.6 + 0.9 * avoid)` wide, rises smoothly toward the
+ * box and keeps growing with depth inside it, along the outward normal plus a smaller push along the tangent on
+ * the side the particle is already on, so it flows round the word. The strength is `avoid` times a constant.
+ * Leaves in `hot.dim` how much to dim the particle: 1 away from the box, falling smoothly to 0 inside it.
+ */
+export function repel(r, p, h) {
+  hot.dim = 1;
+  if (r.mode !== "around" || r.avoid <= 0) return;
+  sdf(r, p.x, p.y);
+  hot.dim = 1 - Math.min(1, r.avoid) * (1 - ss(DIM_FROM, DIM_TO, hot.sd));
+  const reach = BAND * (0.6 + 0.9 * r.avoid);
+  if (hot.sd >= reach) return;
+  const near = hot.sd > 0 ? Math.pow(1 - ss(0, reach, hot.sd), POW) : 1 - hot.sd / DEPTH;
+  const a = PUSH * Math.pow(r.avoid, GAIN) * near * h;
+  const tx = -hot.ny;
+  const ty = hot.nx;
+  const apart = Math.sign((p.x - r.ob.cx) * tx + (p.y - r.ob.cy) * ty) || 1;
+  const down = ss(0.2, 0.5, Math.abs(ty));
+  const side = apart * (1 - down) + Math.sign(ty) * down;
+  p.vx += (hot.nx + tx * side * TANGENT) * a;
+  p.vy += (hot.ny + ty * side * TANGENT) * a;
+  const speed = Math.hypot(p.vx, p.vy);
+  if (speed > SPEED_CAP) {
+    p.vx *= SPEED_CAP / speed;
+    p.vy *= SPEED_CAP / speed;
+  }
 }
 
 /** `perK` particles per 1000 square CSS pixels, scaled by the mount's density. */

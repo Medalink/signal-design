@@ -187,5 +187,261 @@ export default async function checkDecor(page, where, fail) {
   });
   if (!back) fail(at, "the embers row did not draw again after reduced motion ended");
 
+  await checkLeavesPile(page, at, fail, until);
+  await checkConfettiAvoid(page, at, fail, until);
+  await checkMeshColor(page, at, fail, until);
+  await checkPrediction(page, at, fail, until, api);
+
   if (errors.length) fail(at, `page errors: ${errors.slice(0, 3).join("; ")}`);
+}
+
+const LEAVES = '#decor-grid [data-decor-kind="leaves"] [data-sd-decor]';
+const CONFETTI = '#decor-grid [data-decor-kind="confetti"] [data-sd-decor]';
+const MESH = '#decor-grid [data-decor-kind="mesh"] [data-sd-decor]';
+
+const setAttribute = (page, selector, name, value) =>
+  page.evaluate(([selector, name, value]) => {
+    const host = document.querySelector(selector);
+    if (value === null) host.removeAttribute(name);
+    else host.setAttribute(name, value);
+  }, [selector, name, value]);
+
+const painted = (page, selector, from, frames, floor) =>
+  page.evaluate(
+    ({ selector, from, frames, floor }) =>
+      new Promise((resolve) => {
+        const host = document.querySelector(selector);
+        const canvas = host.querySelector(":scope > canvas.sd-decor");
+        const css = canvas.getBoundingClientRect();
+        const scale = canvas.width / css.width;
+        let box = { x: 0, y: 0, w: canvas.width, h: canvas.height };
+        if (from === "bottom") box = { x: 0, y: Math.floor(canvas.height * 0.8), w: canvas.width, h: canvas.height - Math.floor(canvas.height * 0.8) };
+        if (from === "label") {
+          const range = document.createRange();
+          range.selectNodeContents([...host.childNodes].find((node) => node.nodeType === 3 && node.nodeValue.trim()));
+          const text = range.getBoundingClientRect();
+          const icon = host.querySelector("svg").getBoundingClientRect();
+          const inset = (text.bottom - text.top) * 0.15;
+          box = { x: Math.round((icon.left - css.left) * scale), y: Math.round((text.top + inset - css.top) * scale), w: Math.round((text.right - icon.left) * scale), h: Math.round((text.bottom - text.top - 2 * inset) * scale) };
+        }
+        const ctx = canvas.getContext("2d");
+        let total = 0;
+        let seen = 0;
+        const step = () => {
+          const data = ctx.getImageData(box.x, box.y, box.w, box.h).data;
+          for (let p = 3; p < data.length; p += 4) if (data[p] > floor) total++;
+          if (++seen >= frames) return resolve(total / seen);
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }),
+    { selector, from, frames, floor },
+  );
+
+async function checkLeavesPile(page, at, fail, until) {
+  await page.locator(LEAVES).scrollIntoViewIfNeeded();
+  await setAttribute(page, LEAVES, "data-sd-decor-pile", null);
+  let held = 0;
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline) {
+    held = await painted(page, LEAVES, "bottom", 20, 64);
+    if (held >= 250) break;
+  }
+  if (held < 250) fail(at, `leaves at the default pile held ${Math.round(held)} painted pixels in the bottom fifth after 15 s (need 250)`);
+  await setAttribute(page, LEAVES, "data-sd-decor-pile", "0");
+  await page.waitForTimeout(3000);
+  let bare = 0;
+  for (let i = 0; i < 3; i++) {
+    bare += (await painted(page, LEAVES, "bottom", 20, 64)) / 3;
+    await page.waitForTimeout(500);
+  }
+  if (bare > held * 0.5) fail(at, `leaves at pile 0 held ${Math.round(bare)} painted pixels in the bottom fifth against ${Math.round(held)} at the default (want under half)`);
+  await setAttribute(page, LEAVES, "data-sd-decor-pile", null);
+}
+
+async function checkConfettiAvoid(page, at, fail, until) {
+  await page.locator(CONFETTI).scrollIntoViewIfNeeded();
+  await setAttribute(page, CONFETTI, "data-sd-decor-avoid", "0");
+  let across = 0;
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline) {
+    across = await painted(page, CONFETTI, "label", 60, 24);
+    if (across >= 8) break;
+  }
+  if (across < 8) fail(at, `confetti at avoid 0 painted ${across.toFixed(1)} pixels per frame inside the label (need 8)`);
+  await setAttribute(page, CONFETTI, "data-sd-decor-avoid", "3");
+  await page.waitForTimeout(4000);
+  const kept = await painted(page, CONFETTI, "label", 120, 24);
+  if (kept > across * 0.1) fail(at, `confetti at avoid 3 painted ${kept.toFixed(1)} pixels per frame inside the label against ${across.toFixed(1)} at avoid 0 (want under a tenth)`);
+  await setAttribute(page, CONFETTI, "data-sd-decor-avoid", null);
+}
+
+async function checkMeshColor(page, at, fail, until) {
+  await page.locator(MESH).scrollIntoViewIfNeeded();
+  const share = (selector, rule) =>
+    page.evaluate(
+      ({ selector, rule }) => {
+        const host = document.querySelector(selector);
+        const canvas = host.querySelector(":scope > canvas.sd-decor");
+        const [r, g, b] = getComputedStyle(host).color.match(/[\d.]+/g).map(Number);
+        const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+        let seen = 0;
+        let match = 0;
+        for (let p = 0; p < data.length; p += 4) {
+          if (data[p + 3] < 40) continue;
+          seen++;
+          const same = Math.abs(data[p] - r) < 12 && Math.abs(data[p + 1] - g) < 12 && Math.abs(data[p + 2] - b) < 12;
+          const tinted = data[p] - data[p + 2] > 40;
+          if (rule === "element" ? same : tinted) match++;
+        }
+        return seen < 20 ? -1 : match / seen;
+      },
+      { selector, rule },
+    );
+  await setAttribute(page, MESH, "data-sd-decor-color", null);
+  const settled = await until(
+    (selector) => {
+      const canvas = document.querySelector(`${selector} > canvas.sd-decor`);
+      return canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some((value, index) => index % 4 === 3 && value > 40);
+    },
+    MESH,
+    10000,
+  );
+  if (!settled) fail(at, "mesh with no color named painted nothing");
+  const own = await share(MESH, "element");
+  if (own < 0.8) fail(at, `mesh with no color named painted ${own < 0 ? "almost nothing" : `${Math.round(own * 100)}% of its pixels`} in the host's text color (want 80%)`);
+  await setAttribute(page, MESH, "data-sd-decor-color", "radiance");
+  await page.waitForTimeout(1500);
+  const glow = await share(MESH, "tinted");
+  if (glow < 0.05) fail(at, `mesh with data-sd-decor-color="radiance" painted ${glow < 0 ? "almost nothing" : `${Math.round(glow * 100)}% orange-tinted pixels`} (want at least 5%)`);
+  await setAttribute(page, MESH, "data-sd-decor-color", null);
+}
+
+async function checkPrediction(page, at, fail, until, api) {
+  const embers = '#decor-grid [data-decor-kind="embers"]';
+  const host = `${embers} [data-sd-decor]`;
+  await page.locator(embers).scrollIntoViewIfNeeded();
+  const box = await page.locator(host).boundingBox();
+  const aside = { x: 4, y: 4 };
+  await page.mouse.move(aside.x, aside.y);
+  for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + (box.width * i) / 9, box.y + box.height / 2);
+  const marked = await until((selector) => document.querySelector(selector).hasAttribute("data-sd-predicted"), host);
+  if (!marked) fail(at, "hovering a decorated host did not mark it data-sd-predicted");
+  await page.mouse.move(aside.x, aside.y);
+  const cleared = await until((selector) => !document.querySelector(selector).hasAttribute("data-sd-predicted"), host);
+  if (!cleared) fail(at, "moving off a decorated host left data-sd-predicted on it");
+  await page.evaluate((selector) => document.querySelector(selector).closest("nav").setAttribute("data-sd-predict", "off"), host);
+  for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + (box.width * i) / 9, box.y + box.height / 2);
+  await page.waitForTimeout(700);
+  if (await page.evaluate((selector) => document.querySelector(selector).hasAttribute("data-sd-predicted"), host)) fail(at, 'a decorated host under data-sd-predict="off" was predicted');
+  await page.evaluate((selector) => document.querySelector(selector).closest("nav").removeAttribute("data-sd-predict"), host);
+  await page.mouse.move(aside.x, aside.y);
+
+  const out = await page.evaluate(async ({ api }) => {
+    const { mountDecor } = await import(api);
+    const stage = document.createElement("div");
+    stage.style.cssText = "position:fixed;left:0;bottom:0;width:300px;z-index:9999;background:var(--sd-tone-1)";
+    document.body.append(stage);
+    const make = (given) => {
+      const row = document.createElement("a");
+      row.className = "sd-sidebar-link";
+      row.setAttribute("href", "#decor-probe");
+      row.setAttribute("aria-current", "page");
+      row.innerHTML = "<span>probe text</span>";
+      stage.append(row);
+      const options = { kind: "march", color: "element", text: "behind" };
+      if (given) {
+        row.setAttribute("data-probe", "canvas-only");
+        const canvas = document.createElement("canvas");
+        canvas.className = "sd-decor";
+        row.append(canvas);
+        options.canvas = canvas;
+      }
+      handles.push(mountDecor(row, options));
+      return row;
+    };
+    const handles = [];
+    window.__decorProbe = { stage, handles };
+    const lit = make(false);
+    const plain = make(false);
+    make(true);
+    const canvasOf = (row) => row.querySelector(":scope > canvas.sd-decor");
+    const names = (row) => row.getAttributeNames().join();
+    const before = [names(lit), names(plain)];
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    for (let waited = 0; waited < 200 && !(canvasOf(lit).getContext("2d").getImageData(0, 0, canvasOf(lit).width, canvasOf(lit).height).data.some((v, i) => i % 4 === 3 && v > 8)); waited++) await frame();
+    const probe = (row) => {
+      const canvas = canvasOf(row);
+      const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      let first = -1;
+      for (let y = 0; first < 0 && y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) if (data[(y * canvas.width + x) * 4 + 3] > 8) first = y;
+      let cos = 0;
+      let sin = 0;
+      const peaks = [];
+      let peak = 0;
+      const period = 14 * (canvas.width / canvas.getBoundingClientRect().width);
+      for (let x = 0; x < canvas.width; x++) {
+        const a = data[(first * canvas.width + x) * 4 + 3];
+        cos += a * Math.cos((2 * Math.PI * x) / period);
+        sin += a * Math.sin((2 * Math.PI * x) / period);
+        if (a > 8) peak = Math.max(peak, a);
+        else if (peak) {
+          peaks.push(peak);
+          peak = 0;
+        }
+      }
+      peaks.sort((p, q) => p - q);
+      return { phase: Math.atan2(sin, cos), mass: peaks[Math.floor(peaks.length / 4)] ?? 0 };
+    };
+    const run = async (ms) => {
+      const start = performance.now();
+      const state = [lit, plain].map((row) => ({ row, turns: 0, last: probe(row).phase, first: null, masses: [] }));
+      state.forEach((s) => (s.first = s.last));
+      let t1 = start;
+      while (performance.now() - start < ms) {
+        await frame();
+        t1 = performance.now();
+        for (const s of state) {
+          const now = probe(s.row);
+          let step = now.phase - s.last;
+          if (step > Math.PI) step -= 2 * Math.PI;
+          if (step < -Math.PI) step += 2 * Math.PI;
+          s.turns += step;
+          s.last = now.phase;
+          s.masses.push(now.mass);
+        }
+      }
+      const seconds = (t1 - start) / 1000;
+      const [a, b] = state.map((s) => ({ speed: Math.abs(s.turns) / seconds, mass: s.masses.reduce((x, y) => x + y, 0) / s.masses.length }));
+      return { speedRatio: a.speed / b.speed, massRatio: a.mass / b.mass };
+    };
+    const out = {};
+    out.rest = await run(800);
+    lit.setAttribute("data-sd-predicted", "");
+    lit.dispatchEvent(new CustomEvent("sd:predict", { bubbles: true, detail: { via: "path", eta: 120 } }));
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    out.held = await run(800);
+    lit.removeAttribute("data-sd-predicted");
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    out.after = await run(800);
+    out.written = [names(lit), names(plain)].join("|") !== before.join("|");
+    return out;
+  }, { api });
+  if (out.rest.speedRatio < 0.8 || out.rest.speedRatio > 1.25) fail(at, `two identical marches ran at different paces before any prediction (ratio ${out.rest.speedRatio.toFixed(2)})`);
+  if (out.held.speedRatio < 1.35) fail(at, `a predicted decorated host ran ${out.held.speedRatio.toFixed(2)} times as fast as its twin (want at least 1.35)`);
+  if (out.held.massRatio < 1.2) fail(at, `a predicted decorated host drew its baseline dots ${out.held.massRatio.toFixed(2)} times as bright as its twin (want at least 1.2)`);
+  if (out.after.speedRatio < 0.8 || out.after.speedRatio > 1.25 || out.after.massRatio < 0.8 || out.after.massRatio > 1.25) fail(at, `a decorated host did not settle back after data-sd-predicted left (pace ${out.after.speedRatio.toFixed(2)}, ink ${out.after.massRatio.toFixed(2)})`);
+  if (out.written) fail(at, "the engine changed a host's attributes while it sped up for a prediction");
+
+  const spot = await page.locator('[data-probe="canvas-only"]').boundingBox();
+  await page.mouse.move(aside.x, aside.y);
+  for (let i = 1; i <= 8; i++) await page.mouse.move(spot.x + (spot.width * i) / 9, spot.y + spot.height / 2);
+  const reactMarked = await until(() => document.querySelector('[data-probe="canvas-only"]').hasAttribute("data-sd-predicted"), null);
+  if (!reactMarked) fail(at, "hovering a host that only holds a canvas.sd-decor did not mark it data-sd-predicted");
+  await page.mouse.move(aside.x, aside.y);
+  await page.evaluate(() => {
+    for (const handle of window.__decorProbe.handles) handle.destroy();
+    window.__decorProbe.stage.remove();
+    delete window.__decorProbe;
+  });
 }

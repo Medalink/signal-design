@@ -11,9 +11,11 @@
  * The engine reads, and never writes, data-sd-decor (a kind: embers, march, snow,
  * rain, circuit, confetti, mesh, leaves, sparkles or dapple; empty is embers),
  * data-sd-decor-color (element, custom, spectrum, sweep, radiance, heat; default
- * radiance), data-sd-decor-text (around, behind, front; default the kind's own),
- * data-sd-decor-direction (ltr, rtl), data-sd-decor-tempo (0.25 to 3) and
- * data-sd-decor-density (0.25 to 2.5). The custom color is `--sd-decor-color` on the
+ * radiance, and element for mesh), data-sd-decor-text (around, behind, front; default the kind's own),
+ * data-sd-decor-direction (ltr, rtl), data-sd-decor-tempo (0.25 to 3),
+ * data-sd-decor-density (0.25 to 2.5) and data-sd-decor-avoid (0 to 3, default 1: how
+ * strongly particles keep off the text when it is "around") and data-sd-decor-pile
+ * (0 to 3, default 1: how far leaves build up before the oldest fade). The custom color is `--sd-decor-color` on the
  * element or an ancestor (default `--sd-warning`); "element" is the element's own
  * `color`; spectrum, sweep, radiance and heat come from Signal's palette tokens.
  *
@@ -25,6 +27,7 @@
  * prefers-reduced-motion, and the loop stops when no mount is awake.
  */
 import { readHues } from "./decor/colors.js";
+import { decorHosts } from "./decor/hosts.js";
 import { KINDS } from "./decor/kinds.js";
 import { labelBox } from "./decor/label.js";
 import { CLEAR, clamp } from "./decor/paint.js";
@@ -40,14 +43,26 @@ const DEFAULT_KIND = "embers";
 const DEFAULT_COLOR = "radiance";
 const TEMPO = [0.25, 3];
 const DENSITY = [0.25, 2.5];
+const AVOID = [0, 3];
+const PILE = [0, 3];
+const LEAD_ETA = [80, 400];
+const LEAD_FALL = 0.6;
+const LEAD_PACE = 0.6;
+const LEAD_GLOW = 0.5;
 const MAX_DPR = 3;
 const MAX_STEP = 0.05;
+const MIN_FADE = 0.001;
 const COLOR_EVERY = 0.2;
-const OBSERVED = ["data-sd-decor", "data-sd-decor-color", "data-sd-decor-text", "data-sd-decor-direction", "data-sd-decor-tempo", "data-sd-decor-density", "style", "class"];
+const OBSERVED = ["data-sd-decor", "data-sd-decor-color", "data-sd-decor-text", "data-sd-decor-direction", "data-sd-decor-tempo", "data-sd-decor-density", "data-sd-decor-avoid", "data-sd-decor-pile", "style", "class"];
 
 /** The text mode a kind uses when the author names none. An unknown `kind` or `text` falls back to the default kind's. */
 export function decorText(kind, text) {
   return DECOR_TEXT.includes(text) ? text : (KINDS[kind] ?? KINDS[DEFAULT_KIND]).text;
+}
+
+/** The color mode a kind uses when the author names none: its own, else radiance. An unknown `kind` or `color` falls back the same way. */
+export function decorColor(kind, color) {
+  return DECOR_COLORS.includes(color) ? color : ((KINDS[kind] ?? KINDS[DEFAULT_KIND]).color ?? DEFAULT_COLOR);
 }
 
 const mounts = new Map();
@@ -101,7 +116,7 @@ function number(raw, [lo, hi]) {
 
 function fromHost(host) {
   const d = host.dataset;
-  return { kind: d.sdDecor, color: d.sdDecorColor, text: d.sdDecorText, direction: d.sdDecorDirection, tempo: d.sdDecorTempo, density: d.sdDecorDensity };
+  return { kind: d.sdDecor, color: d.sdDecorColor, text: d.sdDecorText, direction: d.sdDecorDirection, tempo: d.sdDecorTempo, density: d.sdDecorDensity, avoid: d.sdDecorAvoid, pile: d.sdDecorPile };
 }
 
 const sameBox = (a, b) => a && b && Math.abs(a.x0 - b.x0) < 0.5 && Math.abs(a.x1 - b.x1) < 0.5 && Math.abs(a.y0 - b.y0) < 0.5 && Math.abs(a.y1 - b.y1) < 0.5;
@@ -129,7 +144,7 @@ export function mountDecor(host, options) {
   }
 
   const style = getComputedStyle(canvas);
-  const fade = milliseconds(style, "--sd-motion-fast", 120) / 1000;
+  const fade = Math.max(MIN_FADE, milliseconds(style, "--sd-motion-fast", 120) / 1000);
   const reducedQuery = matchMedia("(prefers-reduced-motion: reduce)");
   const schemeQuery = matchMedia("(prefers-color-scheme: dark)");
   const given = {};
@@ -139,10 +154,14 @@ export function mountDecor(host, options) {
     dpr: 1,
     t: 0,
     k: 0,
+    lead: 0,
+    bright: 1,
     ct: 0,
     dir: 1,
     density: 1,
     tempo: 1,
+    avoid: 1,
+    pile: 1,
     mode: "behind",
     cm: DEFAULT_COLOR,
     hues: null,
@@ -158,6 +177,10 @@ export function mountDecor(host, options) {
   let destroyed = false;
   let pending = 0;
   let dprQuery = null;
+  let goal = host.hasAttribute("data-sd-predicted") ? 1 : 0;
+  let rise = 1 / fade;
+  r.lead = goal;
+  r.bright = 1 + LEAD_GLOW * goal;
 
   function reset() {
     r.s = {};
@@ -168,11 +191,13 @@ export function mountDecor(host, options) {
   function apply() {
     const o = { ...fromHost(host), ...given };
     const next = DECOR_KINDS.includes(o.kind) ? o.kind : DEFAULT_KIND;
-    r.cm = DECOR_COLORS.includes(o.color) ? o.color : DEFAULT_COLOR;
+    r.cm = decorColor(next, o.color);
     r.mode = decorText(next, o.text);
     r.dir = o.direction === "rtl" ? -1 : 1;
     r.tempo = number(o.tempo, TEMPO);
     r.density = number(o.density, DENSITY);
+    r.avoid = number(o.avoid, AVOID);
+    r.pile = number(o.pile, PILE);
     if (owned && canvas.dataset.text !== r.mode) canvas.dataset.text = r.mode;
     if (next !== kind) {
       kind = next;
@@ -218,7 +243,11 @@ export function mountDecor(host, options) {
 
   function frame(raw) {
     r.k += (1 - r.k) * (1 - Math.exp(-raw / fade));
-    const dt = raw * r.tempo;
+    if (r.lead !== goal) {
+      r.lead = goal > r.lead ? Math.min(goal, r.lead + rise * raw) : Math.max(goal, r.lead - raw / LEAD_FALL);
+      r.bright = 1 + LEAD_GLOW * r.lead;
+    }
+    const dt = raw * r.tempo * (1 + LEAD_PACE * r.lead);
     r.t += dt;
     r.ct -= raw;
     if (r.ct <= 0) {
@@ -257,6 +286,17 @@ export function mountDecor(host, options) {
     const own = (record) => record.type === "childList" && [...record.addedNodes, ...record.removedNodes].every((node) => node === canvas);
     if (!records.every(own)) remeasure();
   });
+  const predicted = new MutationObserver(() => {
+    goal = host.hasAttribute("data-sd-predicted") ? 1 : 0;
+    if (goal && !rise) rise = 1 / fade;
+  });
+  const onPredict = (event) => {
+    if (event.target !== host || !host.hasAttribute("data-sd-predicted")) return;
+    const { via, eta } = event.detail ?? {};
+    const seconds = via === "path" && Number.isFinite(eta) ? clamp(eta, LEAD_ETA[0], LEAD_ETA[1]) / 1000 : fade;
+    goal = 1;
+    rise = (1 - r.lead) / seconds;
+  };
   const rootTheme = new MutationObserver(() => {
     r.ct = 0;
     remeasure();
@@ -287,6 +327,8 @@ export function mountDecor(host, options) {
   intersect.observe(canvas);
   attributes.observe(host, { attributes: true, attributeFilter: OBSERVED });
   content.observe(host, { childList: true, characterData: true, subtree: true });
+  predicted.observe(host, { attributes: true, attributeFilter: ["data-sd-predicted"] });
+  host.addEventListener("sd:predict", onPredict);
   rootTheme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-font", "class", "style"] });
   document.addEventListener("sd:theme", onTheme);
   document.addEventListener("visibilitychange", sync);
@@ -315,6 +357,8 @@ export function mountDecor(host, options) {
       intersect.disconnect();
       attributes.disconnect();
       content.disconnect();
+      predicted.disconnect();
+      host.removeEventListener("sd:predict", onPredict);
       rootTheme.disconnect();
       document.removeEventListener("sd:theme", onTheme);
       document.removeEventListener("visibilitychange", sync);
@@ -328,10 +372,12 @@ export function mountDecor(host, options) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       mounts.delete(host);
+      decorHosts.delete(host);
       fromDocument.delete(host);
     },
   };
   mounts.set(host, handleOf);
+  decorHosts.add(host);
   return handleOf;
 }
 

@@ -520,6 +520,10 @@ export interface DecorOptions {
   tempo?: number | undefined;
   /** How many particles, 0.25 to 2.5. Default 1. */
   density?: number | undefined;
+  /** How strongly particles are pushed off the text when `text` is `around`, 0 to 3. Default 1; 0 is no avoidance. */
+  avoid?: number | undefined;
+  /** How far `leaves` build up on the row's bottom edge before the oldest fade, 0 to 3: it holds `round(pile * row width / 9)` leaves. Default 1; 0 fades a leaf as it lands. Other kinds ignore it. */
+  pile?: number | undefined;
 }
 export interface DecorMount {
   /** Changes the options named in `options`; a field set to `undefined` goes back to the host's attribute or the default. */
@@ -530,7 +534,7 @@ export interface DecorMount {
 /**
  * Draws a decorator inside a host element, behind its text, around it or in front of it, without changing the
  * element's own text. Reads the host's `data-sd-decor` (the kind), `data-sd-decor-color`, `data-sd-decor-text`,
- * `data-sd-decor-direction`, `data-sd-decor-tempo` and `data-sd-decor-density` and the custom property
+ * `data-sd-decor-direction`, `data-sd-decor-tempo`, `data-sd-decor-density`, `data-sd-decor-avoid` and `data-sd-decor-pile` and the custom property
  * `--sd-decor-color`; `options` overrides the attributes field by field. Without `options.canvas` it appends a
  * `<canvas class="sd-decor">` as the host's last child and owns that canvas's attributes; with one it only draws
  * into it. Mounting twice returns the same handle.
@@ -815,9 +819,10 @@ export interface PredictDetail {
  * Watch where the mouse is heading. A `[data-sd-predict]` or
  * `[data-sd-prefetch]` element on its path, under it, touched or focused
  * gets `data-sd-predicted` and an `sd:predict` event, once per approach.
- * `.sd-rail-tile`, `.sd-thread-chip`, `button.sd-shot` and `[data-sd-open]`
- * are targets without the attribute; `data-sd-predict="off"` on a target or
- * an ancestor opts out.
+ * `.sd-rail-tile`, `.sd-thread-chip`, `button.sd-shot`, `[data-sd-open]` and
+ * a row decorator (`[data-sd-decor]`, or an element holding a
+ * `canvas.sd-decor`) are targets without the attribute; `data-sd-predict="off"`
+ * on a target or an ancestor opts out.
  * `[data-sd-prefetch]` also prefetches its URL. `init()` calls it; a
  * framework app can call it on its own, since it writes only that attribute
  * and `<link rel="prefetch">` in the head.

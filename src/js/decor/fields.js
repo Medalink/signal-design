@@ -46,6 +46,7 @@ export const march = {
 
 export const mesh = {
   text: "behind",
+  color: "element",
   init(r) {
     r.p = [];
     r.s.sig = [];

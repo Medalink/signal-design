@@ -3,7 +3,7 @@ export default {
   when: [
     "The next step costs a load: a route, a chunk, an image, or a dialog. <code>sd:predict</code> lets you start it before the click.",
     "A link to another page on the same origin: <code>data-sd-prefetch</code> adds a prefetch hint, and <code>data-sd-prerender</code> prerenders it.",
-    "Targets in Signal's own parts: rail tiles, thread chips, image attachments, and <code>[data-sd-open]</code> buttons are targets with no attribute.",
+    "Targets in Signal's own parts: rail tiles, thread chips, image attachments, <code>[data-sd-open]</code> buttons and rows with a decorator (<code>sd-decor</code>) are targets with no attribute.",
   ],
   notWhen: [
     "Work with side effects or a cost you cannot undo. A prediction can be wrong, so only start work that is safe to waste.",
@@ -20,7 +20,7 @@ export default {
     { name: "data-sd-prerender", type: "attribute", desc: "On a link: prerenders the page with a speculation rule, or prefetches it where those are missing." },
     { name: "prefetch(href), prerender(href)", type: "function", desc: "Do the same from code; they return false when skipped." },
     { name: "initPredict()", type: "function", desc: "Starts the watcher; init() calls it, and a framework app can call it alone." },
-    { name: "sd-rail-tile, sd-thread-chip, button.sd-shot, [data-sd-open]", type: "class", desc: "Targets without the attribute." },
+    { name: "sd-rail-tile, sd-thread-chip, button.sd-shot, [data-sd-open], [data-sd-decor]", type: "class", desc: "Targets without the attribute. A row that holds a <code>canvas.sd-decor</code> (React) is one too: the decorator quickens and brightens while it is predicted." },
   ],
   a11y: [
     "Prediction changes nothing for assistive technology: no focus move, no role, no live region.",

@@ -8,11 +8,12 @@
         <div class="sd-field">
           <p class="sd-field-label" id="decor-color-label">Particle color</p>
           <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="decor-color-label" id="decor-color">
+            <button type="button" value="" aria-pressed="true">Per kind</button>
             <button type="button" value="element" aria-pressed="false">Element</button>
             <button type="button" value="custom" aria-pressed="false">Custom</button>
             <button type="button" value="spectrum" aria-pressed="false">Spectrum</button>
             <button type="button" value="sweep" aria-pressed="false">Sweep</button>
-            <button type="button" value="radiance" aria-pressed="true">Radiance</button>
+            <button type="button" value="radiance" aria-pressed="false">Radiance</button>
             <button type="button" value="heat" aria-pressed="false">Heat</button>
           </div>
         </div>
@@ -49,11 +50,19 @@
         <div class="grid gap-6 sm:grid-cols-2">
           <div class="sd-field">
             <label class="sd-field-label" for="decor-tempo">Tempo</label>
-            <div class="flex items-center gap-4"><input id="decor-tempo" type="range" min="0.25" max="3" step="0.05" value="1"><output class="shrink-0 whitespace-nowrap tabular-nums" for="decor-tempo" id="decor-tempo-out">1 x</output></div>
+            <div class="flex items-center gap-4"><input id="decor-tempo" type="range" min="0.25" max="3" step="0.05" value="1"><output class="min-w-16 shrink-0 whitespace-nowrap text-end tabular-nums" for="decor-tempo" id="decor-tempo-out">1 x</output></div>
           </div>
           <div class="sd-field">
             <label class="sd-field-label" for="decor-density">Density</label>
-            <div class="flex items-center gap-4"><input id="decor-density" type="range" min="0.25" max="2.5" step="0.05" value="1"><output class="shrink-0 whitespace-nowrap tabular-nums" for="decor-density" id="decor-density-out">1 x</output></div>
+            <div class="flex items-center gap-4"><input id="decor-density" type="range" min="0.25" max="2.5" step="0.05" value="1"><output class="min-w-16 shrink-0 whitespace-nowrap text-end tabular-nums" for="decor-density" id="decor-density-out">1 x</output></div>
+          </div>
+          <div class="sd-field">
+            <label class="sd-field-label" for="decor-avoid">Avoidance</label>
+            <div class="flex items-center gap-4"><input id="decor-avoid" type="range" min="0" max="3" step="0.05" value="1"><output class="min-w-16 shrink-0 whitespace-nowrap text-end tabular-nums" for="decor-avoid" id="decor-avoid-out">1</output></div>
+          </div>
+          <div class="sd-field">
+            <label class="sd-field-label" for="decor-pile">Leaf pile</label>
+            <div class="flex items-center gap-4"><input id="decor-pile" type="range" min="0" max="3" step="0.05" value="1"><output class="min-w-16 shrink-0 whitespace-nowrap text-end tabular-nums" for="decor-pile" id="decor-pile-out">1</output></div>
           </div>
         </div>
       </div>
@@ -143,7 +152,7 @@
         <div class="sd-code-head">Selected row <button class="sd-btn sd-btn-sm sd-btn-ghost" data-sd-copy="#decor-markup">Copy</button></div>
         <pre id="decor-markup" tabindex="0"><code></code></pre>
       </div>
-      <p class="demo-usage"><code>data-sd-decor="embers | march | snow | rain | circuit | confetti | mesh | leaves | sparkles | dapple"</code> · <code>data-sd-decor-color="element | custom | spectrum | sweep | radiance | heat"</code> · <code>data-sd-decor-text="around | behind | front"</code> · <code>data-sd-decor-direction="ltr | rtl"</code> · <code>data-sd-decor-tempo</code> 0.25 to 3 · <code>data-sd-decor-density</code> 0.25 to 2.5 · <code>--sd-decor-color</code></p>
+      <p class="demo-usage"><code>data-sd-decor="embers | march | snow | rain | circuit | confetti | mesh | leaves | sparkles | dapple"</code> · <code>data-sd-decor-color="element | custom | spectrum | sweep | radiance | heat"</code> · <code>data-sd-decor-text="around | behind | front"</code> · <code>data-sd-decor-direction="ltr | rtl"</code> · <code>data-sd-decor-tempo</code> 0.25 to 3 · <code>data-sd-decor-density</code> 0.25 to 2.5 · <code>data-sd-decor-avoid</code> 0 to 3 · <code>data-sd-decor-pile</code> 0 to 3 · <code>--sd-decor-color</code></p>
     </div>
 
     <div class="demo-block" id="decor-text-modes">

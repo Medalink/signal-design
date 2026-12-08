@@ -1,3 +1,3 @@
 order: 136
 
-| `sd-decor` | the kind, `data-sd-decor-color`, `data-sd-decor-text`, `data-sd-decor-direction`, `data-sd-decor-tempo`, `data-sd-decor-density`, `--sd-decor-color` and the canvas's `data-text` | `data-sd-decor` | Calling `mountDecor(host, options)` once and `destroy()` on teardown; React `Decor` does both. |
+| `sd-decor` | the kind, `data-sd-decor-color`, `data-sd-decor-text`, `data-sd-decor-direction`, `data-sd-decor-tempo`, `data-sd-decor-density`, `data-sd-decor-avoid`, `data-sd-decor-pile`, `--sd-decor-color`, `data-sd-predicted` and the canvas's `data-text` | `data-sd-decor` | Calling `mountDecor(host, options)` once and `destroy()` on teardown; React `Decor` does both. |

@@ -2,8 +2,10 @@
  * Pointer prediction. Reads where the mouse is heading and tells a target
  * before the pointer lands on it, so its work (a route, a chunk, an image)
  * can start early. Targets are `[data-sd-predict]`, `[data-sd-prefetch]` and
- * Signal's `.sd-rail-tile`, `.sd-thread-chip`, `button.sd-shot` and
- * `[data-sd-open]`; `data-sd-predict="off"` on one or an ancestor opts out.
+ * Signal's `.sd-rail-tile`, `.sd-thread-chip`, `button.sd-shot`,
+ * `[data-sd-open]` and a row decorator (`[data-sd-decor]`, or an element that
+ * holds a `canvas.sd-decor`, which quickens and brightens as the pointer nears);
+ * `data-sd-predict="off"` on one or an ancestor opts out.
  * The predicted one gets `data-sd-predicted` and an `sd:predict` event that
  * bubbles, with `via` ("path", "hover", "touch" or "focus") and, on a path
  * prediction, `eta`: the milliseconds until the pointer arrives.
@@ -14,8 +16,11 @@
  * `[data-sd-prerender]` prerenders its page with a speculation rule instead,
  * or prefetches it where speculation rules are missing.
  */
+import { decorHosts } from "./decor/hosts.js";
+
 // Signal's own parts whose next step is a load (a group, a thread, an image, a dialog) are targets without the attribute.
 const SELECTOR = ":is([data-sd-predict], [data-sd-prefetch], [data-sd-prerender], .sd-rail-tile, .sd-thread-chip, button.sd-shot, [data-sd-open]):not([data-sd-predict=off])";
+const ANY_TARGET = `${SELECTOR}, canvas.sd-decor`;
 const WINDOW_MS = 80;
 const MIN_DT = 4;
 const MIN_SPEED = 0.3;
@@ -37,14 +42,22 @@ const rendered = new Set();
 
 function anyTargets(now) {
   if (now - targetsSeenAt > 500) {
-    hasTargets = document.querySelector(SELECTOR) !== null;
+    hasTargets = document.querySelector(ANY_TARGET) !== null;
     targetsSeenAt = now;
   }
   return hasTargets;
 }
 
+function decoratedAt(node) {
+  for (let el = node; el; el = el.parentElement) if (decorHosts.has(el)) return el;
+  return null;
+}
+
 function targetAt(node) {
-  const el = node instanceof Element ? node.closest(SELECTOR) : null;
+  if (!(node instanceof Element)) return null;
+  const marked = node.closest(SELECTOR);
+  const decorated = decoratedAt(node);
+  const el = decorated && (!marked || marked.contains(decorated)) ? decorated : marked;
   return el?.closest("[data-sd-predict=off]") ? null : el;
 }
 

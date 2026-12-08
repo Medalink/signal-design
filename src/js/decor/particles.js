@@ -3,7 +3,7 @@
  * leaves and sparkles. Each is `{ text, init(r), step(r, dt, c) }`; see paint.js
  * for the row `r` and the helpers.
  */
-import { PI, boxed, ci6, clamp, count, dot, hot, ink, line, pool, rand, shapes, steer } from "./paint.js";
+import { PI, boxed, ci6, clamp, count, dot, hot, ink, line, pool, rand, repel, shapes, steer } from "./paint.js";
 
 const R = Math.random;
 
@@ -183,6 +183,9 @@ export const rain = {
   },
 };
 
+const DRAG = 4;
+const SUBSTEP = 0.025;
+
 export const confetti = {
   text: "around",
   init(r) {
@@ -198,26 +201,41 @@ export const confetti = {
       p.w = rand(3, 5.5);
       p.h = rand(1.5, 2.5);
       p.ci = ci6();
+      p.v = 0;
       return p;
     };
     pool(r, count(r, 4.8), make);
     const k = r.dpr;
+    const steps = Math.max(1, Math.ceil(dt / SUBSTEP));
+    const h = dt / steps;
+    const pull = 1 - Math.exp(-DRAG * h);
     for (const p of r.p) {
       const sp = 9 + 16 * p.z;
-      steer(r, p, r.dir * 9 + Math.sin(r.t * 1.6 + p.ph) * 14, sp, sp, dt);
-      p.x += hot.vx * dt;
-      p.y += hot.vy * dt;
+      const hx = r.dir * 9 + Math.sin(r.t * 1.6 + p.ph) * 14;
+      if (!p.v) {
+        p.vx = hx;
+        p.vy = sp;
+        p.v = 1;
+      }
+      for (let i = 0; i < steps; i++) {
+        p.vx += (hx - p.vx) * pull;
+        p.vy += (sp - p.vy) * pull;
+        repel(r, p, h);
+        p.x += p.vx * h;
+        p.y += p.vy * h;
+      }
       if (p.y > r.h + 4 || p.x < -20 || p.x > r.w + 20) {
         make(r, p, false);
         continue;
       }
+      const dim = hot.dim;
       const flip = Math.cos(r.t * p.fs + p.ph);
       const ang = Math.sin(r.t * 0.9 + p.ph) * 0.9 + p.ph;
       const cs = Math.cos(ang) * k;
       const sn = Math.sin(ang) * k;
       const w = p.w * Math.max(0.18, Math.abs(flip));
       c.fillStyle = ink(r, p.ci, p.x, p.y, p.y / r.h);
-      c.globalAlpha = clamp((0.4 + 0.5 * p.z) * (flip < 0 ? 0.6 : 1) * hot.am) * r.k;
+      c.globalAlpha = clamp((0.4 + 0.5 * p.z) * (flip < 0 ? 0.6 : 1) * hot.am * dim) * r.k;
       c.setTransform(cs, sn, -sn, cs, p.x * k, p.y * k);
       c.fillRect(-w / 2, -p.h / 2, w, p.h);
     }
@@ -226,69 +244,163 @@ export const confetti = {
 };
 
 const FALL = [2, 3, 4, 2, 3];
+const BIN = 5;
+const THICK = 0.5;
+const REACH = 0.8;
+const PER_PX = 9;
+const FADE = 0.8;
+const SETTLE = 12;
+const FLOOR = 2.5;
+const SLOPE = 2;
+const ROLLS = 4;
+const LID = 1.5;
+
+let lo = 0;
+let hi = 0;
+
+function leaf(r, p, fresh) {
+  p.x = rand(-16, r.w + 16);
+  p.y = fresh ? rand(0, r.h) : -8;
+  p.z = R();
+  p.ph = rand(0, 6.28);
+  p.om = rand(1.4, 2.6);
+  p.fs = rand(1.5, 4);
+  p.s = rand(3.2, 5.4);
+  p.k = (R() * shapes().leaves.length) | 0;
+  p.ci = FALL[(R() * 5) | 0];
+  p.u = rand(0.2, 0.7);
+  p.spin = R() < 0.3 ? rand(-1.2, 1.2) : 0;
+  return p;
+}
+
+function under(bins, x, s) {
+  const last = bins.length - 1;
+  lo = clamp(Math.floor((x - s * REACH) / BIN), 0, last);
+  hi = clamp(Math.floor((x + s * REACH) / BIN), 0, last);
+  let top = 0;
+  for (let i = lo; i <= hi; i++) if (bins[i] > top) top = bins[i];
+  return top;
+}
+
+function ceiling(r, i) {
+  const o = r.ob;
+  if (r.mode !== "around" || r.avoid <= 0 || Math.abs((i + 0.5) * BIN - o.cx) > o.hw) return r.s.cap;
+  return Math.min(r.s.cap, Math.max(0, r.h - o.cy - o.hh - FLOOR - LID));
+}
+
+function raise(r, base, s) {
+  const bins = r.s.bins;
+  for (let i = lo; i <= hi; i++) bins[i] = Math.max(bins[i], Math.min(ceiling(r, i), base + s * THICK));
+}
+
+function stack(r) {
+  const S = r.s;
+  S.bins.fill(0);
+  for (const p of S.rest) {
+    const base = under(S.bins, p.tx, p.s);
+    p.ty = S.floor - base;
+    raise(r, base, p.s);
+  }
+}
+
+function roll(bins, p) {
+  let base = under(bins, p.tx, p.s);
+  for (let n = 0; n < ROLLS; n++) {
+    const left = lo > 0 ? bins[lo - 1] : Infinity;
+    const right = hi < bins.length - 1 ? bins[hi + 1] : Infinity;
+    if (base - Math.min(left, right) < SLOPE) break;
+    p.tx += left < right ? -BIN : BIN;
+    base = under(bins, p.tx, p.s);
+  }
+  return base;
+}
+
+function trim(r) {
+  const S = r.s;
+  const keep = Math.round((r.pile * r.w) / PER_PX);
+  if (S.rest.length <= keep) return;
+  while (S.rest.length > keep) {
+    const p = S.rest.shift();
+    p.fade = FADE;
+    S.fading.push(p);
+  }
+  stack(r);
+}
+
+function paintLeaf(r, c, p, ang, flip, al) {
+  const k = r.dpr;
+  const sx = p.s * (Math.abs(flip) < 0.2 ? 0.2 * (flip < 0 ? -1 : 1) : flip);
+  const cs = Math.cos(ang);
+  const sn = Math.sin(ang);
+  c.fillStyle = ink(r, p.ci, p.x, p.y, p.u);
+  c.globalAlpha = clamp((0.42 + 0.5 * p.z) * al * (flip < 0 ? 0.65 : 1) * hot.am) * r.k;
+  c.setTransform(cs * sx * k, sn * sx * k, -sn * p.s * k, cs * p.s * k, p.x * k, p.y * k);
+  c.fill(shapes().leaves[p.k]);
+}
 
 export const leaves = {
   text: "around",
   init(r) {
     r.p = [];
+    r.s.bins = new Float32Array(Math.ceil(r.w / BIN) + 1);
+    r.s.rest = [];
+    r.s.fading = [];
+    r.s.spare = [];
+    r.s.floor = r.h - FLOOR;
+    r.s.cap = r.h / 3;
   },
   step(r, dt, c) {
+    const S = r.s;
     const k = r.dpr;
-    const outlines = shapes().leaves;
-    const make = (r, p, fresh) => {
-      p.x = rand(-16, r.w + 16);
-      p.y = fresh ? rand(0, r.h) : -8;
-      p.z = R();
-      p.ph = rand(0, 6.28);
-      p.om = rand(1.4, 2.6);
-      p.fs = rand(1.5, 4);
-      p.s = rand(3.2, 5.4);
-      p.k = (R() * outlines.length) | 0;
-      p.ci = FALL[(R() * 5) | 0];
-      p.u = rand(0.2, 0.7);
-      p.spin = R() < 0.3 ? rand(-1.2, 1.2) : 0;
-      p.rest = 0;
-      return p;
-    };
-    pool(r, Math.max(8, count(r, 2.7)), make);
-    for (const p of r.p) {
-      let ang;
-      let flip;
-      let al = 1;
-      if (p.rest > 0) {
-        p.rest -= dt;
-        if (p.rest <= 0) {
-          make(r, p, false);
+    pool(r, Math.max(8, count(r, 2.7)), leaf);
+    trim(r);
+    const ease = Math.min(1, dt * SETTLE);
+    for (const p of S.rest) {
+      p.x += (p.tx - p.x) * ease;
+      p.y += (p.ty - p.y) * ease;
+      paintLeaf(r, c, p, p.ra, 1, 1);
+    }
+    for (let i = S.fading.length - 1; i >= 0; i--) {
+      const p = S.fading[i];
+      p.fade -= dt;
+      if (p.fade <= 0) {
+        S.spare.push(p);
+        S.fading[i] = S.fading[S.fading.length - 1];
+        S.fading.pop();
+        continue;
+      }
+      p.x += (p.tx - p.x) * ease;
+      p.y += (p.ty - p.y) * ease;
+      paintLeaf(r, c, p, p.ra, 1, p.fade / FADE);
+    }
+    for (let i = 0; i < r.p.length; i++) {
+      const p = r.p[i];
+      const sw = r.t * p.om + p.ph;
+      const sp = 10 + 12 * p.z;
+      steer(r, p, r.dir * 8 + Math.cos(sw) * 20, sp + Math.sin(2 * sw) * 5, sp + 10, dt);
+      p.x += hot.vx * dt;
+      p.y += hot.vy * dt;
+      if (p.x < -24 || p.x > r.w + 24) {
+        leaf(r, p, false);
+        continue;
+      }
+      if (p.y > r.h - S.cap - 4) {
+        if (p.y > S.floor - under(S.bins, p.x, p.s) - 0.5) {
+          if (p.x > 0 && p.x < r.w) {
+            p.tx = p.x;
+            const base = roll(S.bins, p);
+            p.ty = S.floor - base;
+            p.ra = rand(-0.3, 0.3) + (R() < 0.5 ? 0 : PI);
+            raise(r, base, p.s);
+            S.rest.push(p);
+            r.p[i] = leaf(r, S.spare.pop() ?? {}, false);
+            paintLeaf(r, c, p, p.ra, 1, 1);
+            trim(r);
+          } else leaf(r, p, false);
           continue;
-        }
-        ang = p.ra;
-        flip = 1;
-        al = Math.min(1, p.rest / 0.8);
-      } else {
-        const sw = r.t * p.om + p.ph;
-        const sp = 10 + 12 * p.z;
-        steer(r, p, r.dir * 8 + Math.cos(sw) * 20, sp + Math.sin(2 * sw) * 5, sp + 10, dt);
-        p.x += hot.vx * dt;
-        p.y += hot.vy * dt;
-        if (p.x < -24 || p.x > r.w + 24) {
-          make(r, p, false);
-          continue;
-        }
-        ang = Math.sin(sw) * 0.9 + p.spin * r.t + p.ph;
-        flip = Math.cos(r.t * p.fs + p.ph);
-        if (p.y > r.h - 3) {
-          p.rest = rand(1.4, 3);
-          p.ra = rand(-0.3, 0.3) + (R() < 0.5 ? 0 : PI);
-          p.y = r.h - 2.5;
         }
       }
-      const sx = p.s * (Math.abs(flip) < 0.2 ? 0.2 * (flip < 0 ? -1 : 1) : flip);
-      const cs = Math.cos(ang);
-      const sn = Math.sin(ang);
-      c.fillStyle = ink(r, p.ci, p.x, p.y, p.u);
-      c.globalAlpha = clamp((0.42 + 0.5 * p.z) * al * (flip < 0 ? 0.65 : 1) * hot.am) * r.k;
-      c.setTransform(cs * sx * k, sn * sx * k, -sn * p.s * k, cs * p.s * k, p.x * k, p.y * k);
-      c.fill(outlines[p.k]);
+      paintLeaf(r, c, p, Math.sin(sw) * 0.9 + p.spin * r.t + p.ph, Math.cos(r.t * p.fs + p.ph), 1);
     }
     c.setTransform(k, 0, 0, k, 0, 0);
   },
