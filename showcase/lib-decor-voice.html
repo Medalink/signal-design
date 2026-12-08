@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="decor-voice-playground">
+      <h2 class="sd-label">Playground</h2>
+      <div class="grid gap-6">
+        <div class="sd-field">
+          <p class="sd-field-label" id="decor-voice-signal-label">Signal</p>
+          <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="decor-voice-signal-label" id="decor-voice-signal">
+            <button type="button" value="conversation" aria-pressed="true">Conversation</button>
+            <button type="button" value="quiet" aria-pressed="false">Quiet</button>
+            <button type="button" value="silent" aria-pressed="false">Silent</button>
+            <button type="button" value="mic" aria-pressed="false">Microphone</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" class="sd-btn" id="decor-voice-interject">Interject</button>
+        </div>
+        <div class="sd-field">
+          <p class="sd-field-label" id="decor-voice-direction-label">Direction</p>
+          <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="decor-voice-direction-label" id="decor-voice-direction">
+            <button type="button" value="ltr" aria-pressed="false">Left to right</button>
+            <button type="button" value="rtl" aria-pressed="true">Right to left</button>
+          </div>
+        </div>
+        <div class="sd-field">
+          <p class="sd-field-label" id="decor-voice-color-label">Particle color</p>
+          <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="decor-voice-color-label" id="decor-voice-color">
+            <button type="button" value="" aria-pressed="true">Person</button>
+            <button type="button" value="element" aria-pressed="false">Element</button>
+            <button type="button" value="custom" aria-pressed="false">Custom</button>
+            <button type="button" value="spectrum" aria-pressed="false">Spectrum</button>
+            <button type="button" value="sweep" aria-pressed="false">Sweep</button>
+            <button type="button" value="radiance" aria-pressed="false">Radiance</button>
+            <button type="button" value="heat" aria-pressed="false">Heat</button>
+          </div>
+        </div>
+        <div class="sd-field">
+          <p class="sd-field-label" id="decor-voice-custom-label">Custom color</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="decor-voice-custom-label" id="decor-voice-custom">
+              <button type="button" value="accent" aria-pressed="false">Accent</button>
+              <button type="button" value="success" aria-pressed="false">Success</button>
+              <button type="button" value="pending" aria-pressed="false">Pending</button>
+              <button type="button" value="warning" aria-pressed="true">Warning</button>
+              <button type="button" value="danger" aria-pressed="false">Danger</button>
+              <button type="button" value="extra" aria-pressed="false">Extra</button>
+            </div>
+            <input id="decor-voice-picker" type="color" value="#ff6a00" aria-label="Pick any color" data-sd-check-ignore="color">
+          </div>
+        </div>
+        <div class="sd-field">
+          <p class="sd-field-label" id="decor-voice-text-label">Text</p>
+          <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="decor-voice-text-label" id="decor-voice-text">
+            <button type="button" value="" aria-pressed="true">Per kind</button>
+            <button type="button" value="around" aria-pressed="false">Go around</button>
+            <button type="button" value="behind" aria-pressed="false">Pass behind</button>
+            <button type="button" value="front" aria-pressed="false">Pass in front</button>
+          </div>
+        </div>
+        <div class="sd-field">
+          <p class="sd-field-label" id="decor-voice-talker-label">Active talker</p>
+          <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="decor-voice-talker-label" id="decor-voice-talker">
+            <button type="button" value="fill" aria-pressed="true">Fill</button>
+            <button type="button" value="glow" aria-pressed="false">Glow</button>
+            <button type="button" value="off" aria-pressed="false">Off</button>
+          </div>
+        </div>
+        <div class="sd-field">
+          <p class="sd-field-label" id="decor-voice-highlight-label">Highlight color</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="decor-voice-highlight-label" id="decor-voice-highlight">
+              <button type="button" value="match" aria-pressed="true">Match coloring</button>
+              <button type="button" value="person" aria-pressed="false">Person</button>
+              <button type="button" value="custom" aria-pressed="false">Custom</button>
+            </div>
+            <input id="decor-voice-highlight-picker" type="color" value="#00d4ff" aria-label="Pick a highlight color" data-sd-check-ignore="color">
+          </div>
+        </div>
+        <div class="sd-field">
+          <p class="sd-field-label" id="decor-voice-edge-label">Left edge</p>
+          <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="decor-voice-edge-label" id="decor-voice-edge">
+            <button type="button" value="off" aria-pressed="true">Off</button>
+            <button type="button" value="on" aria-pressed="false">On</button>
+          </div>
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2">
+          <div class="sd-field">
+            <label class="sd-field-label" for="decor-voice-tempo">Tempo</label>
+            <div class="flex items-center gap-4"><input id="decor-voice-tempo" type="range" min="0.25" max="3" step="0.05" value="1"><output class="min-w-16 shrink-0 whitespace-nowrap text-end tabular-nums" for="decor-voice-tempo" id="decor-voice-tempo-out">1 x</output></div>
+          </div>
+          <div class="sd-field">
+            <label class="sd-field-label" for="decor-voice-density">Density</label>
+            <div class="flex items-center gap-4"><input id="decor-voice-density" type="range" min="0.25" max="2.5" step="0.05" value="1"><output class="min-w-16 shrink-0 whitespace-nowrap text-end tabular-nums" for="decor-voice-density" id="decor-voice-density-out">1 x</output></div>
+          </div>
+          <div class="sd-field">
+            <label class="sd-field-label" for="decor-voice-recede">Others recede</label>
+            <div class="flex items-center gap-4"><input id="decor-voice-recede" type="range" min="0" max="1" step="0.05" value="0.75"><output class="min-w-16 shrink-0 whitespace-nowrap text-end tabular-nums" for="decor-voice-recede" id="decor-voice-recede-out">0.75</output></div>
+          </div>
+          <div class="sd-field">
+            <label class="sd-field-label" for="decor-voice-strength">Highlight strength</label>
+            <div class="flex items-center gap-4"><input id="decor-voice-strength" type="range" min="0" max="1" step="0.05" value="0.65"><output class="min-w-16 shrink-0 whitespace-nowrap text-end tabular-nums" for="decor-voice-strength" id="decor-voice-strength-out">0.65</output></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid gap-x-6 gap-y-10 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]" id="decor-voice-grid" role="group" aria-label="Versions">
+        <div class="grid content-start gap-3" data-decor-voice="envelope">
+          <p class="sd-label">Envelope</p>
+          <div class="sd-roster bg-tone-1 py-2">
+            <ul aria-label="Envelope" data-sd-decor-group="call-envelope">
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="0" style="--who: var(--sd-accent)" data-sd-decor="voice" data-sd-decor-voice="envelope"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">MA</span></span><span class="sd-roster-name">mara</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="1" style="--who: var(--sd-extra)" data-sd-decor="voice" data-sd-decor-voice="envelope"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">TH</span></span><span class="sd-roster-name">theo</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="2" style="--who: var(--sd-success)" data-sd-decor="voice" data-sd-decor-voice="envelope"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="success">JU</span></span><span class="sd-roster-name">june</span></button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="grid content-start gap-3" data-decor-voice="scope">
+          <p class="sd-label">Scope</p>
+          <div class="sd-roster bg-tone-1 py-2">
+            <ul aria-label="Scope" data-sd-decor-group="call-scope">
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="0" style="--who: var(--sd-accent)" data-sd-decor="voice" data-sd-decor-voice="scope"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">MA</span></span><span class="sd-roster-name">mara</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="1" style="--who: var(--sd-extra)" data-sd-decor="voice" data-sd-decor-voice="scope"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">TH</span></span><span class="sd-roster-name">theo</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="2" style="--who: var(--sd-success)" data-sd-decor="voice" data-sd-decor-voice="scope"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="success">JU</span></span><span class="sd-roster-name">june</span></button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="grid content-start gap-3" data-decor-voice="segments">
+          <p class="sd-label">Segments</p>
+          <div class="sd-roster bg-tone-1 py-2">
+            <ul aria-label="Segments" data-sd-decor-group="call-segments">
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="0" style="--who: var(--sd-accent)" data-sd-decor="voice" data-sd-decor-voice="segments"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">MA</span></span><span class="sd-roster-name">mara</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="1" style="--who: var(--sd-extra)" data-sd-decor="voice" data-sd-decor-voice="segments"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">TH</span></span><span class="sd-roster-name">theo</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="2" style="--who: var(--sd-success)" data-sd-decor="voice" data-sd-decor-voice="segments"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="success">JU</span></span><span class="sd-roster-name">june</span></button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="grid content-start gap-3" data-decor-voice="loudness">
+          <p class="sd-label">Loudness</p>
+          <div class="sd-roster bg-tone-1 py-2">
+            <ul aria-label="Loudness" data-sd-decor-group="call-loudness">
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="0" style="--who: var(--sd-accent)" data-sd-decor="voice" data-sd-decor-voice="loudness"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">MA</span></span><span class="sd-roster-name">mara</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="1" style="--who: var(--sd-extra)" data-sd-decor="voice" data-sd-decor-voice="loudness"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">TH</span></span><span class="sd-roster-name">theo</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="2" style="--who: var(--sd-success)" data-sd-decor="voice" data-sd-decor-voice="loudness"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="success">JU</span></span><span class="sd-roster-name">june</span></button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="grid content-start gap-3" data-decor-voice="memo">
+          <p class="sd-label">Memo</p>
+          <div class="sd-roster bg-tone-1 py-2">
+            <ul aria-label="Memo" data-sd-decor-group="call-memo">
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="0" style="--who: var(--sd-accent)" data-sd-decor="voice" data-sd-decor-voice="memo"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">MA</span></span><span class="sd-roster-name">mara</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="1" style="--who: var(--sd-extra)" data-sd-decor="voice" data-sd-decor-voice="memo"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">TH</span></span><span class="sd-roster-name">theo</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="2" style="--who: var(--sd-success)" data-sd-decor="voice" data-sd-decor-voice="memo"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="success">JU</span></span><span class="sd-roster-name">june</span></button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="grid content-start gap-3" data-decor-voice="waves">
+          <p class="sd-label">Waves</p>
+          <div class="sd-roster bg-tone-1 py-2">
+            <ul aria-label="Waves" data-sd-decor-group="call-waves">
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="0" style="--who: var(--sd-accent)" data-sd-decor="voice" data-sd-decor-voice="waves"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">MA</span></span><span class="sd-roster-name">mara</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="1" style="--who: var(--sd-extra)" data-sd-decor="voice" data-sd-decor-voice="waves"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">TH</span></span><span class="sd-roster-name">theo</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="2" style="--who: var(--sd-success)" data-sd-decor="voice" data-sd-decor-voice="waves"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="success">JU</span></span><span class="sd-roster-name">june</span></button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="grid content-start gap-3" data-decor-voice="strata">
+          <p class="sd-label">Strata</p>
+          <div class="sd-roster bg-tone-1 py-2">
+            <ul aria-label="Strata" data-sd-decor-group="call-strata">
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="0" style="--who: var(--sd-accent)" data-sd-decor="voice" data-sd-decor-voice="strata"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">MA</span></span><span class="sd-roster-name">mara</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="1" style="--who: var(--sd-extra)" data-sd-decor="voice" data-sd-decor-voice="strata"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">TH</span></span><span class="sd-roster-name">theo</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="2" style="--who: var(--sd-success)" data-sd-decor="voice" data-sd-decor-voice="strata"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="success">JU</span></span><span class="sd-roster-name">june</span></button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="grid content-start gap-3" data-decor-voice="words">
+          <p class="sd-label">Words</p>
+          <div class="sd-roster bg-tone-1 py-2">
+            <ul aria-label="Words" data-sd-decor-group="call-words">
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="0" style="--who: var(--sd-accent)" data-sd-decor="voice" data-sd-decor-voice="words"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">MA</span></span><span class="sd-roster-name">mara</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="1" style="--who: var(--sd-extra)" data-sd-decor="voice" data-sd-decor-voice="words"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">TH</span></span><span class="sd-roster-name">theo</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="2" style="--who: var(--sd-success)" data-sd-decor="voice" data-sd-decor-voice="words"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="success">JU</span></span><span class="sd-roster-name">june</span></button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="grid content-start gap-3" data-decor-voice="trail">
+          <p class="sd-label">Trail</p>
+          <div class="sd-roster bg-tone-1 py-2">
+            <ul aria-label="Trail" data-sd-decor-group="call-trail">
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="0" style="--who: var(--sd-accent)" data-sd-decor="voice" data-sd-decor-voice="trail"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">MA</span></span><span class="sd-roster-name">mara</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="1" style="--who: var(--sd-extra)" data-sd-decor="voice" data-sd-decor-voice="trail"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">TH</span></span><span class="sd-roster-name">theo</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="2" style="--who: var(--sd-success)" data-sd-decor="voice" data-sd-decor-voice="trail"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="success">JU</span></span><span class="sd-roster-name">june</span></button></li>
+            </ul>
+          </div>
+        </div>
+        <div class="grid content-start gap-3" data-decor-voice="skyline">
+          <p class="sd-label">Skyline</p>
+          <div class="sd-roster bg-tone-1 py-2">
+            <ul aria-label="Skyline" data-sd-decor-group="call-skyline">
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="0" style="--who: var(--sd-accent)" data-sd-decor="voice" data-sd-decor-voice="skyline"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">MA</span></span><span class="sd-roster-name">mara</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="1" style="--who: var(--sd-extra)" data-sd-decor="voice" data-sd-decor-voice="skyline"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">TH</span></span><span class="sd-roster-name">theo</span></button></li>
+              <li><button class="sd-roster-row" type="button" data-presence="online" data-who="2" style="--who: var(--sd-success)" data-sd-decor="voice" data-sd-decor-voice="skyline"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="success">JU</span></span><span class="sd-roster-name">june</span></button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="sd-code">
+        <div class="sd-code-head">Row <button class="sd-btn sd-btn-sm sd-btn-ghost" data-sd-copy="#decor-voice-markup">Copy</button></div>
+        <pre id="decor-voice-markup" tabindex="0"><code></code></pre>
+      </div>
+      <p class="demo-usage"><code>data-sd-decor="voice"</code> · <code>data-sd-decor-voice="envelope | scope | segments | loudness | memo | waves | strata | words | trail | skyline"</code> · <code>data-sd-decor-group</code> on the row or an ancestor · <code>data-sd-decor-talker="fill | glow | off"</code> · <code>data-sd-decor-highlight="match | person | custom"</code> · <code>data-sd-decor-strength</code> 0 to 1 · <code>data-sd-decor-edge="off | on"</code> · <code>data-sd-decor-recede</code> 0 to 1 · <code>--who</code> · <code>--sd-decor-highlight</code> · <code>decorLevel(row, peak, rms)</code> · <code>decorMeter(row, analyser)</code></p>
+      <script type="text/plain" data-demo-js>
+import { decorLevel, decorMeter } from "signal-design/js";
+
+// Feed a row whenever you have a reading: linear peak and RMS from 0 to 1.
+decorLevel(row, peak, rms);
+
+// Or read a microphone: it feeds the row on every frame until you call the function it returns.
+const stop = decorMeter(row, analyser);
+      </script>
+    </div>
+</body>
+</html>

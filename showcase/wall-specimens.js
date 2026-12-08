@@ -245,6 +245,12 @@ const SPECIMENS = {
   <a class="sd-sidebar-link" href="#">Judge</a>
 </nav>`,
 
+  "decor-voice": () => `<div class="sd-roster bg-tone-1 py-2"><ul aria-label="Call" data-sd-decor-group="call">
+  <li><button class="sd-roster-row" type="button" data-presence="online" style="--who: var(--sd-accent)" data-sd-decor="voice"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">MA</span></span><span class="sd-roster-name">mara</span></button></li>
+  <li><button class="sd-roster-row" type="button" data-presence="online" style="--who: var(--sd-extra)" data-sd-decor="voice"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">TH</span></span><span class="sd-roster-name">theo</span></button></li>
+  <li><button class="sd-roster-row" type="button" data-presence="online" style="--who: var(--sd-success)" data-sd-decor="voice"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="success">JU</span></span><span class="sd-roster-name">june</span></button></li>
+</ul></div>`,
+
   /* ---- Data ---- */
   stats: () => `<div class="grid gap-4">
   <div class="grid gap-4 grid-cols-3">

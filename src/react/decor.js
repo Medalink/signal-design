@@ -2,17 +2,30 @@
  * A row decorator (`signal-design/js` decor) drawn by React: `<Decor>` renders only the canvas, as a child of
  * the element it decorates, and `mountDecor()` draws into it from an effect, on that parent. No init() and no
  * `data-sd-decor` on the element. The props are the engine's options (`kind`, `color`, `text`, `direction`,
- * `tempo`, `density`, `avoid`, `pile`); `data-text` is rendered from `text` or the kind's own. The custom color is
+ * `tempo`, `density`, `avoid`, `pile`, and for the voice kind `voice`, `group`, `talker`, `highlight`, `strength`,
+ * `edge`, `recede`); `data-text` is rendered from `text` or the kind's own. The custom color is
  * `--sd-decor-color`, passed through `style`. The canvas takes no `width` or `height`: the engine sizes it.
+ * A voice row is fed through the `ref`: `ref.current.level(peak, average)` writes into the row's level history
+ * without rendering, so a reading per frame costs React nothing. React never renders `data-sd-talker`: the
+ * engine writes it on the row.
  */
-import { createElement as h, useEffect, useRef } from "react";
-import { decorText, mountDecor } from "../js/decor.js";
+import { createElement as h, useEffect, useImperativeHandle, useRef } from "react";
+import { decorLevel, decorText, mountDecor } from "../js/decor.js";
 import { cx } from "./util.js";
 
-export function Decor({ kind, color, text, direction, tempo, density, avoid, pile, className, style, ...props }) {
+export function Decor({ ref: handle, kind, color, text, direction, tempo, density, avoid, pile, voice, group, talker, highlight, strength, edge, recede, className, style, ...props }) {
   const ref = useRef(null);
   const mount = useRef(null);
-  const options = { kind, color, text, direction, tempo, density, avoid, pile };
+  const options = { kind, color, text, direction, tempo, density, avoid, pile, voice, group, talker, highlight, strength, edge, recede };
+  useImperativeHandle(
+    handle,
+    () => ({
+      level(peak, average) {
+        if (ref.current) decorLevel(ref.current.parentElement, peak, average);
+      },
+    }),
+    [],
+  );
   useEffect(() => {
     const canvas = ref.current;
     mount.current = mountDecor(canvas.parentElement, { ...options, canvas });
@@ -23,6 +36,6 @@ export function Decor({ kind, color, text, direction, tempo, density, avoid, pil
   }, []);
   useEffect(() => {
     mount.current?.update(options);
-  }, [kind, color, text, direction, tempo, density, avoid, pile]);
+  }, [kind, color, text, direction, tempo, density, avoid, pile, voice, group, talker, highlight, strength, edge, recede]);
   return h("canvas", { ref, className: cx("sd-decor", className), style, "aria-hidden": "true", "data-text": decorText(kind, text), ...props });
 }

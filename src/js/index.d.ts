@@ -496,25 +496,39 @@ export function mountArcs(host: HTMLElement): ArcsMount;
 export function initArcs(root?: ParentNode): void;
 
 /* Row decorators */
-export type DecorKind = "embers" | "march" | "snow" | "rain" | "circuit" | "confetti" | "mesh" | "leaves" | "sparkles" | "dapple";
+export type DecorKind = "embers" | "march" | "snow" | "rain" | "circuit" | "confetti" | "mesh" | "leaves" | "sparkles" | "dapple" | "voice";
 /** Every kind, in the order the library lists them. */
 export const DECOR_KINDS: readonly DecorKind[];
-/** How the particles are colored: the host's own `color`, `--sd-decor-color`, or Signal's palette as a spectrum, a sweep across the row, a radiance that is hottest at the text, or a heat ramp over each particle's life. */
-export type DecorColor = "element" | "custom" | "spectrum" | "sweep" | "radiance" | "heat";
+/** How the particles are colored: the host's own `color`, `--sd-decor-color`, Signal's palette as a spectrum, a sweep across the row, a radiance that is hottest at the text, or a heat ramp over each particle's life, or `person`: the host's `--who`, else its own `color`. */
+export type DecorColor = "element" | "custom" | "spectrum" | "sweep" | "radiance" | "heat" | "person";
 /** Every color mode. */
 export const DECOR_COLORS: readonly DecorColor[];
 /** What the particles do at the host's text: `around` goes around its box, `behind` passes behind it, `front` passes in front of it. */
 export type DecorText = "around" | "behind" | "front";
 /** Every text mode. */
 export const DECOR_TEXT: readonly DecorText[];
+/** The versions of the `voice` kind: how its level history is drawn. */
+export type DecorVoice = "envelope" | "scope" | "segments" | "loudness" | "memo" | "waves" | "strata" | "words" | "trail" | "skyline";
+/** Every version, the first being the default. */
+export const DECOR_VOICES: readonly DecorVoice[];
+/** The mark a voice row in a group wears while it is the active talker: a tint across the row, a lit edge with a falloff inside the row, or nothing. */
+export type DecorTalker = "fill" | "glow" | "off";
+/** The color of that mark: the waveform's own coloring, the person's `--who`, or `--sd-decor-highlight`. */
+export type DecorHighlight = "match" | "person" | "custom";
+/** Where a voice row stands in its group: `active` holds the floor, `recent` has gone quiet or held it a moment ago, `idle` is neither. */
+export type DecorTalkerState = "active" | "recent" | "idle";
+/** The detail of the `sd:talker` event, which fires on a voice row's host whenever its state changes and bubbles. */
+export interface TalkerDetail {
+  state: DecorTalkerState;
+}
 export interface DecorOptions {
   /** Default `embers`. An unknown name falls back to it. */
   kind?: DecorKind | undefined;
-  /** Default `radiance`. */
+  /** Default `radiance`; `element` for mesh and `person` for voice. */
   color?: DecorColor | undefined;
-  /** Default: the kind's own (`behind` for embers, mesh and dapple; `around` for the rest). */
+  /** Default: the kind's own (`behind` for embers, mesh and dapple; `around` for the rest, voice included). */
   text?: DecorText | undefined;
-  /** Which way the particles travel. Default `ltr`. */
+  /** Which way the particles travel. Default: the kind's own (`rtl` for voice, `ltr` for the rest). */
   direction?: "ltr" | "rtl" | undefined;
   /** Speed of the clock, 0.25 to 3. Default 1. */
   tempo?: number | undefined;
@@ -524,24 +538,54 @@ export interface DecorOptions {
   avoid?: number | undefined;
   /** How far `leaves` build up on the row's bottom edge before the oldest fade, 0 to 3: it holds `round(pile * row width / 9)` leaves. Default 1; 0 fades a leaf as it lands. Other kinds ignore it. */
   pile?: number | undefined;
+  /** The version of the `voice` kind. Default `envelope`. Other kinds ignore it. */
+  voice?: DecorVoice | undefined;
+  /** A group key: voice rows with the same key share one active talker. `data-sd-decor-group` on the host or an ancestor does the same; this wins. Default none: the row draws at full strength with no talker logic. */
+  group?: string | undefined;
+  /** What the active talker's row wears. Default `fill`. */
+  talker?: DecorTalker | undefined;
+  /** The color of the talker's mark. Default `match`: the waveform's coloring. */
+  highlight?: DecorHighlight | undefined;
+  /** How strong the fill and glow are, 0 to 1. Default 0.65. */
+  strength?: number | undefined;
+  /** `on` draws a 3px bar on the row's start edge for the talker. Default `off`. */
+  edge?: "on" | "off" | undefined;
+  /** How far the voice rows that are not the talker dim and shorten, 0 to 1. Default 0.75; a row in no group is never dimmed. */
+  recede?: number | undefined;
 }
 export interface DecorMount {
   /** Changes the options named in `options`; a field set to `undefined` goes back to the host's attribute or the default. */
   update(options: DecorOptions): void;
+  /** The same as `decorLevel(host, peak, average)` for the host this mount draws on. */
+  level(peak: number, average?: number): void;
   /** Stops drawing, disconnects every observer and listener, and removes the canvas the engine created (a canvas it was given stays). */
   destroy(): void;
 }
 /**
  * Draws a decorator inside a host element, behind its text, around it or in front of it, without changing the
  * element's own text. Reads the host's `data-sd-decor` (the kind), `data-sd-decor-color`, `data-sd-decor-text`,
- * `data-sd-decor-direction`, `data-sd-decor-tempo`, `data-sd-decor-density`, `data-sd-decor-avoid` and `data-sd-decor-pile` and the custom property
- * `--sd-decor-color`; `options` overrides the attributes field by field. Without `options.canvas` it appends a
+ * `data-sd-decor-direction`, `data-sd-decor-tempo`, `data-sd-decor-density`, `data-sd-decor-avoid` and `data-sd-decor-pile`, for the voice
+ * kind `data-sd-decor-voice`, `data-sd-decor-group` (on the host or an ancestor), `data-sd-decor-talker`, `data-sd-decor-highlight`,
+ * `data-sd-decor-strength`, `data-sd-decor-edge` and `data-sd-decor-recede`, and the custom properties `--sd-decor-color`, `--sd-decor-highlight`
+ * and a person's `--who`; `options` overrides the attributes field by field. Without `options.canvas` it appends a
  * `<canvas class="sd-decor">` as the host's last child and owns that canvas's attributes; with one it only draws
- * into it. Mounting twice returns the same handle.
+ * into it. A voice row in a group also gets `data-sd-talker` on the host and fires `sd:talker`. Mounting twice returns the same handle.
  */
 export function mountDecor(host: HTMLElement, options?: DecorOptions & { canvas?: HTMLCanvasElement | undefined }): DecorMount;
 /** Mounts every `[data-sd-decor]` under `root`, then the ones added later; removing the attribute removes the canvas. `init()` calls it. */
 export function initDecor(root?: ParentNode): void;
+/**
+ * Feeds the voice row on `host` one reading: `peak` and `average` are linear amplitudes from 0 to 1 (a sample's
+ * peak and the RMS of a buffer; `average` defaults to `peak`). Call it as often as you have a reading. The row
+ * keeps the loudest peak and the mean between its own steps, holds the last reading for 250ms and then draws
+ * silence. Works before the host is mounted and after it is mounted again.
+ */
+export function decorLevel(host: HTMLElement, peak: number, average?: number): void;
+/**
+ * Reads `analyser` on every frame and feeds `host` with its peak and RMS (times 3, so ordinary speech reaches the
+ * middle of the scale). Returns a function that stops reading.
+ */
+export function decorMeter(host: HTMLElement, analyser: AnalyserNode): () => void;
 
 /* Living tables */
 export interface LivingTableState {

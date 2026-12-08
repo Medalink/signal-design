@@ -105,10 +105,19 @@ export function Arcs(props: ArcsProps): ReactElement;
 
 /* ---- Row decorator ------------------------------------------------------ */
 
-export interface DecorProps extends Omit<ComponentProps<"canvas">, "children" | "width" | "height" | "color">, DecorOptions {}
+/** What `Decor`'s `ref` holds: the way to feed a voice row without rendering. */
+export interface DecorHandle {
+  /** Writes a reading into the row's level history, as `decorLevel(row, peak, average)` does: linear amplitudes from 0 to 1, `average` defaulting to `peak`. Call it as often as you like; it never renders. */
+  level(peak: number, average?: number): void;
+}
+export interface DecorProps extends Omit<ComponentProps<"canvas">, "children" | "width" | "height" | "color" | "ref">, DecorOptions {
+  ref?: Ref<DecorHandle> | undefined;
+}
 /**
  * A decorator for the element it is a child of, behind its text, around it or in front of it. Renders the
  * `aria-hidden` canvas only; give the parent no `data-sd-decor`. The custom color is `--sd-decor-color` in `style`.
+ * For the voice kind, feed levels through the `ref` (`ref.current.level(peak, average)`), and let the engine write
+ * `data-sd-talker` on the parent: React must not render it.
  */
 export function Decor(props: DecorProps): ReactElement;
 

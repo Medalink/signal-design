@@ -57,7 +57,8 @@ and `data-sd-prefetch`, and `initGlow()` for the `follow`, `keys` and `press`
 modes of `sd-glow` (and `flashGlow()`). A `.sd-shell` rendered by hand
 rather than through `AppShell` needs `watchStructure(shell)` once. `<Decor>`
 renders only the canvas inside the row it marks, so leave `data-sd-decor` off
-that row.
+that row. A voice row's `data-sd-talker` is written by the engine, so do not
+render it; feed levels through the `Decor` ref's `level()`.
 
 ## Hard rules (do not break these)
 
@@ -122,7 +123,9 @@ that row.
    `--sd-arcs-colors` (one per ring, cycling) or `--sd-arcs-sweep` (a gradient
    around the rings).
    An `sd-decor` marks the selected row with particles in the row's own color,
-   a color of the user's own through `--sd-decor-color`, or Signal's palette as
+   a color of the user's own through `--sd-decor-color`, a person's own through
+   `--who` (`person`, the default of the `voice` kind, which draws that
+   person's level and marks the one speaking), or Signal's palette as
    `spectrum`, `sweep`, `radiance` or `heat`, because it marks selection.
    Never use hues directly (`text-pink`, `#ff3366`). In a conversation every
    name is colored: names take the person's color through `--who` (user data)
@@ -155,7 +158,7 @@ that row.
    An edge glow flashes for 420ms (`--sd-motion-glow-flash`), runs its busy light
    once round in `--sd-motion-glow-orbit` and breathes over `--sd-motion-glow-breathe`.
    Loops are allowed, decoration included (the ornament sparkle, the `sd-typing` squares,
-   the `sd-decor` particles); `prefers-reduced-motion` stops them.
+   the `sd-decor` particles and voice waveforms); `prefers-reduced-motion` stops them.
 7. **Style state, not classes.** The JS writes ARIA and `data-*` (`aria-pressed`,
    `aria-expanded`, `aria-current`, `aria-selected`, `data-open`, `data-tone`);
    the CSS keys on those. Set the same attributes from your own code to drive state.

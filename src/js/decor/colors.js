@@ -1,7 +1,8 @@
 /**
  * The colors a decor mount paints with, read from the canvas's computed style so
  * both adapters get the same answer: the host's `color` ("element"), the custom
- * color `--sd-decor-color` (default `--sd-warning`), Signal's six palette roles
+ * color `--sd-decor-color` (default `--sd-warning`), a person's `--who`
+ * ("person"; the host's `color` without one), Signal's six palette roles
  * in the order cyan, green, amber, orange, pink, violet ("spectrum", "sweep"),
  * and `--sd-fg` as the white-hot end of "radiance" and "heat". Every color is
  * resolved to `rgb()` once per change, and each ramp is a lookup table, so no
@@ -77,19 +78,23 @@ function ramp(stops, steps) {
 }
 
 /**
- * The paints for one mount: `element` and `custom` as colors, `spectrum` (six),
- * the `sweep`, `heat` and `radiance` lookup tables, and `gain`, the brightness
- * multiplier that keeps particles readable on a light theme (the kinds are tuned
- * on ink, where `--sd-fg` is light; 1 there). Returns `previous` itself
- * when nothing it is made from has changed, so a periodic read costs no tables.
+ * The paints for one mount: `element`, `custom` and `person` (the host's `--who`,
+ * else its own color) as colors, `spectrum` (six), the `sweep`, `heat` and `radiance`
+ * lookup tables, `gain`, the brightness multiplier that keeps particles readable on a
+ * light theme (the kinds are tuned on ink, where `--sd-fg` is light; 1 there), and for
+ * the talker highlight `highlight` (`--sd-decor-highlight`, default `--sd-accent`),
+ * `warning` and `heatStops` (the four colors `heat` runs through after the foreground).
+ * Returns `previous` itself when nothing it is made from has changed, so a periodic read costs no tables.
  */
 export function readHues(style, previous) {
   const element = rgbOf(style.color) ?? [0, 0, 0];
   const token = (name) => rgbOf(style.getPropertyValue(name)) ?? element;
   const custom = rgbOf(style.getPropertyValue("--sd-decor-color")) ?? token("--sd-warning");
+  const person = rgbOf(style.getPropertyValue("--who")) ?? element;
+  const highlight = rgbOf(style.getPropertyValue("--sd-decor-highlight")) ?? token("--sd-accent");
   const spectrum = SPECTRUM.map(token);
   const heat = HEAT.map(token);
-  const key = [element, custom, ...spectrum, ...heat].join("|");
+  const key = [element, custom, person, highlight, ...spectrum, ...heat].join("|");
   if (previous && previous.key === key) return previous;
   const [red, green, blue] = heat[0];
   const lightTheme = 0.2126 * red + 0.7152 * green + 0.0722 * blue < 128;
@@ -98,6 +103,10 @@ export function readHues(style, previous) {
     gain: lightTheme ? LIGHT_GAIN : 1,
     element: css(element),
     custom: css(custom),
+    person: css(person),
+    highlight: css(highlight),
+    warning: css(heat[2]),
+    heatStops: heat.slice(1).map(css),
     spectrum: spectrum.map(css),
     sweep: ramp([...spectrum, spectrum[0]], SWEEP_STEPS),
     heat: ramp(heat, HEAT_STEPS),

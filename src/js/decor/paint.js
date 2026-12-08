@@ -121,6 +121,8 @@ export function ink(r, ci, x, y, u) {
   switch (r.cm) {
     case "custom":
       return h.custom;
+    case "person":
+      return h.person;
     case "spectrum":
       return h.spectrum[ci];
     case "sweep": {

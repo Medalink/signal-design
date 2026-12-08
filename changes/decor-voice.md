@@ -1,0 +1,11 @@
+### Added
+- `sd-decor` has a `voice` kind: a level history that scrolls across a row and rests on a baseline until it is fed, with the newest reading at the right edge (`rtl` is the kind's default direction, and `around` its text mode). Ten versions are chosen by `data-sd-decor-voice` (React `voice`, `DECOR_VOICES`): `envelope` (default), `scope`, `segments`, `loudness`, `memo`, `waves`, `strata`, `words`, `trail` and `skyline`.
+- `decorLevel(host, peak, average)` feeds a voice row one reading (linear 0 to 1; the last reading holds 250ms, then the row is silent), `decorMeter(host, analyserNode)` reads an `AnalyserNode` every frame and returns a function that stops it, and a `mountDecor()` handle has `level(peak, average)`. The React `Decor` takes a `ref` with the same `level()`, which re-renders nothing. The library plays no voice of its own.
+- `data-sd-decor-color="person"` colors a row with its `--who`, else its own color. It is the default of `voice`, and `DECOR_COLORS` lists it.
+- `data-sd-decor-group` (on a voice row or an ancestor; `group` in `mountDecor()` and `Decor`) makes rows share one active talker, chosen from their levels: a short "yeah" shows its waveform without taking the highlight from the one speaking, and about a second of speech does. The engine writes `data-sd-talker="active"` or `"recent"` on a row and dispatches a bubbling `sd:talker` with `detail.state`. Inside a group the names of decorated rows read grey, a mix of their color when recent and the full color when active.
+- The active row wears a highlight drawn in its canvas: `data-sd-decor-talker` (`fill` default, `glow`, `off`), `data-sd-decor-highlight` (`match` default, `person`, `custom` with `--sd-decor-highlight`), `data-sd-decor-strength` (default 0.65), `data-sd-decor-edge` (`off` default, `on`: a 3px bar on the start edge), and `data-sd-decor-recede` (default 0.75) dims and shortens the other rows.
+- A Voice waveforms page in the showcase shows the ten versions as three-person calls that share one simulated conversation, with a microphone button. `scripts/checks/decor-voice.mjs` drives it.
+
+### Changed
+- A decor kind can set its own default direction: `voice` is `rtl` and every other kind stays `ltr`.
+- `sd-decor` writes one attribute on its host now: `data-sd-talker`, on a voice row in a group. A row of any other kind is left as it was.

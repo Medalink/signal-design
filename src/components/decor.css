@@ -16,6 +16,26 @@
     z-index: 1;
   }
 
+  :is([data-sd-decor-group], [data-sd-decor-group] *):has(> .sd-decor) {
+    --sd-talker-who: var(--sd-fg-faint);
+  }
+  :is([data-sd-decor-group], [data-sd-decor-group] *):has(> .sd-decor)[data-sd-talker="recent"] {
+    --sd-talker-who: color-mix(in srgb, var(--who, var(--sd-extra)) 40%, var(--sd-fg-faint));
+  }
+  :is([data-sd-decor-group], [data-sd-decor-group] *):has(> .sd-decor)[data-sd-talker="active"] {
+    --sd-talker-who: var(--who, var(--sd-extra));
+  }
+  :where(:is([data-sd-decor-group], [data-sd-decor-group] *):has(> .sd-decor)) > :where(:not(.sd-decor)) {
+    --who: var(--sd-talker-who);
+    transition: color var(--sd-motion-fast) var(--ease-out);
+  }
+  .sd-roster-row:is([data-sd-decor-group], [data-sd-decor-group] *):has(> .sd-decor) {
+    color: color-mix(in srgb, var(--sd-talker-who) 70%, var(--sd-fg));
+    transition:
+      background-color var(--sd-motion-fast) var(--ease-out),
+      color var(--sd-motion-fast) var(--ease-out);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .sd-decor {
       display: none;

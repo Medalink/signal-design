@@ -4,7 +4,7 @@
  * tile scrolls near the screen and stop when it leaves. Chart.js never loads
  * here: the plot tile is Signal's SVG plot, not a chart.
  */
-import { hotkeys, mountCountdown, mountFeed, mountJson } from "../../src/js/index.js";
+import { decorLevel, hotkeys, mountCountdown, mountFeed, mountJson } from "../../src/js/index.js";
 import { markScrollers } from "./home-scrollers.js";
 
 /** Run `start` when `el` comes near the screen; it may return a stop function, called when the part leaves. */
@@ -150,6 +150,27 @@ function mountLivingTableTile() {
   });
 }
 
+function mountVoiceTile() {
+  const rows = [...document.querySelectorAll('.wall-tile[data-page="decor-voice"] [data-sd-decor]')];
+  whenVisible(rows[0], () => {
+    const turn = 3.2;
+    const start = performance.now();
+    let frame = 0;
+    const feed = (now) => {
+      const t = (now - start) / 1000;
+      const phase = t % turn;
+      const who = Math.floor(t / turn) % rows.length;
+      const syllable = Math.abs(Math.sin(t * 9 + Math.sin(t * 2.3) * 2));
+      const speak = (row, level) => decorLevel(row, level, level * 0.55);
+      if (phase > 0.2 && phase < turn - 0.4) speak(rows[who], 0.25 + 0.55 * syllable);
+      if (phase > 1.4 && phase < 1.65) speak(rows[(who + 1) % rows.length], 0.2 + 0.4 * syllable);
+      frame = requestAnimationFrame(feed);
+    };
+    frame = requestAnimationFrame(feed);
+    return () => cancelAnimationFrame(frame);
+  });
+}
+
 /** The package marks its JS as side-effect free, so the home page calls this export instead of importing the module for its effects. */
 export function mountWall() {
   mountLevel();
@@ -161,4 +182,5 @@ export function mountWall() {
   mountMachineTile();
   mountAsciiTile();
   mountLivingTableTile();
+  mountVoiceTile();
 }
