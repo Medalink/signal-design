@@ -29,7 +29,13 @@
  * data-sd-talker is the only attribute the engine writes, and only on a voice row in a group.
  *
  *   import { mountDecor } from "signal-design/js";
- *   const decor = mountDecor(host, { kind: "snow" });   // decor.update({ tempo: 2 }), decor.destroy()
+ *   const decor = mountDecor(host, { kind: "snow" });   // decor.update({ tempo: 2 }), decor.leave(), decor.destroy()
+ *
+ * Tempo and density glide to a new value (a time constant of 0.8 s) instead of jumping, so an app can set them
+ * from a poll. A mount leaves gracefully: it stops adding particles, lets the ones in flight finish, fades them
+ * out over twice `--sd-motion-move` (embers lose lift and fall) and only then removes its canvas. `initDecor`
+ * does this when `data-sd-decor` is removed from a host, and setting the attribute again during the exit keeps
+ * the same canvas and resumes. `destroy()` is immediate, and so is the exit under reduced motion and forced colors.
  *
  * Every mount draws on one shared animation frame. A mount sleeps while its
  * canvas is off screen, while the tab is hidden and under
@@ -76,6 +82,8 @@ const LEAD_PACE = 0.6;
 const LEAD_GLOW = 0.5;
 const MAX_DPR = 3;
 const MIN_FADE = 0.001;
+const GLIDE = 0.8;
+const EXIT_MOVES = 2;
 const COLOR_EVERY = 0.2;
 const OBSERVED = ["data-sd-decor", "data-sd-decor-color", "data-sd-decor-text", "data-sd-decor-direction", "data-sd-decor-tempo", "data-sd-decor-density", "data-sd-decor-avoid", "data-sd-decor-pile", "data-sd-decor-voice", "data-sd-decor-group", "data-sd-decor-talker", "data-sd-decor-highlight", "data-sd-decor-strength", "data-sd-decor-edge", "data-sd-decor-recede", "style", "class"];
 
@@ -188,13 +196,14 @@ const sameBox = (a, b) => a && b && Math.abs(a.x0 - b.x0) < 0.5 && Math.abs(a.x1
 export function mountDecor(host, options) {
   const known = mounts.get(host);
   if (known) {
+    known.stay();
     if (options) known.update(options);
     return known;
   }
   const owned = !options?.canvas;
   const canvas = options?.canvas ?? document.createElement("canvas");
   const ctx = canvas.getContext("2d");
-  if (!ctx) return { update() {}, level() {}, destroy() {} };
+  if (!ctx) return { update() {}, level() {}, leave() {}, stay() {}, destroy() {} };
   if (owned) {
     canvas.className = "sd-decor";
     canvas.setAttribute("aria-hidden", "true");
@@ -203,6 +212,7 @@ export function mountDecor(host, options) {
 
   const style = getComputedStyle(canvas);
   const fade = Math.max(MIN_FADE, milliseconds(style, "--sd-motion-fast", 120) / 1000);
+  const exit = Math.max(MIN_FADE, EXIT_MOVES * milliseconds(style, "--sd-motion-move", 200) / 1000);
   const reducedQuery = matchMedia("(prefers-reduced-motion: reduce)");
   const schemeQuery = matchMedia("(prefers-color-scheme: dark)");
   const given = {};
@@ -213,11 +223,13 @@ export function mountDecor(host, options) {
     dpr: 1,
     t: 0,
     k: 0,
+    out: 0,
     lead: 0,
     bright: 1,
     ct: 0,
     dir: 1,
     density: 1,
+    crowd: 1,
     tempo: 1,
     avoid: 1,
     pile: 1,
@@ -247,6 +259,9 @@ export function mountDecor(host, options) {
   let dprQuery = null;
   let goal = host.hasAttribute("data-sd-predicted") ? 1 : 0;
   let rise = 1 / fade;
+  let appear = 0;
+  let pace = 1;
+  let leaving = false;
   r.lead = goal;
   r.bright = 1 + LEAD_GLOW * goal;
 
@@ -269,7 +284,7 @@ export function mountDecor(host, options) {
     r.cm = decorColor(next, o.color);
     r.mode = decorText(next, o.text);
     r.dir = decorDirection(next, o.direction) === "rtl" ? -1 : 1;
-    r.tempo = number(o.tempo, TEMPO);
+    pace = number(o.tempo, TEMPO);
     r.density = number(o.density, DENSITY);
     r.avoid = number(o.avoid, AVOID);
     r.pile = number(o.pile, PILE);
@@ -325,7 +340,13 @@ export function mountDecor(host, options) {
   }
 
   function frame(raw) {
-    r.k += (1 - r.k) * (1 - Math.exp(-raw / fade));
+    const glide = 1 - Math.exp(-raw / GLIDE);
+    r.tempo += (pace - r.tempo) * glide;
+    r.crowd += (r.density - r.crowd) * glide;
+    appear += (1 - appear) * (1 - Math.exp(-raw / fade));
+    r.out = leaving ? Math.min(1, r.out + raw / exit) : Math.max(0, r.out - raw / fade);
+    if (r.out === 1) return handleOf.destroy();
+    r.k = appear * (1 - r.out);
     if (r.lead !== goal) {
       r.lead = goal > r.lead ? Math.min(goal, r.lead + rise * raw) : Math.max(goal, r.lead - raw / LEAD_FALL);
       r.bright = 1 + LEAD_GLOW * r.lead;
@@ -353,6 +374,7 @@ export function mountDecor(host, options) {
     }
     frames.delete(frame);
     stopIfIdle();
+    if (leaving) handleOf.destroy();
   }
 
   const resize = new ResizeObserver(remeasure);
@@ -364,6 +386,10 @@ export function mountDecor(host, options) {
     { rootMargin: "64px" },
   );
   const attributes = new MutationObserver(() => {
+    if (fromDocument.has(host)) {
+      if (!host.hasAttribute("data-sd-decor")) return handleOf.leave();
+      handleOf.stay();
+    }
     apply();
     remeasure();
   });
@@ -406,6 +432,8 @@ export function mountDecor(host, options) {
 
   for (const [name, value] of Object.entries(options ?? {})) if (name !== "canvas" && value !== undefined) given[name] = value;
   apply();
+  r.tempo = pace;
+  r.crowd = r.density;
   watchDpr();
   measure();
   resize.observe(canvas);
@@ -434,6 +462,14 @@ export function mountDecor(host, options) {
     },
     level(peak, average = peak) {
       if (!destroyed) feedLevel(levelOf(host), peak, average);
+    },
+    leave() {
+      if (destroyed || leaving) return;
+      leaving = true;
+      sync();
+    },
+    stay() {
+      leaving = false;
     },
     destroy() {
       if (destroyed) return;
@@ -472,7 +508,7 @@ export function mountDecor(host, options) {
 
 let watching = false;
 
-/** Mount every [data-sd-decor] under root, and the ones added later; a mount whose host leaves the document or loses the attribute is destroyed. */
+/** Mount every [data-sd-decor] under root, and the ones added later; a mount whose host leaves the document is destroyed, and one whose host loses the attribute leaves gracefully. */
 export function initDecor(root = document) {
   const mountAll = (node) => {
     const hosts = [...(node.matches?.("[data-sd-decor]") ? [node] : []), ...(node.querySelectorAll?.("[data-sd-decor]") ?? [])];
@@ -486,7 +522,7 @@ export function initDecor(root = document) {
   if (watching) return;
   watching = true;
   new MutationObserver((records) => {
-    for (const host of fromDocument) if (!host.isConnected || !host.hasAttribute("data-sd-decor")) mounts.get(host)?.destroy();
+    for (const host of fromDocument) if (!host.isConnected) mounts.get(host)?.destroy();
     for (const record of records) {
       for (const node of record.addedNodes) if (node.nodeType === 1) mountAll(node);
       if (record.type === "attributes") mountAll(record.target);

@@ -187,6 +187,21 @@
       <p class="demo-usage"><code>data-sd-decor-text="around"</code> steers the particles around the box of the row's text · <code>behind</code> draws under it · <code>front</code> draws over it · the text itself is never restyled</p>
     </div>
 
+    <div class="demo-block" id="decor-exit">
+      <h2 class="sd-label">Coming in and falling out</h2>
+      <div class="grid gap-x-6 gap-y-6 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
+        <div class="grid content-start gap-3">
+          <nav class="bg-tone-1 py-2" aria-label="Coming in and falling out">
+            <a class="sd-sidebar-link" href="#decor-exit"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"/></svg>ships</a>
+            <a class="sd-sidebar-link" href="#decor-exit" id="decor-exit-row" data-sd-decor="embers" data-sd-decor-direction="rtl" data-sd-decor-tempo="2.5" data-sd-decor-density="2"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"/></svg>incidents</a>
+            <a class="sd-sidebar-link" href="#decor-exit"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"/></svg>judge</a>
+          </nav>
+          <button class="sd-btn" type="button" id="decor-exit-toggle" aria-pressed="true">Embers on</button>
+        </div>
+      </div>
+      <p class="demo-usage">Remove <code>data-sd-decor</code> and the embers lose lift, fall and fade over twice <code>--sd-motion-move</code>, then the canvas is removed · set it again during the fall and the same canvas fills back up · <code>handle.leave()</code> and <code>handle.stay()</code> do the same for <code>mountDecor</code> · <code>destroy()</code> stays immediate · under reduced motion and forced colors there is no fall</p>
+    </div>
+
     <div class="demo-block" id="decor-rows">
       <h2 class="sd-label">Other rows</h2>
       <div class="grid gap-x-6 gap-y-10 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">

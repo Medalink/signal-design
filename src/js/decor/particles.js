@@ -6,6 +6,7 @@
 import { PI, boxed, ci6, clamp, count, dot, hot, ink, line, pool, rand, repel, shapes, steer } from "./paint.js";
 
 const R = Math.random;
+const DROP = 90;
 
 function stream(cfg) {
   const spawn = (r, p, fresh) => {
@@ -41,14 +42,14 @@ function stream(cfg) {
     step(r, dt, c) {
       const th = (cfg.angle * PI) / 180;
       const ux = r.dir * Math.cos(th);
-      const uy = -Math.sin(th);
+      const uy = -Math.sin(th) * (1 - r.out);
       const turn = Math.min(1, dt * 9);
       pool(r, count(r, cfg.density), spawn);
       c.lineWidth = 1;
       for (const p of r.p) {
         p.a += dt;
         if (p.a > p.l || p.x < -14 || p.x > r.w + 14 || p.y < -5 || p.y > r.h + 6) {
-          spawn(r, p, false);
+          if (!r.out) spawn(r, p, false);
           continue;
         }
         let sp = cfg.speed * (0.5 + p.z);
@@ -62,7 +63,7 @@ function stream(cfg) {
           p.v = 1;
         }
         p.vx += (hot.vx - p.vx) * turn;
-        p.vy += (hot.vy - p.vy) * turn;
+        p.vy += (hot.vy + r.out * DROP - p.vy) * turn;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         const env = Math.min(1, p.a / 0.3) * Math.min(1, (p.l - p.a) / Math.min(1.2, p.l * 0.6));

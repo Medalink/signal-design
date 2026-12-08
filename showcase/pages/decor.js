@@ -121,6 +121,14 @@ follow(byId("decor-items"), ".sd-item", { value: "true" });
 follow(byId("decor-item-rows"), ".sd-item-row", { inner: ".sd-item", value: "true" });
 follow(byId("decor-sidenav"), "li > a");
 
+const exitRow = byId("decor-exit-row");
+const exitToggle = byId("decor-exit-toggle");
+exitToggle.addEventListener("click", () => {
+  const on = exitRow.toggleAttribute("data-sd-decor");
+  exitToggle.setAttribute("aria-pressed", String(on));
+  exitToggle.textContent = on ? "Embers on" : "Embers off";
+});
+
 const tree = byId("decor-tree");
 new MutationObserver(() => {
   const selected = tree.querySelector('[role="treeitem"][aria-selected="true"] > .sd-tree-row');

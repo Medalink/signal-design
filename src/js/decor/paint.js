@@ -3,10 +3,12 @@
  * the 2D context `c`, already scaled to CSS pixels:
  *
  *   w, h        canvas size in CSS pixels      dpr    device pixels per CSS pixel
- *   t           the mount's clock in seconds   k      0 to 1, the fade-in
+ *   t           the mount's clock in seconds   k      0 to 1, the fade-in and the fade-out: multiply every alpha by it
+ *   out         0 to 1, how far the mount is into its exit (0 while it stays): a kind adds no particles once it is above 0, and may let them fall
  *   lead        0 to 1, how near the pointer is predicted to be (already in `t`'s pace); bright is 1 + 0.5 * lead, which `ink` folds into `hot.am`
  *   dir         1 left to right, -1 right to left
- *   density, mode ("around" | "behind" | "front"), hues (see colors.js), cm (color mode)
+ *   density     what the author asked for; crowd is the same eased toward it, the one `count` reads. A kind that rebuilds its field when the density changes reads `density`
+ *   mode ("around" | "behind" | "front"), hues (see colors.js), cm (color mode)
  *   avoid       0 to 3, how strongly particles keep off the label box when mode is "around"
  *   pile        0 to 3, how far leaves build up on the bottom edge before the oldest fade
  *   lab, ob     the label box, and the same box grown by CLEAR as center and half sizes
@@ -194,13 +196,13 @@ export function repel(r, p, h) {
   }
 }
 
-/** `perK` particles per 1000 square CSS pixels, scaled by the mount's density. */
+/** `perK` particles per 1000 square CSS pixels, scaled by the mount's eased density. */
 export function count(r, perK) {
-  return Math.round((perK * r.density * r.w * r.h) / 1000);
+  return Math.round((perK * r.crowd * r.w * r.h) / 1000);
 }
 
-/** Grows or trims `r.p` to `n` particles; a new one is made fresh (spread through the row) by `make(r, p, true)`. */
+/** Grows or trims `r.p` to `n` particles; a new one is made fresh (spread through the row) by `make(r, p, true)`. Adds none while the mount is leaving. */
 export function pool(r, n, make) {
-  while (r.p.length < n) r.p.push(make(r, {}, true));
+  while (r.p.length < n && !r.out) r.p.push(make(r, {}, true));
   if (r.p.length > n) r.p.length = n;
 }

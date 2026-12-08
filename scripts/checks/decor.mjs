@@ -10,7 +10,7 @@ const STILL_MS = 400;
 
 const API = fileURLToPath(new URL("../../src/js/index.js", import.meta.url)).replace(/\\/g, "/");
 
-/** Every kind paints across its row, the engine leaves the host alone, text modes stack right, and a destroyed or reduced-motion decor draws nothing. */
+/** Every kind paints across its row, the engine leaves the host alone, text modes stack right, a row whose attribute is removed falls out before its canvas goes (and keeps the one canvas if the attribute returns), and a destroyed or reduced-motion decor draws nothing. */
 export default async function checkDecor(page, where, fail) {
   const at = `${where} decor`;
   const errors = [];
@@ -105,9 +105,21 @@ export default async function checkDecor(page, where, fail) {
     out.unchanged = snapshot(bogus) === before;
     out.hostStyle = bogus.getAttribute("style");
 
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     bogus.removeAttribute("data-sd-decor");
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await wait(50);
+    out.fallingCanvas = bogus.querySelectorAll(":scope > canvas.sd-decor").length;
+    for (let waited = 0; waited < 3000 && bogus.querySelector("canvas"); waited += 50) await wait(50);
     out.removedByAttribute = !bogus.querySelector("canvas");
+
+    const again = make({ "data-sd-decor": "" });
+    await wait(300);
+    const first = again.querySelector(":scope > canvas.sd-decor");
+    again.removeAttribute("data-sd-decor");
+    await wait(100);
+    again.setAttribute("data-sd-decor", "");
+    await wait(800);
+    out.resumedSameCanvas = !!first && again.querySelector(":scope > canvas.sd-decor") === first && again.querySelectorAll("canvas").length === 1;
 
     const mounted = make({});
     const own = mountDecor(mounted, { kind: "snow" });
@@ -132,7 +144,9 @@ export default async function checkDecor(page, where, fail) {
   }, { api });
   if (probe.fallbackCanvas !== 1 || probe.fallbackText !== "behind") fail(at, `an unknown kind, color, text, tempo and density did not fall back to one canvas (canvases ${probe.fallbackCanvas}, data-text ${probe.fallbackText})`);
   if (!probe.unchanged || probe.hostStyle !== null) fail(at, `the engine changed the host's text, attributes or children (style ${probe.hostStyle})`);
-  if (!probe.removedByAttribute) fail(at, "removing data-sd-decor left the canvas");
+  if (probe.fallingCanvas !== 1) fail(at, `removing data-sd-decor left ${probe.fallingCanvas} canvases 50 ms later (want the one canvas still falling out)`);
+  if (!probe.removedByAttribute) fail(at, "removing data-sd-decor left the canvas after its exit");
+  if (!probe.resumedSameCanvas) fail(at, "setting data-sd-decor again during the exit did not keep the same single canvas");
   if (probe.created !== 1 || probe.destroyed !== 0) fail(at, `mountDecor made ${probe.created} canvas(es), and ${probe.destroyed} remain after destroy()`);
   if (!probe.givenAttrs || !probe.givenKept) fail(at, `a given canvas was ${probe.givenAttrs ? "" : "given attributes and "}${probe.givenKept ? "kept" : "removed"} (want untouched and kept)`);
 

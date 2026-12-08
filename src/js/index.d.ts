@@ -530,9 +530,9 @@ export interface DecorOptions {
   text?: DecorText | undefined;
   /** Which way the particles travel. Default: the kind's own (`rtl` for voice, `ltr` for the rest). */
   direction?: "ltr" | "rtl" | undefined;
-  /** Speed of the clock, 0.25 to 3. Default 1. */
+  /** Speed of the clock, 0.25 to 3. Default 1. A new value is reached over about 2 s (a time constant of 0.8 s), not at once. */
   tempo?: number | undefined;
-  /** How many particles, 0.25 to 2.5. Default 1. */
+  /** How many particles, 0.25 to 2.5. Default 1. A new value is reached over about 2 s (a time constant of 0.8 s), not at once, by the kinds made of loose particles; mesh, circuit, dapple and march follow it at once. */
   density?: number | undefined;
   /** How strongly particles are pushed off the text when `text` is `around`, 0 to 3. Default 1; 0 is no avoidance. */
   avoid?: number | undefined;
@@ -558,7 +558,15 @@ export interface DecorMount {
   update(options: DecorOptions): void;
   /** The same as `decorLevel(host, peak, average)` for the host this mount draws on. */
   level(peak: number, average?: number): void;
-  /** Stops drawing, disconnects every observer and listener, and removes the canvas the engine created (a canvas it was given stays). */
+  /**
+   * Leaves gracefully: stops adding particles, lets the ones in flight finish, fades them out over twice
+   * `--sd-motion-move` (embers lose lift and fall), then does what `destroy()` does. Under reduced motion, forced
+   * colors, or while the canvas is off screen or the tab is hidden it destroys at once. `stay()` cancels it.
+   */
+  leave(): void;
+  /** Cancels a `leave()` that is still running: the same canvas fades back in and the particles resume. Does nothing otherwise. */
+  stay(): void;
+  /** Stops drawing at once, disconnects every observer and listener, and removes the canvas the engine created (a canvas it was given stays). */
   destroy(): void;
 }
 /**
@@ -569,10 +577,14 @@ export interface DecorMount {
  * `data-sd-decor-strength`, `data-sd-decor-edge` and `data-sd-decor-recede`, and the custom properties `--sd-decor-color`, `--sd-decor-highlight`
  * and a person's `--who`; `options` overrides the attributes field by field. Without `options.canvas` it appends a
  * `<canvas class="sd-decor">` as the host's last child and owns that canvas's attributes; with one it only draws
- * into it. A voice row in a group also gets `data-sd-talker` on the host and fires `sd:talker`. Mounting twice returns the same handle.
+ * into it. A voice row in a group also gets `data-sd-talker` on the host and fires `sd:talker`. Mounting twice returns the same
+ * handle, and cancels an exit that is running.
  */
 export function mountDecor(host: HTMLElement, options?: DecorOptions & { canvas?: HTMLCanvasElement | undefined }): DecorMount;
-/** Mounts every `[data-sd-decor]` under `root`, then the ones added later; removing the attribute removes the canvas. `init()` calls it. */
+/**
+ * Mounts every `[data-sd-decor]` under `root`, then the ones added later. Removing the attribute makes the mount
+ * `leave()`, and setting it again during the exit keeps the same canvas. `init()` calls it.
+ */
 export function initDecor(root?: ParentNode): void;
 /**
  * Feeds the voice row on `host` one reading: `peak` and `average` are linear amplitudes from 0 to 1 (a sample's
