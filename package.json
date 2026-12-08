@@ -138,7 +138,7 @@
     "react-dom": "19.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "5.9.3",
-    "vite": "8.3.8"
+    "vite": "8.4.0"
   },
   "types": "./src/js/index.d.ts",
   "engines": {
