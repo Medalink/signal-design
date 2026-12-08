@@ -63,6 +63,7 @@ export { ornamentArt, ORNAMENT_ART } from "./ornament-art.js";
 export { initArt, ART, ART_SETS, MASCOTS, MASCOT_MOODS, IRIS_MOODS, artSVG, artRects, defineArt, defineMascot, mascotSVG, irisSVG, setMood, setMascot, lookAt } from "./art.js";
 export { setScrollbars, initScrollbars } from "./scrollbars.js";
 export { initKeyboard } from "./keyboard.js";
+export { watchStructure } from "./shell-structure.js";
 export { initRelativeTime, syncRelativeTimes, formatRelativeTime, formatExactTimestamp } from "./reltime.js";
 export { initSweep } from "./sweep.js";
 export { initPredict, predict, prefetch, prerender } from "./predict.js";

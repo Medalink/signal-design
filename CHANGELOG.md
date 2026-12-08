@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- `watchStructure(shell)` is exported from `signal-design/js`, so a React app that renders `.sd-shell` by hand, without `init()` or `AppShell`, can keep the shell's `data-has-*` attributes in step (1.5.23 moved the shell's layout onto them).
+
 ## 1.5.32 (2026-12-08)
 
 ### Changed
