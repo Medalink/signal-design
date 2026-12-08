@@ -3,13 +3,44 @@
  * row (and jog around the label box when the text goes around it), with
  * pulses that travel each trace and light a pad at either end. The layout is
  * built once per size, density, direction and text mode, then only the pulses
- * move. See paint.js for the row `r`.
+ * move. A layout that leaves part of the row's width without a trace is drawn
+ * again, up to `TRIES` times, and the fullest one is kept. See paint.js for the
+ * row `r`.
  */
 import { ci6, clamp, dot, hot, ink, line, rand } from "./paint.js";
 
 const R = Math.random;
+const TENTHS = 10;
+const TRIES = 4;
+
+function tenthsCrossed(r, traces) {
+  const crossed = new Uint8Array(TENTHS);
+  const tenth = r.w / TENTHS;
+  for (const T of traces) {
+    const a = T.xs[0];
+    const b = T.xs[T.xs.length - 1];
+    const from = Math.max(0, Math.floor((Math.min(a, b) + 1) / tenth));
+    const to = Math.min(TENTHS - 1, Math.floor((Math.max(a, b) - 1) / tenth));
+    for (let i = from; i <= to; i++) crossed[i] = 1;
+  }
+  return crossed.reduce((sum, hit) => sum + hit, 0);
+}
 
 function build(r) {
+  let fullest = [];
+  let most = -1;
+  for (let tries = 0; tries < TRIES && most < TENTHS; tries++) {
+    const traces = layout(r);
+    const crossed = tenthsCrossed(r, traces);
+    if (crossed > most) {
+      fullest = traces;
+      most = crossed;
+    }
+  }
+  return fullest;
+}
+
+function layout(r) {
   const P = 4;
   const cols = Math.ceil(r.w / P) + 1;
   const nL = Math.max(3, Math.floor((r.h - 4) / P));
