@@ -79,9 +79,20 @@
       text-align: start;
       cursor: pointer;
     }
-    .kg-item:focus-visible { outline: 2px solid var(--sd-fg); outline-offset: 6px; }
-    .kg-item[aria-current="true"] { outline: 2px solid var(--sd-fg); outline-offset: 6px; }
+    .kg-item:focus-visible { outline: none; }
+    :is(.kg-item:focus-visible, .kg-item[aria-current="true"]) > .kg-face { outline: 2px solid var(--sd-fg); outline-offset: 6px; }
     .kg-item > .kg-face { display: block; transition: box-shadow var(--sd-motion-fast); }
+    @keyframes kg-drift {
+      from { translate: 0 calc(var(--drift) * -1); rotate: calc(var(--tilt, 0deg) - var(--sway)); }
+      to { translate: 0 var(--drift); rotate: calc(var(--tilt, 0deg) + var(--sway)); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .kg-item > .kg-face { animation: kg-drift var(--drift-s) ease-in-out var(--drift-at) infinite alternate; }
+      .kg-item[aria-current="true"] > .kg-face { animation-play-state: paused; }
+    }
+    @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+      .kg-item:hover > .kg-face { animation-play-state: paused; }
+    }
     .kg-item img, .kg-figure { transition: opacity var(--sd-motion-fast), color var(--sd-motion-fast); }
     :is([data-focus] .kg-item:not([data-near], [aria-current="true"]), .kg-item[data-dim]) img { opacity: 0.3; }
     :is([data-focus] .kg-item:not([data-near], [aria-current="true"]), .kg-item[data-dim]) :is(.kg-caption, .kg-figure, .kg-lede) { color: var(--sd-fg-faint); }
@@ -266,7 +277,7 @@
 
 <main class="kg" id="main">
   <div class="kg-viewport" id="kg-viewport" role="region" aria-label="Map of stories" aria-describedby="kg-help">
-    <p class="sd-sr-only" id="kg-help">Drag to move, scroll or pinch to zoom. Every picture and card opens its story.</p>
+    <p class="sd-sr-only" id="kg-help">Drag to move, scroll or pinch to zoom, hold Alt and scroll to resize the items. Every picture and card opens its story.</p>
     <svg class="kg-links" id="kg-links" aria-hidden="true"></svg>
     <div class="kg-world" id="kg-world" tabindex="-1"></div>
   </div>
