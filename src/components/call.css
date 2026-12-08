@@ -342,6 +342,9 @@
     display: inline-flex;
     align-items: center;
   }
+  .sd-call-marks > [data-tone] {
+    color: var(--tone);
+  }
   .sd-call-marks svg {
     width: 16px;
     height: 16px;

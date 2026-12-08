@@ -159,7 +159,7 @@ function statusOf(c) {
   if (me.mode === "ptt" && me.held && me.inField) return { text: FIELD_NOTE };
   if (me.deafened) return { text: "You cannot hear anyone." };
   if (me.muted) return { text: "You are muted." };
-  if (!c.people.length) return { text: "Waiting for someone to join." };
+  if (!c.people.length) return { text: c.kind === "dm" ? `Waiting for ${c.place.name} to join.` : "Waiting for someone to join." };
   if (me.mode === "ptt" && !me.held) return { text: `Hold ${KEY} to talk`, key: KEY };
   return null;
 }
@@ -195,7 +195,7 @@ const withMe = (c) => ({ ...ME, muted: c.me.muted, deafened: c.me.deafened, came
 const roster = (c) => [withMe(c), ...[...c.people].sort((a, b) => b.speaking - a.speaking || a.name.localeCompare(b.name)).map((p) => ({ ...p, key: p.id }))];
 const stageTiles = (c) => {
   const everyone = [{ ...withMe(c), id: "me" }, ...c.people];
-  const label = (kind, p) => (kind === "camera" ? (p.me ? "You" : `Camera of ${p.name}`) : `Screen shared by ${p.me ? "You" : p.name}`);
+  const label = (kind, p) => (kind === "camera" ? (p.me ? "You" : `Camera of ${p.name}`) : p.me ? "Your screen" : `Screen shared by ${p.name}`);
   return ["screen", "camera"].flatMap((kind) => everyone.filter((p) => p[kind]).map((p) => ({ key: `${kind}:${p.id}`, kind, label: label(kind, p), p })));
 };
 

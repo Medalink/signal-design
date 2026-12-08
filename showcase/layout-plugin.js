@@ -533,7 +533,7 @@ export function barBeforePaint() {
       handler(html, ctx) {
         const name = basename(ctx.filename, ".html");
         if (!entryOf(name)) return html;
-        return html.replace(new RegExp(`<script type="module"([^>]*src="[^"]*/${name}(?:-[\\w-]+)?\\.jsx?")`), '<script type="module" blocking="render"$1');
+        return html.replace(new RegExp(`<script type="module"([^>]*src="[^"]*/${name}(?:-[\\w-]+)?\\.jsx?(?:\\?[^"]*)?")`), '<script type="module" blocking="render"$1');
       },
     },
   };
