@@ -243,30 +243,6 @@
    "html": "<div class=\"grid gap-4 sm:grid-cols-3\">\n  <article class=\"sd-card\">\n    <header class=\"sd-card-head\">Card <span class=\"sd-badge\">3</span></header>\n    <div class=\"sd-card-body sd-muted\">Header, body, and footer split by hairlines.</div>\n    <footer class=\"sd-card-foot\"><button class=\"sd-btn sd-btn-sm\">Open</button></footer>\n  </article>\n  <article class=\"sd-card\" data-tone=\"danger\">\n    <header class=\"sd-card-head\">Toned card</header>\n    <div class=\"sd-card-body sd-muted\"><code>data-tone</code> colors the top edge.</div>\n  </article>\n  <a class=\"sd-card\" href=\"#components\">\n    <div class=\"sd-card-body\"><p class=\"sd-label\">Link card</p><p class=\"mt-2\">The whole card is a link.</p></div>\n  </a>\n</div>\n\n<div class=\"sd-card\" data-sd-ornaments=\"\" data-sd-ornaments-size=\"220\" style=\"background-color: var(--sd-container)\">\n  <div class=\"sd-card-body grid place-items-center text-center\" style=\"min-height: 260px\">\n    <div><p class=\"sd-label\">Ornaments</p><p class=\"mt-2 sd-muted max-w-[28rem]\">Dust in the bottom-right corner: filled squares, outlines, and dots, fading as they spread. <code>data-sd-ornaments</code></p></div>\n  </div>\n</div>\n\n<section class=\"sd-panel\">\n  <h3 class=\"sd-panel-title\">Billing cycle</h3>\n  <p class=\"sd-panel-desc\">You are billed at the start of each cycle.</p>\n  <div class=\"sd-seg\" data-sd-seg=\"\"><button type=\"button\" aria-pressed=\"false\">monthly</button><button type=\"button\" aria-pressed=\"true\">yearly</button><button type=\"button\" aria-pressed=\"false\">custom</button></div>\n</section>\n\n<div class=\"grid gap-2\">\n  <div class=\"border border-dashed border-line\"><div class=\"sd-page border-x border-line\" style=\"padding-block: 14px\"><span class=\"sd-subtle text-sm\">sd-page: the 720px reading column, centered</span></div></div>\n  <div class=\"border border-dashed border-line\"><div class=\"sd-page sd-page-wide border-x border-line\" style=\"padding-block: 14px\"><span class=\"sd-subtle text-sm\">sd-page sd-page-wide: 1024px for dashboards</span></div></div>\n</div>\n\n<div class=\"sd-divider\">Or</div>\n\n<div class=\"grid gap-6 md:grid-cols-2\">\n  <div class=\"grid gap-2 content-start\">\n    <p class=\"sd-label\">sd-stack</p>\n    <div class=\"sd-stack\" style=\"--gap: 8px; align-items: flex-start\"><span class=\"sd-chip\">first</span><span class=\"sd-chip\">second</span><span class=\"sd-chip\">third</span></div>\n  </div>\n  <div class=\"grid gap-2 content-start\">\n    <p class=\"sd-label\">sd-cluster</p>\n    <div class=\"sd-cluster\" style=\"--gap: 8px\"><span class=\"sd-chip\">billing</span><span class=\"sd-chip\">risk</span><span class=\"sd-chip\">platform</span><span class=\"sd-chip\">design</span><span class=\"sd-chip\">support</span></div>\n  </div>\n  <div class=\"grid gap-2 md:col-span-2\">\n    <p class=\"sd-label\">sd-split</p>\n    <div class=\"sd-split border border-line p-3\"><span>12 items selected</span><span class=\"sd-cluster\" style=\"--gap: 8px\"><button class=\"sd-btn sd-btn-sm sd-btn-ghost\">Clear</button><button class=\"sd-btn sd-btn-sm sd-btn-primary\">Approve all</button></span></div>\n  </div>\n  <div class=\"grid gap-2 md:col-span-2\">\n    <p class=\"sd-label\">sd-grid <span class=\"sd-faint\">--min: 10rem</span></p>\n    <div class=\"sd-grid\" style=\"--min: 10rem; --gap: 8px\"><div class=\"border border-line p-3 sd-muted\">one</div><div class=\"border border-line p-3 sd-muted\">two</div><div class=\"border border-line p-3 sd-muted\">three</div><div class=\"border border-line p-3 sd-muted\">four</div><div class=\"border border-line p-3 sd-muted\">five</div></div>\n  </div>\n</div>"
   },
   {
-   "id": "components-regions",
-   "section": "Design",
-   "title": "Regions",
-   "classes": [
-    "sd-btn",
-    "sd-btn-sm",
-    "sd-muted",
-    "sd-region",
-    "sd-region-head",
-    "sd-region-meta",
-    "sd-region-title",
-    "sd-regions",
-    "sd-stat",
-    "sd-stat-end",
-    "sd-stat-label",
-    "sd-stat-sub",
-    "sd-stat-value"
-   ],
-   "attributes": [],
-   "usage": "sd-regions (data-divided adds a faint rule between bands; data-axis=\"x\" sets columns side by side, stacked at 48rem) · sd-region · sd-region-head · sd-region-title · sd-region-meta · sd-stat with sd-stat-sub, sd-stat-end and sd-stat-sm · spacing --sd-space-item 12px, --sd-space-block 24px, --sd-space-region 48px",
-   "js": "No JS needed: the HTML works with the CSS alone.",
-   "html": "<div class=\"sd-regions\" data-divided=\"\">\n  <section class=\"sd-region\" aria-labelledby=\"regions-demo-totals\">\n    <header class=\"sd-region-head\">\n      <h3 class=\"sd-region-title\" id=\"regions-demo-totals\">Totals</h3>\n      <span class=\"sd-region-meta\">updated now</span>\n    </header>\n    <div class=\"grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4\">\n      <div class=\"sd-stat\"><span class=\"sd-stat-label\">Running</span><span class=\"sd-stat-value\">5<small>/ 7</small></span><span class=\"sd-stat-sub\">2 stopped</span></div>\n      <div class=\"sd-stat\"><span class=\"sd-stat-label\">Memory</span><span class=\"sd-stat-value\">2.7 GiB</span><span class=\"sd-stat-sub\">5.8% of 45.9 GiB</span></div>\n      <div class=\"sd-stat\" data-tone=\"danger\"><span class=\"sd-stat-label\">CPU</span><span class=\"sd-stat-value\">91%</span><span class=\"sd-stat-sub\">over the limit</span></div>\n      <div class=\"sd-stat\"><span class=\"sd-stat-label\">Orphaned</span><span class=\"sd-stat-value\">0</span><span class=\"sd-stat-end\"><button class=\"sd-btn sd-btn-sm\" type=\"button\" disabled=\"\">Reap</button></span></div>\n    </div>\n  </section>\n  <section class=\"sd-region\" aria-labelledby=\"regions-demo-containers\">\n    <header class=\"sd-region-head\">\n      <h3 class=\"sd-region-title\" id=\"regions-demo-containers\">Containers</h3>\n      <span class=\"sd-region-meta\">3 containers</span>\n    </header>\n    <div class=\"sd-regions\" data-axis=\"x\">\n      <div class=\"grid content-start gap-3\"><p class=\"sd-muted\">checkout-api</p><p class=\"sd-muted\">worker</p><p class=\"sd-muted\">storefront</p></div>\n      <div class=\"grid content-start gap-3\"><p class=\"sd-muted\">3 d 4 h</p><p class=\"sd-muted\">3 d 4 h</p><p class=\"sd-muted\">2 h 18 m</p></div>\n    </div>\n  </section>\n</div>"
-  },
-  {
    "id": "components-panel-widths",
    "section": "Design",
    "title": "Panel widths",
@@ -299,6 +275,30 @@
    "usage": "sd-desktop-only · sd-phone-only · sd-sr-only (read by screen readers, not shown). Resize the window to see the first two swap.",
    "js": "No JS needed: the HTML works with the CSS alone.",
    "html": "<div class=\"sd-cluster\">\n  <span class=\"sd-badge sd-desktop-only\">Shown above 48rem</span>\n  <span class=\"sd-badge sd-phone-only\">Shown on phones</span>\n  <button class=\"sd-btn sd-btn-icon\" aria-label=\"Search\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><rect x=\"4\" y=\"4\" width=\"11\" height=\"11\"></rect><path d=\"M15 15l5.5 5.5\"></path></svg><span class=\"sd-sr-only\">Search the library</span></button>\n</div>"
+  },
+  {
+   "id": "components-regions",
+   "section": "Design",
+   "title": "Regions",
+   "classes": [
+    "sd-btn",
+    "sd-btn-sm",
+    "sd-muted",
+    "sd-region",
+    "sd-region-head",
+    "sd-region-meta",
+    "sd-region-title",
+    "sd-regions",
+    "sd-stat",
+    "sd-stat-end",
+    "sd-stat-label",
+    "sd-stat-sub",
+    "sd-stat-value"
+   ],
+   "attributes": [],
+   "usage": "sd-regions (data-divided adds a faint rule between bands; data-axis=\"x\" sets columns side by side, stacked at 48rem) · sd-region · sd-region-head · sd-region-title · sd-region-meta · sd-stat with sd-stat-sub, sd-stat-end and sd-stat-sm · spacing --sd-space-item 12px, --sd-space-block 24px, --sd-space-region 48px",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"sd-regions\" data-divided=\"\">\n  <section class=\"sd-region\" aria-labelledby=\"regions-demo-totals\">\n    <header class=\"sd-region-head\">\n      <h3 class=\"sd-region-title\" id=\"regions-demo-totals\">Totals</h3>\n      <span class=\"sd-region-meta\">updated now</span>\n    </header>\n    <div class=\"grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4\">\n      <div class=\"sd-stat\"><span class=\"sd-stat-label\">Running</span><span class=\"sd-stat-value\">5<small>/ 7</small></span><span class=\"sd-stat-sub\">2 stopped</span></div>\n      <div class=\"sd-stat\"><span class=\"sd-stat-label\">Memory</span><span class=\"sd-stat-value\">2.7 GiB</span><span class=\"sd-stat-sub\">5.8% of 45.9 GiB</span></div>\n      <div class=\"sd-stat\" data-tone=\"danger\"><span class=\"sd-stat-label\">CPU</span><span class=\"sd-stat-value\">91%</span><span class=\"sd-stat-sub\">over the limit</span></div>\n      <div class=\"sd-stat\"><span class=\"sd-stat-label\">Orphaned</span><span class=\"sd-stat-value\">0</span><span class=\"sd-stat-end\"><button class=\"sd-btn sd-btn-sm\" type=\"button\" disabled=\"\">Reap</button></span></div>\n    </div>\n  </section>\n  <section class=\"sd-region\" aria-labelledby=\"regions-demo-containers\">\n    <header class=\"sd-region-head\">\n      <h3 class=\"sd-region-title\" id=\"regions-demo-containers\">Containers</h3>\n      <span class=\"sd-region-meta\">3 containers</span>\n    </header>\n    <div class=\"sd-regions\" data-axis=\"x\">\n      <div class=\"grid content-start gap-3\"><p class=\"sd-muted\">checkout-api</p><p class=\"sd-muted\">worker</p><p class=\"sd-muted\">storefront</p></div>\n      <div class=\"grid content-start gap-3\"><p class=\"sd-muted\">3 d 4 h</p><p class=\"sd-muted\">3 d 4 h</p><p class=\"sd-muted\">2 h 18 m</p></div>\n    </div>\n  </section>\n</div>"
   },
   {
    "id": "components-icons",
@@ -452,22 +452,6 @@
    "html": "<div class=\"sd-actions\">\n  <button class=\"sd-btn sd-btn-primary\">Approve <kbd>a</kbd></button>\n  <button class=\"sd-btn\">Save for later <kbd>t</kbd></button>\n  <button class=\"sd-btn\">Request changes <kbd>s</kbd></button>\n  <button class=\"sd-btn\" data-tone=\"danger\">Reject <kbd>x</kbd></button>\n  <button class=\"sd-btn sd-btn-ghost\">Cancel</button>\n  <button class=\"sd-btn sd-btn-link\">Reset to defaults</button>\n</div>\n\n<div class=\"sd-actions\">\n  <button class=\"sd-btn\" data-tone=\"success\">Approve</button>\n  <button class=\"sd-btn\" data-tone=\"accent\">Select</button>\n  <button class=\"sd-btn\" data-tone=\"warning\">Costly</button>\n  <button class=\"sd-btn\" data-tone=\"pending\">Pending</button>\n  <button class=\"sd-btn sd-btn-primary\" data-tone=\"success\">Solid success</button>\n  <button class=\"sd-btn sd-btn-primary\" data-tone=\"danger\">Solid danger</button>\n</div>\n\n<div class=\"sd-actions\">\n  <button class=\"sd-btn sd-btn-sm\">Small</button>\n  <button class=\"sd-btn\">Default</button>\n  <button class=\"sd-btn sd-btn-lg\">Large</button>\n  <button class=\"sd-btn sd-btn-icon\" aria-label=\"Settings\" data-sd-tip=\"Settings\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\"></rect><path d=\"M4 9h16M9 4v16\"></path></svg></button>\n  <button class=\"sd-btn\" disabled=\"\">Disabled</button>\n  <button class=\"sd-btn\" aria-busy=\"true\">Merging</button>\n  <div class=\"sd-btn-group\" role=\"group\" aria-label=\"View\">\n    <button class=\"sd-btn sd-btn-sm\">Day</button><button class=\"sd-btn sd-btn-sm\">Week</button><button class=\"sd-btn sd-btn-sm\">Month</button>\n  </div>\n</div>\n\n<div class=\"grid gap-3 max-w-[22rem]\">\n  <button class=\"sd-btn sd-btn-primary sd-btn-block\">Continue</button>\n  <p class=\"text-sm sd-subtle\">Press <span class=\"sd-kbd\">Ctrl</span> <span class=\"sd-kbd\">Enter</span> to send · <span class=\"sd-chip\"><span class=\"sd-chip-key\">a</span> approve</span></p>\n</div>"
   },
   {
-   "id": "components-input-hint",
-   "section": "Forms",
-   "title": "Hidden characters",
-   "classes": [
-    "sd-field",
-    "sd-field-label",
-    "sd-form"
-   ],
-   "attributes": [
-    "data-sd-input-hint"
-   ],
-   "usage": "data-sd-input-hint=\"whitespace\" on an input or textarea shows what a paste carried in (spaces at the ends, tabs, line breaks, non-breaking and zero-width characters) with a Clean button · React: whitespaceHint on Input and Textarea, without the attribute",
-   "js": "JS: init() from signal-design/js wires data-sd-input-hint.",
-   "html": "<form class=\"sd-form max-w-narrow\" onsubmit=\"return false\" novalidate=\"\">\n  <div class=\"sd-field\">\n    <label class=\"sd-field-label\" for=\"f-token\">API token</label>\n    <input id=\"f-token\" class=\"font-mono\" data-sd-input-hint=\"whitespace\" autocomplete=\"off\" spellcheck=\"false\" value=\"acme_token_9f3c2a1b7d4e \">\n  </div>\n</form>"
-  },
-  {
    "id": "components-fields",
    "section": "Forms",
    "title": "Fields",
@@ -502,6 +486,22 @@
    "usage": "sd-form > sd-form-row (side by side) > sd-field > sd-field-label + control + sd-field-hint + sd-field-error · sd-field-aside for \"optional\" · data-invalid or aria-invalid=\"true\" shows the error and reddens the label · sd-input-group + sd-addon joins a prefix or button to an input · sd-seg with radios in labels is a segmented choice with no JS",
    "js": "JS: init() from signal-design/js wires data-sd-seg.",
    "html": "<form class=\"sd-form max-w-narrow\" onsubmit=\"return false\" novalidate=\"\">\n  <div class=\"sd-form-row\">\n    <div class=\"sd-field\">\n      <label class=\"sd-field-label\" for=\"f-name\">Name</label>\n      <input id=\"f-name\" required=\"\" placeholder=\"Jane Doe\" aria-describedby=\"f-name-hint f-name-error\">\n      <p class=\"sd-field-hint\" id=\"f-name-hint\">Shown on your profile.</p>\n      <p class=\"sd-field-error\" id=\"f-name-error\">Name is required.</p>\n    </div>\n    <div class=\"sd-field\" data-invalid=\"\">\n      <label class=\"sd-field-label\" for=\"f-mail\">Email <span class=\"sd-field-aside\">Optional</span></label>\n      <input id=\"f-mail\" type=\"email\" value=\"jane@acme\" aria-invalid=\"true\" aria-describedby=\"f-mail-error\">\n      <p class=\"sd-field-error\" id=\"f-mail-error\">Enter an address like jane@acme.example.</p>\n    </div>\n  </div>\n  <div class=\"sd-field\">\n    <label class=\"sd-field-label\" for=\"f-url\">Website</label>\n    <div class=\"sd-input-group\">\n      <span class=\"sd-addon\">https://</span>\n      <input id=\"f-url\" placeholder=\"acme.example\">\n      <button class=\"sd-btn\" type=\"button\">Test</button>\n    </div>\n  </div>\n  <div class=\"sd-field\">\n    <span class=\"sd-field-label\">Billing cycle</span>\n    <div class=\"sd-seg\" role=\"radiogroup\" aria-label=\"Billing cycle\">\n      <label><input type=\"radio\" name=\"cycle\" value=\"monthly\"> monthly</label>\n      <label><input type=\"radio\" name=\"cycle\" value=\"yearly\" checked=\"\"> yearly</label>\n      <label><input type=\"radio\" name=\"cycle\" value=\"custom\"> custom</label>\n    </div>\n    <p class=\"sd-field-hint\">Radios inside labels: no JS.</p>\n  </div>\n  <div class=\"sd-field\">\n    <span class=\"sd-field-label\">Notify me</span>\n    <div class=\"sd-seg\" data-sd-seg=\"\" aria-label=\"Notify me\">\n      <button type=\"button\" aria-pressed=\"true\">important</button>\n      <button type=\"button\" aria-pressed=\"false\">all</button>\n      <button type=\"button\" aria-pressed=\"false\">off</button>\n    </div>\n    <p class=\"sd-field-hint\">Buttons with <code>data-sd-seg</code>: fires <code>change</code>.</p>\n  </div>\n  <div class=\"sd-choices\">\n    <label class=\"sd-check\"><input type=\"checkbox\" checked=\"\"><span class=\"sd-check-text\">Email me a weekly summary<span class=\"sd-check-desc\">Sent every Monday morning.</span></span></label>\n    <label class=\"sd-check\"><input type=\"checkbox\" role=\"switch\"><span class=\"sd-check-text\">Push notifications<span class=\"sd-check-desc\">Only for items marked high risk.</span></span></label>\n    <label class=\"sd-check\"><input type=\"checkbox\" disabled=\"\"><span class=\"sd-check-text\">Auto-approve routine items<span class=\"sd-check-desc\">Not available on your plan.</span></span></label>\n  </div>\n  <div class=\"sd-field\">\n    <span class=\"sd-field-label\">Attachments</span>\n    <label class=\"sd-dropzone\"><input type=\"file\" multiple=\"\"><span>Drop files here or <u>browse</u></span><span class=\"sd-subtle text-2xs\" data-file-names=\"\">PNG · MP4 · up to 20 MB</span></label>\n  </div>\n  <div class=\"sd-form-row\">\n    <div class=\"sd-field\">\n      <label class=\"sd-field-label\" for=\"f-small\">Small</label>\n      <input id=\"f-small\" class=\"sd-control-sm\" placeholder=\"sd-control-sm\">\n    </div>\n    <div class=\"sd-field\">\n      <label class=\"sd-field-label\" for=\"f-large\">Large</label>\n      <input id=\"f-large\" class=\"sd-control-lg\" placeholder=\"sd-control-lg\">\n    </div>\n  </div>\n  <div class=\"sd-actions sd-actions-end\">\n    <button class=\"sd-btn sd-btn-ghost\" type=\"reset\">Cancel</button>\n    <button class=\"sd-btn sd-btn-primary\" type=\"submit\">Save</button>\n  </div>\n</form>"
+  },
+  {
+   "id": "components-input-hint",
+   "section": "Forms",
+   "title": "Hidden characters",
+   "classes": [
+    "sd-field",
+    "sd-field-label",
+    "sd-form"
+   ],
+   "attributes": [
+    "data-sd-input-hint"
+   ],
+   "usage": "data-sd-input-hint=\"whitespace\" on an input or textarea shows what a paste carried in (spaces at the ends, tabs, line breaks, non-breaking and zero-width characters) with a Clean button · React: whitespaceHint on Input and Textarea, without the attribute",
+   "js": "JS: init() from signal-design/js wires data-sd-input-hint.",
+   "html": "<form class=\"sd-form max-w-narrow\" onsubmit=\"return false\" novalidate=\"\">\n  <div class=\"sd-field\">\n    <label class=\"sd-field-label\" for=\"f-token\">API token</label>\n    <input id=\"f-token\" class=\"font-mono\" data-sd-input-hint=\"whitespace\" autocomplete=\"off\" spellcheck=\"false\" value=\"acme_token_9f3c2a1b7d4e \">\n  </div>\n</form>"
   },
   {
    "id": "components-option-cards",
@@ -643,8 +643,6 @@
     "sd-command",
     "sd-command-foot",
     "sd-command-head",
-    "sd-confirm",
-    "sd-confirm-phrase",
     "sd-dialog",
     "sd-dialog-body",
     "sd-dialog-foot",
@@ -666,17 +664,79 @@
    ],
    "attributes": [
     "data-sd-close",
-    "data-sd-confirm",
-    "data-sd-confirm-action",
-    "data-sd-confirm-input",
     "data-sd-open",
     "data-sd-seg",
     "data-sd-tip",
     "data-sd-tip-side"
    ],
-   "usage": "sd-dialog + -head|-body|-foot · sd-dialog-sm|lg · sd-sheet + -left|-bottom · sd-command · data-sd-open / data-sd-close · data-sd-confirm + -input / -action · data-sd-tip",
-   "js": "JS: init() from signal-design/js wires data-sd-open · data-sd-tip · data-sd-close · data-sd-seg · data-sd-confirm · data-sd-confirm-input · data-sd-confirm-action.",
-   "html": "<div class=\"sd-actions\">\n  <button class=\"sd-btn\" data-sd-open=\"demo-dialog\">Dialog</button>\n  <button class=\"sd-btn\" data-sd-open=\"demo-sheet\">Sheet</button>\n  <button class=\"sd-btn\" data-sd-open=\"demo-command\">Command panel</button>\n  <button class=\"sd-btn\" data-sd-open=\"demo-dialog-sm\">Small dialog</button>\n  <button class=\"sd-btn\" data-sd-open=\"demo-dialog-lg\">Large dialog</button>\n  <button class=\"sd-btn\" data-tone=\"danger\" data-sd-open=\"demo-confirm\">Typed confirmation</button>\n  <button class=\"sd-btn\" data-sd-open=\"demo-sheet-left\">Sheet from the left</button>\n  <button class=\"sd-btn\" data-sd-open=\"demo-sheet-bottom\">Sheet from the bottom</button>\n  <button class=\"sd-btn\" data-sd-tip=\"Tooltips show on hover and focus\">Hover for tooltip</button>\n  <button class=\"sd-btn\" data-sd-tip=\"Below\" data-sd-tip-side=\"bottom\">Tooltip below</button>\n</div>\n\n<dialog class=\"sd-dialog\" id=\"demo-dialog\" aria-labelledby=\"demo-dialog-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-dialog-h\">Request changes on ACME-421?</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close\">×</button></header>\n  <div class=\"sd-dialog-body\">\n    <div class=\"sd-field\">\n      <label class=\"sd-field-label\" for=\"sb-note\">Note for Platform</label>\n      <textarea id=\"sb-note\">Also handle an expired card; the empty state should say \"Update card\".</textarea>\n    </div>\n  </div>\n  <footer class=\"sd-dialog-foot\">\n    <button class=\"sd-btn sd-btn-ghost\" data-sd-close=\"\">Cancel</button>\n    <button class=\"sd-btn\" data-tone=\"danger\" data-sd-close=\"send\">Request changes</button>\n  </footer>\n</dialog>\n\n<dialog class=\"sd-dialog sd-sheet\" id=\"demo-sheet\" aria-labelledby=\"demo-sheet-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-sheet-h\">Item details</span><span class=\"sd-subtle text-sm\">ACME-421</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close\">»</button></header>\n  <div class=\"sd-dialog-body grid gap-5\">\n    <p class=\"text-sm\">These settings apply to this item only. Workspace defaults cover everything else.</p>\n    <div class=\"sd-field\"><span class=\"sd-field-label\">Priority <span class=\"sd-field-aside\">Changed</span></span>\n      <div class=\"sd-seg sd-seg-sm\" data-sd-seg=\"\"><button type=\"button\" aria-pressed=\"false\">low</button><button type=\"button\" aria-pressed=\"true\">normal</button><button type=\"button\" aria-pressed=\"false\">high</button></div></div>\n    <div class=\"sd-field\"><span class=\"sd-field-label\">Due</span>\n      <div class=\"sd-seg sd-seg-sm\" data-sd-seg=\"\"><button type=\"button\" aria-pressed=\"false\">3d</button><button type=\"button\" aria-pressed=\"true\">7d</button><button type=\"button\" aria-pressed=\"false\">14d</button></div></div>\n    <button class=\"sd-btn sd-btn-link justify-self-start\">Reset to workspace defaults</button>\n  </div>\n</dialog>\n\n<dialog class=\"sd-dialog sd-dialog-sm\" id=\"demo-dialog-sm\" aria-labelledby=\"demo-dialog-sm-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-dialog-sm-h\">Discard draft?</span></header>\n  <div class=\"sd-dialog-body sd-muted\">Your note will be lost.</div>\n  <footer class=\"sd-dialog-foot\"><button class=\"sd-btn sd-btn-ghost\" data-sd-close=\"\">Keep</button><button class=\"sd-btn\" data-tone=\"danger\" data-sd-close=\"\">Discard</button></footer>\n</dialog>\n\n<dialog class=\"sd-dialog sd-dialog-sm sd-confirm\" id=\"demo-confirm\" data-sd-confirm=\"prod-cluster\" aria-labelledby=\"demo-confirm-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-confirm-h\">Delete cluster?</span></header>\n  <div class=\"sd-dialog-body\">\n    <div class=\"sd-field\">\n      <label class=\"sd-field-label\" for=\"demo-confirm-input\">Type <code class=\"sd-confirm-phrase\">prod-cluster</code> to confirm</label>\n      <input id=\"demo-confirm-input\" data-sd-confirm-input=\"\" autocomplete=\"off\" spellcheck=\"false\">\n    </div>\n  </div>\n  <footer class=\"sd-dialog-foot\"><button class=\"sd-btn sd-btn-ghost\" data-sd-close=\"\">Cancel</button><button class=\"sd-btn\" data-tone=\"danger\" data-sd-confirm-action=\"\" data-sd-close=\"delete\" disabled=\"\">Delete cluster</button></footer>\n</dialog>\n\n<dialog class=\"sd-dialog sd-dialog-lg\" id=\"demo-dialog-lg\" aria-labelledby=\"demo-dialog-lg-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-dialog-lg-h\">Compare versions</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close\">×</button></header>\n  <div class=\"sd-dialog-body\"><pre class=\"sd-diff\"><span data-line=\"@\">@@ -1,3 +1,3 @@</span><span data-line=\"-\">price: 12</span><span data-line=\"+\">price: 14</span><span>currency: USD</span></pre></div>\n</dialog>\n\n<dialog class=\"sd-dialog sd-sheet sd-sheet-left\" id=\"demo-sheet-left\" aria-labelledby=\"demo-sheet-left-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-sheet-left-h\">Filters</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close\">«</button></header>\n  <div class=\"sd-dialog-body sd-muted\">A sheet can come from either side.</div>\n</dialog>\n\n<dialog class=\"sd-dialog sd-sheet sd-sheet-bottom\" id=\"demo-sheet-bottom\" aria-labelledby=\"demo-sheet-bottom-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-sheet-bottom-h\">Details</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close details\">×</button></header>\n  <div class=\"sd-dialog-body sd-muted\">Or from the bottom, as tall as its content up to 85% of the screen (<code>--sheet-max</code>).</div>\n</dialog>\n\n<dialog class=\"sd-command\" id=\"demo-command\" aria-label=\"Remind me\">\n  <p class=\"sd-command-head\">Remind me about <b>Fix the crash when a customer has no address</b></p>\n  <div class=\"sd-menu\" role=\"menu\">\n    <button role=\"menuitem\" data-sd-close=\"\"><kbd>1</kbd> later today</button>\n    <button role=\"menuitem\" data-sd-close=\"\"><kbd>2</kbd> tomorrow 09:00</button>\n    <button role=\"menuitem\" data-sd-close=\"\"><kbd>3</kbd> Monday</button>\n    <button role=\"menuitem\" data-sd-close=\"\"><kbd>4</kbd> custom…</button>\n  </div>\n  <p class=\"sd-command-foot\">Esc to cancel</p>\n</dialog>"
+   "usage": "sd-dialog + -head|-body|-foot · sd-dialog-sm|lg · sd-sheet + -left|-bottom · sd-command · data-sd-open / data-sd-close · data-sd-tip",
+   "js": "JS: init() from signal-design/js wires data-sd-open · data-sd-tip · data-sd-close · data-sd-seg.",
+   "html": "<div class=\"sd-actions\">\n  <button class=\"sd-btn\" data-sd-open=\"demo-dialog\">Dialog</button>\n  <button class=\"sd-btn\" data-sd-open=\"demo-sheet\">Sheet</button>\n  <button class=\"sd-btn\" data-sd-open=\"demo-command\">Command panel</button>\n  <button class=\"sd-btn\" data-sd-open=\"demo-dialog-sm\">Small dialog</button>\n  <button class=\"sd-btn\" data-sd-open=\"demo-dialog-lg\">Large dialog</button>\n  <button class=\"sd-btn\" data-sd-open=\"demo-sheet-left\">Sheet from the left</button>\n  <button class=\"sd-btn\" data-sd-open=\"demo-sheet-bottom\">Sheet from the bottom</button>\n  <button class=\"sd-btn\" data-sd-tip=\"Tooltips show on hover and focus\">Hover for tooltip</button>\n  <button class=\"sd-btn\" data-sd-tip=\"Below\" data-sd-tip-side=\"bottom\">Tooltip below</button>\n</div>\n\n<dialog class=\"sd-dialog\" id=\"demo-dialog\" aria-labelledby=\"demo-dialog-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-dialog-h\">Request changes on ACME-421?</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close\">×</button></header>\n  <div class=\"sd-dialog-body\">\n    <div class=\"sd-field\">\n      <label class=\"sd-field-label\" for=\"sb-note\">Note for Platform</label>\n      <textarea id=\"sb-note\">Also handle an expired card; the empty state should say \"Update card\".</textarea>\n    </div>\n  </div>\n  <footer class=\"sd-dialog-foot\">\n    <button class=\"sd-btn sd-btn-ghost\" data-sd-close=\"\">Cancel</button>\n    <button class=\"sd-btn\" data-tone=\"danger\" data-sd-close=\"send\">Request changes</button>\n  </footer>\n</dialog>\n\n<dialog class=\"sd-dialog sd-sheet\" id=\"demo-sheet\" aria-labelledby=\"demo-sheet-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-sheet-h\">Item details</span><span class=\"sd-subtle text-sm\">ACME-421</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close\">»</button></header>\n  <div class=\"sd-dialog-body grid gap-5\">\n    <p class=\"text-sm\">These settings apply to this item only. Workspace defaults cover everything else.</p>\n    <div class=\"sd-field\"><span class=\"sd-field-label\">Priority <span class=\"sd-field-aside\">Changed</span></span>\n      <div class=\"sd-seg sd-seg-sm\" data-sd-seg=\"\"><button type=\"button\" aria-pressed=\"false\">low</button><button type=\"button\" aria-pressed=\"true\">normal</button><button type=\"button\" aria-pressed=\"false\">high</button></div></div>\n    <div class=\"sd-field\"><span class=\"sd-field-label\">Due</span>\n      <div class=\"sd-seg sd-seg-sm\" data-sd-seg=\"\"><button type=\"button\" aria-pressed=\"false\">3d</button><button type=\"button\" aria-pressed=\"true\">7d</button><button type=\"button\" aria-pressed=\"false\">14d</button></div></div>\n    <button class=\"sd-btn sd-btn-link justify-self-start\">Reset to workspace defaults</button>\n  </div>\n</dialog>\n\n<dialog class=\"sd-dialog sd-dialog-sm\" id=\"demo-dialog-sm\" aria-labelledby=\"demo-dialog-sm-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-dialog-sm-h\">Discard draft?</span></header>\n  <div class=\"sd-dialog-body sd-muted\">Your note will be lost.</div>\n  <footer class=\"sd-dialog-foot\"><button class=\"sd-btn sd-btn-ghost\" data-sd-close=\"\">Keep</button><button class=\"sd-btn\" data-tone=\"danger\" data-sd-close=\"\">Discard</button></footer>\n</dialog>\n\n<dialog class=\"sd-dialog sd-dialog-lg\" id=\"demo-dialog-lg\" aria-labelledby=\"demo-dialog-lg-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-dialog-lg-h\">Compare versions</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close\">×</button></header>\n  <div class=\"sd-dialog-body\"><pre class=\"sd-diff\"><span data-line=\"@\">@@ -1,3 +1,3 @@</span><span data-line=\"-\">price: 12</span><span data-line=\"+\">price: 14</span><span>currency: USD</span></pre></div>\n</dialog>\n\n<dialog class=\"sd-dialog sd-sheet sd-sheet-left\" id=\"demo-sheet-left\" aria-labelledby=\"demo-sheet-left-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-sheet-left-h\">Filters</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close\">«</button></header>\n  <div class=\"sd-dialog-body sd-muted\">A sheet can come from either side.</div>\n</dialog>\n\n<dialog class=\"sd-dialog sd-sheet sd-sheet-bottom\" id=\"demo-sheet-bottom\" aria-labelledby=\"demo-sheet-bottom-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-sheet-bottom-h\">Details</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close details\">×</button></header>\n  <div class=\"sd-dialog-body sd-muted\">Or from the bottom, as tall as its content up to 85% of the screen (<code>--sheet-max</code>).</div>\n</dialog>\n\n<dialog class=\"sd-command\" id=\"demo-command\" aria-label=\"Remind me\">\n  <p class=\"sd-command-head\">Remind me about <b>Fix the crash when a customer has no address</b></p>\n  <div class=\"sd-menu\" role=\"menu\">\n    <button role=\"menuitem\" data-sd-close=\"\"><kbd>1</kbd> later today</button>\n    <button role=\"menuitem\" data-sd-close=\"\"><kbd>2</kbd> tomorrow 09:00</button>\n    <button role=\"menuitem\" data-sd-close=\"\"><kbd>3</kbd> Monday</button>\n    <button role=\"menuitem\" data-sd-close=\"\"><kbd>4</kbd> custom…</button>\n  </div>\n  <p class=\"sd-command-foot\">Esc to cancel</p>\n</dialog>"
+  },
+  {
+   "id": "components-confirm",
+   "section": "Navigation",
+   "title": "Typed confirmation",
+   "classes": [
+    "sd-actions",
+    "sd-btn",
+    "sd-btn-ghost",
+    "sd-confirm",
+    "sd-confirm-phrase",
+    "sd-dialog",
+    "sd-dialog-body",
+    "sd-dialog-foot",
+    "sd-dialog-head",
+    "sd-dialog-sm",
+    "sd-field",
+    "sd-field-label"
+   ],
+   "attributes": [
+    "data-sd-close",
+    "data-sd-confirm",
+    "data-sd-confirm-action",
+    "data-sd-confirm-input",
+    "data-sd-open"
+   ],
+   "usage": "sd-confirm on an sd-dialog · data-sd-confirm=\"phrase\" · data-sd-confirm-input on the field · data-sd-confirm-action on the button, disabled until the typed text matches",
+   "js": "JS: init() from signal-design/js wires data-sd-open · data-sd-confirm · data-sd-confirm-input · data-sd-close · data-sd-confirm-action.",
+   "html": "<div class=\"sd-actions\">\n  <button class=\"sd-btn\" data-tone=\"danger\" data-sd-open=\"demo-confirm\">Delete cluster</button>\n</div>\n\n<dialog class=\"sd-dialog sd-dialog-sm sd-confirm\" id=\"demo-confirm\" data-sd-confirm=\"prod-cluster\" aria-labelledby=\"demo-confirm-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-confirm-h\">Delete cluster?</span></header>\n  <div class=\"sd-dialog-body\">\n    <div class=\"sd-field\">\n      <label class=\"sd-field-label\" for=\"demo-confirm-input\">Type <code class=\"sd-confirm-phrase\">prod-cluster</code> to confirm</label>\n      <input id=\"demo-confirm-input\" data-sd-confirm-input=\"\" autocomplete=\"off\" spellcheck=\"false\">\n    </div>\n  </div>\n  <footer class=\"sd-dialog-foot\"><button class=\"sd-btn sd-btn-ghost\" data-sd-close=\"\">Cancel</button><button class=\"sd-btn\" data-tone=\"danger\" data-sd-confirm-action=\"\" data-sd-close=\"delete\" disabled=\"\">Delete cluster</button></footer>\n</dialog>"
+  },
+  {
+   "id": "conversation-profile-card",
+   "section": "Navigation",
+   "title": "Profile card",
+   "classes": [
+    "sd-avatar",
+    "sd-avatar-sm",
+    "sd-avatar-xl",
+    "sd-btn",
+    "sd-btn-ghost",
+    "sd-btn-icon",
+    "sd-btn-primary",
+    "sd-btn-sm",
+    "sd-dialog",
+    "sd-dialog-body",
+    "sd-dialog-head",
+    "sd-dialog-sm",
+    "sd-hovercard",
+    "sd-profile",
+    "sd-profile-about",
+    "sd-profile-actions",
+    "sd-profile-groups",
+    "sd-profile-head",
+    "sd-profile-label",
+    "sd-profile-name",
+    "sd-profile-section",
+    "sd-profile-status"
+   ],
+   "attributes": [
+    "data-sd-close",
+    "data-sd-open"
+   ],
+   "usage": "sd-profile has no frame: it sits in an sd-hovercard (React HoverCard content) or an sd-dialog-body · -head (sd-avatar-xl, -name in the person's --who, -status emoji then text) · -section + -label (caps) over -about (plain text, wraps) or -groups (sd-avatar-sm + name) · -actions (Message primary, Call) · leave out a section that has nothing in it",
+   "js": "JS: init() from signal-design/js wires data-sd-open · data-sd-close.",
+   "html": "<div class=\"grid gap-6 sm:grid-cols-2 items-start\">\n  <div class=\"sd-hovercard\" role=\"group\" aria-label=\"Maya\" style=\"position: static; animation: none; width: auto\">\n    <div class=\"sd-profile\" style=\"--who: var(--sd-extra)\">\n      <header class=\"sd-profile-head\">\n        <span class=\"sd-avatar sd-avatar-xl\" data-tone=\"extra\">MA</span>\n        <div><h3 class=\"sd-profile-name\">Maya</h3><p class=\"sd-profile-status\"><span aria-hidden=\"true\">🌮</span> planning brunch</p></div>\n      </header>\n      <section class=\"sd-profile-section\">\n        <h4 class=\"sd-profile-label\">About</h4>\n        <p class=\"sd-profile-about\">Climber, bad cook, good eater. Ask me about Thai food.</p>\n      </section>\n      <section class=\"sd-profile-section\">\n        <h4 class=\"sd-profile-label\">Groups you share</h4>\n        <ul class=\"sd-profile-groups\">\n          <li><span class=\"sd-avatar sd-avatar-sm\">WC</span><span>Weekend Crew</span></li>\n          <li><span class=\"sd-avatar sd-avatar-sm\">TC</span><span>Town Council</span></li>\n        </ul>\n      </section>\n      <div class=\"sd-profile-actions\"><button class=\"sd-btn sd-btn-primary sd-btn-sm\">Message</button><button class=\"sd-btn sd-btn-sm\">Call</button></div>\n    </div>\n  </div>\n  <div class=\"grid gap-3 content-start\">\n    <button class=\"sd-btn\" data-sd-open=\"demo-profile\">Open profile dialog</button>\n    <dialog class=\"sd-dialog sd-dialog-sm\" id=\"demo-profile\" aria-labelledby=\"demo-profile-h\">\n      <header class=\"sd-dialog-head\"><span id=\"demo-profile-h\">Profile</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close\">×</button></header>\n      <div class=\"sd-dialog-body\">\n        <div class=\"sd-profile\" style=\"--who: var(--sd-extra)\">\n          <header class=\"sd-profile-head\">\n            <span class=\"sd-avatar sd-avatar-xl\" data-tone=\"extra\">MA</span>\n            <div><h3 class=\"sd-profile-name\">Maya</h3><p class=\"sd-profile-status\"><span aria-hidden=\"true\">🌮</span> planning brunch</p></div>\n          </header>\n          <section class=\"sd-profile-section\">\n            <h4 class=\"sd-profile-label\">About</h4>\n            <p class=\"sd-profile-about\">Climber, bad cook, good eater. Ask me about Thai food.</p>\n          </section>\n          <section class=\"sd-profile-section\">\n            <h4 class=\"sd-profile-label\">Groups you share</h4>\n            <ul class=\"sd-profile-groups\">\n              <li><span class=\"sd-avatar sd-avatar-sm\">WC</span><span>Weekend Crew</span></li>\n              <li><span class=\"sd-avatar sd-avatar-sm\">TC</span><span>Town Council</span></li>\n            </ul>\n          </section>\n          <div class=\"sd-profile-actions\"><button class=\"sd-btn sd-btn-primary\">Message</button><button class=\"sd-btn\">Call</button></div>\n        </div>\n      </div>\n    </dialog>\n  </div>\n</div>"
   },
   {
    "id": "inputs-more-command-palette-and-shortcuts",
@@ -717,6 +777,58 @@
    "usage": "dialog.sd-command[data-sd-palette] + setOptions() · sd-command-search holds an icon, the input, and a kbd · sd-menu-lead before an option's label · dialog[data-sd-shortcuts] opens on ? · sd-shortcuts",
    "js": "JS: init() from signal-design/js wires data-sd-open · data-sd-key · data-sd-palette · data-sd-theme-cycle · data-sd-toast · data-sd-shortcuts · data-sd-close.",
    "html": "<div class=\"sd-actions\">\n  <button class=\"sd-btn\" data-sd-open=\"demo-palette\" data-sd-key=\"mod+k\">Open palette <kbd>Ctrl K</kbd></button>\n  <button class=\"sd-btn\" data-sd-open=\"demo-switcher\">Quick switcher</button>\n  <button class=\"sd-btn\" data-sd-open=\"demo-shortcuts\">Shortcuts <kbd>?</kbd></button>\n</div>\n\n<dialog class=\"sd-command\" id=\"demo-palette\" aria-label=\"Search\" data-sd-palette=\"\">\n  <input type=\"search\" placeholder=\"Search pages and actions\" aria-label=\"Search\">\n  <div class=\"sd-menu\" role=\"listbox\" aria-label=\"Results\">\n    <div class=\"sd-menu-label\" role=\"presentation\">Pages</div>\n    <a role=\"option\" href=\"./shell.html\">App shell <span class=\"sd-menu-hint\">page</span></a>\n    <a role=\"option\" href=\"./chat.html\">Chat <span class=\"sd-menu-hint\">page</span></a>\n    <a role=\"option\" href=\"./form.html\">Form <span class=\"sd-menu-hint\">page</span></a>\n    <div class=\"sd-menu-label\" role=\"presentation\">Actions</div>\n    <button type=\"button\" role=\"option\" data-sd-theme-cycle=\"\" data-keywords=\"dark light paper\">Next theme <span class=\"sd-menu-hint\">Shift T</span></button>\n    <button type=\"button\" role=\"option\" data-sd-toast=\"Copied link\">Copy link</button>\n  </div>\n  <p class=\"sd-command-foot\">↑↓ move · ↵ open · Esc close</p>\n</dialog>\n\n<dialog class=\"sd-command\" id=\"demo-switcher\" aria-label=\"Quick switcher\">\n  <div class=\"sd-command-search\">\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4h11v11H4zM15 15l5.5 5.5\"></path></svg>\n    <input type=\"text\" role=\"combobox\" aria-label=\"Quick switcher\" aria-expanded=\"true\" aria-controls=\"demo-switcher-list\" value=\"cab\" autocomplete=\"off\">\n    <kbd class=\"sd-kbd\">Ctrl K</kbd>\n  </div>\n  <div class=\"sd-menu sd-command-list\" role=\"listbox\" id=\"demo-switcher-list\" aria-label=\"Results\">\n    <button type=\"button\" role=\"option\" aria-selected=\"true\" data-active=\"\"><span class=\"sd-menu-lead\"><span class=\"sd-avatar sd-avatar-sm\">#</span></span>cabin-trip<span class=\"sd-menu-hint\">Weekend Crew</span></button>\n    <button type=\"button\" role=\"option\"><span class=\"sd-menu-lead\"><span class=\"sd-avatar sd-avatar-sm\">#</span></span>cabins-and-camping<span class=\"sd-menu-hint\">Pine Pals</span></button>\n    <button type=\"button\" role=\"option\"><span class=\"sd-menu-lead\"><span class=\"sd-avatar sd-avatar-sm\" data-tone=\"extra\">C</span></span>Caleb<span class=\"sd-menu-hint\">Direct</span></button>\n  </div>\n</dialog>\n\n<dialog class=\"sd-dialog\" id=\"demo-shortcuts\" data-sd-shortcuts=\"\" aria-labelledby=\"demo-shortcuts-h\">\n  <header class=\"sd-dialog-head\"><span id=\"demo-shortcuts-h\">Keyboard shortcuts</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close\">×</button></header>\n  <div class=\"sd-dialog-body\">\n    <p class=\"sd-shortcuts-group\">Navigation</p>\n    <dl class=\"sd-shortcuts\">\n      <dt><kbd>Ctrl</kbd><kbd>K</kbd></dt><dd>Search</dd>\n      <dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>Next, previous item</dd>\n      <dt><kbd>[</kbd></dt><dd>Toggle sidebar</dd>\n    </dl>\n    <p class=\"sd-shortcuts-group\">Actions</p>\n    <dl class=\"sd-shortcuts\">\n      <dt><kbd>a</kbd></dt><dd>Approve</dd>\n      <dt><kbd>?</kbd></dt><dd>This list</dd>\n    </dl>\n  </div>\n</dialog>"
+  },
+  {
+   "id": "tree-outline",
+   "section": "Navigation",
+   "title": "Outline",
+   "classes": [
+    "sd-tree",
+    "sd-tree-group",
+    "sd-tree-label",
+    "sd-tree-meta",
+    "sd-tree-row",
+    "sd-tree-toggle"
+   ],
+   "attributes": [],
+   "usage": "sd-tree · sd-tree-group · sd-tree-row with --level · sd-tree-toggle · sd-tree-label · sd-tree-meta · a branch carries aria-expanded, the chosen item aria-selected",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"grid max-w-[24rem] bg-surface py-2\" id=\"tree-demo\">\n  <ul class=\"sd-tree\" role=\"tree\" aria-label=\"Manuscript\">\n    <li role=\"treeitem\" aria-level=\"1\" aria-expanded=\"true\" aria-selected=\"false\" tabindex=\"0\">\n      <div class=\"sd-tree-row\" style=\"--level: 0\">\n        <span class=\"sd-tree-toggle\" aria-hidden=\"true\"></span>\n        <span class=\"sd-tree-label\">Part one</span>\n        <span class=\"sd-tree-meta\">3</span>\n      </div>\n      <ul class=\"sd-tree-group\" role=\"group\">\n        <li role=\"treeitem\" aria-level=\"2\" aria-selected=\"true\" tabindex=\"-1\">\n          <div class=\"sd-tree-row\" style=\"--level: 1\">\n            <span class=\"sd-tree-toggle\" data-leaf=\"\" aria-hidden=\"true\"></span>\n            <span class=\"sd-tree-label\">The harbour</span>\n          </div>\n        </li>\n        <li role=\"treeitem\" aria-level=\"2\" aria-selected=\"false\" tabindex=\"-1\">\n          <div class=\"sd-tree-row\" style=\"--level: 1\">\n            <span class=\"sd-tree-toggle\" data-leaf=\"\" aria-hidden=\"true\"></span>\n            <span class=\"sd-tree-label\">The long way round</span>\n          </div>\n        </li>\n        <li role=\"treeitem\" aria-level=\"2\" aria-selected=\"false\" tabindex=\"-1\">\n          <div class=\"sd-tree-row\" style=\"--level: 1\">\n            <span class=\"sd-tree-toggle\" data-leaf=\"\" aria-hidden=\"true\"></span>\n            <span class=\"sd-tree-label\">Forty drafts</span>\n          </div>\n        </li>\n      </ul>\n    </li>\n    <li role=\"treeitem\" aria-level=\"1\" aria-expanded=\"false\" aria-selected=\"false\" tabindex=\"-1\">\n      <div class=\"sd-tree-row\" style=\"--level: 0\">\n        <span class=\"sd-tree-toggle\" aria-hidden=\"true\"></span>\n        <span class=\"sd-tree-label\">Part two</span>\n        <span class=\"sd-tree-meta\">2</span>\n      </div>\n      <ul class=\"sd-tree-group\" role=\"group\" hidden=\"\">\n        <li role=\"treeitem\" aria-level=\"2\" aria-selected=\"false\" tabindex=\"-1\">\n          <div class=\"sd-tree-row\" style=\"--level: 1\">\n            <span class=\"sd-tree-toggle\" data-leaf=\"\" aria-hidden=\"true\"></span>\n            <span class=\"sd-tree-label\">Lisbon</span>\n          </div>\n        </li>\n        <li role=\"treeitem\" aria-level=\"2\" aria-selected=\"false\" tabindex=\"-1\">\n          <div class=\"sd-tree-row\" style=\"--level: 1\">\n            <span class=\"sd-tree-toggle\" data-leaf=\"\" aria-hidden=\"true\"></span>\n            <span class=\"sd-tree-label\">The ferry</span>\n          </div>\n        </li>\n      </ul>\n    </li>\n    <li role=\"treeitem\" aria-level=\"1\" aria-selected=\"false\" tabindex=\"-1\">\n      <div class=\"sd-tree-row\" style=\"--level: 0\">\n        <span class=\"sd-tree-toggle\" data-leaf=\"\" aria-hidden=\"true\"></span>\n        <span class=\"sd-tree-label\">Notes</span>\n      </div>\n    </li>\n  </ul>\n</div>"
+  },
+  {
+   "id": "tree-actions",
+   "section": "Navigation",
+   "title": "Row actions",
+   "classes": [
+    "sd-btn",
+    "sd-btn-ghost",
+    "sd-btn-icon",
+    "sd-btn-sm",
+    "sd-tree",
+    "sd-tree-actions",
+    "sd-tree-label",
+    "sd-tree-row",
+    "sd-tree-toggle"
+   ],
+   "attributes": [],
+   "usage": "A tree item cannot hold buttons, so each action is a key on the item and aria-keyshortcuts lists them. The buttons in sd-tree-actions are a convenience for the pointer: hidden from assistive technology, out of the tab order, and shown on hover, focus and selection. sd-tree-actions · aria-keyshortcuts on the item · tabindex=\"-1\" and aria-hidden on the pointer buttons",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"grid max-w-[24rem] bg-surface py-2\">\n  <ul class=\"sd-tree\" role=\"tree\" aria-label=\"Chapters\">\n    <li role=\"treeitem\" aria-level=\"1\" aria-selected=\"true\" aria-keyshortcuts=\"F2 Delete\" tabindex=\"0\">\n      <div class=\"sd-tree-row\" style=\"--level: 0\">\n        <span class=\"sd-tree-toggle\" data-leaf=\"\" aria-hidden=\"true\"></span>\n        <span class=\"sd-tree-label\">The harbour</span>\n        <span class=\"sd-tree-actions\" aria-hidden=\"true\">\n          <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm\" tabindex=\"-1\" title=\"Rename (F2)\" aria-label=\"Rename\">✎</button>\n          <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm\" data-tone=\"danger\" tabindex=\"-1\" title=\"Delete (Delete)\" aria-label=\"Delete\">×</button>\n        </span>\n      </div>\n    </li>\n    <li role=\"treeitem\" aria-level=\"1\" aria-selected=\"false\" aria-keyshortcuts=\"F2 Delete\" tabindex=\"-1\">\n      <div class=\"sd-tree-row\" style=\"--level: 0\">\n        <span class=\"sd-tree-toggle\" data-leaf=\"\" aria-hidden=\"true\"></span>\n        <span class=\"sd-tree-label\">The long way round</span>\n        <span class=\"sd-tree-actions\" aria-hidden=\"true\">\n          <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm\" tabindex=\"-1\" title=\"Rename (F2)\" aria-label=\"Rename\">✎</button>\n          <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm\" data-tone=\"danger\" tabindex=\"-1\" title=\"Delete (Delete)\" aria-label=\"Delete\">×</button>\n        </span>\n      </div>\n    </li>\n  </ul>\n</div>"
+  },
+  {
+   "id": "tree-states",
+   "section": "Navigation",
+   "title": "Disabled and drop targets",
+   "classes": [
+    "sd-tree",
+    "sd-tree-label",
+    "sd-tree-row",
+    "sd-tree-toggle"
+   ],
+   "attributes": [],
+   "usage": "A disabled item keeps its place and takes no focus or click. While a row is dragged, the row under the pointer shows where it lands: data-drop=\"before\", \"after\" or \"inside\". aria-disabled=\"true\" · data-drop · data-dragging fades the row being dragged",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"grid max-w-[24rem] bg-surface py-2\">\n  <ul class=\"sd-tree\" role=\"tree\" aria-label=\"States\">\n    <li role=\"treeitem\" aria-level=\"1\" aria-selected=\"false\" aria-disabled=\"true\" tabindex=\"-1\">\n      <div class=\"sd-tree-row\" style=\"--level: 0\">\n        <span class=\"sd-tree-toggle\" data-leaf=\"\" aria-hidden=\"true\"></span>\n        <span class=\"sd-tree-label\">Locked chapter</span>\n      </div>\n    </li>\n    <li role=\"treeitem\" aria-level=\"1\" aria-selected=\"false\" tabindex=\"0\">\n      <div class=\"sd-tree-row\" style=\"--level: 0\" data-drop=\"before\">\n        <span class=\"sd-tree-toggle\" data-leaf=\"\" aria-hidden=\"true\"></span>\n        <span class=\"sd-tree-label\">Drop before</span>\n      </div>\n    </li>\n    <li role=\"treeitem\" aria-level=\"1\" aria-selected=\"false\" tabindex=\"-1\">\n      <div class=\"sd-tree-row\" style=\"--level: 0\" data-drop=\"inside\">\n        <span class=\"sd-tree-toggle\" data-leaf=\"\" aria-hidden=\"true\"></span>\n        <span class=\"sd-tree-label\">Drop inside</span>\n      </div>\n    </li>\n    <li role=\"treeitem\" aria-level=\"1\" aria-selected=\"false\" tabindex=\"-1\">\n      <div class=\"sd-tree-row\" style=\"--level: 0\" data-drop=\"after\">\n        <span class=\"sd-tree-toggle\" data-leaf=\"\" aria-hidden=\"true\"></span>\n        <span class=\"sd-tree-label\">Drop after</span>\n      </div>\n    </li>\n  </ul>\n</div>"
   },
   {
    "id": "components-markers-badges-chips-pill",
@@ -998,6 +1110,41 @@
    "html": "<div class=\"grid gap-6 sm:grid-cols-4\">\n  <div class=\"sd-stat\"><span class=\"sd-stat-value\">32</span><span class=\"sd-stat-label\">Open</span></div>\n  <div class=\"sd-stat\"><span class=\"sd-stat-value\">8<small>/32</small></span><span class=\"sd-stat-label\">Done</span></div>\n  <div class=\"sd-stat\"><span class=\"sd-stat-value\">260<small>ms</small></span><span class=\"sd-stat-label\">Checkout p95</span><span class=\"sd-stat-delta\" data-tone=\"success\">−150ms</span></div>\n  <div class=\"sd-stat\"><span class=\"sd-stat-value\">6</span><span class=\"sd-stat-label\">High risk</span><span class=\"sd-stat-delta\" data-tone=\"danger\">+2 today</span></div>\n</div>\n\n<div class=\"grid gap-6 sm:grid-cols-4\">\n  <div class=\"sd-stat-box\" data-tone=\"success\">\n    <span class=\"sd-stat-label\">Running</span>\n    <span class=\"sd-stat-value\">4<small>/ 9</small></span>\n    <span class=\"sd-stat-sub\">containers with samples</span>\n  </div>\n  <div class=\"sd-stat-box\" data-tone=\"accent\">\n    <span class=\"sd-stat-label\">Memory</span>\n    <span class=\"sd-stat-value\">2.1<small>GiB</small></span>\n    <span class=\"sd-stat-sub\">of 8.0 GiB granted</span>\n  </div>\n  <div class=\"sd-stat-box\" data-tone=\"pending\">\n    <span class=\"sd-stat-label\">Orphaned</span>\n    <span class=\"sd-stat-value\">1</span>\n    <span class=\"sd-stat-end\"><button class=\"sd-btn sd-btn-sm\">Reap</button></span>\n  </div>\n  <div class=\"sd-stat-box\">\n    <span class=\"sd-stat-label\">Windows</span>\n    <span class=\"sd-stat-value\">31<small>%</small></span>\n    <span class=\"sd-stat-sub\">CPU across 24 cores</span>\n  </div>\n</div>\n\n<div class=\"grid gap-3 sm:grid-cols-4\">\n  <div class=\"sd-stat-box sd-stat-box-sm\"><span class=\"sd-stat-label\">Region</span><span class=\"sd-stat-value\">us-east-1</span></div>\n  <div class=\"sd-stat-box sd-stat-box-sm\"><span class=\"sd-stat-label\">Uptime</span><span class=\"sd-stat-value\">41 days</span></div>\n  <div class=\"sd-stat-box sd-stat-box-sm\" data-tone=\"pending\"><span class=\"sd-stat-label\">Queue</span><span class=\"sd-stat-value\">72 jobs</span></div>\n  <div class=\"sd-stat-box sd-stat-box-sm\"><span class=\"sd-stat-label\">Version</span><span class=\"sd-stat-value\">1.4.2</span></div>\n</div>\n\n<div class=\"sd-card\" data-tone=\"accent\">\n  <div class=\"sd-card-head\">Total CPU<span class=\"sd-subtle\">5 min buckets</span></div>\n  <div class=\"sd-card-body\">\n    <div class=\"sd-plot\" data-tone=\"accent\">\n      <svg viewBox=\"0 0 600 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n        <path class=\"grid\" d=\"M0 30H600M0 60H600M0 90H600\"></path>\n        <polygon class=\"area\" points=\"0,120 0,80 60,72 120,88 180,50 240,58 300,34 360,44 420,26 480,40 540,30 600,38 600,120\"></polygon>\n        <polyline class=\"line\" points=\"0,80 60,72 120,88 180,50 240,58 300,34 360,44 420,26 480,40 540,30 600,38\"></polyline>\n      </svg>\n      <span class=\"sd-plot-readout\">14:05<b>31%</b></span>\n    </div>\n  </div>\n</div>\n\n<div class=\"sd-cluster\">\n  <span class=\"sd-plot sd-plot-inline\" data-tone=\"accent\">\n    <svg viewBox=\"0 0 100 24\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n      <path class=\"grid\" d=\"M0 6H100M0 12H100M0 18H100\"></path>\n      <polygon class=\"area\" points=\"0,24 0,16 25,12 50,18 75,8 100,12 100,24\"></polygon>\n      <polyline class=\"line\" points=\"0,16 25,12 50,18 75,8 100,12\"></polyline>\n    </svg>\n  </span>\n  <span class=\"sd-plot sd-plot-inline\" data-tone=\"extra\">\n    <svg viewBox=\"0 0 100 24\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n      <polygon class=\"area\" points=\"0,24 0,10 25,14 50,6 75,12 100,4 100,24\"></polygon>\n      <polyline class=\"line\" points=\"0,10 25,14 50,6 75,12 100,4\"></polyline>\n    </svg>\n  </span>\n</div>\n\n<div class=\"sd-table-wrap\">\n  <table class=\"sd-table sd-table-hover\">\n    <thead><tr><th data-sort=\"\" aria-sort=\"descending\">Team</th><th data-sort=\"\">Project</th><th class=\"sd-num\" data-sort=\"\">Items</th><th class=\"sd-num\">Done</th><th>Status</th></tr></thead>\n    <tbody>\n      <tr><td>Platform</td><td>Website</td><td class=\"sd-num\">12</td><td class=\"sd-num\">9</td><td><span class=\"sd-status\" data-tone=\"success\">live</span></td></tr>\n      <tr aria-selected=\"true\"><td>Sales</td><td>Billing</td><td class=\"sd-num\">4</td><td class=\"sd-num\">1</td><td><span class=\"sd-badge\" data-tone=\"danger\">Risk</span></td></tr>\n      <tr><td>Design</td><td>Mobile app</td><td class=\"sd-num\">31</td><td class=\"sd-num\">31</td><td><span class=\"sd-status\">idle</span></td></tr>\n    </tbody>\n  </table>\n</div>\n\n<div class=\"grid gap-6 sm:grid-cols-2 items-start\">\n        <dl class=\"sd-kv\">\n          <dt>Plan</dt><dd>Pro <span class=\"sd-badge\" data-tone=\"accent\">Trial</span></dd>\n          <dt>Seats</dt><dd>12 of 20</dd>\n          <dt>Notify</dt><dd>important only</dd>\n        </dl>\n        <div class=\"sd-code\">\n          <div class=\"sd-code-head\">app.css <button class=\"sd-btn sd-btn-sm sd-btn-ghost\" data-sd-copy=\"#snippet-css\">Copy</button></div>\n          <pre id=\"snippet-css\"><code>@import \"tailwindcss\";\n@import \"signal-design\";</code></pre>\n        </div>\n      </div>"
   },
   {
+   "id": "components-key-value-list-with-long-keys",
+   "section": "Data",
+   "title": "Key-value list with long keys",
+   "classes": [
+    "sd-kv",
+    "sd-kv-plain"
+   ],
+   "attributes": [],
+   "usage": "sd-kv keys are small caps · sd-kv-plain keys are sentence case and truncate with an ellipsis",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"grid gap-6 sm:grid-cols-2 items-start\">\n  <dl class=\"sd-kv\">\n    <dt>Retention period</dt><dd>30 days</dd>\n    <dt>Region</dt><dd>eu-west</dd>\n  </dl>\n  <dl class=\"sd-kv sd-kv-plain\" style=\"max-width: 20rem\">\n    <dt title=\"Retention period for deleted messages and their attachments\">Retention period for deleted messages and their attachments</dt><dd>30 days</dd>\n    <dt>Region</dt><dd>eu-west</dd>\n  </dl>\n</div>"
+  },
+  {
+   "id": "components-snippet",
+   "section": "Data",
+   "title": "Snippet",
+   "classes": [
+    "sd-btn",
+    "sd-btn-ghost",
+    "sd-btn-sm",
+    "sd-snippet",
+    "sd-snippet-copy",
+    "sd-snippet-inline",
+    "sd-snippet-prompt",
+    "sd-snippet-text",
+    "sd-stack"
+   ],
+   "attributes": [
+    "data-sd-copy"
+   ],
+   "usage": "One copyable line for a command, SHA, URL or token. The prompt stays out of a selection, and a line longer than the box scrolls instead of being cut. sd-snippet-inline fits it into a sentence.",
+   "js": "JS: init() from signal-design/js wires data-sd-copy.",
+   "html": "<div class=\"sd-stack\">\n  <div class=\"sd-snippet\">\n    <span class=\"sd-snippet-prompt\" aria-hidden=\"true\">$</span>\n    <code class=\"sd-snippet-text\" id=\"snippet-install\" tabindex=\"0\">pnpm add github:Medalink/signal-design</code>\n    <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy\" data-sd-copy=\"#snippet-install\">Copy</button>\n  </div>\n  <div class=\"sd-snippet\">\n    <code class=\"sd-snippet-text\" id=\"snippet-url\" tabindex=\"0\">https://github.com/Medalink/signal-design/commit/7984441</code>\n    <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy\" data-sd-copy=\"#snippet-url\">Copy</button>\n  </div>\n  <p>Built from <span class=\"sd-snippet sd-snippet-inline\"><code class=\"sd-snippet-text\" id=\"snippet-sha\" tabindex=\"0\">7984441</code><button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy\" data-sd-copy=\"#snippet-sha\">Copy</button></span> on main.</p>\n</div>"
+  },
+  {
    "id": "components-json",
    "section": "Data",
    "title": "JSON viewer",
@@ -1010,19 +1157,6 @@
    "usage": "sd-json + mountJson(root, data) · expandDepth · set() · expandAll() · collapseAll() · React JsonView",
    "js": "JS: Call mountJson(root, data) from signal-design/js; init() does not mount it.",
    "html": "<div class=\"sd-json\" data-sd-json=\"\" id=\"json-demo\"></div>"
-  },
-  {
-   "id": "components-key-value-list-with-long-keys",
-   "section": "Data",
-   "title": "Key-value list with long keys",
-   "classes": [
-    "sd-kv",
-    "sd-kv-plain"
-   ],
-   "attributes": [],
-   "usage": "sd-kv keys are small caps · sd-kv-plain keys are sentence case and truncate with an ellipsis",
-   "js": "No JS needed: the HTML works with the CSS alone.",
-   "html": "<div class=\"grid gap-6 sm:grid-cols-2 items-start\">\n  <dl class=\"sd-kv\">\n    <dt>Retention period</dt><dd>30 days</dd>\n    <dt>Region</dt><dd>eu-west</dd>\n  </dl>\n  <dl class=\"sd-kv sd-kv-plain\" style=\"max-width: 20rem\">\n    <dt title=\"Retention period for deleted messages and their attachments\">Retention period for deleted messages and their attachments</dt><dd>30 days</dd>\n    <dt>Region</dt><dd>eu-west</dd>\n  </dl>\n</div>"
   },
   {
    "id": "components-rows-marker-expand",
@@ -1132,13 +1266,12 @@
     "sd-meter",
     "sd-subtle",
     "sd-uptime",
-    "sd-waffle",
-    "sd-weighted"
+    "sd-waffle"
    ],
    "attributes": [],
-   "usage": "sd-heatmap + --v · sd-waffle + data-s · sd-key · sd-uptime + data-state · sd-meter + --value|--target|--warn|--crit · sd-weighted + --weight and data-state. CSS only.",
+   "usage": "sd-heatmap + --v · sd-waffle + data-s · sd-key · sd-uptime + data-state · sd-meter + --value|--target|--warn|--crit. CSS only.",
    "js": "No JS needed: the HTML works with the CSS alone.",
-   "html": "<div class=\"grid gap-8 lg:grid-cols-2\">\n  <div class=\"grid gap-3\">\n    <p class=\"sd-label\">sd-heatmap</p>\n    <div class=\"sd-heatmap\" style=\"--cols: 24\" id=\"demo-heat\"></div>\n    <div class=\"sd-heatmap-key\">less <i style=\"--v: 0\"></i><i style=\"--v: .25\"></i><i style=\"--v: .5\"></i><i style=\"--v: .75\"></i><i style=\"--v: 1\"></i> more</div>\n  </div>\n  <div class=\"flex flex-wrap items-center gap-6\">\n    <div class=\"sd-waffle\" style=\"--w: 150px\" id=\"demo-waffle\"></div>\n    <ul class=\"sd-key flex-1 min-w-[10rem]\"><li><i data-s=\"1\"></i>API<b>42%</b></li><li><i data-s=\"2\"></i>Web<b>31%</b></li><li><i data-s=\"3\"></i>Mobile<b>19%</b></li></ul>\n  </div>\n  <div class=\"grid gap-2\">\n    <div class=\"flex justify-between text-sm\"><span>api</span><span class=\"sd-subtle\">99.58%</span></div>\n    <div class=\"sd-uptime\" id=\"demo-uptime\"></div>\n  </div>\n  <div class=\"grid gap-2\">\n    <div class=\"flex justify-between text-sm\"><span>Manuscript</span><span class=\"sd-subtle\">41,200 of 80,000 words</span></div>\n    <div class=\"sd-weighted\" id=\"demo-weighted\" role=\"img\" aria-label=\"Manuscript: 41,200 of 80,000 words drafted, chapter 4 in progress, 18,800 planned\">\n      <i data-state=\"drafted\" style=\"--weight: 12000\" title=\"Part one · 12,000 words\"></i><i data-state=\"drafted\" style=\"--weight: 18000\" title=\"Part two · 18,000 words\"></i><i data-state=\"current\" style=\"--weight: 11200\" title=\"Chapter 4 · 11,200 words so far\"></i><i data-state=\"planned\" style=\"--weight: 18800\" title=\"Part four · 18,800 words planned\"></i><i data-state=\"open\" style=\"--weight: 20000\" title=\"20,000 words to the goal\"></i>\n    </div>\n  </div>\n  <div class=\"grid gap-2\">\n    <div class=\"flex justify-between text-sm\"><span>Memory</span><span class=\"sd-subtle\">84% · target 75%</span></div>\n    <div class=\"sd-meter\" style=\"--value: 84; --target: 75; --warn: 80; --crit: 95\"><i data-at=\"warn\"></i><i data-at=\"crit\"></i></div>\n  </div>\n</div>",
+   "html": "<div class=\"grid gap-8 lg:grid-cols-2\">\n  <div class=\"grid gap-3\">\n    <p class=\"sd-label\">sd-heatmap</p>\n    <div class=\"sd-heatmap\" style=\"--cols: 24\" id=\"demo-heat\"></div>\n    <div class=\"sd-heatmap-key\">less <i style=\"--v: 0\"></i><i style=\"--v: .25\"></i><i style=\"--v: .5\"></i><i style=\"--v: .75\"></i><i style=\"--v: 1\"></i> more</div>\n  </div>\n  <div class=\"flex flex-wrap items-center gap-6\">\n    <div class=\"sd-waffle\" style=\"--w: 150px\" id=\"demo-waffle\"></div>\n    <ul class=\"sd-key flex-1 min-w-[10rem]\"><li><i data-s=\"1\"></i>API<b>42%</b></li><li><i data-s=\"2\"></i>Web<b>31%</b></li><li><i data-s=\"3\"></i>Mobile<b>19%</b></li></ul>\n  </div>\n  <div class=\"grid gap-2\">\n    <div class=\"flex justify-between text-sm\"><span>api</span><span class=\"sd-subtle\">99.58%</span></div>\n    <div class=\"sd-uptime\" id=\"demo-uptime\"></div>\n  </div>\n  <div class=\"grid gap-2\">\n    <div class=\"flex justify-between text-sm\"><span>Memory</span><span class=\"sd-subtle\">84% · target 75%</span></div>\n    <div class=\"sd-meter\" style=\"--value: 84; --target: 75; --warn: 80; --crit: 95\"><i data-at=\"warn\"></i><i data-at=\"crit\"></i></div>\n  </div>\n</div>",
    "script": "// One <i> per square; the CSS reads --v (0–1) on the heatmap, data-s on the waffle, data-state on the uptime bar.\ndocument.getElementById(\"demo-heat\").innerHTML = Array.from({ length: 7 * 24 }, () => `<i style=\"--v: ${Math.random().toFixed(2)}\"></i>`).join(\"\");\ndocument.getElementById(\"demo-waffle\").innerHTML =\n  '<i data-s=\"1\"></i>'.repeat(42) + '<i data-s=\"2\"></i>'.repeat(31) + '<i data-s=\"3\"></i>'.repeat(19) + \"<i></i>\".repeat(8);\ndocument.getElementById(\"demo-uptime\").innerHTML = '<i data-state=\"ok\"></i>'.repeat(57) + '<i data-state=\"degraded\"></i><i data-state=\"down\"></i><i data-state=\"ok\"></i>';"
   },
   {
@@ -1252,6 +1385,19 @@
    "js": "No JS needed: the HTML works with the CSS alone.",
    "html": "<div class=\"max-w-[52rem]\">\n  <table>\n    <thead><tr><th>Call</th><th>Result</th></tr></thead>\n    <tbody id=\"formats\"></tbody>\n  </table>\n</div>",
    "script": "import { formatValue } from \"signal-design/charts\";\n\nformatValue(1500, \"Mbps\");    // 1.5 Gbps\nformatValue(250000, \"Mbps\");  // 250 Gbps\nformatValue(0.5, \"Mbps\");     // 500 Kbps\nformatValue(1200000, \"Mbps\"); // 1.20 Tbps\nformatValue(12.3, \" ms\");     // 12.3 ms"
+  },
+  {
+   "id": "charts-weighted",
+   "section": "Data",
+   "title": "Weighted bar",
+   "classes": [
+    "sd-subtle",
+    "sd-weighted"
+   ],
+   "attributes": [],
+   "usage": "sd-weighted + --weight per segment · data-state=\"drafted|current|planned|open\" · give the bar role=\"img\" and an aria-label that says the totals. CSS only.",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"grid gap-2\">\n  <div class=\"flex justify-between text-sm\"><span>Manuscript</span><span class=\"sd-subtle\">41,200 of 80,000 words</span></div>\n  <div class=\"sd-weighted\" id=\"demo-weighted\" role=\"img\" aria-label=\"Manuscript: 41,200 of 80,000 words drafted, chapter 4 in progress, 18,800 planned\">\n    <i data-state=\"drafted\" style=\"--weight: 12000\" title=\"Part one · 12,000 words\"></i><i data-state=\"drafted\" style=\"--weight: 18000\" title=\"Part two · 18,000 words\"></i><i data-state=\"current\" style=\"--weight: 11200\" title=\"Chapter 4 · 11,200 words so far\"></i><i data-state=\"planned\" style=\"--weight: 18800\" title=\"Part four · 18,800 words planned\"></i><i data-state=\"open\" style=\"--weight: 20000\" title=\"20,000 words to the goal\"></i>\n  </div>\n</div>"
   },
   {
    "id": "charts-timeline",
@@ -1555,25 +1701,6 @@
    "html": "<div class=\"border border-line pb-3\" style=\"--sd-feed-bg: var(--sd-surface); background: var(--sd-surface)\">\n        <article class=\"sd-message\" style=\"--who: var(--sd-extra)\">\n          <time class=\"sd-message-time\" datetime=\"11:02\">11:02</time>\n          <div class=\"sd-message-body\">\n            <div class=\"sd-message-text\"><b class=\"sd-message-author\">Alex</b>Inline marks stay in the line: <b>bold</b>, <i>italic</i>, <s>strikethrough</s>, <code>pnpm run build</code>, and <a href=\"#conversation-message-markdown\">a link</a>.</div>\n          </div>\n        </article>\n        <article class=\"sd-message\" style=\"--who: var(--sd-accent)\">\n          <time class=\"sd-message-time\" datetime=\"11:03\">11:03</time>\n          <div class=\"sd-message-body\">\n            <div class=\"sd-message-text\"><b class=\"sd-message-author\">Taylor</b>\n              <div class=\"sd-md\">\n                <p><b>Release steps</b></p>\n                <ol><li>Bump the version in <code>package.json</code>.</li><li>Run the build.</li><li>Tag the commit.</li></ol>\n                <blockquote><p>Never tag from a dirty tree.</p></blockquote>\n                <div class=\"sd-code\"><div class=\"sd-code-head\">Rust</div><pre><code>fn main() {\n    println!(\"ship it\");\n}</code></pre></div>\n                <ul><li>Small steps</li><li>One change per commit</li></ul>\n                <div class=\"sd-table-wrap\"><table><thead><tr><th>Step</th><th style=\"text-align: right\">Time</th></tr></thead><tbody><tr><td>Build</td><td style=\"text-align: right\">42s</td></tr><tr><td>Deploy</td><td style=\"text-align: right\">9s</td></tr></tbody></table></div>\n              </div>\n            </div>\n          </div>\n        </article>\n      </div>"
   },
   {
-   "id": "conversation-message-spoilers",
-   "section": "Conversation",
-   "title": "Spoilers",
-   "classes": [
-    "sd-message",
-    "sd-message-author",
-    "sd-message-body",
-    "sd-message-text",
-    "sd-message-time",
-    "sd-spoiler"
-   ],
-   "attributes": [
-    "data-sd-spoiler"
-   ],
-   "usage": "sd-spoiler around one inner span · role=\"button\" tabindex=\"0\" aria-roledescription=\"spoiler\" · aria-expanded (state) · aria-label=\"Spoiler\" while closed · data-sd-spoiler · fires sd:spoiler · closed text is out of selection, find, and screen readers · plain inline content only",
-   "js": "JS: init() from signal-design/js wires data-sd-spoiler.",
-   "html": "<div class=\"border border-line pb-3\" style=\"--sd-feed-bg: var(--sd-surface); background: var(--sd-surface)\">\n  <article class=\"sd-message\" style=\"--who: var(--sd-extra)\">\n    <time class=\"sd-message-time\" datetime=\"11:20\">11:20</time>\n    <div class=\"sd-message-body\">\n      <div class=\"sd-message-text\"><b class=\"sd-message-author\">Alex</b>Finished the season last night and the ending is <span class=\"sd-spoiler\" role=\"button\" tabindex=\"0\" aria-roledescription=\"spoiler\" aria-expanded=\"false\" aria-label=\"Spoiler\" data-sd-spoiler=\"\"><span>the lighthouse burns down 🔥 and nobody is surprised</span></span>, so read on at your own risk.</div>\n    </div>\n  </article>\n  <article class=\"sd-message\" style=\"--who: var(--sd-accent)\">\n    <time class=\"sd-message-time\" datetime=\"11:21\">11:21</time>\n    <div class=\"sd-message-body\">\n      <div class=\"sd-message-text\"><b class=\"sd-message-author\">Taylor</b>Open, it reads as plain text on a faint fill, so you can still see what was hidden: <span class=\"sd-spoiler\" role=\"button\" tabindex=\"0\" aria-roledescription=\"spoiler\" aria-expanded=\"true\" data-sd-spoiler=\"\"><span>the butler did it</span></span>.</div>\n    </div>\n  </article>\n</div>"
-  },
-  {
    "id": "conversation-message-edges-and-selection",
    "section": "Conversation",
    "title": "Message states and selection",
@@ -1598,6 +1725,45 @@
    "usage": "--who (author or role color, user data) · data-own · data-selected + a real checkbox · data-editing + sd-message-edit · fills --sd-mention-fill and --sd-current-fill",
    "js": "No JS needed: the HTML works with the CSS alone.",
    "html": "<div class=\"border border-line py-3\" style=\"background: var(--sd-surface)\">\n  <article class=\"sd-message\" style=\"--who: var(--sd-extra)\">\n    <time class=\"sd-message-time\">11:02</time>\n    <div class=\"sd-message-body\"><div class=\"sd-message-text\"><b class=\"sd-message-author\">Alex</b><span class=\"sd-message-tag\">Moderator</span>An author or role color sits on the name through <code>--who</code>.</div></div>\n  </article>\n  <article class=\"sd-message\" data-grouped=\"\" style=\"--who: var(--sd-extra)\">\n    <div class=\"sd-message-body\"><div class=\"sd-message-text\">Grouped follow-ups keep it.</div></div>\n  </article>\n  <article class=\"sd-message\" data-own=\"\" style=\"--who: var(--sd-success)\">\n    <time class=\"sd-message-time\">11:04</time>\n    <div class=\"sd-message-body\"><div class=\"sd-message-text\"><b class=\"sd-message-author\">Jane</b>Your own messages carry <code>data-own</code> for your code; it draws nothing.</div></div>\n  </article>\n  <article class=\"sd-message\" data-selected=\"\" style=\"--who: var(--sd-extra)\">\n    <time class=\"sd-message-time\">11:05</time>\n    <div class=\"sd-message-body\">\n      <header class=\"sd-message-head\"><label class=\"sd-check sd-check-bare\"><input type=\"checkbox\" checked=\"\" aria-label=\"Select message from Alex at 11:05\"></label><b>Alex</b></header>\n      <div class=\"sd-message-text\">Selected for a bulk action: the row takes a fill and its checkbox is checked.</div>\n    </div>\n  </article>\n  <article class=\"sd-message\" data-mention=\"\" style=\"--who: var(--sd-warning)\">\n    <time class=\"sd-message-time\">11:06</time>\n    <div class=\"sd-message-body\"><div class=\"sd-message-text\"><b class=\"sd-message-author\">Sam</b><span class=\"sd-mention\" style=\"--who: var(--sd-success)\">@Jane</span> a mention edge wins over the role color too.</div></div>\n  </article>\n  <article class=\"sd-message\" aria-current=\"true\" style=\"--who: var(--sd-extra)\">\n    <time class=\"sd-message-time\">11:06</time>\n    <div class=\"sd-message-body\"><div class=\"sd-message-text\"><b class=\"sd-message-author\">Alex</b>The message you are replying to or jumped to: <code>aria-current</code> has its own fill, stronger than hover.</div></div>\n  </article>\n  <article class=\"sd-message\" data-own=\"\" data-editing=\"\" style=\"--who: var(--sd-success)\">\n    <time class=\"sd-message-time\">11:07</time>\n    <div class=\"sd-message-body\">\n      <header class=\"sd-message-head\"><b>Jane</b><span>Editing</span></header>\n      <div class=\"sd-message-edit\"><textarea rows=\"2\" aria-label=\"Edit message\">Editing in place keeps the text column.</textarea><div class=\"sd-message-edit-hint\"><span><button type=\"button\">Esc</button> cancel</span><span><button type=\"button\">Enter</button> save</span></div></div>\n    </div>\n  </article>\n  <article class=\"sd-message\" data-own=\"\" data-failed=\"\" aria-current=\"true\" style=\"--who: var(--sd-success)\">\n    <time class=\"sd-message-time\">11:08</time>\n    <div class=\"sd-message-body\">\n      <div class=\"sd-message-text\"><b class=\"sd-message-author\">Jane</b>Failed wins over every other edge, even while you reply to it.</div>\n      <div class=\"sd-message-status\">Not sent · <button class=\"sd-btn sd-btn-link\">Retry</button></div>\n    </div>\n  </article>\n</div>"
+  },
+  {
+   "id": "conversation-message-in-a-narrow-column",
+   "section": "Conversation",
+   "title": "Message in a narrow column",
+   "classes": [
+    "sd-badge",
+    "sd-message",
+    "sd-message-author",
+    "sd-message-body",
+    "sd-message-head",
+    "sd-message-ref",
+    "sd-message-ref-mark",
+    "sd-message-text",
+    "sd-message-time"
+   ],
+   "attributes": [],
+   "usage": "sd-message-body shrinks with the message, whatever it holds · sd-message-head > b and sd-message-ref > b truncate with an ellipsis (60% and 40% of the row at most), also when the author is a button or a inside the b · sd-message-author wraps with the text",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"border border-line py-3\" style=\"width: 20rem; max-width: 100%; background: var(--sd-surface)\">\n  <article class=\"sd-message\" data-reply=\"\" style=\"--who: var(--sd-extra)\">\n    <span class=\"sd-message-ref-mark\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3 2.5 6.5 6 10\"></path><path d=\"M3.5 6.5h5.5a4.5 4.5 0 0 1 4.5 4.5v2\"></path></svg></span>\n    <button class=\"sd-message-ref\"><b>anotherunbrokenauthornamewithnospacesatall</b><span>The quoted text keeps the rest of the line.</span></button>\n    <time class=\"sd-message-time\">12:30</time>\n    <div class=\"sd-message-body\">\n      <header class=\"sd-message-head\"><b>anunbrokenauthornamewithnospacestowrapatall</b><span class=\"sd-badge\">Lead</span></header>\n      <div class=\"sd-message-text\">The body column is <code>minmax(0, 1fr)</code>, so a long name cannot widen the row past its container. Names in the head and in a quote cut off with an ellipsis.</div>\n    </div>\n  </article>\n  <article class=\"sd-message\" style=\"--who: var(--sd-warning)\">\n    <time class=\"sd-message-time\">12:31</time>\n    <div class=\"sd-message-body\"><div class=\"sd-message-text\"><b class=\"sd-message-author\">yetanotherunbrokenauthornamewithnospaces</b>An inline author wraps with the text.</div></div>\n  </article>\n</div>\n\n<div class=\"border border-line py-3\" id=\"demo-narrow-button-author\" style=\"width: 20rem; max-width: 100%; background: var(--sd-surface)\">\n  <article class=\"sd-message\" data-reply=\"\" style=\"--who: var(--sd-extra)\">\n    <span class=\"sd-message-ref-mark\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3 2.5 6.5 6 10\"></path><path d=\"M3.5 6.5h5.5a4.5 4.5 0 0 1 4.5 4.5v2\"></path></svg></span>\n    <div class=\"sd-message-ref\"><b><a href=\"#conversation\">anotherunbrokenauthornamewithnospacesatall</a></b><span>A clickable author is cut off the same way.</span></div>\n    <time class=\"sd-message-time\">12:30</time>\n    <div class=\"sd-message-body\">\n      <header class=\"sd-message-head\"><b><button type=\"button\">anunbrokenauthornamewithnospacestowrapatall</button></b><span class=\"sd-badge\">Lead</span></header>\n      <div class=\"sd-message-text\">The author is a button in the head and a link in the quote.</div>\n    </div>\n  </article>\n</div>"
+  },
+  {
+   "id": "conversation-message-spoilers",
+   "section": "Conversation",
+   "title": "Spoilers",
+   "classes": [
+    "sd-message",
+    "sd-message-author",
+    "sd-message-body",
+    "sd-message-text",
+    "sd-message-time",
+    "sd-spoiler"
+   ],
+   "attributes": [
+    "data-sd-spoiler"
+   ],
+   "usage": "sd-spoiler around one inner span · role=\"button\" tabindex=\"0\" aria-roledescription=\"spoiler\" · aria-expanded (state) · aria-label=\"Spoiler\" while closed · data-sd-spoiler · fires sd:spoiler · closed text is out of selection, find, and screen readers · plain inline content only",
+   "js": "JS: init() from signal-design/js wires data-sd-spoiler.",
+   "html": "<div class=\"border border-line pb-3\" style=\"--sd-feed-bg: var(--sd-surface); background: var(--sd-surface)\">\n  <article class=\"sd-message\" style=\"--who: var(--sd-extra)\">\n    <time class=\"sd-message-time\" datetime=\"11:20\">11:20</time>\n    <div class=\"sd-message-body\">\n      <div class=\"sd-message-text\"><b class=\"sd-message-author\">Alex</b>Finished the season last night and the ending is <span class=\"sd-spoiler\" role=\"button\" tabindex=\"0\" aria-roledescription=\"spoiler\" aria-expanded=\"false\" aria-label=\"Spoiler\" data-sd-spoiler=\"\"><span>the lighthouse burns down 🔥 and nobody is surprised</span></span>, so read on at your own risk.</div>\n    </div>\n  </article>\n  <article class=\"sd-message\" style=\"--who: var(--sd-accent)\">\n    <time class=\"sd-message-time\" datetime=\"11:21\">11:21</time>\n    <div class=\"sd-message-body\">\n      <div class=\"sd-message-text\"><b class=\"sd-message-author\">Taylor</b>Open, it reads as plain text on a faint fill, so you can still see what was hidden: <span class=\"sd-spoiler\" role=\"button\" tabindex=\"0\" aria-roledescription=\"spoiler\" aria-expanded=\"true\" data-sd-spoiler=\"\"><span>the butler did it</span></span>.</div>\n    </div>\n  </article>\n</div>"
   },
   {
    "id": "conversation-threads",
@@ -1637,26 +1803,6 @@
    "usage": "sd-thread-chip under the root message (a button: avatars in sd-avatar-stack, <b> count, <time>) · aria-expanded + aria-controls while the panel is open, and the root row takes aria-current · sd-thread (+ -head|-title|-body|-root|-replies|-foot) in the shell's sd-shell-aside or on its own · replies are sd-message with data-compact (no time column; the time goes in the title)",
    "js": "JS: init() from signal-design/js wires data-sd-autogrow · data-sd-enter-submit.",
    "html": "<div class=\"grid items-stretch border border-line sm:grid-cols-[minmax(0,1fr)_auto]\" style=\"background: var(--sd-surface)\">\n  <div class=\"py-3\" style=\"--sd-feed-bg: var(--sd-surface)\">\n    <article class=\"sd-message\" aria-current=\"true\" style=\"--who: var(--sd-extra)\">\n      <time class=\"sd-message-time\" datetime=\"10:40\">10:40 AM</time>\n      <div class=\"sd-message-body\">\n        <div class=\"sd-message-text\"><b class=\"sd-message-author\">Alex</b>Cabin trip next month. Who's in?</div>\n        <button class=\"sd-thread-chip\" aria-expanded=\"true\" aria-controls=\"demo-thread\">\n          <span class=\"sd-avatar-stack\" aria-hidden=\"true\"><span class=\"sd-avatar\" data-tone=\"accent\">M</span><span class=\"sd-avatar\" data-tone=\"success\">L</span><span class=\"sd-avatar\" data-tone=\"warning\">K</span></span>\n          <b>4 replies</b><time datetime=\"12:41\">12:41 PM</time>\n        </button>\n      </div>\n    </article>\n    <article class=\"sd-message\" style=\"--who: var(--sd-warning)\">\n      <time class=\"sd-message-time\" datetime=\"11:40\">11:40 AM</time>\n      <div class=\"sd-message-body\"><div class=\"sd-message-text\"><b class=\"sd-message-author\">Kai</b>Check out this sunset from my hike last weekend</div></div>\n    </article>\n    <article class=\"sd-message\" style=\"--who: var(--sd-accent)\">\n      <time class=\"sd-message-time\" datetime=\"11:55\">11:55 AM</time>\n      <div class=\"sd-message-body\"><div class=\"sd-message-text\"><b class=\"sd-message-author\">Maya</b>Oh wow, where was that?</div></div>\n    </article>\n    <article class=\"sd-message\" style=\"--who: var(--sd-extra)\">\n      <time class=\"sd-message-time\" datetime=\"12:25\">12:25 PM</time>\n      <div class=\"sd-message-body\">\n        <div class=\"sd-message-text\"><b class=\"sd-message-author\">Alex</b>Saturday brunch first though. Who's coming?</div>\n        <button class=\"sd-thread-chip\" aria-expanded=\"false\" aria-controls=\"demo-thread\">\n          <span class=\"sd-avatar-stack\" aria-hidden=\"true\"><span class=\"sd-avatar\" data-tone=\"accent\">M</span></span>\n          <b>1 reply</b><time datetime=\"12:31\">12:31 PM</time>\n        </button>\n      </div>\n    </article>\n  </div>\n  <section class=\"sd-thread w-full sm:w-72 max-sm:border-s-0 max-sm:border-t max-sm:border-line\" id=\"demo-thread\" aria-label=\"Thread\" style=\"--shell-head: 3rem\">\n    <header class=\"sd-thread-head\">\n      <h2 class=\"sd-thread-title\">Thread</h2>\n      <button class=\"sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm\" aria-label=\"Close thread\"><svg class=\"sd-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6L18 18M18 6L6 18\" vector-effect=\"non-scaling-stroke\"></path></svg></button>\n    </header>\n    <div class=\"sd-thread-body\">\n      <div class=\"sd-thread-root\">\n        <article class=\"sd-message\" data-compact=\"\" style=\"--who: var(--sd-extra)\" title=\"10:40 AM\"><div class=\"sd-message-body\"><div class=\"sd-message-text\"><b class=\"sd-message-author\">Alex</b>Cabin trip next month. Who's in?</div></div></article>\n      </div>\n      <div class=\"sd-thread-replies\" role=\"log\" aria-label=\"Replies\">\n        <article class=\"sd-message\" data-compact=\"\" style=\"--who: var(--sd-accent)\" title=\"10:52 AM\"><div class=\"sd-message-body\"><div class=\"sd-message-text\"><b class=\"sd-message-author\">Maya</b>In, if it's after the 15th</div></div></article>\n        <article class=\"sd-message\" data-compact=\"\" style=\"--who: var(--sd-success)\" title=\"11:03 AM\"><div class=\"sd-message-body\"><div class=\"sd-message-text\"><b class=\"sd-message-author\">Leo</b>Count me in. Bringing board games 🎲</div></div></article>\n        <article class=\"sd-message\" data-compact=\"\" style=\"--who: var(--sd-warning)\" title=\"11:10 AM\"><div class=\"sd-message-body\"><div class=\"sd-message-text\"><b class=\"sd-message-author\">Kai</b>Same</div></div></article>\n        <article class=\"sd-message\" data-compact=\"\" style=\"--who: var(--sd-accent)\" title=\"12:41 PM\"><div class=\"sd-message-body\"><div class=\"sd-message-text\"><b class=\"sd-message-author\">Maya</b><span class=\"sd-mention\" style=\"--who: var(--sd-extra)\">@Alex</span> can you book it?</div></div></article>\n      </div>\n    </div>\n    <div class=\"sd-thread-foot\">\n      <form class=\"sd-composer\" onsubmit=\"event.preventDefault(); this.querySelector('textarea').value=''\">\n        <div class=\"sd-composer-row\">\n          <textarea rows=\"1\" data-sd-autogrow=\"\" data-sd-enter-submit=\"\" placeholder=\"Reply in thread\" aria-label=\"Reply in thread\"></textarea>\n          <button class=\"sd-btn sd-btn-primary sd-btn-icon sd-composer-send\" aria-label=\"Send reply\"><svg viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M2 2.5l12 5.5-12 5.5 2-5.5z\"></path></svg></button>\n        </div>\n      </form>\n    </div>\n  </section>\n</div>"
-  },
-  {
-   "id": "conversation-message-in-a-narrow-column",
-   "section": "Conversation",
-   "title": "Message in a narrow column",
-   "classes": [
-    "sd-badge",
-    "sd-message",
-    "sd-message-author",
-    "sd-message-body",
-    "sd-message-head",
-    "sd-message-ref",
-    "sd-message-ref-mark",
-    "sd-message-text",
-    "sd-message-time"
-   ],
-   "attributes": [],
-   "usage": "sd-message-body shrinks with the message, whatever it holds · sd-message-head > b and sd-message-ref > b truncate with an ellipsis (60% and 40% of the row at most), also when the author is a button or a inside the b · sd-message-author wraps with the text",
-   "js": "No JS needed: the HTML works with the CSS alone.",
-   "html": "<div class=\"border border-line py-3\" style=\"width: 20rem; max-width: 100%; background: var(--sd-surface)\">\n  <article class=\"sd-message\" data-reply=\"\" style=\"--who: var(--sd-extra)\">\n    <span class=\"sd-message-ref-mark\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3 2.5 6.5 6 10\"></path><path d=\"M3.5 6.5h5.5a4.5 4.5 0 0 1 4.5 4.5v2\"></path></svg></span>\n    <button class=\"sd-message-ref\"><b>anotherunbrokenauthornamewithnospacesatall</b><span>The quoted text keeps the rest of the line.</span></button>\n    <time class=\"sd-message-time\">12:30</time>\n    <div class=\"sd-message-body\">\n      <header class=\"sd-message-head\"><b>anunbrokenauthornamewithnospacestowrapatall</b><span class=\"sd-badge\">Lead</span></header>\n      <div class=\"sd-message-text\">The body column is <code>minmax(0, 1fr)</code>, so a long name cannot widen the row past its container. Names in the head and in a quote cut off with an ellipsis.</div>\n    </div>\n  </article>\n  <article class=\"sd-message\" style=\"--who: var(--sd-warning)\">\n    <time class=\"sd-message-time\">12:31</time>\n    <div class=\"sd-message-body\"><div class=\"sd-message-text\"><b class=\"sd-message-author\">yetanotherunbrokenauthornamewithnospaces</b>An inline author wraps with the text.</div></div>\n  </article>\n</div>\n\n<div class=\"border border-line py-3\" id=\"demo-narrow-button-author\" style=\"width: 20rem; max-width: 100%; background: var(--sd-surface)\">\n  <article class=\"sd-message\" data-reply=\"\" style=\"--who: var(--sd-extra)\">\n    <span class=\"sd-message-ref-mark\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3 2.5 6.5 6 10\"></path><path d=\"M3.5 6.5h5.5a4.5 4.5 0 0 1 4.5 4.5v2\"></path></svg></span>\n    <div class=\"sd-message-ref\"><b><a href=\"#conversation\">anotherunbrokenauthornamewithnospacesatall</a></b><span>A clickable author is cut off the same way.</span></div>\n    <time class=\"sd-message-time\">12:30</time>\n    <div class=\"sd-message-body\">\n      <header class=\"sd-message-head\"><b><button type=\"button\">anunbrokenauthornamewithnospacestowrapatall</button></b><span class=\"sd-badge\">Lead</span></header>\n      <div class=\"sd-message-text\">The author is a button in the head and a link in the quote.</div>\n    </div>\n  </article>\n</div>"
   },
   {
    "id": "conversation-feed-and-jump-to-present",
@@ -1915,6 +2061,30 @@
    "html": "<div class=\"grid gap-6 sm:grid-cols-2 items-start\">\n  <div class=\"border border-line py-2\" style=\"background: var(--sd-surface)\">\n    <div class=\"sd-item-group\">Online <span>2</span></div>\n    <a class=\"sd-item\" href=\"#conversation\" aria-current=\"true\"><span class=\"sd-avatar\" data-tone=\"extra\" data-status=\"online\">AL</span><span class=\"sd-item-body\"><span class=\"sd-item-title\">Alex</span><span class=\"sd-item-sub\">Reviewing the spec</span></span><span class=\"sd-item-end\">2m</span></a>\n    <a class=\"sd-item\" href=\"#conversation\" data-unread=\"\"><span class=\"sd-avatar\" data-tone=\"warning\" data-status=\"away\">SK</span><span class=\"sd-item-body\"><span class=\"sd-item-title\">Sam</span><span class=\"sd-item-sub\">Can you look at this?</span></span><span class=\"sd-item-end\"><span class=\"sd-badge-count\" data-tone=\"danger\">2</span></span></a>\n    <div class=\"sd-item-group\">Offline <span>1</span></div>\n    <a class=\"sd-item\" href=\"#conversation\" data-muted=\"\"><span class=\"sd-avatar\" data-tone=\"accent\" data-status=\"offline\">TP</span><span class=\"sd-item-body\"><span class=\"sd-item-title\">Taylor</span><span class=\"sd-item-sub\">Muted</span></span></a>\n    <a class=\"sd-item sd-item-nested\" href=\"#conversation\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"><path d=\"M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11\"></path></svg><span class=\"sd-item-body\"><span class=\"sd-item-title\">nested row</span></span></a>\n  </div>\n  <div class=\"grid gap-4 content-start\">\n    <div class=\"sd-cluster\" style=\"--gap: 18px\">\n      <span class=\"sd-avatar sd-avatar-lg\" data-tone=\"extra\" data-status=\"online\">AL</span>\n      <span class=\"sd-avatar sd-avatar-lg\" data-tone=\"warning\" data-status=\"away\">SK</span>\n      <span class=\"sd-avatar sd-avatar-lg\" data-tone=\"accent\" data-status=\"busy\">TP</span>\n      <span class=\"sd-avatar sd-avatar-lg\" data-tone=\"success\" data-status=\"offline\">JD</span>\n      <span class=\"relative inline-grid\"><button class=\"sd-btn sd-btn-icon\" aria-label=\"Inbox, 3 unread\">✉</button><span class=\"sd-badge-count\" data-corner=\"\">3</span></span>\n      <span class=\"sd-badge-count\" data-tone=\"danger\">12</span>\n    </div>\n  </div>\n</div>"
   },
   {
+   "id": "conversation-roster",
+   "section": "Conversation",
+   "title": "Roster",
+   "classes": [
+    "sd-avatar",
+    "sd-avatar-sm",
+    "sd-badge",
+    "sd-roster",
+    "sd-roster-avatar",
+    "sd-roster-count",
+    "sd-roster-group",
+    "sd-roster-head",
+    "sd-roster-label",
+    "sd-roster-more",
+    "sd-roster-name",
+    "sd-roster-row",
+    "sd-roster-sub"
+   ],
+   "attributes": [],
+   "usage": "sd-roster > sd-roster-group (one per role) · sd-roster-head (sticky, aria-expanded) + -label|-count · sd-roster-row + data-presence=\"online|offline|unresolved\" + --who (an online name takes the color, an offline row is grey, no dot) · sd-badge at the row end (Agent) · sd-roster-avatar (data-unresolved) · sd-roster-sub inside -name is a mono second line (the ghost id under a private name) and makes the row 48px · sd-roster-more pages in the next 25 · set --sd-ring to the panel color",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"border border-line\" style=\"width: 18rem; max-width: 100%; max-height: 22rem; overflow-y: auto; --sd-ring: var(--sd-surface); background: var(--sd-surface)\">\n  <div class=\"sd-roster\">\n    <section class=\"sd-roster-group\">\n      <h3 class=\"sd-roster-head\"><button aria-expanded=\"true\"><span class=\"sd-roster-label\">Admins</span><span class=\"sd-roster-count\"><b>1</b> / 2</span><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6l4 4 4-4\"></path></svg></button></h3>\n      <ul>\n        <li><button class=\"sd-roster-row\" data-presence=\"online\" style=\"--who: var(--sd-extra)\"><span class=\"sd-roster-avatar\"><span class=\"sd-avatar sd-avatar-sm\" data-tone=\"extra\">AL</span></span><span class=\"sd-roster-name\">Alex</span></button></li>\n        <li><button class=\"sd-roster-row\" data-presence=\"offline\"><span class=\"sd-roster-avatar\"><span class=\"sd-avatar sd-avatar-sm\" data-tone=\"accent\">TP</span></span><span class=\"sd-roster-name\">Taylor</span></button></li>\n      </ul>\n    </section>\n    <section class=\"sd-roster-group\">\n      <h3 class=\"sd-roster-head\"><button aria-expanded=\"true\"><span class=\"sd-roster-label\">Members</span><span class=\"sd-roster-count\"><b>212</b> / 788</span><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6l4 4 4-4\"></path></svg></button></h3>\n      <ul>\n        <li><button class=\"sd-roster-row\" data-presence=\"online\" style=\"--who: var(--sd-success)\"><span class=\"sd-roster-avatar\"><span class=\"sd-avatar sd-avatar-sm\" data-tone=\"success\">JD</span></span><span class=\"sd-roster-name\">Jane</span></button></li>\n        <li><button class=\"sd-roster-row\" data-presence=\"online\" style=\"--who: var(--sd-extra)\"><span class=\"sd-roster-avatar\"><span class=\"sd-avatar sd-avatar-sm\" data-tone=\"extra\">BE</span></span><span class=\"sd-roster-name\">Ben (climbing)<span class=\"sd-roster-sub\">Bv6yLr8S</span></span></button></li>\n        <li><button class=\"sd-roster-row\" data-presence=\"online\" style=\"--who: var(--sd-warning)\"><span class=\"sd-roster-avatar\"><span class=\"sd-avatar sd-avatar-sm\" data-tone=\"warning\">SK</span></span><span class=\"sd-roster-name\">Sam</span></button></li>\n        <li><button class=\"sd-roster-row\" data-presence=\"online\" style=\"--who: var(--sd-pending)\"><span class=\"sd-roster-avatar\"><span class=\"sd-avatar sd-avatar-sm\" data-tone=\"pending\">SC</span></span><span class=\"sd-roster-name\">Scout</span><span class=\"sd-badge\">Agent</span></button></li>\n        <li><button class=\"sd-roster-row\" data-presence=\"unresolved\"><span class=\"sd-roster-avatar\" data-unresolved=\"\">7F</span><span class=\"sd-roster-name\">7f3a…c21e</span></button></li>\n      </ul>\n      <button class=\"sd-roster-more\">Show 25 more<span>785 hidden</span></button>\n    </section>\n    <section class=\"sd-roster-group\">\n      <h3 class=\"sd-roster-head\"><button aria-expanded=\"false\"><span class=\"sd-roster-label\">Guests</span><span class=\"sd-roster-count\"><b>3</b> / 40</span><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6l4 4 4-4\"></path></svg></button></h3>\n    </section>\n  </div>\n</div>"
+  },
+  {
    "id": "conversation-activity",
    "section": "Conversation",
    "title": "Activity",
@@ -1986,66 +2156,6 @@
    "usage": "No new class: an sd-item with an sd-item-mark bookmark, the message preview in sd-item-title and sd-item-sub \"group › #channel\", and a sd-badge data-tone=\"pending\" holding a clock icon and the <time> in sd-item-end when a reminder is set. Without a reminder, sd-item-end shows the saved date. Reuses the sd-activity row spacing.",
    "js": "No JS needed: the HTML works with the CSS alone.",
    "html": "<div class=\"border border-line max-w-[26rem] sd-activity\" style=\"background: var(--sd-surface)\" aria-label=\"Saved\">\n  <a class=\"sd-item\" href=\"#conversation\"><span class=\"sd-item-mark\" aria-hidden=\"true\"><svg class=\"sd-icon\" data-icon=\"bookmark\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path class=\"sd-icon-tone\" d=\"M8.3 4L15.7 4Q17 4 17 5.3L17 18.7Q17 20 15.98 19.19L13.02 16.81Q12 16 10.98 16.81L8.02 19.19Q7 20 7 18.7L7 5.3Q7 4 8.3 4Z\" fill=\"currentColor\" fill-opacity=\"0.16\" stroke=\"none\"></path><path d=\"M8.3 4L15.7 4Q17 4 17 5.3L17 18.7Q17 20 15.98 19.19L13.02 16.81Q12 16 10.98 16.81L8.02 19.19Q7 20 7 18.7L7 5.3Q7 4 8.3 4Z\" vector-effect=\"non-scaling-stroke\"></path></svg></span><span class=\"sd-item-body\"><span class=\"sd-item-title\"><b class=\"sd-message-author\" style=\"--who: var(--sd-accent)\">Maya</b>Bring the long tent stakes</span><span class=\"sd-item-sub\">Weekend Crew › #general</span></span><span class=\"sd-item-end\"><span class=\"sd-badge\" data-tone=\"pending\"><svg class=\"sd-icon\" data-icon=\"clock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path class=\"sd-icon-tone\" d=\"M10.3 4L13.7 4Q15 4 15.92 4.92L19.08 8.08Q20 9 20 10.3L20 13.7Q20 15 19.08 15.92L15.92 19.08Q15 20 13.7 20L10.3 20Q9 20 8.08 19.08L4.92 15.92Q4 15 4 13.7L4 10.3Q4 9 4.92 8.08L8.08 4.92Q9 4 10.3 4Z\" fill=\"currentColor\" fill-opacity=\"0.16\" stroke=\"none\"></path><path d=\"M10.3 4L13.7 4Q15 4 15.92 4.92L19.08 8.08Q20 9 20 10.3L20 13.7Q20 15 19.08 15.92L15.92 19.08Q15 20 13.7 20L10.3 20Q9 20 8.08 19.08L4.92 15.92Q4 15 4 13.7L4 10.3Q4 9 4.92 8.08L8.08 4.92Q9 4 10.3 4ZM12 8L12 10.86Q12 12 13.14 12L14.5 12\" vector-effect=\"non-scaling-stroke\"></path></svg><time>8:00 PM</time></span></span></a>\n  <a class=\"sd-item\" href=\"#conversation\"><span class=\"sd-item-mark\" aria-hidden=\"true\"><svg class=\"sd-icon\" data-icon=\"bookmark\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path class=\"sd-icon-tone\" d=\"M8.3 4L15.7 4Q17 4 17 5.3L17 18.7Q17 20 15.98 19.19L13.02 16.81Q12 16 10.98 16.81L8.02 19.19Q7 20 7 18.7L7 5.3Q7 4 8.3 4Z\" fill=\"currentColor\" fill-opacity=\"0.16\" stroke=\"none\"></path><path d=\"M8.3 4L15.7 4Q17 4 17 5.3L17 18.7Q17 20 15.98 19.19L13.02 16.81Q12 16 10.98 16.81L8.02 19.19Q7 20 7 18.7L7 5.3Q7 4 8.3 4Z\" vector-effect=\"non-scaling-stroke\"></path></svg></span><span class=\"sd-item-body\"><span class=\"sd-item-title\"><b class=\"sd-message-author\" style=\"--who: var(--sd-success)\">Leo</b>Ramen on 5th is open till 11</span><span class=\"sd-item-sub\">Weekend Crew › #food-recs</span></span><span class=\"sd-item-end\"><time>Oct 29</time></span></a>\n</div>"
-  },
-  {
-   "id": "conversation-roster",
-   "section": "Conversation",
-   "title": "Roster",
-   "classes": [
-    "sd-avatar",
-    "sd-avatar-sm",
-    "sd-badge",
-    "sd-roster",
-    "sd-roster-avatar",
-    "sd-roster-count",
-    "sd-roster-group",
-    "sd-roster-head",
-    "sd-roster-label",
-    "sd-roster-more",
-    "sd-roster-name",
-    "sd-roster-row",
-    "sd-roster-sub"
-   ],
-   "attributes": [],
-   "usage": "sd-roster > sd-roster-group (one per role) · sd-roster-head (sticky, aria-expanded) + -label|-count · sd-roster-row + data-presence=\"online|offline|unresolved\" + --who (an online name takes the color, an offline row is grey, no dot) · sd-badge at the row end (Agent) · sd-roster-avatar (data-unresolved) · sd-roster-sub inside -name is a mono second line (the ghost id under a private name) and makes the row 48px · sd-roster-more pages in the next 25 · set --sd-ring to the panel color",
-   "js": "No JS needed: the HTML works with the CSS alone.",
-   "html": "<div class=\"border border-line\" style=\"width: 18rem; max-width: 100%; max-height: 22rem; overflow-y: auto; --sd-ring: var(--sd-surface); background: var(--sd-surface)\">\n  <div class=\"sd-roster\">\n    <section class=\"sd-roster-group\">\n      <h3 class=\"sd-roster-head\"><button aria-expanded=\"true\"><span class=\"sd-roster-label\">Admins</span><span class=\"sd-roster-count\"><b>1</b> / 2</span><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6l4 4 4-4\"></path></svg></button></h3>\n      <ul>\n        <li><button class=\"sd-roster-row\" data-presence=\"online\" style=\"--who: var(--sd-extra)\"><span class=\"sd-roster-avatar\"><span class=\"sd-avatar sd-avatar-sm\" data-tone=\"extra\">AL</span></span><span class=\"sd-roster-name\">Alex</span></button></li>\n        <li><button class=\"sd-roster-row\" data-presence=\"offline\"><span class=\"sd-roster-avatar\"><span class=\"sd-avatar sd-avatar-sm\" data-tone=\"accent\">TP</span></span><span class=\"sd-roster-name\">Taylor</span></button></li>\n      </ul>\n    </section>\n    <section class=\"sd-roster-group\">\n      <h3 class=\"sd-roster-head\"><button aria-expanded=\"true\"><span class=\"sd-roster-label\">Members</span><span class=\"sd-roster-count\"><b>212</b> / 788</span><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6l4 4 4-4\"></path></svg></button></h3>\n      <ul>\n        <li><button class=\"sd-roster-row\" data-presence=\"online\" style=\"--who: var(--sd-success)\"><span class=\"sd-roster-avatar\"><span class=\"sd-avatar sd-avatar-sm\" data-tone=\"success\">JD</span></span><span class=\"sd-roster-name\">Jane</span></button></li>\n        <li><button class=\"sd-roster-row\" data-presence=\"online\" style=\"--who: var(--sd-extra)\"><span class=\"sd-roster-avatar\"><span class=\"sd-avatar sd-avatar-sm\" data-tone=\"extra\">BE</span></span><span class=\"sd-roster-name\">Ben (climbing)<span class=\"sd-roster-sub\">Bv6yLr8S</span></span></button></li>\n        <li><button class=\"sd-roster-row\" data-presence=\"online\" style=\"--who: var(--sd-warning)\"><span class=\"sd-roster-avatar\"><span class=\"sd-avatar sd-avatar-sm\" data-tone=\"warning\">SK</span></span><span class=\"sd-roster-name\">Sam</span></button></li>\n        <li><button class=\"sd-roster-row\" data-presence=\"online\" style=\"--who: var(--sd-pending)\"><span class=\"sd-roster-avatar\"><span class=\"sd-avatar sd-avatar-sm\" data-tone=\"pending\">SC</span></span><span class=\"sd-roster-name\">Scout</span><span class=\"sd-badge\">Agent</span></button></li>\n        <li><button class=\"sd-roster-row\" data-presence=\"unresolved\"><span class=\"sd-roster-avatar\" data-unresolved=\"\">7F</span><span class=\"sd-roster-name\">7f3a…c21e</span></button></li>\n      </ul>\n      <button class=\"sd-roster-more\">Show 25 more<span>785 hidden</span></button>\n    </section>\n    <section class=\"sd-roster-group\">\n      <h3 class=\"sd-roster-head\"><button aria-expanded=\"false\"><span class=\"sd-roster-label\">Guests</span><span class=\"sd-roster-count\"><b>3</b> / 40</span><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6l4 4 4-4\"></path></svg></button></h3>\n    </section>\n  </div>\n</div>"
-  },
-  {
-   "id": "conversation-profile-card",
-   "section": "Conversation",
-   "title": "Profile card",
-   "classes": [
-    "sd-avatar",
-    "sd-avatar-sm",
-    "sd-avatar-xl",
-    "sd-btn",
-    "sd-btn-ghost",
-    "sd-btn-icon",
-    "sd-btn-primary",
-    "sd-btn-sm",
-    "sd-dialog",
-    "sd-dialog-body",
-    "sd-dialog-head",
-    "sd-dialog-sm",
-    "sd-hovercard",
-    "sd-profile",
-    "sd-profile-about",
-    "sd-profile-actions",
-    "sd-profile-groups",
-    "sd-profile-head",
-    "sd-profile-label",
-    "sd-profile-name",
-    "sd-profile-section",
-    "sd-profile-status"
-   ],
-   "attributes": [
-    "data-sd-close",
-    "data-sd-open"
-   ],
-   "usage": "sd-profile has no frame: it sits in an sd-hovercard (React HoverCard content) or an sd-dialog-body · -head (sd-avatar-xl, -name in the person's --who, -status emoji then text) · -section + -label (caps) over -about (plain text, wraps) or -groups (sd-avatar-sm + name) · -actions (Message primary, Call) · leave out a section that has nothing in it",
-   "js": "JS: init() from signal-design/js wires data-sd-open · data-sd-close.",
-   "html": "<div class=\"grid gap-6 sm:grid-cols-2 items-start\">\n  <div class=\"sd-hovercard\" role=\"group\" aria-label=\"Maya\" style=\"position: static; animation: none; width: auto\">\n    <div class=\"sd-profile\" style=\"--who: var(--sd-extra)\">\n      <header class=\"sd-profile-head\">\n        <span class=\"sd-avatar sd-avatar-xl\" data-tone=\"extra\">MA</span>\n        <div><h3 class=\"sd-profile-name\">Maya</h3><p class=\"sd-profile-status\"><span aria-hidden=\"true\">🌮</span> planning brunch</p></div>\n      </header>\n      <section class=\"sd-profile-section\">\n        <h4 class=\"sd-profile-label\">About</h4>\n        <p class=\"sd-profile-about\">Climber, bad cook, good eater. Ask me about Thai food.</p>\n      </section>\n      <section class=\"sd-profile-section\">\n        <h4 class=\"sd-profile-label\">Groups you share</h4>\n        <ul class=\"sd-profile-groups\">\n          <li><span class=\"sd-avatar sd-avatar-sm\">WC</span><span>Weekend Crew</span></li>\n          <li><span class=\"sd-avatar sd-avatar-sm\">TC</span><span>Town Council</span></li>\n        </ul>\n      </section>\n      <div class=\"sd-profile-actions\"><button class=\"sd-btn sd-btn-primary sd-btn-sm\">Message</button><button class=\"sd-btn sd-btn-sm\">Call</button></div>\n    </div>\n  </div>\n  <div class=\"grid gap-3 content-start\">\n    <button class=\"sd-btn\" data-sd-open=\"demo-profile\">Open profile dialog</button>\n    <dialog class=\"sd-dialog sd-dialog-sm\" id=\"demo-profile\" aria-labelledby=\"demo-profile-h\">\n      <header class=\"sd-dialog-head\"><span id=\"demo-profile-h\">Profile</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close\">×</button></header>\n      <div class=\"sd-dialog-body\">\n        <div class=\"sd-profile\" style=\"--who: var(--sd-extra)\">\n          <header class=\"sd-profile-head\">\n            <span class=\"sd-avatar sd-avatar-xl\" data-tone=\"extra\">MA</span>\n            <div><h3 class=\"sd-profile-name\">Maya</h3><p class=\"sd-profile-status\"><span aria-hidden=\"true\">🌮</span> planning brunch</p></div>\n          </header>\n          <section class=\"sd-profile-section\">\n            <h4 class=\"sd-profile-label\">About</h4>\n            <p class=\"sd-profile-about\">Climber, bad cook, good eater. Ask me about Thai food.</p>\n          </section>\n          <section class=\"sd-profile-section\">\n            <h4 class=\"sd-profile-label\">Groups you share</h4>\n            <ul class=\"sd-profile-groups\">\n              <li><span class=\"sd-avatar sd-avatar-sm\">WC</span><span>Weekend Crew</span></li>\n              <li><span class=\"sd-avatar sd-avatar-sm\">TC</span><span>Town Council</span></li>\n            </ul>\n          </section>\n          <div class=\"sd-profile-actions\"><button class=\"sd-btn sd-btn-primary\">Message</button><button class=\"sd-btn\">Call</button></div>\n        </div>\n      </div>\n    </dialog>\n  </div>\n</div>"
   },
   {
    "id": "conversation-blocks",
@@ -2507,6 +2617,115 @@
    "usage": "A role=\"separator\" handle over the sidebar's trailing border. With data-sd-shell=\"resize\", init() drags it, steps it with the arrow keys (16px, Shift for 64px), Home and End jump to aria-valuemin and aria-valuemax, Escape cancels a drag, and the width is remembered per sidebar id. Inside the shell it sets --shell-sidebar on .sd-shell; this page's own sidebar has one too. When a framework owns the width, leave out data-sd-shell: set --shell-sidebar and aria-valuenow yourself, and data-resizing on the shell while a drag runs. sd-sidebar-resize + role=\"separator\" aria-orientation=\"vertical\" aria-valuemin|max|now tabindex=\"0\" · data-sd-shell=\"resize\" · setSidebarWidth(shell, px | null) · --shell-sidebar · data-resizing",
    "js": "JS: init() from signal-design/js wires data-sd-shell.",
    "html": "<div class=\"flex border border-line\" style=\"height: 14rem\">\n  <div class=\"sd-sidebar\" id=\"demo-resize-sidebar\" style=\"--shell-sidebar: 15rem\">\n    <div class=\"sd-sidebar-head\"><span class=\"sd-sidebar-title\">Channels</span></div>\n    <nav class=\"sd-sidebar-body\" aria-label=\"Demo channels\">\n      <a class=\"sd-sidebar-link\" href=\"#effects\" aria-current=\"page\">general</a>\n      <a class=\"sd-sidebar-link\" href=\"#effects\">design-reviews-and-critique</a>\n      <a class=\"sd-sidebar-link\" href=\"#effects\">release</a>\n    </nav>\n    <div class=\"sd-sidebar-resize\" role=\"separator\" aria-orientation=\"vertical\" aria-label=\"Resize demo sidebar\" aria-controls=\"demo-resize-sidebar\" aria-valuemin=\"160\" aria-valuemax=\"360\" aria-valuenow=\"240\" tabindex=\"0\" data-sd-shell=\"resize\"></div>\n  </div>\n  <div class=\"flex-1 p-6 sd-subtle text-sm\" style=\"background: var(--sd-shell-bg)\">Drag the sidebar's edge, or focus it and press the arrow keys.</div>\n</div>"
+  },
+  {
+   "id": "toolbar-formatting",
+   "section": "Editor",
+   "title": "Formatting toolbar",
+   "classes": [
+    "sd-btn",
+    "sd-btn-ghost",
+    "sd-btn-icon",
+    "sd-btn-sm",
+    "sd-toolbar",
+    "sd-toolbar-btn",
+    "sd-toolbar-end",
+    "sd-toolbar-group",
+    "sd-toolbar-sep"
+   ],
+   "attributes": [],
+   "usage": "sd-toolbar with role=\"toolbar\" · sd-toolbar-group · sd-toolbar-sep · sd-toolbar-btn with aria-pressed for a toggle · sd-toolbar-end pushes the last part to the far side · one tab stop, arrows move between buttons",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"sd-toolbar\" role=\"toolbar\" aria-label=\"Formatting\" aria-orientation=\"horizontal\" id=\"toolbar-demo\">\n  <div class=\"sd-toolbar-group\" role=\"group\" aria-label=\"Text\">\n    <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn\" aria-pressed=\"false\" aria-label=\"Bold\" tabindex=\"0\">B</button>\n    <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn\" aria-pressed=\"true\" aria-label=\"Italic\" tabindex=\"-1\">I</button>\n    <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn\" aria-pressed=\"false\" aria-label=\"Underline\" tabindex=\"-1\">U</button>\n  </div>\n  <span class=\"sd-toolbar-sep\" role=\"separator\" aria-orientation=\"vertical\"></span>\n  <div class=\"sd-toolbar-group\" role=\"group\" aria-label=\"Block\">\n    <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn\" aria-pressed=\"true\" tabindex=\"-1\">Text</button>\n    <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn\" aria-pressed=\"false\" tabindex=\"-1\">Heading 1</button>\n    <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn\" aria-pressed=\"false\" tabindex=\"-1\">Quote</button>\n  </div>\n  <span class=\"sd-toolbar-sep\" role=\"separator\" aria-orientation=\"vertical\"></span>\n  <div class=\"sd-toolbar-group\" role=\"group\" aria-label=\"History\">\n    <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn\" aria-label=\"Undo\" tabindex=\"-1\">↶</button>\n    <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn\" aria-label=\"Redo\" disabled=\"\" tabindex=\"-1\">↷</button>\n  </div>\n  <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn sd-toolbar-end\" tabindex=\"-1\">Share</button>\n</div>"
+  },
+  {
+   "id": "toolbar-overflow",
+   "section": "Editor",
+   "title": "Narrow container",
+   "classes": [
+    "sd-btn",
+    "sd-btn-ghost",
+    "sd-btn-icon",
+    "sd-btn-sm",
+    "sd-toolbar",
+    "sd-toolbar-btn",
+    "sd-toolbar-group",
+    "sd-toolbar-sep"
+   ],
+   "attributes": [],
+   "usage": "A toolbar wider than its container scrolls inside itself and keeps its buttons in one row. Fold the actions you choose to hide into ToolbarMore in React.",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"max-w-[20rem]\">\n  <div class=\"sd-toolbar\" role=\"toolbar\" aria-label=\"Narrow formatting\" aria-orientation=\"horizontal\">\n    <div class=\"sd-toolbar-group\" role=\"group\" aria-label=\"Text\">\n      <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn\" aria-pressed=\"false\" aria-label=\"Bold\">B</button>\n      <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn\" aria-pressed=\"false\" aria-label=\"Italic\">I</button>\n      <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn\" aria-pressed=\"false\" aria-label=\"Underline\">U</button>\n    </div>\n    <span class=\"sd-toolbar-sep\" role=\"separator\" aria-orientation=\"vertical\"></span>\n    <div class=\"sd-toolbar-group\" role=\"group\" aria-label=\"Block\">\n      <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn\" aria-pressed=\"true\">Text</button>\n      <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn\" aria-pressed=\"false\">Heading 1</button>\n      <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn\" aria-pressed=\"false\">Heading 2</button>\n      <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn\" aria-pressed=\"false\">Quote</button>\n    </div>\n  </div>\n</div>"
+  },
+  {
+   "id": "manuscript-reading",
+   "section": "Editor",
+   "title": "Reading page",
+   "classes": [
+    "sd-manuscript",
+    "sd-manuscript-page"
+   ],
+   "attributes": [],
+   "usage": "sd-manuscript is the scroller on the canvas · sd-manuscript-page is one page at a reading measure · data-face=\"reading\" sets it in Literata · --measure sets the width",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"sd-manuscript\">\n  <article class=\"sd-manuscript-page\" data-face=\"reading\" style=\"--measure: 38rem\" tabindex=\"0\" aria-label=\"Chapter one\">\n    <h1>Chapter one</h1>\n    <p>The harbour woke before the town did. Boats knocked against the quay in the half dark, and somewhere above the roofs a gull tried the same two notes again.</p>\n    <p>She had written the first line forty times and kept none of them. This one stayed because it was <em>plain</em>: nothing in it asked to be <strong>admired</strong>.</p>\n    <blockquote>Every draft is a letter to someone who has not arrived yet.</blockquote>\n    <h2>The long way round</h2>\n    <p>By noon the fog had lifted from the water and left the far shore standing there as if it had been moved in the night.</p>\n    <ul>\n      <li>The ferry leaves at four.</li>\n      <li>The bakery closes at two.</li>\n    </ul>\n  </article>\n</div>"
+  },
+  {
+   "id": "manuscript-faces",
+   "section": "Editor",
+   "title": "Faces",
+   "classes": [
+    "sd-manuscript",
+    "sd-manuscript-page"
+   ],
+   "attributes": [],
+   "usage": "The page takes the interface face by default. data-face=\"mono\" sets it in Source Code Pro for code and plain-text drafts.",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"sd-manuscript\">\n  <article class=\"sd-manuscript-page\" style=\"--measure: 32rem\" tabindex=\"0\" aria-label=\"Interface face\">\n    <h2>Interface face</h2>\n    <p>Notes for the editor: keep the opening short, and move the weather to the second paragraph.</p>\n  </article>\n</div>\n\n<div class=\"sd-manuscript\">\n  <article class=\"sd-manuscript-page\" data-face=\"mono\" style=\"--measure: 32rem\" tabindex=\"0\" aria-label=\"Mono face\">\n    <h2>Mono face</h2>\n    <p>const draft = chapters.filter((c) =&gt; c.status === \"review\");</p>\n  </article>\n</div>"
+  },
+  {
+   "id": "manuscript-statusbar",
+   "section": "Editor",
+   "title": "Status bar segments",
+   "classes": [
+    "sd-dot",
+    "sd-statusbar",
+    "sd-statusbar-end",
+    "sd-statusbar-seg"
+   ],
+   "attributes": [],
+   "usage": "Facts about the document sit in the status bar, each set apart by its padding. A segment that does something is a button. data-tone colors the dot a segment carries, never its text.",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<footer class=\"sd-statusbar\">\n  <span class=\"sd-statusbar-seg\">1,284 words</span>\n  <span class=\"sd-statusbar-seg\">Chapter 3 of 12</span>\n  <button type=\"button\" class=\"sd-statusbar-seg\">Jump to end</button>\n  <button type=\"button\" class=\"sd-statusbar-seg\" aria-pressed=\"true\">Focus mode</button>\n  <span class=\"sd-statusbar-seg sd-statusbar-end\"><span class=\"sd-dot\" data-tone=\"success\" aria-hidden=\"true\"></span>Saved</span>\n</footer>"
+  },
+  {
+   "id": "marks-inline",
+   "section": "Editor",
+   "title": "Inline marks",
+   "classes": [
+    "sd-manuscript",
+    "sd-manuscript-page",
+    "sd-mark"
+   ],
+   "attributes": [],
+   "usage": "sd-mark with data-mark=\"comment | insert | delete | mention | entity | find | check\" · aria-current is the open comment or current match · data-resolved is a settled comment · --who colors a mention",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"sd-manuscript\">\n  <article class=\"sd-manuscript-page\" data-face=\"reading\" style=\"--measure: 44rem\" tabindex=\"0\" aria-label=\"Inline marks\">\n    <p>The <mark class=\"sd-mark\" data-mark=\"comment\" role=\"button\" tabindex=\"0\" aria-current=\"true\">harbour woke before the town did</mark>. <mark class=\"sd-mark\" data-mark=\"comment\" role=\"button\" tabindex=\"0\">Boats knocked against the quay</mark> in the half dark, and the <mark class=\"sd-mark\" data-mark=\"comment\" data-resolved=\"\">gull</mark> tried the same two notes again.</p>\n    <p>She wrote it <del class=\"sd-mark\" data-mark=\"delete\">forty times</del> <ins class=\"sd-mark\" data-mark=\"insert\">once more</ins> and sent it to <a class=\"sd-mark\" data-mark=\"mention\" style=\"--who: var(--sd-success)\" href=\"#marks-inline\">@Jane</a> in <span class=\"sd-mark\" data-mark=\"entity\" tabindex=\"0\">Lisbon</span>.</p>\n    <p>A search for “quay” finds it twice: <mark class=\"sd-mark\" data-mark=\"find\" aria-current=\"true\">quay</mark> at the harbour and again at the <mark class=\"sd-mark\" data-mark=\"find\">quay</mark> wall. The checker flags <span class=\"sd-mark\" data-mark=\"check\" aria-current=\"true\">teh</span> and <span class=\"sd-mark\" data-mark=\"check\">alot</span>.</p>\n  </article>\n</div>"
+  },
+  {
+   "id": "marks-gutter",
+   "section": "Editor",
+   "title": "Gutter markers",
+   "classes": [
+    "sd-gutter-block",
+    "sd-gutter-marker",
+    "sd-manuscript",
+    "sd-manuscript-page"
+   ],
+   "attributes": [],
+   "usage": "A marker is a square in the page's side padding, level with the first line of its block. It carries what is attached to the block as a whole: comments and suggestions. sd-gutter-block · sd-gutter-marker with data-kind=\"comment | suggestion\" · aria-current · data-resolved · data-side=\"start\" on the block · aria-label names the marker",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"sd-manuscript\">\n  <article class=\"sd-manuscript-page\" data-face=\"reading\" style=\"--measure: 44rem\" tabindex=\"0\" aria-label=\"Gutter markers\">\n    <p class=\"sd-gutter-block\">The harbour woke before the town did, and the boats knocked against the quay in the half dark. <button type=\"button\" class=\"sd-gutter-marker\" data-kind=\"comment\" aria-current=\"true\" aria-label=\"2 comments, open\">2</button></p>\n    <p class=\"sd-gutter-block\">She had written the first line forty times and kept none of them. <button type=\"button\" class=\"sd-gutter-marker\" data-kind=\"suggestion\" aria-label=\"1 suggestion\">1</button></p>\n    <p class=\"sd-gutter-block\">By noon the fog had lifted from the water. <button type=\"button\" class=\"sd-gutter-marker\" data-kind=\"comment\" data-resolved=\"\" aria-label=\"1 comment, resolved\">1</button></p>\n    <p class=\"sd-gutter-block\" data-side=\"start\">A marker can sit in the leading margin instead. <button type=\"button\" class=\"sd-gutter-marker\" data-kind=\"comment\" aria-label=\"3 comments\">3</button></p>\n  </article>\n</div>"
   },
   {
    "id": "effects-digital-rain",
@@ -3001,6 +3220,97 @@
    "script": "import { mountAscii } from \"signal-design/ascii\";\nimport * as piece from \"ascii-magic-art/pieces/empty-payment-failed.js\";\n\n// data-tone paints the brightest grey of the piece with the tone.\nconst art = document.querySelector('.sd-ascii[data-tone=\"danger\"]');\nmountAscii(art, piece, { at: 4 });"
   },
   {
+   "id": "broadcast-scene",
+   "section": "Effects",
+   "title": "Scene",
+   "classes": [
+    "sd-actions",
+    "sd-btn",
+    "sd-btn-sm",
+    "sd-dot",
+    "sd-live",
+    "sd-scene",
+    "sd-scene-bar",
+    "sd-scene-bar-end",
+    "sd-scene-copy",
+    "sd-scene-count",
+    "sd-scene-kicker",
+    "sd-scene-label",
+    "sd-scene-label-kind",
+    "sd-scene-line",
+    "sd-scene-title",
+    "sd-stream-alert",
+    "sd-stream-alert-body",
+    "sd-stream-alert-detail",
+    "sd-stream-alert-kind",
+    "sd-stream-alert-name"
+   ],
+   "attributes": [
+    "data-sd-latest",
+    "data-sd-timer"
+   ],
+   "usage": "A scene is a 16:9 frame laid out in 1920 by 1080 units. Everything inside sizes itself from --sd-u, one unit of that frame, so the same markup is a small preview here and a full 1080p source in OBS. sd-scene · sd-scene-copy · sd-scene-kicker · sd-scene-title · sd-scene-count · sd-scene-line · sd-scene-bar · sd-scene-label · sd-live · sd-stream-alert",
+   "js": "JS: init() from signal-design/js wires data-sd-timer · data-sd-latest.",
+   "html": "<div class=\"sd-actions\" id=\"broadcast-scene-fire\">\n  <button type=\"button\" class=\"sd-btn sd-btn-sm\" data-fire=\"follow\"><span class=\"sd-dot\" data-tone=\"extra\"></span>Follow</button>\n  <button type=\"button\" class=\"sd-btn sd-btn-sm\" data-fire=\"sub\"><span class=\"sd-dot\" data-tone=\"success\"></span>Sub</button>\n  <button type=\"button\" class=\"sd-btn sd-btn-sm\" data-fire=\"bits\"><span class=\"sd-dot\" data-tone=\"warning\"></span>Bits</button>\n</div>\n\n<div class=\"max-w-[60rem]\" role=\"img\" aria-label=\"Starting soon scene: a countdown to going live, the latest follower and subscriber, and social handles\">\n  <div class=\"sd-scene\" id=\"broadcast-scene-start\">\n    <div class=\"sd-scene-copy\">\n      <span class=\"sd-scene-kicker\"><span class=\"sd-live\"></span>Stream starting</span>\n      <p class=\"sd-scene-title\">Starting<br>soon</p>\n      <span class=\"sd-scene-count\"><small>Live in</small><span data-sd-timer=\"300\">05:00</span></span>\n      <p class=\"sd-scene-line\">Tonight: <b>ranked to Diamond</b>, then viewer games</p>\n    </div>\n    <div class=\"sd-scene-bar\">\n      <span class=\"sd-scene-label\" data-tone=\"extra\"><span class=\"sd-scene-label-kind\">Follow</span><span data-sd-latest=\"follow\">nightowl_42</span></span>\n      <span class=\"sd-scene-label\" data-tone=\"success\"><span class=\"sd-scene-label-kind\">Sub</span><span data-sd-latest=\"sub\">pixelmoth</span></span>\n      <span class=\"sd-scene-bar-end\"><span><b>X</b>@medalink</span><span><b>YT</b>/medalink</span></span>\n    </div>\n    <div class=\"sd-stream-alert\" hidden=\"\"><div class=\"sd-stream-alert-body\"><span class=\"sd-stream-alert-kind\"></span><span class=\"sd-stream-alert-name\"></span><span class=\"sd-stream-alert-detail\"></span></div></div>\n  </div>\n</div>"
+  },
+  {
+   "id": "broadcast-overlay",
+   "section": "Effects",
+   "title": "Game overlay",
+   "classes": [
+    "sd-actions",
+    "sd-btn",
+    "sd-btn-sm",
+    "sd-cam",
+    "sd-cam-feed",
+    "sd-cam-tag",
+    "sd-cells",
+    "sd-dot",
+    "sd-live",
+    "sd-scene",
+    "sd-scene-goal",
+    "sd-scene-goal-head",
+    "sd-scene-label",
+    "sd-scene-label-kind",
+    "sd-scene-labels",
+    "sd-stream-alert",
+    "sd-stream-alert-body",
+    "sd-stream-alert-detail",
+    "sd-stream-alert-kind",
+    "sd-stream-alert-name"
+   ],
+   "attributes": [
+    "data-sd-goal",
+    "data-sd-goal-value",
+    "data-sd-latest"
+   ],
+   "usage": "Over game capture only the overlay pieces paint: data-clear on the scene makes its background transparent. The frame below sits on a flat panel where the game would be. data-clear · sd-scene-labels · sd-cam · sd-cam-feed · sd-cam-tag · sd-scene-goal · data-place=\"top\" and data-size=\"big\" on an alert",
+   "js": "JS: init() from signal-design/js wires data-sd-latest · data-sd-goal · data-sd-goal-value.",
+   "html": "<div class=\"sd-actions\" id=\"broadcast-overlay-fire\">\n  <button type=\"button\" class=\"sd-btn sd-btn-sm\" data-fire=\"follow\"><span class=\"sd-dot\" data-tone=\"extra\"></span>Follow</button>\n  <button type=\"button\" class=\"sd-btn sd-btn-sm\" data-fire=\"sub\"><span class=\"sd-dot\" data-tone=\"success\"></span>Sub</button>\n  <button type=\"button\" class=\"sd-btn sd-btn-sm\" data-fire=\"raid\"><span class=\"sd-dot\" data-tone=\"accent\"></span>Raid</button>\n  <button type=\"button\" class=\"sd-btn sd-btn-sm\" data-fire=\"bits\"><span class=\"sd-dot\" data-tone=\"warning\"></span>Bits</button>\n</div>\n\n<div class=\"max-w-[60rem] bg-surface\" role=\"img\" aria-label=\"In game overlay: latest events at the top right, a webcam frame, and a subscriber goal\">\n  <div class=\"sd-scene\" id=\"broadcast-scene-game\" data-clear=\"\">\n    <div class=\"sd-scene-labels\">\n      <span class=\"sd-scene-label\" data-tone=\"extra\"><span class=\"sd-scene-label-kind\">Follow</span><span data-sd-latest=\"follow\">nightowl_42</span></span>\n      <span class=\"sd-scene-label\" data-tone=\"success\"><span class=\"sd-scene-label-kind\">Sub</span><span data-sd-latest=\"sub\">pixelmoth</span></span>\n    </div>\n    <div class=\"sd-cam\">\n      <div class=\"sd-cam-feed\"></div>\n      <div class=\"sd-cam-tag\"><span>Medalink</span><span><span class=\"sd-live\"></span>Live</span></div>\n    </div>\n    <div class=\"sd-scene-goal\" style=\"left: calc(var(--sd-u) * 560); bottom: calc(var(--sd-u) * 40); width: calc(var(--sd-u) * 420)\" data-sd-goal=\"sub\" data-value=\"38\" data-max=\"50\">\n      <div class=\"sd-scene-goal-head\"><span>Sub goal</span><b data-sd-goal-value=\"\">38 / 50</b></div>\n      <div class=\"sd-cells\"></div>\n    </div>\n    <div class=\"sd-stream-alert\" data-place=\"top\" hidden=\"\"><div class=\"sd-stream-alert-body\"><span class=\"sd-stream-alert-kind\"></span><span class=\"sd-stream-alert-name\"></span><span class=\"sd-stream-alert-detail\"></span></div></div>\n  </div>\n</div>"
+  },
+  {
+   "id": "broadcast-credits",
+   "section": "Effects",
+   "title": "Credits",
+   "classes": [
+    "sd-credits",
+    "sd-credits-roll",
+    "sd-live",
+    "sd-scene",
+    "sd-scene-bar",
+    "sd-scene-copy",
+    "sd-scene-kicker",
+    "sd-scene-label",
+    "sd-scene-label-kind",
+    "sd-scene-line",
+    "sd-scene-title"
+   ],
+   "attributes": [],
+   "usage": "A column of names rolls up, one tone per group. --duration sets how long one pass takes. sd-credits · sd-credits-roll · a section per group with data-tone",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"max-w-[60rem]\" role=\"img\" aria-label=\"Ending scene: a thank-you line beside rolling credits for raiders, subscribers, and new followers\">\n  <div class=\"sd-scene\" id=\"broadcast-scene-end\">\n    <div class=\"sd-scene-copy\">\n      <span class=\"sd-scene-kicker\" data-tone=\"danger\"><span class=\"sd-live\"></span>Stream ending</span>\n      <p class=\"sd-scene-title\" data-size=\"md\">Thanks for<br>hanging out</p>\n      <p class=\"sd-scene-line\" data-tone=\"accent\">Raiding <b>tidepool</b> next. Stick around.</p>\n    </div>\n    <div class=\"sd-credits\">\n      <div class=\"sd-credits-roll\" style=\"--duration: 20s\">\n        <section data-tone=\"accent\"><h3>Raiders</h3><span>tidepool</span><span>northdial</span></section>\n        <section data-tone=\"success\"><h3>Subs</h3><span>pixelmoth</span><span>byteharbor</span><span>fernlight</span></section>\n        <section data-tone=\"warning\"><h3>Bits</h3><span>quietkey</span><span>hexagram</span></section>\n        <section data-tone=\"extra\"><h3>New followers</h3><span>nightowl_42</span><span>lumen_fox</span><span>graywave</span></section>\n      </div>\n    </div>\n    <div class=\"sd-scene-bar\">\n      <span class=\"sd-scene-label\" data-tone=\"extra\"><span class=\"sd-scene-label-kind\">Followers today</span><span>+24</span></span>\n      <span class=\"sd-scene-label\" data-tone=\"success\"><span class=\"sd-scene-label-kind\">Subs today</span><span>+6</span></span>\n    </div>\n  </div>\n</div>"
+  },
+  {
    "id": "js-setup-and-attributes",
    "section": "Setup",
    "title": "Setup and attributes",
@@ -3033,20 +3343,6 @@
    "html": "<div class=\"sd-code\">\n        <div class=\"sd-code-head\">main.js <button class=\"sd-btn sd-btn-sm sd-btn-ghost\" data-sd-copy=\"#snippet-js\">Copy</button></div>\n        <pre id=\"snippet-js\" tabindex=\"0\"><code>import { init, toast, hotkeys, setTheme } from \"signal-design/js\";\n\ninit();                                   // dialogs, popovers, menus, tabs, tooltips, toggles\ntoast(\"Saved\", { tone: \"success\" });\nconst off = hotkeys({ j: next, k: prev, \"shift+n\": newest, \"mod+k\": search });\nsetTheme(\"paper\");                        // ink | graphite | paper | auto</code></pre>\n      </div>\n\n<div class=\"sd-table-wrap\">\n  <table class=\"sd-table\">\n    <thead><tr><th>Attribute</th><th>Does</th></tr></thead>\n    <tbody>\n      <tr><td><code>data-sd-open=\"id\"</code> · <code>data-sd-close</code></td><td>Opens a dialog as modal; closes the nearest dialog. Escape and a backdrop click close it unless <code>data-sd-static</code> (<code>data-sd-static=\"escape\"</code> or <code>\"backdrop\"</code> switches off only that one).</td></tr>\n      <tr><td><code>popovertarget</code> + <code>.sd-popover</code></td><td>Places the popover next to its trigger, flips at edges, keyboard for menus.</td></tr>\n      <tr><td><code>role=\"tab\"</code></td><td>Selects tabs and panels, arrow keys, roving focus.</td></tr>\n      <tr><td><code>data-sd-toggle=\"id\"</code></td><td>Opens and closes an <code>.sd-expand</code>, keeps <code>aria-expanded</code> in sync.</td></tr>\n      <tr><td><code>data-sd-seg</code></td><td>Single-select button group; fires <code>change</code>.</td></tr>\n      <tr><td><code>data-sd-key=\"a\"</code></td><td>Clicks the element when the key is pressed (ignored while typing).</td></tr>\n      <tr><td><code>data-sd-tip=\"text\"</code></td><td>Tooltip on hover and focus.</td></tr>\n      <tr><td><code>data-sd-copy=\"#id\"</code></td><td>Copies text, or explains that copying is unavailable.</td></tr>\n      <tr><td><code>data-sd-toast=\"text\"</code></td><td>Shows a toast on click.</td></tr>\n      <tr><td><code>data-sd-theme=\"paper\"</code></td><td>Switches theme and remembers it.</td></tr>\n    </tbody>\n  </table>\n</div>\n\n<div class=\"sd-actions\">\n  <span class=\"sd-subtle text-sm\">Try:</span>\n  <button class=\"sd-btn sd-btn-sm\" data-sd-key=\"d\" data-sd-open=\"demo-sheet\">Sheet <kbd>D</kbd></button>\n  <button class=\"sd-btn sd-btn-sm\" data-sd-key=\"shift+t\" data-sd-theme-cycle=\"\">Next theme <kbd>Shift+T</kbd></button>\n</div>"
   },
   {
-   "id": "js-dev-inspector",
-   "section": "Setup",
-   "title": "Design inspector",
-   "classes": [
-    "sd-actions",
-    "sd-btn",
-    "sd-btn-sm"
-   ],
-   "attributes": [],
-   "usage": "A development panel that switches theme and font live and outlines what breaks Signal's rules (corners, shadows, type, primary, label, overflow, target) in place. It is opt-in: import { mountInspector } from \"signal-design/dev\", so apps that never import it ship none of it. Alt Shift I toggles it.",
-   "js": "No JS needed: the HTML works with the CSS alone.",
-   "html": "<div class=\"sd-actions\">\n  <button class=\"sd-btn sd-btn-sm\" id=\"demo-dev-inspector-toggle\">Toggle inspector</button>\n</div>"
-  },
-  {
    "id": "js-copy-feedback",
    "section": "Setup",
    "title": "Copy feedback",
@@ -3063,28 +3359,6 @@
    "usage": "Copy needs clipboard access. Without it (an insecure connection or a denied permission), a danger toast says \"Copy unavailable. Select the line instead.\" and the text stays selectable. A successful copy says \"Copied\".",
    "js": "JS: init() from signal-design/js wires data-sd-copy.",
    "html": "<div class=\"sd-code\">\n  <div class=\"sd-code-head\">Command <button class=\"sd-btn sd-btn-sm sd-btn-ghost\" data-sd-copy=\"#copy-command\">Copy</button></div>\n  <pre id=\"copy-command\" tabindex=\"0\"><code>npm test</code></pre>\n</div>"
-  },
-  {
-   "id": "components-snippet",
-   "section": "Setup",
-   "title": "Snippet",
-   "classes": [
-    "sd-btn",
-    "sd-btn-ghost",
-    "sd-btn-sm",
-    "sd-snippet",
-    "sd-snippet-copy",
-    "sd-snippet-inline",
-    "sd-snippet-prompt",
-    "sd-snippet-text",
-    "sd-stack"
-   ],
-   "attributes": [
-    "data-sd-copy"
-   ],
-   "usage": "One copyable line for a command, SHA, URL or token. The prompt stays out of a selection, and a line longer than the box scrolls instead of being cut. sd-snippet-inline fits it into a sentence.",
-   "js": "JS: init() from signal-design/js wires data-sd-copy.",
-   "html": "<div class=\"sd-stack\">\n  <div class=\"sd-snippet\">\n    <span class=\"sd-snippet-prompt\" aria-hidden=\"true\">$</span>\n    <code class=\"sd-snippet-text\" id=\"snippet-install\" tabindex=\"0\">pnpm add github:Medalink/signal-design</code>\n    <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy\" data-sd-copy=\"#snippet-install\">Copy</button>\n  </div>\n  <div class=\"sd-snippet\">\n    <code class=\"sd-snippet-text\" id=\"snippet-url\" tabindex=\"0\">https://github.com/Medalink/signal-design/commit/7984441</code>\n    <button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy\" data-sd-copy=\"#snippet-url\">Copy</button>\n  </div>\n  <p>Built from <span class=\"sd-snippet sd-snippet-inline\"><code class=\"sd-snippet-text\" id=\"snippet-sha\" tabindex=\"0\">7984441</code><button type=\"button\" class=\"sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy\" data-sd-copy=\"#snippet-sha\">Copy</button></span> on main.</p>\n</div>"
   },
   {
    "id": "js-framework-owned",
@@ -3223,6 +3497,20 @@
    "js": "JS: Call mountFeed(root, options) and hotkeys(map, options) from signal-design/js; init() wires detail toggles.",
    "html": "<div class=\"sd-stack\">\n  <div class=\"sd-actions\"><button class=\"sd-btn sd-btn-sm\" id=\"feed-insert\">Insert row</button><button class=\"sd-btn sd-btn-sm\" id=\"feed-oldest\">Oldest</button><button class=\"sd-btn sd-btn-sm\" id=\"feed-newest\">Newest</button><span class=\"sd-pill\" id=\"feed-above\" role=\"status\">0 above</span></div>\n  <div class=\"sd-stack\" id=\"demo-feed\" data-sd-feed=\"\" data-sd-scroll-tab=\"\" tabindex=\"0\" role=\"region\" aria-label=\"Activity feed\" style=\"max-height: 14rem; overflow-y: auto\">\n    <article class=\"sd-row\" data-id=\"activity-3\" data-order=\"3\"><div class=\"sd-row-body\"><p class=\"sd-row-title\">Build completed</p></div></article>\n    <article class=\"sd-row\" data-id=\"activity-2\" data-order=\"2\" aria-current=\"true\"><div class=\"sd-row-body\"><p class=\"sd-row-title\">Export finished</p></div><button class=\"sd-btn sd-btn-sm\" data-sd-toggle=\"feed-detail\" aria-controls=\"feed-detail\" aria-expanded=\"false\">Details</button></article>\n    <div class=\"sd-expand\" id=\"feed-detail\"><div><p class=\"sd-note\">The export is ready to download.</p></div></div>\n    <article class=\"sd-row\" data-id=\"activity-1\" data-order=\"1\"><div class=\"sd-row-body\"><p class=\"sd-row-title\">Sync started</p></div></article>\n  </div>\n</div>",
    "script": "import { mountFeed, hotkeys } from \"signal-design/js\";\nconst root = document.getElementById(\"demo-feed\");\nroot.addEventListener(\"sd:feed\", ({ detail }) => {\n  document.getElementById(\"feed-above\").textContent = `${detail.aboveCount} above`;\n});\nconst feed = mountFeed(root);\nconst off = hotkeys({ j: () => feed.move(1), k: () => feed.move(-1),\n  \"g t\": () => feed.newest(), n: () => feed.oldest() },\n  { target: root, sequenceTimeout: 900, enabled: () => !root.hidden });\ndocument.getElementById(\"feed-oldest\").onclick = () => feed.oldest();\ndocument.getElementById(\"feed-newest\").onclick = () => feed.newest();\nlet order = 3;\ndocument.getElementById(\"feed-insert\").onclick = () => {\n  feed.beforeUpdate();\n  const row = document.createElement(\"article\");\n  row.className = \"sd-row\";\n  row.dataset.id = `activity-${++order}`;\n  row.dataset.order = String(order);\n  row.textContent = `Activity ${order} received`;\n  root.prepend(row);\n  feed.afterUpdate();\n};"
+  },
+  {
+   "id": "js-dev-inspector",
+   "section": "Mounts",
+   "title": "Design inspector",
+   "classes": [
+    "sd-actions",
+    "sd-btn",
+    "sd-btn-sm"
+   ],
+   "attributes": [],
+   "usage": "A development panel that switches theme and font live and outlines what breaks Signal's rules (corners, shadows, type, primary, label, overflow, target) in place. It is opt-in: import { mountInspector } from \"signal-design/dev\", so apps that never import it ship none of it. Alt Shift I toggles it.",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"sd-actions\">\n  <button class=\"sd-btn sd-btn-sm\" id=\"demo-dev-inspector-toggle\">Toggle inspector</button>\n</div>"
   }
  ]
 }

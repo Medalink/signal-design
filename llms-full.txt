@@ -791,41 +791,6 @@ JS: init() from signal-design/js wires data-sd-ornaments · data-sd-seg.
 </div>
 ```
 
-## Design / Regions
-
-sd-regions (data-divided adds a faint rule between bands; data-axis="x" sets columns side by side, stacked at 48rem) · sd-region · sd-region-head · sd-region-title · sd-region-meta · sd-stat with sd-stat-sub, sd-stat-end and sd-stat-sm · spacing --sd-space-item 12px, --sd-space-block 24px, --sd-space-region 48px
-
-Classes: sd-btn, sd-btn-sm, sd-muted, sd-region, sd-region-head, sd-region-meta, sd-region-title, sd-regions, sd-stat, sd-stat-end, sd-stat-label, sd-stat-sub, sd-stat-value
-
-No JS needed: the HTML works with the CSS alone.
-
-```html
-<div class="sd-regions" data-divided="">
-  <section class="sd-region" aria-labelledby="regions-demo-totals">
-    <header class="sd-region-head">
-      <h3 class="sd-region-title" id="regions-demo-totals">Totals</h3>
-      <span class="sd-region-meta">updated now</span>
-    </header>
-    <div class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-      <div class="sd-stat"><span class="sd-stat-label">Running</span><span class="sd-stat-value">5<small>/ 7</small></span><span class="sd-stat-sub">2 stopped</span></div>
-      <div class="sd-stat"><span class="sd-stat-label">Memory</span><span class="sd-stat-value">2.7 GiB</span><span class="sd-stat-sub">5.8% of 45.9 GiB</span></div>
-      <div class="sd-stat" data-tone="danger"><span class="sd-stat-label">CPU</span><span class="sd-stat-value">91%</span><span class="sd-stat-sub">over the limit</span></div>
-      <div class="sd-stat"><span class="sd-stat-label">Orphaned</span><span class="sd-stat-value">0</span><span class="sd-stat-end"><button class="sd-btn sd-btn-sm" type="button" disabled="">Reap</button></span></div>
-    </div>
-  </section>
-  <section class="sd-region" aria-labelledby="regions-demo-containers">
-    <header class="sd-region-head">
-      <h3 class="sd-region-title" id="regions-demo-containers">Containers</h3>
-      <span class="sd-region-meta">3 containers</span>
-    </header>
-    <div class="sd-regions" data-axis="x">
-      <div class="grid content-start gap-3"><p class="sd-muted">checkout-api</p><p class="sd-muted">worker</p><p class="sd-muted">storefront</p></div>
-      <div class="grid content-start gap-3"><p class="sd-muted">3 d 4 h</p><p class="sd-muted">3 d 4 h</p><p class="sd-muted">2 h 18 m</p></div>
-    </div>
-  </section>
-</div>
-```
-
 ## Design / Panel widths
 
 sd-panel (560px) · sd-panel-wide (1024px) · sd-panel-fluid (no cap)
@@ -864,6 +829,41 @@ No JS needed: the HTML works with the CSS alone.
   <span class="sd-badge sd-desktop-only">Shown above 48rem</span>
   <span class="sd-badge sd-phone-only">Shown on phones</span>
   <button class="sd-btn sd-btn-icon" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="11" height="11"></rect><path d="M15 15l5.5 5.5"></path></svg><span class="sd-sr-only">Search the library</span></button>
+</div>
+```
+
+## Design / Regions
+
+sd-regions (data-divided adds a faint rule between bands; data-axis="x" sets columns side by side, stacked at 48rem) · sd-region · sd-region-head · sd-region-title · sd-region-meta · sd-stat with sd-stat-sub, sd-stat-end and sd-stat-sm · spacing --sd-space-item 12px, --sd-space-block 24px, --sd-space-region 48px
+
+Classes: sd-btn, sd-btn-sm, sd-muted, sd-region, sd-region-head, sd-region-meta, sd-region-title, sd-regions, sd-stat, sd-stat-end, sd-stat-label, sd-stat-sub, sd-stat-value
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="sd-regions" data-divided="">
+  <section class="sd-region" aria-labelledby="regions-demo-totals">
+    <header class="sd-region-head">
+      <h3 class="sd-region-title" id="regions-demo-totals">Totals</h3>
+      <span class="sd-region-meta">updated now</span>
+    </header>
+    <div class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+      <div class="sd-stat"><span class="sd-stat-label">Running</span><span class="sd-stat-value">5<small>/ 7</small></span><span class="sd-stat-sub">2 stopped</span></div>
+      <div class="sd-stat"><span class="sd-stat-label">Memory</span><span class="sd-stat-value">2.7 GiB</span><span class="sd-stat-sub">5.8% of 45.9 GiB</span></div>
+      <div class="sd-stat" data-tone="danger"><span class="sd-stat-label">CPU</span><span class="sd-stat-value">91%</span><span class="sd-stat-sub">over the limit</span></div>
+      <div class="sd-stat"><span class="sd-stat-label">Orphaned</span><span class="sd-stat-value">0</span><span class="sd-stat-end"><button class="sd-btn sd-btn-sm" type="button" disabled="">Reap</button></span></div>
+    </div>
+  </section>
+  <section class="sd-region" aria-labelledby="regions-demo-containers">
+    <header class="sd-region-head">
+      <h3 class="sd-region-title" id="regions-demo-containers">Containers</h3>
+      <span class="sd-region-meta">3 containers</span>
+    </header>
+    <div class="sd-regions" data-axis="x">
+      <div class="grid content-start gap-3"><p class="sd-muted">checkout-api</p><p class="sd-muted">worker</p><p class="sd-muted">storefront</p></div>
+      <div class="grid content-start gap-3"><p class="sd-muted">3 d 4 h</p><p class="sd-muted">3 d 4 h</p><p class="sd-muted">2 h 18 m</p></div>
+    </div>
+  </section>
 </div>
 ```
 
@@ -1218,23 +1218,6 @@ JS: init() from signal-design/js wires data-sd-tip.
 </div>
 ```
 
-## Forms / Hidden characters
-
-data-sd-input-hint="whitespace" on an input or textarea shows what a paste carried in (spaces at the ends, tabs, line breaks, non-breaking and zero-width characters) with a Clean button · React: whitespaceHint on Input and Textarea, without the attribute
-
-Classes: sd-field, sd-field-label, sd-form
-
-JS: init() from signal-design/js wires data-sd-input-hint.
-
-```html
-<form class="sd-form max-w-narrow" onsubmit="return false" novalidate="">
-  <div class="sd-field">
-    <label class="sd-field-label" for="f-token">API token</label>
-    <input id="f-token" class="font-mono" data-sd-input-hint="whitespace" autocomplete="off" spellcheck="false" value="acme_token_9f3c2a1b7d4e ">
-  </div>
-</form>
-```
-
 ## Forms / Fields
 
 sd-form > sd-form-row (side by side) > sd-field > sd-field-label + control + sd-field-hint + sd-field-error · sd-field-aside for "optional" · data-invalid or aria-invalid="true" shows the error and reddens the label · sd-input-group + sd-addon joins a prefix or button to an input · sd-seg with radios in labels is a segmented choice with no JS
@@ -1306,6 +1289,23 @@ JS: init() from signal-design/js wires data-sd-seg.
   <div class="sd-actions sd-actions-end">
     <button class="sd-btn sd-btn-ghost" type="reset">Cancel</button>
     <button class="sd-btn sd-btn-primary" type="submit">Save</button>
+  </div>
+</form>
+```
+
+## Forms / Hidden characters
+
+data-sd-input-hint="whitespace" on an input or textarea shows what a paste carried in (spaces at the ends, tabs, line breaks, non-breaking and zero-width characters) with a Clean button · React: whitespaceHint on Input and Textarea, without the attribute
+
+Classes: sd-field, sd-field-label, sd-form
+
+JS: init() from signal-design/js wires data-sd-input-hint.
+
+```html
+<form class="sd-form max-w-narrow" onsubmit="return false" novalidate="">
+  <div class="sd-field">
+    <label class="sd-field-label" for="f-token">API token</label>
+    <input id="f-token" class="font-mono" data-sd-input-hint="whitespace" autocomplete="off" spellcheck="false" value="acme_token_9f3c2a1b7d4e ">
   </div>
 </form>
 ```
@@ -1572,11 +1572,11 @@ JS: init() from signal-design/js wires popovertarget (placement, menu keys).
 
 ## Navigation / Overlays
 
-sd-dialog + -head|-body|-foot · sd-dialog-sm|lg · sd-sheet + -left|-bottom · sd-command · data-sd-open / data-sd-close · data-sd-confirm + -input / -action · data-sd-tip
+sd-dialog + -head|-body|-foot · sd-dialog-sm|lg · sd-sheet + -left|-bottom · sd-command · data-sd-open / data-sd-close · data-sd-tip
 
-Classes: sd-actions, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-link, sd-btn-sm, sd-command, sd-command-foot, sd-command-head, sd-confirm, sd-confirm-phrase, sd-dialog, sd-dialog-body, sd-dialog-foot, sd-dialog-head, sd-dialog-lg, sd-dialog-sm, sd-diff, sd-field, sd-field-aside, sd-field-label, sd-menu, sd-muted, sd-seg, sd-seg-sm, sd-sheet, sd-sheet-bottom, sd-sheet-left, sd-subtle
+Classes: sd-actions, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-link, sd-btn-sm, sd-command, sd-command-foot, sd-command-head, sd-dialog, sd-dialog-body, sd-dialog-foot, sd-dialog-head, sd-dialog-lg, sd-dialog-sm, sd-diff, sd-field, sd-field-aside, sd-field-label, sd-menu, sd-muted, sd-seg, sd-seg-sm, sd-sheet, sd-sheet-bottom, sd-sheet-left, sd-subtle
 
-JS: init() from signal-design/js wires data-sd-open · data-sd-tip · data-sd-close · data-sd-seg · data-sd-confirm · data-sd-confirm-input · data-sd-confirm-action.
+JS: init() from signal-design/js wires data-sd-open · data-sd-tip · data-sd-close · data-sd-seg.
 
 ```html
 <div class="sd-actions">
@@ -1585,7 +1585,6 @@ JS: init() from signal-design/js wires data-sd-open · data-sd-tip · data-sd-cl
   <button class="sd-btn" data-sd-open="demo-command">Command panel</button>
   <button class="sd-btn" data-sd-open="demo-dialog-sm">Small dialog</button>
   <button class="sd-btn" data-sd-open="demo-dialog-lg">Large dialog</button>
-  <button class="sd-btn" data-tone="danger" data-sd-open="demo-confirm">Typed confirmation</button>
   <button class="sd-btn" data-sd-open="demo-sheet-left">Sheet from the left</button>
   <button class="sd-btn" data-sd-open="demo-sheet-bottom">Sheet from the bottom</button>
   <button class="sd-btn" data-sd-tip="Tooltips show on hover and focus">Hover for tooltip</button>
@@ -1624,17 +1623,6 @@ JS: init() from signal-design/js wires data-sd-open · data-sd-tip · data-sd-cl
   <footer class="sd-dialog-foot"><button class="sd-btn sd-btn-ghost" data-sd-close="">Keep</button><button class="sd-btn" data-tone="danger" data-sd-close="">Discard</button></footer>
 </dialog>
 
-<dialog class="sd-dialog sd-dialog-sm sd-confirm" id="demo-confirm" data-sd-confirm="prod-cluster" aria-labelledby="demo-confirm-h">
-  <header class="sd-dialog-head"><span id="demo-confirm-h">Delete cluster?</span></header>
-  <div class="sd-dialog-body">
-    <div class="sd-field">
-      <label class="sd-field-label" for="demo-confirm-input">Type <code class="sd-confirm-phrase">prod-cluster</code> to confirm</label>
-      <input id="demo-confirm-input" data-sd-confirm-input="" autocomplete="off" spellcheck="false">
-    </div>
-  </div>
-  <footer class="sd-dialog-foot"><button class="sd-btn sd-btn-ghost" data-sd-close="">Cancel</button><button class="sd-btn" data-tone="danger" data-sd-confirm-action="" data-sd-close="delete" disabled="">Delete cluster</button></footer>
-</dialog>
-
 <dialog class="sd-dialog sd-dialog-lg" id="demo-dialog-lg" aria-labelledby="demo-dialog-lg-h">
   <header class="sd-dialog-head"><span id="demo-dialog-lg-h">Compare versions</span><button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" data-sd-close="" aria-label="Close">×</button></header>
   <div class="sd-dialog-body"><pre class="sd-diff"><span data-line="@">@@ -1,3 +1,3 @@</span><span data-line="-">price: 12</span><span data-line="+">price: 14</span><span>currency: USD</span></pre></div>
@@ -1660,6 +1648,90 @@ JS: init() from signal-design/js wires data-sd-open · data-sd-tip · data-sd-cl
   </div>
   <p class="sd-command-foot">Esc to cancel</p>
 </dialog>
+```
+
+## Navigation / Typed confirmation
+
+sd-confirm on an sd-dialog · data-sd-confirm="phrase" · data-sd-confirm-input on the field · data-sd-confirm-action on the button, disabled until the typed text matches
+
+Classes: sd-actions, sd-btn, sd-btn-ghost, sd-confirm, sd-confirm-phrase, sd-dialog, sd-dialog-body, sd-dialog-foot, sd-dialog-head, sd-dialog-sm, sd-field, sd-field-label
+
+JS: init() from signal-design/js wires data-sd-open · data-sd-confirm · data-sd-confirm-input · data-sd-close · data-sd-confirm-action.
+
+```html
+<div class="sd-actions">
+  <button class="sd-btn" data-tone="danger" data-sd-open="demo-confirm">Delete cluster</button>
+</div>
+
+<dialog class="sd-dialog sd-dialog-sm sd-confirm" id="demo-confirm" data-sd-confirm="prod-cluster" aria-labelledby="demo-confirm-h">
+  <header class="sd-dialog-head"><span id="demo-confirm-h">Delete cluster?</span></header>
+  <div class="sd-dialog-body">
+    <div class="sd-field">
+      <label class="sd-field-label" for="demo-confirm-input">Type <code class="sd-confirm-phrase">prod-cluster</code> to confirm</label>
+      <input id="demo-confirm-input" data-sd-confirm-input="" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+  <footer class="sd-dialog-foot"><button class="sd-btn sd-btn-ghost" data-sd-close="">Cancel</button><button class="sd-btn" data-tone="danger" data-sd-confirm-action="" data-sd-close="delete" disabled="">Delete cluster</button></footer>
+</dialog>
+```
+
+## Navigation / Profile card
+
+sd-profile has no frame: it sits in an sd-hovercard (React HoverCard content) or an sd-dialog-body · -head (sd-avatar-xl, -name in the person's --who, -status emoji then text) · -section + -label (caps) over -about (plain text, wraps) or -groups (sd-avatar-sm + name) · -actions (Message primary, Call) · leave out a section that has nothing in it
+
+Classes: sd-avatar, sd-avatar-sm, sd-avatar-xl, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-primary, sd-btn-sm, sd-dialog, sd-dialog-body, sd-dialog-head, sd-dialog-sm, sd-hovercard, sd-profile, sd-profile-about, sd-profile-actions, sd-profile-groups, sd-profile-head, sd-profile-label, sd-profile-name, sd-profile-section, sd-profile-status
+
+JS: init() from signal-design/js wires data-sd-open · data-sd-close.
+
+```html
+<div class="grid gap-6 sm:grid-cols-2 items-start">
+  <div class="sd-hovercard" role="group" aria-label="Maya" style="position: static; animation: none; width: auto">
+    <div class="sd-profile" style="--who: var(--sd-extra)">
+      <header class="sd-profile-head">
+        <span class="sd-avatar sd-avatar-xl" data-tone="extra">MA</span>
+        <div><h3 class="sd-profile-name">Maya</h3><p class="sd-profile-status"><span aria-hidden="true">🌮</span> planning brunch</p></div>
+      </header>
+      <section class="sd-profile-section">
+        <h4 class="sd-profile-label">About</h4>
+        <p class="sd-profile-about">Climber, bad cook, good eater. Ask me about Thai food.</p>
+      </section>
+      <section class="sd-profile-section">
+        <h4 class="sd-profile-label">Groups you share</h4>
+        <ul class="sd-profile-groups">
+          <li><span class="sd-avatar sd-avatar-sm">WC</span><span>Weekend Crew</span></li>
+          <li><span class="sd-avatar sd-avatar-sm">TC</span><span>Town Council</span></li>
+        </ul>
+      </section>
+      <div class="sd-profile-actions"><button class="sd-btn sd-btn-primary sd-btn-sm">Message</button><button class="sd-btn sd-btn-sm">Call</button></div>
+    </div>
+  </div>
+  <div class="grid gap-3 content-start">
+    <button class="sd-btn" data-sd-open="demo-profile">Open profile dialog</button>
+    <dialog class="sd-dialog sd-dialog-sm" id="demo-profile" aria-labelledby="demo-profile-h">
+      <header class="sd-dialog-head"><span id="demo-profile-h">Profile</span><button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" data-sd-close="" aria-label="Close">×</button></header>
+      <div class="sd-dialog-body">
+        <div class="sd-profile" style="--who: var(--sd-extra)">
+          <header class="sd-profile-head">
+            <span class="sd-avatar sd-avatar-xl" data-tone="extra">MA</span>
+            <div><h3 class="sd-profile-name">Maya</h3><p class="sd-profile-status"><span aria-hidden="true">🌮</span> planning brunch</p></div>
+          </header>
+          <section class="sd-profile-section">
+            <h4 class="sd-profile-label">About</h4>
+            <p class="sd-profile-about">Climber, bad cook, good eater. Ask me about Thai food.</p>
+          </section>
+          <section class="sd-profile-section">
+            <h4 class="sd-profile-label">Groups you share</h4>
+            <ul class="sd-profile-groups">
+              <li><span class="sd-avatar sd-avatar-sm">WC</span><span>Weekend Crew</span></li>
+              <li><span class="sd-avatar sd-avatar-sm">TC</span><span>Town Council</span></li>
+            </ul>
+          </section>
+          <div class="sd-profile-actions"><button class="sd-btn sd-btn-primary">Message</button><button class="sd-btn">Call</button></div>
+        </div>
+      </div>
+    </dialog>
+  </div>
+</div>
 ```
 
 ## Navigation / Command palette and shortcuts
@@ -1720,6 +1792,149 @@ JS: init() from signal-design/js wires data-sd-open · data-sd-key · data-sd-pa
     </dl>
   </div>
 </dialog>
+```
+
+## Navigation / Outline
+
+sd-tree · sd-tree-group · sd-tree-row with --level · sd-tree-toggle · sd-tree-label · sd-tree-meta · a branch carries aria-expanded, the chosen item aria-selected
+
+Classes: sd-tree, sd-tree-group, sd-tree-label, sd-tree-meta, sd-tree-row, sd-tree-toggle
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="grid max-w-[24rem] bg-surface py-2" id="tree-demo">
+  <ul class="sd-tree" role="tree" aria-label="Manuscript">
+    <li role="treeitem" aria-level="1" aria-expanded="true" aria-selected="false" tabindex="0">
+      <div class="sd-tree-row" style="--level: 0">
+        <span class="sd-tree-toggle" aria-hidden="true"></span>
+        <span class="sd-tree-label">Part one</span>
+        <span class="sd-tree-meta">3</span>
+      </div>
+      <ul class="sd-tree-group" role="group">
+        <li role="treeitem" aria-level="2" aria-selected="true" tabindex="-1">
+          <div class="sd-tree-row" style="--level: 1">
+            <span class="sd-tree-toggle" data-leaf="" aria-hidden="true"></span>
+            <span class="sd-tree-label">The harbour</span>
+          </div>
+        </li>
+        <li role="treeitem" aria-level="2" aria-selected="false" tabindex="-1">
+          <div class="sd-tree-row" style="--level: 1">
+            <span class="sd-tree-toggle" data-leaf="" aria-hidden="true"></span>
+            <span class="sd-tree-label">The long way round</span>
+          </div>
+        </li>
+        <li role="treeitem" aria-level="2" aria-selected="false" tabindex="-1">
+          <div class="sd-tree-row" style="--level: 1">
+            <span class="sd-tree-toggle" data-leaf="" aria-hidden="true"></span>
+            <span class="sd-tree-label">Forty drafts</span>
+          </div>
+        </li>
+      </ul>
+    </li>
+    <li role="treeitem" aria-level="1" aria-expanded="false" aria-selected="false" tabindex="-1">
+      <div class="sd-tree-row" style="--level: 0">
+        <span class="sd-tree-toggle" aria-hidden="true"></span>
+        <span class="sd-tree-label">Part two</span>
+        <span class="sd-tree-meta">2</span>
+      </div>
+      <ul class="sd-tree-group" role="group" hidden="">
+        <li role="treeitem" aria-level="2" aria-selected="false" tabindex="-1">
+          <div class="sd-tree-row" style="--level: 1">
+            <span class="sd-tree-toggle" data-leaf="" aria-hidden="true"></span>
+            <span class="sd-tree-label">Lisbon</span>
+          </div>
+        </li>
+        <li role="treeitem" aria-level="2" aria-selected="false" tabindex="-1">
+          <div class="sd-tree-row" style="--level: 1">
+            <span class="sd-tree-toggle" data-leaf="" aria-hidden="true"></span>
+            <span class="sd-tree-label">The ferry</span>
+          </div>
+        </li>
+      </ul>
+    </li>
+    <li role="treeitem" aria-level="1" aria-selected="false" tabindex="-1">
+      <div class="sd-tree-row" style="--level: 0">
+        <span class="sd-tree-toggle" data-leaf="" aria-hidden="true"></span>
+        <span class="sd-tree-label">Notes</span>
+      </div>
+    </li>
+  </ul>
+</div>
+```
+
+## Navigation / Row actions
+
+A tree item cannot hold buttons, so each action is a key on the item and aria-keyshortcuts lists them. The buttons in sd-tree-actions are a convenience for the pointer: hidden from assistive technology, out of the tab order, and shown on hover, focus and selection. sd-tree-actions · aria-keyshortcuts on the item · tabindex="-1" and aria-hidden on the pointer buttons
+
+Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-tree, sd-tree-actions, sd-tree-label, sd-tree-row, sd-tree-toggle
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="grid max-w-[24rem] bg-surface py-2">
+  <ul class="sd-tree" role="tree" aria-label="Chapters">
+    <li role="treeitem" aria-level="1" aria-selected="true" aria-keyshortcuts="F2 Delete" tabindex="0">
+      <div class="sd-tree-row" style="--level: 0">
+        <span class="sd-tree-toggle" data-leaf="" aria-hidden="true"></span>
+        <span class="sd-tree-label">The harbour</span>
+        <span class="sd-tree-actions" aria-hidden="true">
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" tabindex="-1" title="Rename (F2)" aria-label="Rename">✎</button>
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-tone="danger" tabindex="-1" title="Delete (Delete)" aria-label="Delete">×</button>
+        </span>
+      </div>
+    </li>
+    <li role="treeitem" aria-level="1" aria-selected="false" aria-keyshortcuts="F2 Delete" tabindex="-1">
+      <div class="sd-tree-row" style="--level: 0">
+        <span class="sd-tree-toggle" data-leaf="" aria-hidden="true"></span>
+        <span class="sd-tree-label">The long way round</span>
+        <span class="sd-tree-actions" aria-hidden="true">
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" tabindex="-1" title="Rename (F2)" aria-label="Rename">✎</button>
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-tone="danger" tabindex="-1" title="Delete (Delete)" aria-label="Delete">×</button>
+        </span>
+      </div>
+    </li>
+  </ul>
+</div>
+```
+
+## Navigation / Disabled and drop targets
+
+A disabled item keeps its place and takes no focus or click. While a row is dragged, the row under the pointer shows where it lands: data-drop="before", "after" or "inside". aria-disabled="true" · data-drop · data-dragging fades the row being dragged
+
+Classes: sd-tree, sd-tree-label, sd-tree-row, sd-tree-toggle
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="grid max-w-[24rem] bg-surface py-2">
+  <ul class="sd-tree" role="tree" aria-label="States">
+    <li role="treeitem" aria-level="1" aria-selected="false" aria-disabled="true" tabindex="-1">
+      <div class="sd-tree-row" style="--level: 0">
+        <span class="sd-tree-toggle" data-leaf="" aria-hidden="true"></span>
+        <span class="sd-tree-label">Locked chapter</span>
+      </div>
+    </li>
+    <li role="treeitem" aria-level="1" aria-selected="false" tabindex="0">
+      <div class="sd-tree-row" style="--level: 0" data-drop="before">
+        <span class="sd-tree-toggle" data-leaf="" aria-hidden="true"></span>
+        <span class="sd-tree-label">Drop before</span>
+      </div>
+    </li>
+    <li role="treeitem" aria-level="1" aria-selected="false" tabindex="-1">
+      <div class="sd-tree-row" style="--level: 0" data-drop="inside">
+        <span class="sd-tree-toggle" data-leaf="" aria-hidden="true"></span>
+        <span class="sd-tree-label">Drop inside</span>
+      </div>
+    </li>
+    <li role="treeitem" aria-level="1" aria-selected="false" tabindex="-1">
+      <div class="sd-tree-row" style="--level: 0" data-drop="after">
+        <span class="sd-tree-toggle" data-leaf="" aria-hidden="true"></span>
+        <span class="sd-tree-label">Drop after</span>
+      </div>
+    </li>
+  </ul>
+</div>
 ```
 
 ## Status / Markers, badges, chips, pill
@@ -2318,18 +2533,6 @@ JS: init() from signal-design/js wires data-sd-copy.
       </div>
 ```
 
-## Data / JSON viewer
-
-sd-json + mountJson(root, data) · expandDepth · set() · expandAll() · collapseAll() · React JsonView
-
-Classes: sd-json
-
-JS: Call mountJson(root, data) from signal-design/js; init() does not mount it.
-
-```html
-<div class="sd-json" data-sd-json="" id="json-demo"></div>
-```
-
 ## Data / Key-value list with long keys
 
 sd-kv keys are small caps · sd-kv-plain keys are sentence case and truncate with an ellipsis
@@ -2349,6 +2552,41 @@ No JS needed: the HTML works with the CSS alone.
     <dt>Region</dt><dd>eu-west</dd>
   </dl>
 </div>
+```
+
+## Data / Snippet
+
+One copyable line for a command, SHA, URL or token. The prompt stays out of a selection, and a line longer than the box scrolls instead of being cut. sd-snippet-inline fits it into a sentence.
+
+Classes: sd-btn, sd-btn-ghost, sd-btn-sm, sd-snippet, sd-snippet-copy, sd-snippet-inline, sd-snippet-prompt, sd-snippet-text, sd-stack
+
+JS: init() from signal-design/js wires data-sd-copy.
+
+```html
+<div class="sd-stack">
+  <div class="sd-snippet">
+    <span class="sd-snippet-prompt" aria-hidden="true">$</span>
+    <code class="sd-snippet-text" id="snippet-install" tabindex="0">pnpm add github:Medalink/signal-design</code>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy" data-sd-copy="#snippet-install">Copy</button>
+  </div>
+  <div class="sd-snippet">
+    <code class="sd-snippet-text" id="snippet-url" tabindex="0">https://github.com/Medalink/signal-design/commit/7984441</code>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy" data-sd-copy="#snippet-url">Copy</button>
+  </div>
+  <p>Built from <span class="sd-snippet sd-snippet-inline"><code class="sd-snippet-text" id="snippet-sha" tabindex="0">7984441</code><button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy" data-sd-copy="#snippet-sha">Copy</button></span> on main.</p>
+</div>
+```
+
+## Data / JSON viewer
+
+sd-json + mountJson(root, data) · expandDepth · set() · expandAll() · collapseAll() · React JsonView
+
+Classes: sd-json
+
+JS: Call mountJson(root, data) from signal-design/js; init() does not mount it.
+
+```html
+<div class="sd-json" data-sd-json="" id="json-demo"></div>
 ```
 
 ## Data / Rows, marker, expand
@@ -2539,9 +2777,9 @@ createChart(canvas, {
 
 ## Data / Square charts
 
-sd-heatmap + --v · sd-waffle + data-s · sd-key · sd-uptime + data-state · sd-meter + --value|--target|--warn|--crit · sd-weighted + --weight and data-state. CSS only.
+sd-heatmap + --v · sd-waffle + data-s · sd-key · sd-uptime + data-state · sd-meter + --value|--target|--warn|--crit. CSS only.
 
-Classes: sd-heatmap, sd-heatmap-key, sd-key, sd-label, sd-meter, sd-subtle, sd-uptime, sd-waffle, sd-weighted
+Classes: sd-heatmap, sd-heatmap-key, sd-key, sd-label, sd-meter, sd-subtle, sd-uptime, sd-waffle
 
 No JS needed: the HTML works with the CSS alone.
 
@@ -2559,12 +2797,6 @@ No JS needed: the HTML works with the CSS alone.
   <div class="grid gap-2">
     <div class="flex justify-between text-sm"><span>api</span><span class="sd-subtle">99.58%</span></div>
     <div class="sd-uptime" id="demo-uptime"></div>
-  </div>
-  <div class="grid gap-2">
-    <div class="flex justify-between text-sm"><span>Manuscript</span><span class="sd-subtle">41,200 of 80,000 words</span></div>
-    <div class="sd-weighted" id="demo-weighted" role="img" aria-label="Manuscript: 41,200 of 80,000 words drafted, chapter 4 in progress, 18,800 planned">
-      <i data-state="drafted" style="--weight: 12000" title="Part one · 12,000 words"></i><i data-state="drafted" style="--weight: 18000" title="Part two · 18,000 words"></i><i data-state="current" style="--weight: 11200" title="Chapter 4 · 11,200 words so far"></i><i data-state="planned" style="--weight: 18800" title="Part four · 18,800 words planned"></i><i data-state="open" style="--weight: 20000" title="20,000 words to the goal"></i>
-    </div>
   </div>
   <div class="grid gap-2">
     <div class="flex justify-between text-sm"><span>Memory</span><span class="sd-subtle">84% · target 75%</span></div>
@@ -2845,6 +3077,23 @@ formatValue(250000, "Mbps");  // 250 Gbps
 formatValue(0.5, "Mbps");     // 500 Kbps
 formatValue(1200000, "Mbps"); // 1.20 Tbps
 formatValue(12.3, " ms");     // 12.3 ms
+```
+
+## Data / Weighted bar
+
+sd-weighted + --weight per segment · data-state="drafted|current|planned|open" · give the bar role="img" and an aria-label that says the totals. CSS only.
+
+Classes: sd-subtle, sd-weighted
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="grid gap-2">
+  <div class="flex justify-between text-sm"><span>Manuscript</span><span class="sd-subtle">41,200 of 80,000 words</span></div>
+  <div class="sd-weighted" id="demo-weighted" role="img" aria-label="Manuscript: 41,200 of 80,000 words drafted, chapter 4 in progress, 18,800 planned">
+    <i data-state="drafted" style="--weight: 12000" title="Part one · 12,000 words"></i><i data-state="drafted" style="--weight: 18000" title="Part two · 18,000 words"></i><i data-state="current" style="--weight: 11200" title="Chapter 4 · 11,200 words so far"></i><i data-state="planned" style="--weight: 18800" title="Part four · 18,800 words planned"></i><i data-state="open" style="--weight: 20000" title="20,000 words to the goal"></i>
+  </div>
+</div>
 ```
 
 ## Data / Timeline
@@ -3685,31 +3934,6 @@ No JS needed: the HTML works with the CSS alone.
       </div>
 ```
 
-## Conversation / Spoilers
-
-sd-spoiler around one inner span · role="button" tabindex="0" aria-roledescription="spoiler" · aria-expanded (state) · aria-label="Spoiler" while closed · data-sd-spoiler · fires sd:spoiler · closed text is out of selection, find, and screen readers · plain inline content only
-
-Classes: sd-message, sd-message-author, sd-message-body, sd-message-text, sd-message-time, sd-spoiler
-
-JS: init() from signal-design/js wires data-sd-spoiler.
-
-```html
-<div class="border border-line pb-3" style="--sd-feed-bg: var(--sd-surface); background: var(--sd-surface)">
-  <article class="sd-message" style="--who: var(--sd-extra)">
-    <time class="sd-message-time" datetime="11:20">11:20</time>
-    <div class="sd-message-body">
-      <div class="sd-message-text"><b class="sd-message-author">Alex</b>Finished the season last night and the ending is <span class="sd-spoiler" role="button" tabindex="0" aria-roledescription="spoiler" aria-expanded="false" aria-label="Spoiler" data-sd-spoiler=""><span>the lighthouse burns down 🔥 and nobody is surprised</span></span>, so read on at your own risk.</div>
-    </div>
-  </article>
-  <article class="sd-message" style="--who: var(--sd-accent)">
-    <time class="sd-message-time" datetime="11:21">11:21</time>
-    <div class="sd-message-body">
-      <div class="sd-message-text"><b class="sd-message-author">Taylor</b>Open, it reads as plain text on a faint fill, so you can still see what was hidden: <span class="sd-spoiler" role="button" tabindex="0" aria-roledescription="spoiler" aria-expanded="true" data-sd-spoiler=""><span>the butler did it</span></span>.</div>
-    </div>
-  </article>
-</div>
-```
-
 ## Conversation / Message states and selection
 
 --who (author or role color, user data) · data-own · data-selected + a real checkbox · data-editing + sd-message-edit · fills --sd-mention-fill and --sd-current-fill
@@ -3758,6 +3982,69 @@ No JS needed: the HTML works with the CSS alone.
     <div class="sd-message-body">
       <div class="sd-message-text"><b class="sd-message-author">Jane</b>Failed wins over every other edge, even while you reply to it.</div>
       <div class="sd-message-status">Not sent · <button class="sd-btn sd-btn-link">Retry</button></div>
+    </div>
+  </article>
+</div>
+```
+
+## Conversation / Message in a narrow column
+
+sd-message-body shrinks with the message, whatever it holds · sd-message-head > b and sd-message-ref > b truncate with an ellipsis (60% and 40% of the row at most), also when the author is a button or a inside the b · sd-message-author wraps with the text
+
+Classes: sd-badge, sd-message, sd-message-author, sd-message-body, sd-message-head, sd-message-ref, sd-message-ref-mark, sd-message-text, sd-message-time
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="border border-line py-3" style="width: 20rem; max-width: 100%; background: var(--sd-surface)">
+  <article class="sd-message" data-reply="" style="--who: var(--sd-extra)">
+    <span class="sd-message-ref-mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 2.5 6.5 6 10"></path><path d="M3.5 6.5h5.5a4.5 4.5 0 0 1 4.5 4.5v2"></path></svg></span>
+    <button class="sd-message-ref"><b>anotherunbrokenauthornamewithnospacesatall</b><span>The quoted text keeps the rest of the line.</span></button>
+    <time class="sd-message-time">12:30</time>
+    <div class="sd-message-body">
+      <header class="sd-message-head"><b>anunbrokenauthornamewithnospacestowrapatall</b><span class="sd-badge">Lead</span></header>
+      <div class="sd-message-text">The body column is <code>minmax(0, 1fr)</code>, so a long name cannot widen the row past its container. Names in the head and in a quote cut off with an ellipsis.</div>
+    </div>
+  </article>
+  <article class="sd-message" style="--who: var(--sd-warning)">
+    <time class="sd-message-time">12:31</time>
+    <div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">yetanotherunbrokenauthornamewithnospaces</b>An inline author wraps with the text.</div></div>
+  </article>
+</div>
+
+<div class="border border-line py-3" id="demo-narrow-button-author" style="width: 20rem; max-width: 100%; background: var(--sd-surface)">
+  <article class="sd-message" data-reply="" style="--who: var(--sd-extra)">
+    <span class="sd-message-ref-mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 2.5 6.5 6 10"></path><path d="M3.5 6.5h5.5a4.5 4.5 0 0 1 4.5 4.5v2"></path></svg></span>
+    <div class="sd-message-ref"><b><a href="#conversation">anotherunbrokenauthornamewithnospacesatall</a></b><span>A clickable author is cut off the same way.</span></div>
+    <time class="sd-message-time">12:30</time>
+    <div class="sd-message-body">
+      <header class="sd-message-head"><b><button type="button">anunbrokenauthornamewithnospacestowrapatall</button></b><span class="sd-badge">Lead</span></header>
+      <div class="sd-message-text">The author is a button in the head and a link in the quote.</div>
+    </div>
+  </article>
+</div>
+```
+
+## Conversation / Spoilers
+
+sd-spoiler around one inner span · role="button" tabindex="0" aria-roledescription="spoiler" · aria-expanded (state) · aria-label="Spoiler" while closed · data-sd-spoiler · fires sd:spoiler · closed text is out of selection, find, and screen readers · plain inline content only
+
+Classes: sd-message, sd-message-author, sd-message-body, sd-message-text, sd-message-time, sd-spoiler
+
+JS: init() from signal-design/js wires data-sd-spoiler.
+
+```html
+<div class="border border-line pb-3" style="--sd-feed-bg: var(--sd-surface); background: var(--sd-surface)">
+  <article class="sd-message" style="--who: var(--sd-extra)">
+    <time class="sd-message-time" datetime="11:20">11:20</time>
+    <div class="sd-message-body">
+      <div class="sd-message-text"><b class="sd-message-author">Alex</b>Finished the season last night and the ending is <span class="sd-spoiler" role="button" tabindex="0" aria-roledescription="spoiler" aria-expanded="false" aria-label="Spoiler" data-sd-spoiler=""><span>the lighthouse burns down 🔥 and nobody is surprised</span></span>, so read on at your own risk.</div>
+    </div>
+  </article>
+  <article class="sd-message" style="--who: var(--sd-accent)">
+    <time class="sd-message-time" datetime="11:21">11:21</time>
+    <div class="sd-message-body">
+      <div class="sd-message-text"><b class="sd-message-author">Taylor</b>Open, it reads as plain text on a faint fill, so you can still see what was hidden: <span class="sd-spoiler" role="button" tabindex="0" aria-roledescription="spoiler" aria-expanded="true" data-sd-spoiler=""><span>the butler did it</span></span>.</div>
     </div>
   </article>
 </div>
@@ -3828,44 +4115,6 @@ JS: init() from signal-design/js wires data-sd-autogrow · data-sd-enter-submit.
       </form>
     </div>
   </section>
-</div>
-```
-
-## Conversation / Message in a narrow column
-
-sd-message-body shrinks with the message, whatever it holds · sd-message-head > b and sd-message-ref > b truncate with an ellipsis (60% and 40% of the row at most), also when the author is a button or a inside the b · sd-message-author wraps with the text
-
-Classes: sd-badge, sd-message, sd-message-author, sd-message-body, sd-message-head, sd-message-ref, sd-message-ref-mark, sd-message-text, sd-message-time
-
-No JS needed: the HTML works with the CSS alone.
-
-```html
-<div class="border border-line py-3" style="width: 20rem; max-width: 100%; background: var(--sd-surface)">
-  <article class="sd-message" data-reply="" style="--who: var(--sd-extra)">
-    <span class="sd-message-ref-mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 2.5 6.5 6 10"></path><path d="M3.5 6.5h5.5a4.5 4.5 0 0 1 4.5 4.5v2"></path></svg></span>
-    <button class="sd-message-ref"><b>anotherunbrokenauthornamewithnospacesatall</b><span>The quoted text keeps the rest of the line.</span></button>
-    <time class="sd-message-time">12:30</time>
-    <div class="sd-message-body">
-      <header class="sd-message-head"><b>anunbrokenauthornamewithnospacestowrapatall</b><span class="sd-badge">Lead</span></header>
-      <div class="sd-message-text">The body column is <code>minmax(0, 1fr)</code>, so a long name cannot widen the row past its container. Names in the head and in a quote cut off with an ellipsis.</div>
-    </div>
-  </article>
-  <article class="sd-message" style="--who: var(--sd-warning)">
-    <time class="sd-message-time">12:31</time>
-    <div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">yetanotherunbrokenauthornamewithnospaces</b>An inline author wraps with the text.</div></div>
-  </article>
-</div>
-
-<div class="border border-line py-3" id="demo-narrow-button-author" style="width: 20rem; max-width: 100%; background: var(--sd-surface)">
-  <article class="sd-message" data-reply="" style="--who: var(--sd-extra)">
-    <span class="sd-message-ref-mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 2.5 6.5 6 10"></path><path d="M3.5 6.5h5.5a4.5 4.5 0 0 1 4.5 4.5v2"></path></svg></span>
-    <div class="sd-message-ref"><b><a href="#conversation">anotherunbrokenauthornamewithnospacesatall</a></b><span>A clickable author is cut off the same way.</span></div>
-    <time class="sd-message-time">12:30</time>
-    <div class="sd-message-body">
-      <header class="sd-message-head"><b><button type="button">anunbrokenauthornamewithnospacestowrapatall</button></b><span class="sd-badge">Lead</span></header>
-      <div class="sd-message-text">The author is a button in the head and a link in the quote.</div>
-    </div>
-  </article>
 </div>
 ```
 
@@ -4138,6 +4387,42 @@ No JS needed: the HTML works with the CSS alone.
 </div>
 ```
 
+## Conversation / Roster
+
+sd-roster > sd-roster-group (one per role) · sd-roster-head (sticky, aria-expanded) + -label|-count · sd-roster-row + data-presence="online|offline|unresolved" + --who (an online name takes the color, an offline row is grey, no dot) · sd-badge at the row end (Agent) · sd-roster-avatar (data-unresolved) · sd-roster-sub inside -name is a mono second line (the ghost id under a private name) and makes the row 48px · sd-roster-more pages in the next 25 · set --sd-ring to the panel color
+
+Classes: sd-avatar, sd-avatar-sm, sd-badge, sd-roster, sd-roster-avatar, sd-roster-count, sd-roster-group, sd-roster-head, sd-roster-label, sd-roster-more, sd-roster-name, sd-roster-row, sd-roster-sub
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="border border-line" style="width: 18rem; max-width: 100%; max-height: 22rem; overflow-y: auto; --sd-ring: var(--sd-surface); background: var(--sd-surface)">
+  <div class="sd-roster">
+    <section class="sd-roster-group">
+      <h3 class="sd-roster-head"><button aria-expanded="true"><span class="sd-roster-label">Admins</span><span class="sd-roster-count"><b>1</b> / 2</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></button></h3>
+      <ul>
+        <li><button class="sd-roster-row" data-presence="online" style="--who: var(--sd-extra)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">AL</span></span><span class="sd-roster-name">Alex</span></button></li>
+        <li><button class="sd-roster-row" data-presence="offline"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">TP</span></span><span class="sd-roster-name">Taylor</span></button></li>
+      </ul>
+    </section>
+    <section class="sd-roster-group">
+      <h3 class="sd-roster-head"><button aria-expanded="true"><span class="sd-roster-label">Members</span><span class="sd-roster-count"><b>212</b> / 788</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></button></h3>
+      <ul>
+        <li><button class="sd-roster-row" data-presence="online" style="--who: var(--sd-success)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="success">JD</span></span><span class="sd-roster-name">Jane</span></button></li>
+        <li><button class="sd-roster-row" data-presence="online" style="--who: var(--sd-extra)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">BE</span></span><span class="sd-roster-name">Ben (climbing)<span class="sd-roster-sub">Bv6yLr8S</span></span></button></li>
+        <li><button class="sd-roster-row" data-presence="online" style="--who: var(--sd-warning)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="warning">SK</span></span><span class="sd-roster-name">Sam</span></button></li>
+        <li><button class="sd-roster-row" data-presence="online" style="--who: var(--sd-pending)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="pending">SC</span></span><span class="sd-roster-name">Scout</span><span class="sd-badge">Agent</span></button></li>
+        <li><button class="sd-roster-row" data-presence="unresolved"><span class="sd-roster-avatar" data-unresolved="">7F</span><span class="sd-roster-name">7f3a…c21e</span></button></li>
+      </ul>
+      <button class="sd-roster-more">Show 25 more<span>785 hidden</span></button>
+    </section>
+    <section class="sd-roster-group">
+      <h3 class="sd-roster-head"><button aria-expanded="false"><span class="sd-roster-label">Guests</span><span class="sd-roster-count"><b>3</b> / 40</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></button></h3>
+    </section>
+  </div>
+</div>
+```
+
 ## Conversation / Activity
 
 sd-activity = sd-tabs + sd-tabpanels of sd-item rows · sd-item-mark (24px box: @, an icon, or an emoji) · title is <b class="sd-message-author"> in --who + the action · sd-item-sub "group › #channel" · sd-item-end <time> in mono · data-unread = pending-tone square at the left edge (add an sd-sr-only "Unread" for assistive tech)
@@ -4201,101 +4486,6 @@ No JS needed: the HTML works with the CSS alone.
 <div class="border border-line max-w-[26rem] sd-activity" style="background: var(--sd-surface)" aria-label="Saved">
   <a class="sd-item" href="#conversation"><span class="sd-item-mark" aria-hidden="true"><svg class="sd-icon" data-icon="bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M8.3 4L15.7 4Q17 4 17 5.3L17 18.7Q17 20 15.98 19.19L13.02 16.81Q12 16 10.98 16.81L8.02 19.19Q7 20 7 18.7L7 5.3Q7 4 8.3 4Z" fill="currentColor" fill-opacity="0.16" stroke="none"></path><path d="M8.3 4L15.7 4Q17 4 17 5.3L17 18.7Q17 20 15.98 19.19L13.02 16.81Q12 16 10.98 16.81L8.02 19.19Q7 20 7 18.7L7 5.3Q7 4 8.3 4Z" vector-effect="non-scaling-stroke"></path></svg></span><span class="sd-item-body"><span class="sd-item-title"><b class="sd-message-author" style="--who: var(--sd-accent)">Maya</b>Bring the long tent stakes</span><span class="sd-item-sub">Weekend Crew › #general</span></span><span class="sd-item-end"><span class="sd-badge" data-tone="pending"><svg class="sd-icon" data-icon="clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M10.3 4L13.7 4Q15 4 15.92 4.92L19.08 8.08Q20 9 20 10.3L20 13.7Q20 15 19.08 15.92L15.92 19.08Q15 20 13.7 20L10.3 20Q9 20 8.08 19.08L4.92 15.92Q4 15 4 13.7L4 10.3Q4 9 4.92 8.08L8.08 4.92Q9 4 10.3 4Z" fill="currentColor" fill-opacity="0.16" stroke="none"></path><path d="M10.3 4L13.7 4Q15 4 15.92 4.92L19.08 8.08Q20 9 20 10.3L20 13.7Q20 15 19.08 15.92L15.92 19.08Q15 20 13.7 20L10.3 20Q9 20 8.08 19.08L4.92 15.92Q4 15 4 13.7L4 10.3Q4 9 4.92 8.08L8.08 4.92Q9 4 10.3 4ZM12 8L12 10.86Q12 12 13.14 12L14.5 12" vector-effect="non-scaling-stroke"></path></svg><time>8:00 PM</time></span></span></a>
   <a class="sd-item" href="#conversation"><span class="sd-item-mark" aria-hidden="true"><svg class="sd-icon" data-icon="bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M8.3 4L15.7 4Q17 4 17 5.3L17 18.7Q17 20 15.98 19.19L13.02 16.81Q12 16 10.98 16.81L8.02 19.19Q7 20 7 18.7L7 5.3Q7 4 8.3 4Z" fill="currentColor" fill-opacity="0.16" stroke="none"></path><path d="M8.3 4L15.7 4Q17 4 17 5.3L17 18.7Q17 20 15.98 19.19L13.02 16.81Q12 16 10.98 16.81L8.02 19.19Q7 20 7 18.7L7 5.3Q7 4 8.3 4Z" vector-effect="non-scaling-stroke"></path></svg></span><span class="sd-item-body"><span class="sd-item-title"><b class="sd-message-author" style="--who: var(--sd-success)">Leo</b>Ramen on 5th is open till 11</span><span class="sd-item-sub">Weekend Crew › #food-recs</span></span><span class="sd-item-end"><time>Oct 29</time></span></a>
-</div>
-```
-
-## Conversation / Roster
-
-sd-roster > sd-roster-group (one per role) · sd-roster-head (sticky, aria-expanded) + -label|-count · sd-roster-row + data-presence="online|offline|unresolved" + --who (an online name takes the color, an offline row is grey, no dot) · sd-badge at the row end (Agent) · sd-roster-avatar (data-unresolved) · sd-roster-sub inside -name is a mono second line (the ghost id under a private name) and makes the row 48px · sd-roster-more pages in the next 25 · set --sd-ring to the panel color
-
-Classes: sd-avatar, sd-avatar-sm, sd-badge, sd-roster, sd-roster-avatar, sd-roster-count, sd-roster-group, sd-roster-head, sd-roster-label, sd-roster-more, sd-roster-name, sd-roster-row, sd-roster-sub
-
-No JS needed: the HTML works with the CSS alone.
-
-```html
-<div class="border border-line" style="width: 18rem; max-width: 100%; max-height: 22rem; overflow-y: auto; --sd-ring: var(--sd-surface); background: var(--sd-surface)">
-  <div class="sd-roster">
-    <section class="sd-roster-group">
-      <h3 class="sd-roster-head"><button aria-expanded="true"><span class="sd-roster-label">Admins</span><span class="sd-roster-count"><b>1</b> / 2</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></button></h3>
-      <ul>
-        <li><button class="sd-roster-row" data-presence="online" style="--who: var(--sd-extra)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">AL</span></span><span class="sd-roster-name">Alex</span></button></li>
-        <li><button class="sd-roster-row" data-presence="offline"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">TP</span></span><span class="sd-roster-name">Taylor</span></button></li>
-      </ul>
-    </section>
-    <section class="sd-roster-group">
-      <h3 class="sd-roster-head"><button aria-expanded="true"><span class="sd-roster-label">Members</span><span class="sd-roster-count"><b>212</b> / 788</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></button></h3>
-      <ul>
-        <li><button class="sd-roster-row" data-presence="online" style="--who: var(--sd-success)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="success">JD</span></span><span class="sd-roster-name">Jane</span></button></li>
-        <li><button class="sd-roster-row" data-presence="online" style="--who: var(--sd-extra)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">BE</span></span><span class="sd-roster-name">Ben (climbing)<span class="sd-roster-sub">Bv6yLr8S</span></span></button></li>
-        <li><button class="sd-roster-row" data-presence="online" style="--who: var(--sd-warning)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="warning">SK</span></span><span class="sd-roster-name">Sam</span></button></li>
-        <li><button class="sd-roster-row" data-presence="online" style="--who: var(--sd-pending)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="pending">SC</span></span><span class="sd-roster-name">Scout</span><span class="sd-badge">Agent</span></button></li>
-        <li><button class="sd-roster-row" data-presence="unresolved"><span class="sd-roster-avatar" data-unresolved="">7F</span><span class="sd-roster-name">7f3a…c21e</span></button></li>
-      </ul>
-      <button class="sd-roster-more">Show 25 more<span>785 hidden</span></button>
-    </section>
-    <section class="sd-roster-group">
-      <h3 class="sd-roster-head"><button aria-expanded="false"><span class="sd-roster-label">Guests</span><span class="sd-roster-count"><b>3</b> / 40</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></button></h3>
-    </section>
-  </div>
-</div>
-```
-
-## Conversation / Profile card
-
-sd-profile has no frame: it sits in an sd-hovercard (React HoverCard content) or an sd-dialog-body · -head (sd-avatar-xl, -name in the person's --who, -status emoji then text) · -section + -label (caps) over -about (plain text, wraps) or -groups (sd-avatar-sm + name) · -actions (Message primary, Call) · leave out a section that has nothing in it
-
-Classes: sd-avatar, sd-avatar-sm, sd-avatar-xl, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-primary, sd-btn-sm, sd-dialog, sd-dialog-body, sd-dialog-head, sd-dialog-sm, sd-hovercard, sd-profile, sd-profile-about, sd-profile-actions, sd-profile-groups, sd-profile-head, sd-profile-label, sd-profile-name, sd-profile-section, sd-profile-status
-
-JS: init() from signal-design/js wires data-sd-open · data-sd-close.
-
-```html
-<div class="grid gap-6 sm:grid-cols-2 items-start">
-  <div class="sd-hovercard" role="group" aria-label="Maya" style="position: static; animation: none; width: auto">
-    <div class="sd-profile" style="--who: var(--sd-extra)">
-      <header class="sd-profile-head">
-        <span class="sd-avatar sd-avatar-xl" data-tone="extra">MA</span>
-        <div><h3 class="sd-profile-name">Maya</h3><p class="sd-profile-status"><span aria-hidden="true">🌮</span> planning brunch</p></div>
-      </header>
-      <section class="sd-profile-section">
-        <h4 class="sd-profile-label">About</h4>
-        <p class="sd-profile-about">Climber, bad cook, good eater. Ask me about Thai food.</p>
-      </section>
-      <section class="sd-profile-section">
-        <h4 class="sd-profile-label">Groups you share</h4>
-        <ul class="sd-profile-groups">
-          <li><span class="sd-avatar sd-avatar-sm">WC</span><span>Weekend Crew</span></li>
-          <li><span class="sd-avatar sd-avatar-sm">TC</span><span>Town Council</span></li>
-        </ul>
-      </section>
-      <div class="sd-profile-actions"><button class="sd-btn sd-btn-primary sd-btn-sm">Message</button><button class="sd-btn sd-btn-sm">Call</button></div>
-    </div>
-  </div>
-  <div class="grid gap-3 content-start">
-    <button class="sd-btn" data-sd-open="demo-profile">Open profile dialog</button>
-    <dialog class="sd-dialog sd-dialog-sm" id="demo-profile" aria-labelledby="demo-profile-h">
-      <header class="sd-dialog-head"><span id="demo-profile-h">Profile</span><button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" data-sd-close="" aria-label="Close">×</button></header>
-      <div class="sd-dialog-body">
-        <div class="sd-profile" style="--who: var(--sd-extra)">
-          <header class="sd-profile-head">
-            <span class="sd-avatar sd-avatar-xl" data-tone="extra">MA</span>
-            <div><h3 class="sd-profile-name">Maya</h3><p class="sd-profile-status"><span aria-hidden="true">🌮</span> planning brunch</p></div>
-          </header>
-          <section class="sd-profile-section">
-            <h4 class="sd-profile-label">About</h4>
-            <p class="sd-profile-about">Climber, bad cook, good eater. Ask me about Thai food.</p>
-          </section>
-          <section class="sd-profile-section">
-            <h4 class="sd-profile-label">Groups you share</h4>
-            <ul class="sd-profile-groups">
-              <li><span class="sd-avatar sd-avatar-sm">WC</span><span>Weekend Crew</span></li>
-              <li><span class="sd-avatar sd-avatar-sm">TC</span><span>Town Council</span></li>
-            </ul>
-          </section>
-          <div class="sd-profile-actions"><button class="sd-btn sd-btn-primary">Message</button><button class="sd-btn">Call</button></div>
-        </div>
-      </div>
-    </dialog>
-  </div>
 </div>
 ```
 
@@ -4841,6 +5031,167 @@ JS: init() from signal-design/js wires data-sd-shell.
     <div class="sd-sidebar-resize" role="separator" aria-orientation="vertical" aria-label="Resize demo sidebar" aria-controls="demo-resize-sidebar" aria-valuemin="160" aria-valuemax="360" aria-valuenow="240" tabindex="0" data-sd-shell="resize"></div>
   </div>
   <div class="flex-1 p-6 sd-subtle text-sm" style="background: var(--sd-shell-bg)">Drag the sidebar's edge, or focus it and press the arrow keys.</div>
+</div>
+```
+
+## Editor / Formatting toolbar
+
+sd-toolbar with role="toolbar" · sd-toolbar-group · sd-toolbar-sep · sd-toolbar-btn with aria-pressed for a toggle · sd-toolbar-end pushes the last part to the far side · one tab stop, arrows move between buttons
+
+Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-toolbar, sd-toolbar-btn, sd-toolbar-end, sd-toolbar-group, sd-toolbar-sep
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="sd-toolbar" role="toolbar" aria-label="Formatting" aria-orientation="horizontal" id="toolbar-demo">
+  <div class="sd-toolbar-group" role="group" aria-label="Text">
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Bold" tabindex="0">B</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="true" aria-label="Italic" tabindex="-1">I</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Underline" tabindex="-1">U</button>
+  </div>
+  <span class="sd-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+  <div class="sd-toolbar-group" role="group" aria-label="Block">
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="true" tabindex="-1">Text</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false" tabindex="-1">Heading 1</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false" tabindex="-1">Quote</button>
+  </div>
+  <span class="sd-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+  <div class="sd-toolbar-group" role="group" aria-label="History">
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-label="Undo" tabindex="-1">↶</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-label="Redo" disabled="" tabindex="-1">↷</button>
+  </div>
+  <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn sd-toolbar-end" tabindex="-1">Share</button>
+</div>
+```
+
+## Editor / Narrow container
+
+A toolbar wider than its container scrolls inside itself and keeps its buttons in one row. Fold the actions you choose to hide into ToolbarMore in React.
+
+Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-toolbar, sd-toolbar-btn, sd-toolbar-group, sd-toolbar-sep
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="max-w-[20rem]">
+  <div class="sd-toolbar" role="toolbar" aria-label="Narrow formatting" aria-orientation="horizontal">
+    <div class="sd-toolbar-group" role="group" aria-label="Text">
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Bold">B</button>
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Italic">I</button>
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Underline">U</button>
+    </div>
+    <span class="sd-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+    <div class="sd-toolbar-group" role="group" aria-label="Block">
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="true">Text</button>
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false">Heading 1</button>
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false">Heading 2</button>
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false">Quote</button>
+    </div>
+  </div>
+</div>
+```
+
+## Editor / Reading page
+
+sd-manuscript is the scroller on the canvas · sd-manuscript-page is one page at a reading measure · data-face="reading" sets it in Literata · --measure sets the width
+
+Classes: sd-manuscript, sd-manuscript-page
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="sd-manuscript">
+  <article class="sd-manuscript-page" data-face="reading" style="--measure: 38rem" tabindex="0" aria-label="Chapter one">
+    <h1>Chapter one</h1>
+    <p>The harbour woke before the town did. Boats knocked against the quay in the half dark, and somewhere above the roofs a gull tried the same two notes again.</p>
+    <p>She had written the first line forty times and kept none of them. This one stayed because it was <em>plain</em>: nothing in it asked to be <strong>admired</strong>.</p>
+    <blockquote>Every draft is a letter to someone who has not arrived yet.</blockquote>
+    <h2>The long way round</h2>
+    <p>By noon the fog had lifted from the water and left the far shore standing there as if it had been moved in the night.</p>
+    <ul>
+      <li>The ferry leaves at four.</li>
+      <li>The bakery closes at two.</li>
+    </ul>
+  </article>
+</div>
+```
+
+## Editor / Faces
+
+The page takes the interface face by default. data-face="mono" sets it in Source Code Pro for code and plain-text drafts.
+
+Classes: sd-manuscript, sd-manuscript-page
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="sd-manuscript">
+  <article class="sd-manuscript-page" style="--measure: 32rem" tabindex="0" aria-label="Interface face">
+    <h2>Interface face</h2>
+    <p>Notes for the editor: keep the opening short, and move the weather to the second paragraph.</p>
+  </article>
+</div>
+
+<div class="sd-manuscript">
+  <article class="sd-manuscript-page" data-face="mono" style="--measure: 32rem" tabindex="0" aria-label="Mono face">
+    <h2>Mono face</h2>
+    <p>const draft = chapters.filter((c) =&gt; c.status === "review");</p>
+  </article>
+</div>
+```
+
+## Editor / Status bar segments
+
+Facts about the document sit in the status bar, each set apart by its padding. A segment that does something is a button. data-tone colors the dot a segment carries, never its text.
+
+Classes: sd-dot, sd-statusbar, sd-statusbar-end, sd-statusbar-seg
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<footer class="sd-statusbar">
+  <span class="sd-statusbar-seg">1,284 words</span>
+  <span class="sd-statusbar-seg">Chapter 3 of 12</span>
+  <button type="button" class="sd-statusbar-seg">Jump to end</button>
+  <button type="button" class="sd-statusbar-seg" aria-pressed="true">Focus mode</button>
+  <span class="sd-statusbar-seg sd-statusbar-end"><span class="sd-dot" data-tone="success" aria-hidden="true"></span>Saved</span>
+</footer>
+```
+
+## Editor / Inline marks
+
+sd-mark with data-mark="comment | insert | delete | mention | entity | find | check" · aria-current is the open comment or current match · data-resolved is a settled comment · --who colors a mention
+
+Classes: sd-manuscript, sd-manuscript-page, sd-mark
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="sd-manuscript">
+  <article class="sd-manuscript-page" data-face="reading" style="--measure: 44rem" tabindex="0" aria-label="Inline marks">
+    <p>The <mark class="sd-mark" data-mark="comment" role="button" tabindex="0" aria-current="true">harbour woke before the town did</mark>. <mark class="sd-mark" data-mark="comment" role="button" tabindex="0">Boats knocked against the quay</mark> in the half dark, and the <mark class="sd-mark" data-mark="comment" data-resolved="">gull</mark> tried the same two notes again.</p>
+    <p>She wrote it <del class="sd-mark" data-mark="delete">forty times</del> <ins class="sd-mark" data-mark="insert">once more</ins> and sent it to <a class="sd-mark" data-mark="mention" style="--who: var(--sd-success)" href="#marks-inline">@Jane</a> in <span class="sd-mark" data-mark="entity" tabindex="0">Lisbon</span>.</p>
+    <p>A search for “quay” finds it twice: <mark class="sd-mark" data-mark="find" aria-current="true">quay</mark> at the harbour and again at the <mark class="sd-mark" data-mark="find">quay</mark> wall. The checker flags <span class="sd-mark" data-mark="check" aria-current="true">teh</span> and <span class="sd-mark" data-mark="check">alot</span>.</p>
+  </article>
+</div>
+```
+
+## Editor / Gutter markers
+
+A marker is a square in the page's side padding, level with the first line of its block. It carries what is attached to the block as a whole: comments and suggestions. sd-gutter-block · sd-gutter-marker with data-kind="comment | suggestion" · aria-current · data-resolved · data-side="start" on the block · aria-label names the marker
+
+Classes: sd-gutter-block, sd-gutter-marker, sd-manuscript, sd-manuscript-page
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="sd-manuscript">
+  <article class="sd-manuscript-page" data-face="reading" style="--measure: 44rem" tabindex="0" aria-label="Gutter markers">
+    <p class="sd-gutter-block">The harbour woke before the town did, and the boats knocked against the quay in the half dark. <button type="button" class="sd-gutter-marker" data-kind="comment" aria-current="true" aria-label="2 comments, open">2</button></p>
+    <p class="sd-gutter-block">She had written the first line forty times and kept none of them. <button type="button" class="sd-gutter-marker" data-kind="suggestion" aria-label="1 suggestion">1</button></p>
+    <p class="sd-gutter-block">By noon the fog had lifted from the water. <button type="button" class="sd-gutter-marker" data-kind="comment" data-resolved="" aria-label="1 comment, resolved">1</button></p>
+    <p class="sd-gutter-block" data-side="start">A marker can sit in the leading margin instead. <button type="button" class="sd-gutter-marker" data-kind="comment" aria-label="3 comments">3</button></p>
+  </article>
 </div>
 ```
 
@@ -5729,6 +6080,106 @@ const art = document.querySelector('.sd-ascii[data-tone="danger"]');
 mountAscii(art, piece, { at: 4 });
 ```
 
+## Effects / Scene
+
+A scene is a 16:9 frame laid out in 1920 by 1080 units. Everything inside sizes itself from --sd-u, one unit of that frame, so the same markup is a small preview here and a full 1080p source in OBS. sd-scene · sd-scene-copy · sd-scene-kicker · sd-scene-title · sd-scene-count · sd-scene-line · sd-scene-bar · sd-scene-label · sd-live · sd-stream-alert
+
+Classes: sd-actions, sd-btn, sd-btn-sm, sd-dot, sd-live, sd-scene, sd-scene-bar, sd-scene-bar-end, sd-scene-copy, sd-scene-count, sd-scene-kicker, sd-scene-label, sd-scene-label-kind, sd-scene-line, sd-scene-title, sd-stream-alert, sd-stream-alert-body, sd-stream-alert-detail, sd-stream-alert-kind, sd-stream-alert-name
+
+JS: init() from signal-design/js wires data-sd-timer · data-sd-latest.
+
+```html
+<div class="sd-actions" id="broadcast-scene-fire">
+  <button type="button" class="sd-btn sd-btn-sm" data-fire="follow"><span class="sd-dot" data-tone="extra"></span>Follow</button>
+  <button type="button" class="sd-btn sd-btn-sm" data-fire="sub"><span class="sd-dot" data-tone="success"></span>Sub</button>
+  <button type="button" class="sd-btn sd-btn-sm" data-fire="bits"><span class="sd-dot" data-tone="warning"></span>Bits</button>
+</div>
+
+<div class="max-w-[60rem]" role="img" aria-label="Starting soon scene: a countdown to going live, the latest follower and subscriber, and social handles">
+  <div class="sd-scene" id="broadcast-scene-start">
+    <div class="sd-scene-copy">
+      <span class="sd-scene-kicker"><span class="sd-live"></span>Stream starting</span>
+      <p class="sd-scene-title">Starting<br>soon</p>
+      <span class="sd-scene-count"><small>Live in</small><span data-sd-timer="300">05:00</span></span>
+      <p class="sd-scene-line">Tonight: <b>ranked to Diamond</b>, then viewer games</p>
+    </div>
+    <div class="sd-scene-bar">
+      <span class="sd-scene-label" data-tone="extra"><span class="sd-scene-label-kind">Follow</span><span data-sd-latest="follow">nightowl_42</span></span>
+      <span class="sd-scene-label" data-tone="success"><span class="sd-scene-label-kind">Sub</span><span data-sd-latest="sub">pixelmoth</span></span>
+      <span class="sd-scene-bar-end"><span><b>X</b>@medalink</span><span><b>YT</b>/medalink</span></span>
+    </div>
+    <div class="sd-stream-alert" hidden=""><div class="sd-stream-alert-body"><span class="sd-stream-alert-kind"></span><span class="sd-stream-alert-name"></span><span class="sd-stream-alert-detail"></span></div></div>
+  </div>
+</div>
+```
+
+## Effects / Game overlay
+
+Over game capture only the overlay pieces paint: data-clear on the scene makes its background transparent. The frame below sits on a flat panel where the game would be. data-clear · sd-scene-labels · sd-cam · sd-cam-feed · sd-cam-tag · sd-scene-goal · data-place="top" and data-size="big" on an alert
+
+Classes: sd-actions, sd-btn, sd-btn-sm, sd-cam, sd-cam-feed, sd-cam-tag, sd-cells, sd-dot, sd-live, sd-scene, sd-scene-goal, sd-scene-goal-head, sd-scene-label, sd-scene-label-kind, sd-scene-labels, sd-stream-alert, sd-stream-alert-body, sd-stream-alert-detail, sd-stream-alert-kind, sd-stream-alert-name
+
+JS: init() from signal-design/js wires data-sd-latest · data-sd-goal · data-sd-goal-value.
+
+```html
+<div class="sd-actions" id="broadcast-overlay-fire">
+  <button type="button" class="sd-btn sd-btn-sm" data-fire="follow"><span class="sd-dot" data-tone="extra"></span>Follow</button>
+  <button type="button" class="sd-btn sd-btn-sm" data-fire="sub"><span class="sd-dot" data-tone="success"></span>Sub</button>
+  <button type="button" class="sd-btn sd-btn-sm" data-fire="raid"><span class="sd-dot" data-tone="accent"></span>Raid</button>
+  <button type="button" class="sd-btn sd-btn-sm" data-fire="bits"><span class="sd-dot" data-tone="warning"></span>Bits</button>
+</div>
+
+<div class="max-w-[60rem] bg-surface" role="img" aria-label="In game overlay: latest events at the top right, a webcam frame, and a subscriber goal">
+  <div class="sd-scene" id="broadcast-scene-game" data-clear="">
+    <div class="sd-scene-labels">
+      <span class="sd-scene-label" data-tone="extra"><span class="sd-scene-label-kind">Follow</span><span data-sd-latest="follow">nightowl_42</span></span>
+      <span class="sd-scene-label" data-tone="success"><span class="sd-scene-label-kind">Sub</span><span data-sd-latest="sub">pixelmoth</span></span>
+    </div>
+    <div class="sd-cam">
+      <div class="sd-cam-feed"></div>
+      <div class="sd-cam-tag"><span>Medalink</span><span><span class="sd-live"></span>Live</span></div>
+    </div>
+    <div class="sd-scene-goal" style="left: calc(var(--sd-u) * 560); bottom: calc(var(--sd-u) * 40); width: calc(var(--sd-u) * 420)" data-sd-goal="sub" data-value="38" data-max="50">
+      <div class="sd-scene-goal-head"><span>Sub goal</span><b data-sd-goal-value="">38 / 50</b></div>
+      <div class="sd-cells"></div>
+    </div>
+    <div class="sd-stream-alert" data-place="top" hidden=""><div class="sd-stream-alert-body"><span class="sd-stream-alert-kind"></span><span class="sd-stream-alert-name"></span><span class="sd-stream-alert-detail"></span></div></div>
+  </div>
+</div>
+```
+
+## Effects / Credits
+
+A column of names rolls up, one tone per group. --duration sets how long one pass takes. sd-credits · sd-credits-roll · a section per group with data-tone
+
+Classes: sd-credits, sd-credits-roll, sd-live, sd-scene, sd-scene-bar, sd-scene-copy, sd-scene-kicker, sd-scene-label, sd-scene-label-kind, sd-scene-line, sd-scene-title
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="max-w-[60rem]" role="img" aria-label="Ending scene: a thank-you line beside rolling credits for raiders, subscribers, and new followers">
+  <div class="sd-scene" id="broadcast-scene-end">
+    <div class="sd-scene-copy">
+      <span class="sd-scene-kicker" data-tone="danger"><span class="sd-live"></span>Stream ending</span>
+      <p class="sd-scene-title" data-size="md">Thanks for<br>hanging out</p>
+      <p class="sd-scene-line" data-tone="accent">Raiding <b>tidepool</b> next. Stick around.</p>
+    </div>
+    <div class="sd-credits">
+      <div class="sd-credits-roll" style="--duration: 20s">
+        <section data-tone="accent"><h3>Raiders</h3><span>tidepool</span><span>northdial</span></section>
+        <section data-tone="success"><h3>Subs</h3><span>pixelmoth</span><span>byteharbor</span><span>fernlight</span></section>
+        <section data-tone="warning"><h3>Bits</h3><span>quietkey</span><span>hexagram</span></section>
+        <section data-tone="extra"><h3>New followers</h3><span>nightowl_42</span><span>lumen_fox</span><span>graywave</span></section>
+      </div>
+    </div>
+    <div class="sd-scene-bar">
+      <span class="sd-scene-label" data-tone="extra"><span class="sd-scene-label-kind">Followers today</span><span>+24</span></span>
+      <span class="sd-scene-label" data-tone="success"><span class="sd-scene-label-kind">Subs today</span><span>+6</span></span>
+    </div>
+  </div>
+</div>
+```
+
 ## Setup / Setup and attributes
 
 Call init() once after the DOM exists. Without it, no data-sd-* attribute does anything. Listeners are delegated, so later markup works. hotkeys() returns its off function. A framework that renders the state leaves the attribute out and sets ARIA and data-* itself.
@@ -5773,20 +6224,6 @@ setTheme("paper");                        // ink | graphite | paper | auto</code
 </div>
 ```
 
-## Setup / Design inspector
-
-A development panel that switches theme and font live and outlines what breaks Signal's rules (corners, shadows, type, primary, label, overflow, target) in place. It is opt-in: import { mountInspector } from "signal-design/dev", so apps that never import it ship none of it. Alt Shift I toggles it.
-
-Classes: sd-actions, sd-btn, sd-btn-sm
-
-No JS needed: the HTML works with the CSS alone.
-
-```html
-<div class="sd-actions">
-  <button class="sd-btn sd-btn-sm" id="demo-dev-inspector-toggle">Toggle inspector</button>
-</div>
-```
-
 ## Setup / Copy feedback
 
 Copy needs clipboard access. Without it (an insecure connection or a denied permission), a danger toast says "Copy unavailable. Select the line instead." and the text stays selectable. A successful copy says "Copied".
@@ -5799,29 +6236,6 @@ JS: init() from signal-design/js wires data-sd-copy.
 <div class="sd-code">
   <div class="sd-code-head">Command <button class="sd-btn sd-btn-sm sd-btn-ghost" data-sd-copy="#copy-command">Copy</button></div>
   <pre id="copy-command" tabindex="0"><code>npm test</code></pre>
-</div>
-```
-
-## Setup / Snippet
-
-One copyable line for a command, SHA, URL or token. The prompt stays out of a selection, and a line longer than the box scrolls instead of being cut. sd-snippet-inline fits it into a sentence.
-
-Classes: sd-btn, sd-btn-ghost, sd-btn-sm, sd-snippet, sd-snippet-copy, sd-snippet-inline, sd-snippet-prompt, sd-snippet-text, sd-stack
-
-JS: init() from signal-design/js wires data-sd-copy.
-
-```html
-<div class="sd-stack">
-  <div class="sd-snippet">
-    <span class="sd-snippet-prompt" aria-hidden="true">$</span>
-    <code class="sd-snippet-text" id="snippet-install" tabindex="0">pnpm add github:Medalink/signal-design</code>
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy" data-sd-copy="#snippet-install">Copy</button>
-  </div>
-  <div class="sd-snippet">
-    <code class="sd-snippet-text" id="snippet-url" tabindex="0">https://github.com/Medalink/signal-design/commit/7984441</code>
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy" data-sd-copy="#snippet-url">Copy</button>
-  </div>
-  <p>Built from <span class="sd-snippet sd-snippet-inline"><code class="sd-snippet-text" id="snippet-sha" tabindex="0">7984441</code><button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy" data-sd-copy="#snippet-sha">Copy</button></span> on main.</p>
 </div>
 ```
 
@@ -6070,4 +6484,18 @@ document.getElementById("feed-insert").onclick = () => {
   root.prepend(row);
   feed.afterUpdate();
 };
+```
+
+## Mounts / Design inspector
+
+A development panel that switches theme and font live and outlines what breaks Signal's rules (corners, shadows, type, primary, label, overflow, target) in place. It is opt-in: import { mountInspector } from "signal-design/dev", so apps that never import it ship none of it. Alt Shift I toggles it.
+
+Classes: sd-actions, sd-btn, sd-btn-sm
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="sd-actions">
+  <button class="sd-btn sd-btn-sm" id="demo-dev-inspector-toggle">Toggle inspector</button>
+</div>
 ```

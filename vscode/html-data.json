@@ -22,6 +22,22 @@
    "description": "Whole seconds remaining, written by mountCountdown. Progress uses an optional labeled role=progressbar child."
   },
   {
+   "name": "data-sd-latest",
+   "description": "On a text element inside an .sd-scene: mountStream writes the newest name of that alert kind (follow, sub, raid, bits) into it."
+  },
+  {
+   "name": "data-sd-timer",
+   "description": "On a text element inside an .sd-scene: mountStream counts it as mm:ss, down from the number of seconds, or up from 0 with \"up\"."
+  },
+  {
+   "name": "data-sd-goal",
+   "description": "On an .sd-scene-goal: the alert kind that lights one cell per event, with data-value of data-max cells. mountStream draws the cells."
+  },
+  {
+   "name": "data-sd-goal-value",
+   "description": "On a text element inside an .sd-scene-goal: mountStream writes \"value / max\" into it."
+  },
+  {
    "name": "data-sd-feed",
    "description": "Scrollable stable-ID rows controlled by an explicit mountFeed(root, options) call, not init()."
   },
