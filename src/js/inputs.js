@@ -6,7 +6,10 @@
  *             Backspace on an empty input removes the last; fires "change".
  * Number      <div class="sd-number" data-sd-number><button data-step="-1">−</button><input type="number"><button data-step="1">+</button></div>
  *             Steps by the input's step, within min and max; fires "change".
- * Sparkline   <span class="sd-spark" data-values="3 5 4 8 6 9"></span>
+ * Sparkline   <span class="sd-spark" data-values="3 5 4 8 6 9" data-min="0" data-max="10"></span>
+ *             Drawn from data-values, and again whenever data-values, data-min or data-max change (fewer than two
+ *             values clears it). The scale fits the values and always spans data-min to data-max when they are set.
+ *             It names itself "Trend: ..." unless it has an aria-label of its own or aria-hidden="true".
  * Shortcuts   <dialog id="shortcuts" data-sd-shortcuts> opens on "?" (outside text fields).
  */
 import { openDialog } from "./dialog.js";
@@ -96,11 +99,28 @@ export function onInputsInput(event) {
 
 /* ---- Sparklines --------------------------------------------------------- */
 
+const writtenLabel = new WeakSet();
+let watchingSparks = false;
+
+function unlabel(el) {
+  if (!writtenLabel.delete(el)) return;
+  el.removeAttribute("role");
+  el.removeAttribute("aria-label");
+}
+
 export function drawSpark(el) {
   const values = (el.dataset.values || "").trim().split(/[\s,]+/).map(Number).filter((n) => !Number.isNaN(n));
-  if (values.length < 2) return;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
+  if (values.length < 2) {
+    el.replaceChildren();
+    unlabel(el);
+    return;
+  }
+  const bound = (name, pick) => {
+    const edge = parseFloat(el.dataset[name]);
+    return Number.isFinite(edge) ? pick(edge, ...values) : pick(...values);
+  };
+  const min = bound("min", Math.min);
+  const max = bound("max", Math.max);
   const w = 100;
   const h = 32;
   const y = (v) => (max === min ? h / 2 : h - 2 - ((v - min) / (max - min)) * (h - 4));
@@ -109,8 +129,19 @@ export function drawSpark(el) {
   el.innerHTML =
     `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">` +
     `<polyline points="${points}" fill="none" stroke="currentColor" stroke-width="1.25" vector-effect="non-scaling-stroke"/>` +
-    `<rect x="${Number(lx) - 1.5}" y="${Number(ly) - 1.5}" width="3" height="3" fill="currentColor"/></svg>`;
-  if (!el.hasAttribute("aria-label")) el.setAttribute("role", "img"), el.setAttribute("aria-label", getLabel("spark.trend", { values: values.join(", ") }));
+    `<line x1="${lx}" y1="${ly}" x2="${lx}" y2="${ly}" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" vector-effect="non-scaling-stroke"/></svg>`;
+  if (el.getAttribute("aria-hidden") === "true" || (el.hasAttribute("aria-label") && !writtenLabel.has(el))) return;
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", getLabel("spark.trend", { values: values.join(", ") }));
+  writtenLabel.add(el);
+}
+
+function watchSparks() {
+  if (watchingSparks) return;
+  watchingSparks = true;
+  new MutationObserver((records) => {
+    for (const { target } of records) if (target.matches(".sd-spark")) drawSpark(target);
+  }).observe(document, { attributes: true, attributeFilter: ["data-values", "data-min", "data-max"], subtree: true });
 }
 
 /* ---- Shortcuts sheet ---------------------------------------------------- */
@@ -126,6 +157,7 @@ export function onShortcutsKey(event) {
 }
 
 export function initInputs(root = document) {
+  watchSparks();
   for (const el of root.querySelectorAll(".sd-spark[data-values]")) drawSpark(el);
   for (const g of root.querySelectorAll("[data-sd-number]")) syncNumber(g);
 }

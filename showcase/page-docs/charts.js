@@ -31,7 +31,7 @@ export default {
     { name: "sd-chart, sd-chart-bar, sd-chart-plot", type: "class", desc: "The frame, its toolbar, and the plot box; <code>--h</code> sets the height, 320px by default." },
     { name: "sd-plot", type: "class", desc: "Styles an SVG line you draw with <code>.grid</code>, <code>.area</code>, <code>.line</code>, <code>.dot</code>, and <code>.cross</code>; <code>data-series</code> picks a series color." },
     { name: "sd-plot-readout, sd-plot-note, sd-plot-inline", type: "class", desc: "A hover readout, an empty note, and a 30px sparkline size." },
-    { name: "sd-spark", type: "class", desc: "A sparkline drawn by <code>init()</code> from <code>data-values</code>; <code>data-tone</code> colors it." },
+    { name: "sd-spark", type: "class", desc: "A sparkline drawn by <code>init()</code> from <code>data-values</code> and drawn again when it changes; <code>data-min</code> and <code>data-max</code> hold its scale open and <code>data-tone</code> colors it." },
     { name: "sd-bars", type: "class", desc: "Bars from <code>--v</code> on each <code>span</code>; <code>data-label</code> names it and <code>data-current</code> marks one." },
     { name: "sd-heatmap, --v", type: "class", desc: "A grid of squares, <code>--cols</code> wide; <code>--v</code> from 0 to 1 sets each square's strength. <code>sd-heatmap-key</code> is its legend." },
     { name: "sd-waffle, sd-key", type: "class", desc: "A part of a whole in 100 squares; <code>data-s</code> from 1 to 6 picks the series color, in the squares and the legend." },

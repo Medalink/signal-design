@@ -69,19 +69,30 @@ const CONTROLS = {
 
 const over = (warn, danger) => (v) => (v >= danger ? "danger" : v >= warn ? "warning" : null);
 const TONES = {
-  switches: over(8, 20), loss: over(1, 3), lateDrop: over(1.5, 4), plc: over(1.5, 4),
+  switches: over(8, 20), rttP95: over(200, 350), jitterP95: over(40, 80), loss: over(1, 3), lateDrop: over(1.5, 4), plc: over(1.5, 4),
   delivery: (v) => (v >= 99 ? "success" : v >= 95 ? "warning" : "danger"),
 };
 
-const wobble = (v, spread, k) => (reduced.matches ? v : v + Math.sin(polls * 1.3 + k) * spread);
-function shownLink(l) {
+const wobble = (v, spread, k, n) => (reduced.matches ? v : v + (0.6 * Math.sin(n * 0.8 + k) + 0.4 * Math.sin(n * 0.23 + 2.1 * k)) * spread);
+function shownLink(l, n = polls) {
+  const w = (key, spread, k) => wobble(l[key], spread, k, n);
   return {
     ...l,
-    rtt: Math.round(wobble(l.rtt, l.rtt * 0.05, 1)), rttP50: Math.round(wobble(l.rttP50, l.rttP50 * 0.04, 2)), rttP95: Math.round(wobble(l.rttP95, l.rttP95 * 0.04, 3)),
-    kbpsIn: wobble(l.kbpsIn, 0.7, 4), kbpsOut: wobble(l.kbpsOut, 0.7, 5), jitterP95: wobble(l.jitterP95, 0.6, 6),
-    delivery: Math.min(100, wobble(l.delivery, 0.15, 7)), loss: Math.max(0, wobble(l.loss, l.loss * 0.08, 8)),
-    lateDrop: Math.max(0, wobble(l.lateDrop, l.lateDrop * 0.08, 9)), plc: Math.max(0, wobble(l.plc, l.plc * 0.08, 10)),
+    rtt: Math.round(w("rtt", l.rtt * 0.05, 1)), rttP50: Math.round(w("rttP50", l.rttP50 * 0.04, 2)), rttP95: Math.round(w("rttP95", l.rttP95 * 0.04, 3)),
+    kbpsIn: w("kbpsIn", 0.7, 4), kbpsOut: w("kbpsOut", 0.7, 5), jitterP95: w("jitterP95", 0.6, 6),
+    delivery: Math.min(100, w("delivery", 0.15, 7)), loss: Math.max(0, w("loss", l.loss * 0.08, 8)),
+    lateDrop: Math.max(0, w("lateDrop", l.lateDrop * 0.08, 9)), plc: Math.max(0, w("plc", l.plc * 0.08, 10)),
   };
+}
+
+const SAMPLES = 60;
+const TRENDS = ["kbpsIn", "kbpsOut", "rtt", "rttP95", "jitterP95", "loss"];
+let series = null;
+const seedSeries = (link) => Object.fromEntries(TRENDS.map((key) => [key, Array.from({ length: SAMPLES }, (_, i) => shownLink(link, polls - SAMPLES + 1 + i)[key])]));
+function sample() {
+  if (!series || !call.link) return;
+  const l = shownLink(call.link);
+  for (const key of TRENDS) series[key] = [...series[key].slice(1), l[key]];
 }
 
 const withMe = (c) => ({ ...ME, muted: c.me.muted, deafened: c.me.deafened, camera: c.me.camera, screen: c.me.screen, audio: !!c.me.audio, speaking: transmitting, serverMuted: false, localMuted: false, volume: 100 });
@@ -216,38 +227,47 @@ function writeTune(c) {
   }
 }
 
+function writeCells(el, on, total) {
+  while (el.children.length < total) el.append(document.createElement("i"));
+  while (el.children.length > total) el.lastElementChild.remove();
+  [...el.children].forEach((cell, i) => attr(cell, "data-on", i < on));
+  attr(el, "data-tone", on >= total ? "danger" : null);
+}
+
 function writeStats(c) {
   const l = c.link ? shownLink(c.link) : null;
+  series = l ? (series ?? seedSeries(c.link)) : null;
+  const peers = inRoom(c) ? c.people.length + 1 : 0;
   const rows = {
-    peers: [String(inRoom(c) ? c.people.length + 1 : 0)],
-    speakers: [String(c.people.filter((p) => p.speaking).length)],
-    route: [l?.route ?? DASH],
-    switches: [l ? String(l.switches) : DASH, l && TONES.switches(l.switches)],
-    rttP50: [l ? fmt.ms(l.rttP50) : DASH],
-    rttP95: [l ? fmt.ms(l.rttP95) : DASH],
-    jitterP95: [l ? fmt.ms(l.jitterP95) : DASH],
-    jitterBuf: [l ? fmt.ms(l.jitterBuf) : DASH],
-    delivery: [l ? fmt.pct(l.delivery) : DASH, l && TONES.delivery(l.delivery)],
-    loss: [l ? fmt.pct(l.loss) : DASH, l && TONES.loss(l.loss)],
-    lateDrop: [l ? fmt.pct(l.lateDrop) : DASH, l && TONES.lateDrop(l.lateDrop)],
-    fec: [l ? fmt.pct(l.fec) : DASH],
-    plc: [l ? fmt.pct(l.plc) : DASH, l && TONES.plc(l.plc)],
-    adaptive: [l?.adaptive ?? DASH],
-    profile: [l?.profile ?? DASH],
-    bitrate: [l ? `${fmt.kbps(l.kbpsIn)} / ${fmt.kbps(l.kbpsOut)}` : DASH],
+    peers: [`${peers} of ${c.cap}`],
     mic: [c.me.muted ? "closed" : "open"],
     spk: [c.me.deafened ? "closed" : "open"],
-    overruns: [l ? String(l.overruns) : DASH],
-    underruns: [l ? String(l.underruns) : DASH],
-    echoDelay: [l ? fmt.ms(l.echoDelay) : DASH],
-    echoRemoved: [l ? `${l.echoRemoved} dB` : DASH],
+    ...(l && {
+      kbpsIn: [l.kbpsIn.toFixed(1)], kbpsOut: [l.kbpsOut.toFixed(1)], rtt: [String(l.rtt)],
+      rttP95: [fmt.ms(l.rttP95), TONES.rttP95(l.rttP95)], jitterP95: [fmt.ms(l.jitterP95), TONES.jitterP95(l.jitterP95)], loss: [fmt.pct(l.loss), TONES.loss(l.loss)],
+      delivery: [fmt.pct(l.delivery), TONES.delivery(l.delivery)],
+      route: [l.route], switches: [String(l.switches), TONES.switches(l.switches)], profile: [l.profile], adaptive: [l.adaptive],
+      rttP50: [fmt.ms(l.rttP50)], jitterBuf: [fmt.ms(l.jitterBuf)], lateDrop: [fmt.pct(l.lateDrop), TONES.lateDrop(l.lateDrop)],
+      fec: [fmt.pct(l.fec)], plc: [fmt.pct(l.plc), TONES.plc(l.plc)],
+      echoDelay: [fmt.ms(l.echoDelay)], echoRemoved: [`${l.echoRemoved} dB`], overruns: [String(l.overruns)], underruns: [String(l.underruns)],
+    }),
   };
   for (const el of document.querySelectorAll("[data-stat]")) {
-    const [value, tone] = rows[el.dataset.stat];
+    const [value, tone] = rows[el.dataset.stat] ?? [];
+    if (value === undefined) continue;
     text(el, value);
     attr(el, "data-tone", tone ?? null);
   }
-  text(refs.strip, `in ${l ? fmt.kbps(l.kbpsIn) : DASH} · out ${l ? fmt.kbps(l.kbpsOut) : DASH} · ${l ? fmt.ms(l.rtt) : `${DASH} ms`}`);
+  for (const spark of document.querySelectorAll("[data-spark]")) {
+    const key = spark.dataset.spark;
+    attr(spark, "data-values", series ? series[key].map((v) => v.toFixed(1)).join(" ") : null);
+    attr(spark, "data-tone", rows[key]?.[1]);
+  }
+  if (l) {
+    prop(refs["delivery-bar"], "--value", l.delivery.toFixed(1));
+    attr(refs["delivery-bar"], "data-tone", TONES.delivery(l.delivery));
+  }
+  writeCells(refs["peer-cells"], peers, c.cap);
   show(refs.tier, !!felt);
   if (felt) {
     text(refs.tier, TIERS[felt.tier]);
@@ -428,6 +448,7 @@ function load(id) {
   for (const key of Object.keys(seen)) delete seen[key];
   heard.clear();
   felt = null;
+  series = null;
   retries = 0;
   menuFor = null;
   sceneId = id;
@@ -637,7 +658,10 @@ function listen() {
   addEventListener("blur", () => hold(false));
   reduced.addEventListener("change", () => { startTicks(); sync(); });
   setInterval(() => {
-    if (!reduced.matches) polls++;
+    if (!reduced.matches) {
+      polls++;
+      sample();
+    }
     writeLink(call);
     writeStats(call);
   }, 1500);

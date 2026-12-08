@@ -906,6 +906,11 @@ export function setOptions(palette: HTMLDialogElement, options: PaletteOption[])
 export function filterList(list: HTMLElement, query: string): number;
 
 /* Charts */
+/**
+ * Draws a `.sd-spark` from its `data-values` (and `data-min` / `data-max`, which keep the scale at least that wide).
+ * `init()` draws every sparkline on the page and then redraws one whenever those attributes change, so call this
+ * only for a sparkline you build without `init()`. Fewer than two values clears it.
+ */
 export function drawSpark(element: HTMLElement): void;
 
 /* Hidden-character hints */

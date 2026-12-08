@@ -407,23 +407,45 @@
 </template>
 
 <div popover id="call-stats" class="sd-popover sd-popover-panel" role="dialog" aria-label="Voice stats" data-sd-side="top" data-sd-align="start">
-  <div class="sd-popover-head">Voice stats <span class="sd-badge" data-tone="success" data-call="tier">Good</span>
+  <div class="sd-popover-head">Voice stats <span class="sd-badge" data-tone="success" data-call="tier">Excellent</span>
     <button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" popovertarget="call-stats" popovertargetaction="hide" aria-label="Close" data-sd-tip="Close"><i data-ic="close"></i></button></div>
   <div class="sd-call-stats">
-    <p class="sd-call-stats-line" data-call="strip">in 24.1 kbps · out 23.8 kbps · 42 ms</p>
     <p class="sd-call-stats-empty" data-call="stats-empty" hidden>Waiting for voice traffic. Latency, delivery and recovery stats appear once someone is talking.</p>
-    <section><h2 class="sd-label">Connection</h2>
-      <dl class="sd-kv sd-kv-plain"><dt>Peers in call</dt><dd data-stat="peers"></dd><dt>Active speakers</dt><dd data-stat="speakers"></dd><dt>Route</dt><dd data-stat="route"></dd><dt>Route switches</dt><dd data-stat="switches"></dd></dl></section>
-    <section data-traffic><h2 class="sd-label">Latency and jitter</h2>
-      <dl class="sd-kv sd-kv-plain"><dt>RTT p50</dt><dd data-stat="rttP50"></dd><dt>RTT p95</dt><dd data-stat="rttP95"></dd><dt>Jitter p95</dt><dd data-stat="jitterP95"></dd><dt>Jitter buffer</dt><dd data-stat="jitterBuf"></dd></dl></section>
-    <section data-traffic><h2 class="sd-label">Delivery</h2>
-      <dl class="sd-kv sd-kv-plain"><dt>Effective delivery</dt><dd data-stat="delivery"></dd><dt>Packet loss p95</dt><dd data-stat="loss"></dd><dt>Late-drop</dt><dd data-stat="lateDrop"></dd></dl></section>
-    <section data-traffic><h2 class="sd-label">Recovery</h2>
-      <dl class="sd-kv sd-kv-plain"><dt>FEC recovered</dt><dd data-stat="fec"></dd><dt>PLC concealed</dt><dd data-stat="plc"></dd></dl></section>
-    <section><h2 class="sd-label">Codec</h2>
-      <dl class="sd-kv sd-kv-plain"><dt>Adaptive tier</dt><dd data-stat="adaptive"></dd><dt>Codec profile</dt><dd data-stat="profile"></dd><dt>Bitrate in / out</dt><dd data-stat="bitrate"></dd></dl></section>
-    <section><h2 class="sd-label">Audio devices</h2>
-      <dl class="sd-kv sd-kv-plain"><dt>Microphone</dt><dd data-stat="mic"></dd><dt>Speakers</dt><dd data-stat="spk"></dd><dt>Mic overruns</dt><dd data-stat="overruns"></dd><dt>Speaker underruns</dt><dd data-stat="underruns"></dd><dt>Echo delay</dt><dd data-stat="echoDelay"></dd><dt>Echo removed</dt><dd data-stat="echoRemoved"></dd></dl></section>
+    <div class="sd-call-readouts" data-traffic>
+      <div class="sd-stat sd-stat-sm"><span class="sd-stat-label">In</span><span class="sd-stat-value"><span data-stat="kbpsIn"></span><small> kbps</small></span><span class="sd-spark" data-spark="kbpsIn" aria-hidden="true"></span></div>
+      <div class="sd-stat sd-stat-sm"><span class="sd-stat-label">Out</span><span class="sd-stat-value"><span data-stat="kbpsOut"></span><small> kbps</small></span><span class="sd-spark" data-spark="kbpsOut" aria-hidden="true"></span></div>
+      <div class="sd-stat sd-stat-sm"><span class="sd-stat-label">Round trip</span><span class="sd-stat-value"><span data-stat="rtt"></span><small> ms</small></span><span class="sd-spark" data-spark="rtt" aria-hidden="true"></span></div>
+    </div>
+    <div class="sd-call-trends" data-traffic>
+      <div class="sd-call-trend"><span>RTT p95</span><span class="sd-spark" data-spark="rttP95" data-min="0" data-max="200" aria-hidden="true"></span><span data-stat="rttP95"></span></div>
+      <div class="sd-call-trend"><span>Jitter p95</span><span class="sd-spark" data-spark="jitterP95" data-min="0" data-max="40" aria-hidden="true"></span><span data-stat="jitterP95"></span></div>
+      <div class="sd-call-trend"><span>Packet loss p95</span><span class="sd-spark" data-spark="loss" data-min="0" data-max="3" aria-hidden="true"></span><span data-stat="loss"></span></div>
+    </div>
+    <div data-traffic>
+      <div class="sd-progress-label"><span>Effective delivery</span><span data-stat="delivery"></span></div>
+      <div class="sd-progress" data-call="delivery-bar" aria-hidden="true"></div>
+    </div>
+    <div>
+      <div class="sd-progress-label"><span>Peers in call</span><span data-stat="peers"></span></div>
+      <div class="sd-cells" data-call="peer-cells" aria-hidden="true"></div>
+    </div>
+    <p class="sd-call-facts">
+      <span data-traffic>Route<span data-stat="route"></span></span>
+      <span data-traffic>Switches<span data-stat="switches"></span></span>
+      <span data-traffic>Codec<span data-stat="profile"></span></span>
+      <span data-traffic>Adaptive<span data-stat="adaptive"></span></span>
+      <span data-traffic>RTT p50<span data-stat="rttP50"></span></span>
+      <span data-traffic>Jitter buffer<span data-stat="jitterBuf"></span></span>
+      <span data-traffic>Late-drop<span data-stat="lateDrop"></span></span>
+      <span data-traffic>FEC recovered<span data-stat="fec"></span></span>
+      <span data-traffic>PLC concealed<span data-stat="plc"></span></span>
+      <span data-traffic>Echo delay<span data-stat="echoDelay"></span></span>
+      <span data-traffic>Echo removed<span data-stat="echoRemoved"></span></span>
+      <span data-traffic>Mic overruns<span data-stat="overruns"></span></span>
+      <span data-traffic>Speaker underruns<span data-stat="underruns"></span></span>
+      <span>Microphone<span data-stat="mic"></span></span>
+      <span>Speakers<span data-stat="spk"></span></span>
+    </p>
   </div>
 </div>
 

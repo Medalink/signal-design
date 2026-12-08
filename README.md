@@ -857,7 +857,7 @@ return key reads Send when `data-sd-enter-submit` sends on Enter.
 | `sd-input-hint` | `data-sd-input-hint="whitespace"` | Warns under an input or textarea about hidden spaces, tabs, line breaks and zero-width characters, with a Clean button. React: `whitespaceHint` on `Input` and `Textarea`. |
 | `sd-steps` | | Numbered wizard steps. |
 | `sd-shortcuts` | `dialog[data-sd-shortcuts]` | Shortcut sheet; `?` opens it. |
-| `sd-spark`, `sd-bars` | `data-values` | Sparkline and bar chart, no library. |
+| `sd-spark`, `sd-bars` | `data-values`, `data-min`, `data-max` | Sparkline and bar chart, no library. The sparkline redraws when its attributes change; `data-min` and `data-max` hold its scale open. |
 | `sd-diff` | | Diff lines with `data-line="+"`, `"-"`, `"@"`. |
 | `sd-options`, `sd-option` | `data-sd-seg` (buttons only) | Option cards in a wrapping grid: title, description, optional preview. |
 | `data-sd-sort` | `data-sd-sort` | Lists a person can reorder. While an ancestor has `data-sd-sorting`, the direct children of each `data-sd-sort="name"` move by drag, by click then click, or by Space and the arrow keys, inside the list and into other lists of the same name. Each move fires `sd:sort` with `detail.item`, `from`, `to` and `index`. A `summary` or a `data-sd-sort-fixed` child stays put. Lists are vertical, an item needs a link, button or `tabindex` to move by keyboard, and the script moves the nodes itself, so use it on markup no framework renders. |

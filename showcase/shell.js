@@ -1,5 +1,5 @@
 import { mountBar, savedScrollbars } from "./viewport.js";
-import { init, toast, setExpanded, openDialog, drawSpark, fps } from "../src/js/index.js";
+import { init, toast, setExpanded, openDialog, fps } from "../src/js/index.js";
 import { icon } from "../src/js/icons.js";
 
 mountBar();
@@ -144,10 +144,7 @@ function updateRow(c) {
   toggle.disabled = restart.disabled = c.state === "restarting";
   el.querySelector('[role="group"]').toggleAttribute("aria-busy", c.state === "restarting");
   for (const node of el.querySelectorAll("[data-orphan-key], [data-orphan-note]")) node.hidden = !c.orphan;
-  for (const spark of el.querySelectorAll("[data-spark]")) {
-    spark.dataset.values = c[spark.dataset.spark].join(" ");
-    drawSpark(spark);
-  }
+  for (const spark of el.querySelectorAll("[data-spark]")) spark.dataset.values = c[spark.dataset.spark].join(" ");
 }
 
 /* ---- Groups, sorting -------------------------------------------------------- */
