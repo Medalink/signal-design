@@ -230,6 +230,30 @@
    "description": "Mounts arc rings on the host: concentric rings cut into arcs on a canvas that morph between data-state (wait, think, work, search, write, step, parallel, progress, done). Reads data-state, data-value, data-active, data-lines, data-cuts, data-paused, data-tone, data-line, data-sweep, --sd-arcs-colors and --sd-arcs-sweep and writes none; the author sets role and aria-label."
   },
   {
+   "name": "data-sd-decor",
+   "description": "Mounts a particle canvas that marks the selected row, behind or around its text, and drops the row's raised fill while it draws. The value is the kind: embers, march, snow, rain, circuit, confetti, mesh, leaves, sparkles or dapple (empty is embers). Removing it removes the canvas. The engine writes none of the host's attributes."
+  },
+  {
+   "name": "data-sd-decor-color",
+   "description": "How the particles are colored: element, custom (--sd-decor-color), spectrum, sweep, radiance (default) or heat."
+  },
+  {
+   "name": "data-sd-decor-text",
+   "description": "What the particles do at the row's text: around, behind or front. Without it each kind uses its own."
+  },
+  {
+   "name": "data-sd-decor-direction",
+   "description": "ltr (default) or rtl: the way the particles travel."
+  },
+  {
+   "name": "data-sd-decor-tempo",
+   "description": "Speed from 0.25 to 3; default 1."
+  },
+  {
+   "name": "data-sd-decor-density",
+   "description": "Particle count from 0.25 to 2.5; default 1."
+  },
+  {
    "name": "data-sd-fps",
    "description": "Frame-rate counter; the number goes in a child <b>."
   },

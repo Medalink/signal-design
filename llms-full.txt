@@ -55,7 +55,9 @@ scrollbars there, call `initScrollbars()` from `signal-design/js` instead, and
 hover shimmers play through to the end, `initPredict()` for `sd:predict`
 and `data-sd-prefetch`, and `initGlow()` for the `follow`, `keys` and `press`
 modes of `sd-glow` (and `flashGlow()`). A `.sd-shell` rendered by hand
-rather than through `AppShell` needs `watchStructure(shell)` once.
+rather than through `AppShell` needs `watchStructure(shell)` once. `<Decor>`
+renders only the canvas inside the row it marks, so leave `data-sd-decor` off
+that row.
 
 ## Hard rules (do not break these)
 
@@ -119,6 +121,9 @@ rather than through `AppShell` needs `watchStructure(shell)` once.
    An `sd-arcs` takes signal roles or a person's own colors through
    `--sd-arcs-colors` (one per ring, cycling) or `--sd-arcs-sweep` (a gradient
    around the rings).
+   An `sd-decor` marks the selected row with particles in the row's own color,
+   a color of the user's own through `--sd-decor-color`, or Signal's palette as
+   `spectrum`, `sweep`, `radiance` or `heat`, because it marks selection.
    Never use hues directly (`text-pink`, `#ff3366`). In a conversation every
    name is colored: names take the person's color through `--who` (user data)
    and fall back to `extra`.
@@ -149,8 +154,8 @@ rather than through `AppShell` needs `watchStructure(shell)` once.
    (`--sd-motion-move`, `--sd-ease-move`). Nothing bounces. Write the tokens, not durations.
    An edge glow flashes for 420ms (`--sd-motion-glow-flash`), runs its busy light
    once round in `--sd-motion-glow-orbit` and breathes over `--sd-motion-glow-breathe`.
-   Loops are allowed, decoration included (the ornament sparkle, the `sd-typing` squares);
-   `prefers-reduced-motion` stops them.
+   Loops are allowed, decoration included (the ornament sparkle, the `sd-typing` squares,
+   the `sd-decor` particles); `prefers-reduced-motion` stops them.
 7. **Style state, not classes.** The JS writes ARIA and `data-*` (`aria-pressed`,
    `aria-expanded`, `aria-current`, `aria-selected`, `data-open`, `data-tone`);
    the CSS keys on those. Set the same attributes from your own code to drive state.
@@ -367,7 +372,7 @@ The table of Signal parts. `AGENTS.md` ("Building pages") points here; `llms-ful
 | Lists and rows | `sd-item`, `sd-item-row` (a box around an `sd-item` link and an `sd-item-actions` cell with a trailing button such as Mark read or Remove; hover, focus and `aria-current` cover both), `sd-row`, `sd-table`, `sd-kv` (`sd-kv-plain` for sentence-case, truncating keys) |
 | Settings groups | `sd-panel` (560px), `sd-regions` > `sd-region` > `sd-region-head` (`sd-region-title`, `sd-region-meta`): groups set apart by space, not boxes; `data-divided`, `data-axis="x"`, `sd-panel-wide` (1024px), `sd-panel-fluid` (no cap) |
 | Profile card | `sd-profile` (a person's card in an `sd-hovercard` or `sd-dialog-body`, no frame of its own: `-head` with `sd-avatar-xl`, `-name` in `--who`, `-status`; `-section` + `-label` over `-about` or `-groups`; `-actions` for Message and Call) |
-| Status | `sd-badge`, `sd-status`, `sd-dot`, `sd-count`, `sd-progress` (`data-state="indeterminate"` when the amount is unknown), `sd-arcs` (arc rings for running work: `<span class="sd-arcs" data-sd-arcs data-state="think" role="status" aria-label="Thinking">` draws concentric rings cut into arcs on a canvas and morphs between `data-state` wait, think, work, search, write, step, parallel (`data-active` calls still running), progress (`data-value` 0 to 100) and done; `data-lines` 1 to 6, `data-cuts` 1 to 8, `data-paused`, `data-tone`; `data-line` flat, bold, hairline, squares, cells, ticks or taper; `--sd-arcs-colors` (one signal role or own color per ring, cycling from the outer ring) or `--sd-arcs-sweep` (a gradient around the rings, wins over the colors) with `data-sweep` pinned, spin or ride; `sd-arcs-sm` beside text, `sd-arcs-lg`, `--sd-arcs-size`; the engine reads these attributes and writes none, so name it with `aria-label` and change that with the state; `mountArcs(host)` without `init()`; React `<Arcs state value active line colors sweep sweepMode label>`), `sd-checks`, `sd-level` (live level from `--level`, 0–1) |
+| Status | `sd-badge`, `sd-status`, `sd-dot`, `sd-count`, `sd-progress` (`data-state="indeterminate"` when the amount is unknown), `sd-arcs` (arc rings for running work: `<span class="sd-arcs" data-sd-arcs data-state="think" role="status" aria-label="Thinking">` draws concentric rings cut into arcs on a canvas and morphs between `data-state` wait, think, work, search, write, step, parallel (`data-active` calls still running), progress (`data-value` 0 to 100) and done; `data-lines` 1 to 6, `data-cuts` 1 to 8, `data-paused`, `data-tone`; `data-line` flat, bold, hairline, squares, cells, ticks or taper; `--sd-arcs-colors` (one signal role or own color per ring, cycling from the outer ring) or `--sd-arcs-sweep` (a gradient around the rings, wins over the colors) with `data-sweep` pinned, spin or ride; `sd-arcs-sm` beside text, `sd-arcs-lg`, `--sd-arcs-size`; the engine reads these attributes and writes none, so name it with `aria-label` and change that with the state; `mountArcs(host)` without `init()`; React `<Arcs state value active line colors sweep sweepMode label>`), `sd-decor` (a row decorator that marks the selected row with particles on a canvas: `<a class="sd-sidebar-link" aria-current="page" data-sd-decor="embers">` mounts the canvas as the row's last child, behind the text, and drops the row's raised fill while it is drawn; `data-sd-decor` is the kind: embers, march, snow, rain, circuit, confetti, mesh, leaves, sparkles or dapple; `data-sd-decor-color` element, custom, spectrum, sweep, radiance (default) or heat, where custom is `--sd-decor-color` (default `--sd-warning`) and the others come from the signal roles; `data-sd-decor-text` around, behind or front (each kind has its own default); `data-sd-decor-direction` ltr or rtl; `data-sd-decor-tempo` 0.25 to 3; `data-sd-decor-density` 0.25 to 2.5; it fills the whole row, adds only its canvas to it and never changes the row's text or attributes, and it is not drawn under reduced motion or `forced-colors: active`; put it on a cell, not a `<tr>`; `mountDecor(host, options)` without `init()` returns `{ update, destroy }`; React `<Decor kind color text direction tempo density>` renders only the canvas inside the row, so leave `data-sd-decor` off it), `sd-checks`, `sd-level` (live level from `--level`, 0–1) |
 | Group welcome | `sd-welcome` (+ `-head`, `-name`, `-count`, `-rules`, `-labels`): a frameless block for the conversation area or an `sd-dialog-body`: `sd-rail-tile` tile, name and mono member count, `sd-label` over numbered rules, label over `sd-chip` toggles (`aria-pressed`, check `svg` shows when pressed, success tone), one `sd-btn-primary sd-btn-block` |
 | Group emoji | A group's image emoji in `sd-emoji-picker`: a `data-group` category button (initials or an `img`), `img` buttons in `sd-emoji-grid` (`aria-current="true"` for the one the footer names), a `button[data-add]` slot, a footer of image and `:name:`; in text, `img.sd-emoji` (1.25em) with `alt=":name:"` |
 | People | `sd-avatar` (`-sm` `-md` `-lg` `-xl`, or `--sd-avatar-size`) with `data-status` (online keeps its color, offline is grey, away and busy add a corner square); on your own panel set `--sd-ring` to its background so the square's ring matches, `sd-avatar-grid` (a group chat: four `sd-avatar` two by two in one square, `role="img"` + `aria-label`; React `AvatarGrid`) |
@@ -2430,6 +2435,253 @@ JS: init() from signal-design/js wires data-sd-arcs.
     <span class="sd-arcs sd-arcs-lg" data-sd-arcs="" data-state="work" data-lines="6" role="status" aria-label="Working"></span>
     <figcaption><code>sd-arcs-lg</code></figcaption>
   </figure>
+</div>
+```
+
+## Status / Playground
+
+data-sd-decor="embers | march | snow | rain | circuit | confetti | mesh | leaves | sparkles | dapple" · data-sd-decor-color="element | custom | spectrum | sweep | radiance | heat" · data-sd-decor-text="around | behind | front" · data-sd-decor-direction="ltr | rtl" · data-sd-decor-tempo 0.25 to 3 · data-sd-decor-density 0.25 to 2.5 · --sd-decor-color
+
+Classes: sd-btn, sd-btn-ghost, sd-btn-sm, sd-code, sd-code-head, sd-field, sd-field-label, sd-label, sd-seg, sd-seg-wrap, sd-sidebar-link
+
+JS: init() from signal-design/js wires data-sd-seg · data-sd-check-ignore · data-sd-decor · data-sd-copy.
+
+```html
+<div class="grid gap-6">
+  <div class="sd-field">
+    <p class="sd-field-label" id="decor-color-label">Particle color</p>
+    <div class="sd-seg sd-seg-wrap" data-sd-seg="" role="group" aria-labelledby="decor-color-label" id="decor-color">
+      <button type="button" value="element" aria-pressed="false">Element</button>
+      <button type="button" value="custom" aria-pressed="false">Custom</button>
+      <button type="button" value="spectrum" aria-pressed="false">Spectrum</button>
+      <button type="button" value="sweep" aria-pressed="false">Sweep</button>
+      <button type="button" value="radiance" aria-pressed="true">Radiance</button>
+      <button type="button" value="heat" aria-pressed="false">Heat</button>
+    </div>
+  </div>
+  <div class="sd-field">
+    <p class="sd-field-label" id="decor-custom-label">Custom color</p>
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="sd-seg sd-seg-wrap" data-sd-seg="" role="group" aria-labelledby="decor-custom-label" id="decor-custom">
+        <button type="button" value="accent" aria-pressed="false">Accent</button>
+        <button type="button" value="success" aria-pressed="false">Success</button>
+        <button type="button" value="pending" aria-pressed="false">Pending</button>
+        <button type="button" value="warning" aria-pressed="true">Warning</button>
+        <button type="button" value="danger" aria-pressed="false">Danger</button>
+        <button type="button" value="extra" aria-pressed="false">Extra</button>
+      </div>
+      <input id="decor-picker" type="color" value="#ff6a00" aria-label="Pick any color" data-sd-check-ignore="color">
+    </div>
+  </div>
+  <div class="sd-field">
+    <p class="sd-field-label" id="decor-text-label">Text</p>
+    <div class="sd-seg sd-seg-wrap" data-sd-seg="" role="group" aria-labelledby="decor-text-label" id="decor-text">
+      <button type="button" value="" aria-pressed="true">Per kind</button>
+      <button type="button" value="around" aria-pressed="false">Go around</button>
+      <button type="button" value="behind" aria-pressed="false">Pass behind</button>
+      <button type="button" value="front" aria-pressed="false">Pass in front</button>
+    </div>
+  </div>
+  <div class="sd-field">
+    <p class="sd-field-label" id="decor-direction-label">Direction</p>
+    <div class="sd-seg sd-seg-wrap" data-sd-seg="" role="group" aria-labelledby="decor-direction-label" id="decor-direction">
+      <button type="button" value="ltr" aria-pressed="true">Left to right</button>
+      <button type="button" value="rtl" aria-pressed="false">Right to left</button>
+    </div>
+  </div>
+  <div class="grid gap-6 sm:grid-cols-2">
+    <div class="sd-field">
+      <label class="sd-field-label" for="decor-tempo">Tempo</label>
+      <div class="flex items-center gap-4"><input id="decor-tempo" type="range" min="0.25" max="3" step="0.05" value="1"><output class="shrink-0 whitespace-nowrap tabular-nums" for="decor-tempo" id="decor-tempo-out">1 x</output></div>
+    </div>
+    <div class="sd-field">
+      <label class="sd-field-label" for="decor-density">Density</label>
+      <div class="flex items-center gap-4"><input id="decor-density" type="range" min="0.25" max="2.5" step="0.05" value="1"><output class="shrink-0 whitespace-nowrap tabular-nums" for="decor-density" id="decor-density-out">1 x</output></div>
+    </div>
+  </div>
+</div>
+
+<div class="grid gap-x-6 gap-y-10 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]" id="decor-grid" role="group" aria-label="Kinds">
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Slow embers</p>
+    <nav class="bg-tone-1 py-2" aria-label="Slow embers" data-decor-kind="embers">
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>ships</a>
+      <a class="sd-sidebar-link" href="#decor-playground" aria-current="page" data-sd-decor="embers"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>incidents</a>
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>judge</a>
+    </nav>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">March</p>
+    <nav class="bg-tone-1 py-2" aria-label="March" data-decor-kind="march">
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>ships</a>
+      <a class="sd-sidebar-link" href="#decor-playground" aria-current="page" data-sd-decor="march"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>incidents</a>
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>judge</a>
+    </nav>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Snow</p>
+    <nav class="bg-tone-1 py-2" aria-label="Snow" data-decor-kind="snow">
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>ships</a>
+      <a class="sd-sidebar-link" href="#decor-playground" aria-current="page" data-sd-decor="snow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>incidents</a>
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>judge</a>
+    </nav>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Rain</p>
+    <nav class="bg-tone-1 py-2" aria-label="Rain" data-decor-kind="rain">
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>ships</a>
+      <a class="sd-sidebar-link" href="#decor-playground" aria-current="page" data-sd-decor="rain"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>incidents</a>
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>judge</a>
+    </nav>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Circuit</p>
+    <nav class="bg-tone-1 py-2" aria-label="Circuit" data-decor-kind="circuit">
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>ships</a>
+      <a class="sd-sidebar-link" href="#decor-playground" aria-current="page" data-sd-decor="circuit"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>incidents</a>
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>judge</a>
+    </nav>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Confetti</p>
+    <nav class="bg-tone-1 py-2" aria-label="Confetti" data-decor-kind="confetti">
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>ships</a>
+      <a class="sd-sidebar-link" href="#decor-playground" aria-current="page" data-sd-decor="confetti"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>incidents</a>
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>judge</a>
+    </nav>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Mesh</p>
+    <nav class="bg-tone-1 py-2" aria-label="Mesh" data-decor-kind="mesh">
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>ships</a>
+      <a class="sd-sidebar-link" href="#decor-playground" aria-current="page" data-sd-decor="mesh"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>incidents</a>
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>judge</a>
+    </nav>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Leaves</p>
+    <nav class="bg-tone-1 py-2" aria-label="Leaves" data-decor-kind="leaves">
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>ships</a>
+      <a class="sd-sidebar-link" href="#decor-playground" aria-current="page" data-sd-decor="leaves"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>incidents</a>
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>judge</a>
+    </nav>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Sparkles</p>
+    <nav class="bg-tone-1 py-2" aria-label="Sparkles" data-decor-kind="sparkles">
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>ships</a>
+      <a class="sd-sidebar-link" href="#decor-playground" aria-current="page" data-sd-decor="sparkles"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>incidents</a>
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>judge</a>
+    </nav>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Dappled light</p>
+    <nav class="bg-tone-1 py-2" aria-label="Dappled light" data-decor-kind="dapple">
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>ships</a>
+      <a class="sd-sidebar-link" href="#decor-playground" aria-current="page" data-sd-decor="dapple"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>incidents</a>
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>judge</a>
+    </nav>
+  </div>
+</div>
+
+<div class="sd-code">
+  <div class="sd-code-head">Selected row <button class="sd-btn sd-btn-sm sd-btn-ghost" data-sd-copy="#decor-markup">Copy</button></div>
+  <pre id="decor-markup" tabindex="0"><code></code></pre>
+</div>
+```
+
+## Status / Text modes
+
+data-sd-decor-text="around" steers the particles around the box of the row's text · behind draws under it · front draws over it · the text itself is never restyled
+
+Classes: sd-label, sd-sidebar-link
+
+JS: init() from signal-design/js wires data-sd-decor · data-sd-decor-text.
+
+```html
+<div class="grid gap-x-6 gap-y-10 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]" id="decor-text-grid">
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Go around</p>
+    <nav class="bg-tone-1 py-2" aria-label="Go around">
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>ships</a>
+      <a class="sd-sidebar-link" href="#decor-playground" aria-current="page" data-sd-decor="confetti" data-sd-decor-text="around"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>incidents</a>
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>judge</a>
+    </nav>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Pass behind</p>
+    <nav class="bg-tone-1 py-2" aria-label="Pass behind">
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>ships</a>
+      <a class="sd-sidebar-link" href="#decor-playground" aria-current="page" data-sd-decor="confetti" data-sd-decor-text="behind"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>incidents</a>
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>judge</a>
+    </nav>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Pass in front</p>
+    <nav class="bg-tone-1 py-2" aria-label="Pass in front">
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>ships</a>
+      <a class="sd-sidebar-link" href="#decor-playground" aria-current="page" data-sd-decor="confetti" data-sd-decor-text="front"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>incidents</a>
+      <a class="sd-sidebar-link" href="#decor-playground"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>judge</a>
+    </nav>
+  </div>
+</div>
+```
+
+## Status / Other rows
+
+On sd-sidebar-link, sd-item, sd-sidenav links and buttons, the sd-item-row wrapper and the sd-tree-row of a selected item, the canvas takes the place of the raised fill · a table row cannot hold a canvas: put data-sd-decor on a cell
+
+Classes: sd-avatar, sd-count, sd-icon, sd-icon-btn, sd-item, sd-item-actions, sd-item-body, sd-item-end, sd-item-row, sd-item-sub, sd-item-title, sd-label, sd-sidebar-link, sd-sidenav, sd-tree, sd-tree-label, sd-tree-meta, sd-tree-row, sd-tree-toggle
+
+JS: init() from signal-design/js wires data-sd-decor.
+
+```html
+<div class="grid gap-x-6 gap-y-10 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Sidebar link with a count</p>
+    <nav class="bg-tone-1 py-2" aria-label="Sidebar link with a count" id="decor-count-nav">
+      <a class="sd-sidebar-link" href="#decor-rows"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>ships</a>
+      <a class="sd-sidebar-link" href="#decor-rows" aria-current="page" data-sd-decor="snow"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>incidents<span class="sd-count">12</span></a>
+      <a class="sd-sidebar-link" href="#decor-rows"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11"></path></svg>judge<span class="sd-count">3</span></a>
+    </nav>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Item</p>
+    <div class="bg-tone-1 py-2" id="decor-items">
+      <a class="sd-item" href="#decor-rows" data-unread=""><span class="sd-avatar" data-tone="warning">SK</span><span class="sd-item-body"><span class="sd-item-title">Sam</span><span class="sd-item-sub">Can you look at this?</span></span><span class="sd-item-end">9m</span></a>
+      <a class="sd-item" href="#decor-rows" aria-current="true" data-sd-decor="leaves"><span class="sd-avatar" data-tone="extra">AL</span><span class="sd-item-body"><span class="sd-item-title">Alex</span><span class="sd-item-sub">Reviewing the spec</span></span><span class="sd-item-end">2m</span></a>
+    </div>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Item with actions</p>
+    <div class="bg-tone-1 py-2" id="decor-item-rows">
+      <div class="sd-item-row"><a class="sd-item" href="#decor-rows"><span class="sd-avatar" data-tone="warning">SK</span><span class="sd-item-body"><span class="sd-item-title">Sam</span><span class="sd-item-sub">Can you look at this?</span></span></a><div class="sd-item-actions"><button class="sd-icon-btn" type="button" aria-label="Mark read"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" vector-effect="non-scaling-stroke"></path></svg></button></div></div>
+      <div class="sd-item-row" data-sd-decor="march"><a class="sd-item" href="#decor-rows" aria-current="true"><span class="sd-avatar" data-tone="extra">AL</span><span class="sd-item-body"><span class="sd-item-title">Alex</span><span class="sd-item-sub">Reviewing the spec</span></span></a><div class="sd-item-actions"><button class="sd-icon-btn" type="button" aria-label="Mark read"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" vector-effect="non-scaling-stroke"></path></svg></button></div></div>
+    </div>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Side navigation</p>
+    <nav class="bg-tone-1 py-2" aria-label="Side navigation" id="decor-sidenav">
+      <ul class="sd-sidenav">
+        <li><a href="#decor-rows">All items <span class="sd-count">108</span></a></li>
+        <li><a href="#decor-rows" aria-current="page" data-sd-decor="rain">High risk <span class="sd-count" data-tone="danger">6</span></a></li>
+        <li><a href="#decor-rows">Saved <span class="sd-count">3</span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="grid content-start gap-3">
+    <p class="sd-label">Tree</p>
+    <div class="bg-tone-1 py-2" id="decor-tree">
+      <ul class="sd-tree" role="tree" aria-label="Manuscript">
+        <li role="treeitem" aria-level="1" aria-selected="false" tabindex="0">
+          <div class="sd-tree-row" style="--level: 0"><span class="sd-tree-toggle" data-leaf="" aria-hidden="true"></span><span class="sd-tree-label">Lisbon</span></div>
+        </li>
+        <li role="treeitem" aria-level="1" aria-selected="true" tabindex="-1">
+          <div class="sd-tree-row" style="--level: 0" data-sd-decor="mesh"><span class="sd-tree-toggle" data-leaf="" aria-hidden="true"></span><span class="sd-tree-label">The ferry</span><span class="sd-tree-meta">2</span></div>
+        </li>
+      </ul>
+    </div>
+  </div>
 </div>
 ```
 
