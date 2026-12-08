@@ -169,6 +169,7 @@ const examples = {
       { file: "charts.html", title: "Charts", summary: "A monitoring screen with CPU and memory plots against a limit line. Below them, a per-container table and database facts." },
       { file: "stream.html", title: "Stream", summary: "A Twitch overlay package: starting soon, in game, BRB, and ending scenes with live alerts, ready for OBS." },
       { file: "stream-setup.html", title: "Stream setup", summary: "Builds the OBS source URLs for each Stream scene and layer." },
+      { file: "reflect.html", title: "Reflect reviewer", summary: "A transcript review screen for a video: a pinned frame with a chaptered scrub track, a queue of low-confidence and disagreeing words to fix or approve, and the chapters, facts, references and slates in a side panel." },
     ]),
     group("React apps", [
       { file: "react.html", title: "React", summary: "Every React binding on one page, with no init(). Buttons, fields, overlays, menus, tabs, tables, and toasts." },

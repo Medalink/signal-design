@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" data-theme="ink" data-page="reflect">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Reflect transcript reviewer</title>
+  <script>
+    try { const t = localStorage.getItem("sd-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <link rel="stylesheet" href="./app.css">
+  <style>
+    .rf-shell { --shell-rail: 0px; --shell-sidebar: 0px; --shell-aside: 23rem; }
+    .rf-shell:not([data-ready]) { visibility: hidden; }
+    .rf-main { display: flex; flex-direction: column; padding: 0; gap: 0; overflow: hidden; }
+    .rf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sd-space-item); flex-shrink: 0; padding: 12px 20px; background: var(--sd-tone-1); box-shadow: var(--sd-edge-below); z-index: 3; }
+    .rf-title { display: grid; gap: 2px; min-width: 0; }
+    .rf-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .rf-title h1 { margin: 0; font-size: var(--text-xl); overflow-wrap: anywhere; }
+    .rf-deck { display: grid; grid-template-columns: minmax(14rem, 15rem) minmax(0, 1fr); column-gap: 20px; row-gap: var(--sd-space-item); align-items: start; flex-shrink: 0; padding: 14px 20px; background: var(--sd-tone-2); box-shadow: var(--sd-edge-below); z-index: 2; }
+    .rf-player { display: contents; }
+    .rf-video { grid-column: 1; grid-row: 1 / span 2; display: grid; gap: 8px; min-width: 0; }
+    .rf-timeline { grid-column: 2; display: grid; gap: 8px; min-width: 0; }
+    .rf-review { grid-column: 2; display: grid; gap: var(--sd-space-item); min-width: 0; }
+    .rf-frame { --ratio: 16 / 10; }
+    .rf-poster { display: block; width: 100%; height: 100%; }
+    .rf-poster .sky { fill: var(--sd-tone-2); }
+    .rf-poster .sea { fill: var(--sd-tone-3); }
+    .rf-poster .wave { fill: none; stroke: var(--sd-line-strong); stroke-width: 1; }
+    .rf-poster .tower { fill: var(--sd-fg-faint); }
+    .rf-poster .lamp { fill: var(--sd-fg-muted); }
+    .rf-poster .beam { fill: var(--sd-fg); fill-opacity: 0.12; }
+    .rf-slate { position: absolute; inset: 0; display: grid; place-content: center; gap: 4px; padding: 12px; background: var(--sd-tone-0); color: var(--sd-fg); font-size: var(--text-md); text-align: center; overflow-wrap: anywhere; }
+    .rf-slate > :first-child { font-weight: var(--font-weight-semibold); }
+    .rf-slate[hidden] { display: none; }
+    .rf-frame .sd-shot-caption { color: var(--sd-fg); font-size: var(--text-sm); text-align: center; }
+    .rf-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rf-bar > :first-child { flex: 1 1 4rem; }
+    .rf-readout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+    .rf-readout .sd-badge { white-space: normal; }
+    .rf-clock { font-family: var(--sd-font-mono); font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--sd-fg-muted); }
+    .rf-edit-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+    .rf-edit-head .rf-clock { margin-inline-start: auto; }
+    .rf-edit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .rf-edit-row input { flex: 1 1 7rem; min-width: 0; }
+    .rf-edit-row [hidden] { display: none; }
+    .rf-edit-actions { display: contents; }
+    .rf-preroll { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .rf-aside-body .sd-kv { grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); gap: 10px 16px; }
+    .rf-transport { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+    .rf-scroll { flex: 1 1 auto; min-height: 0; padding: 0 20px 16px; }
+    .rf-scroll .sd-manuscript-page { min-height: 0; padding: 20px 28px 28px; }
+    .rf-filters { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sd-space-item) 24px; margin: 0 -20px 16px; padding: 12px 20px; background: var(--sd-tone-2); box-shadow: var(--sd-edge-below); }
+    .rf-filters .rf-range { min-width: 12rem; }
+    .rf-filters .rf-search { flex: 1 1 10rem; max-width: 18rem; }
+    .rf-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0 0 var(--sd-space-item); padding: 0; list-style: none; }
+    .rf-legend .sd-word { cursor: default; }
+    .rf-transcript { display: grid; gap: 18px; }
+    .rf-aside-body { display: grid; gap: var(--sd-space-region); padding: 20px 16px 32px; }
+    .rf-glossary { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rf-items { display: grid; gap: 2px; margin: 0 -10px; }
+    @media (max-width: 47.99rem) {
+      .rf-wide { display: none; }
+      .rf-main { overflow-y: auto; overflow-x: hidden; }
+      .rf-head { flex-wrap: wrap; padding: 12px 14px; }
+      .rf-title h1 { font-size: var(--text-lg); }
+      .rf-deck { display: contents; }
+      .rf-player { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: 10rem minmax(0, 1fr); grid-template-areas: "frame readout" "frame bar" "scrub scrub"; gap: 6px 12px; align-items: start; padding: 10px 14px; background: var(--sd-tone-2); box-shadow: var(--sd-edge-below); }
+      .rf-video, .rf-timeline { display: contents; }
+      .rf-frame { grid-area: frame; }
+      .rf-bar { grid-area: bar; }
+      .rf-readout { grid-area: readout; }
+      #scrub { grid-area: scrub; }
+      .rf-edit-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+      .rf-edit-head > label { grid-area: 1 / 1; }
+      .rf-edit-head > .rf-clock { grid-area: 1 / 2; }
+      .rf-edit-head > .sd-badge { grid-area: 2 / 1 / 3 / 3; justify-self: start; white-space: normal; }
+      .rf-edit-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+      .rf-edit-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+      .rf-review { padding: 12px 14px 14px; background: var(--sd-tone-2); box-shadow: var(--sd-edge-below); }
+      .rf-scroll { flex: none; overflow: visible; padding: 0 14px 14px; }
+      .rf-scroll .sd-manuscript-page { padding: 16px; }
+      .rf-filters { position: static; margin: 0 -14px 14px; padding: 12px 14px; }
+      .rf-filters .rf-search { max-width: none; }
+    }
+  </style>
+  <script type="module" src="./reflect.js"></script>
+</head>
+<body>
+<a class="sd-skip" href="#main">Skip to content</a>
+
+<div class="sd-shell rf-shell" id="shell">
+  <script>if (matchMedia("(min-width: 80rem)").matches) document.getElementById("shell").dataset.aside = "open";</script>
+
+  <main class="sd-shell-main rf-main" id="main" tabindex="-1">
+    <header class="rf-head">
+      <div class="rf-title">
+        <div class="rf-title-row">
+          <h1 id="video-title"></h1>
+          <span class="sd-badge" id="video-badge" data-tone="pending"></span>
+        </div>
+        <p class="sd-meta" id="video-meta"></p>
+      </div>
+      <div class="sd-actions">
+        <button class="sd-btn sd-btn-ghost rf-wide" type="button" id="export-vtt">Export .vtt</button>
+        <button class="sd-btn sd-btn-ghost rf-wide" type="button" id="export-srt">Export .srt</button>
+        <button class="sd-btn sd-btn-ghost" type="button" data-sd-shell="aside" aria-controls="shell-aside">Metadata</button>
+        <button class="sd-btn sd-btn-primary" type="button" id="save" aria-keyshortcuts="Control+S" data-sd-tip="Save changes (Ctrl+S)">Save changes</button>
+      </div>
+    </header>
+
+    <section class="rf-deck" aria-label="Video and word correction">
+      <div class="rf-player">
+        <div class="rf-video">
+          <div class="sd-shot rf-frame" id="frame" data-view="scene">
+            <svg class="rf-poster" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Video frame: a lighthouse above a strait">
+              <rect class="sky" width="160" height="100"/>
+              <rect class="sea" y="62" width="160" height="38"/>
+              <path class="wave" d="M0 70H160M0 80H160M0 90H160"/>
+              <polygon class="beam" points="96,34 160,14 160,48"/>
+              <polygon class="tower" points="88,62 104,62 100,36 92,36"/>
+              <rect class="lamp" x="91" y="30" width="10" height="6"/>
+            </svg>
+            <div class="rf-slate" id="slate" hidden></div>
+            <p class="sd-shot-caption" id="caption"></p>
+          </div>
+          <div class="rf-bar">
+            <button class="sd-btn sd-btn-sm" type="button" id="play">Play</button>
+            <button class="sd-btn sd-btn-sm sd-btn-ghost" type="button" id="back">−1.5 s</button>
+            <button class="sd-btn sd-btn-sm sd-btn-ghost" type="button" id="mute" aria-pressed="false">Mute</button>
+          </div>
+        </div>
+
+        <div class="rf-timeline">
+          <div class="rf-readout">
+            <span class="rf-clock"><span id="clock-now"></span><span class="rf-wide"> / <span id="clock-total"></span></span></span>
+            <span class="sd-badge" id="chapter-badge"></span>
+          </div>
+          <div class="sd-scrub" id="scrub" role="slider" tabindex="0" aria-label="Seek"></div>
+        </div>
+      </div>
+
+      <div class="rf-review">
+        <div class="sd-field">
+          <div class="rf-edit-head">
+            <label class="sd-field-label" for="word-input">Selected word</label>
+            <span class="sd-badge" id="word-badge">No word selected</span>
+            <span class="rf-clock" id="word-time">00:00.00</span>
+          </div>
+          <div class="rf-edit-row">
+            <input type="text" id="word-input" autocomplete="off" spellcheck="false">
+            <button class="sd-btn sd-btn-sm" type="button" data-tone="success" id="use-alt" disabled>Use alt</button>
+            <span class="rf-edit-actions">
+              <button class="sd-btn sd-btn-sm" type="button" id="apply" data-sd-tip="Apply and go to the next flagged word (Enter)">Apply &amp; next</button>
+              <button class="sd-btn sd-btn-sm" type="button" id="replace-all" hidden>Replace all</button>
+              <button class="sd-btn sd-btn-sm sd-btn-ghost" type="button" id="keep">Keep</button>
+            </span>
+          </div>
+        </div>
+        <div class="rf-transport">
+          <div class="sd-actions">
+            <button class="sd-btn sd-btn-sm" type="button" id="replay" aria-keyshortcuts="r" data-sd-tip="Replay the word (r)">Replay</button>
+            <button class="sd-btn sd-btn-sm" type="button" id="prev" aria-label="Previous flagged word" aria-keyshortcuts="[" data-sd-tip="Previous flagged word ([)">Previous</button>
+            <button class="sd-btn sd-btn-sm" type="button" id="next" aria-label="Next flagged word" aria-keyshortcuts="]" data-sd-tip="Next flagged word (])">Next</button>
+          </div>
+          <div class="rf-preroll rf-wide">
+            <span class="sd-field-label" id="preroll-label">Pre-roll</span>
+            <div class="sd-seg" role="group" aria-labelledby="preroll-label" id="preroll">
+              <button type="button" data-preroll="1" aria-pressed="false">1 s</button>
+              <button type="button" data-preroll="1.5" aria-pressed="true">1.5 s</button>
+              <button type="button" data-preroll="2" aria-pressed="false">2 s</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sd-manuscript rf-scroll" id="scroll" role="region" tabindex="0" aria-labelledby="transcript-title">
+      <div class="rf-filters">
+        <div class="sd-field">
+          <span class="sd-field-label" id="show-label">Show</span>
+          <div class="sd-seg" role="group" aria-labelledby="show-label">
+            <button type="button" id="mode-queue" aria-pressed="true">Flagged queue</button>
+            <button type="button" id="mode-all" aria-pressed="false">All words</button>
+          </div>
+        </div>
+        <div class="sd-field rf-range">
+          <label class="sd-field-label" for="thresh">Flag confidence below <span class="sd-field-aside rf-clock" id="thresh-value">0.75</span></label>
+          <input type="range" id="thresh" min="0.01" max="0.99" step="0.01" value="0.75">
+        </div>
+        <div class="sd-field rf-search">
+          <label class="sd-field-label" for="search">Search transcript</label>
+          <input type="search" id="search" autocomplete="off">
+        </div>
+      </div>
+      <article class="sd-manuscript-page" id="page" style="--measure: 56rem">
+        <header class="sd-region-head">
+          <h2 class="sd-region-title" id="transcript-title">Transcript</h2>
+          <span class="sd-region-meta" id="queue-meta"></span>
+        </header>
+        <ul class="rf-legend" aria-label="Word states">
+          <li><span class="sd-word" data-state="low">Low confidence</span></li>
+          <li><span class="sd-word" data-state="alt">Second model disagrees</span></li>
+          <li><span class="sd-word" data-state="fixed">Fixed automatically</span></li>
+          <li><span class="sd-word" data-state="verified">Verified</span></li>
+        </ul>
+        <div class="rf-transcript" id="transcript" data-sd-check-ignore="target"></div>
+      </article>
+    </div>
+  </main>
+
+  <aside class="sd-shell-aside" id="shell-aside" aria-label="Video metadata">
+    <div class="sd-shell-aside-head">
+      <span>Metadata</span>
+      <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" data-sd-shell="aside" aria-label="Close metadata" style="margin-left: auto"><i data-ic="close"></i></button>
+    </div>
+    <div class="rf-aside-body">
+      <section class="sd-region" aria-labelledby="chapters-title">
+        <header class="sd-region-head"><h2 class="sd-region-title" id="chapters-title">Chapters</h2><span class="sd-region-meta" id="chapters-count"></span></header>
+        <div class="rf-items" id="chapters"></div>
+      </section>
+      <section class="sd-region" aria-labelledby="catalog-title">
+        <header class="sd-region-head"><h2 class="sd-region-title" id="catalog-title">Catalog facts</h2></header>
+        <dl class="sd-kv" id="catalog"></dl>
+      </section>
+      <section class="sd-region" aria-labelledby="qc-title">
+        <header class="sd-region-head"><h2 class="sd-region-title" id="qc-title">Media and QC</h2></header>
+        <dl class="sd-kv" id="qc"></dl>
+      </section>
+      <section class="sd-region" aria-labelledby="refs-title">
+        <header class="sd-region-head"><h2 class="sd-region-title" id="refs-title">References</h2><span class="sd-region-meta" id="refs-count"></span></header>
+        <div class="rf-items" id="refs"></div>
+      </section>
+      <section class="sd-region" aria-labelledby="fixes-title">
+        <header class="sd-region-head"><h2 class="sd-region-title" id="fixes-title">Automatic fixes</h2><span class="sd-region-meta" id="fixes-count"></span></header>
+        <div class="rf-items" id="fixes"></div>
+      </section>
+      <section class="sd-region" aria-labelledby="glossary-title">
+        <header class="sd-region-head"><h2 class="sd-region-title" id="glossary-title">OCR glossary</h2></header>
+        <div class="rf-glossary" id="glossary"></div>
+      </section>
+      <section class="sd-region" aria-labelledby="slates-title">
+        <header class="sd-region-head"><h2 class="sd-region-title" id="slates-title">On-screen slates</h2><span class="sd-region-meta" id="slates-count"></span></header>
+        <div class="rf-items" id="slates"></div>
+      </section>
+    </div>
+  </aside>
+
+  <footer class="sd-statusbar sd-shell-status">
+    <span class="sd-statusbar-seg" id="sb-words"></span>
+    <span class="sd-statusbar-seg" id="sb-review"></span>
+    <span class="sd-statusbar-seg" id="sb-fixes"></span>
+    <span class="sd-statusbar-seg sd-statusbar-end"><span class="sd-dot" id="sb-dot" data-tone="success" aria-hidden="true"></span><span id="sb-save">Saved</span></span>
+  </footer>
+</div>
+
+</body>
+</html>
