@@ -12,8 +12,12 @@
  * busy-host marker the warm-window timing check appends matches too: the job
  * re-runs on a fresh page and still fails when every attempt loses the budget;
  * the check's waits failure carries no marker and fails on the first pass.
+ * WebKit words a module script whose fetch the server dropped as "Cannot load
+ * <url> due to access control checks" and "Importing a module script failed"
+ * (2026-12-08, lab 8983448: two pages of a 16-wide sweep); a real CORS refusal
+ * repeats on every attempt and still fails.
  */
-export const transient = /ERR_CONNECTION_REFUSED|ERR_CONNECTION_RESET|ERR_NETWORK_CHANGED|Could not connect to server|fonts:.*:error|network did not settle|busy host/;
+export const transient = /ERR_CONNECTION_REFUSED|ERR_CONNECTION_RESET|ERR_NETWORK_CHANGED|Could not connect to server|fonts:.*:error|network did not settle|busy host|due to access control checks|Importing a module script failed/;
 
 /**
  * How many attempts a job that keeps meeting transient errors gets. One retry
