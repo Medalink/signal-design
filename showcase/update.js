@@ -1,15 +1,86 @@
-import { toast, openDialog, closeDialog } from "../src/js/index.js";
+import { toast, openDialog, closeDialog, formatExactTimestamp } from "../src/js/index.js";
 import { callPlace } from "./call.js";
-import { readParam, writeParam, same, attr, text, show, sceneMenu } from "./mock.js";
+import { readParam, writeParam, same, attr, text, show, setIcon, sceneMenu } from "./mock.js";
 
-const RELEASE_NOTES = () => [
-  { group: "New", items: ["Voice stats open from the call dock", "Share an audio file into a voice call"] },
-  { group: "Improved", items: ["People in a voice channel sort by name", "A joined voice channel scrolls into view in the sidebar"] },
-  { group: "Fixed", items: ["The mic meter no longer reads as signal strength", "Push to talk held in a text field now says so"] },
+const NEW_NOTES = [
+  "Voice stats open from the call dock",
+  "Share an audio file into a voice call",
+  "Push to talk names its key in the mute button's tooltip",
+  "Whisper checks for updates from relays, from peers and from your own other computers, and installs only releases signed with its release key",
+  "Checksums on the update card, so you can compare a release against the one on the website",
+  "The update card shows where a release came from, when it was published and how old the build is",
+  "A missed direct call leaves a line in the conversation with a button to call back",
+  "Voice channels show who is in them before you join",
 ];
-const SECURITY_NOTES = { group: "Security", items: ["Voice relay sessions are rejected once their key has expired"] };
-const REMOVED_NOTES = { group: "Removed", items: ["The separate voice call page"] };
+const IMPROVED_NOTES = [
+  "People in a voice channel sort by name",
+  "A joined voice channel scrolls into view in the sidebar",
+  "The call dock keeps mute, deafen and Leave in a column when the sidebar is collapsed",
+  "Reconnecting a dropped call keeps your mute and deafen settings",
+  "Voice quality adapts faster when a link gets worse, and steps back up more gently once it recovers",
+  "Search matches accented names without typing the accents",
+  "Images in the feed load a small preview first, so the feed no longer jumps as they arrive",
+  "Pasting a long link into the composer keeps the text you already typed",
+  "Group invites show how many people are already in the group",
+  "Startup is about a second faster on computers with a lot of channels",
+];
+const FIXED_NOTES = [
+  "Push to talk held in a text field now says so",
+  "Leaving a call while a sound is playing stops the sound",
+  "Unread counts on the rail no longer double after a reconnect",
+  "A message you edited while offline is no longer sent twice when the connection comes back",
+  "The sidebar no longer jumps to the top when a channel is renamed",
+  "Pinned messages open on the right message in channels with several hundred of them",
+  "Screen sharing no longer shows a black frame for the first second on some Windows computers",
+  "The window remembers its size and position after a restart on a second monitor",
+  "Voice settings kept the old microphone after it was unplugged",
+];
+const REMOVED_NOTES = [
+  "The separate voice call page",
+  "The level meter on the mute button; your own row in the channel shows when you are speaking",
+  "The old Relay stats window; relay stats are under Settings",
+];
+const SECURITY_NOTES = [
+  "Voice relay sessions are rejected once their key has expired",
+  "A crafted voice packet can no longer crash or take over the receiving computer",
+  "Update manifests signed before the last key rotation are refused",
+];
+const SHORT_NOTES = () => [
+  { group: "New", items: NEW_NOTES.slice(0, 2) },
+  { group: "Improved", items: IMPROVED_NOTES.slice(0, 1) },
+  { group: "Fixed", items: FIXED_NOTES.slice(0, 1) },
+];
+const RELEASE_NOTES = () => [
+  { group: "New", items: NEW_NOTES },
+  { group: "Improved", items: IMPROVED_NOTES },
+  { group: "Fixed", items: FIXED_NOTES },
+  { group: "Removed", items: REMOVED_NOTES },
+];
 const NOTE_ORDER = ["Security", "New", "Improved", "Fixed", "Removed"];
+
+const HOUR = 3600000;
+const LOADED = Date.now();
+const ago = (hours) => LOADED - hours * HOUR;
+
+const SUMS = {
+  beta: { blake3: "01f4c54916192b164147369d01d1035da70337e1b867448adf296735a814f7f8", sha256: "4fa54e7fb4503d30bf453c7764aee231c66253a3faa40ead9853f20148582eb4" },
+  release: { blake3: "d3d5b09040760158ed316eea732bc8aec72f9edc2818a5d0c49bf62f2383b7bd", sha256: "63c25675e5efca01e64c016fc603266a1ca2781aa7fd9f9911dc1b9dec9784de" },
+  tampered: { blake3: "96395cba8fbd120ee7715df35bf6220fe689470d353df01f8a09734437598b49", sha256: "04cae8920001b551e2773bd1107895b916379a2f34e79b6d1a6e00299bb414ce" },
+};
+const ALGOS = { blake3: "BLAKE3", sha256: "SHA-256" };
+
+const SOURCES = {
+  trustedRelay: { kind: "trustedRelay", name: "relay.garden.example" },
+  relay: { kind: "relay", name: "relay-eu.example" },
+  peer: { kind: "peer", name: "Ines", who: "extra" },
+  own: { kind: "own", name: "Dana's desktop" },
+};
+const SOURCE_KINDS = {
+  trustedRelay: { label: "Trusted relay", icon: "shield-check" },
+  relay: { label: "Relay", icon: "globe" },
+  peer: { label: "Peer", icon: "person" },
+  own: { label: "Your desktop app", icon: "desktop" },
+};
 
 const base = () => ({
   status: "none",
@@ -20,6 +91,11 @@ const base = () => ({
   version: "2.26.36-beta",
   size: "17.9 MB",
   channel: "beta",
+  source: SOURCES.trustedRelay,
+  released: ago(3),
+  built: ago(5),
+  checksums: SUMS.beta,
+  installer: null,
   progress: null,
   failure: null,
   notes: RELEASE_NOTES(),
@@ -30,24 +106,31 @@ const base = () => ({
 
 const scene = (label, patch, { real = true, tag } = {}) => ({ label, tag, real, make: () => ({ ...base(), ...patch() }) });
 const offer = (patch = {}) => () => ({ status: "available", ...patch });
-const securityNotes = () => [SECURITY_NOTES, ...RELEASE_NOTES()];
+const securityNotes = () => [{ group: "Security", items: SECURITY_NOTES }, ...RELEASE_NOTES()];
+const securityRelease = { kind: "security", notes: securityNotes(), released: ago(0.7), built: ago(2) };
 
 const UPDATE_SCENES = {
   none: scene("No update", () => ({}), { tag: "None" }),
   available: scene("Update available (beta)", offer()),
-  release: scene("Update available (release channel)", offer({ channel: "release", current: "2.26.35", version: "2.26.36", notes: [...RELEASE_NOTES(), REMOVED_NOTES] })),
+  release: scene("Update available (release channel)", offer({ channel: "release", current: "2.26.35", version: "2.26.36", checksums: SUMS.release })),
   details: scene("Details open", offer({ detail: true })),
+  "details-short": scene("Details open, short notes", offer({ detail: true, notes: SHORT_NOTES() })),
+  "details-empty": scene("Details open, no notes", offer({ detail: true, notes: [] })),
+  "from-relay": scene("Details open, from a relay", offer({ detail: true, source: SOURCES.relay })),
+  "from-peer": scene("Details open, from a peer", offer({ detail: true, source: SOURCES.peer })),
+  "from-own": scene("Details open, from your desktop app", offer({ detail: true, source: SOURCES.own })),
   downloading: scene("Downloading, 42%", () => ({ status: "downloading", progress: { percent: 42, speed: "2.1 MB/s", eta: "0:06" } })),
   "downloading-unknown": scene("Downloading, no progress reported", () => ({ status: "downloading" })),
-  installing: scene("Installing", () => ({ status: "installing" })),
-  ready: scene("Restart to finish", () => ({ status: "ready" })),
+  installing: scene("Installing", () => ({ status: "installing", installer: SUMS.beta })),
+  ready: scene("Restart to finish", () => ({ status: "ready", installer: SUMS.beta })),
   failed: scene("Download failed", () => ({ status: "failed", failure: { reason: "Could not reach the update server.", attempts: 1 } })),
-  expired: scene("Release expired", offer({ expired: true })),
-  security: scene("Security update", offer({ kind: "security", notes: securityNotes() })),
+  mismatch: scene("Download failed, installer does not match", () => ({ status: "failed", installer: SUMS.tampered, failure: { reason: "The installer does not match the signed release.", attempts: 1 } })),
+  expired: scene("Release expired", offer({ expired: true, released: ago(8 * 24), built: ago(9 * 24) })),
+  security: scene("Security update", offer(securityRelease)),
   reinstall: scene("Reinstall available", offer({ kind: "reinstall", current: "2.26.36-beta", notes: [] })),
   reminded: scene("Reminded later (banner gone, gear dot lit)", offer({ dismissed: true })),
   manual: scene("This build cannot update itself", offer({ route: "manual" })),
-  revoked: scene("Version revoked (dialog)", offer({ kind: "security", notes: securityNotes(), revoked: { reason: "A crafted voice packet can run code on the receiving computer." } })),
+  revoked: scene("Version revoked (dialog)", offer({ ...securityRelease, revoked: { reason: "A crafted voice packet can run code on the receiving computer." } })),
 };
 
 const CHANNEL = { beta: "Beta", release: "Release" };
@@ -151,6 +234,7 @@ const phaseOf = (u) => (u.status === "none" ? null : u.expired ? "expired" : u.s
 let update = UPDATE_SCENES.none.make();
 let sceneId = "none";
 let refs;
+let sums;
 let place = null;
 let ticker = 0;
 let settle = 0;
@@ -179,7 +263,7 @@ function stopRun() {
 function download() {
   stopRun();
   let step = 0;
-  set({ status: "downloading", failure: null, progress: progressAt(0) });
+  set({ status: "downloading", failure: null, installer: null, progress: progressAt(0) });
   ticker = setInterval(() => {
     step += 1;
     set({ progress: progressAt(step) });
@@ -190,7 +274,7 @@ function download() {
 }
 function installing() {
   stopRun();
-  set({ status: "installing", progress: null });
+  set({ status: "installing", progress: null, installer: update.checksums });
   settle = setTimeout(restart, 1500);
 }
 function restart() {
@@ -273,6 +357,48 @@ function writeNotes(notes) {
   show(refs.notes, groups.length > 0);
 }
 
+const CHECKS = {
+  pending: { text: "Checked when the download finishes" },
+  match: { text: "Installer matches", icon: "check", tone: "success" },
+  mismatch: { text: "Installer does not match", icon: "close", tone: "danger" },
+};
+const checkOf = (u, algo) => (!u.installer ? "pending" : u.installer[algo] === u.checksums[algo] ? "match" : "mismatch");
+
+function writeHash(el, hex) {
+  if (el.textContent.replaceAll(" ", "") === hex) return;
+  const blocks = hex.match(/.{8}/g).map((block) => Object.assign(document.createElement("span"), { textContent: block }));
+  el.replaceChildren(...blocks.flatMap((block, i) => (i ? [" ", block] : [block])));
+}
+function writeSums(u) {
+  for (const [algo, ref] of Object.entries(sums)) {
+    const hash = u.checksums[algo];
+    const key = checkOf(u, algo);
+    const check = CHECKS[key];
+    writeHash(ref.hash, hash);
+    attr(ref.copy, "data-sd-copy", hash);
+    text(ref["state-text"], check.text);
+    attr(ref.state, "data-tone", check.tone);
+    setIcon(ref.state, check.icon);
+    attr(ref.state.querySelector(":scope > svg"), "hidden", !check.icon);
+    show(ref.installer, key === "mismatch");
+    if (key === "mismatch") writeHash(ref.installer, u.installer[algo]);
+  }
+}
+
+function writeWhen(name, ms) {
+  text(refs[`${name}-at`], formatExactTimestamp(ms).local);
+  attr(refs[`${name}-age`], "datetime", new Date(ms).toISOString());
+}
+function writeRelease(u) {
+  const kind = SOURCE_KINDS[u.source.kind];
+  setIcon(refs.source, kind.icon);
+  text(refs["source-kind"], kind.label);
+  text(refs["source-name"], u.source.name);
+  refs["source-name"].style.setProperty("--who", u.source.who ? `var(--sd-${u.source.who})` : "");
+  writeWhen("released", u.released);
+  writeWhen("built", u.built);
+}
+
 function writeCard(phase) {
   const open = update.detail && !!phase;
   if (open !== refs.card.open) (open ? openDialog : closeDialog)(refs.card);
@@ -284,6 +410,8 @@ function writeCard(phase) {
   text(refs.version, v(u.version));
   text(refs.size, u.size);
   text(refs.channel, CHANNEL[u.channel]);
+  writeRelease(u);
+  writeSums(u);
   writeNotes(u.notes);
   const meter = P.meter?.(u);
   show(refs.progress, !!meter);
@@ -361,6 +489,10 @@ const ACT = {
   "card-install": install,
   dismiss,
   remind: dismiss,
+  "release-page": (event) => {
+    event.preventDefault();
+    toast(`Opens the release page for ${v(update.version)}`);
+  },
   acknowledge: () => set({ revoked: null }),
   "revoked-install": () => {
     set({ revoked: null });
@@ -371,7 +503,7 @@ const ACT = {
 function listen() {
   document.addEventListener("click", (event) => {
     const control = event.target.closest("[data-update]");
-    if (control && ACT[control.dataset.update] && !control.disabled) ACT[control.dataset.update]();
+    if (control && ACT[control.dataset.update] && !control.disabled) ACT[control.dataset.update](event);
     const choice = event.target.closest("[data-update-scene]");
     if (choice) {
       document.getElementById("update-scenes").hidePopover();
@@ -399,6 +531,15 @@ function listen() {
 export function mountUpdate() {
   refs = Object.fromEntries([...document.querySelectorAll("[data-update]")].map((el) => [el.dataset.update, el]));
   refs["scene-menu"].innerHTML = sceneMenu(UPDATE_SCENES, "update-scene");
+  const template = document.getElementById("t-sum").content.firstElementChild;
+  sums = Object.fromEntries(Object.entries(ALGOS).map(([algo, label]) => {
+    const node = template.cloneNode(true);
+    const part = Object.fromEntries([...node.querySelectorAll("[data-sum]")].map((el) => [el.dataset.sum, el]));
+    text(part.name, label);
+    attr(part.copy, "aria-label", `Copy ${label} checksum`);
+    refs.sums.append(node);
+    return [algo, part];
+  }));
   place = callPlace();
   listen();
   const asked = readParam("update");

@@ -377,6 +377,18 @@
   </a>
 </template>
 
+<template id="t-sum">
+  <div class="sd-update-sum">
+    <div class="sd-update-sum-head">
+      <b data-sum="name"></b><span class="sd-subtle">signed manifest</span>
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-sum="copy"><i data-ic="copy"></i>Copy</button>
+    </div>
+    <p class="sd-update-hash" data-sum="hash"></p>
+    <p class="sd-update-sum-state" data-sum="state"><i data-ic="check"></i><span data-sum="state-text"></span></p>
+    <p class="sd-update-hash sd-update-installer" data-tone="danger" data-sum="installer" hidden></p>
+  </div>
+</template>
+
 <template id="t-screen">
   <div class="sd-tile" data-media="screen">
     <span class="sd-tile-media" aria-hidden="true"><span class="sd-tile-window"><i></i><b><i></i><i></i><i></i></b><i></i></span></span>
@@ -502,12 +514,10 @@
     <button type="button" class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" data-sd-close aria-label="Close update details" data-sd-tip="Close"><i data-ic="close"></i></button>
   </header>
   <div class="sd-dialog-body">
-    <p class="sd-update-versions"><span class="sd-sr-only">Current </span><span data-update="current">v2.26.35-beta</span><i data-ic="arrow-right"></i><span class="sd-sr-only">New </span><span class="sd-update-new" data-update="version">v2.26.36-beta</span></p>
-    <p class="sd-meta"><span data-update="size">17.9 MB</span><span data-update="channel">Beta</span><span class="sd-update-verified" data-tone="success" tabindex="0" data-sd-tip="Signed with Whisper's release key. The installer is checked against the signed size and hash before it runs."><i data-ic="shield-check"></i>Verified release</span></p>
-    <section class="sd-update-group" data-update="notes" hidden>
-      <h3 class="sd-label sd-label-strong">What's new</h3>
-      <div class="sd-update-notes" data-update="groups"></div>
-    </section>
+    <div class="sd-update-readout">
+      <p class="sd-update-versions"><span class="sd-sr-only">Current </span><span data-update="current">v2.26.35-beta</span><i data-ic="arrow-right"></i><span class="sd-sr-only">New </span><span class="sd-update-new" data-update="version">v2.26.36-beta</span></p>
+      <p class="sd-meta"><span data-update="size">17.9 MB</span><span data-update="channel">Beta</span><span class="sd-update-verified" data-tone="success" tabindex="0" data-sd-tip="Signed with Whisper's release key. The installer is checked against the signed size and hash before it runs."><i data-ic="shield-check"></i>Verified release</span></p>
+    </div>
     <div class="sd-update-state">
       <div data-update="progress" hidden>
         <p class="sd-progress-label"><span data-update="progress-label">Downloading…</span><span class="sd-update-mono" data-update="progress-readout"></span></p>
@@ -517,6 +527,27 @@
       <div class="sd-callout" data-tone="danger" data-update="failure" hidden><p class="sd-callout-title"><span class="sd-dot"></span>Download failed</p><p data-update="failure-reason"></p><p data-update="failure-tries"></p></div>
       <div class="sd-callout" data-tone="warning" data-update="call" hidden><p class="sd-callout-title"><span class="sd-dot"></span>You are in a call</p><p data-update="call-text"></p></div>
     </div>
+    <section class="sd-update-group">
+      <h3 class="sd-label sd-label-strong">Release</h3>
+      <dl class="sd-kv sd-kv-plain">
+        <dt>Source</dt>
+        <dd class="sd-update-source" data-update="source"><i data-ic="shield-check"></i><span><span data-update="source-kind">Trusted relay</span> · <span class="sd-update-source-name" data-update="source-name">relay.garden.example</span></span></dd>
+        <dt>Released</dt>
+        <dd><span data-update="released-at"></span> · <time class="sd-reltime" data-sd-reltime data-sd-reltime-style="long" tabindex="0" datetime="2026-12-08T12:00:00Z" data-update="released-age"></time></dd>
+        <dt>Binary age</dt>
+        <dd><time class="sd-reltime" data-sd-reltime data-sd-reltime-style="long" tabindex="0" datetime="2026-12-08T10:00:00Z" data-update="built-age"></time> · built <span data-update="built-at"></span></dd>
+      </dl>
+      <p class="sd-update-aside">Every source delivers the same signed release. Whisper checks it against the release key before installing.</p>
+    </section>
+    <section class="sd-update-group">
+      <h3 class="sd-label sd-label-strong">Checksums</h3>
+      <div class="sd-update-sums" data-update="sums"></div>
+      <p class="sd-update-aside">The same checksums are published with every release, so you can check this one yourself. <a href="#" data-update="release-page">Compare on the release page</a></p>
+    </section>
+    <section class="sd-update-group" data-update="notes" hidden>
+      <h3 class="sd-label sd-label-strong">What's new</h3>
+      <div class="sd-update-notes" data-update="groups"></div>
+    </section>
   </div>
   <footer class="sd-dialog-foot">
     <button type="button" class="sd-btn sd-btn-ghost" data-update="remind">Remind later</button>

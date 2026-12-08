@@ -14,11 +14,29 @@
    *   <dialog class="sd-dialog sd-update" aria-labelledby="update-title">
    *     <header class="sd-dialog-head"><h2 class="sd-dialog-title" id="update-title">Update available</h2>…</header>
    *     <div class="sd-dialog-body">
-   *       <p class="sd-update-versions"><span class="sd-sr-only">Current </span><span>v2.26.35-beta</span>
-   *         <svg class="sd-icon">…</svg><span class="sd-sr-only">New </span><span class="sd-update-new">v2.26.36-beta</span></p>
-   *       <p class="sd-meta"><span>17.9 MB</span><span>Beta</span>
-   *         <span class="sd-update-verified" data-tone="success" tabindex="0" data-sd-tip="…"><svg class="sd-icon">…</svg>Verified release</span></p>
-   *       <div class="sd-update-group"><h3 class="sd-label">New</h3><ul class="sd-update-list"><li>…</li></ul></div>
+   *       <div class="sd-update-readout">
+   *         <p class="sd-update-versions"><span class="sd-sr-only">Current </span><span>v2.26.35-beta</span>
+   *           <svg class="sd-icon">…</svg><span class="sd-sr-only">New </span><span class="sd-update-new">v2.26.36-beta</span></p>
+   *         <p class="sd-meta"><span>17.9 MB</span><span>Beta</span>
+   *           <span class="sd-update-verified" data-tone="success" tabindex="0" data-sd-tip="…"><svg class="sd-icon">…</svg>Verified release</span></p>
+   *       </div>
+   *       <div class="sd-update-state">a progress bar, a note, a callout: only what applies</div>
+   *       <section class="sd-update-group"><h3 class="sd-label sd-label-strong">Release</h3>
+   *         <dl class="sd-kv sd-kv-plain"><dt>Source</dt>
+   *           <dd class="sd-update-source"><svg class="sd-icon">…</svg><span>Peer · <span class="sd-update-source-name" style="--who: var(--sd-extra)">Ines</span></span></dd>
+   *           <dt>Released</dt><dd>Dec 8, 2026, 12:41 PM CST · <time class="sd-reltime" data-sd-reltime>…</time></dd></dl>
+   *         <p class="sd-update-aside">…</p></section>
+   *       <section class="sd-update-group"><h3 class="sd-label sd-label-strong">Checksums</h3>
+   *         <div class="sd-update-sums">
+   *           <div class="sd-update-sum">
+   *             <div class="sd-update-sum-head"><b>BLAKE3</b><span class="sd-subtle">signed manifest</span><button class="sd-btn sd-btn-ghost sd-btn-sm" data-sd-copy="…">Copy</button></div>
+   *             <p class="sd-update-hash"><span>01f4c549</span> <span>16192b16</span> … eight blocks of eight characters</p>
+   *             <p class="sd-update-sum-state" data-tone="success"><svg class="sd-icon">…</svg><span>Installer matches</span></p>
+   *             <p class="sd-update-hash" data-tone="danger" hidden>the installer's own hash, when it does not match</p>
+   *           </div></div>
+   *         <p class="sd-update-aside">…</p></section>
+   *       <section class="sd-update-group"><h3 class="sd-label sd-label-strong">What's new</h3>
+   *         <div class="sd-update-notes"><div class="sd-update-group"><h4 class="sd-label">New</h4><ul class="sd-update-list"><li>…</li></ul></div></div></section>
    *     </div>
    *     <footer class="sd-dialog-foot">…</footer>
    *   </dialog>
@@ -29,7 +47,12 @@
    * a progress tick never moves the row, and the banner keeps the height of its
    * tallest state (a row of small buttons), so switching states never moves the
    * feed. A card taller than the window scrolls its body; the head and the
-   * actions stay.
+   * actions stay, and take an edge shadow (--sd-edge-below, --sd-edge-above)
+   * only while there is more to scroll in that direction. What the person acts
+   * on or vets comes first (progress and failures, the release facts, the
+   * checksums) and the notes, the part that grows with the changelog, come last.
+   * A hash is eight blocks of eight characters, four to a line, two to a line
+   * in a column too narrow for four, and never scrolls sideways.
    */
   .sd-update[hidden],
   .sd-update [hidden],
@@ -75,6 +98,8 @@
     flex-direction: column;
   }
   .sd-update > :is(.sd-dialog-head, .sd-dialog-foot) {
+    position: relative;
+    z-index: 1;
     flex: none;
   }
   .sd-update > .sd-dialog-body {
@@ -82,6 +107,40 @@
     gap: var(--sd-space-block, 24px);
     min-block-size: 0;
     overflow-y: auto;
+  }
+  @supports (animation-timeline: scroll()) {
+    dialog.sd-update {
+      timeline-scope: --sd-update-scroll;
+    }
+    .sd-update > .sd-dialog-body {
+      scroll-timeline: --sd-update-scroll block;
+    }
+    .sd-update > .sd-dialog-head {
+      animation: sd-update-edge-below linear both;
+      animation-timeline: --sd-update-scroll;
+      animation-range: 0 24px;
+    }
+    .sd-update > .sd-dialog-foot {
+      animation: sd-update-edge-above linear both;
+      animation-timeline: --sd-update-scroll;
+      animation-range: calc(100% - 24px) 100%;
+    }
+  }
+  @keyframes sd-update-edge-below {
+    from {
+      box-shadow: none;
+    }
+    to {
+      box-shadow: var(--sd-edge-below);
+    }
+  }
+  @keyframes sd-update-edge-above {
+    from {
+      box-shadow: var(--sd-edge-above);
+    }
+    to {
+      box-shadow: none;
+    }
   }
   .sd-update .sd-dialog-title {
     display: flex;
@@ -91,6 +150,10 @@
   .sd-update-mark {
     display: inline-flex;
     color: var(--tone, var(--sd-fg));
+  }
+  .sd-update-readout {
+    display: grid;
+    gap: 8px;
   }
   .sd-update-versions {
     display: flex;
@@ -127,12 +190,122 @@
   .sd-update-state {
     gap: var(--sd-space-item, 12px);
   }
+  .sd-update-state:not(:has(> :not([hidden]))) {
+    display: none;
+  }
   .sd-update-group {
     display: grid;
     gap: 8px;
   }
   .sd-update-group > p {
     margin: 0;
+  }
+  .sd-update-source {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .sd-update-source > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-block-start: calc((1lh - 16px) / 2);
+    color: var(--sd-fg-subtle);
+  }
+  .sd-update-source-name {
+    color: color-mix(in srgb, var(--who, var(--sd-fg-muted)) 70%, var(--sd-fg));
+    font-weight: var(--font-weight-medium);
+  }
+  .sd-update-aside {
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-sm);
+  }
+  .sd-update-aside a {
+    color: var(--sd-fg);
+    text-decoration: underline;
+    text-decoration-color: var(--sd-line-strong);
+    text-underline-offset: 3px;
+  }
+  .sd-update-sums {
+    display: grid;
+    gap: 16px;
+    container-type: inline-size;
+  }
+  .sd-update-sum {
+    display: grid;
+    gap: 6px;
+  }
+  .sd-update-sum-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sd-update-sum-head > .sd-btn {
+    margin-inline-start: auto;
+  }
+  .sd-update-hash {
+    display: grid;
+    grid-template-columns: repeat(2, 8ch);
+    gap: 2px 1ch;
+    margin: 0;
+    color: var(--sd-fg);
+    font-family: var(--sd-font-mono);
+    font-size: var(--text-2xs);
+  }
+  .sd-update-hash[data-tone] {
+    color: var(--tone);
+  }
+  @container (min-width: 19rem) {
+    .sd-update-hash {
+      grid-template-columns: repeat(4, 8ch);
+    }
+  }
+  @container (min-width: 28rem) {
+    .sd-update-sum {
+      grid-template-columns: max-content minmax(0, 1fr);
+      grid-template-areas:
+        "head head"
+        "hash state";
+      align-items: center;
+      column-gap: 16px;
+    }
+    .sd-update-sum:has(> .sd-update-installer:not([hidden])) {
+      grid-template-areas:
+        "head head"
+        "hash ."
+        "installer state";
+    }
+    .sd-update-sum-head {
+      grid-area: head;
+    }
+    .sd-update-hash {
+      grid-area: hash;
+    }
+    .sd-update-hash.sd-update-installer {
+      grid-area: installer;
+    }
+    .sd-update-sum-state {
+      grid-area: state;
+    }
+  }
+  .sd-update-sum-state {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-sm);
+  }
+  .sd-update-sum-state[data-tone="danger"] {
+    color: var(--tone);
+  }
+  .sd-update-sum-state > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  .sd-update-sum-state[data-tone] > svg {
+    color: var(--tone);
   }
   .sd-update-list {
     display: grid;

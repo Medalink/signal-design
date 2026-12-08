@@ -1,6 +1,5 @@
 import { toast } from "../src/js/index.js";
-import { icon } from "../src/js/icons.js";
-import { readParam, writeParam, isPlain, same, attr, text, show, sceneMenu } from "./mock.js";
+import { readParam, writeParam, isPlain, same, attr, text, show, setIcon, sceneMenu } from "./mock.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -189,12 +188,6 @@ const stageTiles = (c) => {
   return ["screen", "camera"].flatMap((kind) => everyone.filter((p) => p[kind]).map((p) => ({ key: `${kind}:${p.id}`, kind, label: label(kind, p), p })));
 };
 
-function setIcon(button, name) {
-  const svg = button.querySelector(":scope > svg");
-  if (!name || svg.dataset.icon === name) return;
-  svg.insertAdjacentHTML("afterend", icon(name));
-  svg.remove();
-}
 const setLevel = (el, value) => {
   el.style.setProperty("--level", value.toFixed(2));
   attr(el, "aria-valuenow", value.toFixed(2));

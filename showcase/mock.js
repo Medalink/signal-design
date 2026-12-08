@@ -1,3 +1,5 @@
+import { icon } from "../src/js/icons.js";
+
 export const readParam = (key) => new URLSearchParams(location.search).get(key);
 
 export function writeParam(key, value) {
@@ -29,6 +31,13 @@ export const text = (el, value) => {
 export const show = (el, on) => {
   if (el.hidden === on) el.hidden = !on;
 };
+
+export function setIcon(parent, name) {
+  const svg = parent.querySelector(":scope > svg");
+  if (!name || svg.dataset.icon === name) return;
+  svg.insertAdjacentHTML("afterend", icon(name));
+  svg.remove();
+}
 
 export function sceneMenu(scenes, key) {
   let group = "";
