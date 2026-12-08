@@ -91,21 +91,6 @@
       <p class="demo-usage"><code>sd-stat</code> · <code>sd-stat-box</code> + <code>data-tone</code> (a square by the label) + <code>-sm</code> · <code>sd-stat-sub</code> · <code>sd-table</code> + <code>-hover|-compact</code> · <code>th[data-sort]</code> + <code>aria-sort</code> · <code>sd-plot</code> + <code>-inline</code> · <code>sd-num</code> · <code>sd-kv</code> · <code>sd-code</code> + <code>data-sd-copy</code> · <code>sd-shot</code></p>
     </div>
 
-    <div class="demo-block" id="components-json">
-      <h2 class="sd-label">JSON viewer</h2>
-      <div class="sd-json" data-sd-json id="json-demo"></div>
-      <p class="demo-usage"><code>sd-json</code> + <code>mountJson(root, data)</code> · <code>expandDepth</code> · <code>set()</code> · <code>expandAll()</code> · <code>collapseAll()</code> · React <code>JsonView</code></p>
-      <script type="text/plain" data-demo-react>
-      import { JsonView } from "signal-design/react";
-
-      <JsonView
-        label="Deploy"
-        expandDepth={2}
-        data={{ service: "checkout", replicas: 3, healthy: true, regions: ["us-east", "eu-west"] }}
-      />
-      </script>
-    </div>
-
     <div class="demo-block" id="components-key-value-list-with-long-keys">
       <h2 class="sd-label">Key-value list with long keys</h2>
       <div class="grid gap-6 sm:grid-cols-2 items-start">

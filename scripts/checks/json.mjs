@@ -1,4 +1,4 @@
-export const page = "stats";
+export const page = "json";
 
 /** The JSON viewer opens to expandDepth, toggles per node, expands and collapses all, redraws on set(), and never overflows the page. */
 export default async function checkJson(page, where, fail) {

@@ -1,4 +1,4 @@
-export const page = "setup";
+export const page = "snippet";
 
 export default async function checkSnippet(page, where, fail) {
   const got = await page.evaluate(() => {

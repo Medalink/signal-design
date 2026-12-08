@@ -1,6 +1,6 @@
 import { formatExactTimestamp, formatRelativeTime } from "../../src/js/reltime.js";
 
-export const page = "timeline";
+export const page = "reltime";
 /** <time data-sd-reltime> reads as relative text, and hover and focus show the exact local and UTC time. */
 export default async function checkReltime(page, where, fail) {
   await page.evaluate(() => {

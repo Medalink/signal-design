@@ -3,7 +3,7 @@ export default {
   when: [
     "A handful of points with no axes: <code>sd-plot</code> styles an SVG line you draw yourself, and <code>sd-spark</code> draws a sparkline from <code>data-values</code>.",
     "Bandwidth, latency, and other series over time: <code>createChart</code> adds time axes, units, bands, thresholds, and live appends on Chart.js.",
-    "Counts of states over a grid or a whole split into parts: heatmaps, waffles, uptime strips, meters, and weighted bars are CSS only.",
+    "Counts of states over a grid or a whole split into parts: heatmaps, waffles, uptime strips, and meters are CSS only.",
     "A change in code: <code>sd-diff</code> marks added and removed lines.",
   ],
   notWhen: [
@@ -37,13 +37,11 @@ export default {
     { name: "sd-waffle, sd-key", type: "class", desc: "A part of a whole in 100 squares; <code>data-s</code> from 1 to 6 picks the series color, in the squares and the legend." },
     { name: "sd-uptime", type: "class", desc: "One square per period; <code>data-state</code> is <code>ok</code>, <code>degraded</code>, <code>down</code>, or <code>none</code>." },
     { name: "sd-meter", type: "class", desc: "A value bar from <code>--value</code> with <code>--target</code>, <code>--warn</code>, and <code>--crit</code> ticks, all from 0 to 100; <code>data-over</code> turns it critical." },
-    { name: "sd-weighted, --weight", type: "class", desc: "Segments sized by <code>--weight</code>; <code>data-state</code> is <code>drafted</code>, <code>current</code>, <code>planned</code>, or <code>open</code>." },
     { name: "sd-diff", type: "class", desc: "A diff in a <code>pre</code>; <code>data-line</code> on each <code>span</code> is <code>+</code>, <code>-</code>, or <code>@</code>." },
   ],
   a11y: [
     "Give every chart canvas <code>role=\"img\"</code> and an <code>aria-label</code> that says what it shows; the canvas itself is not readable.",
     "An <code>sd-plot</code> SVG is <code>aria-hidden</code>: label its container, and put the numbers in text or the readout.",
-    "A <code>sd-weighted</code> bar is an image: its <code>aria-label</code> says the numbers. Segment <code>title</code> attributes show on hover only.",
     "Do not read a value from color alone: the mono theme tells series apart by grey and dash, tooltips and legends carry the numbers, and an uptime or meter state sits beside text such as \"97% · over\".",
     "The scale buttons are real buttons with <code>aria-pressed</code>, set by the chart.",
     "A sparkline from <code>data-values</code> gets <code>role=\"img\"</code> and a label that lists its values, unless you set an <code>aria-label</code>.",
@@ -52,7 +50,7 @@ export default {
     "The live layer of a core chart (packets on the bandwidth lines, a heartbeat on each series tip, pings on events) is off with prefers-reduced-motion.",
     "That layer also pauses while the tab is hidden, the chart is off screen, or the pointer is over it, and steps down when the page runs slow; it fades out over 150ms on hover.",
     "<code>setEffectsLevel(\"full\" | \"subtle\" | \"off\")</code> sets it by hand and remembers the choice.",
-    "The CSS charts (heatmap, waffle, uptime, meter, weighted bar) have no transitions: a hover draws a 1px outline at once.",
+    "The CSS charts (heatmap, waffle, uptime, meter) have no transitions: a hover draws a 1px outline at once.",
   ],
   responsive: [
     "Charts fill their container: the plot is <code>--h</code> tall (320px by default) and the canvas follows its box.",
@@ -71,5 +69,6 @@ export default {
     "timeline",
     "level",
     "flow",
+    "weighted",
   ],
 };

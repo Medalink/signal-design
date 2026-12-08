@@ -3,13 +3,13 @@ export default {
   when: [
     "Chat, comment threads, activity feeds and inboxes: one <code>sd-message</code> per entry, with the author's name opening the first line.",
     "A message needs state: your own, pending, failed, selected, being edited, a mention of you, or the one you replied to.",
-    "A reply quotes its source above it, and a long thread moves into a side panel with <code>sd-thread</code>.",
-    "Messages carry Markdown, spoilers, reactions and read receipts.",
+    "A reply quotes its source above it.",
+    "Messages carry Markdown, reactions and read receipts.",
   ],
   notWhen: [
     "Sending, receiving or storing messages: these parts style state; transport and data are yours.",
     "Author colors that do not name an author or a role: color is for meaning.",
-    "Hand-rolled reaction or poll toggles: use <code>sd-reactions</code> and <code>sd-poll</code> (see Blocks and links).",
+    "Hand-rolled reaction or poll toggles: use <code>sd-reactions</code> and <code>sd-poll</code> (see Polls and decisions).",
   ],
   usage: "&lt;article class=\"sd-message\" style=\"--who: var(--sd-extra)\"&gt;\n  &lt;time class=\"sd-message-time\" datetime=\"09:42\"&gt;09:42&lt;/time&gt;\n  &lt;div class=\"sd-message-body\"&gt;\n    &lt;div class=\"sd-message-text\"&gt;&lt;b class=\"sd-message-author\"&gt;Alex&lt;/b&gt;The text follows the name on the same line.&lt;/div&gt;\n    &lt;div class=\"sd-reactions\"&gt;\n      &lt;button data-sd-reaction aria-pressed=\"false\"&gt;&lt;span&gt;👍&lt;/span&gt;&lt;b&gt;3&lt;/b&gt;&lt;/button&gt;\n    &lt;/div&gt;\n  &lt;/div&gt;\n&lt;/article&gt;",
   api: [
@@ -27,14 +27,10 @@ export default {
     { name: "sd-mention", type: "class", desc: "An inline @mention in the person's <code>--who</code> color." },
     { name: "sd-reactions, data-sd-reaction", type: "attribute", desc: "Reaction chips; a click toggles <code>aria-pressed</code> and the count in <code>b</code> and fires <code>sd:reaction</code> with <code>detail.on</code>. <code>sd-reactions-add</code> is the add button." },
     { name: "sd-md", type: "class", desc: "Wraps the blocks of a Markdown message. Inline marks need no wrapper; <code>sd-code</code> with <code>sd-code-head</code> holds a fence, <code>sd-table-wrap</code> scrolls a wide table." },
-    { name: "sd-spoiler, data-sd-spoiler", type: "attribute", desc: "Inline text behind a solid block, with <code>role=\"button\"</code>, <code>aria-expanded</code> and one inner <code>span</code>. Fires <code>sd:spoiler</code> with <code>detail.open</code>." },
-    { name: "sd-thread-chip", type: "class", desc: "A button under a root message: avatars, \"N replies\", last reply time. <code>aria-expanded</code> while its thread is open." },
-    { name: "sd-thread", type: "class", desc: "The thread panel, with <code>-head</code>, <code>-title</code>, <code>-body</code>, <code>-root</code>, <code>-replies</code> and <code>-foot</code>." },
     { name: "sd-receipts, sd-typing, sd-event", type: "class", desc: "Read-by avatars, the typing indicator and a join or leave line." },
     { name: "data-sd-contextmenu", type: "attribute", desc: "On a row: opens the popover whose id it names at the pointer on right-click or long press." },
   ],
   keyboard: [
-    ["Enter / Space", "Opens or closes a focused spoiler."],
     ["Shift+F10 / Menu key", "Opens the row's <code>data-sd-contextmenu</code> menu beside the row."],
     ["Tab", "Moves into a row; the action bar shows while focus is inside it."],
     ["Esc", "Closes the context menu; it is a popover."],
@@ -44,7 +40,6 @@ export default {
     "The action bar is <code>role=\"toolbar\"</code> with an <code>aria-label</code>, and every icon button in it has an <code>aria-label</code>. It is revealed by opacity, so Tab still reaches it.",
     "A name color never carries meaning alone: name text mixes 30% of <code>--sd-fg</code> into <code>--who</code> so it keeps 4.5:1 on the hover, current and mention fills.",
     "A selected message needs a labelled checkbox, such as \"Select message from Alex at 11:05\"; a failed one says \"Not sent\" in text with a Retry button.",
-    "A spoiler is a button named \"Spoiler\" while closed. Closed text is out of selection, find and screen readers.",
     "Give <code>sd-receipts</code> an <code>aria-label</code> such as \"Seen by 2\".",
   ],
   motion: [
@@ -68,5 +63,7 @@ export default {
     "composer",
     "people",
     "attachments",
+    "spoilers",
+    "threads",
   ],
 };

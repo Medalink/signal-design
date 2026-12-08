@@ -70,21 +70,5 @@
       <p class="demo-usage"><code>sd-timeline</code> + <code>-head|-body|-labels|-label|-plot|-grid|-row|-track|-bar|-now|-axis|-mark</code> · <code>--from|--to|--at</code> · <code>data-tone</code> · CSS only</p>
     </div>
 
-    <div class="demo-block" id="components-reltime">
-      <h2 class="sd-label">Relative time</h2>
-      <ul class="grid gap-3">
-        <li>Shipped <time class="sd-reltime" data-sd-reltime datetime="2026-01-15T09:00:00Z" tabindex="0">2026-01-15T09:00:00Z</time></li>
-        <li>Deployed <time class="sd-reltime" data-sd-reltime data-sd-reltime-style="short" datetime="2026-01-01T00:00:00Z" tabindex="0">2026-01-01T00:00:00Z</time></li>
-        <li>Review due <time class="sd-reltime" data-sd-reltime data-sd-reltime-style="long" datetime="2099-01-01T12:00:00Z" tabindex="0">2099-01-01T12:00:00Z</time></li>
-      </ul>
-      <p class="demo-usage"><code>sd-reltime</code> + <code>data-sd-reltime</code> on <code>&lt;time datetime&gt;</code> · <code>data-sd-reltime-locale|-style</code> · hover or focus shows local and UTC · React <code>RelativeTime</code></p>
-      <script type="text/plain" data-demo-react>
-      import { RelativeTime } from "signal-design/react";
-
-      <RelativeTime date="2026-01-15T09:00:00Z" />
-      <RelativeTime date="2026-01-01T00:00:00Z" formatStyle="short" />
-      <RelativeTime date="2099-01-01T12:00:00Z" formatStyle="long" />
-      </script>
-    </div>
 </body>
 </html>

@@ -1,4 +1,4 @@
-export const page = "setup";
+export const page = "dev-inspector";
 
 /** The inspector toggles, switches theme and font live, finds a planted violation, and dispose leaves nothing behind. */
 export default async function checkDevInspector(page, where, fail) {

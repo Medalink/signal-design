@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="toolbar-formatting">
+      <h2 class="sd-label">Formatting toolbar</h2>
+      <div class="sd-toolbar" role="toolbar" aria-label="Formatting" aria-orientation="horizontal" id="toolbar-demo">
+        <div class="sd-toolbar-group" role="group" aria-label="Text">
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Bold" tabindex="0">B</button>
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="true" aria-label="Italic" tabindex="-1">I</button>
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Underline" tabindex="-1">U</button>
+        </div>
+        <span class="sd-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+        <div class="sd-toolbar-group" role="group" aria-label="Block">
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="true" tabindex="-1">Text</button>
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false" tabindex="-1">Heading 1</button>
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false" tabindex="-1">Quote</button>
+        </div>
+        <span class="sd-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+        <div class="sd-toolbar-group" role="group" aria-label="History">
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-label="Undo" tabindex="-1">↶</button>
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-label="Redo" disabled tabindex="-1">↷</button>
+        </div>
+        <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn sd-toolbar-end" tabindex="-1">Share</button>
+      </div>
+      <p class="demo-usage"><code>sd-toolbar</code> with <code>role="toolbar"</code> · <code>sd-toolbar-group</code> · <code>sd-toolbar-sep</code> · <code>sd-toolbar-btn</code> with <code>aria-pressed</code> for a toggle · <code>sd-toolbar-end</code> pushes the last part to the far side · one tab stop, arrows move between buttons</p>
+      <script type="text/plain" data-demo-react>
+      import { Toolbar, ToolbarGroup, ToolbarButton, ToolbarSeparator } from "signal-design/react";
+
+      <Toolbar label="Formatting">
+        <ToolbarGroup label="Text">
+          <ToolbarButton label="Bold" pressed={bold} onPressedChange={setBold}>B</ToolbarButton>
+          <ToolbarButton label="Italic" pressed={italic} onPressedChange={setItalic}>I</ToolbarButton>
+        </ToolbarGroup>
+        <ToolbarSeparator />
+        <ToolbarGroup label="Block">
+          <ToolbarButton pressed={block === "p"} onPressedChange={() => setBlock("p")}>Text</ToolbarButton>
+          <ToolbarButton pressed={block === "h1"} onPressedChange={() => setBlock("h1")}>Heading 1</ToolbarButton>
+        </ToolbarGroup>
+      </Toolbar>
+      </script>
+    </div>
+
+    <div class="demo-block" id="toolbar-overflow">
+      <h2 class="sd-label">Narrow container</h2>
+      <p class="demo-usage">A toolbar wider than its container scrolls inside itself and keeps its buttons in one row. Fold the actions you choose to hide into <code>ToolbarMore</code> in React.</p>
+      <div class="max-w-[20rem]">
+        <div class="sd-toolbar" role="toolbar" aria-label="Narrow formatting" aria-orientation="horizontal">
+          <div class="sd-toolbar-group" role="group" aria-label="Text">
+            <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Bold">B</button>
+            <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Italic">I</button>
+            <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Underline">U</button>
+          </div>
+          <span class="sd-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+          <div class="sd-toolbar-group" role="group" aria-label="Block">
+            <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="true">Text</button>
+            <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false">Heading 1</button>
+            <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false">Heading 2</button>
+            <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false">Quote</button>
+          </div>
+        </div>
+      </div>
+      <script type="text/plain" data-demo-react>
+      import { Toolbar, ToolbarButton, ToolbarMore } from "signal-design/react";
+      import { MenuItem } from "signal-design/react";
+
+      <Toolbar label="Formatting">
+        <ToolbarButton label="Bold" pressed={bold} onPressedChange={setBold}>B</ToolbarButton>
+        <ToolbarMore label="More formatting">
+          <MenuItem>Clear formatting</MenuItem>
+          <MenuItem>Insert footnote</MenuItem>
+        </ToolbarMore>
+      </Toolbar>
+      </script>
+    </div>
+</body>
+</html>

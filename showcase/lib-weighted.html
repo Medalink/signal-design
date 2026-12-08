@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="charts-weighted">
+      <h2 class="sd-label">Weighted bar</h2>
+      <div class="grid gap-2">
+        <div class="flex justify-between text-sm"><span>Manuscript</span><span class="sd-subtle">41,200 of 80,000 words</span></div>
+        <div class="sd-weighted" id="demo-weighted" role="img" aria-label="Manuscript: 41,200 of 80,000 words drafted, chapter 4 in progress, 18,800 planned">
+          <i data-state="drafted" style="--weight: 12000" title="Part one · 12,000 words"></i><i data-state="drafted" style="--weight: 18000" title="Part two · 18,000 words"></i><i data-state="current" style="--weight: 11200" title="Chapter 4 · 11,200 words so far"></i><i data-state="planned" style="--weight: 18800" title="Part four · 18,800 words planned"></i><i data-state="open" style="--weight: 20000" title="20,000 words to the goal"></i>
+        </div>
+      </div>
+      <p class="demo-usage"><code>sd-weighted</code> + <code>--weight</code> per segment · <code>data-state="drafted|current|planned|open"</code> · give the bar <code>role="img"</code> and an <code>aria-label</code> that says the totals. CSS only.</p>
+    </div>
+</body>
+</html>

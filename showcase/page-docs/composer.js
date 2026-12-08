@@ -5,7 +5,6 @@ export default {
     "Mentions or slash commands should open a list as the user types: <code>sd-suggest</code> filters it.",
     "A reply, a typing line or a hint row belongs on the composer itself.",
     "The app records voice notes, or sends silently or later from a menu on the send button.",
-    "A reaction or group emoji is picked from a popover: <code>sd-emoji-picker</code>.",
   ],
   notWhen: [
     "A form with several labelled fields: use fields and a form (see Fields).",
@@ -26,9 +25,6 @@ export default {
     { name: "sd-composer-mic", type: "class", desc: "A ghost icon button where send sits while the field is empty; the app swaps it for send once there is text." },
     { name: "data-recording", type: "attribute", desc: "On the composer: hides the field, + and mic, and shows <code>sd-composer-discard</code>, <code>sd-composer-rec</code> and send in its primary look." },
     { name: "sd-composer-rec, -rec-time, -rec-wave", type: "class", desc: "A pending dot that blinks, a mono time with <code>role=\"timer\"</code>, and one <code>i</code> per level sample with <code>--h</code> from 0 to 1, newest on the right." },
-    { name: "sd-emoji-picker", type: "class", desc: "A popover with <code>-search</code>, <code>-cats</code>, <code>-scroll</code>, <code>-grid</code>, <code>-foot</code> and <code>-empty</code>; <code>aria-pressed</code> marks the current category and emoji already used." },
-    { name: "data-group, data-add", type: "attribute", desc: "On a picker button: <code>data-group</code> is a group's category; <code>data-add</code> is the empty slot that adds an emoji." },
-    { name: "sd-emoji", type: "class", desc: "An <code>img</code> sized to the line (1.25em) for a group emoji in text, with <code>alt=\":name:\"</code>." },
   ],
   keyboard: [
     ["Enter", "Sends (with <code>data-sd-enter-submit</code>); inserts the active suggestion while the list is open."],
@@ -44,7 +40,6 @@ export default {
     "Suggestions are <code>role=\"listbox\"</code> with <code>role=\"option\"</code> items; the active one carries <code>aria-selected=\"true\"</code>.",
     "The recording bar is a <code>role=\"group\"</code> named \"Recording\", the time is <code>role=\"timer\"</code> and the wave is <code>aria-hidden</code>. The app owns the recorder and writes the time and levels.",
     "The silent mark is an icon with <code>role=\"img\"</code> and <code>aria-label=\"Sent silently\"</code> in <code>sd-message-meta</code>.",
-    "The emoji picker is <code>role=\"dialog\"</code> with an <code>aria-label</code>; its category buttons are named.",
     "Leave \"Send when ... is online\" out of the send menu when the recipient's presence is off.",
   ],
   motion: [
@@ -54,7 +49,7 @@ export default {
   ],
   responsive: [
     "The hint row (<code>sd-composer-hint</code>) hides at 40rem and narrower, since phones have no Shift+Enter to explain.",
-    "On a coarse pointer, icon buttons in the row take a minimum width of <code>--sd-hit</code> and the emoji grid fills with cells of that size instead of a fixed eight columns.",
+    "On a coarse pointer, icon buttons in the row take a minimum width of <code>--sd-hit</code>.",
     "Suggestions float above the composer, so leave room above it. Holding the send button for 450ms on a touch screen opens the send menu.",
   ],
   notes: [
@@ -67,5 +62,6 @@ export default {
     "feed",
     "menus",
     "window",
+    "emoji-picker",
   ],
 };

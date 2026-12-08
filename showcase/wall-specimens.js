@@ -192,6 +192,17 @@ const SPECIMENS = {
   <p class="sd-command-foot">↑↓ move · ↵ open · Esc close</p>
 </dialog>`,
 
+  tree: () => `<ul class="sd-tree" role="tree" aria-label="Manuscript">
+  <li role="treeitem" aria-level="1" aria-expanded="true" aria-selected="false" tabindex="0">
+    <div class="sd-tree-row" style="--level: 0"><span class="sd-tree-toggle" aria-hidden="true"></span><span class="sd-tree-label">Part one</span><span class="sd-tree-meta">2</span></div>
+    <ul class="sd-tree-group" role="group">
+      <li role="treeitem" aria-level="2" aria-selected="true" tabindex="-1"><div class="sd-tree-row" style="--level: 1"><span class="sd-tree-toggle" data-leaf aria-hidden="true"></span><span class="sd-tree-label">The harbour</span></div></li>
+      <li role="treeitem" aria-level="2" aria-selected="false" tabindex="-1"><div class="sd-tree-row" style="--level: 1"><span class="sd-tree-toggle" data-leaf aria-hidden="true"></span><span class="sd-tree-label">The long way round</span></div></li>
+    </ul>
+  </li>
+  <li role="treeitem" aria-level="1" aria-expanded="false" aria-selected="false" tabindex="-1"><div class="sd-tree-row" style="--level: 0"><span class="sd-tree-toggle" aria-hidden="true"></span><span class="sd-tree-label">Part two</span><span class="sd-tree-meta">3</span></div></li>
+</ul>`,
+
   /* ---- Status ---- */
   badges: () => `<div class="grid gap-3">
   <div class="sd-cluster">
@@ -314,6 +325,28 @@ const SPECIMENS = {
 
   sidebar: () => `<div class="wall-sidebar">${element(block("effects-resizable-sidebar"), /<div class="sd-sidebar"/)}<p class="wall-sidebar-main sd-subtle">Drag the edge to resize.</p></div>`,
 
+  toolbar: () => `<div class="sd-toolbar" role="toolbar" aria-label="Formatting" aria-orientation="horizontal">
+  <div class="sd-toolbar-group" role="group" aria-label="Text">
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="true" aria-label="Bold">B</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Italic">I</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Underline">U</button>
+  </div>
+  <span class="sd-toolbar-sep" role="separator" aria-orientation="vertical"></span>
+  <div class="sd-toolbar-group" role="group" aria-label="History">
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-label="Undo">↶</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-label="Redo" disabled>↷</button>
+  </div>
+</div>`,
+
+  manuscript: () => `<div class="sd-manuscript" style="padding: 12px">
+  <article class="sd-manuscript-page" data-face="reading" style="min-height: 0; padding: 20px" tabindex="0" aria-label="Chapter one">
+    <p><strong>Chapter one</strong></p>
+    <p>The harbour woke before the town did. Boats knocked against the quay in the half dark.</p>
+  </article>
+</div>`,
+
+  marks: () => `<p>The <mark class="sd-mark" data-mark="comment" aria-current="true">harbour woke</mark> early. She wrote it <del class="sd-mark" data-mark="delete">forty times</del> <ins class="sd-mark" data-mark="insert">once more</ins> and sent it to <span class="sd-mark" data-mark="mention" style="--who: var(--sd-success)">@Jane</span> in <span class="sd-mark" data-mark="entity">Lisbon</span>.</p>`,
+
   /* ---- Effects ---- */
   rain: () => `<div class="wall-rain"><canvas class="sd-rain" data-sd-rain data-sd-rain-style="squares" aria-hidden="true"></canvas></div>`,
 
@@ -336,6 +369,17 @@ const SPECIMENS = {
 </div>`,
 
   ascii: () => `<div class="wall-ascii"><div class="sd-ascii" style="--sd-ascii-size: 11px; --cols: 40; --rows: 18" data-wall-ascii data-at="1.4" role="img" aria-label="Spinning torus"></div></div>`,
+
+  broadcast: () => `<div role="img" aria-label="Starting soon scene with a countdown and the latest follower">
+  <div class="sd-scene">
+    <div class="sd-scene-copy">
+      <span class="sd-scene-kicker"><span class="sd-live"></span>Stream starting</span>
+      <p class="sd-scene-title">Starting<br>soon</p>
+      <span class="sd-scene-count"><small>Live in</small><span>05:00</span></span>
+    </div>
+    <div class="sd-scene-bar"><span class="sd-scene-label" data-tone="extra"><span class="sd-scene-label-kind">Follow</span><span>nightowl_42</span></span></div>
+  </div>
+</div>`,
 
   /* ---- Scripting ---- */
   setup: () => `<div class="sd-code">
@@ -376,10 +420,115 @@ init();</code></pre>
   </div>
   <p class="sd-field-hint">Focus the feed, then <kbd>j</kbd> and <kbd>k</kbd> move.</p>
 </div>`,
+
+  regions: () => `<div class="sd-regions">
+  <section class="sd-region" aria-labelledby="regions-a"><div class="sd-region-head"><h6 class="sd-region-title" id="regions-a">Totals</h6><span class="sd-region-meta">Today</span></div><p class="sd-muted">Content sits straight on the page.</p></section>
+  <section class="sd-region" aria-labelledby="regions-b"><div class="sd-region-head"><h6 class="sd-region-title" id="regions-b">Containers</h6></div><p class="sd-muted">Space sets regions apart.</p></section>
+</div>`,
+
+  "input-hint": () => `<div class="sd-field">
+  <label class="sd-field-label" for="token">API token</label>
+  <input id="token" class="font-mono" data-sd-input-hint="whitespace" autocomplete="off" spellcheck="false" value="acme_token_9f3c ">
+</div>`,
+
+  confirm: () => `<div class="sd-actions"><button class="sd-btn" data-tone="danger" data-sd-open="confirm">Delete cluster</button></div>
+<dialog class="sd-dialog sd-dialog-sm sd-confirm" id="confirm" data-sd-confirm="prod-cluster" aria-labelledby="confirm-h">
+  <header class="sd-dialog-head"><span id="confirm-h">Delete cluster?</span></header>
+  <div class="sd-dialog-body"><div class="sd-field"><label class="sd-field-label" for="confirm-input">Type <code class="sd-confirm-phrase">prod-cluster</code> to confirm</label><input id="confirm-input" data-sd-confirm-input autocomplete="off" spellcheck="false"></div></div>
+  <footer class="sd-dialog-foot"><button class="sd-btn sd-btn-ghost" data-sd-close>Cancel</button><button class="sd-btn" data-tone="danger" data-sd-confirm-action data-sd-close="delete" disabled>Delete cluster</button></footer>
+</dialog>`,
+
+  hovercard: () => `<div class="sd-hovercard" role="group" aria-label="Maya" style="position: static; animation: none; width: auto">
+  <div class="sd-profile" style="--who: var(--sd-extra)">
+    <header class="sd-profile-head"><span class="sd-avatar sd-avatar-xl" data-tone="extra">MA</span><div><h3 class="sd-profile-name">Maya</h3><p class="sd-profile-status">planning brunch</p></div></header>
+    <section class="sd-profile-section"><h4 class="sd-profile-label">About</h4><p class="sd-profile-about">Climber, bad cook, good eater.</p></section>
+  </div>
+</div>`,
+
+  snippet: () => `<div class="sd-stack">
+  <div class="sd-snippet"><span class="sd-snippet-prompt" aria-hidden="true">$</span><code class="sd-snippet-text" id="install" tabindex="0">pnpm add github:Medalink/signal-design</code><button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy" data-sd-copy="#install">Copy</button></div>
+  <p>Built from <span class="sd-snippet sd-snippet-inline"><code class="sd-snippet-text" id="sha" tabindex="0">7984441</code><button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-snippet-copy" data-sd-copy="#sha">Copy</button></span></p>
+</div>`,
+
+  json: () => `<div class="sd-json" data-wall-json aria-label="Deploy"></div>`,
+
+  reltime: () => `<p class="sd-meta">Saved <time class="sd-reltime" data-sd-reltime datetime="2026-12-06T09:30:00Z">Dec 6</time> by Maya</p>`,
+
+  weighted: () => `<div class="grid gap-2">
+  <div class="flex justify-between text-sm"><span>Manuscript</span><span class="sd-subtle">41,200 of 80,000</span></div>
+  <div class="sd-weighted" role="img" aria-label="41,200 of 80,000 words drafted"><i data-state="drafted" style="--weight: 30000"></i><i data-state="current" style="--weight: 11200"></i><i data-state="planned" style="--weight: 18800"></i><i data-state="open" style="--weight: 20000"></i></div>
+</div>`,
+
+  checklist: () => `<section class="sd-checklist" aria-labelledby="checks-h">
+  <h6 class="sd-checklist-head" id="checks-h">Release checks</h6>
+  <ul><li data-status="done"><i></i><b>Build</b><span>41s</span></li><li data-status="running" style="--value: 60"><i></i><b>Tests</b><span>60%</span></li><li data-status="queued"><i></i><b>Deploy</b><span>Queued</span></li></ul>
+</section>`,
+
+  spoilers: () => `<p>The ending: <span class="sd-spoiler" data-sd-spoiler role="button" tabindex="0" aria-roledescription="spoiler" aria-expanded="false" aria-label="Spoiler"><span>the butler did it</span></span></p>`,
+
+  threads: () => `<div class="wall-feed"><article class="sd-message" style="--who: var(--sd-extra)"><time class="sd-message-time" datetime="10:40">10:40</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Alex</b>Cabin trip next month. Who's in?</div><button class="sd-thread-chip" aria-expanded="false"><span class="sd-avatar-stack" aria-hidden="true"><span class="sd-avatar" data-tone="accent">M</span><span class="sd-avatar" data-tone="success">L</span></span><b>4 replies</b><time datetime="12:41">12:41</time></button></div></article></div>`,
+
+  catchup: () => `<section class="sd-catchup" aria-label="While you were away">
+  <header class="sd-catchup-head"><h6 class="sd-catchup-title">While you were away</h6></header>
+  <ul class="sd-catchup-list"><li><span class="sd-catchup-mark" aria-hidden="true">@</span><span class="sd-catchup-text">Maya mentioned you</span></li><li><span class="sd-catchup-mark" aria-hidden="true">🌮</span><span class="sd-catchup-text">Brunch got 9 reactions</span></li></ul>
+</section>`,
+
+  "emoji-picker": () => `<div class="sd-emoji-picker" style="position: static; width: 100%; height: auto; padding: 8px" role="group" aria-label="Emoji">
+  <div class="sd-emoji-grid" style="grid-template-columns: repeat(auto-fill, minmax(36px, 1fr))"><button type="button" aria-label="thumbs up" aria-pressed="true">👍</button><button type="button" aria-label="party">🎉</button><button type="button" aria-label="taco">🌮</button><button type="button" aria-label="eyes">👀</button><button type="button" aria-label="fire">🔥</button><button type="button" aria-label="raised hands">🙌</button><button type="button" aria-label="laughing">😂</button><button type="button" aria-label="rocket">🚀</button></div>
+</div>`,
+
+  activity: () => `<div class="wall-list">
+  <a class="sd-item" href="#" data-unread><span class="sd-item-mark" aria-hidden="true">@</span><span class="sd-item-body"><span class="sd-item-title"><b class="sd-message-author" style="--who: var(--sd-extra)">Maya</b> mentioned you</span><span class="sd-item-sub">Weekend Crew › #plans</span></span><span class="sd-item-end"><time>09:12</time></span></a>
+  <a class="sd-item" href="#"><span class="sd-item-mark" aria-hidden="true">↩</span><span class="sd-item-body"><span class="sd-item-title"><b class="sd-message-author" style="--who: var(--sd-warning)">Sam</b> replied</span><span class="sd-item-sub">Town Council › #notes</span></span><span class="sd-item-end"><time>Yesterday</time></span></a>
+</div>`,
+
+  voice: () => `<div class="sd-voice" role="group" aria-label="Voice message, 0:24">
+  <button type="button" class="sd-btn sd-btn-icon sd-voice-play" aria-label="Play">${icon("play")}</button>
+  <div class="sd-voice-wave" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"><i style="--h: 0.3; --at: 0.0"></i><i style="--h: 0.6; --at: 0.1"></i><i style="--h: 0.9; --at: 0.2"></i><i style="--h: 0.5; --at: 0.3"></i><i style="--h: 0.8; --at: 0.4"></i><i style="--h: 0.4; --at: 0.5"></i><i style="--h: 0.7; --at: 0.6"></i><i style="--h: 0.35; --at: 0.7"></i><i style="--h: 0.6; --at: 0.8"></i><i style="--h: 0.25; --at: 0.9"></i></div>
+  <span class="sd-voice-time">0:24</span>
+</div>`,
+
+  "content-warning": () => `<div class="sd-cw" style="width: 100%">
+  <div class="sd-cw-media" id="media"><div class="sd-file"><span class="sd-file-type">IMG</span><span class="sd-file-body"><span class="sd-file-name">photo.jpg</span><span class="sd-file-meta">1.1 MB</span></span></div></div>
+  <div class="sd-cw-cover"><span class="sd-badge" id="warn">Sensitive</span><button type="button" class="sd-btn sd-btn-sm sd-cw-toggle" data-sd-cw aria-expanded="false" aria-controls="media" aria-describedby="warn"><span class="sd-cw-show">Show</span><span class="sd-cw-hide">Hide</span></button></div>
+</div>`,
+
+  polls: () => `<div class="sd-poll">
+  <div class="sd-poll-head"><span class="sd-badge" data-tone="pending">Open</span><time>Closes Fri</time></div>
+  <p>Where should we eat?</p>
+  <div class="sd-actions"><button class="sd-btn sd-btn-sm" type="button">Thai</button><button class="sd-btn sd-btn-sm" type="button">Pizza</button></div>
+</div>`,
+
+  "event-card": () => `<div class="sd-event-card">
+  <div class="sd-event-card-head"><h6 class="sd-event-card-title">Brunch</h6></div>
+  <p class="sd-event-card-line">Sat 10:00 · Harbour Cafe</p>
+  <div class="sd-event-card-rsvp"><button class="sd-btn sd-btn-sm" type="button" aria-pressed="true">Going</button><button class="sd-btn sd-btn-sm" type="button" aria-pressed="false">Maybe</button></div>
+</div>`,
+
+  tasklist: () => `<section class="sd-tasklist" aria-labelledby="tasks-h">
+  <header class="sd-tasklist-head"><span class="sd-tasklist-label" id="tasks-h">Packing</span><span class="sd-tasklist-count">1 of 3</span></header>
+  <div class="sd-progress" data-tone="success" style="--value: 33"></div>
+  <ul class="sd-tasklist-items"><li><label><input type="checkbox" checked> Tent</label></li><li><label><input type="checkbox"> Stove</label></li><li><label><input type="checkbox"> Water</label></li></ul>
+</section>`,
+
+  ack: () => `<div class="sd-ack">
+  <button class="sd-btn sd-btn-sm" type="button">Got it</button>
+  <span class="sd-cells sd-ack-cells" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i></i><i></i></span>
+  <span class="sd-ack-count">3 of 5</span>
+</div>`,
+
+  "link-cards": () => `<a class="sd-link-card" href="./lib-link-cards.html"><span class="sd-link-card-site">signal-design</span><span class="sd-link-card-title">Signal design library</span><span class="sd-link-card-desc">Quiet, monochrome parts for apps.</span></a>`,
+
+  welcome: () => `<section class="sd-welcome" aria-labelledby="welcome-name">
+  <header class="sd-welcome-head"><span class="sd-rail-tile" role="img" aria-label="Weekend Crew">WC</span><div><h6 class="sd-welcome-name" id="welcome-name">Weekend Crew</h6><p class="sd-welcome-count">12 members</p></div></header>
+  <ol class="sd-welcome-rules"><li>Be kind.</li><li>Stay on topic.</li></ol>
+</section>`,
+
+  "dev-inspector": () => `<div class="grid gap-3"><p class="sd-muted">Outlines what breaks a rule, in place.</p><p class="sd-meta"><kbd>Alt Shift I</kbd> toggles it</p></div>`,
 };
 
 /** Columns a tile takes at four across; the rest take one. Parts that draw on a wide axis take the row. */
-export const WIDTH = { timeline: 2, schedule: 4, flow: 4, machine: 2, messages: 2, composer: 2, layout: 2, stats: 2 };
+export const WIDTH = { timeline: 2, schedule: 4, flow: 4, machine: 2, messages: 2, composer: 2, layout: 2, stats: 2, broadcast: 2 };
 
 export const specimen = (page) => {
   const make = SPECIMENS[page.id];

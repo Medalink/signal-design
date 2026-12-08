@@ -1,4 +1,4 @@
-export const page = "charts";
+export const page = "weighted";
 
 /** A weighted bar sizes each segment by its share of the weights, outlines the current one and dashes the open one. */
 export default async function checkWeightedBar(page, where, fail) {

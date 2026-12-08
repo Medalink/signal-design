@@ -4,7 +4,6 @@ export default {
     "A list of places the user belongs to (groups, servers, workspaces) beside the content, one square tile each.",
     "A tile needs to say whether it is current, has unread items, cannot be reached, or is still joining.",
     "A count belongs on a tile corner: <code>sd-badge-count</code> with <code>data-corner</code>.",
-    "A new member enters a group once and needs its name, rules and labels: <code>sd-welcome</code>.",
   ],
   notWhen: [
     "Navigation to sections of one app: <code>sd-rail-item</code> entries and a sidebar do that (see Sidebar).",
@@ -25,9 +24,8 @@ export default {
     { name: "data-pending", type: "attribute", desc: "A dashed tile for a place still joining; use a <code>span</code> with <code>role=\"img\"</code>." },
     { name: "data-add", type: "attribute", desc: "A dashed tile with no fill for a <code>button</code> that adds a place, such as one that opens a create or join menu." },
     { name: "sd-badge-count", type: "class", desc: "A count; <code>data-corner</code> pins it to the tile's top corner and <code>data-tone=\"danger\"</code> marks a mention." },
-    { name: "--tile", type: "token", def: "48px", desc: "The tile's size; the welcome head sets it to 56px." },
+    { name: "--tile", type: "token", def: "48px", desc: "The tile's size." },
     { name: "--shell-rail", type: "token", def: "4.5rem", desc: "The rail's width." },
-    { name: "sd-welcome", type: "class", desc: "A frameless welcome block with <code>-head</code>, <code>-name</code>, <code>-count</code>, <code>-rules</code> and <code>-labels</code>." },
     { name: "RailTile, RailItem", type: "function", desc: "The React components that render these classes; <code>AppShell</code> hosts them." },
   ],
   keyboard: [
@@ -37,10 +35,9 @@ export default {
   a11y: [
     "The tile's <code>aria-label</code> must contain its visible text: put the initials and any count first, then the name (\"OP 3 — Operations, unread\"). A name that drops what the tile shows fails Label in Name (WCAG 2.5.3).",
     "Give a picture tile <code>alt=\"\"</code> and the name in <code>aria-label</code>.",
-    "A tile that is not a control, such as the pending one or the one in the welcome head, is <code>role=\"img\"</code> with an <code>aria-label</code>.",
+    "A tile that is not a control, such as the pending one, is <code>role=\"img\"</code> with an <code>aria-label</code>.",
     "Name each tile with <code>data-sd-tip</code> too, so sighted users can read it on hover and focus; <code>data-sd-tip-side=\"right\"</code> places it beside the rail.",
     "Wrap the rail in a <code>nav</code> with an <code>aria-label</code>.",
-    "In the welcome block, labels are real toggle buttons with <code>aria-pressed</code>, grouped by <code>role=\"group\"</code> and <code>aria-labelledby</code>; the check icon is <code>aria-hidden</code>.",
   ],
   motion: [
     "Tile hover and selected colors change in 120ms; the edge bar grows in 160ms.",
@@ -53,12 +50,12 @@ export default {
   notes: [
     "The rail takes the same attributes everywhere: set <code>aria-current</code>, <code>data-unread</code> and <code>data-pending</code> from your data, not from clicks.",
     "A tile's selected look also covers <code>aria-pressed=\"true\"</code> and <code>aria-expanded=\"true\"</code>.",
-    "<code>sd-welcome</code> fills the conversation area or sits in an <code>sd-dialog-body</code>; it has one primary button (<code>sd-btn-block</code>).",
   ],
   related: [
     "sidebar",
     "window",
     "avatars",
     "overlays",
+    "welcome",
   ],
 };

@@ -44,5 +44,7 @@ export default {
     "owned",
     "overlays",
     "command",
+    "snippet",
+    "dev-inspector",
   ],
 };

@@ -39,5 +39,6 @@ export default {
     "choices",
     "pickers",
     "elements",
+    "input-hint",
   ],
 };

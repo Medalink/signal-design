@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="components-json">
+      <h2 class="sd-label">JSON viewer</h2>
+      <div class="sd-json" data-sd-json id="json-demo"></div>
+      <p class="demo-usage"><code>sd-json</code> + <code>mountJson(root, data)</code> · <code>expandDepth</code> · <code>set()</code> · <code>expandAll()</code> · <code>collapseAll()</code> · React <code>JsonView</code></p>
+      <script type="text/plain" data-demo-react>
+      import { JsonView } from "signal-design/react";
+
+      <JsonView
+        label="Deploy"
+        expandDepth={2}
+        data={{ service: "checkout", replicas: 3, healthy: true, regions: ["us-east", "eu-west"] }}
+      />
+      </script>
+    </div>
+</body>
+</html>

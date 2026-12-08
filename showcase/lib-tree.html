@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="tree-outline">
+      <h2 class="sd-label">Outline</h2>
+      <div class="grid max-w-[24rem] bg-surface py-2" id="tree-demo">
+        <ul class="sd-tree" role="tree" aria-label="Manuscript">
+          <li role="treeitem" aria-level="1" aria-expanded="true" aria-selected="false" tabindex="0">
+            <div class="sd-tree-row" style="--level: 0">
+              <span class="sd-tree-toggle" aria-hidden="true"></span>
+              <span class="sd-tree-label">Part one</span>
+              <span class="sd-tree-meta">3</span>
+            </div>
+            <ul class="sd-tree-group" role="group">
+              <li role="treeitem" aria-level="2" aria-selected="true" tabindex="-1">
+                <div class="sd-tree-row" style="--level: 1">
+                  <span class="sd-tree-toggle" data-leaf aria-hidden="true"></span>
+                  <span class="sd-tree-label">The harbour</span>
+                </div>
+              </li>
+              <li role="treeitem" aria-level="2" aria-selected="false" tabindex="-1">
+                <div class="sd-tree-row" style="--level: 1">
+                  <span class="sd-tree-toggle" data-leaf aria-hidden="true"></span>
+                  <span class="sd-tree-label">The long way round</span>
+                </div>
+              </li>
+              <li role="treeitem" aria-level="2" aria-selected="false" tabindex="-1">
+                <div class="sd-tree-row" style="--level: 1">
+                  <span class="sd-tree-toggle" data-leaf aria-hidden="true"></span>
+                  <span class="sd-tree-label">Forty drafts</span>
+                </div>
+              </li>
+            </ul>
+          </li>
+          <li role="treeitem" aria-level="1" aria-expanded="false" aria-selected="false" tabindex="-1">
+            <div class="sd-tree-row" style="--level: 0">
+              <span class="sd-tree-toggle" aria-hidden="true"></span>
+              <span class="sd-tree-label">Part two</span>
+              <span class="sd-tree-meta">2</span>
+            </div>
+            <ul class="sd-tree-group" role="group" hidden>
+              <li role="treeitem" aria-level="2" aria-selected="false" tabindex="-1">
+                <div class="sd-tree-row" style="--level: 1">
+                  <span class="sd-tree-toggle" data-leaf aria-hidden="true"></span>
+                  <span class="sd-tree-label">Lisbon</span>
+                </div>
+              </li>
+              <li role="treeitem" aria-level="2" aria-selected="false" tabindex="-1">
+                <div class="sd-tree-row" style="--level: 1">
+                  <span class="sd-tree-toggle" data-leaf aria-hidden="true"></span>
+                  <span class="sd-tree-label">The ferry</span>
+                </div>
+              </li>
+            </ul>
+          </li>
+          <li role="treeitem" aria-level="1" aria-selected="false" tabindex="-1">
+            <div class="sd-tree-row" style="--level: 0">
+              <span class="sd-tree-toggle" data-leaf aria-hidden="true"></span>
+              <span class="sd-tree-label">Notes</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <p class="demo-usage"><code>sd-tree</code> · <code>sd-tree-group</code> · <code>sd-tree-row</code> with <code>--level</code> · <code>sd-tree-toggle</code> · <code>sd-tree-label</code> · <code>sd-tree-meta</code> · a branch carries <code>aria-expanded</code>, the chosen item <code>aria-selected</code></p>
+      <script type="text/plain" data-demo-react>
+      import { Tree, TreeItem } from "signal-design/react";
+
+      <Tree label="Manuscript" selected={id} onSelectedChange={setId}
+            expanded={open} onExpandedChange={setOpen}
+            onMove={(move) => setOutline(reorder(outline, move))}>
+        <TreeItem id="part-1" label="Part one" meta={3}>
+          <TreeItem id="ch-1" label="The harbour" />
+          <TreeItem id="ch-2" label="The long way round" />
+        </TreeItem>
+        <TreeItem id="notes" label="Notes" />
+      </Tree>
+      </script>
+    </div>
+
+    <div class="demo-block" id="tree-actions">
+      <h2 class="sd-label">Row actions</h2>
+      <p class="demo-usage">A tree item cannot hold buttons, so each action is a key on the item and <code>aria-keyshortcuts</code> lists them. The buttons in <code>sd-tree-actions</code> are a convenience for the pointer: hidden from assistive technology, out of the tab order, and shown on hover, focus and selection.</p>
+      <div class="grid max-w-[24rem] bg-surface py-2">
+        <ul class="sd-tree" role="tree" aria-label="Chapters">
+          <li role="treeitem" aria-level="1" aria-selected="true" aria-keyshortcuts="F2 Delete" tabindex="0">
+            <div class="sd-tree-row" style="--level: 0">
+              <span class="sd-tree-toggle" data-leaf aria-hidden="true"></span>
+              <span class="sd-tree-label">The harbour</span>
+              <span class="sd-tree-actions" aria-hidden="true">
+                <button type="button" class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" tabindex="-1" title="Rename (F2)" aria-label="Rename">✎</button>
+                <button type="button" class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-tone="danger" tabindex="-1" title="Delete (Delete)" aria-label="Delete">×</button>
+              </span>
+            </div>
+          </li>
+          <li role="treeitem" aria-level="1" aria-selected="false" aria-keyshortcuts="F2 Delete" tabindex="-1">
+            <div class="sd-tree-row" style="--level: 0">
+              <span class="sd-tree-toggle" data-leaf aria-hidden="true"></span>
+              <span class="sd-tree-label">The long way round</span>
+              <span class="sd-tree-actions" aria-hidden="true">
+                <button type="button" class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" tabindex="-1" title="Rename (F2)" aria-label="Rename">✎</button>
+                <button type="button" class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-tone="danger" tabindex="-1" title="Delete (Delete)" aria-label="Delete">×</button>
+              </span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <p class="demo-usage"><code>sd-tree-actions</code> · <code>aria-keyshortcuts</code> on the item · <code>tabindex="-1"</code> and <code>aria-hidden</code> on the pointer buttons</p>
+      <script type="text/plain" data-demo-react>
+      import { Tree, TreeItem } from "signal-design/react";
+
+      const actions = [
+        { key: "F2", label: "Rename", icon: "✎", onSelect: () => rename(id) },
+        { key: "Delete", label: "Delete", icon: "×", tone: "danger", onSelect: () => remove(id) },
+      ];
+
+      <Tree label="Chapters" selected={id} onSelectedChange={setId}>
+        <TreeItem id="ch-1" label="The harbour" actions={actions} />
+        <TreeItem id="ch-2" label="The long way round" actions={actions} />
+      </Tree>
+      </script>
+    </div>
+
+    <div class="demo-block" id="tree-states">
+      <h2 class="sd-label">Disabled and drop targets</h2>
+      <p class="demo-usage">A disabled item keeps its place and takes no focus or click. While a row is dragged, the row under the pointer shows where it lands: <code>data-drop="before"</code>, <code>"after"</code> or <code>"inside"</code>.</p>
+      <div class="grid max-w-[24rem] bg-surface py-2">
+        <ul class="sd-tree" role="tree" aria-label="States">
+          <li role="treeitem" aria-level="1" aria-selected="false" aria-disabled="true" tabindex="-1">
+            <div class="sd-tree-row" style="--level: 0">
+              <span class="sd-tree-toggle" data-leaf aria-hidden="true"></span>
+              <span class="sd-tree-label">Locked chapter</span>
+            </div>
+          </li>
+          <li role="treeitem" aria-level="1" aria-selected="false" tabindex="0">
+            <div class="sd-tree-row" style="--level: 0" data-drop="before">
+              <span class="sd-tree-toggle" data-leaf aria-hidden="true"></span>
+              <span class="sd-tree-label">Drop before</span>
+            </div>
+          </li>
+          <li role="treeitem" aria-level="1" aria-selected="false" tabindex="-1">
+            <div class="sd-tree-row" style="--level: 0" data-drop="inside">
+              <span class="sd-tree-toggle" data-leaf aria-hidden="true"></span>
+              <span class="sd-tree-label">Drop inside</span>
+            </div>
+          </li>
+          <li role="treeitem" aria-level="1" aria-selected="false" tabindex="-1">
+            <div class="sd-tree-row" style="--level: 0" data-drop="after">
+              <span class="sd-tree-toggle" data-leaf aria-hidden="true"></span>
+              <span class="sd-tree-label">Drop after</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <p class="demo-usage"><code>aria-disabled="true"</code> · <code>data-drop</code> · <code>data-dragging</code> fades the row being dragged</p>
+      <script type="text/plain" data-demo-react>
+      import { Tree, TreeItem } from "signal-design/react";
+
+      <Tree label="States" onMove={({ id, targetId, position }) => reorder(id, targetId, position)}>
+        <TreeItem id="locked" label="Locked chapter" disabled />
+        <TreeItem id="a" label="Drag me" />
+        <TreeItem id="b" label="Drop on me" />
+      </Tree>
+      </script>
+    </div>
+</body>
+</html>

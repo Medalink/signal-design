@@ -64,6 +64,10 @@ const ATTRIBUTES = {
   "data-sd-json": "JSON viewer root mounted explicitly with mountJson(root, data, { expandDepth, copy, label }), then set(next), expandAll(), collapseAll(). Not mounted by init().",
   "data-sd-countdown-value": "Whole seconds remaining, written by mountCountdown. Progress uses an optional labeled role=progressbar child.",
 
+  "data-sd-latest": "On a text element inside an .sd-scene: mountStream writes the newest name of that alert kind (follow, sub, raid, bits) into it.",
+  "data-sd-timer": "On a text element inside an .sd-scene: mountStream counts it as mm:ss, down from the number of seconds, or up from 0 with \"up\".",
+  "data-sd-goal": "On an .sd-scene-goal: the alert kind that lights one cell per event, with data-value of data-max cells. mountStream draws the cells.",
+  "data-sd-goal-value": "On a text element inside an .sd-scene-goal: mountStream writes \"value / max\" into it.",
   "data-sd-feed": "Scrollable stable-ID rows controlled by an explicit mountFeed(root, options) call, not init().",
   "data-sd-open": "Opens the <dialog> with this id as a modal.",
   "data-sd-close": "Closes the nearest dialog; a value becomes its returnValue.",

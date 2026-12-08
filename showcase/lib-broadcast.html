@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="broadcast-scene">
+      <h2 class="sd-label">Scene</h2>
+      <p class="demo-usage">A scene is a 16:9 frame laid out in 1920 by 1080 units. Everything inside sizes itself from <code>--sd-u</code>, one unit of that frame, so the same markup is a small preview here and a full 1080p source in OBS.</p>
+      <div class="sd-actions" id="broadcast-scene-fire">
+        <button type="button" class="sd-btn sd-btn-sm" data-fire="follow"><span class="sd-dot" data-tone="extra"></span>Follow</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-fire="sub"><span class="sd-dot" data-tone="success"></span>Sub</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-fire="bits"><span class="sd-dot" data-tone="warning"></span>Bits</button>
+      </div>
+      <div class="max-w-[60rem]" role="img" aria-label="Starting soon scene: a countdown to going live, the latest follower and subscriber, and social handles">
+        <div class="sd-scene" id="broadcast-scene-start">
+          <div class="sd-scene-copy">
+            <span class="sd-scene-kicker"><span class="sd-live"></span>Stream starting</span>
+            <p class="sd-scene-title">Starting<br>soon</p>
+            <span class="sd-scene-count"><small>Live in</small><span data-sd-timer="300">05:00</span></span>
+            <p class="sd-scene-line">Tonight: <b>ranked to Diamond</b>, then viewer games</p>
+          </div>
+          <div class="sd-scene-bar">
+            <span class="sd-scene-label" data-tone="extra"><span class="sd-scene-label-kind">Follow</span><span data-sd-latest="follow">nightowl_42</span></span>
+            <span class="sd-scene-label" data-tone="success"><span class="sd-scene-label-kind">Sub</span><span data-sd-latest="sub">pixelmoth</span></span>
+            <span class="sd-scene-bar-end"><span><b>X</b>@medalink</span><span><b>YT</b>/medalink</span></span>
+          </div>
+          <div class="sd-stream-alert" hidden><div class="sd-stream-alert-body"><span class="sd-stream-alert-kind"></span><span class="sd-stream-alert-name"></span><span class="sd-stream-alert-detail"></span></div></div>
+        </div>
+      </div>
+      <p class="demo-usage"><code>sd-scene</code> · <code>sd-scene-copy</code> · <code>sd-scene-kicker</code> · <code>sd-scene-title</code> · <code>sd-scene-count</code> · <code>sd-scene-line</code> · <code>sd-scene-bar</code> · <code>sd-scene-label</code> · <code>sd-live</code> · <code>sd-stream-alert</code></p>
+    </div>
+
+    <div class="demo-block" id="broadcast-overlay">
+      <h2 class="sd-label">Game overlay</h2>
+      <p class="demo-usage">Over game capture only the overlay pieces paint: <code>data-clear</code> on the scene makes its background transparent. The frame below sits on a flat panel where the game would be.</p>
+      <div class="sd-actions" id="broadcast-overlay-fire">
+        <button type="button" class="sd-btn sd-btn-sm" data-fire="follow"><span class="sd-dot" data-tone="extra"></span>Follow</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-fire="sub"><span class="sd-dot" data-tone="success"></span>Sub</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-fire="raid"><span class="sd-dot" data-tone="accent"></span>Raid</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-fire="bits"><span class="sd-dot" data-tone="warning"></span>Bits</button>
+      </div>
+      <div class="max-w-[60rem] bg-surface" role="img" aria-label="In game overlay: latest events at the top right, a webcam frame, and a subscriber goal">
+        <div class="sd-scene" id="broadcast-scene-game" data-clear>
+          <div class="sd-scene-labels">
+            <span class="sd-scene-label" data-tone="extra"><span class="sd-scene-label-kind">Follow</span><span data-sd-latest="follow">nightowl_42</span></span>
+            <span class="sd-scene-label" data-tone="success"><span class="sd-scene-label-kind">Sub</span><span data-sd-latest="sub">pixelmoth</span></span>
+          </div>
+          <div class="sd-cam">
+            <div class="sd-cam-feed"></div>
+            <div class="sd-cam-tag"><span>Medalink</span><span><span class="sd-live"></span>Live</span></div>
+          </div>
+          <div class="sd-scene-goal" style="left: calc(var(--sd-u) * 560); bottom: calc(var(--sd-u) * 40); width: calc(var(--sd-u) * 420)" data-sd-goal="sub" data-value="38" data-max="50">
+            <div class="sd-scene-goal-head"><span>Sub goal</span><b data-sd-goal-value>38 / 50</b></div>
+            <div class="sd-cells"></div>
+          </div>
+          <div class="sd-stream-alert" data-place="top" hidden><div class="sd-stream-alert-body"><span class="sd-stream-alert-kind"></span><span class="sd-stream-alert-name"></span><span class="sd-stream-alert-detail"></span></div></div>
+        </div>
+      </div>
+      <p class="demo-usage"><code>data-clear</code> · <code>sd-scene-labels</code> · <code>sd-cam</code> · <code>sd-cam-feed</code> · <code>sd-cam-tag</code> · <code>sd-scene-goal</code> · <code>data-place="top"</code> and <code>data-size="big"</code> on an alert</p>
+    </div>
+
+    <div class="demo-block" id="broadcast-credits">
+      <h2 class="sd-label">Credits</h2>
+      <p class="demo-usage">A column of names rolls up, one tone per group. <code>--duration</code> sets how long one pass takes.</p>
+      <div class="max-w-[60rem]" role="img" aria-label="Ending scene: a thank-you line beside rolling credits for raiders, subscribers, and new followers">
+        <div class="sd-scene" id="broadcast-scene-end">
+          <div class="sd-scene-copy">
+            <span class="sd-scene-kicker" data-tone="danger"><span class="sd-live"></span>Stream ending</span>
+            <p class="sd-scene-title" data-size="md">Thanks for<br>hanging out</p>
+            <p class="sd-scene-line" data-tone="accent">Raiding <b>tidepool</b> next. Stick around.</p>
+          </div>
+          <div class="sd-credits">
+            <div class="sd-credits-roll" style="--duration: 20s">
+              <section data-tone="accent"><h3>Raiders</h3><span>tidepool</span><span>northdial</span></section>
+              <section data-tone="success"><h3>Subs</h3><span>pixelmoth</span><span>byteharbor</span><span>fernlight</span></section>
+              <section data-tone="warning"><h3>Bits</h3><span>quietkey</span><span>hexagram</span></section>
+              <section data-tone="extra"><h3>New followers</h3><span>nightowl_42</span><span>lumen_fox</span><span>graywave</span></section>
+            </div>
+          </div>
+          <div class="sd-scene-bar">
+            <span class="sd-scene-label" data-tone="extra"><span class="sd-scene-label-kind">Followers today</span><span>+24</span></span>
+            <span class="sd-scene-label" data-tone="success"><span class="sd-scene-label-kind">Subs today</span><span>+6</span></span>
+          </div>
+        </div>
+      </div>
+      <p class="demo-usage"><code>sd-credits</code> · <code>sd-credits-roll</code> · a <code>section</code> per group with <code>data-tone</code></p>
+    </div>
+</body>
+</html>

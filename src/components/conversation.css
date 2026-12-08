@@ -840,8 +840,13 @@
    * A virtualized list may wrap each heading and grid in its own row
    * element; the heading keeps its style there.
    */
-  .sd-emoji-picker {
+  .sd-emoji-picker:not([popover]) {
     display: grid;
+  }
+  .sd-emoji-picker:popover-open {
+    display: grid;
+  }
+  .sd-emoji-picker {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     width: 344px;

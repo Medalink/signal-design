@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="marks-inline">
+      <h2 class="sd-label">Inline marks</h2>
+      <div class="sd-manuscript">
+        <article class="sd-manuscript-page" data-face="reading" style="--measure: 44rem" tabindex="0" aria-label="Inline marks">
+          <p>The <mark class="sd-mark" data-mark="comment" role="button" tabindex="0" aria-current="true">harbour woke before the town did</mark>. <mark class="sd-mark" data-mark="comment" role="button" tabindex="0">Boats knocked against the quay</mark> in the half dark, and the <mark class="sd-mark" data-mark="comment" data-resolved>gull</mark> tried the same two notes again.</p>
+          <p>She wrote it <del class="sd-mark" data-mark="delete">forty times</del> <ins class="sd-mark" data-mark="insert">once more</ins> and sent it to <a class="sd-mark" data-mark="mention" style="--who: var(--sd-success)" href="#marks-inline">@Jane</a> in <span class="sd-mark" data-mark="entity" tabindex="0">Lisbon</span>.</p>
+          <p>A search for “quay” finds it twice: <mark class="sd-mark" data-mark="find" aria-current="true">quay</mark> at the harbour and again at the <mark class="sd-mark" data-mark="find">quay</mark> wall. The checker flags <span class="sd-mark" data-mark="check" aria-current="true">teh</span> and <span class="sd-mark" data-mark="check">alot</span>.</p>
+        </article>
+      </div>
+      <p class="demo-usage"><code>sd-mark</code> with <code>data-mark="comment | insert | delete | mention | entity | find | check"</code> · <code>aria-current</code> is the open comment or current match · <code>data-resolved</code> is a settled comment · <code>--who</code> colors a mention</p>
+      <script type="text/plain" data-demo-react>
+      import { Mark } from "signal-design/react";
+
+      <Mark kind="comment" active={open === "c1"} onClick={() => setOpen("c1")}>the harbour</Mark>
+      <Mark kind="comment" resolved>settled</Mark>
+      <Mark kind="insert">added words</Mark>
+      <Mark kind="delete">removed words</Mark>
+      <Mark kind="mention" who="var(--sd-success)" href="/people/jane">@Jane</Mark>
+      <Mark kind="entity" tabIndex={0}>Lisbon</Mark>
+      <Mark kind="find" active>quay</Mark>
+      <Mark kind="check">teh</Mark>
+      </script>
+    </div>
+
+    <div class="demo-block" id="marks-gutter">
+      <h2 class="sd-label">Gutter markers</h2>
+      <p class="demo-usage">A marker is a square in the page's side padding, level with the first line of its block. It carries what is attached to the block as a whole: comments and suggestions.</p>
+      <div class="sd-manuscript">
+        <article class="sd-manuscript-page" data-face="reading" style="--measure: 44rem" tabindex="0" aria-label="Gutter markers">
+          <p class="sd-gutter-block">The harbour woke before the town did, and the boats knocked against the quay in the half dark. <button type="button" class="sd-gutter-marker" data-kind="comment" aria-current="true" aria-label="2 comments, open">2</button></p>
+          <p class="sd-gutter-block">She had written the first line forty times and kept none of them. <button type="button" class="sd-gutter-marker" data-kind="suggestion" aria-label="1 suggestion">1</button></p>
+          <p class="sd-gutter-block">By noon the fog had lifted from the water. <button type="button" class="sd-gutter-marker" data-kind="comment" data-resolved aria-label="1 comment, resolved">1</button></p>
+          <p class="sd-gutter-block" data-side="start">A marker can sit in the leading margin instead. <button type="button" class="sd-gutter-marker" data-kind="comment" aria-label="3 comments">3</button></p>
+        </article>
+      </div>
+      <p class="demo-usage"><code>sd-gutter-block</code> · <code>sd-gutter-marker</code> with <code>data-kind="comment | suggestion"</code> · <code>aria-current</code> · <code>data-resolved</code> · <code>data-side="start"</code> on the block · <code>aria-label</code> names the marker</p>
+      <script type="text/plain" data-demo-react>
+      import { GutterBlock } from "signal-design/react";
+
+      <GutterBlock as="p" marker={{ count: 2, label: "2 comments, open", active: true }}>
+        The harbour woke before the town did.
+      </GutterBlock>
+      <GutterBlock as="p" marker={{ kind: "suggestion", count: 1, label: "1 suggestion" }}>
+        She had written the first line forty times.
+      </GutterBlock>
+      <GutterBlock as="p" side="start" marker={{ count: 3, label: "3 comments", resolved: true }}>
+        A marker can sit in the leading margin.
+      </GutterBlock>
+      </script>
+    </div>
+</body>
+</html>

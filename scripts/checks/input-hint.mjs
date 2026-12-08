@@ -1,4 +1,4 @@
-export const page = "fields";
+export const page = "input-hint";
 
 export default async function checkInputHint(page, where, fail) {
   const errors = await page.evaluate(async () => {

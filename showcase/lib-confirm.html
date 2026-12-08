@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="components-confirm">
+      <h2 class="sd-label">Typed confirmation</h2>
+      <div class="sd-actions">
+        <button class="sd-btn" data-tone="danger" data-sd-open="demo-confirm">Delete cluster</button>
+      </div>
+      <dialog class="sd-dialog sd-dialog-sm sd-confirm" id="demo-confirm" data-sd-confirm="prod-cluster" aria-labelledby="demo-confirm-h">
+        <header class="sd-dialog-head"><span id="demo-confirm-h">Delete cluster?</span></header>
+        <div class="sd-dialog-body">
+          <div class="sd-field">
+            <label class="sd-field-label" for="demo-confirm-input">Type <code class="sd-confirm-phrase">prod-cluster</code> to confirm</label>
+            <input id="demo-confirm-input" data-sd-confirm-input autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <footer class="sd-dialog-foot"><button class="sd-btn sd-btn-ghost" data-sd-close>Cancel</button><button class="sd-btn" data-tone="danger" data-sd-confirm-action data-sd-close="delete" disabled>Delete cluster</button></footer>
+      </dialog>
+      <p class="demo-usage"><code>sd-confirm</code> on an <code>sd-dialog</code> · <code>data-sd-confirm="phrase"</code> · <code>data-sd-confirm-input</code> on the field · <code>data-sd-confirm-action</code> on the button, disabled until the typed text matches</p>
+    </div>
+</body>
+</html>

@@ -65,5 +65,6 @@ export default {
     "command",
     "buttons",
     "feedback",
+    "confirm",
   ],
 };

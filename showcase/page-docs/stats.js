@@ -34,5 +34,7 @@ export default {
     "charts",
     "rows",
     "living-tables",
+    "json",
+    "snippet",
   ],
 };

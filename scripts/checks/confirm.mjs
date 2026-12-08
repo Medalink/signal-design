@@ -1,4 +1,4 @@
-export const page = "overlays";
+export const page = "confirm";
 
 /** data-sd-confirm keeps its action disabled until the phrase matches exactly, and locks again after close. */
 export default async function checkConfirm(page, where, fail) {
