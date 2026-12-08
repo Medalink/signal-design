@@ -12,6 +12,8 @@ export default {
   usage: "&lt;a class=\"sd-item\" href=\"#alex\" data-unread aria-current=\"true\"&gt;\n  &lt;span class=\"sd-avatar\" data-tone=\"extra\" data-status=\"online\"&gt;AL&lt;/span&gt;\n  &lt;span class=\"sd-item-body\"&gt;\n    &lt;span class=\"sd-item-title\"&gt;Alex&lt;/span&gt;\n    &lt;span class=\"sd-item-sub\"&gt;Reviewing the spec&lt;/span&gt;\n  &lt;/span&gt;\n  &lt;span class=\"sd-item-end\"&gt;2m&lt;/span&gt;\n&lt;/a&gt;",
   api: [
     { name: "sd-item", type: "class", desc: "A row, with <code>-body</code>, <code>-title</code>, <code>-sub</code>, <code>-end</code>, <code>-group</code> and <code>-nested</code>." },
+    { name: "sd-item-time", type: "class", desc: "A mono time that leads a row, eight characters wide so the titles line up. A row that jumps to a time is a <code>&lt;button&gt;</code>." },
+    { name: "data-wrap", type: "attribute", desc: "On an <code>sd-item</code>: the row fills its container and its title and second line wrap instead of ending in an ellipsis." },
     { name: "data-unread", type: "attribute", desc: "Bolds the row's title; in <code>sd-activity</code> it draws a pending-tone square on the left edge." },
     { name: "data-muted", type: "attribute", desc: "Quiets a row by color, not opacity." },
     { name: "aria-current", type: "ARIA", desc: "Marks the open row." },

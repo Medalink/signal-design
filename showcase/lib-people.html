@@ -27,6 +27,17 @@
       <p class="demo-usage"><code>sd-item</code> + <code>-body|-title|-sub|-end|-group|-nested</code>: rows in <code>sd-item-group</code> sections · <code>data-status</code> on <code>sd-avatar</code> is presence: online keeps its color, offline is grey, away and busy add a corner square (<code>--sd-ring</code> matches it to the panel) · <code>data-unread</code> bolds a row, <code>data-muted</code> quiets it, <code>aria-current</code> marks the open one · <code>sd-badge-count</code> for a number, <code>data-corner</code> pins it to an icon button · <code>data-tone</code> colors the count only when it is a status</p>
     </div>
 
+    <div class="demo-block" id="conversation-timed-items">
+      <h2 class="sd-label">Timed items</h2>
+      <div class="border border-line py-2" id="demo-timed-items" style="width: 22rem; max-width: 100%; background: var(--sd-surface)">
+        <button type="button" class="sd-item" data-wrap><time class="sd-item-time">00:10.51</time><span class="sd-item-body"><span class="sd-item-title">Welcome to Field Notes on Tidal Energy, with Marguerite Ellison of the Harbor Light Institute</span></span></button>
+        <button type="button" class="sd-item" data-wrap aria-current="true"><time class="sd-item-time">02:24.00</time><span class="sd-item-body"><span class="sd-item-title">Why the strait runs fast</span></span></button>
+        <button type="button" class="sd-item" data-wrap><time class="sd-item-time">07:00.00</time><span class="sd-item-body"><span class="sd-item-title">Reading the tide tables</span><span class="sd-item-sub">Marlowe Strait gauge, spring and neap</span></span></button>
+        <button type="button" class="sd-item" data-wrap><time class="sd-item-time">13:00.00</time><span class="sd-item-body"><span class="sd-item-title">Turbine siting</span></span></button>
+      </div>
+      <p class="demo-usage"><code>sd-item-time</code> (a mono time that leads the row, 8 characters wide so titles line up) · <code>data-wrap</code> on an <code>sd-item</code> (the row fills its container and its title and second line wrap instead of ending in an ellipsis) · a <code>&lt;button&gt;</code> row that jumps to a time, with <code>aria-current</code> on the one playing</p>
+    </div>
+
     <div class="demo-block" id="conversation-roster">
       <h2 class="sd-label">Roster</h2>
       <div class="border border-line" style="width: 18rem; max-width: 100%; max-height: 22rem; overflow-y: auto; --sd-ring: var(--sd-surface); background: var(--sd-surface)">

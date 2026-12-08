@@ -77,6 +77,25 @@
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;
   }
+  .sd-item-time {
+    flex-shrink: 0;
+    min-inline-size: 8ch;
+    color: var(--sd-fg-muted);
+    font-family: var(--sd-font-mono);
+    font-size: var(--text-3xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sd-item[data-wrap] {
+    inline-size: 100%;
+    align-items: baseline;
+  }
+  .sd-item[data-wrap] :is(.sd-item-title, .sd-item-sub) {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .sd-item[data-unread] .sd-item-title {
     color: var(--sd-fg);
     font-weight: var(--font-weight-medium);
