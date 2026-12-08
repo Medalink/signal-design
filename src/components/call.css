@@ -4,7 +4,8 @@
    * sidebar, above the user cell. Quiet until something reads out: a title
    * row with the link readout, one status sentence when there is something to
    * say, the controls, and a shared file or a hint only while they apply.
-   * Tone, not lines: the dock takes --sd-tone-0 like the user cell.
+   * Tone, not lines: the dock takes --sd-tone-1, one step off the user cell
+   * under it.
    *
    *   <div class="sd-call" role="region" aria-label="Voice call">
    *     <div class="sd-call-head">
@@ -66,7 +67,7 @@
     contain: inline-size;
     padding-block: 12px 8px;
     padding-inline: calc((var(--shell-rail, 6rem) - 36px) / 2) calc(12px + var(--call-edge));
-    background: var(--sd-tone-0);
+    background: var(--sd-tone-1);
     box-shadow: var(--sd-edge-above), var(--sd-edge-right);
   }
   .sd-shell > .sd-call {

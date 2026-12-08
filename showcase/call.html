@@ -47,6 +47,10 @@
       <a class="sd-rail-tile" href="#" aria-current="true" aria-label="GC — Garden Club" data-sd-tip="Garden Club" data-sd-tip-side="right">GC</a>
       <a class="sd-rail-tile" href="#" aria-label="BC — Book Circle" data-sd-tip="Book Circle" data-sd-tip-side="right">BC</a>
       <a class="sd-rail-tile" href="#" aria-label="TR — Trail Runners" data-sd-tip="Trail Runners" data-sd-tip-side="right">TR</a>
+      <button class="sd-rail-tile" data-add aria-label="Create or join a group" data-sd-tip="Create or join a group" data-sd-tip-side="right" aria-haspopup="menu" popovertarget="group-add"><i data-ic="more"></i></button>
+    </div>
+    <div class="sd-rail-tools">
+      <button class="sd-rail-tile" aria-label="More" data-sd-tip="More" data-sd-tip-side="right" aria-haspopup="menu" popovertarget="rail-more"><i data-ic="plus"></i></button>
     </div>
   </nav>
 
@@ -309,6 +313,26 @@
 
 <div popover id="call-scenes" class="sd-popover" data-sd-side="top" data-sd-align="start">
   <div class="sd-menu" role="menu" aria-label="Call state" data-call="scene-menu"></div>
+</div>
+
+<div popover id="rail-more" class="sd-popover" data-sd-side="right" data-sd-align="end">
+  <div class="sd-menu" role="menu" aria-label="More">
+    <button role="menuitem"><i data-ic="bell"></i> Activity</button>
+    <button role="menuitem"><i data-ic="archive"></i> Inbox</button>
+    <button role="menuitem"><i data-ic="book"></i> Address book</button>
+    <button role="menuitem"><i data-ic="clock"></i> Scheduled</button>
+    <button role="menuitem"><i data-ic="bookmark"></i> Saved</button>
+    <hr class="sd-menu-sep">
+    <button role="menuitem"><i data-ic="plus"></i> Create group</button>
+    <button role="menuitem"><i data-ic="join"></i> Join group</button>
+  </div>
+</div>
+
+<div popover id="group-add" class="sd-popover" data-sd-side="right" data-sd-align="start">
+  <div class="sd-menu" role="menu" aria-label="Create or join a group">
+    <button role="menuitem"><i data-ic="plus"></i> Create group</button>
+    <button role="menuitem"><i data-ic="join"></i> Join group</button>
+  </div>
 </div>
 
 <div popover id="user-actions" class="sd-popover" data-sd-side="top" data-sd-align="start">
