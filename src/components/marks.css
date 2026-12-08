@@ -146,6 +146,100 @@
     outline-offset: 2px;
   }
 
+  .sd-words {
+    margin: 0;
+    font-size: var(--text-base);
+    line-height: 2;
+    color: var(--sd-fg);
+  }
+  .sd-word-time {
+    margin-inline-end: 0.5em;
+    color: var(--sd-fg-muted);
+    font-family: var(--sd-font-mono);
+    font-size: var(--text-3xs);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .sd-word {
+    --mark: transparent;
+    --word-fill: transparent;
+    --word-hover: 0%;
+    padding-inline: 0.15em;
+    background: color-mix(in srgb, var(--sd-fg) var(--word-hover), var(--word-fill));
+    text-decoration: underline solid var(--mark);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    text-decoration-skip-ink: none;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    cursor: pointer;
+    transition: background-color var(--sd-motion-fast) var(--ease-out), text-decoration-color var(--sd-motion-fast) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .sd-word:hover {
+      --word-hover: 10%;
+    }
+  }
+  .sd-word:focus-visible {
+    outline: 2px solid var(--sd-fg);
+    outline-offset: 1px;
+  }
+  .sd-word[data-state="low"] {
+    --mark: var(--sd-pending);
+    --word-fill: color-mix(in srgb, var(--sd-pending) calc(8% + (1 - var(--conf, 0.5)) * 14% + var(--sd-tint-boost)), transparent);
+    text-decoration-style: dashed;
+  }
+  .sd-word[data-state="alt"] {
+    --mark: var(--sd-danger);
+    --word-fill: color-mix(in srgb, var(--sd-danger) calc(12% + var(--sd-tint-boost)), transparent);
+    text-decoration-style: double;
+  }
+  .sd-word[data-state="fixed"] {
+    --mark: var(--sd-fg-muted);
+    text-decoration-style: dotted;
+  }
+  .sd-word[data-state="verified"] {
+    --mark: var(--sd-success);
+    --word-fill: color-mix(in srgb, var(--sd-success) calc(9% + var(--sd-tint-boost)), transparent);
+    text-decoration-thickness: 1px;
+  }
+  .sd-word[data-match] {
+    --word-fill: color-mix(in srgb, var(--sd-fg) 14%, transparent);
+  }
+  .sd-word[data-playing] {
+    --word-fill: color-mix(in srgb, var(--sd-accent) calc(24% + var(--sd-tint-boost)), transparent);
+  }
+  .sd-word[aria-current]:not([aria-current="false"]) {
+    outline: 1px solid var(--sd-fg);
+    outline-offset: 1px;
+    --word-fill: var(--sd-current-fill);
+  }
+  .sd-word[aria-current][data-playing]:not([aria-current="false"]) {
+    --word-fill: color-mix(in srgb, var(--sd-accent) calc(24% + var(--sd-tint-boost)), transparent);
+  }
+  .sd-word-note {
+    display: inline-block;
+    margin-inline-start: 0.25em;
+    color: var(--sd-fg-muted);
+    font-family: var(--sd-font-mono);
+    font-size: var(--text-3xs);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-decoration: none;
+  }
+  @media (forced-colors: active) {
+    .sd-word[data-playing],
+    .sd-word[aria-current]:not([aria-current="false"]) {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .sd-word[data-playing] .sd-word-note,
+    .sd-word[aria-current]:not([aria-current="false"]) .sd-word-note {
+      color: HighlightText;
+    }
+  }
+
   /*
    * Gutter marker: a square in the margin beside a block, for what is attached
    * to the block as a whole: comments and suggestions. The block is

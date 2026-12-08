@@ -1,0 +1,4 @@
+order: 720
+row: Transcripts
+
+`sd-word` (a transcript word: `role="button"`, one `tabindex="0"` and `-1` on the rest, `data-state="low | alt | fixed | verified"`, `--conf` 0 to 1 on a `low` word, `aria-current` selected, `data-playing` under the playhead, `data-match` a search hit, `-note` for the second word or percent; inside `sd-words` with `sd-word-time` leading a line and `data-sd-check-ignore="target"`; the app owns the state)

@@ -26,6 +26,16 @@
       </script>
     </div>
 
+    <div class="demo-block" id="marks-transcript-words">
+      <h2 class="sd-label">Transcript words</h2>
+      <div class="sd-manuscript">
+        <article class="sd-manuscript-page" style="--measure: 44rem" aria-label="Transcript words">
+          <p class="sd-words" id="demo-words" data-sd-check-ignore="target"><time class="sd-word-time" datetime="PT42S">00:42.98</time> <span class="sd-word" role="button" tabindex="0">The</span> <span class="sd-word" role="button" tabindex="-1">tide</span> <span class="sd-word" role="button" tabindex="-1" data-state="fixed">Marlowe<span class="sd-word-note">←Marlow</span></span> <span class="sd-word" role="button" tabindex="-1">Strait</span> <span class="sd-word" role="button" tabindex="-1" aria-current="true">turns</span> <span class="sd-word" role="button" tabindex="-1" data-playing>every</span> <span class="sd-word" role="button" tabindex="-1" data-match>twelve</span> <span class="sd-word" role="button" tabindex="-1" data-state="low" style="--conf: 0.58">hours,<span class="sd-word-note">58%</span></span> <span class="sd-word" role="button" tabindex="-1">and</span> <span class="sd-word" role="button" tabindex="-1">each</span> <span class="sd-word" role="button" tabindex="-1" data-state="alt">turban<span class="sd-word-note">→turbine</span></span> <span class="sd-word" role="button" tabindex="-1" data-state="verified">catches</span> <span class="sd-word" role="button" tabindex="-1">the</span> <span class="sd-word" role="button" tabindex="-1" data-state="low" style="--conf: 0.21">flow<span class="sd-word-note">21%</span></span> <span class="sd-word" role="button" tabindex="-1">for</span> <span class="sd-word" role="button" tabindex="-1" data-state="low" style="--conf: 0.71">nearly<span class="sd-word-note">71%</span></span> <span class="sd-word" role="button" tabindex="-1">an</span> <span class="sd-word" role="button" tabindex="-1">hour.</span></p>
+        </article>
+      </div>
+      <p class="demo-usage"><code>sd-words</code> (the line height the fills and lines need) · <code>sd-word-time</code> (mono, leads a line) · <code>sd-word</code> (<code>role="button"</code>, one <code>tabindex="0"</code> in the transcript and <code>-1</code> on the rest) · <code>data-state="low | alt | fixed | verified"</code> (amber dashed, pink double, grey dotted, green thin; every state also differs by line shape) · <code>--conf</code> 0 to 1 on a <code>low</code> word (the less sure, the deeper the fill) · <code>aria-current</code> the selected word · <code>data-playing</code> the word under the playhead · <code>data-match</code> a search hit · <code>sd-word-note</code> (the second word or the percent) · the app owns the state and writes it, and sets <code>data-sd-check-ignore="target"</code> on the transcript because its words are targets in running text</p>
+    </div>
+
     <div class="demo-block" id="marks-gutter">
       <h2 class="sd-label">Gutter markers</h2>
       <p class="demo-usage">A marker is a square in the page's side padding, level with the first line of its block. It carries what is attached to the block as a whole: comments and suggestions.</p>
