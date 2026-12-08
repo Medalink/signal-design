@@ -2150,6 +2150,22 @@
    "html": "<div class=\"grid gap-6 sm:grid-cols-2 items-start\">\n  <div class=\"border border-line py-2\" style=\"background: var(--sd-surface)\">\n    <div class=\"sd-item-group\">Online <span>2</span></div>\n    <a class=\"sd-item\" href=\"#conversation\" aria-current=\"true\"><span class=\"sd-avatar\" data-tone=\"extra\" data-status=\"online\">AL</span><span class=\"sd-item-body\"><span class=\"sd-item-title\">Alex</span><span class=\"sd-item-sub\">Reviewing the spec</span></span><span class=\"sd-item-end\">2m</span></a>\n    <a class=\"sd-item\" href=\"#conversation\" data-unread=\"\"><span class=\"sd-avatar\" data-tone=\"warning\" data-status=\"away\">SK</span><span class=\"sd-item-body\"><span class=\"sd-item-title\">Sam</span><span class=\"sd-item-sub\">Can you look at this?</span></span><span class=\"sd-item-end\"><span class=\"sd-badge-count\" data-tone=\"danger\">2</span></span></a>\n    <div class=\"sd-item-group\">Offline <span>1</span></div>\n    <a class=\"sd-item\" href=\"#conversation\" data-muted=\"\"><span class=\"sd-avatar\" data-tone=\"accent\" data-status=\"offline\">TP</span><span class=\"sd-item-body\"><span class=\"sd-item-title\">Taylor</span><span class=\"sd-item-sub\">Muted</span></span></a>\n    <a class=\"sd-item sd-item-nested\" href=\"#conversation\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"><path d=\"M6 2.5 5 13.5M11 2.5l-1 11M2.5 6h11M2 10h11\"></path></svg><span class=\"sd-item-body\"><span class=\"sd-item-title\">nested row</span></span></a>\n  </div>\n  <div class=\"grid gap-4 content-start\">\n    <div class=\"sd-cluster\" style=\"--gap: 18px\">\n      <span class=\"sd-avatar sd-avatar-lg\" data-tone=\"extra\" data-status=\"online\">AL</span>\n      <span class=\"sd-avatar sd-avatar-lg\" data-tone=\"warning\" data-status=\"away\">SK</span>\n      <span class=\"sd-avatar sd-avatar-lg\" data-tone=\"accent\" data-status=\"busy\">TP</span>\n      <span class=\"sd-avatar sd-avatar-lg\" data-tone=\"success\" data-status=\"offline\">JD</span>\n      <span class=\"relative inline-grid\"><button class=\"sd-btn sd-btn-icon\" aria-label=\"Inbox, 3 unread\">✉</button><span class=\"sd-badge-count\" data-corner=\"\">3</span></span>\n      <span class=\"sd-badge-count\" data-tone=\"danger\">12</span>\n    </div>\n  </div>\n</div>"
   },
   {
+   "id": "conversation-timed-items",
+   "section": "Conversation",
+   "title": "Timed items",
+   "classes": [
+    "sd-item",
+    "sd-item-body",
+    "sd-item-sub",
+    "sd-item-time",
+    "sd-item-title"
+   ],
+   "attributes": [],
+   "usage": "sd-item-time (a mono time that leads the row, 8 characters wide so titles line up) · data-wrap on an sd-item (the row fills its container and its title and second line wrap instead of ending in an ellipsis) · a <button> row that jumps to a time, with aria-current on the one playing",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"border border-line py-2\" id=\"demo-timed-items\" style=\"width: 22rem; max-width: 100%; background: var(--sd-surface)\">\n  <button type=\"button\" class=\"sd-item\" data-wrap=\"\"><time class=\"sd-item-time\">00:10.51</time><span class=\"sd-item-body\"><span class=\"sd-item-title\">Welcome to Field Notes on Tidal Energy, with Marguerite Ellison of the Harbor Light Institute</span></span></button>\n  <button type=\"button\" class=\"sd-item\" data-wrap=\"\" aria-current=\"true\"><time class=\"sd-item-time\">02:24.00</time><span class=\"sd-item-body\"><span class=\"sd-item-title\">Why the strait runs fast</span></span></button>\n  <button type=\"button\" class=\"sd-item\" data-wrap=\"\"><time class=\"sd-item-time\">07:00.00</time><span class=\"sd-item-body\"><span class=\"sd-item-title\">Reading the tide tables</span><span class=\"sd-item-sub\">Marlowe Strait gauge, spring and neap</span></span></button>\n  <button type=\"button\" class=\"sd-item\" data-wrap=\"\"><time class=\"sd-item-time\">13:00.00</time><span class=\"sd-item-body\"><span class=\"sd-item-title\">Turbine siting</span></span></button>\n</div>"
+  },
+  {
    "id": "conversation-roster",
    "section": "Conversation",
    "title": "Roster",
