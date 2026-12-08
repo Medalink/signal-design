@@ -1,6 +1,7 @@
 import { decorLevel, toast } from "../src/js/index.js";
 import { CAST, IDLE, ME, SCENES, SHARED_FILE, joined, link, person } from "./call-scenes.js";
 import { TIERS, ease, load as traffic, quality, tierOf } from "./link.js";
+import { Speaker } from "./speech.js";
 import { attr, merge, prop, readParam, same, sceneMenu, setIcon, show, text, writeParam } from "./mock.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -520,18 +521,38 @@ function writeSpeaking(now) {
   }
 }
 
-const AVERAGE_OF_PEAK = 0.55;
-function fakeVoice(key, seconds) {
-  const seed = key.charCodeAt(0) + key.length;
-  const syllable = Math.abs(Math.sin(seconds * (7 + (seed % 5)) + Math.sin(seconds * 2.3 + seed) * 2));
-  const phrase = 0.6 + 0.4 * Math.sin(seconds * 0.9 + seed);
-  return (0.2 + 0.6 * syllable) * phrase;
+const VOICE_STEP = 1 / 120;
+const MAX_FRAME_SECONDS = 0.05;
+const voices = new Map();
+function voiceOf(key) {
+  if (!voices.has(key)) voices.set(key, Object.assign(new Speaker(), { gain: between(0.55, 1) }));
+  return voices.get(key);
 }
+const micClosed = (key) => {
+  const p = key === "me" ? call.me : call.people.find((x) => x.id === key);
+  return !p || p.muted || p.serverMuted;
+};
 let voiceFrame = 0;
+let voiceLast = 0;
+let voiceClock = 0;
 function feedVoices(now) {
-  for (const row of document.querySelectorAll("[data-person][data-speaking]")) {
-    const peak = fakeVoice(row.dataset.person, now / 1000);
-    decorLevel(row, peak, peak * AVERAGE_OF_PEAK);
+  voiceClock += Math.min(MAX_FRAME_SECONDS, (now - voiceLast) / 1000);
+  voiceLast = now;
+  const rows = [...document.querySelectorAll("[data-person]")].filter((row) => !micClosed(row.dataset.person));
+  for (; voiceClock >= VOICE_STEP; voiceClock -= VOICE_STEP) {
+    const peaks = new Map();
+    for (const row of rows) {
+      const key = row.dataset.person;
+      if (!peaks.has(key)) {
+        const voice = voiceOf(key);
+        const talking = row.hasAttribute("data-speaking");
+        if (talking && !voice.talking) voice.speak();
+        voice.talking = talking;
+        peaks.set(key, voice.step(VOICE_STEP));
+      }
+      const peak = peaks.get(key);
+      decorLevel(row, peak, peak * between(0.5, 0.64));
+    }
   }
   voiceFrame = requestAnimationFrame(feedVoices);
 }
