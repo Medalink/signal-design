@@ -289,18 +289,19 @@
 </div>
 
 <div popover id="call-person" class="sd-popover" data-sd-side="end">
-  <div class="sd-menu" role="menu" aria-label="Person in the call">
-    <div class="sd-menu-label" role="presentation" data-call="person-name">Mara</div>
+  <div class="sd-menu-label" role="presentation" data-call="person-name">Mara</div>
+  <div class="sd-menu" role="menu" aria-label="Listening">
     <button type="button" role="menuitem" data-act="local-mute"><i data-ic="speaker-off"></i><span>Mute locally</span></button>
-    <div class="sd-call-volume" role="group" aria-label="Local volume">
-      <label class="sd-field-label" for="call-local-volume">Local volume <span data-call="person-volume">100%</span></label>
-      <input id="call-local-volume" type="range" min="0" max="200" step="5" value="100">
-    </div>
-    <div class="sd-call-volume" role="group" aria-label="Shared audio volume" data-call="person-audio" hidden>
-      <label class="sd-field-label" for="call-audio-volume">Shared audio volume <span data-call="person-audio-volume">100%</span></label>
-      <input id="call-audio-volume" type="range" min="0" max="200" step="5" value="100">
-    </div>
-    <hr class="sd-menu-sep">
+  </div>
+  <div class="sd-call-volume" role="group" aria-label="Local volume">
+    <label class="sd-field-label" for="call-local-volume"><span>Local volume</span><span data-call="person-volume">100%</span></label>
+    <input id="call-local-volume" type="range" min="0" max="200" step="5" value="100">
+  </div>
+  <div class="sd-call-volume" role="group" aria-label="Shared audio volume" data-call="person-audio" hidden>
+    <label class="sd-field-label" for="call-audio-volume"><span>Shared audio volume</span><span data-call="person-audio-volume">100%</span></label>
+    <input id="call-audio-volume" type="range" min="0" max="200" step="5" value="100">
+  </div>
+  <div class="sd-menu" role="menu" aria-label="Moderation">
     <button type="button" role="menuitem" data-act="server-mute"><i data-ic="shield-alert"></i><span>Mute for channel</span></button>
     <button type="button" role="menuitem" data-act="kick" data-tone="danger"><i data-ic="person-remove"></i>Kick from group</button>
   </div>

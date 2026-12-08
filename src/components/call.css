@@ -72,7 +72,7 @@
   .sd-shell > .sd-call {
     grid-area: call;
   }
-  :is(.sd-call, .sd-call-form, .sd-call-stats, .sd-sidebar-sub, .sd-call-stage, .sd-menu)[hidden],
+  :is(.sd-call, .sd-call-form, .sd-call-stats, .sd-call-volume, .sd-sidebar-sub, .sd-call-stage, .sd-menu)[hidden],
   :is(.sd-call, .sd-call-form, .sd-call-stats, .sd-sidebar-sub, .sd-call-stage, .sd-menu) [hidden],
   :is(.sd-banner, .sd-event)[hidden] {
     display: none !important;
@@ -301,6 +301,20 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+  }
+  .sd-call-volume {
+    display: grid;
+    gap: 6px;
+    margin-block: 6px;
+    padding-inline: 6px;
+  }
+  .sd-call-volume > .sd-field-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sd-call-volume > input[type="range"] {
+    width: 100%;
   }
 
   .sd-sidebar-sub > .sd-call-name {
