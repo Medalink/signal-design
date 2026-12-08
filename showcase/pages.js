@@ -160,8 +160,7 @@ const examples = {
   groups: [
     group("HTML apps", [
       { file: "shell.html", title: "App shell", summary: "A container manager in the full app frame. Rows expand to details and actions, Remove asks for confirmation, and the status bar updates live." },
-      { file: "chat.html", title: "Chat", summary: "A group channel with a rail, a resizable sidebar, and members by role. The feed holds a poll and replies." },
-      { file: "call.html", title: "Voice call", summary: "A voice call inside a chat app. A dock under the sidebar holds the controls, and a menu in the status bar switches between 27 call states." },
+      { file: "chat.html", title: "Chat", summary: "A group channel with a rail, a resizable sidebar, and members by role. The feed holds a poll and replies. Join the greenhouse voice channel to open the call dock, and the Scene menu in the status bar switches between 27 call states." },
       { file: "form.html", title: "Form", summary: "A settings page for AI servers and command-line agents. The add-a-server form validates on blur and counts its errors." },
       { file: "landing.html", title: "Landing", summary: "A one-screen download page with a hero, four points, and a download block." },
       { file: "ship.html", title: "Continuous flow", summary: "A live state machine: changes ship to main, roll out in stages, and failures queue a new agent run. Swap in another machine or edit its spec." },
