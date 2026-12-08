@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.5.32 (2026-12-08)
+
+### Changed
+- Update vite from 8.3.8 to 8.4.0
+- Update @types/react from 19.3.0 to 19.3.3
+
 ## 1.5.31 (2026-12-08)
 
 ### Changed
