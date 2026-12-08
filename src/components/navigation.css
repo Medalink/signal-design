@@ -301,6 +301,9 @@
     background: color-mix(in srgb, var(--sd-fg) 8%, transparent);
     font-weight: var(--font-weight-medium);
   }
+  .sd-menu :is([aria-checked="true"], [aria-selected="true"]):is(:focus, [data-active]) {
+    background: color-mix(in srgb, var(--sd-fg) 14%, transparent);
+  }
   @media (hover: hover) {
     .sd-menu :is([aria-checked="true"], [aria-selected="true"]):hover {
       background: color-mix(in srgb, var(--sd-fg) 14%, transparent);

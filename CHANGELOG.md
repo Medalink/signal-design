@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- Menus: a checked or selected item shows keyboard focus again. Its 8% fill outranked the 10% focus fill, so arrowing onto it changed nothing; focus now lifts it to 14%, as hover does.
+
 ## 1.5.33 (2026-12-08)
 
 ### Added
