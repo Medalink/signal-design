@@ -255,7 +255,7 @@
   .sd-update-hash[data-tone] {
     color: var(--tone);
   }
-  @container (min-width: 19rem) {
+  @container (min-width: 18.5rem) {
     .sd-update-hash {
       grid-template-columns: repeat(4, 8ch);
     }
