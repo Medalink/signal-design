@@ -1,5 +1,6 @@
 import { toast } from "../src/js/index.js";
 import { icon } from "../src/js/icons.js";
+import { readParam, writeParam } from "./param.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -45,7 +46,7 @@ const base = () => ({
   sounds: SOUNDS,
 });
 const IDLE = () => ({
-  phase: "idle", people: [], link: null, attempt: 0, reason: null, hint: null, notice: null, lobby: LOBBY(),
+  phase: "idle", kind: "channel", place: { name: "greenhouse", group: "Garden Club" }, people: [], link: null, attempt: 0, reason: null, hint: null, notice: null, lobby: LOBBY(),
   me: { camera: false, screen: false, audio: null, sound: null, held: false, inField: false },
 });
 
@@ -53,6 +54,14 @@ const isPlain = (value) => value !== null && typeof value === "object" && !Array
 function merge(target, patch) {
   for (const [key, value] of Object.entries(patch)) target[key] = isPlain(value) && isPlain(target[key]) ? merge(target[key], value) : value;
   return target;
+}
+function same(a, b) {
+  if (isPlain(a) && isPlain(b)) {
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every((key) => key in b && same(a[key], b[key]));
+  }
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((value, i) => same(value, b[i]));
+  return a === b;
 }
 
 const MESSAGES = {
@@ -469,10 +478,15 @@ function sync() {
   if (reduced.matches) writeLevels(0.6);
 }
 
+const sceneOf = (state) => Object.keys(SCENES).find((id) => same(SCENES[id].make(), state)) ?? null;
+
 let acting = false;
 function set(patch) {
-  if (acting) sceneId = null;
   merge(call, patch);
+  if (acting || sceneId === null) {
+    sceneId = sceneOf(call);
+    if (sceneId) writeParam("scene", sceneId);
+  }
   sync();
 }
 
@@ -662,9 +676,7 @@ function listen() {
     const choice = target.closest("[data-scene]");
     if (choice) {
       document.getElementById("call-scenes").hidePopover();
-      const url = new URL(location.href);
-      url.searchParams.set("scene", choice.dataset.scene);
-      history.replaceState(null, "", url);
+      writeParam("scene", choice.dataset.scene);
       load(choice.dataset.scene);
     }
     if (target.closest(".sd-tile a, .sd-call a[href='#']")) event.preventDefault();
@@ -715,7 +727,7 @@ export function mountCall() {
   for (const row of document.querySelectorAll("[data-slot] > .sd-sidebar-sub")) row.remove();
   refs["scene-menu"].innerHTML = sceneMenu();
   listen();
-  const asked = new URLSearchParams(location.search).get("scene");
+  const asked = readParam("scene");
   load(SCENES[asked] ? asked : "idle");
   startTicks();
 }

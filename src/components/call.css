@@ -485,9 +485,10 @@
     }
     .sd-shell[data-has-call] > .sd-rail .sd-rail-list > .sd-rail-tile[data-add] {
       position: sticky;
-      inset-block-end: 0;
+      inset-block-end: 2px;
       z-index: 1;
       background-color: var(--sd-tone-0);
+      box-shadow: 0 3px 0 7px var(--sd-tone-0), 0 34px 0 30px var(--sd-tone-0);
     }
     .sd-shell[data-has-call] > .sd-rail .sd-rail-list > .sd-rail-tile[data-add][aria-expanded="true"] {
       background-color: color-mix(in srgb, var(--sd-fg) 22%, var(--sd-tone-0));
