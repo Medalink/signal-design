@@ -790,7 +790,7 @@ export function initKeyboard(): void;
 
 /**
  * Mirrors which parts a shell holds into the `data-has-*` attributes its CSS
- * keys on (`data-has-sidebar`, `data-has-user`, `data-has-topbar-label`, and
+ * keys on (`data-has-sidebar`, `data-has-user`, `data-has-call`, `data-has-topbar-label`, and
  * `data-has-flush-dock` and `data-has-composer-status` on `.sd-shell-main`),
  * now and on every later change. `init()` and React `AppShell` call it; a page
  * that renders `.sd-shell` by hand calls it once with that element.

@@ -1,0 +1,526 @@
+@layer components {
+  /**
+   * Call dock: the live call as one flat piece of chrome under the rail and
+   * sidebar, above the user cell. Quiet until something reads out: a title
+   * row with the link readout, one status sentence when there is something to
+   * say, the controls, and a shared file or a hint only while they apply.
+   * Tone, not lines: the dock takes --sd-tone-0 like the user cell.
+   *
+   *   <div class="sd-call" role="region" aria-label="Voice call">
+   *     <div class="sd-call-head">
+   *       <b class="sd-call-title">greenhouse</b><span class="sd-call-place">Garden Club</span>
+   *       <button class="sd-call-link" popovertarget="stats" aria-haspopup="dialog" aria-label="Voice stats: Good, 42 ms">
+   *         <span class="sd-dot" data-tone="success"></span>42 ms</button>
+   *       <span class="sd-arcs sd-arcs-sm" data-sd-arcs data-state="wait" role="status" aria-label="Connecting" hidden></span>
+   *     </div>
+   *     <p class="sd-call-status" role="status">…</p>
+   *     <div class="sd-call-controls" role="toolbar" aria-label="Call controls">
+   *       <button class="sd-icon-btn sd-call-mic" aria-label="Mute" aria-pressed="false" data-sd-tip="Mute">
+   *         <svg class="sd-icon">…</svg><span class="sd-level" role="meter" aria-label="Microphone level"><i></i><i></i><i></i></span></button>
+   *       <button class="sd-icon-btn" aria-label="Deafen" aria-pressed="false">…</button>
+   *       <button class="sd-icon-btn sd-call-end" data-tone="danger" aria-label="Leave call">…</button>
+   *     </div>
+   *     <div class="sd-call-share"><svg class="sd-icon">…</svg><span>evening-mix.mp3</span><button class="sd-icon-btn">…</button></div>
+   *     <p class="sd-call-hint"><span class="sd-dot" data-tone="warning"></span>Echo cancellation is off. Use headphones.</p>
+   *   </div>
+   *
+   * A direct child of .sd-shell, it takes its own grid row (data-has-call, set
+   * by watchStructure) across the rail and sidebar columns. Its content lines
+   * up with the user cell: the left edge with the avatar, the right edge with
+   * the last action's glyph, and the control row is pulled out by the space
+   * around each glyph so the glyphs, not the hit boxes, sit on that line. On a
+   * phone it is the row under the main column; with the sidebar collapsed it
+   * keeps mute, deafen and leave in a column.
+   * The mic button carries the input level, so the bars belong to the mic.
+   * State is ARIA and data attributes the app writes: aria-pressed, aria-disabled,
+   * data-tone, hidden.
+   *
+   * People in a voice channel are .sd-sidebar-sub rows. data-speaking lights the
+   * name and shows its level; .sd-call-marks holds role="img" icons for what
+   * is off or on for that person.
+   *
+   *   <a class="sd-sidebar-link sd-sidebar-sub" href="#" data-speaking>
+   *     <span class="sd-avatar sd-avatar-sm">MA</span><span class="sd-call-name">Mara</span>
+   *     <span class="sd-call-marks"><span role="img" aria-label="Muted"><svg class="sd-icon">…</svg></span></span>
+   *     <span class="sd-level" data-tone="success" role="meter" aria-label="Mara speaking"><i></i><i></i><i></i></span></a>
+   *
+   * Stage: the screens and cameras of the open channel, above its feed. The
+   * app sets --cols (the rounded-up square root of the tile count) and
+   * data-has-screen while any screen shows.
+   *
+   *   <div class="sd-call-stage" style="--cols: 2" data-has-screen aria-label="Shared screens and cameras" role="group">
+   *     <div class="sd-tile" data-media="screen"><span class="sd-tile-media">…</span>
+   *       <span class="sd-tile-name">Screen shared by Mara</span>
+   *       <button class="sd-icon-btn sd-tile-full" aria-label="Full screen">…</button></div>
+   *   </div>
+   */
+  .sd-call {
+    --call-glyph: 22px;
+    --call-edge: calc((36px - var(--call-glyph)) / 2);
+    position: relative;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding-block: 12px 8px;
+    padding-inline: calc((var(--shell-rail, 6rem) - 36px) / 2) calc(12px + var(--call-edge));
+    background: var(--sd-tone-0);
+    box-shadow: var(--sd-edge-above), var(--sd-edge-right);
+  }
+  .sd-shell > .sd-call {
+    grid-area: call;
+  }
+  .sd-call [hidden],
+  .sd-sidebar-sub [hidden],
+  .sd-call-stage [hidden] {
+    display: none !important;
+  }
+
+  .sd-call-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 28px;
+    min-width: 0;
+  }
+  .sd-call-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--sd-fg);
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sd-call-place {
+    flex: 0 1000 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sd-call-head > :is(.sd-call-link, .sd-arcs) {
+    flex: none;
+    margin-inline-start: auto;
+  }
+  .sd-call-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sd-fg-muted);
+    font-family: var(--sd-font-mono);
+    font-size: var(--text-2xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--sd-motion-fast) var(--ease-out);
+  }
+  .sd-call-link::after {
+    content: "";
+    position: absolute;
+    inset: -10px -8px;
+  }
+  @media (hover: hover) {
+    .sd-call-link:hover {
+      color: var(--sd-fg);
+    }
+  }
+  .sd-call-link[aria-expanded="true"] {
+    color: var(--sd-fg);
+  }
+
+  .sd-call-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    margin: 0;
+    color: var(--sd-fg-muted);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+  }
+  .sd-call-status[data-tone] {
+    color: var(--tone);
+  }
+  .sd-call-status > .sd-btn-link {
+    flex: none;
+  }
+
+  .sd-call-controls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-inline: calc(-1 * var(--call-edge));
+  }
+  .sd-call-controls > .sd-icon-btn {
+    flex: none;
+  }
+  .sd-call-controls > .sd-icon-btn > svg,
+  .sd-call-share > .sd-icon-btn > svg {
+    width: var(--call-glyph);
+    height: var(--call-glyph);
+  }
+  .sd-call .sd-icon-btn[data-tone] {
+    color: var(--tone);
+  }
+  @media (hover: hover) {
+    .sd-call .sd-icon-btn[aria-disabled="true"]:hover {
+      background: none;
+    }
+  }
+  .sd-call-mic {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: auto;
+    padding-inline: var(--call-edge) 8px;
+  }
+  .sd-call-mic > .sd-level {
+    --h: 16px;
+  }
+  .sd-call-end {
+    margin-inline-start: auto;
+  }
+
+  .sd-call-share {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--sd-fg-muted);
+    font-size: var(--text-sm);
+  }
+  .sd-call-share > svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--sd-pending);
+  }
+  .sd-call-share > span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sd-call-share > .sd-icon-btn {
+    flex: none;
+  }
+  .sd-call-share > .sd-icon-btn:last-child {
+    margin-inline-end: calc(-1 * var(--call-edge));
+  }
+  .sd-call-share > .sd-icon-btn + .sd-icon-btn {
+    margin-inline-start: -6px;
+  }
+
+  .sd-call-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    color: var(--sd-fg-muted);
+    font-size: var(--text-2xs);
+    line-height: 1.4;
+  }
+  .sd-call-hint > .sd-dot {
+    flex: none;
+    margin-block-start: 0.5em;
+  }
+
+  /* The stats popover: six groups of plain keys, values in the mono face. */
+  .sd-call-stats {
+    display: grid;
+    gap: var(--sd-space-block, 24px);
+    padding: 8px 16px 16px;
+  }
+  .sd-call-stats > section {
+    display: grid;
+    gap: 8px;
+  }
+  .sd-call-stats .sd-kv > dd {
+    font-family: var(--sd-font-mono);
+    font-size: var(--text-sm);
+    text-align: end;
+  }
+  .sd-call-stats .sd-kv > dd[data-tone] {
+    color: var(--tone);
+  }
+  .sd-call-stats .sd-kv {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 16px;
+  }
+  .sd-call-stats-line {
+    margin: 0;
+    color: var(--sd-fg-muted);
+    font-family: var(--sd-font-mono);
+    font-size: var(--text-sm);
+  }
+  .sd-call-stats-empty {
+    margin: 0;
+    color: var(--sd-fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* The settings and sounds popovers. */
+  .sd-call-form {
+    display: grid;
+    gap: 16px;
+    padding: 4px 16px 16px;
+  }
+  .sd-call-form input[type="range"] {
+    width: 100%;
+  }
+  .sd-call-key {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--sd-fg-muted);
+    font-size: var(--text-sm);
+  }
+  .sd-call-meter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--sd-fg-muted);
+    font-size: var(--text-sm);
+  }
+  .sd-call-meter > .sd-level {
+    --h: 20px;
+  }
+  .sd-call-sounds {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* People: a name that speaks goes to full strength and shows its level. */
+  .sd-sidebar-sub > .sd-call-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sd-sidebar-sub > .sd-level {
+    --h: 16px;
+    flex: none;
+  }
+  .sd-sidebar-sub[data-speaking] {
+    color: var(--sd-fg);
+  }
+  .sd-call-marks {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    color: var(--sd-fg-subtle);
+  }
+  .sd-call-marks > [role="img"] {
+    display: inline-flex;
+    align-items: center;
+  }
+  .sd-call-marks svg {
+    width: 16px;
+    height: 16px;
+    max-width: none;
+  }
+  .sd-call-marks .sd-count {
+    min-width: 0;
+    padding: 0;
+    font-family: var(--sd-font-mono);
+  }
+  .sd-sidebar-link[data-in-call],
+  .sd-sidebar-link[data-in-call] > svg {
+    color: var(--sd-fg);
+  }
+
+  /* The stage above the feed: screens first, then cameras, in a grid of --cols. */
+  .sd-call-stage {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 8px;
+    height: min(32vh, 20rem);
+    padding: 8px 16px;
+  }
+  .sd-call-stage[data-has-screen] {
+    height: min(56vh, 40rem);
+  }
+  .sd-call-stage > .sd-tile {
+    min-width: 0;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+  .sd-tile[data-media] {
+    overflow: hidden;
+    padding: 0;
+  }
+  .sd-tile-media {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--sd-tone-3);
+  }
+  .sd-tile[data-media="camera"] > .sd-tile-media > .sd-avatar {
+    --sd-avatar-size: 96px;
+    font-size: var(--text-3xl);
+  }
+  .sd-tile[data-media="screen"] > .sd-tile-media {
+    place-items: stretch;
+    padding: 6% 8% 14%;
+    background: var(--sd-tone-0);
+  }
+  .sd-tile-window {
+    display: grid;
+    grid-template-columns: 22% minmax(0, 1fr);
+    grid-template-rows: 14% minmax(0, 1fr);
+    background: var(--sd-tone-2);
+  }
+  .sd-tile-window > i {
+    display: block;
+    background: color-mix(in srgb, var(--sd-fg) 7%, transparent);
+  }
+  .sd-tile-window > i:first-child {
+    grid-column: 1 / -1;
+    background: var(--sd-tone-3);
+  }
+  .sd-tile-window > b {
+    display: grid;
+    align-content: start;
+    gap: 8%;
+    padding: 6%;
+  }
+  .sd-tile-window > b > i {
+    display: block;
+    height: 6px;
+    background: color-mix(in srgb, var(--sd-fg) 12%, transparent);
+  }
+  .sd-tile-window > b > i:nth-child(2) {
+    width: 80%;
+  }
+  .sd-tile-window > b > i:nth-child(3) {
+    width: 55%;
+  }
+  .sd-tile[data-media] > .sd-tile-name {
+    z-index: 1;
+    padding: 8px 12px;
+    background: var(--sd-tone-0);
+    font-size: var(--text-sm);
+  }
+  .sd-tile-full {
+    position: absolute;
+    inset: 6px 6px auto auto;
+    z-index: 2;
+    background: var(--sd-tone-0);
+    color: var(--sd-fg);
+    transition: opacity var(--sd-motion-fast) var(--ease-out), background-color var(--sd-motion-fast) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .sd-tile > .sd-tile-full {
+      opacity: 0;
+    }
+    .sd-tile:hover > .sd-tile-full,
+    .sd-tile > .sd-tile-full:focus-visible {
+      opacity: 1;
+    }
+  }
+  .sd-tile:fullscreen {
+    background: var(--sd-tone-0);
+  }
+
+  @media (min-width: 48rem) {
+    .sd-shell[data-has-call] {
+      grid-template-rows: auto auto minmax(0, 1fr) auto var(--shell-status);
+      grid-template-areas:
+        "title title title title"
+        "top top top top"
+        "rail side main aside"
+        "call call main aside"
+        "status status status status";
+    }
+    .sd-shell[data-has-call][data-has-user] {
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto var(--shell-status);
+      grid-template-areas:
+        "title title title title"
+        "top top top top"
+        "rail side main aside"
+        "call call main aside"
+        "user user main aside"
+        "status status status status";
+    }
+    .sd-shell[data-has-call] > .sd-shell-user {
+      box-shadow: var(--sd-edge-right);
+    }
+    .sd-shell[data-sidebar="collapsed"] > .sd-call {
+      align-items: center;
+      padding-inline: 0;
+    }
+    .sd-shell[data-sidebar="collapsed"] > .sd-call > :not(.sd-call-controls) {
+      display: none;
+    }
+    .sd-shell[data-sidebar="collapsed"] .sd-call-controls {
+      flex-direction: column;
+      margin-inline: 0;
+    }
+    .sd-shell[data-sidebar="collapsed"] .sd-call-controls > :not(.sd-call-mic, .sd-call-deafen, .sd-call-end) {
+      display: none;
+    }
+    .sd-shell[data-sidebar="collapsed"] .sd-call-end {
+      margin: 0;
+    }
+  }
+  @media (min-width: 48rem) and (max-width: 74.99rem) {
+    .sd-shell[data-has-call][data-aside="open"] .sd-shell-aside {
+      grid-row-end: 5;
+    }
+    .sd-shell[data-has-call][data-has-user][data-aside="open"] .sd-shell-aside {
+      grid-row-end: 6;
+    }
+  }
+
+  /* Phones: the dock is the row under the main column, full width, with
+     44px targets. Screen sharing is not on phones, and the keyboard takes
+     the dock's row while you type. */
+  @media (max-width: 47.99rem) {
+    .sd-shell[data-has-call],
+    .sd-shell[data-has-call][data-sidebar="collapsed"] {
+      grid-template-rows: auto auto minmax(0, 1fr) auto var(--shell-status);
+      grid-template-areas:
+        "title"
+        "top"
+        "main"
+        "call"
+        "status";
+    }
+    [data-sd-keyboard] .sd-shell[data-has-call] > .sd-call {
+      display: none;
+    }
+    .sd-call {
+      --call-edge: 11px;
+      padding-inline: 16px;
+      padding-block-end: max(8px, env(safe-area-inset-bottom));
+      box-shadow: var(--sd-edge-above);
+    }
+    .sd-call-stage {
+      padding-inline: 8px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sd-tile-full {
+      transition: none;
+    }
+  }
+}

@@ -11,6 +11,7 @@
  *                             user-cell layout read it)
  *     data-has-user           a direct .sd-shell-user child (the user row and
  *                             the joined composer that fills it)
+ *     data-has-call           a direct .sd-call child (the call dock's grid row)
  *     data-has-topbar-label   .sd-shell-topbar holds a .sd-shell-topbar-label
  *                             (phones: the crumb chip then stands down)
  *   .sd-shell-main
@@ -40,6 +41,7 @@ export function syncStructure(shell) {
   if (shell.classList.contains("sd-shell")) {
     flag(shell, "has-sidebar", !!shell.querySelector(":scope > .sd-sidebar"));
     flag(shell, "has-user", !!shell.querySelector(":scope > .sd-shell-user"));
+    flag(shell, "has-call", !!shell.querySelector(":scope > .sd-call"));
     flag(shell, "has-topbar-label", !!shell.querySelector(":scope > .sd-shell-topbar > .sd-shell-topbar-label"));
     const hasStatus = !!shell.querySelector(":scope > .sd-shell-status");
     if (hasStatus) shell.style.removeProperty("--shell-status");
