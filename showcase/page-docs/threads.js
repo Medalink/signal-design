@@ -1,6 +1,6 @@
 /** The doc sections of lib-threads.html: see page-docs/index.js. */
 export default {
-  intro: "A reply chip under a message and the panel that opens beside it with the replies.",
+  intro: "A reply chip under a message and the panel that opens beside it.",
   when: [
     "Side conversations that should not fill the main feed.",
     "Showing how many replies a message has and who wrote them."

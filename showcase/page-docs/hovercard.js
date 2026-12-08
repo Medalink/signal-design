@@ -1,6 +1,6 @@
 /** The doc sections of lib-hovercard.html: see page-docs/index.js. */
 export default {
-  intro: "A small card that shows a person's profile beside the name or avatar it describes.",
+  intro: "A small card that shows a person's profile beside what it describes.",
   when: [
     "Hovering or focusing a name in a message, a roster row or a mention.",
     "A short profile with a status, an about line, shared groups and two actions."
