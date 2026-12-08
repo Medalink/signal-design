@@ -63,6 +63,7 @@
     flex-direction: column;
     gap: 8px;
     min-width: 0;
+    contain: inline-size;
     padding-block: 12px 8px;
     padding-inline: calc((var(--shell-rail, 6rem) - 36px) / 2) calc(12px + var(--call-edge));
     background: var(--sd-tone-0);
@@ -71,9 +72,9 @@
   .sd-shell > .sd-call {
     grid-area: call;
   }
-  .sd-call [hidden],
-  .sd-sidebar-sub [hidden],
-  .sd-call-stage [hidden] {
+  :is(.sd-call, .sd-call-form, .sd-call-stats, .sd-sidebar-sub, .sd-call-stage, .sd-menu)[hidden],
+  :is(.sd-call, .sd-call-form, .sd-call-stats, .sd-sidebar-sub, .sd-call-stage, .sd-menu) [hidden],
+  :is(.sd-banner, .sd-event)[hidden] {
     display: none !important;
   }
 
@@ -238,7 +239,6 @@
     margin-block-start: 0.5em;
   }
 
-  /* The stats popover: six groups of plain keys, values in the mono face. */
   .sd-call-stats {
     display: grid;
     gap: var(--sd-space-block, 24px);
@@ -272,10 +272,9 @@
     font-size: var(--text-sm);
   }
 
-  /* The settings and sounds popovers. */
   .sd-call-form {
     display: grid;
-    gap: 16px;
+    gap: var(--sd-space-item, 12px);
     padding: 4px 16px 16px;
   }
   .sd-call-form input[type="range"] {
@@ -304,7 +303,6 @@
     gap: 8px;
   }
 
-  /* People: a name that speaks goes to full strength and shows its level. */
   .sd-sidebar-sub > .sd-call-name {
     flex: 1;
     min-width: 0;
@@ -345,7 +343,6 @@
     color: var(--sd-fg);
   }
 
-  /* The stage above the feed: screens first, then cameras, in a grid of --cols. */
   .sd-call-stage {
     display: grid;
     flex: none;
@@ -437,6 +434,9 @@
       opacity: 1;
     }
   }
+  .sd-tile[data-mirrored] > .sd-tile-media > :is(video, canvas, img) {
+    transform: scaleX(-1);
+  }
   .sd-tile:fullscreen {
     background: var(--sd-tone-0);
   }
@@ -491,9 +491,6 @@
     }
   }
 
-  /* Phones: the dock is the row under the main column, full width, with
-     44px targets. Screen sharing is not on phones, and the keyboard takes
-     the dock's row while you type. */
   @media (max-width: 47.99rem) {
     .sd-shell[data-has-call],
     .sd-shell[data-has-call][data-sidebar="collapsed"] {
