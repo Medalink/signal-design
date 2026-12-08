@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 1.5.35 (2026-12-08)
+
+### Added
+- Showcase: a knowledge map example app (`knowledge.html`) of short stories
+  about blood, DNA and RNA. 3D renders, credited public-domain and openly
+  licensed photos, number cards and questions sit at three depths that pan at
+  different speeds as you drag; scroll or pinch to zoom, point at one to light
+  its links, open one to read its story and follow the linked stories.
+- `sd-decor`: a row decorator that marks the selected row with particles drawn on a canvas, in ten kinds (`embers`, `march`, `snow`, `rain`, `circuit`, `confetti`, `mesh`, `leaves`, `sparkles`, `dapple`). `data-sd-decor` mounts it from `init()`, or call `mountDecor(host, options)`; React `<Decor>` renders only the canvas. It takes a color (`element`, `custom`, `spectrum`, `sweep`, `radiance` by default, `heat`; the custom color is `--sd-decor-color`), a text mode (`around`, `behind`, `front`), a direction, a tempo from 0.25 to 3 and a density from 0.25 to 2.5. It never changes the row's text or attributes, sleeps off screen and while the tab is hidden, and is not drawn under reduced motion or `forced-colors: active`, where the row keeps its raised fill.
+- The Row decorators library page, `DECOR_KINDS`, `DECOR_COLORS` and `DECOR_TEXT`.
+
 ## 1.5.34 (2026-12-08)
 
 ### Fixed
