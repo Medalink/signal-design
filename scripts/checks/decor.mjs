@@ -54,7 +54,7 @@ export default async function checkDecor(page, where, fail) {
         }),
       { kind, slices: SLICES, needed: NEEDED, timeout: PAINT_TIMEOUT },
     );
-    if (covered < NEEDED) fail(at, `${kind} painted ${covered < 0 ? "no canvas" : `${covered} of ${SLICES} slices`} across its row (need ${NEEDED})`);
+    if (covered < NEEDED) fail(at, `${kind} painted ${covered < 0 ? "no canvas" : `${covered} of ${SLICES} slices`} across its row (need ${NEEDED})${covered < 0 ? "" : " (busy host; the job re-runs on a fresh page)"}`);
   }
 
   await page.locator("#decor-text-grid").scrollIntoViewIfNeeded();
