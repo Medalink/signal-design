@@ -27,6 +27,14 @@ let polls = 0;
 
 const timers = new Map();
 const stop = (key) => { clearTimeout(timers.get(key)); timers.delete(key); };
+function scaleOf(values, span) {
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const pad = Math.max(0, span - (hi - lo)) / 2;
+  const floor = Math.max(0, lo - pad);
+  return [floor, Math.max(hi + pad, floor + span)];
+}
+
 function later(key, ms, fn) {
   stop(key);
   timers.set(key, setTimeout(() => { timers.delete(key); fn(); }, ms));
@@ -260,7 +268,12 @@ function writeStats(c) {
   }
   for (const spark of document.querySelectorAll("[data-spark]")) {
     const key = spark.dataset.spark;
-    attr(spark, "data-values", series ? series[key].map((v) => v.toFixed(1)).join(" ") : null);
+    attr(spark, "data-values", series ? series[key].map((v) => v.toFixed(2)).join(" ") : null);
+    if (series && spark.dataset.span) {
+      const [lo, hi] = scaleOf(series[key], Number(spark.dataset.span));
+      attr(spark, "data-min", lo.toFixed(2));
+      attr(spark, "data-max", hi.toFixed(2));
+    }
     attr(spark, "data-tone", rows[key]?.[1]);
   }
   if (l) {

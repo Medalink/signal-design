@@ -417,9 +417,9 @@
       <div class="sd-stat sd-stat-sm"><span class="sd-stat-label">Round trip</span><span class="sd-stat-value"><span data-stat="rtt"></span><small> ms</small></span><span class="sd-spark" data-spark="rtt" aria-hidden="true"></span></div>
     </div>
     <div class="sd-call-trends" data-traffic>
-      <div class="sd-call-trend"><span>RTT p95</span><span class="sd-spark" data-spark="rttP95" data-min="0" data-max="200" aria-hidden="true"></span><span data-stat="rttP95"></span></div>
-      <div class="sd-call-trend"><span>Jitter p95</span><span class="sd-spark" data-spark="jitterP95" data-min="0" data-max="40" aria-hidden="true"></span><span data-stat="jitterP95"></span></div>
-      <div class="sd-call-trend"><span>Packet loss p95</span><span class="sd-spark" data-spark="loss" data-min="0" data-max="3" aria-hidden="true"></span><span data-stat="loss"></span></div>
+      <div class="sd-call-trend"><span>RTT p95</span><span class="sd-spark" data-spark="rttP95" data-span="20" aria-hidden="true"></span><span data-stat="rttP95"></span></div>
+      <div class="sd-call-trend"><span>Jitter p95</span><span class="sd-spark" data-spark="jitterP95" data-span="6" aria-hidden="true"></span><span data-stat="jitterP95"></span></div>
+      <div class="sd-call-trend"><span>Packet loss p95</span><span class="sd-spark" data-spark="loss" data-span="0.6" aria-hidden="true"></span><span data-stat="loss"></span></div>
     </div>
     <div data-traffic>
       <div class="sd-progress-label"><span>Effective delivery</span><span data-stat="delivery"></span></div>
@@ -432,10 +432,10 @@
     <p class="sd-call-facts">
       <span data-traffic>Route<span data-stat="route"></span></span>
       <span data-traffic>Switches<span data-stat="switches"></span></span>
-      <span data-traffic>Codec<span data-stat="profile"></span></span>
+      <span class="sd-call-fact-wide" data-traffic>Codec<span data-stat="profile"></span></span>
       <span data-traffic>Adaptive<span data-stat="adaptive"></span></span>
-      <span data-traffic>RTT p50<span data-stat="rttP50"></span></span>
       <span data-traffic>Jitter buffer<span data-stat="jitterBuf"></span></span>
+      <span data-traffic>RTT p50<span data-stat="rttP50"></span></span>
       <span data-traffic>Late-drop<span data-stat="lateDrop"></span></span>
       <span data-traffic>FEC recovered<span data-stat="fec"></span></span>
       <span data-traffic>PLC concealed<span data-stat="plc"></span></span>
