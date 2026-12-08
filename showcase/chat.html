@@ -22,6 +22,9 @@
     .chat-aside-title { flex: 1; }
     .chat-search { padding: 12px 16px; }
     .chat-roster { --sd-ring: var(--sd-surface); }
+    .chat-incoming-text { display: grid; flex: 1; gap: 2px; min-width: 0; color: var(--sd-fg); }
+    .chat-incoming-text b { color: color-mix(in srgb, var(--who, var(--sd-extra)) 70%, var(--sd-fg)); font-weight: var(--font-weight-medium); }
+    .chat-incoming-text > span + span { color: var(--sd-fg-muted); }
   </style>
   <script type="module" src="./chat.js"></script>
 </head>
@@ -68,6 +71,10 @@
       <div class="sd-sidebar-head"><span class="sd-sidebar-title">Garden Club</span>
         <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-sd-shell="sidebar" data-sd-key="[" aria-label="Collapse sidebar" data-sd-tip="Collapse sidebar ([)"><i data-ic="chevrons-left"></i></button></div>
       <nav class="sd-sidebar-body" aria-label="Channels" data-channels>
+        <div role="group" aria-label="Direct call" data-slot="dm" hidden>
+          <div class="sd-item-group">Direct call</div>
+          <a class="sd-sidebar-link" href="#" data-in-call><i data-ic="phone"></i> <span data-call="slot-name">Ines</span></a>
+        </div>
         <div class="sd-item-group">Channels <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-channels-add aria-label="Add or arrange channels" data-sd-tip="Add or arrange channels" aria-haspopup="menu" popovertarget="channel-add"><i data-ic="plus"></i></button></div>
         <div data-sd-sort="channels">
           <a class="sd-sidebar-link" href="#" aria-current="page"><i data-ic="hash"></i> plans</a>
@@ -85,10 +92,13 @@
           <details class="sd-sidebar-group" open><summary>Club</summary>
             <div data-sd-sort="channels">
               <a class="sd-sidebar-link" href="#" data-unread><i data-ic="lock"></i> committee<span class="sd-sr-only"> (closed channel)</span></a>
-              <div role="group" aria-label="greenhouse">
-                <a class="sd-sidebar-link" href="#"><i data-ic="speaker"></i> greenhouse<span class="sd-sr-only"> (voice channel, 2 of 10 in the room)</span> <span class="sd-count" aria-hidden="true">2/10</span></a>
-                <a class="sd-sidebar-link sd-sidebar-sub" href="#"><span class="sd-avatar sd-avatar-sm" data-tone="pending">MA</span> Mara</a>
-                <a class="sd-sidebar-link sd-sidebar-sub" href="#"><span class="sd-avatar sd-avatar-sm" data-tone="accent">FE</span> Felix</a>
+              <div role="group" aria-label="greenhouse" data-slot="greenhouse">
+                <a class="sd-sidebar-link" href="#" data-join="greenhouse"><i data-ic="speaker"></i> greenhouse<span class="sd-sr-only" data-call="slot-note"> (voice channel, 2 of 8 in the room)</span> <span class="sd-count" aria-hidden="true" data-call="slot-count">2/8</span></a>
+                <a class="sd-sidebar-link sd-sidebar-sub" href="#" style="--who: var(--sd-accent)"><span class="sd-avatar sd-avatar-sm" data-tone="accent">FE</span><span class="sd-call-name">Felix</span></a>
+                <a class="sd-sidebar-link sd-sidebar-sub" href="#" style="--who: var(--sd-pending)"><span class="sd-avatar sd-avatar-sm" data-tone="pending">MA</span><span class="sd-call-name">Mara</span></a>
+              </div>
+              <div role="group" aria-label="potting shed" data-slot="potting shed">
+                <a class="sd-sidebar-link" href="#" data-join="potting shed"><i data-ic="speaker"></i> potting shed<span class="sd-sr-only" data-call="slot-note"> (voice channel)</span> <span class="sd-count" aria-hidden="true" data-call="slot-count" hidden></span></a>
               </div>
             </div>
           </details>
@@ -104,6 +114,31 @@
     </div>
     <div class="sd-sidebar-resize" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" aria-controls="channels" aria-valuemin="224" aria-valuemax="480" aria-valuenow="240" tabindex="0" data-sd-shell="resize"></div>
   </aside>
+
+  <div class="sd-call" role="region" aria-label="Voice call" data-call="dock" hidden>
+    <div class="sd-call-head">
+      <b class="sd-call-title" data-call="title">greenhouse</b>
+      <span class="sd-call-place" data-call="place">Garden Club</span>
+      <button type="button" class="sd-call-link" data-call="link" popovertarget="call-stats" aria-haspopup="dialog" aria-label="Voice stats: Good, 42 ms"><span class="sd-dot" data-tone="success" data-call="link-dot"></span><span data-call="rtt">42 ms</span></button>
+      <span class="sd-arcs sd-arcs-sm" data-sd-arcs data-state="wait" role="status" aria-label="Connecting" data-call="arcs" hidden></span>
+    </div>
+    <p class="sd-call-status" role="status" data-call="status" hidden><span data-call="status-text"></span><button type="button" class="sd-btn sd-btn-link" data-call="retry" hidden>Retry</button><button type="button" class="sd-btn sd-btn-link" data-call="dismiss" hidden>Dismiss</button></p>
+    <div class="sd-call-controls" role="toolbar" aria-label="Call controls">
+      <button type="button" class="sd-icon-btn sd-call-mic" data-call="mic" aria-label="Mute" aria-pressed="false" data-sd-tip="Mute" data-sd-tip-side="top"><i data-ic="mic"></i><span class="sd-level" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" style="--level: 0" data-call="mic-level"><i></i><i></i><i></i></span></button>
+      <button type="button" class="sd-icon-btn sd-call-deafen" data-call="deafen" aria-label="Deafen" aria-pressed="false" data-sd-tip="Deafen" data-sd-tip-side="top"><i data-ic="headphones"></i></button>
+      <button type="button" class="sd-icon-btn" data-call="camera" aria-label="Camera" aria-pressed="false" data-sd-tip="Turn on camera" data-sd-tip-side="top"><i data-ic="video"></i></button>
+      <button type="button" class="sd-icon-btn sd-desktop-only" data-call="screen" aria-label="Share screen" aria-pressed="false" data-sd-tip="Share screen" data-sd-tip-side="top"><i data-ic="desktop"></i></button>
+      <button type="button" class="sd-icon-btn" data-call="sounds" popovertarget="call-sounds" aria-haspopup="dialog" aria-label="Sounds" data-sd-tip="Sounds" data-sd-tip-side="top"><i data-ic="music"></i></button>
+      <button type="button" class="sd-icon-btn" data-call="settings" popovertarget="call-settings" aria-haspopup="dialog" aria-label="Voice settings" data-sd-tip="Voice settings" data-sd-tip-side="top"><i data-ic="sliders"></i></button>
+      <button type="button" class="sd-icon-btn sd-call-end" data-call="leave" data-tone="danger" aria-label="Leave call" data-sd-tip="Leave call" data-sd-tip-side="top"><i data-ic="phone-off"></i></button>
+    </div>
+    <div class="sd-call-share" data-call="share" hidden>
+      <i data-ic="music"></i><span data-call="share-name">evening-mix.mp3</span>
+      <button type="button" class="sd-icon-btn" data-call="share-pause" aria-label="Pause shared audio" data-sd-tip="Pause shared audio" data-sd-tip-side="top"><i data-ic="pause"></i></button>
+      <button type="button" class="sd-icon-btn" data-call="share-stop" aria-label="Stop sharing audio" data-sd-tip="Stop sharing audio" data-sd-tip-side="top"><i data-ic="close"></i></button>
+    </div>
+    <p class="sd-call-hint" data-call="hint" hidden><span class="sd-dot" data-tone="warning"></span><span data-call="hint-text"></span></p>
+  </div>
 
   <div class="sd-shell-user" role="region" aria-label="Account">
     <span class="sd-avatar" data-tone="success" data-status="online">DA</span>
@@ -136,6 +171,18 @@
     </header>
 
     <div class="sd-shell-content chat-content" data-sd-ornaments="br">
+      <p class="sd-sr-only" role="status" data-call="announce"></p>
+      <div class="sd-banner" data-tone="success" role="group" aria-label="Incoming call" aria-busy="true" data-call="incoming" hidden>
+        <span class="sd-avatar sd-avatar-sm" data-tone="extra" data-call="incoming-avatar">IN</span>
+        <span class="chat-incoming-text"><span><b data-call="incoming-name" style="--who: var(--sd-extra)">Ines</b> is calling</span><span data-call="incoming-note" hidden>Joining leaves your current call.</span></span>
+        <div class="sd-banner-actions">
+          <button type="button" class="sd-btn sd-btn-sm" data-call="join">Join</button>
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-call="decline">Dismiss</button>
+        </div>
+        <span class="sd-glow" aria-hidden="true"></span>
+      </div>
+      <div class="sd-call-stage" role="group" aria-label="Shared screens and cameras" data-call="stage" hidden></div>
+      <div class="sd-banner" data-tone="warning" role="status" data-call="notice" hidden><span data-call="notice-text"></span></div>
       <!-- data-sd-follow keeps the newest message in view and runs the jump bar under the feed. -->
       <div class="chat-feed" data-feed data-sd-follow aria-label="Messages" role="log">
         <div class="sd-divider sd-feed-day">Yesterday</div>
@@ -204,6 +251,8 @@
           </div>
           <div class="sd-message-actions" role="toolbar" aria-label="Message actions"><button data-emoji aria-label="React 👍">👍</button><button data-emoji aria-label="React 😂">😂</button><button data-emoji aria-label="React 🔥">🔥</button><hr><button aria-label="Add reaction" data-sd-tip="Add reaction (E)" data-key="E" popovertarget="emoji"><i data-ic="plus"></i></button><button aria-label="Reply" data-sd-tip="Reply (R)" data-key="R" data-reply><i data-ic="reply"></i></button><hr><button aria-label="More" data-sd-tip="More" aria-haspopup="menu" popovertarget="msg-menu"><i data-ic="more"></i></button></div>
         </article>
+
+        <div class="sd-event" data-call="missed" hidden><i data-ic="phone-off"></i><span>Missed call from <b data-call="missed-name" style="--who: var(--sd-extra)">Ines</b><time>09:48</time></span></div>
 
         <div class="sd-marker" data-tone="danger"><span>New</span></div>
 
@@ -283,6 +332,146 @@
   </aside>
 
   <div class="sd-shell-scrim" data-sd-shell="close"></div>
+</div>
+
+<template id="t-status">
+  <footer class="sd-statusbar sd-shell-status">
+    <div class="sd-statusbar-start">
+      <button class="sd-statusbar-seg" type="button" popovertarget="call-scenes" aria-haspopup="menu" data-sd-tip="Choose a call state to look at" data-sd-tip-side="top">Scene: <span data-call="scene-label">Not in a call</span></button>
+    </div>
+  </footer>
+</template>
+
+<template id="t-person">
+  <a class="sd-sidebar-link sd-sidebar-sub" href="#" data-person data-sd-contextmenu="call-person">
+    <span class="sd-avatar sd-avatar-sm" data-call="avatar"></span><span class="sd-call-name" data-call="name"></span>
+    <span class="sd-call-marks">
+      <span role="img" aria-label="Muted" data-mark="muted" hidden><i data-ic="mic-off"></i></span>
+      <span role="img" aria-label="Deafened" data-mark="deafened" hidden><i data-ic="headphones-off"></i></span>
+      <span role="img" aria-label="Muted by a moderator" data-mark="serverMuted" data-tone="danger" hidden><i data-ic="shield-alert"></i></span>
+      <span role="img" aria-label="Sharing their screen" data-mark="screen" hidden><i data-ic="desktop"></i></span>
+      <span role="img" aria-label="Camera on" data-mark="camera" hidden><i data-ic="video"></i></span>
+      <span role="img" aria-label="Sharing audio" data-mark="audio" hidden><i data-ic="music"></i></span>
+      <span role="img" aria-label="Muted for you" data-mark="localMuted" hidden><i data-ic="speaker-off"></i></span>
+      <span role="img" aria-label="Volume 100%" data-mark="volume" hidden><i data-ic="speaker"></i><span class="sd-count" data-call="volume">100%</span></span>
+    </span>
+    <span class="sd-level" data-tone="success" role="meter" aria-label="Speaking level" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" style="--level: 0" data-call="level" hidden><i></i><i></i><i></i></span>
+  </a>
+</template>
+
+<template id="t-screen">
+  <div class="sd-tile" data-media="screen">
+    <span class="sd-tile-media" aria-hidden="true"><span class="sd-tile-window"><i></i><b><i></i><i></i><i></i></b><i></i></span></span>
+    <span class="sd-tile-name" data-call="label"></span>
+    <button type="button" class="sd-icon-btn sd-tile-full" aria-label="Full screen" data-sd-tip="Full screen" data-call="full"><i data-ic="expand"></i></button>
+  </div>
+</template>
+
+<template id="t-camera">
+  <div class="sd-tile" data-media="camera">
+    <span class="sd-tile-media" aria-hidden="true"><span class="sd-avatar" data-call="avatar"></span></span>
+    <span class="sd-tile-name" data-call="label"></span>
+    <button type="button" class="sd-icon-btn sd-tile-full" aria-label="Full screen" data-sd-tip="Full screen" data-call="full"><i data-ic="expand"></i></button>
+  </div>
+</template>
+
+<div popover id="call-stats" class="sd-popover sd-popover-panel" role="dialog" aria-label="Voice stats" data-sd-side="top" data-sd-align="start">
+  <div class="sd-popover-head">Voice stats <span class="sd-badge" data-tone="success" data-call="tier">Good</span>
+    <button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" popovertarget="call-stats" popovertargetaction="hide" aria-label="Close" data-sd-tip="Close"><i data-ic="close"></i></button></div>
+  <div class="sd-call-stats">
+    <p class="sd-call-stats-line" data-call="strip">in 24.1 kbps · out 23.8 kbps · 42 ms</p>
+    <p class="sd-call-stats-empty" data-call="stats-empty" hidden>Waiting for voice traffic. Latency, delivery and recovery stats appear once someone is talking.</p>
+    <section><h2 class="sd-label">Connection</h2>
+      <dl class="sd-kv sd-kv-plain"><dt>Peers in call</dt><dd data-stat="peers"></dd><dt>Active speakers</dt><dd data-stat="speakers"></dd><dt>Route</dt><dd data-stat="route"></dd><dt>Route switches</dt><dd data-stat="switches"></dd></dl></section>
+    <section data-traffic><h2 class="sd-label">Latency and jitter</h2>
+      <dl class="sd-kv sd-kv-plain"><dt>RTT p50</dt><dd data-stat="rttP50"></dd><dt>RTT p95</dt><dd data-stat="rttP95"></dd><dt>Jitter p95</dt><dd data-stat="jitterP95"></dd><dt>Jitter buffer</dt><dd data-stat="jitterBuf"></dd></dl></section>
+    <section data-traffic><h2 class="sd-label">Delivery</h2>
+      <dl class="sd-kv sd-kv-plain"><dt>Effective delivery</dt><dd data-stat="delivery"></dd><dt>Packet loss p95</dt><dd data-stat="loss"></dd><dt>Late-drop</dt><dd data-stat="lateDrop"></dd></dl></section>
+    <section data-traffic><h2 class="sd-label">Recovery</h2>
+      <dl class="sd-kv sd-kv-plain"><dt>FEC recovered</dt><dd data-stat="fec"></dd><dt>PLC concealed</dt><dd data-stat="plc"></dd></dl></section>
+    <section><h2 class="sd-label">Codec</h2>
+      <dl class="sd-kv sd-kv-plain"><dt>Adaptive tier</dt><dd data-stat="adaptive"></dd><dt>Codec profile</dt><dd data-stat="profile"></dd><dt>Bitrate in / out</dt><dd data-stat="bitrate"></dd></dl></section>
+    <section><h2 class="sd-label">Audio devices</h2>
+      <dl class="sd-kv sd-kv-plain"><dt>Microphone</dt><dd data-stat="mic"></dd><dt>Speakers</dt><dd data-stat="spk"></dd><dt>Mic overruns</dt><dd data-stat="overruns"></dd><dt>Speaker underruns</dt><dd data-stat="underruns"></dd><dt>Echo delay</dt><dd data-stat="echoDelay"></dd><dt>Echo removed</dt><dd data-stat="echoRemoved"></dd></dl></section>
+  </div>
+</div>
+
+<div popover id="call-settings" class="sd-popover sd-popover-panel" role="dialog" aria-label="Voice settings" data-sd-side="top" data-sd-align="start">
+  <div class="sd-popover-head">Voice settings
+    <button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" popovertarget="call-settings" popovertargetaction="hide" aria-label="Close" data-sd-tip="Close"><i data-ic="close"></i></button></div>
+  <div class="sd-call-form">
+    <div class="sd-field">
+      <span class="sd-field-label" id="call-mode-label">Transmit mode</span>
+      <div class="sd-seg" role="group" aria-labelledby="call-mode-label">
+        <button type="button" data-mode="ptt" aria-pressed="false">Push to talk</button>
+        <button type="button" data-mode="continuous" aria-pressed="true">Continuous</button>
+      </div>
+    </div>
+    <div class="sd-field" data-for="continuous">
+      <label class="sd-field-label" for="call-threshold">Voice threshold</label>
+      <input id="call-threshold" type="range" min="-60" max="-20" step="1" value="-40">
+      <div class="sd-call-meter"><span class="sd-level" role="meter" aria-label="Input level" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" style="--level: 0" data-call="settings-level"><i></i><i></i><i></i><i></i><i></i></span><span data-call="threshold-readout">-40 dB</span></div>
+    </div>
+    <div class="sd-field" data-for="ptt" hidden>
+      <span class="sd-field-label" id="call-key-label">Push to talk</span>
+      <div class="sd-call-key" role="group" aria-labelledby="call-key-label"><kbd>Left Ctrl</kbd><span>Hold to talk</span></div>
+    </div>
+    <div class="sd-field">
+      <label class="sd-field-label" for="call-quality">Voice quality</label>
+      <select id="call-quality"><option>Music (stereo)</option><option>High (stereo)</option><option selected>Medium (recommended)</option><option>Low</option></select>
+    </div>
+    <div class="sd-field">
+      <label class="sd-field-label" for="call-mic">Microphone</label>
+      <select id="call-mic"><option>Default microphone</option><option>USB microphone</option><option>Headset microphone</option></select>
+    </div>
+    <div class="sd-field">
+      <label class="sd-field-label" for="call-camera">Camera</label>
+      <select id="call-camera"><option>Built-in camera</option><option>USB webcam</option></select>
+    </div>
+    <div class="sd-field">
+      <label class="sd-field-label" for="call-volume">Output volume</label>
+      <input id="call-volume" type="range" min="0" max="100" step="1" value="80">
+    </div>
+    <a class="sd-btn sd-btn-link" href="#" data-call="more-settings">More voice settings</a>
+  </div>
+</div>
+
+<div popover id="call-sounds" class="sd-popover sd-popover-panel" role="dialog" aria-label="Sounds" data-sd-side="top" data-sd-align="start">
+  <div class="sd-popover-head">Sounds
+    <button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" popovertarget="call-sounds" popovertargetaction="hide" aria-label="Close" data-sd-tip="Close"><i data-ic="close"></i></button></div>
+  <div class="sd-call-form">
+    <div class="sd-call-sounds" role="group" aria-label="Saved sounds">
+      <button type="button" class="sd-btn" data-sound="applause" aria-pressed="false">Applause</button>
+      <button type="button" class="sd-btn" data-sound="doorbell" aria-pressed="false">Doorbell</button>
+      <button type="button" class="sd-btn" data-sound="rimshot" aria-pressed="false">Rimshot</button>
+      <button type="button" class="sd-btn" data-sound="trowel" aria-pressed="false">Trowel clink</button>
+    </div>
+    <p class="sd-call-stats-empty" data-call="sounds-empty" hidden>No saved sounds. Save an audio message to add one.</p>
+    <button type="button" class="sd-btn" data-call="share-file"><i data-ic="music"></i> Share an audio file</button>
+  </div>
+</div>
+
+<div popover id="call-person" class="sd-popover" data-sd-side="end">
+  <div class="sd-menu-label" role="presentation" data-call="person-name">Mara</div>
+  <div class="sd-menu" role="menu" aria-label="Listening">
+    <button type="button" role="menuitem" data-act="local-mute"><i data-ic="speaker-off"></i><span>Mute locally</span></button>
+  </div>
+  <div class="sd-call-volume" role="group" aria-label="Local volume">
+    <label class="sd-field-label" for="call-local-volume"><span>Local volume</span><span data-call="person-volume">100%</span></label>
+    <input id="call-local-volume" type="range" min="0" max="200" step="5" value="100">
+  </div>
+  <div class="sd-call-volume" role="group" aria-label="Shared audio volume" data-call="person-audio" hidden>
+    <label class="sd-field-label" for="call-audio-volume"><span>Shared audio volume</span><span data-call="person-audio-volume">100%</span></label>
+    <input id="call-audio-volume" type="range" min="0" max="200" step="5" value="100">
+  </div>
+  <div class="sd-menu" role="menu" aria-label="Moderation">
+    <button type="button" role="menuitem" data-act="server-mute"><i data-ic="shield-alert"></i><span>Mute for channel</span></button>
+    <button type="button" role="menuitem" data-act="kick" data-tone="danger"><i data-ic="person-remove"></i>Kick from group</button>
+  </div>
+</div>
+
+<div popover id="call-scenes" class="sd-popover" data-sd-side="top" data-sd-align="start">
+  <div class="sd-menu" role="menu" aria-label="Call state" data-call="scene-menu"></div>
 </div>
 
 <!-- Account menu, from the user panel -->

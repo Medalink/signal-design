@@ -1,15 +1,20 @@
 import { mountBar, savedScrollbars } from "./viewport.js";
 import { init, toast, hotkeys, getLabel, nudgeTile } from "../src/js/index.js";
 import { icon } from "../src/js/icons.js";
+import { mountCall } from "./call.js";
 
 mountBar();
-/* Each <i data-ic="name"> in the markup becomes the icon of that name, keeping its classes. */
-for (const slot of document.querySelectorAll("[data-ic]")) {
-  slot.insertAdjacentHTML("afterend", icon(slot.dataset.ic));
-  slot.nextElementSibling.classList.add(...slot.classList);
-  slot.remove();
-}
+const swapIcons = (root) => {
+  for (const slot of root.querySelectorAll("[data-ic]")) {
+    slot.insertAdjacentHTML("afterend", icon(slot.dataset.ic));
+    slot.nextElementSibling.classList.add(...slot.classList);
+    slot.remove();
+  }
+};
+swapIcons(document);
+for (const template of document.querySelectorAll("template")) swapIcons(template.content);
 init({ scrollbars: savedScrollbars() });
+mountCall();
 
 const channels = document.querySelector("[data-channels]");
 const channelsAdd = channels.querySelector("[data-channels-add]");

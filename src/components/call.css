@@ -31,16 +31,19 @@
    * the last action's glyph, and the control row is pulled out by the space
    * around each glyph so the glyphs, not the hit boxes, sit on that line. On a
    * phone it is the row under the main column; with the sidebar collapsed it
-   * keeps mute, deafen and leave in a column.
+   * keeps mute, deafen and leave in a column. The dock takes height from the
+   * rail, so a rail whose tiles no longer fit keeps its add tile (data-add)
+   * pinned at the bottom of the list.
    * The mic button carries the input level, so the bars belong to the mic.
    * State is ARIA and data attributes the app writes: aria-pressed, aria-disabled,
    * data-tone, hidden.
    *
-   * People in a voice channel are .sd-sidebar-sub rows. data-speaking lights the
-   * name and shows its level; .sd-call-marks holds role="img" icons for what
-   * is off or on for that person.
+   * People in a voice channel are .sd-sidebar-sub rows, in alphabetical order.
+   * The name takes the person's color through --who, like every name in a
+   * conversation. data-speaking shows the level bars at the row's end;
+   * .sd-call-marks holds role="img" icons for what is off or on for that person.
    *
-   *   <a class="sd-sidebar-link sd-sidebar-sub" href="#" data-speaking>
+   *   <a class="sd-sidebar-link sd-sidebar-sub" href="#" data-speaking style="--who: var(--sd-pending)">
    *     <span class="sd-avatar sd-avatar-sm">MA</span><span class="sd-call-name">Mara</span>
    *     <span class="sd-call-marks"><span role="img" aria-label="Muted"><svg class="sd-icon">…</svg></span></span>
    *     <span class="sd-level" data-tone="success" role="meter" aria-label="Mara speaking"><i></i><i></i><i></i></span></a>
@@ -322,15 +325,13 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
+    color: color-mix(in srgb, var(--who, var(--sd-extra)) 70%, var(--sd-fg));
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .sd-sidebar-sub > .sd-level {
     --h: 16px;
     flex: none;
-  }
-  .sd-sidebar-sub[data-speaking] {
-    color: var(--sd-fg);
   }
   .sd-call-marks {
     display: inline-flex;
@@ -481,6 +482,20 @@
     }
     .sd-shell[data-has-call] > .sd-shell-user {
       box-shadow: var(--sd-edge-right);
+    }
+    .sd-shell[data-has-call] > .sd-rail .sd-rail-list > .sd-rail-tile[data-add] {
+      position: sticky;
+      inset-block-end: 0;
+      z-index: 1;
+      background-color: var(--sd-tone-0);
+    }
+    .sd-shell[data-has-call] > .sd-rail .sd-rail-list > .sd-rail-tile[data-add][aria-expanded="true"] {
+      background-color: color-mix(in srgb, var(--sd-fg) 22%, var(--sd-tone-0));
+    }
+    @media (hover: hover) {
+      .sd-shell[data-has-call] > .sd-rail .sd-rail-list > .sd-rail-tile[data-add]:hover {
+        background-color: color-mix(in srgb, var(--sd-fg) 18%, var(--sd-tone-0));
+      }
     }
     .sd-shell[data-sidebar="collapsed"] > .sd-call {
       align-items: center;

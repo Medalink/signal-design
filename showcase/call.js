@@ -1,18 +1,5 @@
-import { mountBar, savedScrollbars } from "./viewport.js";
-import { init, toast } from "../src/js/index.js";
+import { toast } from "../src/js/index.js";
 import { icon } from "../src/js/icons.js";
-
-mountBar();
-const swapIcons = (root) => {
-  for (const slot of root.querySelectorAll("[data-ic]")) {
-    slot.insertAdjacentHTML("afterend", icon(slot.dataset.ic));
-    slot.nextElementSibling.classList.add(...slot.classList);
-    slot.remove();
-  }
-};
-swapIcons(document);
-for (const template of document.querySelectorAll("template")) swapIcons(template.content);
-init({ scrollbars: savedScrollbars() });
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -39,11 +26,13 @@ const link = (over = {}) => ({
   rttP50: 40, rttP95: 58, jitterP95: 6, jitterBuf: 40, delivery: 99.6, loss: 0.2, lateDrop: 0.3, fec: 1.1, plc: 0.4,
   adaptive: "Tier 2", profile: "Opus, 32 kbps", echoDelay: 34, echoRemoved: 24, overruns: 0, underruns: 0, ...over,
 });
+const LOBBY = () => ({ greenhouse: ["mara", "felix"] });
 const base = () => ({
   phase: "live",
   kind: "channel",
   place: { name: "greenhouse", group: "Garden Club" },
   cap: 8,
+  lobby: LOBBY(),
   attempt: 0,
   reason: null,
   me: { muted: false, deafened: false, mode: "continuous", threshold: -40, held: false, inField: false, camera: false, screen: false, audio: null, sound: null },
@@ -56,7 +45,7 @@ const base = () => ({
   sounds: SOUNDS,
 });
 const IDLE = () => ({
-  phase: "idle", people: [], link: null, attempt: 0, reason: null, hint: null, notice: null,
+  phase: "idle", people: [], link: null, attempt: 0, reason: null, hint: null, notice: null, lobby: LOBBY(),
   me: { camera: false, screen: false, audio: null, sound: null, held: false, inField: false },
 });
 
@@ -79,7 +68,7 @@ const HINTS = {
 const FIELD_NOTE = "Push to talk is held in a text field. Click outside the message box to transmit.";
 
 const scene = (group, label, patch, { real = true, enter } = {}) => ({ group, label, real, enter, make: () => merge(base(), patch()) });
-const talking = () => [person("mara", { speaking: true }), person("felix", { muted: true }), person("hugo")];
+const joined = () => LOBBY().greenhouse.map((id) => person(id, { speaking: id === "mara" }));
 const dmWith = (over, people) => ({ kind: "dm", place: { name: "Ines", group: "Direct call" }, people, ...over });
 const bad = { tier: "Degraded", rtt: 312, kbpsIn: 11.2, kbpsOut: 10.4, route: "Relay", switches: 22, rttP50: 296, rttP95: 488, jitterP95: 64, jitterBuf: 120, delivery: 92.1, loss: 5.4, lateDrop: 6.3, fec: 3.8, plc: 5.2, adaptive: "Tier 4", profile: "Opus, 12 kbps", echoDelay: 61, echoRemoved: 14, overruns: 3, underruns: 5 };
 
@@ -123,8 +112,9 @@ const SCENES = {
   missed: scene("Direct calls", "Missed call", () => ({ ...IDLE(), missed: { from: "Ines" } })),
 };
 
-let sceneId = "live";
-let call = SCENES.live.make();
+let sceneId = "idle";
+let call = SCENES.idle.make();
+let refs;
 let transmitting = false;
 let menuFor = null;
 let retries = 0;
@@ -192,15 +182,16 @@ function shownLink(l) {
 }
 
 const withMe = (c) => ({ ...ME, muted: c.me.muted, deafened: c.me.deafened, camera: c.me.camera, screen: c.me.screen, audio: !!c.me.audio, speaking: transmitting, serverMuted: false, localMuted: false, volume: 100 });
-const roster = (c) => [withMe(c), ...[...c.people].sort((a, b) => b.speaking - a.speaking || a.name.localeCompare(b.name)).map((p) => ({ ...p, key: p.id }))];
+const byName = (a, b) => a.name.localeCompare(b.name);
+const roster = (c) => [withMe(c), ...c.people.map((p) => ({ ...p, key: p.id }))].sort(byName);
+const gathered = (c, name) => (c.lobby[name] ?? []).map((id) => ({ ...person(id), key: id, lobby: true })).sort(byName);
 const stageTiles = (c) => {
   const everyone = [{ ...withMe(c), id: "me" }, ...c.people];
   const label = (kind, p) => (kind === "camera" ? (p.me ? "You" : `Camera of ${p.name}`) : p.me ? "Your screen" : `Screen shared by ${p.name}`);
   return ["screen", "camera"].flatMap((kind) => everyone.filter((p) => p[kind]).map((p) => ({ key: `${kind}:${p.id}`, kind, label: label(kind, p), p })));
 };
 
-const refs = Object.fromEntries([...document.querySelectorAll("[data-call]")].map((el) => [el.dataset.call, el]));
-const attr = (el, name, value) => {
+const attr =(el, name, value) => {
   const next = value === null || value === false || value === undefined ? null : value === true ? "" : String(value);
   if (el.getAttribute(name) === next) return;
   if (next === null) el.removeAttribute(name);
@@ -354,24 +345,25 @@ function writePeople(c) {
     const here = c.kind === "dm" ? name === "dm" : name === c.place.name;
     const member = here && inRoom(c);
     const head = slot.querySelector(":scope > .sd-sidebar-link:not([data-person])");
+    const rows = member ? roster(c) : gathered(c, name);
     if (name === "dm") show(slot, c.kind === "dm" && busyCall(c));
     else {
       attr(head, "data-in-call", here && busyCall(c));
       const count = slot.querySelector('[data-call="slot-count"]');
-      const total = c.people.length + 1;
-      show(count, member);
+      const total = rows.length;
+      show(count, total > 0);
       text(count, `${total}/${c.cap}`);
       attr(count, "data-tone", total >= c.cap ? "danger" : null);
-      text(slot.querySelector('[data-call="slot-note"]'), member ? ` (voice channel, ${total >= c.cap ? "full, " : ""}${total} of ${c.cap} in the room)` : " (voice channel)");
+      text(slot.querySelector('[data-call="slot-note"]'), total > 0 ? ` (voice channel, ${total >= c.cap ? "full, " : ""}${total} of ${c.cap} in the room)` : " (voice channel)");
     }
     if (name === "dm") text(slot.querySelector('[data-call="slot-name"]'), c.place.name);
-    reconcile(slot, member ? roster(c) : [], () => clone("t-person"), writeRow, head);
+    reconcile(slot, rows, () => clone("t-person"), writeRow, head);
   }
 }
 
 function writeRow(row, p) {
   row.dataset.person = p.key;
-  if (p.me) row.removeAttribute("data-sd-contextmenu");
+  attr(row, "data-sd-contextmenu", p.me || p.lobby ? null : "call-person");
   row.style.setProperty("--who", `var(--sd-${p.who})`);
   text(row.querySelector('[data-call="name"]'), p.me ? `${p.name} (You)` : p.name);
   const avatar = row.querySelector('[data-call="avatar"]');
@@ -457,7 +449,7 @@ function writePersonMenu(c) {
 }
 
 function writeScene() {
-  text(refs["scene-label"], SCENES[sceneId].label);
+  text(refs["scene-label"], sceneId ? SCENES[sceneId].label : "Custom");
   for (const item of refs["scene-menu"].querySelectorAll("[data-scene]")) attr(item, "aria-checked", String(item.dataset.scene === sceneId));
 }
 
@@ -477,9 +469,20 @@ function sync() {
   if (reduced.matches) writeLevels(0.6);
 }
 
+let acting = false;
 function set(patch) {
+  if (acting) sceneId = null;
   merge(call, patch);
   sync();
+}
+
+function reveal() {
+  const channel = document.querySelector("[data-slot]:not([hidden]) > [data-in-call]")?.parentElement;
+  channel?.scrollIntoView({ block: "nearest", behavior: reduced.matches ? "auto" : "smooth" });
+}
+function goLive(room) {
+  set({ phase: "live", ...room });
+  reveal();
 }
 
 function load(id) {
@@ -492,6 +495,7 @@ function load(id) {
   call = SCENES[id].make();
   if (document.fullscreenElement) document.exitFullscreen();
   sync();
+  reveal();
   SCENES[id].enter?.();
 }
 
@@ -537,19 +541,12 @@ function startTicks() {
   tickTimer = setInterval(() => writeLevels(simulate(performance.now())), 100);
   rotateTimer = setInterval(rotate, 2400);
 }
-reduced.addEventListener("change", () => { startTicks(); sync(); });
-setInterval(() => {
-  if (!reduced.matches) polls++;
-  writeLink(call);
-  writeStats(call);
-}, 1500);
-
 const peerPatch = (id, patch) => ({ people: call.people.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
 const idOf = (name) => Object.keys(CAST).find((id) => CAST[id].name === name);
-const roomOf = (name) => (name === "greenhouse" ? { people: talking(), link: link() } : { people: [], link: null });
+const roomOf = (name) => (name === "greenhouse" ? { people: joined(), link: link() } : { people: [], link: null });
 function startJoin(kind, place, room) {
   set({ ...IDLE(), phase: "joining", kind, place });
-  later("join", 900, () => set({ phase: "live", ...room }));
+  later("join", 900, () => goLive(room));
 }
 function joinChannel(name) {
   if (call.phase === "joining") return toast(MESSAGES.already);
@@ -569,7 +566,7 @@ function retry() {
     if (retries++ === 0) {
       set({ phase: "failed", reason });
       toast(MESSAGES.join, { tone: "warning" });
-    } else set({ phase: "live", ...roomOf(place.name) });
+    } else goLive(roomOf(place.name));
   });
 }
 function playSound(id) {
@@ -606,82 +603,14 @@ const ACT = {
   },
 };
 
-document.addEventListener("click", (event) => {
-  if (!event.target.closest('.sd-call [aria-disabled="true"]')) return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-}, true);
-
 const ACTIONS = Object.keys(ACT).map((name) => `[data-call="${name}"]`).join(",");
-document.addEventListener("click", (event) => {
-  const target = event.target;
-  const control = target.closest(ACTIONS);
-  if (control) ACT[control.dataset.call](control, event);
-  if (target.closest("a[data-person]")) event.preventDefault();
-  const channel = target.closest("[data-join]");
-  if (channel) {
-    event.preventDefault();
-    joinChannel(channel.dataset.join);
-  }
-  const mode = target.closest("[data-mode]:not([data-for])");
-  if (mode) set({ me: { mode: mode.dataset.mode } });
-  const sound = target.closest("[data-sound]");
-  if (sound) playSound(sound.dataset.sound);
-  const item = target.closest("#call-person [data-act]");
-  if (item) {
-    const p = call.people.find((x) => x.id === menuFor);
-    document.getElementById("call-person").hidePopover();
-    if (item.dataset.act === "local-mute") set(peerPatch(p.id, { localMuted: !p.localMuted }));
-    if (item.dataset.act === "server-mute") set(peerPatch(p.id, { serverMuted: !p.serverMuted, speaking: false }));
-    if (item.dataset.act === "kick") {
-      set({ people: call.people.filter((x) => x.id !== p.id) });
-      toast(`${p.name} was removed from the group`);
-    }
-  }
-  const choice = target.closest("[data-scene]");
-  if (choice) {
-    document.getElementById("call-scenes").hidePopover();
-    const url = new URL(location.href);
-    url.searchParams.set("scene", choice.dataset.scene);
-    history.replaceState(null, "", url);
-    load(choice.dataset.scene);
-  }
-  if (target.closest(".sd-tile a, .sd-call a[href='#']")) event.preventDefault();
-});
-document.addEventListener("input", (event) => {
-  const input = event.target;
-  if (input.id === "call-threshold") set({ me: { threshold: Number(input.value) } });
-  if (input.id === "call-local-volume") set(peerPatch(menuFor, { volume: Number(input.value) }));
-  if (input.id === "call-audio-volume") set(peerPatch(menuFor, { audioVolume: Number(input.value) }));
-});
-document.addEventListener("fullscreenchange", sync);
-
-for (const type of ["contextmenu", "pointerdown"]) {
-  document.addEventListener(type, (event) => {
-    const row = event.target.closest?.("[data-person]");
-    if (!row || row.dataset.person === "me") return;
-    menuFor = row.dataset.person;
-    writePersonMenu(call);
-  }, true);
-}
-document.addEventListener("keydown", (event) => {
-  if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
-  const row = event.target.closest?.("[data-person]");
-  if (!row || row.dataset.person === "me") return;
-  menuFor = row.dataset.person;
-  writePersonMenu(call);
-}, true);
-
 const inField = (el) => !!el?.closest?.("textarea, input:not([type=range]), [contenteditable]");
 function hold(on) {
   if (call.me.mode !== "ptt" || call.phase !== "live" || call.me.held === on) return;
   set({ me: { held: on, inField: on && inField(document.activeElement) } });
 }
-addEventListener("keydown", (event) => { if (event.code === "ControlLeft" && !event.repeat) hold(true); });
-addEventListener("keyup", (event) => { if (event.code === "ControlLeft") hold(false); });
-addEventListener("blur", () => hold(false));
 
-refs["scene-menu"].innerHTML = (() => {
+const sceneMenu = () => {
   let group = "";
   let html = "";
   for (const [id, s] of Object.entries(SCENES)) {
@@ -692,23 +621,98 @@ refs["scene-menu"].innerHTML = (() => {
     html += `<button type="button" role="menuitemradio" aria-checked="false" data-scene="${id}">${s.label}${s.real ? "" : ' <span class="sd-menu-hint">Not in Whisper yet</span>'}</button>`;
   }
   return html;
-})();
+};
 
-const form = document.querySelector("[data-composer]");
-const field = form.querySelector("textarea");
-const feed = document.querySelector("[data-feed]");
-const markup = (value) => value.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const value = field.value.trim();
-  if (!value) return;
-  const now = new Date().toTimeString().slice(0, 5);
-  feed.insertAdjacentHTML("beforeend", `<article class="sd-message" data-own style="--who: var(--sd-success)"><time class="sd-message-time">${now}</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Dana</b>${markup(value)}</div></div></article>`);
-  field.value = "";
-  field.dispatchEvent(new Event("input", { bubbles: true }));
-  feed.scrollTop = feed.scrollHeight;
-});
+function listen() {
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest('.sd-call [aria-disabled="true"]')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    acting = true;
+    queueMicrotask(() => { acting = false; });
+    const control = target.closest(ACTIONS);
+    if (control) ACT[control.dataset.call](control, event);
+    if (target.closest("a[data-person]")) event.preventDefault();
+    const channel = target.closest("[data-join]");
+    if (channel && !channel.closest("[data-sd-sorting]")) {
+      event.preventDefault();
+      joinChannel(channel.dataset.join);
+    }
+    const mode = target.closest("[data-mode]:not([data-for])");
+    if (mode) set({ me: { mode: mode.dataset.mode } });
+    const sound = target.closest("[data-sound]");
+    if (sound) playSound(sound.dataset.sound);
+    const item = target.closest("#call-person [data-act]");
+    if (item) {
+      const p = call.people.find((x) => x.id === menuFor);
+      document.getElementById("call-person").hidePopover();
+      if (item.dataset.act === "local-mute") set(peerPatch(p.id, { localMuted: !p.localMuted }));
+      if (item.dataset.act === "server-mute") set(peerPatch(p.id, { serverMuted: !p.serverMuted, speaking: false }));
+      if (item.dataset.act === "kick") {
+        set({ people: call.people.filter((x) => x.id !== p.id) });
+        toast(`${p.name} was removed from the group`);
+      }
+    }
+    const choice = target.closest("[data-scene]");
+    if (choice) {
+      document.getElementById("call-scenes").hidePopover();
+      const url = new URL(location.href);
+      url.searchParams.set("scene", choice.dataset.scene);
+      history.replaceState(null, "", url);
+      load(choice.dataset.scene);
+    }
+    if (target.closest(".sd-tile a, .sd-call a[href='#']")) event.preventDefault();
+  });
+  document.addEventListener("input", (event) => {
+    const input = event.target;
+    if (input.id === "call-threshold") set({ me: { threshold: Number(input.value) } });
+    if (input.id === "call-local-volume") set(peerPatch(menuFor, { volume: Number(input.value) }));
+    if (input.id === "call-audio-volume") set(peerPatch(menuFor, { audioVolume: Number(input.value) }));
+  });
+  document.addEventListener("fullscreenchange", sync);
 
-const asked = new URLSearchParams(location.search).get("scene");
-load(SCENES[asked] ? asked : "live");
-startTicks();
+  for (const type of ["contextmenu", "pointerdown"]) {
+    document.addEventListener(type, (event) => {
+      const row = event.target.closest?.("[data-person][data-sd-contextmenu]");
+      if (!row) return;
+      menuFor = row.dataset.person;
+      writePersonMenu(call);
+    }, true);
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
+    const row = event.target.closest?.("[data-person][data-sd-contextmenu]");
+    if (!row) return;
+    menuFor = row.dataset.person;
+    writePersonMenu(call);
+  }, true);
+
+  addEventListener("keydown", (event) => { if (event.code === "ControlLeft" && !event.repeat) hold(true); });
+  addEventListener("keyup", (event) => { if (event.code === "ControlLeft") hold(false); });
+  addEventListener("blur", () => hold(false));
+  reduced.addEventListener("change", () => { startTicks(); sync(); });
+  setInterval(() => {
+    if (!reduced.matches) polls++;
+    writeLink(call);
+    writeStats(call);
+  }, 1500);
+}
+
+/**
+ * Wires the voice call into the page: the dock, stage, banners and people rows
+ * that sit in the markup, and the status bar from #t-status. Call it once,
+ * after the icons are swapped and init() has run.
+ */
+export function mountCall() {
+  document.querySelector(".sd-shell").append(clone("t-status"));
+  refs = Object.fromEntries([...document.querySelectorAll("[data-call]")].map((el) => [el.dataset.call, el]));
+  for (const row of document.querySelectorAll("[data-slot] > .sd-sidebar-sub")) row.remove();
+  refs["scene-menu"].innerHTML = sceneMenu();
+  listen();
+  const asked = new URLSearchParams(location.search).get("scene");
+  load(SCENES[asked] ? asked : "idle");
+  startTicks();
+}
