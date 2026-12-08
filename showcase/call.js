@@ -348,8 +348,6 @@ function writeRow(row, p) {
   const percent = `${p.volume}%`;
   text(row.querySelector('[data-call="volume"]'), percent);
   attr(row.querySelector('[data-mark="volume"]'), "aria-label", `Volume ${percent}`);
-  attr(row, "data-speaking", p.speaking);
-  show(row.querySelector('[data-call="level"]'), p.speaking);
 }
 
 function writeStage(c) {
@@ -452,7 +450,7 @@ function sync() {
   watch("notice", call.notice, 8000, () => set({ notice: null }));
   const from = call.incoming?.from;
   watch("incoming", from, 60000, () => set({ incoming: null, missed: { from } }));
-  if (reduced.matches) writeLevels(0.6);
+  writeLevels();
 }
 
 const sceneOf = (state) => Object.keys(SCENES).find((id) => same(SCENES[id].make(), state)) ?? null;
@@ -483,6 +481,7 @@ function load(id) {
   for (const timer of timers.values()) clearTimeout(timer);
   timers.clear();
   for (const key of Object.keys(seen)) delete seen[key];
+  heard.clear();
   retries = 0;
   menuFor = null;
   sceneId = id;
@@ -502,18 +501,30 @@ const simulate = (now) => {
   }
   return voiceOn ? 0.45 + Math.random() * 0.45 : Math.random() * 0.12;
 };
-function writeLevels(input) {
-  const { me } = call;
-  const db = -60 + 60 * input;
-  transmitting = call.phase === "live" && !me.muted && !me.deafened && (me.mode === "ptt" ? me.held && !me.inField : db >= me.threshold);
-  setLevel(refs["settings-level"], input);
+
+const HOLD_MS = 300;
+const heard = new Map();
+function writeSpeaking(now) {
   for (const row of document.querySelectorAll("[data-person]")) {
-    const mine = row.dataset.person === "me";
-    if (mine) attr(row, "data-speaking", transmitting);
+    const key = row.dataset.person;
+    if (key === "me" ? transmitting : call.people.some((p) => p.id === key && p.speaking)) heard.set(key, now);
+    const speaking = now - (heard.get(key) ?? -HOLD_MS) < HOLD_MS;
+    attr(row, "data-speaking", speaking);
+    attr(row, "data-sd-decor", speaking ? "embers" : null);
     const meter = row.querySelector('[data-call="level"]');
-    show(meter, row.hasAttribute("data-speaking"));
-    if (row.hasAttribute("data-speaking")) setLevel(meter, reduced.matches ? 0.6 : 0.35 + Math.random() * 0.55);
+    show(meter, speaking);
+    if (speaking) setLevel(meter, reduced.matches ? 0.6 : 0.35 + Math.random() * 0.55);
   }
+}
+
+let input = 0;
+function writeLevels() {
+  const { me } = call;
+  const level = reduced.matches ? 0.6 : input;
+  const db = -60 + 60 * level;
+  transmitting = call.phase === "live" && !me.muted && !me.deafened && (me.mode === "ptt" ? me.held && !me.inField : db >= me.threshold);
+  setLevel(refs["settings-level"], level);
+  writeSpeaking(performance.now());
 }
 
 function rotate() {
@@ -530,7 +541,10 @@ function startTicks() {
   clearInterval(tickTimer);
   clearInterval(rotateTimer);
   if (reduced.matches) return;
-  tickTimer = setInterval(() => writeLevels(simulate(performance.now())), 100);
+  tickTimer = setInterval(() => {
+    input = simulate(performance.now());
+    writeLevels();
+  }, 100);
   rotateTimer = setInterval(rotate, 2400);
 }
 const peerPatch = (id, patch) => ({ people: call.people.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
