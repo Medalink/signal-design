@@ -33,6 +33,7 @@
 @import "./components/conversation.css";
 @import "./components/inputs.css";
 @import "./components/call.css";
+@import "./components/update.css";
 @import "./components/depth.css";
 @import "./components/radius.css";
 @import "./components/charts.css";
