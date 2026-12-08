@@ -231,11 +231,11 @@
   },
   {
    "name": "data-sd-decor",
-   "description": "Mounts a particle canvas that marks the selected row, behind or around its text, and drops the row's raised fill while it draws. The value is the kind: embers, march, snow, rain, circuit, confetti, mesh, leaves, sparkles or dapple (empty is embers). Removing it removes the canvas. The engine writes none of the host's attributes."
+   "description": "Mounts a particle canvas that marks the selected row, behind or around its text, and drops the row's raised fill while it draws. The value is the kind: embers, march, snow, rain, circuit, confetti, mesh, leaves, sparkles, dapple or voice (empty is embers). Removing it removes the canvas. The engine writes only data-sd-talker, on a voice row in a group."
   },
   {
    "name": "data-sd-decor-color",
-   "description": "How the particles are colored: element, custom (--sd-decor-color), spectrum, sweep, radiance (default) or heat."
+   "description": "How the particles are colored: element, custom (--sd-decor-color), spectrum, sweep, radiance (default), heat or person (the host's --who, else its own color; the default of voice)."
   },
   {
    "name": "data-sd-decor-text",
@@ -243,7 +243,7 @@
   },
   {
    "name": "data-sd-decor-direction",
-   "description": "ltr (default) or rtl: the way the particles travel."
+   "description": "ltr (default) or rtl: the way the particles travel. A voice row defaults to rtl."
   },
   {
    "name": "data-sd-decor-tempo",
@@ -260,6 +260,38 @@
   {
    "name": "data-sd-decor-pile",
    "description": "How far leaves build up on the row's bottom edge before the oldest fade, from 0 to 3; default 1, 0 fades a leaf as it lands."
+  },
+  {
+   "name": "data-sd-decor-voice",
+   "description": "The version of a voice row: envelope (default), scope, segments, loudness, memo, waves, strata, words, trail or skyline. All draw the same level history, fed with decorLevel(host, peak, average) or decorMeter(host, analyserNode)."
+  },
+  {
+   "name": "data-sd-decor-group",
+   "description": "On a voice row or an ancestor: rows with the same value share one active talker, chosen from their levels. The engine writes data-sd-talker on each and fires sd:talker. A row in no group draws at full strength."
+  },
+  {
+   "name": "data-sd-decor-talker",
+   "description": "What the active talker's row wears, drawn in its canvas: fill (default), glow or off."
+  },
+  {
+   "name": "data-sd-decor-highlight",
+   "description": "The color of that mark: match (default, the waveform's coloring), person (the row's --who) or custom (--sd-decor-highlight, default --sd-accent)."
+  },
+  {
+   "name": "data-sd-decor-strength",
+   "description": "How strong the highlight is, from 0 to 1; default 0.65."
+  },
+  {
+   "name": "data-sd-decor-edge",
+   "description": "off (default) or on: a 3px bar on the row's start edge while it is the active talker."
+  },
+  {
+   "name": "data-sd-decor-recede",
+   "description": "How far the rows that are not the active talker dim and shorten, from 0 to 1; default 0.75."
+  },
+  {
+   "name": "data-sd-talker",
+   "description": "Written by the engine on a voice row in a group: active while it holds the floor, recent once it has gone quiet or lost the floor and its highlight fades, absent otherwise. Style on it; never write or render it. sd:talker bubbles from the row with detail.state active, recent or idle."
   },
   {
    "name": "data-sd-fps",
