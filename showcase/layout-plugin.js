@@ -525,14 +525,15 @@ export function barBeforePaint() {
       return false;
     }
   };
+  const entryOf = (name) => [`${name}.js`, `${name}.jsx`].find(mountsBar);
   return {
     name: "signal-showcase-bar-before-paint",
     transformIndexHtml: {
       order: "post",
       handler(html, ctx) {
         const name = basename(ctx.filename, ".html");
-        if (!mountsBar(`${name}.js`)) return html;
-        return html.replace(new RegExp(`<script type="module"([^>]*src="[^"]*/${name}(?:-[\\w-]+)?\\.js")`), '<script type="module" blocking="render"$1');
+        if (!entryOf(name)) return html;
+        return html.replace(new RegExp(`<script type="module"([^>]*src="[^"]*/${name}(?:-[\\w-]+)?\\.jsx?")`), '<script type="module" blocking="render"$1');
       },
     },
   };
