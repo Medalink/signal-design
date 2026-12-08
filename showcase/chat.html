@@ -151,9 +151,9 @@
       <button type="button" class="sd-icon-btn" data-tone="success" aria-label="Security: all checks passed" data-sd-tip="Security: all checks passed" data-sd-tip-side="top"><i data-ic="shield-check"></i></button>
       <button type="button" class="sd-icon-btn" data-tone="success" aria-label="Network: connected" data-sd-tip="Network: connected" data-sd-tip-side="top"><i data-ic="globe"></i></button>
       <button type="button" class="sd-icon-btn" data-tone="success" aria-label="Relay stats: connected" data-sd-tip="Relay stats: connected" data-sd-tip-side="top"><i data-ic="chart"></i></button>
-      <button type="button" class="sd-icon-btn" aria-label="Settings, update ready" data-sd-tip="Settings · update ready" data-sd-tip-side="top"><i data-ic="settings"></i><span class="sd-dot" data-tone="success"></span></button>
+      <button type="button" class="sd-icon-btn" aria-label="Settings" data-sd-tip="Settings" data-sd-tip-side="top" data-update="settings"><i data-ic="settings"></i><span class="sd-dot sd-update-dot" data-tone="success" data-update="dot" hidden></span></button>
     </div>
-    <button type="button" class="sd-icon-btn sd-shell-user-more" popovertarget="user-actions" aria-haspopup="menu" aria-label="Security, network, stats and settings" data-sd-tip="More" data-sd-tip-side="top"><i data-ic="settings"></i><span class="sd-dot" data-tone="success"></span></button>
+    <button type="button" class="sd-icon-btn sd-shell-user-more" popovertarget="user-actions" aria-haspopup="menu" aria-label="Security, network, stats and settings" data-sd-tip="More" data-sd-tip-side="top" data-update="more"><i data-ic="settings"></i><span class="sd-dot sd-update-dot" data-tone="success" data-update="dot" hidden></span></button>
   </div>
 
   <!-- Main -->
@@ -184,6 +184,19 @@
           <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-call="decline">Dismiss</button>
         </div>
         <span class="sd-glow" aria-hidden="true"></span>
+      </div>
+      <p class="sd-sr-only" role="status" data-update="announce"></p>
+      <div class="sd-banner sd-update" role="group" aria-label="Update" data-update="banner" hidden>
+        <b data-update="lead">Update available</b>
+        <span class="sd-meta sd-update-facts" data-update="facts"><span></span><span></span><span></span></span>
+        <span class="sd-update-text" data-update="text" hidden></span>
+        <span class="sd-badge" data-update="badge" hidden></span>
+        <div class="sd-banner-actions">
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-update="details" hidden>Details</button>
+          <button type="button" class="sd-btn sd-btn-sm" data-update="install" hidden>Update</button>
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-update="dismiss" aria-label="Dismiss update" data-sd-tip="Dismiss update" hidden><i data-ic="close"></i></button>
+        </div>
+        <div class="sd-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-update="strip" hidden></div>
       </div>
       <div class="sd-call-stage" role="group" aria-label="Shared screens and cameras" data-call="stage" hidden></div>
       <div class="sd-banner" data-tone="warning" role="status" data-call="notice" hidden><span data-call="notice-text"></span></div>
@@ -342,6 +355,7 @@
   <footer class="sd-statusbar sd-shell-status">
     <div class="sd-statusbar-start">
       <button class="sd-statusbar-seg" type="button" popovertarget="call-scenes" aria-haspopup="menu" data-sd-tip="Choose a call state to look at" data-sd-tip-side="top">Scene: <span data-call="scene-label">Not in a call</span></button>
+      <button class="sd-statusbar-seg" type="button" popovertarget="update-scenes" aria-haspopup="menu" data-sd-tip="Choose an update state to look at" data-sd-tip-side="top">Update: <span data-update="scene-label">None</span></button>
     </div>
   </footer>
 </template>
@@ -478,6 +492,53 @@
   <div class="sd-menu" role="menu" aria-label="Call state" data-call="scene-menu"></div>
 </div>
 
+<div popover id="update-scenes" class="sd-popover" data-sd-side="top" data-sd-align="start">
+  <div class="sd-menu" role="menu" aria-label="Update state" data-update="scene-menu"></div>
+</div>
+
+<dialog class="sd-dialog sd-update" id="update-card" aria-labelledby="update-card-title" data-update="card">
+  <header class="sd-dialog-head">
+    <h2 class="sd-dialog-title" id="update-card-title" data-update="title">Update available</h2>
+    <button type="button" class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" data-sd-close aria-label="Close update details" data-sd-tip="Close"><i data-ic="close"></i></button>
+  </header>
+  <div class="sd-dialog-body">
+    <p class="sd-update-versions"><span class="sd-sr-only">Current </span><span data-update="current">v2.26.35-beta</span><i data-ic="arrow-right"></i><span class="sd-sr-only">New </span><span class="sd-update-new" data-update="version">v2.26.36-beta</span></p>
+    <p class="sd-meta"><span data-update="size">17.9 MB</span><span data-update="channel">Beta</span><span class="sd-update-verified" data-tone="success" tabindex="0" data-sd-tip="Signed with Whisper's release key. The installer is checked against the signed size and hash before it runs."><i data-ic="shield-check"></i>Verified release</span></p>
+    <section class="sd-update-group" data-update="notes" hidden>
+      <h3 class="sd-label sd-label-strong">What's new</h3>
+      <div class="sd-update-notes" data-update="groups"></div>
+    </section>
+    <div class="sd-update-state">
+      <div data-update="progress" hidden>
+        <p class="sd-progress-label"><span data-update="progress-label">Downloading…</span><span class="sd-update-mono" data-update="progress-readout"></span></p>
+        <div class="sd-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-update="bar"></div>
+      </div>
+      <p class="sd-note" data-update="note" hidden></p>
+      <div class="sd-callout" data-tone="danger" data-update="failure" hidden><p class="sd-callout-title"><span class="sd-dot"></span>Download failed</p><p data-update="failure-reason"></p><p data-update="failure-tries"></p></div>
+      <div class="sd-callout" data-tone="warning" data-update="call" hidden><p class="sd-callout-title"><span class="sd-dot"></span>You are in a call</p><p data-update="call-text"></p></div>
+    </div>
+  </div>
+  <footer class="sd-dialog-foot">
+    <button type="button" class="sd-btn sd-btn-ghost" data-update="remind">Remind later</button>
+    <button type="button" class="sd-btn sd-btn-primary" data-update="card-install">Install update</button>
+  </footer>
+</dialog>
+
+<dialog class="sd-dialog sd-update" id="update-revoked" aria-labelledby="update-revoked-title" data-sd-static="backdrop" data-update="revoked">
+  <header class="sd-dialog-head">
+    <h2 class="sd-dialog-title" id="update-revoked-title"><span class="sd-update-mark" data-tone="danger"><i data-ic="shield-alert"></i></span>Version revoked</h2>
+  </header>
+  <div class="sd-dialog-body">
+    <p>Version <span class="sd-update-mono" data-update="revoked-version">v2.26.35-beta</span> has a critical security issue</p>
+    <div class="sd-update-group"><h3 class="sd-label">Reason</h3><p data-update="revoked-reason"></p></div>
+    <p class="sd-subtle">This warning will reappear on restart.</p>
+  </div>
+  <footer class="sd-dialog-foot">
+    <button type="button" class="sd-btn sd-btn-ghost" data-update="acknowledge">I understand the risks</button>
+    <button type="button" class="sd-btn sd-btn-primary" data-update="revoked-install">Update to v2.26.36-beta</button>
+  </footer>
+</dialog>
+
 <!-- Account menu, from the user panel -->
 <div popover id="rail-more" class="sd-popover" data-sd-side="right" data-sd-align="end">
   <div class="sd-menu" role="menu" aria-label="More">
@@ -516,7 +577,7 @@
     <button role="menuitem"><i data-ic="shield-check" class="text-success"></i> Security <span class="sd-menu-hint">All checks passed</span></button>
     <button role="menuitem"><i data-ic="globe" class="text-success"></i> Network <span class="sd-menu-hint">Connected</span></button>
     <button role="menuitem"><i data-ic="chart" class="text-success"></i> Relay stats <span class="sd-menu-hint">Connected</span></button>
-    <button role="menuitem"><i data-ic="settings"></i> Settings <span class="sd-menu-hint">Update ready</span></button>
+    <button role="menuitem"><i data-ic="settings"></i> Settings <span class="sd-menu-hint" data-update="hint" hidden></span></button>
   </div>
 </div>
 

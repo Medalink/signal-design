@@ -26,7 +26,10 @@
    * Everything in a .sd-update can carry the hidden attribute: the app writes
    * state onto markup that is always there. The numbers in the banner's facts
    * sit in slots sized for their longest value (data-phase="downloading"), so
-   * a progress tick never moves the row.
+   * a progress tick never moves the row, and the banner keeps the height of its
+   * tallest state (a row of small buttons), so switching states never moves the
+   * feed. A card taller than the window scrolls its body; the head and the
+   * actions stay.
    */
   .sd-update[hidden],
   .sd-update [hidden],
@@ -34,6 +37,17 @@
     display: none !important;
   }
 
+  .sd-update[data-phase] {
+    position: relative;
+    min-block-size: 42px;
+  }
+  .sd-update[data-phase] > .sd-progress {
+    position: absolute;
+    inset: auto 0 0;
+  }
+  .sd-update .sd-badge:not([data-tone]) {
+    --tone: initial;
+  }
   .sd-update-facts {
     flex: none;
     color: var(--sd-fg-muted);
@@ -42,6 +56,9 @@
   .sd-update-text {
     flex: 1 1 12rem;
     min-width: 0;
+  }
+  .sd-update[data-phase="downloading"] .sd-update-facts > * {
+    text-align: end;
   }
   .sd-update[data-phase="downloading"] .sd-update-facts > :nth-child(1) {
     min-inline-size: 4ch;
@@ -53,9 +70,18 @@
     min-inline-size: 4ch;
   }
 
+  .sd-update[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .sd-update > :is(.sd-dialog-head, .sd-dialog-foot) {
+    flex: none;
+  }
   .sd-update > .sd-dialog-body {
     display: grid;
     gap: var(--sd-space-block, 24px);
+    min-block-size: 0;
+    overflow-y: auto;
   }
   .sd-update .sd-dialog-title {
     display: flex;
@@ -68,12 +94,14 @@
   }
   .sd-update-versions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 4px 12px;
     margin: 0;
     color: var(--sd-fg-muted);
     font-family: var(--sd-font-mono);
     font-size: var(--text-lg);
+    white-space: nowrap;
   }
   .sd-update-versions > svg {
     flex: none;
@@ -114,7 +142,7 @@
     list-style: none;
     color: var(--sd-fg-muted);
   }
-  .sd-update-readout {
+  .sd-update-mono {
     font-family: var(--sd-font-mono);
   }
 }

@@ -2,6 +2,7 @@ import { mountBar, savedScrollbars } from "./viewport.js";
 import { init, toast, hotkeys, getLabel, nudgeTile } from "../src/js/index.js";
 import { icon } from "../src/js/icons.js";
 import { mountCall } from "./call.js";
+import { mountUpdate } from "./update.js";
 
 mountBar();
 const swapIcons = (root) => {
@@ -15,6 +16,7 @@ swapIcons(document);
 for (const template of document.querySelectorAll("template")) swapIcons(template.content);
 init({ scrollbars: savedScrollbars() });
 mountCall();
+mountUpdate();
 
 const channels = document.querySelector("[data-channels]");
 const channelsAdd = channels.querySelector("[data-channels-add]");

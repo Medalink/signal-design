@@ -1,6 +1,6 @@
 import { toast } from "../src/js/index.js";
 import { icon } from "../src/js/icons.js";
-import { readParam, writeParam } from "./param.js";
+import { readParam, writeParam, isPlain, same, attr, text, show, sceneMenu } from "./mock.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -50,18 +50,9 @@ const IDLE = () => ({
   me: { camera: false, screen: false, audio: null, sound: null, held: false, inField: false },
 });
 
-const isPlain = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 function merge(target, patch) {
   for (const [key, value] of Object.entries(patch)) target[key] = isPlain(value) && isPlain(target[key]) ? merge(target[key], value) : value;
   return target;
-}
-function same(a, b) {
-  if (isPlain(a) && isPlain(b)) {
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length && keys.every((key) => key in b && same(a[key], b[key]));
-  }
-  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((value, i) => same(value, b[i]));
-  return a === b;
 }
 
 const MESSAGES = {
@@ -200,14 +191,6 @@ const stageTiles = (c) => {
   return ["screen", "camera"].flatMap((kind) => everyone.filter((p) => p[kind]).map((p) => ({ key: `${kind}:${p.id}`, kind, label: label(kind, p), p })));
 };
 
-const attr =(el, name, value) => {
-  const next = value === null || value === false || value === undefined ? null : value === true ? "" : String(value);
-  if (el.getAttribute(name) === next) return;
-  if (next === null) el.removeAttribute(name);
-  else el.setAttribute(name, next);
-};
-const text = (el, value) => { if (el.textContent !== value) el.textContent = value; };
-const show = (el, on) => { if (el.hidden === on) el.hidden = !on; };
 function setIcon(button, name) {
   const svg = button.querySelector(":scope > svg");
   if (!name || svg.dataset.icon === name) return;
@@ -462,6 +445,17 @@ function writeScene() {
   for (const item of refs["scene-menu"].querySelectorAll("[data-scene]")) attr(item, "aria-checked", String(item.dataset.scene === sceneId));
 }
 
+export const callPlace = () => (inRoom(call) ? { kind: call.kind, name: call.place.name } : null);
+
+let placed = "";
+function announcePlace() {
+  const place = callPlace();
+  const key = place ? `${place.kind}:${place.name}` : "";
+  if (key === placed) return;
+  placed = key;
+  document.dispatchEvent(new CustomEvent("call-place"));
+}
+
 function sync() {
   writeDock(call);
   writeLink(call);
@@ -472,6 +466,7 @@ function sync() {
   writeSettings(call);
   writePersonMenu(call);
   writeScene();
+  announcePlace();
   watch("notice", call.notice, 8000, () => set({ notice: null }));
   const from = call.incoming?.from;
   watch("incoming", from, 60000, () => set({ incoming: null, missed: { from } }));
@@ -627,19 +622,6 @@ function hold(on) {
   set({ me: { held: on, inField: on && inField(document.activeElement) } });
 }
 
-const sceneMenu = () => {
-  let group = "";
-  let html = "";
-  for (const [id, s] of Object.entries(SCENES)) {
-    if (s.group !== group) {
-      group = s.group;
-      html += `<div class="sd-menu-label" role="presentation">${group}</div>`;
-    }
-    html += `<button type="button" role="menuitemradio" aria-checked="false" data-scene="${id}">${s.label}${s.real ? "" : ' <span class="sd-menu-hint">Not in Whisper yet</span>'}</button>`;
-  }
-  return html;
-};
-
 function listen() {
   document.addEventListener("click", (event) => {
     if (!event.target.closest('.sd-call [aria-disabled="true"]')) return;
@@ -725,7 +707,7 @@ export function mountCall() {
   document.querySelector(".sd-shell").append(clone("t-status"));
   refs = Object.fromEntries([...document.querySelectorAll("[data-call]")].map((el) => [el.dataset.call, el]));
   for (const row of document.querySelectorAll("[data-slot] > .sd-sidebar-sub")) row.remove();
-  refs["scene-menu"].innerHTML = sceneMenu();
+  refs["scene-menu"].innerHTML = sceneMenu(SCENES, "scene");
   listen();
   const asked = readParam("scene");
   load(SCENES[asked] ? asked : "idle");
