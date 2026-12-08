@@ -477,8 +477,11 @@ function set(patch) {
 }
 
 function reveal() {
-  const channel = document.querySelector("[data-slot]:not([hidden]) > [data-in-call]")?.parentElement;
-  channel?.scrollIntoView({ block: "nearest", behavior: reduced.matches ? "auto" : "smooth" });
+  requestAnimationFrame(() => {
+    if (call.phase === "idle") return;
+    const slot = call.kind === "dm" ? "dm" : call.place.name;
+    document.querySelector(`[data-slot="${slot}"]`)?.scrollIntoView({ block: "nearest", behavior: reduced.matches ? "auto" : "smooth" });
+  });
 }
 function goLive(room) {
   set({ phase: "live", ...room });
