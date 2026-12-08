@@ -4,6 +4,7 @@ export default {
     "Ranges that overlap in time: one lane per item on a shared axis shows when each started, ended, and ran beside the others.",
     "A plan or history with a few lanes: eras, phases of a build, or a sequence of hand-offs, where the dates matter more than the values.",
     "A repeating stretch worth naming: a mark under the lanes spans a range, such as a two-week loop.",
+    "A position in media that a person seeks by pressing: a scrub track shows what has played, the chapters and the moments to review.",
   ],
   notWhen: [
     "Values that change over time: a chart draws the shape (see Charts).",
@@ -24,6 +25,9 @@ export default {
     { name: "--from, --to, --at", type: "token", desc: "Positions as percentages of the axis, 0 to 100, shared by every part so rows line up." },
     { name: "--row-h, --label-w, --label-gap", type: "token", def: "30px, 8rem, 12px", desc: "Lane height, label column width, and the gap between the columns." },
     { name: "data-tone", type: "attribute", desc: "Colors a bar, its label, or a mark with a status role." },
+    { name: "sd-scrub", type: "class", desc: "A seek track and a slider: <code>role=\"slider\"</code>, <code>tabindex=\"0\"</code>, <code>aria-valuenow</code> in seconds and <code>aria-valuetext</code>. <code>--progress</code> (0 to 1) shades what has played and places the head. The app owns the media and the keys." },
+    { name: "sd-scrub-chapter", type: "class", desc: "A chapter segment from <code>--from</code> to <code>--to</code> (0 to 1). <code>aria-current</code> marks the chapter being played." },
+    { name: "sd-scrub-flag", type: "class", desc: "A mark at <code>--at</code> (0 to 1) for a moment to review. <code>data-tone=\"danger\"</code> is full height, <code>pending</code> the lower half, <code>success</code> the upper half." },
   ],
   a11y: [
     "The figure needs a name: use <code>aria-labelledby</code> on the <code>figure</code> pointing at the head's title, and a <code>figcaption</code> that says what the chart shows.",

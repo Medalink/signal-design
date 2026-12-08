@@ -249,4 +249,94 @@
       white-space: normal;
     }
   }
+
+  .sd-scrub {
+    --progress: 0;
+    --scrub-h: 28px;
+    position: relative;
+    isolation: isolate;
+    display: block;
+    block-size: var(--scrub-h);
+    overflow: hidden;
+    background: var(--sd-field-fill);
+    cursor: pointer;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .sd-scrub:focus-visible {
+    outline: 1px solid var(--sd-fg);
+    outline-offset: 2px;
+  }
+  .sd-scrub::before,
+  .sd-scrub::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    pointer-events: none;
+  }
+  .sd-scrub::before {
+    z-index: 1;
+    inset-inline-start: 0;
+    inline-size: calc(var(--progress) * 100%);
+    background: color-mix(in srgb, var(--sd-fg) 14%, transparent);
+  }
+  .sd-scrub::after {
+    z-index: 3;
+    inset-inline-start: calc(var(--progress) * 100%);
+    inline-size: 2px;
+    margin-inline-start: -1px;
+    background: var(--sd-fg);
+  }
+  .sd-scrub-chapter {
+    --from: 0;
+    --to: 1;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--from) * 100%);
+    inline-size: max(1px, calc((var(--to) - var(--from)) * 100% - 2px));
+    background: var(--sd-tone-3);
+    pointer-events: none;
+  }
+  .sd-scrub-chapter[aria-current]:not([aria-current="false"]) {
+    background: color-mix(in srgb, var(--sd-fg) 12%, var(--sd-tone-3));
+  }
+  .sd-scrub-flag {
+    --at: 0;
+    position: absolute;
+    z-index: 2;
+    inset-block: 4px;
+    inset-inline-start: calc(var(--at) * 100%);
+    inline-size: 3px;
+    margin-inline-start: -1.5px;
+    background: var(--tone, var(--sd-fg-muted));
+    pointer-events: none;
+  }
+  .sd-scrub-flag[data-tone="pending"] {
+    inset-block-start: 50%;
+  }
+  .sd-scrub-flag[data-tone="success"] {
+    inset-block-end: 50%;
+  }
+  @media (pointer: coarse) {
+    .sd-scrub {
+      --scrub-h: 44px;
+    }
+  }
+  @media (forced-colors: active) {
+    .sd-scrub {
+      outline: 1px solid CanvasText;
+    }
+    .sd-scrub::before {
+      background: Highlight;
+    }
+    .sd-scrub::after,
+    .sd-scrub-flag {
+      background: CanvasText;
+    }
+    .sd-scrub-chapter {
+      background: transparent;
+      border-inline-start: 1px solid CanvasText;
+    }
+  }
 }

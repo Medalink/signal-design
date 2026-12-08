@@ -1,0 +1,4 @@
+order: 725
+row: Transcripts
+
+`sd-scrub` (a seek track: `role="slider"` with `aria-valuenow` in seconds and `aria-valuetext`, `--progress` 0 to 1; `-chapter` segments with `--from`/`--to` and `aria-current`, `-flag` marks with `--at` and `data-tone` `danger` full height, `pending` lower half, `success` upper half; the app owns the media and the keys)
