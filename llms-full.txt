@@ -54,7 +54,8 @@ scrollbars there, call `initScrollbars()` from `signal-design/js` instead, and
 `initKeyboard()` so a shell stays above the phone keyboard, `initSweep()` so
 hover shimmers play through to the end, `initPredict()` for `sd:predict`
 and `data-sd-prefetch`, and `initGlow()` for the `follow`, `keys` and `press`
-modes of `sd-glow` (and `flashGlow()`).
+modes of `sd-glow` (and `flashGlow()`). A `.sd-shell` rendered by hand
+rather than through `AppShell` needs `watchStructure(shell)` once.
 
 ## Hard rules (do not break these)
 
