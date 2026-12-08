@@ -162,7 +162,7 @@ const examples = {
       { file: "form.html", title: "Form", summary: "A settings page for AI servers and command-line agents. The add-a-server form validates on blur and counts its errors." },
       { file: "landing.html", title: "Landing", summary: "A one-screen download page with a hero, four points, and a download block." },
       { file: "ship.html", title: "Continuous flow", summary: "A live state machine: changes ship to main, roll out in stages, and failures queue a new agent run. Swap in another machine or edit its spec." },
-      { file: "knowledge.html", title: "Bible study graph", summary: "Publighter's seeded Bible studies as a canvas of linked cards: passages, people, claims, the Hebrews authorship debate and the editions they quote. Pick a card to read its evidence and quote checks, then walk its links." },
+      { file: "knowledge.html", title: "Blood, DNA and RNA", summary: "A world of short stories about blood, DNA and RNA to drag and zoom: 3D renders, photos, numbers and questions at three depths, linked to each other. Pick one to read its story and follow its links." },
       { file: "atlas.html", title: "Network atlas", summary: "A globe of a sample fibre network. Pick two cities to trace the route and its latency, then cut a link to see traffic reroute." },
       { file: "charts.html", title: "Charts", summary: "A monitoring screen with CPU and memory plots against a limit line. Below them, a per-container table and database facts." },
       { file: "stream.html", title: "Stream", summary: "A Twitch overlay package: starting soon, in game, BRB, and ending scenes with live alerts, ready for OBS." },

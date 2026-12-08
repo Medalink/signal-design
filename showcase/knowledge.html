@@ -3,291 +3,312 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Bible study graph</title>
+  <title>Blood, DNA and RNA</title>
   <script>
     try { const t = localStorage.getItem("sd-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
   </script>
   <link rel="stylesheet" href="./app.css">
   <style>
-    .kg-stage {
+    .kg {
       position: relative;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--sd-tone-1);
     }
-    .sd-shell-main:has(.kg-stage) { padding: 0; }
+    .has-vp-bar .kg { height: calc(100dvh - var(--vp-bar-h)); }
+    .has-vp-bar .vp-bar { position: relative; z-index: 3; }
 
     .kg-viewport {
-      --kg-dots: color-mix(in srgb, var(--sd-fg) 13%, transparent);
-      position: relative;
-      flex: 1;
-      min-height: 0;
+      position: absolute;
+      inset: 0;
       overflow: hidden;
-      background-color: var(--sd-tone-2);
-      background-image: radial-gradient(var(--kg-dots) 1px, transparent 1.2px);
-      background-size: calc(24px * var(--kg-k, 1)) calc(24px * var(--kg-k, 1));
-      background-position: var(--kg-x, 0) var(--kg-y, 0);
       touch-action: none;
       cursor: grab;
       user-select: none;
     }
     .kg-viewport[data-panning] { cursor: grabbing; }
-    .kg-world {
+    .kg-viewport[data-panning] .kg-item { pointer-events: none; }
+
+    .kg-links {
       position: absolute;
-      top: 0;
-      left: 0;
-      transform-origin: 0 0;
-      will-change: transform;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      overflow: visible;
+      pointer-events: none;
     }
-    .kg-world[data-gliding] { transition: transform calc(var(--sd-motion-move) * 2) var(--sd-ease-move); }
-    .kg-viewport[data-gliding] { transition: background-size calc(var(--sd-motion-move) * 2) var(--sd-ease-move), background-position calc(var(--sd-motion-move) * 2) var(--sd-ease-move); }
-    @media (prefers-reduced-motion: reduce) {
-      .kg-world[data-gliding], .kg-viewport[data-gliding] { transition: none; }
-    }
-    .kg-links { position: absolute; top: 0; left: 0; max-width: none; overflow: visible; pointer-events: none; }
     .kg-links path {
       fill: none;
-      stroke: color-mix(in srgb, var(--sd-fg) 22%, transparent);
-      stroke-width: 1.25;
+      stroke: color-mix(in srgb, var(--sd-fg) 12%, transparent);
+      stroke-width: 1;
       transition: stroke var(--sd-motion-fast), opacity var(--sd-motion-fast);
     }
-    .kg-links path[data-tone] { stroke: color-mix(in srgb, var(--tone) 55%, transparent); }
-    [data-focus] .kg-links path { opacity: 0.25; }
-    [data-focus] .kg-links path[data-near] { opacity: 1; stroke-width: 2; stroke: var(--tone, var(--sd-fg-subtle)); }
-    .kg-links path[hidden] { display: none; }
+    [data-focus] .kg-links path { opacity: 0.35; }
+    [data-focus] .kg-links path[data-near] { opacity: 1; stroke: color-mix(in srgb, var(--sd-fg) 48%, transparent); stroke-width: 1.5; }
+
+    .kg-world { position: absolute; inset: 0; }
+    .kg-world > .kg-item,
+    .kg-world > .kg-cluster { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
 
     .kg-cluster {
-      position: absolute;
       display: grid;
-      gap: 2px;
+      justify-items: center;
+      gap: 8px;
       width: max-content;
       pointer-events: none;
     }
-    .kg-cluster h2 { margin: 0; font-size: var(--text-xl, 1.5rem); font-weight: 600; color: var(--sd-fg); }
-    .kg-cluster p { margin: 0; font-size: var(--text-sm); color: var(--sd-fg-faint); }
+    .kg-cluster h2 {
+      margin: 0;
+      color: var(--sd-fg-faint);
+      font-family: var(--sd-font-reading);
+      font-size: calc(var(--text-5xl) * 3);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
 
-    .kg-card {
-      position: absolute;
-      display: grid;
-      align-content: start;
-      gap: 8px;
-      width: 260px;
-      padding: 12px 14px 14px;
+    .kg-item {
+      display: block;
+      padding: 0;
       border: 0;
-      background: var(--sd-card);
-      box-shadow: var(--sd-shadow-1);
+      background: none;
       color: var(--sd-fg);
       font: inherit;
       text-align: start;
       cursor: pointer;
-      transition: box-shadow var(--sd-motion-fast), opacity var(--sd-motion-fast);
     }
-    .kg-card[data-kind="question"] { width: 260px; }
+    .kg-item:focus-visible { outline: 2px solid var(--sd-fg); outline-offset: 6px; }
+    .kg-item[aria-current="true"] { outline: 2px solid var(--sd-fg); outline-offset: 6px; }
+    .kg-item > .kg-face { display: block; transition: box-shadow var(--sd-motion-fast); }
+    .kg-item img, .kg-figure { transition: opacity var(--sd-motion-fast), color var(--sd-motion-fast); }
+    :is([data-focus] .kg-item:not([data-near], [aria-current="true"]), .kg-item[data-dim]) img { opacity: 0.3; }
+    :is([data-focus] .kg-item:not([data-near], [aria-current="true"]), .kg-item[data-dim]) :is(.kg-caption, .kg-figure, .kg-lede) { color: var(--sd-fg-faint); }
+    .kg-item img { display: block; width: 100%; height: auto; -webkit-user-drag: none; }
+
+    .kg-topic { display: block; color: var(--sd-fg-faint); font-size: var(--text-2xs); line-height: 1.3; }
+    .kg-caption { display: block; font-size: var(--text-base); font-weight: 500; line-height: 1.35; text-wrap: balance; }
+
+    .kg-object .kg-face { display: grid; justify-items: center; gap: 6px; text-align: center; }
+    .kg-object .kg-label { display: grid; gap: 2px; max-width: 15rem; }
+    .kg-object .kg-caption { color: var(--sd-fg-muted); transition: color var(--sd-motion-fast); }
     @media (hover: hover) {
-      .kg-card:hover { box-shadow: var(--sd-shadow-2); }
+      .kg-object:hover .kg-caption { color: var(--sd-fg); }
+      :is(.kg-photo, .kg-card, .kg-number, .kg-question):hover > .kg-face { box-shadow: var(--sd-shadow-2); }
     }
-    .kg-card:focus-visible { outline: 2px solid var(--sd-fg); outline-offset: 2px; }
-    .kg-card[aria-current="true"] { outline: 2px solid var(--sd-fg); outline-offset: 2px; box-shadow: var(--sd-shadow-2); }
-    [data-focus] .kg-card:not([data-near], [aria-current="true"]),
-    .kg-card[data-dim] { opacity: 0.35; }
-    .kg-card[hidden] { display: none; }
-    .kg-card-top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      color: var(--sd-fg-faint);
-      font-size: var(--text-2xs);
+
+    :is(.kg-photo, .kg-card, .kg-number, .kg-question) > .kg-face {
+      background: var(--sd-card);
+      box-shadow: var(--sd-shadow-1);
     }
-    .kg-card-top svg { flex: none; width: 16px; height: 16px; }
-    .kg-card-top .sd-badge { margin-inline-start: auto; }
-    .kg-card-title { font-size: var(--text-base); font-weight: 600; line-height: 1.35; }
-    .kg-card[data-kind="claim"] .kg-card-title,
-    .kg-card[data-kind="argument"] .kg-card-title { font-weight: 500; }
-    .kg-card[data-kind="question"] .kg-card-title { font-size: var(--text-lg); }
-    .kg-card-text {
+    .kg-photo > .kg-face { display: grid; gap: 10px; padding: 10px 10px 14px; rotate: var(--tilt, 0deg); }
+    .kg-photo .kg-label { display: grid; gap: 2px; padding-inline: 2px; }
+
+    .kg-card > .kg-face { display: grid; }
+    .kg-card img { aspect-ratio: 4 / 3; object-fit: cover; }
+    .kg-card .kg-label { display: grid; gap: 6px; padding: 14px 16px 16px; }
+    .kg-card .kg-caption { font-size: var(--text-base); font-weight: 600; }
+    .kg-lede {
       display: -webkit-box;
       overflow: hidden;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 3;
       color: var(--sd-fg-muted);
+      font-family: var(--sd-font-reading);
       font-size: var(--text-sm);
-      line-height: 1.45;
+      line-height: 1.5;
     }
-    .kg-card[data-kind="passage"] .kg-card-text { font-family: var(--sd-font-reading); }
-    .kg-card-foot { display: flex; flex-wrap: wrap; gap: 6px; }
 
-    .kg-edge-label {
+    .kg-number > .kg-face { display: grid; gap: 6px; padding: 18px 20px 20px; }
+    .kg-figure {
+      font-family: var(--sd-font-reading);
+      font-size: var(--text-4xl);
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    .kg-number .kg-caption { color: var(--sd-fg-muted); font-weight: 400; }
+
+    .kg-question > .kg-face { display: grid; gap: 10px; padding: 18px 20px 20px; }
+    .kg-question .kg-caption {
+      font-family: var(--sd-font-reading);
+      font-size: var(--text-lg);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.35;
+    }
+
+    .kg-bar {
       position: absolute;
-      display: none;
-      padding: 1px 6px;
-      background: var(--sd-tone-2);
-      color: var(--tone, var(--sd-fg-subtle));
-      font-size: var(--text-2xs);
-      line-height: 18px;
-      white-space: nowrap;
-      transform: translate(-50%, -50%);
+      inset: 16px 16px auto;
+      z-index: 2;
+      display: flex;
+      align-items: start;
+      gap: 12px;
       pointer-events: none;
     }
-    [data-focus] .kg-edge-label[data-near] { display: block; }
-
-    .kg-overlay {
-      padding: 12px 16px;
-      background: var(--sd-tone-1);
+    .kg-bar > * { pointer-events: auto; }
+    .kg-panel {
+      background: color-mix(in srgb, var(--sd-overlay) 92%, transparent);
       box-shadow: var(--sd-shadow-3);
     }
-    .kg-panel { display: grid; align-content: start; gap: 16px; }
-    .kg-panel h1 { margin: 0; font-size: var(--text-lg); font-weight: 600; }
-    .kg-filters { display: flex; flex-wrap: wrap; gap: 6px; }
-    .kg-trail { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); }
-    .kg-trail li { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-    .kg-trail li + li::before { content: "A" / ""; color: var(--sd-fg-faint); }
-    .kg-trail [aria-current] { color: var(--sd-fg); font-weight: 500; }
-    .kg-trail :is(button, span) {
-      max-width: 14rem;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .kg-tools {
+    .kg-brand { display: grid; gap: 2px; padding: 10px 16px; }
+    .kg-brand h1 { margin: 0; font-size: var(--text-base); font-weight: 600; white-space: nowrap; }
+    .kg-brand p { margin: 0; color: var(--sd-fg-faint); font-size: var(--text-2xs); white-space: nowrap; }
+    .kg-find { position: relative; flex: 1; max-width: 30rem; margin-inline: auto; }
+    .kg-find-field { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; }
+    .kg-find-field > svg { flex: none; width: 18px; height: 18px; color: var(--sd-fg-faint); }
+    .kg-find-field input { flex: 1; min-width: 0; }
+    .kg-results {
       position: absolute;
+      top: calc(100% + 6px);
+      inset-inline: 0;
+      display: grid;
+      gap: 2px;
+      margin: 0;
+      padding: 6px;
+      list-style: none;
+    }
+    .kg-results[hidden] { display: none; }
+    .kg-results .sd-item { width: 100%; }
+    .kg-results img { width: 32px; height: 32px; object-fit: contain; }
+    .kg-end { display: flex; gap: 8px; }
+    .kg-end > .sd-btn { box-shadow: var(--sd-shadow-3); }
+
+    .kg-rail {
+      position: absolute;
+      top: 50%;
+      inset-inline-start: 16px;
       z-index: 2;
-      bottom: 16px;
-      left: 50%;
+      display: grid;
+      gap: 2px;
+      padding: 6px;
+      translate: 0 -50%;
+    }
+    .kg-rail .sd-btn { justify-content: space-between; gap: 16px; min-width: 9rem; }
+    .kg-rail .sd-btn span:last-child { color: var(--sd-fg-faint); font-variant-numeric: tabular-nums; }
+
+    .kg-zoom {
+      position: absolute;
+      inset-block-end: 16px;
+      inset-inline-end: 16px;
+      z-index: 2;
       display: flex;
       align-items: center;
-      gap: 4px;
-      width: max-content;
+      gap: 2px;
       padding: 4px;
-      transform: translateX(-50%);
     }
-    .kg-tools > * { flex: none; }
-    .kg-tools > .sd-seg { width: max-content; }
+    .kg-zoom output { min-width: 3.5rem; color: var(--sd-fg-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; text-align: center; }
 
-    .kg-scroll { display: contents; }
-    .kg-stage[data-view="list"] .kg-scroll { display: block; flex: 1; min-height: 0; overflow-y: auto; }
-    .kg-list { padding: 24px 16px 96px; }
-    .kg-list .sd-region { max-width: 52rem; }
-    .kg-list-items { display: grid; gap: 4px; }
-    .kg-list .sd-item { width: 100%; }
-    .kg-stage[data-view="canvas"] .kg-list,
-    .kg-stage[data-view="list"] .kg-viewport { display: none; }
-
-    .kg-sheet-body { display: grid; gap: 24px; }
-    .kg-badges { display: flex; flex-wrap: wrap; gap: 6px; }
-    .kg-reading { display: grid; gap: 4px; margin: 0; }
-    .kg-reading blockquote, .kg-evidence blockquote {
-      margin: 0;
-      font-family: var(--sd-font-reading);
-      font-size: var(--text-base);
-      line-height: 1.55;
+    .kg-story {
+      max-width: min(44rem, calc(100vw - 32px));
+      max-height: calc(100dvh - 48px);
+      overflow: hidden;
     }
-    .kg-readings, .kg-evidence-list, .kg-linked { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
-    .kg-linked { gap: 4px; }
-    .kg-evidence { display: grid; gap: 6px; }
-    .kg-evidence p, .kg-reading figcaption { margin: 0; color: var(--sd-fg-faint); font-size: var(--text-sm); }
-    .kg-evidence[data-failed] blockquote { color: var(--sd-fg-muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--sd-danger) 60%, transparent); }
-    .kg-section { display: grid; gap: 8px; }
-    .kg-section > h3 { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--sd-fg-muted); }
-    .kg-linked .sd-item-sub { color: var(--sd-fg-faint); }
-    :is(.kg-list, .kg-linked) .sd-item-title { white-space: normal; }
+    .kg-story[open] { display: flex; flex-direction: column; }
+    .kg-story-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+    .kg-story-hero { position: relative; margin: 0; background: var(--sd-tone-1); }
+    .kg-story-hero[data-kind="object"] { display: flex; justify-content: center; align-items: center; height: 300px; padding: 28px; }
+    .kg-story-hero img { background: none; }
+    .kg-story-hero[data-kind="object"] img { width: auto; max-width: 70%; height: 100%; object-fit: contain; }
+    .kg-story-hero[data-kind="photo"] img {
+      display: block;
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      mask-image: linear-gradient(to bottom, var(--sd-fg) 62%, transparent);
+    }
+    .kg-story-hero[data-kind="photo"] { background: none; }
+    .kg-story-hero[data-kind="none"] { height: 56px; background: none; }
+    .kg-story-close { position: absolute; top: 12px; inset-inline-end: 12px; z-index: 1; }
+    .kg-story-body { display: grid; gap: 20px; padding: 20px 32px 32px; }
+    .kg-story-meta { margin: 0; color: var(--sd-fg-faint); font-size: var(--text-2xs); }
+    .kg-story-meta span + span::before { content: "·"; margin-inline: 8px; }
+    .kg-story-body h2:focus { outline: none; }
+    .kg-story-body h2 { margin: -8px 0 0; font-size: var(--text-2xl); font-weight: 600; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+    .kg-story[data-kind="question"] .kg-story-body h2 { font-family: var(--sd-font-reading); font-style: italic; font-weight: 500; }
+    .kg-story-text { display: grid; gap: 14px; }
+    .kg-story-text p { margin: 0; font-family: var(--sd-font-reading); font-size: var(--text-lg); line-height: 1.6; }
+    .kg-story-part { display: grid; gap: 6px; }
+    .kg-story-part h3 { margin: 0; color: var(--sd-fg-faint); font-size: var(--text-2xs); font-weight: 500; }
+    .kg-story-part > p { margin: 0; font-family: var(--sd-font-reading); font-size: var(--text-lg); font-style: italic; line-height: 1.55; }
+    .kg-linked { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+    .kg-linked .sd-item { width: 100%; }
+    .kg-empty { padding: 8px var(--sd-space-item); }
+    .kg-thumb { display: grid; flex: none; place-items: center; min-width: 44px; height: 44px; background: var(--sd-tone-1); overflow: hidden; }
+    .kg-thumb:has(img) { width: 44px; }
+    .kg-thumb:not(:has(img)) { padding-inline: 6px; }
+    .kg-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .kg-thumb[data-kind="photo"] img { object-fit: cover; }
+    .kg-thumb b { font-family: var(--sd-font-reading); font-size: var(--text-sm); font-weight: 500; }
+    .kg-credit { margin: 0; color: var(--sd-fg-faint); font-size: var(--text-2xs); }
+    .kg-story-foot { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: var(--sd-overlay); box-shadow: var(--sd-edge-above); }
+    .kg-story-foot > :last-child { margin-inline-start: auto; }
 
     @media (max-width: 47.99rem) {
-      .kg-float { position: static; padding: 12px 16px; }
-      .kg-overlay.kg-panel { box-shadow: none; background: var(--sd-tone-1); }
-    }
-    @media (min-width: 48rem) {
-      .kg-float {
-        position: absolute;
-        top: 16px;
-        inset-inline-start: 16px;
-        z-index: 1;
-        width: 22rem;
-        max-height: calc(100% - 96px);
-        overflow-y: auto;
-      }
-      .kg-stage[data-view="list"] .kg-float { position: static; width: auto; max-height: none; padding: 16px 16px 0; }
-      .kg-stage[data-view="list"] .kg-overlay.kg-panel { box-shadow: none; }
+      .kg-bar { inset: 12px 12px auto; flex-wrap: wrap; }
+      .kg-brand { flex: 1; }
+      .kg-find { order: 3; flex-basis: 100%; max-width: none; }
+      .kg-find .sd-kbd { display: none; }
+      .kg-rail { display: none; }
+      .kg-zoom { inset-block-end: 12px; inset-inline-end: 12px; }
+      .kg-story-body { padding: 16px 20px 24px; }
+      .kg-story-body h2 { font-size: var(--text-xl); }
+      .kg-story-hero[data-kind="object"] { height: 220px; }
+      .kg-story-hero[data-kind="photo"] img { height: 240px; }
     }
   </style>
   <script type="module" src="./knowledge.js"></script>
 </head>
 <body>
-<a class="sd-skip" href="#main">Skip to content</a>
+<a class="sd-skip" href="#kg-world">Skip to the map</a>
 
-<div class="sd-shell" id="shell">
-  <div class="sd-titlebar sd-desktop-only" data-tauri-drag-region role="region" aria-label="Window">
-    <div class="sd-titlebar-start"><span class="sd-titlebar-brand"><b>Publighter</b></span></div>
+<main class="kg" id="main">
+  <div class="kg-viewport" id="kg-viewport" role="region" aria-label="Map of stories" aria-describedby="kg-help">
+    <p class="sd-sr-only" id="kg-help">Drag to move, scroll or pinch to zoom. Every picture and card opens its story.</p>
+    <svg class="kg-links" id="kg-links" aria-hidden="true"></svg>
+    <div class="kg-world" id="kg-world" tabindex="-1"></div>
   </div>
 
-  <header class="sd-shell-topbar">
-    <button class="sd-btn sd-btn-ghost sd-btn-icon" data-sd-shell="drawer" aria-controls="shell-rail" data-icon="menu" aria-label="Open navigation"></button>
-    <span class="sd-shell-topbar-label">Knowledge graph</span>
-  </header>
-
-  <nav class="sd-rail" id="shell-rail" aria-label="Pages">
-    <a class="sd-rail-home" href="./index.html" data-icon="view" aria-label="Signal library"></a>
-    <div class="sd-rail-list">
-      <a class="sd-rail-item" href="./knowledge.html" data-icon="link" aria-current="page"><span>Graph</span></a>
+  <div class="kg-bar">
+    <div class="kg-panel kg-brand">
+      <h1>Blood, DNA and RNA</h1>
+      <p id="kg-count"></p>
     </div>
-    <div class="sd-rail-tools">
-      <button class="sd-rail-item" type="button" data-sd-theme-cycle data-icon="theme"><span>Theme</span></button>
+    <div class="kg-find">
+      <div class="kg-panel kg-find-field" data-icon="search">
+        <label class="sd-sr-only" for="kg-search">Find a story</label>
+        <input id="kg-search" type="search" autocomplete="off" placeholder="Find a story" aria-controls="kg-results" aria-keyshortcuts="/">
+        <kbd class="sd-kbd">/</kbd>
+      </div>
+      <ul class="kg-panel kg-results" id="kg-results" aria-label="Matching stories" hidden></ul>
     </div>
-  </nav>
-
-  <main class="sd-shell-main" id="main" tabindex="-1">
-    <div class="kg-stage" id="kg-stage" data-view="canvas">
-      <div class="kg-overlay kg-tools" role="group" aria-label="View">
-        <div class="sd-seg sd-seg-sm" id="kg-view" aria-label="Layout">
-          <button type="button" data-view="canvas" aria-pressed="true">Canvas</button>
-          <button type="button" data-view="list" aria-pressed="false">List</button>
-        </div>
-        <button class="sd-btn sd-btn-sm sd-btn-icon" type="button" id="kg-zoom-out" aria-label="Zoom out" data-icon="minus"></button>
-        <button class="sd-btn sd-btn-sm sd-btn-icon" type="button" id="kg-zoom-in" aria-label="Zoom in" data-icon="plus"></button>
-        <button class="sd-btn sd-btn-sm sd-btn-icon" type="button" id="kg-fit" aria-label="Show everything" data-icon="maximize"></button>
-      </div>
-
-      <div class="kg-scroll">
-      <div class="kg-float">
-        <div class="kg-overlay kg-panel">
-          <h1>Bible study graph</h1>
-          <div class="sd-field">
-            <label class="sd-field-label" for="kg-search">Find</label>
-            <input id="kg-search" type="search" autocomplete="off" placeholder="Joseph, Hebrews 2:3, Origen">
-          </div>
-          <section class="grid gap-2" aria-labelledby="kg-filters-h">
-            <h2 class="sd-label" id="kg-filters-h">Show</h2>
-            <div class="kg-filters" id="kg-filters"></div>
-          </section>
-          <section class="grid gap-2" aria-labelledby="kg-trail-h" id="kg-trail-section" hidden>
-            <h2 class="sd-label" id="kg-trail-h">Trail</h2>
-            <ol class="kg-trail" id="kg-trail"></ol>
-          </section>
-          <p class="sd-sr-only" aria-live="polite" id="kg-live"></p>
-        </div>
-      </div>
-
-      <div class="kg-viewport" id="kg-viewport" role="region" aria-label="Graph canvas" aria-describedby="kg-canvas-help">
-        <p class="sd-sr-only" id="kg-canvas-help">Drag to move, scroll or pinch to zoom. Every card is a button that opens its details.</p>
-        <div class="kg-world" id="kg-world">
-          <svg class="kg-links" id="kg-links" aria-hidden="true"></svg>
-        </div>
-      </div>
-
-      <div class="kg-list" id="kg-list" role="region" aria-label="Graph as a list"></div>
-      </div>
-
+    <div class="kg-end">
+      <button class="sd-btn sd-btn-icon" type="button" data-sd-theme-cycle data-icon="theme" aria-label="Change theme"></button>
     </div>
-  </main>
-</div>
+  </div>
 
-<dialog class="sd-dialog sd-sheet" id="kg-sheet" aria-labelledby="kg-sheet-h">
-  <header class="sd-dialog-head">
-    <span id="kg-sheet-h" tabindex="-1"></span>
-    <button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" type="button" data-sd-close aria-label="Close" data-icon="close"></button>
-  </header>
-  <div class="sd-dialog-body kg-sheet-body" id="kg-sheet-body"></div>
+  <nav class="kg-panel kg-rail" id="kg-rail" aria-label="Topics"></nav>
+
+  <div class="kg-panel kg-zoom" role="group" aria-label="Zoom">
+    <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" id="kg-zoom-out" aria-label="Zoom out" data-icon="minus"></button>
+    <output id="kg-zoom-level" aria-label="Zoom level">100%</output>
+    <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" id="kg-zoom-in" aria-label="Zoom in" data-icon="plus"></button>
+    <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" id="kg-fit" aria-label="Show everything" data-icon="maximize"></button>
+  </div>
+  <p class="sd-sr-only" aria-live="polite" id="kg-live"></p>
+</main>
+
+<dialog class="sd-dialog kg-story" id="kg-story" aria-labelledby="kg-story-title">
+  <div class="kg-story-scroll" id="kg-story-scroll">
+    <button class="sd-btn sd-btn-icon kg-story-close" type="button" data-sd-close aria-label="Close" data-icon="close"></button>
+    <div id="kg-story-content"></div>
+  </div>
+  <div class="kg-story-foot">
+    <button class="sd-btn sd-btn-ghost" type="button" id="kg-copy" data-icon="link">Copy link</button>
+    <button class="sd-btn" type="button" id="kg-next"></button>
+  </div>
 </dialog>
 </body>
 </html>

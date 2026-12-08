@@ -1,376 +1,531 @@
 /**
- * The Bible study graph's data, curated from Publighter's desktop seeds
- * (store/library/truth/seed.rs, truth/opposition/seed.rs), the debate its
- * examples/perf/debate_exercise.rs builds on them, and the quote
- * checks its exercises expect. Every quote, place and verdict below is the
- * one those seeds write; the wrong quotes are the seeds' own and fail here
- * as they fail there.
- *
- * Coordinates are canvas pixels at zoom 1, the card's top-left corner.
+ * Content for the knowledge map example: short, sourced stories about blood,
+ * DNA and RNA, placed on a world plane. x and y are world pixels for the
+ * centre of each item, w its width, z its depth (0 near, 2 far).
+ * Objects are 3D renders made for this page; photos carry their own credit.
  */
 
-export const KINDS = [
-  { id: "passage", label: "Passages", one: "Passage", icon: "book" },
-  { id: "person", label: "People", one: "Person", icon: "person" },
-  { id: "claim", label: "Claims", one: "Claim", icon: "check" },
-  { id: "question", label: "Questions", one: "Question", icon: "help" },
-  { id: "argument", label: "Arguments", one: "Argument", icon: "comment" },
-  { id: "source", label: "Sources", one: "Source", icon: "file" },
-  { id: "edition", label: "Editions", one: "Edition", icon: "bookmark" },
-  { id: "note", label: "Notes", one: "Note", icon: "write" },
-];
+const PD = "Public domain";
 
-/** Labels and tones from the desktop app's truth/labels.ts. */
-export const VERDICT = {
-  canon: { label: "Canon", gloss: "The answer this book accepts", tone: "success" },
-  candidate: { label: "Candidate", gloss: "Not yet judged by the author", tone: null },
-  refuted: { label: "Refuted", gloss: "Argued against and set aside", tone: "danger" },
-  alternative: { label: "Alternative", gloss: "A rival view the book reports without accepting it", tone: "accent" },
-  open: { label: "Open", gloss: "Left undecided until more is known", tone: "warning" },
-};
-
-export const BASIS = {
-  attributed: { label: "Attributed", gloss: "Held by the people quoted below" },
-  own: { label: "Our own claim", gloss: "The author's own position" },
-  hypothetical: { label: "Hypothetical", gloss: "No known holder" },
-};
-
-export const ARGUMENT = {
-  supports: { label: "Supports", gloss: "Argues for it", tone: "success" },
-  rebuts: { label: "Rebuts", gloss: "Argues against it", tone: "danger" },
-  undercuts: { label: "Undercuts", gloss: "Doubts the evidence for it", tone: "warning" },
-};
-
-export const STANCE = {
-  supports: { label: "Supports", tone: "success" },
-  contradicts: { label: "Contradicts", tone: "danger" },
-};
-
-export const CHECK = {
-  exact: { label: "Quote matches", tone: "success" },
-  elsewhere: { label: "Quote is in a different place", tone: "warning" },
-  notFound: { label: "Quote not found", tone: "danger" },
-};
-
-export const CONFLICT = {
-  contradicted: { label: "Sources contradict each other", tone: "danger" },
-  rank: { label: "A higher-ranked edition reads differently", tone: "warning" },
-  quoteFailed: { label: "Quote does not match its source", tone: "danger" },
+export const LICENSES = {
+  CC0: "https://creativecommons.org/publicdomain/zero/1.0/",
+  "CC BY 2.5": "https://creativecommons.org/licenses/by/2.5/",
 };
 
 export const CLUSTERS = [
-  { id: "matthew", title: "Matthew 1", x: 0, y: 0, meta: "Base edition: SBL Greek New Testament" },
-  { id: "john", title: "1 John 5", x: 0, y: 820, meta: "Base edition: American Standard Version 1901" },
-  { id: "hebrews", title: "Who wrote Hebrews?", x: 1040, y: 0, meta: "A debate with a real unknown" },
-  { id: "editions", title: "Editions", x: 1040, y: 1560, meta: "What each license allows" },
+  { id: "blood", title: "Blood", x: -80, y: -40 },
+  { id: "dna", title: "DNA", x: 2560, y: -1080 },
+  { id: "rna", title: "RNA", x: 2580, y: 1120 },
 ];
 
-const KJV = "King James Version 1769";
-const KJV_HEBREWS = "King James Version";
-const ASV = "American Standard Version 1901";
-const SBL = "SBL Greek New Testament";
-const PLAIN = "Hebrews in Plain English (Reading Group draft, 2026)";
-const HISTORY = "Church History · Nicene and Post-Nicene Fathers, series 2, volume 1 (McGiffert, 1890)";
-const MODESTY = "On Modesty · Ante-Nicene Fathers, volume 4 (Thelwall, 1885)";
-const OWEN = "Commentary on Hebrews, translator's preface · Calvin Translation Society (Owen, 1853)";
-
-const at = (cluster, col, row) => {
-  const c = CLUSTERS.find((k) => k.id === cluster);
-  return { cluster, x: c.x + col * 300, y: c.y + 70 + row * 240 };
-};
-
-export const NODES = [
+export const ITEMS = [
   {
-    id: "mt-1-1", kind: "passage", title: "Matthew 1:1", ...at("matthew", 0, 0),
-    readings: [
-      [SBL, "Βίβλος γενέσεως Ἰησοῦ Χριστοῦ υἱοῦ Δαυὶδ υἱοῦ Ἀβραάμ.", "grc"],
-      [ASV, "The book of the generation of Jesus Christ, the son of David, the son of Abraham."],
-      [KJV, "The book of the generation of Jesus Christ, the son of David, the son of Abraham."],
+    id: "red-cells",
+    cluster: "blood",
+    kind: "object",
+    img: "rbc",
+    x: -530, y: -460, z: 0, w: 270,
+    topic: "Cells",
+    title: "Red blood cells throw out their own nucleus",
+    story: [
+      "A red blood cell is a flexible disc about 7.5 micrometres across, thinner in the middle than at the rim. Before it leaves the bone marrow it pushes out its nucleus and later loses its mitochondria too.",
+      "That leaves almost the whole cell free for hemoglobin, the protein that carries oxygen. The dimpled shape gives it a lot of surface for gas exchange and lets it fold to squeeze through vessels narrower than itself.",
+    ],
+    aside: "With no mitochondria, a red cell cannot use any of the oxygen it carries. It runs on glucose alone.",
+  },
+  {
+    id: "cell-count",
+    cluster: "blood",
+    kind: "number",
+    figure: "25 trillion",
+    x: 30, y: -570, z: 1, w: 250,
+    topic: "Cells",
+    title: "red blood cells in an adult, about four in five of all the body's cells",
+    story: [
+      "A 2016 census of the human body counted roughly 30 trillion human cells in a typical adult. About 25 trillion of them are red blood cells.",
+      "They are small, so by weight they make up only a few percent of the body. Fat and muscle cells are far fewer but far larger.",
+    ],
+    aside: "Bacteria living in and on the body number about as many as the body's own cells.",
+  },
+  {
+    id: "hemoglobin",
+    cluster: "blood",
+    kind: "object",
+    img: "hemoglobin",
+    x: 540, y: -410, z: 0, w: 240,
+    topic: "Oxygen",
+    title: "Hemoglobin carries oxygen on four atoms of iron",
+    story: [
+      "Each hemoglobin molecule is built from four protein chains, two alpha and two beta. Each chain holds a heme group with an iron atom at its centre, and each iron binds one oxygen molecule.",
+      "When one site picks up oxygen the others grab it more easily, and when one lets go the rest follow. That makes hemoglobin load up in the lungs and unload in tissues that need it.",
+    ],
+    aside: "One red blood cell holds about 270 million hemoglobin molecules.",
+  },
+  {
+    id: "lifespan",
+    cluster: "blood",
+    kind: "number",
+    figure: "120 days",
+    x: 930, y: -780, z: 2, w: 230,
+    topic: "Cells",
+    title: "is how long a red blood cell lasts before the spleen removes it",
+    story: [
+      "After about four months of circulating, a red cell's membrane stiffens. Macrophages in the spleen and liver catch the worn-out cells and break them down.",
+      "The iron is recycled to make new hemoglobin. The rest of the heme becomes bilirubin, the pigment that gives bruises their yellow stage.",
     ],
   },
   {
-    id: "mt-1-16", kind: "passage", title: "Matthew 1:16", ...at("matthew", 1, 0),
-    readings: [
-      [SBL, "Ἰακὼβ δὲ ἐγέννησεν τὸν Ἰωσὴφ τὸν ἄνδρα Μαρίας, ἐξ ἧς ἐγεννήθη Ἰησοῦς ὁ λεγόμενος Χριστός.", "grc"],
-      [ASV, "and Jacob begat Joseph the husband of Mary, of whom was born Jesus, who is called Christ."],
-      [KJV, "And Jacob begat Joseph the husband of Mary, of whom was born Jesus, who is called Christ."],
+    id: "per-second",
+    cluster: "blood",
+    kind: "number",
+    figure: "2 million",
+    x: 1230, y: 330, z: 2, w: 230,
+    topic: "Marrow",
+    title: "new red blood cells made every second",
+    story: [
+      "To replace cells that last about 120 days, the bone marrow turns out roughly two million red blood cells every second.",
+      "A hormone called erythropoietin, made mostly by the kidneys when oxygen runs low, sets the pace. That is why production rises at high altitude.",
     ],
   },
   {
-    id: "mt-1-17", kind: "passage", title: "Matthew 1:17", ...at("matthew", 2, 0),
-    readings: [
-      [ASV, "So all the generations from Abraham unto David are fourteen generations; and from David unto the carrying away to Babylon fourteen generations; and from the carrying away to Babylon unto the Christ fourteen generations."],
-      [KJV, "So all the generations from Abraham to David are fourteen generations; and from David until the carrying away into Babylon are fourteen generations; and from the carrying away into Babylon unto Christ are fourteen generations."],
+    id: "marrow",
+    cluster: "blood",
+    kind: "card",
+    img: "photo-marrow",
+    x: 960, y: 650, z: 1, w: 260,
+    topic: "Marrow",
+    title: "Blood is made inside your bones",
+    story: [
+      "In adults, blood cells are made in the marrow of flat bones: the hips, breastbone, ribs, spine and skull. Stem cells there divide and mature into red cells, white cells and the parent cells of platelets.",
+      "Doctors sample it with a needle, usually from the back of the hip bone, to see how well it is working.",
     ],
+    aside: "In a newborn nearly every bone makes blood. Through childhood the long bones fill with fat and stop.",
+    credit: { by: "Chad McNeeley, U.S. Navy", license: PD, href: "https://commons.wikimedia.org/wiki/File:Bone_marrow_biopsy.jpg" },
   },
-  { id: "joseph", kind: "person", title: "Joseph", ...at("matthew", 0, 1), text: "Husband of Mary, named in the genealogy of Matthew 1." },
   {
-    id: "joseph-husband", kind: "claim", title: "Joseph was the husband of Mary.", ...at("matthew", 1, 1),
-    verdict: "canon", basis: "own", fact: ["Husband of", "Mary"],
-    evidence: [
-      { kind: "citation", stance: "supports", quote: "τὸν ἄνδρα Μαρίας", lang: "grc", source: `Matthew 1:16 · ${SBL}`, check: "exact" },
-      { kind: "citation", stance: "supports", quote: "Jacob begat Joseph the husband of Mary", source: `Matthew 1:16 · ${KJV}`, check: "exact" },
+    id: "white-cells",
+    cluster: "blood",
+    kind: "object",
+    img: "wbc",
+    x: 500, y: 300, z: 0, w: 230,
+    topic: "Defence",
+    title: "White blood cells leave the bloodstream to fight",
+    story: [
+      "For every white blood cell there are several hundred red ones. They use the blood mainly as a road: when tissue is injured or infected, they stick to the vessel wall and crawl out between its cells.",
+      "Neutrophils arrive first and swallow bacteria. Lymphocytes recognise specific invaders and remember them for next time.",
     ],
+    aside: "Most neutrophils live less than two days, so the marrow makes around 100 billion of them every day.",
   },
   {
-    id: "jesus-called-christ", kind: "claim", title: "Jesus is called Messiah in Matthew's genealogy.", ...at("matthew", 2, 1),
-    verdict: "canon", basis: "own", fact: ["Son called", "Messiah"],
-    evidence: [
-      {
-        kind: "citation", stance: "supports", quote: "of whom was born Jesus, who is called Messiah", source: `Matthew 1:16 · ${KJV}`, check: "notFound",
-        detail: `A changed word: the ${KJV} reads “who is called Christ” at Matthew 1:16.`,
-      },
+    id: "neutrophil",
+    cluster: "blood",
+    kind: "photo",
+    img: "photo-neutrophil",
+    x: 850, y: 20, z: 1, w: 230, tilt: 2,
+    topic: "Defence",
+    title: "A neutrophil catching bacteria",
+    story: [
+      "This scanning electron micrograph shows a neutrophil, in yellow, reaching for anthrax bacteria, in orange. The colours were added; electron microscopes see in grey.",
+      "Neutrophils are the most common white blood cell. They engulf microbes and can also throw out nets of their own DNA to trap them.",
     ],
-    conflicts: ["quoteFailed"],
+    credit: { by: "Volker Brinkmann", license: "CC BY 2.5", href: "https://commons.wikimedia.org/wiki/File:Neutrophil_with_anthrax_copy.jpg" },
   },
   {
-    id: "fourteen-generations", kind: "claim", title: "Matthew counts fourteen generations from Abraham to David and fourteen from the exile to Christ.", ...at("matthew", 1, 2),
-    verdict: "canon", basis: "own", fact: ["Genealogy", "three sets of fourteen"],
-    evidence: [
-      {
-        kind: "citation", stance: "supports", quote: "from Abraham to David are fourteen generations; and from the carrying away into Babylon unto Christ are fourteen generations", source: `Matthew 1:17 · ${KJV}`, check: "notFound",
-        detail: "A dropped clause: the verse runs “and from David until the carrying away into Babylon are fourteen generations” between the two halves of the quote.",
-      },
-      { kind: "attestation", quote: "David's name adds to 14 in Hebrew numerals (4 + 6 + 4); the structure is deliberate.", source: "Your own attestation" },
+    id: "platelets",
+    cluster: "blood",
+    kind: "object",
+    img: "platelet",
+    x: 50, y: 500, z: 1, w: 240,
+    topic: "Clotting",
+    title: "Platelets plug a cut within minutes",
+    story: [
+      "Platelets are fragments of a giant marrow cell, the megakaryocyte. At rest they are smooth discs. When they touch the exposed wall of a damaged vessel they change shape, sprout arms and stick to each other.",
+      "That loose plug is then reinforced by fibrin, a protein mesh woven by the clotting cascade.",
     ],
-    conflicts: ["quoteFailed"],
+    aside: "A platelet lasts about a week to ten days. Aspirin disables the platelets you have for the rest of their lives.",
   },
-
   {
-    id: "1jn-5-7", kind: "passage", title: "1 John 5:7", ...at("john", 0, 0),
-    readings: [
-      [ASV, "And it is the Spirit that beareth witness, because the Spirit is the truth."],
-      [KJV, "For there are three that bear record in heaven, the Father, the Word, and the Holy Ghost: and these three are one."],
+    id: "plasma-share",
+    cluster: "blood",
+    kind: "object",
+    img: "drop",
+    x: -780, y: -20, z: 1, w: 160,
+    topic: "Plasma",
+    title: "Just over half of your blood is plasma",
+    story: [
+      "Spin blood in a tube and it separates. About 55 percent is plasma, a straw-coloured liquid that is mostly water. The cells settle beneath it, almost all of them red.",
+      "Plasma carries salts, sugar, fats, hormones, antibodies and the proteins that make blood clot.",
     ],
+    aside: "An adult has about five litres of blood, roughly 7 percent of body weight.",
   },
   {
-    id: "1jn-5-8", kind: "passage", title: "1 John 5:8", ...at("john", 1, 0),
-    readings: [
-      [ASV, "For there are three who bear witness, the Spirit, and the water, and the blood: and the three agree in one."],
-      [KJV, "And there are three that bear witness in earth, the spirit, and the water, and the blood: and these three agree in one."],
+    id: "plasma-bag",
+    cluster: "blood",
+    kind: "photo",
+    img: "photo-plasma",
+    x: -1090, y: -460, z: 2, w: 190, tilt: -3,
+    topic: "Plasma",
+    title: "Donated plasma, separated from the cells",
+    story: [
+      "In plasma donation a machine draws blood, spins out the plasma and returns the cells. The bag fills with the yellow fluid.",
+      "Plasma is given to people with burns, liver failure and bleeding disorders, and is pooled to make medicines such as clotting factors and antibody treatments.",
     ],
+    credit: { by: "Andykatib", license: "CC0", href: "https://commons.wikimedia.org/wiki/File:Plasma_bag,_9_April_2024.jpg" },
   },
-  { id: "first-john", kind: "source", title: "First Epistle of John", ...at("john", 2, 0), text: "A New Testament letter; chapter 5 is the passage in question." },
   {
-    id: "johannine-comma", kind: "claim", title: "1 John 5:7 names three heavenly witnesses: the Father, the Word and the Holy Ghost.", ...at("john", 0, 1),
-    verdict: "canon", basis: "own", fact: ["Text", "includes the three heavenly witnesses"],
-    evidence: [
-      { kind: "citation", stance: "supports", quote: "there are three that bear record in heaven, the Father, the Word, and the Holy Ghost", source: `1 John 5:7 · ${KJV}`, check: "exact" },
-      { kind: "citation", stance: "contradicts", quote: "And it is the Spirit that beareth witness", source: `1 John 5:7 · ${ASV}`, check: "exact" },
+    id: "donation",
+    cluster: "blood",
+    kind: "card",
+    img: "photo-donation",
+    x: -1010, y: 440, z: 0, w: 260,
+    topic: "Donation",
+    title: "A donation is half a litre the body replaces in weeks",
+    story: [
+      "A whole-blood donation takes about 470 millilitres, roughly a tenth of an adult's blood.",
+      "The body restores the lost plasma within a day or two. Red cells take four to six weeks, which is why donors wait between donations.",
     ],
-    conflicts: ["rank", "contradicted"],
+    credit: { by: "Nicholas Alder, U.S. Air Force", license: PD, href: "https://commons.wikimedia.org/wiki/File:Ramstein_blood_donation_expands;_saves_lives_(7395804).jpg" },
   },
   {
-    id: "spirit-is-truth", kind: "claim", title: "The Spirit is called the truth in 1 John 5.", ...at("john", 1, 1),
-    verdict: "candidate", basis: "own", fact: ["Spirit", "is the truth"],
-    evidence: [
-      {
-        kind: "citation", stance: "supports", quote: "it is the Spirit that beareth witness, because the Spirit is the truth", source: `1 John 5:7 · ${KJV}`, check: "notFound",
-        detail: `Cited to the wrong edition: the words are in the ${ASV}.`,
-      },
-    ],
-    conflicts: ["quoteFailed"],
-  },
-  {
-    id: "witness-in-earth", kind: "claim", title: "Three bear witness in earth: the spirit, the water and the blood.", ...at("john", 2, 1),
-    verdict: "candidate", basis: "own", fact: ["Witnesses", "in earth"],
-    evidence: [
-      {
-        kind: "citation", stance: "supports", quote: "three that bear witness in earth, the spirit, and the water, and the blood", source: `1 John 5:7 · ${KJV}`, check: "elsewhere",
-        detail: "Cited to the wrong verse: the words are at 1 John 5:8.",
-      },
-    ],
-    conflicts: ["quoteFailed"],
-  },
-
-  {
-    id: "heb-1-1", kind: "passage", title: "Hebrews 1:1-2", ...at("hebrews", 0, 0),
-    readings: [
-      [KJV_HEBREWS, "God, who at sundry times and in divers manners spake in time past unto the fathers by the prophets, Hath in these last days spoken unto us by his Son, whom he hath appointed heir of all things, by whom also he made the worlds;"],
-      [PLAIN, "Long ago God spoke to our ancestors in many parts and in many ways through the prophets. In these last days he has spoken to us through a Son, whom he made heir of everything and through whom he made the ages."],
-    ],
-  },
-  {
-    id: "who-wrote-hebrews", kind: "question", title: "Who wrote Hebrews?", ...at("hebrews", 1, 0),
-    status: "open",
-    text: "Argued for 1,800 years. Origen reports that some named Clement of Rome and others Luke; Calvin supposed one of the two.",
-    missing: ["A manuscript or early source naming the author"],
-  },
-  {
-    id: "heb-13-22", kind: "passage", title: "Hebrews 13:22-25", ...at("hebrews", 2, 0),
-    readings: [
-      [KJV_HEBREWS, "And I beseech you, brethren, suffer the word of exhortation: for I have written a letter unto you in few words. Know ye that our brother Timothy is set at liberty; with whom, if he come shortly, I will see you. Salute all them that have the rule over you, and all the saints. They of Italy salute you. Grace be with you all. Amen."],
-    ],
-  },
-  {
-    id: "heb-2-3", kind: "passage", title: "Hebrews 2:3", ...at("hebrews", 3, 0),
-    readings: [
-      [KJV_HEBREWS, "How shall we escape, if we neglect so great salvation; which at the first began to be spoken by the Lord, and was confirmed unto us by them that heard him;"],
-      [PLAIN, "how will we escape if we neglect so great a salvation? It was first announced by the Lord, and those who heard him confirmed it to us,"],
-    ],
-  },
-  {
-    id: "note-1-1", kind: "note", title: "On 1:1-2", ...at("hebrews", 4, 0),
-    text: "Hebrews opens without a greeting or a name. Paul's letters begin by naming their sender, but this one begins with God speaking, first by the prophets and now by a Son. The missing name is one reason the early churches could not agree on who wrote it.",
-    source: "Study Notes on Hebrews (Reading Group, 2026)",
-  },
-
-  {
-    id: "paul", kind: "claim", title: "Paul wrote Hebrews.", ...at("hebrews", 0, 1),
-    verdict: "refuted", basis: "attributed",
-    evidence: [
-      { kind: "holder", holder: "The Eastern church", quote: "the Eastern Church acknowledge Paul as the Author", source: `${OWEN} · the early witnesses`, check: "exact" },
-      { kind: "holder", holder: "Eusebius of Caesarea", quote: "Paul's fourteen epistles are well known and undisputed", source: `${HISTORY} · 3.3.5`, check: "exact" },
+    id: "veins-blue",
+    cluster: "blood",
+    kind: "question",
+    x: -1230, y: 40, z: 0, w: 250,
+    topic: "Colour",
+    title: "If blood is always red, why do veins look blue?",
+    story: [
+      "Blood is bright red with oxygen and dark red without it. It is never blue.",
+      "Veins look blue because of how light travels through skin. Red light goes deeper and is absorbed by the blood in the vein, so little red comes back from that spot. Next to the surrounding skin, the vein looks bluish by contrast.",
     ],
   },
   {
-    id: "barnabas", kind: "claim", title: "Barnabas wrote Hebrews.", ...at("hebrews", 1, 1),
-    verdict: "alternative", basis: "attributed",
-    evidence: [
-      { kind: "holder", holder: "Tertullian", quote: "an Epistle to the Hebrews under the name of Barnabas", source: `${MODESTY} · chapter 20`, check: "exact" },
-      {
-        kind: "holder", holder: "Tertullian", quote: "the Epistle to the Hebrews was written by Barnabas, as Tertullian says", source: `${MODESTY} · chapter 20`, check: "notFound",
-        detail: "Copied from a secondary book, so the wording is not Tertullian's. The primary-source quote above passes, and it is what keeps this position an alternative.",
-      },
+    id: "capillaries",
+    cluster: "blood",
+    kind: "object",
+    img: "vessel",
+    x: -430, y: 500, z: 0, w: 280,
+    topic: "Vessels",
+    title: "Red cells pass through capillaries single file",
+    story: [
+      "Capillaries are the smallest vessels, often only 5 to 10 micrometres wide. Red blood cells, about 7.5 micrometres across, fold and pass through one at a time.",
+      "Their walls are a single layer of cells, thin enough for oxygen and carbon dioxide to cross in a fraction of a second.",
     ],
   },
   {
-    id: "apollos", kind: "claim", title: "Apollos wrote Hebrews.", ...at("hebrews", 2, 1),
-    verdict: "alternative", basis: "attributed",
-    evidence: [
-      { kind: "holder", holder: "Martin Luther", quote: "Luther, indeed, ascribed it to Apollos", source: `${OWEN} · modern opinion`, check: "exact" },
+    id: "capillary-tem",
+    cluster: "blood",
+    kind: "photo",
+    img: "photo-tem-capillary",
+    x: -700, y: 900, z: 1, w: 240, tilt: -2,
+    topic: "Vessels",
+    title: "One red cell fills a capillary",
+    story: [
+      "A transmission electron micrograph of pancreas tissue. The dark shape is a single red blood cell cut in cross-section, filling the capillary around it.",
+    ],
+    credit: { by: "Louisa Howard", license: PD, href: "https://commons.wikimedia.org/wiki/File:A_red_blood_cell_in_a_capillary,_pancreatic_tissue_-_TEM.jpg" },
+  },
+  {
+    id: "vessel-length",
+    cluster: "blood",
+    kind: "number",
+    figure: "100,000 km",
+    x: 160, y: 920, z: 2, w: 240,
+    topic: "Vessels",
+    title: "of blood vessels, by the figure most often quoted",
+    story: [
+      "Laid end to end, the body's vessels are often said to stretch about 100,000 kilometres, enough to circle the Earth more than twice. Almost all of that would be capillaries.",
+    ],
+    debated: "The figure rests on early 20th-century estimates scaled up from capillary counts in muscle. Recalculations give much lower totals, and nobody has measured it directly.",
+  },
+  {
+    id: "one-minute",
+    cluster: "blood",
+    kind: "card",
+    img: "photo-rbc-flow",
+    x: -220, y: -890, z: 1, w: 270,
+    topic: "Circulation",
+    title: "Your whole blood supply laps the body in about a minute",
+    story: [
+      "At rest the heart pumps about five litres a minute, close to the body's entire blood volume. During hard exercise that can rise four- or fivefold.",
+      "Blood leaves the left side of the heart through the aorta at its fastest, then slows sharply in the capillaries, where the exchange happens.",
+    ],
+    credit: { by: "Donald Bliss, National Cancer Institute", license: PD, href: "https://commons.wikimedia.org/wiki/File:Red_blood_cells_illustration.jpg" },
+  },
+  {
+    id: "blood-film",
+    cluster: "blood",
+    kind: "photo",
+    img: "photo-blood-film",
+    x: -1260, y: -810, z: 2, w: 260, tilt: 2,
+    topic: "Lab",
+    title: "One drop, smeared thin and thick",
+    story: [
+      "A blood film is a drop of blood spread on a glass slide, stained and read under a microscope. A thin film shows the shape of each cell. A thick film piles up more blood, so rare parasites such as malaria are easier to find.",
+    ],
+    credit: { by: "Centers for Disease Control and Prevention", license: PD, href: "https://commons.wikimedia.org/wiki/File:Blood_film_01.jpg" },
+  },
+  {
+    id: "blood-types",
+    cluster: "blood",
+    kind: "object",
+    img: "rbc-cluster",
+    x: 1120, y: -340, z: 0, w: 260,
+    topic: "Blood types",
+    title: "Blood types are sugars on the surface of red cells",
+    story: [
+      "The ABO blood group comes down to one gene on chromosome 9. Its A version adds one kind of sugar to a molecule on the red cell surface, its B version adds another, and the O version adds neither.",
+      "The immune system makes antibodies against whichever sugars it lacks, which is why mismatched blood is dangerous.",
+    ],
+    aside: "Type O red cells carry neither A nor B sugar, so they can go to patients of any ABO type in an emergency.",
+  },
+  {
+    id: "sickle",
+    cluster: "dna",
+    kind: "object",
+    img: "sickle",
+    x: 1710, y: -700, z: 0, w: 250,
+    topic: "Mutation",
+    title: "One changed letter makes a red cell sickle",
+    story: [
+      "Sickle cell disease comes from a single change in the HBB gene, which codes for the beta chain of hemoglobin. One DNA letter swaps, so the sixth amino acid becomes valine instead of glutamic acid.",
+      "When the altered hemoglobin gives up its oxygen it clumps into stiff fibres that bend the cell into a crescent. Sickled cells block small vessels and die early.",
+    ],
+    aside: "Carrying one copy of the variant protects against severe malaria, which is why it is common where malaria is.",
+  },
+  {
+    id: "helix",
+    cluster: "dna",
+    kind: "object",
+    img: "dna",
+    x: 2220, y: -1340, z: 0, w: 220,
+    topic: "Structure",
+    title: "DNA is two strands wound into a double helix",
+    story: [
+      "Each strand is a chain of four letters, A, C, G and T. The strands pair across the middle, A with T and C with G, and twist around each other about once every 10.5 pairs.",
+      "Because each strand fixes the order of the other, either one can serve as the template to copy the whole molecule.",
+    ],
+    aside: "The two strands run in opposite directions, so the copying machinery has to work on one of them in short backward pieces.",
+  },
+  {
+    id: "genome-size",
+    cluster: "dna",
+    kind: "number",
+    figure: "3 billion",
+    x: 2750, y: -1610, z: 1, w: 240,
+    topic: "Genome",
+    title: "letters in one copy of the human genome",
+    story: [
+      "The human genome is about 3.1 billion base pairs long. Most cells carry two copies, one from each parent, so about 6 billion letters in all.",
+      "Read aloud at one letter a second, a single copy would take nearly a century.",
     ],
   },
   {
-    id: "nobody-knows", kind: "claim", title: "Nobody knows who wrote Hebrews.", ...at("hebrews", 3, 1),
-    verdict: "open", basis: "attributed",
-    evidence: [
-      { kind: "holder", holder: "Origen", quote: "But who wrote the epistle, in truth, God knows", source: `${HISTORY} · 6.25.14`, check: "exact" },
+    id: "coding-share",
+    cluster: "dna",
+    kind: "number",
+    figure: "1–2%",
+    x: 3200, y: -1480, z: 2, w: 230,
+    topic: "Genome",
+    title: "of the genome spells out proteins",
+    story: [
+      "The roughly 20,000 protein-coding genes take up only about 1 to 2 percent of the genome. The rest includes switches that control those genes, RNA genes, repeated sequences and the remains of ancient viruses.",
+    ],
+    debated: "How much of the other 98 percent does a job is still argued. One large project counted most of it as active in some cell; evolutionary studies find under a fifth is conserved.",
+  },
+  {
+    id: "chromosome",
+    cluster: "dna",
+    kind: "object",
+    img: "chromosome",
+    x: 3010, y: -1130, z: 0, w: 170,
+    topic: "Packaging",
+    title: "46 chromosomes hold the genome in 23 pairs",
+    story: [
+      "DNA wraps around spools of histone protein, about 147 letters per spool, and the spools coil and fold again and again.",
+      "Before a cell divides it copies every chromosome. During division each pair of copies condenses into the familiar X: two identical sister chromatids joined at a pinch called the centromere.",
     ],
   },
   {
-    id: "companion", kind: "claim", title: "A companion of Paul whose name is lost wrote Hebrews.", ...at("hebrews", 4, 1),
-    verdict: "candidate", basis: "hypothetical",
-    text: "A hypothetical position cannot be credited to a person, and it cannot become canon.",
-  },
-
-  {
-    id: "tradition", kind: "argument", title: "The church has always handed the epistle down as Paul's.", ...at("hebrews", 0, 2),
-    argument: "supports",
-    evidence: [
-      { kind: "holder", holder: "Origen", quote: "For not without reason have the ancients handed it down as Paul's", source: `${HISTORY} · 6.25.13`, check: "exact" },
+    id: "two-metres",
+    cluster: "dna",
+    kind: "number",
+    figure: "2 metres",
+    x: 3360, y: -870, z: 2, w: 230,
+    topic: "Packaging",
+    title: "of DNA folded into every nucleus",
+    story: [
+      "Stretched out, the DNA in one human cell would be about two metres long. It fits into a nucleus around 6 micrometres wide, folded so that the genes a cell needs can still be reached.",
     ],
   },
   {
-    id: "style", kind: "argument", title: "A different hand wrote this Greek, so the tradition does not show it was Paul's.", ...at("hebrews", 1, 2),
-    argument: "undercuts",
+    id: "gel",
+    cluster: "dna",
+    kind: "photo",
+    img: "photo-gel",
+    x: 2030, y: -790, z: 1, w: 210, tilt: -2,
+    topic: "Lab",
+    title: "Sorting DNA by size in a gel",
+    story: [
+      "DNA carries a negative charge, so an electric field pulls it through a slab of agarose gel toward the positive end. Short pieces slip through the gel faster than long ones.",
+      "A stain that glows under ultraviolet light shows where the pieces stopped, as bands.",
+    ],
+    credit: { by: "Ultrabem", license: "CC0", href: "https://commons.wikimedia.org/wiki/File:Agarose_gel_electrophoresis_of_DNA.png" },
   },
   {
-    id: "no-man", kind: "argument", title: "Paul claimed to have his gospel from no man, and this author did not.", ...at("hebrews", 2, 2),
-    argument: "rebuts",
-  },
-  {
-    id: "note-2-3", kind: "note", title: "On 2:3", ...at("hebrews", 3, 2),
-    text: "The writer says the message was confirmed to us by those who heard the Lord. That puts the author in the generation after the apostles, which is hard to square with Paul's insistence in Galatians 1 that he received his gospel directly and not from men.",
-    source: "Study Notes on Hebrews (Reading Group, 2026)",
-  },
-
-  {
-    id: "ancients", kind: "claim", title: "The ancients handed Hebrews down as Paul's.", ...at("hebrews", 0, 3),
-    verdict: "candidate", basis: "attributed",
-  },
-  {
-    id: "purer-greek", kind: "claim", title: "The epistle's Greek is purer than the apostle's own.", ...at("hebrews", 1, 3),
-    verdict: "candidate", basis: "own",
-    evidence: [
-      { kind: "citation", stance: "supports", quote: "its diction is purer Greek", source: `${HISTORY} · 6.25.11`, check: "exact" },
+    id: "same-genome",
+    cluster: "dna",
+    kind: "question",
+    x: 2830, y: -600, z: 0, w: 260,
+    topic: "Genes",
+    title: "If most cells share one genome, why is a neuron not a blood cell?",
+    story: [
+      "Nearly every cell carries the same genome, but each one reads only part of it. Proteins called transcription factors switch genes on, and chemical marks on the DNA and its histones keep others shut.",
+      "A developing blood cell copies the hemoglobin genes into RNA by the thousand. A neuron never does.",
     ],
   },
   {
-    id: "heard-the-lord", kind: "claim", title: "The author says the message came to him from those who heard the Lord.", ...at("hebrews", 2, 3),
-    verdict: "candidate",
-    evidence: [
-      { kind: "citation", stance: "supports", quote: "was confirmed unto us by them that heard him", source: `Hebrews 2:3 · ${KJV_HEBREWS}`, check: "exact" },
+    id: "copy-errors",
+    cluster: "dna",
+    kind: "number",
+    figure: "1 in a billion",
+    x: 1890, y: -1500, z: 2, w: 230,
+    topic: "Copying",
+    title: "letters copied wrong after proofreading and repair",
+    story: [
+      "The enzymes that copy DNA check their own work and back up to fix mistakes. Repair proteins then scan the new strand for mismatches.",
+      "Together they leave roughly one error per billion letters copied, a few new changes each time a cell divides.",
     ],
   },
-
-  { id: "eastern-church", kind: "person", as: "School", title: "The Eastern church", ...at("hebrews", 0, 4), text: "The early Eastern churches, as Owen's preface reports them." },
-  { id: "eusebius", kind: "person", title: "Eusebius of Caesarea", ...at("hebrews", 1, 4), text: "Wrote Church History, which quotes Origen on Hebrews in book 6, chapter 25." },
-  { id: "origen", kind: "person", title: "Origen", ...at("hebrews", 2, 4), text: "Quoted by Eusebius in Church History 6.25." },
-  { id: "tertullian", kind: "person", title: "Tertullian", ...at("hebrews", 3, 4), text: "Wrote On Modesty, which names Barnabas in chapter 20." },
-  { id: "luther", kind: "person", title: "Martin Luther", ...at("hebrews", 4, 4), text: "Quoted in Owen's preface to Calvin's commentary." },
-
-  { id: "owen", kind: "source", title: "Commentary on Hebrews, translator's preface", ...at("hebrews", 0, 5), text: "John Owen, Calvin Translation Society, 1853.", meta: [["Edition", "Calvin Translation Society (Owen, 1853)"], ["Online", "ccel.org"]] },
-  { id: "church-history", kind: "source", title: "Church History", ...at("hebrews", 1.5, 5), text: "Eusebius of Caesarea, translated by McGiffert, 1890.", meta: [["Edition", "Nicene and Post-Nicene Fathers, series 2, volume 1 (McGiffert, 1890)"], ["Online", "newadvent.org"]] },
-  { id: "on-modesty", kind: "source", title: "On Modesty", ...at("hebrews", 3, 5), text: "Tertullian, translated by Thelwall, 1885.", meta: [["Edition", "Ante-Nicene Fathers, volume 4 (Thelwall, 1885)"], ["Online", "newadvent.org"]] },
-
-  { id: "kjv", kind: "edition", title: KJV, ...at("editions", 0, 0), text: "The King James text of the Matthew and 1 John studies.", meta: [["Rank", "3rd for Matthew, 2nd for 1 John"]] },
-  { id: "asv", kind: "edition", title: ASV, ...at("editions", 1, 0), text: "The 1901 American revision of the English Revised Version.", meta: [["Rank", "2nd for Matthew, 1st for 1 John"]] },
-  { id: "sblgnt", kind: "edition", title: SBL, ...at("editions", 2, 0), text: "The Greek text the Matthew study ranks first.", meta: [["Language", "Greek"], ["Rank", "1st for Matthew"]] },
-  { id: "web", kind: "edition", title: "World English Bible", ...at("editions", 3, 0), text: "A modern-English update of the 1901 American Standard Version, with Strong's numbers and morphology.", meta: [["License", "Public domain"], ["Where", "Publighter catalog"]] },
-  { id: "kjv-hebrews", kind: "edition", title: KJV_HEBREWS, ...at("editions", 0, 1), text: "The Authorized Version of 1611 in its 1769 standard text.", meta: [["License", "Public domain"], ["Text", "eBible.org, eng-kjv2006"], ["Allows", "Redistribution, sale, derivatives, AI"]] },
-  { id: "plain", kind: "edition", title: "Hebrews in Plain English", ...at("editions", 1, 1), text: "Reading Group draft, 2026, held by permission.", meta: [["License", "Used by permission"], ["Allows", "Sale and AI; no derivatives"], ["Quotes", "Limited by word count"]] },
-  { id: "notes", kind: "edition", title: "Study Notes on Hebrews", ...at("editions", 2, 1), text: "Reading Group, 2026.", meta: [["License", "CC-BY-NC-4.0"], ["Allows", "Free books only, not sold ones"]] },
+  {
+    id: "rna-strand",
+    cluster: "rna",
+    kind: "object",
+    img: "rna",
+    x: 2210, y: 830, z: 0, w: 330,
+    topic: "Structure",
+    title: "RNA is a single strand that can carry a gene's message or do a job",
+    story: [
+      "RNA is chemically close to DNA, but its sugar is ribose, it uses U in place of T, and it is usually a single strand.",
+      "A single strand can fold back and pair with itself, so some RNAs work as machines rather than messages.",
+    ],
+  },
+  {
+    id: "transcription",
+    cluster: "rna",
+    kind: "card",
+    x: 1840, y: 1150, z: 1, w: 260,
+    topic: "Transcription",
+    title: "A gene is copied into messenger RNA",
+    story: [
+      "RNA polymerase opens a short stretch of the double helix, reads one strand and builds a matching RNA, letter by letter.",
+      "The cell can make many RNA copies from one gene, and each copy can be read many times, which is how a single gene yields a great deal of protein.",
+    ],
+  },
+  {
+    id: "splicing",
+    cluster: "rna",
+    kind: "card",
+    x: 3200, y: 750, z: 2, w: 260,
+    topic: "Splicing",
+    title: "Most of a gene's first copy is cut away",
+    story: [
+      "Human genes are broken into pieces. The first RNA copy includes long stretches called introns, which a machine called the spliceosome cuts out before the message leaves the nucleus.",
+      "By joining the remaining pieces in different combinations, one gene can make several different proteins.",
+    ],
+  },
+  {
+    id: "codons",
+    cluster: "rna",
+    kind: "number",
+    figure: "64",
+    x: 2580, y: 620, z: 1, w: 220,
+    topic: "Code",
+    title: "three-letter codons spell 20 amino acids and stop",
+    story: [
+      "The ribosome reads messenger RNA three letters at a time. Four letters in groups of three give 64 combinations.",
+      "Sixty-one of them stand for amino acids, so most amino acids have several codons. The other three mean stop.",
+    ],
+  },
+  {
+    id: "ribosome",
+    cluster: "rna",
+    kind: "object",
+    img: "ribosome",
+    x: 2880, y: 1140, z: 0, w: 290,
+    topic: "Translation",
+    title: "Ribosomes read RNA and build proteins",
+    story: [
+      "A ribosome clamps onto messenger RNA between its two halves and moves along it codon by codon, adding the matching amino acid to a growing protein chain.",
+      "In a developing red blood cell most ribosomes are busy making hemoglobin.",
+    ],
+    aside: "The part of the ribosome that joins amino acids together is made of RNA, not protein.",
+  },
+  {
+    id: "why-rna",
+    cluster: "rna",
+    kind: "question",
+    x: 2340, y: 1460, z: 1, w: 250,
+    topic: "Genes",
+    title: "Why copy DNA into RNA instead of reading it directly?",
+    story: [
+      "The genome stays in the nucleus, protected, while disposable RNA copies go out to the ribosomes.",
+      "Copying also gives the cell control: it can make many copies of a gene it needs now, few of one it does not, and break messages down when the need passes.",
+    ],
+  },
+  {
+    id: "reticulocytes",
+    cluster: "rna",
+    kind: "number",
+    figure: "1 in 100",
+    x: 1560, y: 700, z: 1, w: 230,
+    topic: "Young cells",
+    title: "red blood cells are a day old and still hold RNA",
+    story: [
+      "A red cell that has just left the marrow still carries leftover ribosomal RNA. Stained, it shows as a mesh, which is where the name reticulocyte comes from.",
+      "Within about a day in the blood the RNA is gone. Counting reticulocytes tells doctors how fast the marrow is making new cells.",
+    ],
+  },
 ];
 
-/** [from, to, label, tone]. The tone is a stance or argument kind; most links have none. */
 export const LINKS = [
-  ["joseph", "mt-1-16", "named in"],
-  ["joseph-husband", "joseph", "about"],
-  ["joseph-husband", "mt-1-16", "cites", "success"],
-  ["joseph-husband", "sblgnt", "quotes", "success"],
-  ["jesus-called-christ", "joseph", "about"],
-  ["jesus-called-christ", "mt-1-16", "cites", "success"],
-  ["jesus-called-christ", "kjv", "quote not found", "danger"],
-  ["fourteen-generations", "joseph", "about"],
-  ["fourteen-generations", "mt-1-17", "cites", "success"],
-  ["fourteen-generations", "kjv", "quote not found", "danger"],
-  ["mt-1-1", "sblgnt", "base text"],
-
-  ["first-john", "1jn-5-7", "chapter 5"],
-  ["johannine-comma", "first-john", "about"],
-  ["johannine-comma", "1jn-5-7", "cites", "success"],
-  ["johannine-comma", "kjv", "supports", "success"],
-  ["johannine-comma", "asv", "contradicts", "danger"],
-  ["spirit-is-truth", "first-john", "about"],
-  ["spirit-is-truth", "kjv", "quote not found", "danger"],
-  ["spirit-is-truth", "asv", "words are in"],
-  ["witness-in-earth", "first-john", "about"],
-  ["witness-in-earth", "1jn-5-7", "cites", "success"],
-  ["witness-in-earth", "1jn-5-8", "words are in", "warning"],
-
-  ["who-wrote-hebrews", "heb-1-1", "asked at"],
-  ["who-wrote-hebrews", "heb-13-22", "asked at"],
-  ["paul", "who-wrote-hebrews", "answers"],
-  ["barnabas", "who-wrote-hebrews", "answers"],
-  ["apollos", "who-wrote-hebrews", "answers"],
-  ["nobody-knows", "who-wrote-hebrews", "answers"],
-  ["companion", "who-wrote-hebrews", "answers"],
-  ["eastern-church", "paul", "holds"],
-  ["eusebius", "paul", "holds"],
-  ["tertullian", "barnabas", "holds"],
-  ["luther", "apollos", "holds"],
-  ["origen", "nobody-knows", "holds"],
-  ["origen", "tradition", "holds"],
-  ["tradition", "paul", "supports", "success"],
-  ["tradition", "ancients", "rests on"],
-  ["style", "paul", "undercuts", "warning"],
-  ["style", "purer-greek", "rests on"],
-  ["no-man", "paul", "rebuts", "danger"],
-  ["no-man", "heard-the-lord", "rests on"],
-  ["heard-the-lord", "heb-2-3", "cites", "success"],
-  ["purer-greek", "church-history", "cites", "success"],
-  ["note-2-3", "heb-2-3", "on"],
-  ["note-1-1", "heb-1-1", "on"],
-  ["note-2-3", "notes", "in"],
-  ["note-1-1", "notes", "in"],
-  ["heb-1-1", "plain", "also in"],
-  ["heb-2-3", "plain", "also in"],
-  ["heb-13-22", "kjv-hebrews", "read in"],
-  ["heard-the-lord", "kjv-hebrews", "quotes", "success"],
-  ["eusebius", "church-history", "wrote"],
-  ["origen", "church-history", "quoted in"],
-  ["tertullian", "on-modesty", "wrote"],
-  ["eastern-church", "owen", "quoted in"],
-  ["luther", "owen", "quoted in"],
+  ["red-cells", "cell-count"],
+  ["red-cells", "hemoglobin"],
+  ["red-cells", "lifespan"],
+  ["red-cells", "capillaries"],
+  ["red-cells", "plasma-share"],
+  ["hemoglobin", "sickle"],
+  ["hemoglobin", "ribosome"],
+  ["lifespan", "per-second"],
+  ["per-second", "marrow"],
+  ["marrow", "white-cells"],
+  ["marrow", "platelets"],
+  ["white-cells", "neutrophil"],
+  ["plasma-share", "plasma-bag"],
+  ["plasma-share", "donation"],
+  ["plasma-share", "veins-blue"],
+  ["capillaries", "capillary-tem"],
+  ["capillaries", "vessel-length"],
+  ["one-minute", "red-cells"],
+  ["blood-film", "plasma-bag"],
+  ["blood-film", "red-cells"],
+  ["blood-types", "red-cells"],
+  ["blood-types", "chromosome"],
+  ["sickle", "helix"],
+  ["helix", "chromosome"],
+  ["helix", "genome-size"],
+  ["helix", "copy-errors"],
+  ["helix", "gel"],
+  ["genome-size", "coding-share"],
+  ["chromosome", "two-metres"],
+  ["same-genome", "chromosome"],
+  ["same-genome", "transcription"],
+  ["helix", "rna-strand"],
+  ["rna-strand", "transcription"],
+  ["transcription", "splicing"],
+  ["rna-strand", "codons"],
+  ["codons", "ribosome"],
+  ["ribosome", "why-rna"],
+  ["transcription", "why-rna"],
+  ["reticulocytes", "red-cells"],
+  ["reticulocytes", "ribosome"],
 ];
