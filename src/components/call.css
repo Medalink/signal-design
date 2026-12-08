@@ -54,18 +54,17 @@
    *
    * People in a voice channel are .sd-sidebar-sub rows, in alphabetical order.
    * The name takes the person's color through --who, like every name in a
-   * conversation. data-speaking raises the row's fill and shows the level
-   * bars at the row's end; set data-sd-decor="embers" with it for quick green
-   * embers that fall out when the attribute goes (options on the row, color
-   * from --sd-decor-color, which the row sets to --sd-success);
+   * conversation. data-sd-decor="voice" draws the person's level behind the
+   * row in their color; feed it with decorLevel(row, peak, average), and give
+   * the rows of one call the same data-sd-decor-group so the one speaking is
+   * marked. data-speaking raises the row's fill where the waveform is not
+   * drawn (reduced motion, a contrast theme);
    * .sd-call-marks holds role="img" icons for what is off or on for that person.
    *
-   *   <a class="sd-sidebar-link sd-sidebar-sub" href="#" data-speaking style="--who: var(--sd-pending)"
-   *      data-sd-decor="embers" data-sd-decor-color="custom" data-sd-decor-direction="rtl" data-sd-decor-text="around"
-   *      data-sd-decor-tempo="2.5" data-sd-decor-density="1.6">
+   *   <a class="sd-sidebar-link sd-sidebar-sub" href="#" style="--who: var(--sd-pending)"
+   *      data-sd-decor="voice" data-sd-decor-group="call">
    *     <span class="sd-avatar sd-avatar-sm">MA</span><span class="sd-call-name">Mara</span>
-   *     <span class="sd-call-marks"><span role="img" aria-label="Muted"><svg class="sd-icon">…</svg></span></span>
-   *     <span class="sd-level" data-tone="success" role="meter" aria-label="Mara speaking"><i></i><i></i><i></i></span></a>
+   *     <span class="sd-call-marks"><span role="img" aria-label="Muted"><svg class="sd-icon">…</svg></span></span></a>
    *
    * Stage: the screens and cameras of the open channel, above its feed. The
    * app sets --cols (the rounded-up square root of the tile count) and
@@ -395,24 +394,20 @@
     width: 100%;
   }
 
-  .sd-sidebar-sub {
-    --sd-decor-color: var(--sd-success);
-  }
-  .sd-sidebar-sub[data-speaking] {
-    background: var(--sd-raised);
-    color: var(--sd-fg);
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .sd-sidebar-sub[data-speaking] {
+      background: var(--sd-raised);
+      color: var(--sd-fg);
+    }
   }
   .sd-sidebar-sub > .sd-call-name {
     flex: 1;
     min-width: 0;
     overflow: hidden;
+    --who: inherit;
     color: color-mix(in srgb, var(--who, var(--sd-extra)) 70%, var(--sd-fg));
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .sd-sidebar-sub > .sd-level {
-    --h: 16px;
-    flex: none;
   }
   .sd-call-marks {
     display: inline-flex;

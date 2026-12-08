@@ -1,4 +1,4 @@
-import { toast } from "../src/js/index.js";
+import { decorLevel, toast } from "../src/js/index.js";
 import { CAST, IDLE, ME, SCENES, SHARED_FILE, joined, link, person } from "./call-scenes.js";
 import { TIERS, ease, load as traffic, quality, tierOf } from "./link.js";
 import { attr, merge, prop, readParam, same, sceneMenu, setIcon, show, text, writeParam } from "./mock.js";
@@ -491,11 +491,23 @@ function writeSpeaking(now) {
     if (key === "me" ? transmitting : call.people.some((p) => p.id === key && p.speaking)) heard.set(key, now);
     const speaking = now - (heard.get(key) ?? -Infinity) <= (reduced.matches ? 0 : HOLD_MS);
     attr(row, "data-speaking", speaking);
-    attr(row, "data-sd-decor", speaking ? "embers" : null);
-    const meter = row.querySelector('[data-call="level"]');
-    show(meter, speaking);
-    if (speaking) setLevel(meter, reduced.matches ? 0.6 : 0.35 + Math.random() * 0.55);
   }
+}
+
+const AVERAGE_OF_PEAK = 0.55;
+function fakeVoice(key, seconds) {
+  const seed = key.charCodeAt(0) + key.length;
+  const syllable = Math.abs(Math.sin(seconds * (7 + (seed % 5)) + Math.sin(seconds * 2.3 + seed) * 2));
+  const phrase = 0.6 + 0.4 * Math.sin(seconds * 0.9 + seed);
+  return (0.2 + 0.6 * syllable) * phrase;
+}
+let voiceFrame = 0;
+function feedVoices(now) {
+  for (const row of document.querySelectorAll("[data-person][data-speaking]")) {
+    const peak = fakeVoice(row.dataset.person, now / 1000);
+    decorLevel(row, peak, peak * AVERAGE_OF_PEAK);
+  }
+  voiceFrame = requestAnimationFrame(feedVoices);
 }
 
 let input = 0;
@@ -522,7 +534,9 @@ let rotateTimer = 0;
 function startTicks() {
   clearInterval(tickTimer);
   clearInterval(rotateTimer);
+  cancelAnimationFrame(voiceFrame);
   if (reduced.matches) return;
+  voiceFrame = requestAnimationFrame(feedVoices);
   tickTimer = setInterval(() => {
     input = simulate(performance.now());
     writeLevels();
