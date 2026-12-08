@@ -67,6 +67,7 @@ const library = [
         { id: "feedback", title: "Feedback", summary: "Callouts, notes, progress, skeletons, checks, empty states, and toasts." },
         { id: "level", title: "Level meter", summary: "A live level from one custom property." },
         { id: "arcs", title: "Arc rings", summary: "Concentric rings that show what running work is doing and morph between states." },
+        { id: "decor", title: "Row decorators", summary: "Animated particles that mark the selected row, passing behind its text, around it or in front of it.", find: "selected current row snow rain embers confetti sparkles particles animation" },
       ]),
       group("Data", [
         { id: "stats", title: "Stats and tables", summary: "Stats, numbers, tables, and key-value lists." },

@@ -1523,6 +1523,7 @@ These classes work with CSS alone once you render their state:
 | `sd-feed-jump` | `hidden` on the jump row, the feed's scroll position | `data-sd-follow` | Staying at the newest row, the jump back down. |
 | `sd-combobox`, `sd-tags`, `sd-number`, `sd-command` | `aria-expanded`, `aria-selected`, `hidden` on options, chips, the value | `data-sd-combobox`, `data-sd-tags`, `data-sd-number`, `data-sd-palette` | Filtering, keys, values. |
 | `sd-arcs` | `data-state`, `data-value`, `data-active`, `data-lines`, `data-cuts`, `data-paused`, `data-tone`, `data-line`, `data-sweep`, `--sd-arcs-colors`, `--sd-arcs-sweep` and the `aria-label` | `data-sd-arcs` | Calling `mountArcs(host)` once and `destroy()` on teardown; React `Arcs` does both. |
+| `sd-decor` | the kind, `data-sd-decor-color`, `data-sd-decor-text`, `data-sd-decor-direction`, `data-sd-decor-tempo`, `data-sd-decor-density`, `--sd-decor-color` and the canvas's `data-text` | `data-sd-decor` | Calling `mountDecor(host, options)` once and `destroy()` on teardown; React `Decor` does both. |
 | `sd-progress`, `sd-table th[data-sort]`, `data-tone` | `--value`, `aria-sort`, `data-tone` | (none) | Nothing: these have no JS. |
 <!-- /doc-table:framework-state -->
 

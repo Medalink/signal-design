@@ -42,6 +42,7 @@
 
 @import "./components/globe.css";
 @import "./components/arcs.css";
+@import "./components/decor.css";
 @import "./components/ascii.css";
 @import "./components/art.css";
 @import "./components/broadcast.css";

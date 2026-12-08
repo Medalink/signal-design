@@ -4,7 +4,7 @@
  * accepted and passed through.
  */
 import type { IconName } from "../js/icons.js";
-import type { ArcLine, ArcState, ArcSweep, PlaceAnchor, PredictDetail } from "../js/index.js";
+import type { ArcLine, ArcState, ArcSweep, DecorOptions, PlaceAnchor, PredictDetail } from "../js/index.js";
 import type { ComponentProps, ElementType, HTMLAttributes, MouseEvent, MouseEventHandler, ReactElement, ReactNode, Ref, SyntheticEvent } from "react";
 
 export type Tone = "accent" | "success" | "danger" | "warning" | "pending" | "extra" | "neutral";
@@ -102,6 +102,15 @@ export interface ArcsProps extends Omit<ComponentProps<"span">, "children"> {
 }
 /** Arc rings. `role="status"`, or a `progressbar` for `progress` with a `value`. */
 export function Arcs(props: ArcsProps): ReactElement;
+
+/* ---- Row decorator ------------------------------------------------------ */
+
+export interface DecorProps extends Omit<ComponentProps<"canvas">, "children" | "width" | "height" | "color">, DecorOptions {}
+/**
+ * A decorator for the element it is a child of, behind its text, around it or in front of it. Renders the
+ * `aria-hidden` canvas only; give the parent no `data-sd-decor`. The custom color is `--sd-decor-color` in `style`.
+ */
+export function Decor(props: DecorProps): ReactElement;
 
 /* ---- Fields and controls ----------------------------------------------- */
 

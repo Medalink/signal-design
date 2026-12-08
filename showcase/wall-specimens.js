@@ -239,6 +239,12 @@ const SPECIMENS = {
 
   arcs: () => `<span class="sd-arcs" data-sd-arcs data-state="think" role="status" aria-label="Thinking"></span>`,
 
+  decor: () => `<nav class="bg-tone-1 py-2" aria-label="Incidents">
+  <a class="sd-sidebar-link" href="#">Ships</a>
+  <a class="sd-sidebar-link" href="#" aria-current="page" data-sd-decor="embers">Incidents</a>
+  <a class="sd-sidebar-link" href="#">Judge</a>
+</nav>`,
+
   /* ---- Data ---- */
   stats: () => `<div class="grid gap-4">
   <div class="grid gap-4 grid-cols-3">

@@ -34,6 +34,7 @@ import { onConversationClick, onConversationInput, onConversationKeydown, onSugg
 import { initConfirm, onConfirmInput, onConfirmKeydown, onConfirmClose } from "./confirm.js";
 import { initGlobe, onGlobeClick } from "./globe.js";
 import { initArcs } from "./arcs.js";
+import { initDecor } from "./decor.js";
 import { onInputHintInput, onInputHintClick, onInputHintReset, initInputHints } from "./input-hint.js";
 import { onSortClick, onSortKeydown, onSortPointerdown, onSortPointermove, onSortPointerup, onSortDragstart } from "./sort.js";
 
@@ -50,6 +51,7 @@ export { mountFeed } from "./feed.js";
 export { mountMachine, defineKind, machineKinds } from "./machine.js";
 export { mountGlobe, getGlobe } from "./globe.js";
 export { mountArcs, initArcs, ARC_STATES, ARC_LINES } from "./arcs.js";
+export { mountDecor, initDecor, DECOR_KINDS, DECOR_COLORS, DECOR_TEXT } from "./decor.js";
 export { mountLivingTable } from "./living-table.js";
 export { setExpanded } from "./controls.js";
 export { setTheme, getTheme, restoreTheme, cycleTheme, THEMES } from "./theme.js";
@@ -97,6 +99,7 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   initRain();
   initGlobe();
   initArcs();
+  initDecor();
   initFps();
   initOrnaments();
   initArt();

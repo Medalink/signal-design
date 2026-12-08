@@ -1,0 +1,53 @@
+@layer components {
+  :where(:has(> .sd-decor)) {
+    position: relative;
+    isolation: isolate;
+  }
+  .sd-decor {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .sd-decor[data-text="front"] {
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sd-decor {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .sd-decor {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (not (forced-colors: active)) {
+    .sd-sidebar-link[aria-current]:not([aria-current="false"]):has(> .sd-decor),
+    .sd-sidenav :where(a, button):is([aria-current]:not([aria-current="false"]), [aria-selected="true"]):has(> .sd-decor),
+    .sd-item:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]):has(> .sd-decor),
+    .sd-item-row:has(> .sd-item:is([aria-current]:not([aria-current="false"]), [aria-selected="true"])):has(> .sd-decor),
+    [role="treeitem"][aria-selected="true"] > .sd-tree-row:has(> .sd-decor) {
+      background: none;
+    }
+    :has(> .sd-decor):has(> .sd-decor):is([data-sd-sweeping]):is([data-sd-sweeping]) {
+      background-image: none !important;
+      -webkit-background-clip: border-box !important;
+      background-clip: border-box !important;
+      -webkit-text-fill-color: currentColor;
+    }
+    @media (hover: hover) {
+      :has(> .sd-decor):has(> .sd-decor):hover:hover {
+        background-image: none !important;
+        -webkit-background-clip: border-box !important;
+        background-clip: border-box !important;
+        -webkit-text-fill-color: currentColor;
+      }
+    }
+  }
+}

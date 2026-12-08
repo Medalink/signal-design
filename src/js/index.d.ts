@@ -495,6 +495,50 @@ export function mountArcs(host: HTMLElement): ArcsMount;
 /** Mounts every `[data-sd-arcs]` under `root`, then the ones added later. `init()` calls it. */
 export function initArcs(root?: ParentNode): void;
 
+/* Row decorators */
+export type DecorKind = "embers" | "march" | "snow" | "rain" | "circuit" | "confetti" | "mesh" | "leaves" | "sparkles" | "dapple";
+/** Every kind, in the order the library lists them. */
+export const DECOR_KINDS: readonly DecorKind[];
+/** How the particles are colored: the host's own `color`, `--sd-decor-color`, or Signal's palette as a spectrum, a sweep across the row, a radiance that is hottest at the text, or a heat ramp over each particle's life. */
+export type DecorColor = "element" | "custom" | "spectrum" | "sweep" | "radiance" | "heat";
+/** Every color mode. */
+export const DECOR_COLORS: readonly DecorColor[];
+/** What the particles do at the host's text: `around` goes around its box, `behind` passes behind it, `front` passes in front of it. */
+export type DecorText = "around" | "behind" | "front";
+/** Every text mode. */
+export const DECOR_TEXT: readonly DecorText[];
+export interface DecorOptions {
+  /** Default `embers`. An unknown name falls back to it. */
+  kind?: DecorKind | undefined;
+  /** Default `radiance`. */
+  color?: DecorColor | undefined;
+  /** Default: the kind's own (`behind` for embers, mesh and dapple; `around` for the rest). */
+  text?: DecorText | undefined;
+  /** Which way the particles travel. Default `ltr`. */
+  direction?: "ltr" | "rtl" | undefined;
+  /** Speed of the clock, 0.25 to 3. Default 1. */
+  tempo?: number | undefined;
+  /** How many particles, 0.25 to 2.5. Default 1. */
+  density?: number | undefined;
+}
+export interface DecorMount {
+  /** Changes the options named in `options`; a field set to `undefined` goes back to the host's attribute or the default. */
+  update(options: DecorOptions): void;
+  /** Stops drawing, disconnects every observer and listener, and removes the canvas the engine created (a canvas it was given stays). */
+  destroy(): void;
+}
+/**
+ * Draws a decorator inside a host element, behind its text, around it or in front of it, without changing the
+ * element's own text. Reads the host's `data-sd-decor` (the kind), `data-sd-decor-color`, `data-sd-decor-text`,
+ * `data-sd-decor-direction`, `data-sd-decor-tempo` and `data-sd-decor-density` and the custom property
+ * `--sd-decor-color`; `options` overrides the attributes field by field. Without `options.canvas` it appends a
+ * `<canvas class="sd-decor">` as the host's last child and owns that canvas's attributes; with one it only draws
+ * into it. Mounting twice returns the same handle.
+ */
+export function mountDecor(host: HTMLElement, options?: DecorOptions & { canvas?: HTMLCanvasElement | undefined }): DecorMount;
+/** Mounts every `[data-sd-decor]` under `root`, then the ones added later; removing the attribute removes the canvas. `init()` calls it. */
+export function initDecor(root?: ParentNode): void;
+
 /* Living tables */
 export interface LivingTableState {
   width: number;

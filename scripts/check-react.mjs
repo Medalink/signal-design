@@ -316,6 +316,8 @@ export async function checkReactSsr() {
           h(sd.Arcs, { state: "progress", value: 64, size: "sm", tone: "success" }),
           h(sd.Arcs, { state: "bogus" }),
           h(sd.Arcs, { state: "think", line: "taper", colors: ["var(--sd-accent)", "var(--sd-extra)"], sweep: ["var(--sd-accent)", "var(--sd-danger)"], sweepMode: "spin" }),
+          h("a", { className: "sd-sidebar-link", href: "#decor", "aria-current": "page" }, "Ships", h(sd.Decor, { kind: "snow", color: "spectrum", direction: "rtl", tempo: 2, density: 1.5, className: "extra", style: { "--sd-decor-color": "var(--sd-extra)" } })),
+          h("a", { className: "sd-sidebar-link", href: "#decor" }, "Plain", h(sd.Decor, { text: "front" })),
           h(sd.HoverCardHost, { closeDelay: 100 }),
           h(sd.ResizablePanel, { edge: "start", size: 300, minSize: 200, label: "Resize inspector" }, "panel"),
           h(sd.Icon, { name: "warning", label: "Not saved", className: "extra" }),
@@ -426,6 +428,8 @@ export async function checkReactSsr() {
     ['--sd-arcs-colors:var(--sd-accent), var(--sd-extra);--sd-arcs-sweep:var(--sd-accent), var(--sd-danger)', "the Arcs color lists as custom properties"],
     ['data-line="taper"', "the Arcs line style"],
     ['data-sweep="spin"', "the Arcs sweep mode"],
+    ['<canvas class="sd-decor extra" style="--sd-decor-color:var(--sd-extra)" aria-hidden="true" data-text="around">', "a Decor canvas with its kind's own text mode, a class and a custom color"],
+    ['<canvas class="sd-decor" aria-hidden="true" data-text="front">', "a Decor canvas set in front of the text"],
     ['<span class="sd-art" aria-hidden="true"', "a decorative Art hidden from the tree"],
     ['shape-rendering="crispEdges"', "the Art svg drawn with crisp edges"],
   ]) assert.ok(html.includes(needle), `server output is missing ${what}`);

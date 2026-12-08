@@ -1,0 +1,60 @@
+/** The doc sections of lib-decor.html: see page-docs/index.js. */
+export default {
+  when: [
+    "Marking the selected row of a list a person moves through: a sidebar link, a side navigation item, a list item or a tree row.",
+    "A selection that should read at a glance in a long list, where the raised fill alone does not stand out.",
+    "A row that is selected because of what it is, such as a live incident, a running job or the current branch.",
+  ],
+  notWhen: [
+    "Work that is running: <code>sd-arcs</code> shows what it is doing.",
+    "A state on its own, with no row to mark: <code>sd-dot</code> and <code>sd-status</code> carry it.",
+    "More than one row at a time. One current row per list; the others keep their plain fill.",
+    "A table row. A <code>&lt;tr&gt;</code> cannot hold a canvas, so put the decorator on a cell and the row keeps its fill.",
+  ],
+  usage: "&lt;a class=\"sd-sidebar-link\" href=\"/incidents\" aria-current=\"page\" data-sd-decor=\"embers\"&gt;Incidents&lt;/a&gt;\n\n&lt;script type=\"module\"&gt;\n  import { init } from \"signal-design/js\";\n  init();\n&lt;/script&gt;\n\n// Move the selection by moving the attributes.\nprevious.removeAttribute(\"aria-current\");\nprevious.removeAttribute(\"data-sd-decor\");\nnext.setAttribute(\"aria-current\", \"page\");\nnext.setAttribute(\"data-sd-decor\", \"embers\");\n\n// Or mount one yourself and change it later.\nconst decor = mountDecor(host, { kind: \"snow\", color: \"spectrum\", tempo: 1.5 });\ndecor.update({ color: \"heat\" });\ndecor.destroy();\n\n// React: the component draws the canvas and needs no init().\n&lt;a className=\"sd-sidebar-link\" aria-current=\"page\"&gt;Incidents&lt;Decor kind=\"snow\" /&gt;&lt;/a&gt;",
+  api: [
+    { name: "sd-decor", type: "class", desc: "The canvas: <code>&lt;canvas class=\"sd-decor\" aria-hidden=\"true\"&gt;</code>, the last child of the host, filling it. The engine adds it; write it yourself only in React or when you pass <code>canvas</code> to <code>mountDecor()</code>. The host takes <code>position: relative</code> and <code>isolation: isolate</code> while it holds one." },
+    { name: "data-sd-decor", type: "attribute", def: "embers", desc: "<code>init()</code> mounts the host. The value is the kind: <code>embers</code>, <code>march</code>, <code>snow</code>, <code>rain</code>, <code>circuit</code>, <code>confetti</code>, <code>mesh</code>, <code>leaves</code>, <code>sparkles</code> or <code>dapple</code>. An empty or unknown value is <code>embers</code>. Removing the attribute removes the canvas. Leave it out when React or your own code calls <code>mountDecor()</code>." },
+    { name: "data-sd-decor-color", type: "attribute", def: "radiance", desc: "How the particles are colored: <code>element</code>, <code>custom</code>, <code>spectrum</code>, <code>sweep</code>, <code>radiance</code> or <code>heat</code>. An unknown value is <code>radiance</code>." },
+    { name: "data-sd-decor-text", type: "attribute", desc: "What the particles do at the host's text: <code>around</code> goes round it, <code>behind</code> passes under it, <code>front</code> passes over it. Without it each kind uses its own. An unknown value is the kind's own." },
+    { name: "data-sd-decor-direction", type: "attribute", def: "ltr", desc: "<code>ltr</code> or <code>rtl</code>: the way the particles travel." },
+    { name: "data-sd-decor-tempo", type: "attribute", def: "1", desc: "Speed, 0.25 to 3. Out of range is held at the nearest end; a value that is not a number is 1." },
+    { name: "data-sd-decor-density", type: "attribute", def: "1", desc: "How many particles, 0.25 to 2.5, held and defaulted like tempo." },
+    { name: "mountDecor(host, options)", type: "function", desc: "Mounts one host without <code>init()</code> and returns <code>{ update(patch), destroy() }</code>. <code>options</code> are <code>kind</code>, <code>color</code>, <code>text</code>, <code>direction</code>, <code>tempo</code> and <code>density</code>, and each wins over the host's attribute. <code>update</code> merges; a key set to <code>undefined</code> goes back to the attribute. Mounting twice returns the same handle." },
+    { name: "initDecor(root)", type: "function", desc: "Mounts every <code>[data-sd-decor]</code> under <code>root</code>, and the ones added later. A mount whose host leaves the document or loses the attribute is destroyed. <code>init()</code> calls it." },
+    { name: "DECOR_KINDS, DECOR_COLORS, DECOR_TEXT", type: "property", desc: "The ten kind names, the six color names and the three text modes." },
+    { name: "Decor", type: "component", desc: "<code>signal-design/react</code>. Renders the canvas only, as a child of the row it decorates, and draws into it from an effect. The props are the options above, plus <code>className</code> and <code>style</code>. No <code>init()</code> and no <code>data-sd-decor</code> on the row." },
+    { name: "--sd-decor-color", type: "token", def: "var(--sd-warning)", desc: "The color of <code>custom</code> and the glowing end of <code>radiance</code>. Set it on the host, an ancestor or the canvas to any color, including a person's own." },
+    { name: "--sd-motion-fast", type: "token", desc: "Read once at mount: the 120ms it takes the drawing to fade in." },
+  ],
+  a11y: [
+    "The canvas is <code>aria-hidden</code> and takes no pointer events. The row keeps its own text, its <code>aria-current</code> or <code>aria-selected</code> and its focus ring; the decorator adds nothing a screen reader needs.",
+    "The engine adds its canvas to the host and changes nothing else on it: no text, no attribute, no other child and no inline style. What the stylesheet does to the row is listed under notes. The selection is still the row's own state.",
+    "Selection is also stated by <code>aria-current</code> and by the row's fill. Under <code>prefers-reduced-motion</code> and in a Windows contrast theme (<code>forced-colors: active</code>) the canvas is not drawn and the raised fill returns.",
+    "Particles pass in front of the text only in <code>front</code>. Keep that mode to kinds that leave the text readable, and check contrast with the text mode you ship.",
+  ],
+  motion: [
+    "Every mount shares one animation frame. A mount sleeps while its canvas is off screen, while the tab is hidden and under <code>prefers-reduced-motion</code>, and the frame loop stops when no mount is awake.",
+    "A drawing fades in over <code>--sd-motion-fast</code>. Tempo scales the drawing's own clock, so 2 is twice as fast and 0.25 a quarter.",
+    "Changing the kind, or the size of the row's text, starts that kind over. Color, tempo, density and direction change the drawing as it runs.",
+    "Under <code>prefers-reduced-motion</code> nothing is drawn or animated, and the selected row shows its raised fill.",
+  ],
+  responsive: [
+    "The canvas follows the host with a <code>ResizeObserver</code> and the device pixel ratio, capped at 3. A change of font, theme or content reflows the text box the particles steer around.",
+    "The host stays the width it already is, so the drawing fills a full-width row. Narrow the row and the drawing narrows with it.",
+  ],
+  notes: [
+    "<strong>Color means status, and this is status.</strong> Particles take the host's color (<code>element</code>), a color of your own through <code>--sd-decor-color</code> (<code>custom</code>), or Signal's palette: <code>spectrum</code> is the six signal roles, <code>sweep</code> a gradient through them that closes back on the first, <code>radiance</code> a ramp from the foreground into the custom color and <code>heat</code> a ramp from the foreground through pending, warning, danger and extra. All of them are read from the tokens, so a theme change reaches the drawing on its next frame.",
+    "A selected <code>sd-sidebar-link</code>, a current or <code>aria-selected</code> <code>sd-sidenav</code> link, a current or <code>aria-selected</code> <code>sd-item</code>, its <code>sd-item-row</code> wrapper and a selected <code>sd-tree-row</code> drop their raised fill while a canvas is on them, because the drawing is the mark. Put the decorator on the wrapper when the row is a wrapper.",
+    "The particles steer around the part of the row that holds text. The engine measures it from the text itself, splits it at any gap wider than one em and keeps the widest run, so a trailing count does not stretch it while a leading icon within one em of the text is included, and measures again when the content, the font or the size changes.",
+    "The kinds are tuned on the dark themes. On a light theme, where the foreground is dark, every particle is drawn at twice the strength so the row still reads as selected.",
+    "While a row is hovered or sweeping, the library paints its text through a clipped background. The decorator cancels that clip on a host that holds a canvas, so the text stays above or below the particles as the text mode says.",
+  ],
+  related: [
+    "arcs",
+    "glow",
+    "nav-bars",
+    "sidebar",
+    "tree",
+  ],
+};
