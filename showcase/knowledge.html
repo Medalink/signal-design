@@ -35,21 +35,14 @@
       width: 100%;
       height: 100%;
       max-width: none;
-      overflow: visible;
+      color: var(--sd-fg);
       pointer-events: none;
     }
-    .kg-links path {
-      fill: none;
-      stroke: color-mix(in srgb, var(--sd-fg) 12%, transparent);
-      stroke-width: 1;
-      transition: stroke var(--sd-motion-fast), opacity var(--sd-motion-fast);
-    }
-    [data-focus] .kg-links path { opacity: 0.35; }
-    [data-focus] .kg-links path[data-near] { opacity: 1; stroke: color-mix(in srgb, var(--sd-fg) 48%, transparent); stroke-width: 1.5; }
 
     .kg-world { position: absolute; inset: 0; }
-    .kg-world > .kg-item,
-    .kg-world > .kg-cluster { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+    .kg-layer { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+    .kg-layer > .kg-item,
+    .kg-layer > .kg-cluster { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
 
     .kg-cluster {
       display: grid;
@@ -81,7 +74,32 @@
     }
     .kg-item:focus-visible { outline: none; }
     :is(.kg-item:focus-visible, .kg-item[aria-current="true"]) > .kg-face { outline: 2px solid var(--sd-fg); outline-offset: 6px; }
-    .kg-item > .kg-face { display: block; transition: box-shadow var(--sd-motion-fast); }
+    .kg-item > .kg-face { display: block; transition: box-shadow var(--sd-motion-fast), scale var(--sd-motion-move) var(--sd-ease-move); }
+    .kg-item[data-sd-predicted] { z-index: 1; }
+    .kg-viewport:not([data-panning], [data-sliding]) .kg-item[data-sd-predicted] > .kg-face { scale: 1.06; }
+    .kg-more {
+      display: none;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows var(--sd-motion-move) var(--sd-ease-move), opacity var(--sd-motion-fast), display var(--sd-motion-move) allow-discrete;
+    }
+    .kg-more > span { display: grid; gap: 4px; min-height: 0; overflow: hidden; }
+    .kg-viewport:not([data-panning], [data-sliding]) .kg-item[data-sd-predicted] .kg-more { display: grid; grid-template-rows: 1fr; opacity: 1; }
+    @starting-style {
+      .kg-viewport:not([data-panning], [data-sliding]) .kg-item[data-sd-predicted] .kg-more { grid-template-rows: 0fr; opacity: 0; }
+    }
+    .kg-more-lede {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      color: var(--sd-fg-muted);
+      font-family: var(--sd-font-reading);
+      font-size: var(--text-sm);
+      font-weight: 400;
+      line-height: 1.5;
+    }
+    .kg-more-links { color: var(--sd-fg-faint); font-size: var(--text-2xs); font-weight: 400; }
     @keyframes kg-drift {
       from { translate: 0 calc(var(--drift) * -1); rotate: calc(var(--tilt, 0deg) - var(--sway)); }
       to { translate: 0 var(--drift); rotate: calc(var(--tilt, 0deg) + var(--sway)); }
@@ -104,10 +122,8 @@
     .kg-object .kg-face { display: grid; justify-items: center; gap: 6px; text-align: center; }
     .kg-object .kg-label { display: grid; gap: 2px; max-width: 15rem; }
     .kg-object .kg-caption { color: var(--sd-fg-muted); transition: color var(--sd-motion-fast); }
-    @media (hover: hover) {
-      .kg-object:hover .kg-caption { color: var(--sd-fg); }
-      :is(.kg-photo, .kg-card, .kg-number, .kg-question):hover > .kg-face { box-shadow: var(--sd-shadow-2); }
-    }
+    .kg-object[data-sd-predicted] .kg-caption { color: var(--sd-fg); }
+    :is(.kg-photo, .kg-card, .kg-number, .kg-question)[data-sd-predicted] > .kg-face { box-shadow: var(--sd-shadow-2); }
 
     :is(.kg-photo, .kg-card, .kg-number, .kg-question) > .kg-face {
       background: var(--sd-card);
@@ -278,7 +294,7 @@
 <main class="kg" id="main">
   <div class="kg-viewport" id="kg-viewport" role="region" aria-label="Map of stories" aria-describedby="kg-help">
     <p class="sd-sr-only" id="kg-help">Drag to move, scroll or pinch to zoom, hold Alt and scroll to resize the items. Every picture and card opens its story.</p>
-    <svg class="kg-links" id="kg-links" aria-hidden="true"></svg>
+    <canvas class="kg-links" id="kg-links" aria-hidden="true"></canvas>
     <div class="kg-world" id="kg-world" tabindex="-1"></div>
   </div>
 

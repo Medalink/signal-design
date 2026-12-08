@@ -1,6 +1,6 @@
 /**
  * Knowledge map example app: short stories about blood, DNA and RNA spread
- * over a world you drag and zoom. Pictures and cards sit at three depths;
+ * over a world you drag and zoom. Pictures and cards sit at three sizes;
  * pointing at one lights the stories it links to, picking one opens it.
  */
 import { mountBar, savedScrollbars } from "./viewport.js";
@@ -21,18 +21,21 @@ const imgUrl = (name) => new URL(`./knowledge-img/${name}.webp`, import.meta.url
 
 const viewport = $("kg-viewport");
 const world = $("kg-world");
-const svg = $("kg-links");
+const canvas = $("kg-links");
+const pen = canvas.getContext("2d");
 const story = $("kg-story");
 
 const SIZE_AT = [1, 0.9, 0.8];
-const PARALLAX = [1, 0.55, 0.25];
-const DEPTH_REACH = 600;
-const TRAIL_MS = [0, 70, 140];
-const SMOOTH_MS = 60;
 const DRAG_MS = 0;
 const WHEEL_MS = 80;
 const FLY_MS = 190;
 const GLIDE_MS = 325;
+const TRAIL_MS = [0, 90, 180];
+const LAG_CAP_PX = 40;
+const TRAIL_CAP_PX = 120;
+const LINK_ALPHA = 0.12;
+const LINK_NEAR_ALPHA = 0.48;
+const LINK_FADED = 0.35;
 const FLICK_PX_S = 150;
 const STOP_PX_S = 12;
 const CATCH_PX_S = 60;
@@ -77,7 +80,6 @@ function savedDensity() {
 
 const state = {
   selected: null,
-  hover: null,
   query: "",
   cam: { x: home.x, y: home.y, k: 1 },
   density: savedDensity(),
@@ -86,25 +88,35 @@ const state = {
 
 const motion = {
   tau: DRAG_MS,
-  lead: { ...state.cam },
-  shown: SIZE_AT.map(() => ({ ...state.cam })),
+  cam: { ...state.cam },
   density: state.density,
   glide: null,
+  panned: { x: 0, y: 0 },
+  trail: SIZE_AT.map(() => ({ x: 0, y: 0 })),
+  lag: SIZE_AT.map(() => ({ x: 0, y: 0 })),
+  placedDensity: 0,
   frame: 0,
   last: 0,
+  sliding: false,
 };
 
 const words = (item) => [item.title, ...item.story, item.aside ?? "", item.debated ?? ""].join(" ").split(/\s+/).length;
 const readTime = (item) => `${Math.max(10, Math.round(words(item) / WORDS_PER_SECOND / 5) * 5)} sec read`;
 
+function more(item) {
+  const count = linksOf(item.id).length;
+  const lede = item.kind === "card" ? "" : `<span class="kg-more-lede">${esc(item.story[0])}</span>`;
+  return `<span class="kg-more" aria-hidden="true"><span>${lede}<span class="kg-more-links">${count} linked ${count === 1 ? "story" : "stories"}</span></span></span>`;
+}
+
 function face(item) {
   const label = `<span class="kg-topic">${esc(item.topic)}</span><span class="kg-caption">${esc(item.title)}</span>`;
-  const picture = item.img ? `<img src="${imgUrl(item.img)}" alt="" width="${item.w}" loading="lazy" decoding="async" draggable="false">` : "";
-  if (item.kind === "object") return `<span class="kg-face">${picture}<span class="kg-label">${label}</span></span>`;
-  if (item.kind === "photo") return `<span class="kg-face"${item.tilt ? ` style="--tilt:${item.tilt}deg"` : ""}>${picture}<span class="kg-label">${label}</span></span>`;
-  if (item.kind === "number") return `<span class="kg-face"><span class="kg-topic">${esc(item.topic)}</span><span class="kg-figure">${esc(item.figure)}</span><span class="kg-caption">${esc(item.title)}</span></span>`;
-  if (item.kind === "question") return `<span class="kg-face">${label}</span>`;
-  return `<span class="kg-face">${picture}<span class="kg-label">${label}<span class="kg-lede" aria-hidden="true">${esc(item.story[0])}</span></span></span>`;
+  const picture = item.img ? `<img src="${imgUrl(item.img)}" alt="" width="${item.w}" decoding="async" draggable="false">` : "";
+  if (item.kind === "object") return `<span class="kg-face">${picture}<span class="kg-label">${label}${more(item)}</span></span>`;
+  if (item.kind === "photo") return `<span class="kg-face"${item.tilt ? ` style="--tilt:${item.tilt}deg"` : ""}>${picture}<span class="kg-label">${label}${more(item)}</span></span>`;
+  if (item.kind === "number") return `<span class="kg-face"><span class="kg-topic">${esc(item.topic)}</span><span class="kg-figure">${esc(item.figure)}</span><span class="kg-caption">${esc(item.title)}</span>${more(item)}</span>`;
+  if (item.kind === "question") return `<span class="kg-face">${label}${more(item)}</span>`;
+  return `<span class="kg-face">${picture}<span class="kg-label">${label}<span class="kg-lede" aria-hidden="true">${esc(item.story[0])}</span>${more(item)}</span></span>`;
 }
 
 function drift(index) {
@@ -115,7 +127,7 @@ function drift(index) {
 }
 
 function itemMarkup(item, index) {
-  return `<button class="kg-item kg-${item.kind}" type="button" data-id="${item.id}" style="width:${item.w}px;${drift(index)}">${face(item)}</button>`;
+  return `<button class="kg-item kg-${item.kind}" type="button" data-id="${item.id}" data-sd-predict style="width:${item.w}px;${drift(index)}">${face(item)}</button>`;
 }
 
 function clusterMarkup(c) {
@@ -123,54 +135,80 @@ function clusterMarkup(c) {
 }
 
 const placed = [];
+const layers = [];
+const nearLinks = new Set();
+let ink = "";
+let zoomShown = "";
+const view = { w: 0, h: 0, ratio: 1 };
 
 function renderWorld() {
-  const ordered = [...ITEMS].sort((a, b) => b.z - a.z);
-  world.innerHTML = CLUSTERS.map(clusterMarkup).join("") + ordered.map(itemMarkup).join("");
-  for (const c of CLUSTERS) placed.push({ el: world.querySelector(`[data-cluster="${c.id}"]`), x: c.x, y: c.y, z: 2, pivot: pivotOf.get(c.id) });
-  for (const n of ordered) placed.push({ el: world.querySelector(`[data-id="${n.id}"]`), x: n.x, y: n.y, z: n.z, id: n.id, pivot: pivotOf.get(n.cluster) });
-  svg.innerHTML = links.map((l) => `<path data-link="${l.index}"/>`).join("");
-  for (const l of links) l.path = svg.querySelector(`path[data-link="${l.index}"]`);
+  const depths = SIZE_AT.map((_, z) => z).reverse();
+  world.innerHTML = depths.map((z) => `<div class="kg-layer" data-z="${z}">${z === depths[0] ? CLUSTERS.map(clusterMarkup).join("") : ""}${ITEMS.filter((n) => n.z === z).map((n) => itemMarkup(n, ITEMS.indexOf(n))).join("")}</div>`).join("");
+  for (const z of SIZE_AT.keys()) layers[z] = world.querySelector(`.kg-layer[data-z="${z}"]`);
+  for (const c of CLUSTERS) world.querySelector(`[data-cluster="${c.id}"]`).style.transform = `translate(${c.x}px, ${c.y}px) scale(${SIZE_AT[depths[0]]}) translate(-50%, -50%)`;
+  for (const n of ITEMS) placed.push({ el: world.querySelector(`[data-id="${n.id}"]`), x: n.x, y: n.y, z: n.z, id: n.id, sx: 0, sy: 0 });
 }
 
 const itemEl = (id) => world.querySelector(`.kg-item[data-id="${id}"]`);
 
-function project(p) {
-  const w = viewport.clientWidth;
-  const h = viewport.clientHeight;
-  const { x, y, k } = motion.shown[p.z];
-  const { pivot } = p;
-  return {
-    sx: w / 2 + (p.x - pivot.x + depthShift(pivot.x - x, p.z)) * k,
-    sy: h / 2 + (p.y - pivot.y + depthShift(pivot.y - y, p.z)) * k,
-    s: k * SIZE_AT[p.z] * (p.id ? motion.density : 1),
-  };
+function placeItems() {
+  motion.placedDensity = motion.density;
+  for (const p of placed) p.el.style.transform = `translate(${p.x}px, ${p.y}px) scale(${SIZE_AT[p.z] * motion.density}) translate(-50%, -50%)`;
 }
 
-function depthShift(distance, z) {
-  return distance - (1 - PARALLAX[z]) * DEPTH_REACH * Math.tanh(distance / DEPTH_REACH);
+function sizeCanvas() {
+  Object.assign(view, { w: viewport.clientWidth, h: viewport.clientHeight, ratio: devicePixelRatio || 1 });
+  canvas.width = Math.round(view.w * view.ratio);
+  canvas.height = Math.round(view.h * view.ratio);
+  pen.setTransform(view.ratio, 0, 0, view.ratio, 0, 0);
 }
 
-function curve(ax, ay, bx, by) {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const cx = (ax + bx) / 2 - dy * 0.1;
-  const cy = (ay + by) / 2 + dx * 0.1;
-  return `M${ax.toFixed(1)} ${ay.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`;
+function readInk() {
+  ink = getComputedStyle(canvas).color;
+  drawLinks();
+}
+
+function trace(list) {
+  pen.beginPath();
+  for (const l of list) {
+    const a = placed[l.a];
+    const b = placed[l.b];
+    const dx = b.sx - a.sx;
+    const dy = b.sy - a.sy;
+    pen.moveTo(a.sx, a.sy);
+    pen.quadraticCurveTo((a.sx + b.sx) / 2 - dy * 0.1, (a.sy + b.sy) / 2 + dx * 0.1, b.sx, b.sy);
+  }
+  pen.stroke();
+}
+
+function drawLinks() {
+  if (view.ratio !== (devicePixelRatio || 1)) sizeCanvas();
+  pen.clearRect(0, 0, view.w, view.h);
+  pen.strokeStyle = ink;
+  const focused = nearLinks.size > 0;
+  pen.lineWidth = 1;
+  pen.globalAlpha = LINK_ALPHA * (focused ? LINK_FADED : 1);
+  trace(links.filter((l) => !nearLinks.has(l)));
+  if (!focused) return;
+  pen.lineWidth = 1.5;
+  pen.globalAlpha = LINK_NEAR_ALPHA;
+  trace([...nearLinks]);
 }
 
 function draw() {
-  const points = new Map();
+  const { w, h } = view;
+  const { x, y, k } = motion.cam;
+  layers.forEach((el, z) => {
+    const off = motion.lag[z];
+    el.style.transform = `translate(${w / 2 + off.x}px, ${h / 2 + off.y}px) scale(${k}) translate(${-x}px, ${-y}px)`;
+  });
+  if (motion.density !== motion.placedDensity) placeItems();
   for (const p of placed) {
-    const { sx, sy, s } = project(p);
-    p.el.style.transform = `translate(${sx}px, ${sy}px) scale(${s}) translate(-50%, -50%)`;
-    if (p.id) points.set(p.id, { sx, sy });
+    const off = motion.lag[p.z];
+    p.sx = w / 2 + (p.x - x) * k + off.x;
+    p.sy = h / 2 + (p.y - y) * k + off.y;
   }
-  for (const l of links) {
-    const a = points.get(l.from);
-    const b = points.get(l.to);
-    l.path.setAttribute("d", curve(a.sx, a.sy, b.sx, b.sy));
-  }
+  drawLinks();
 }
 
 function approach(from, to, tau, dt) {
@@ -184,20 +222,42 @@ const near = (a, b) => Math.abs(a.x - b.x) * b.k < 0.2 && Math.abs(a.y - b.y) * 
 
 function settled() {
   return !motion.glide
-    && near(motion.lead, state.cam)
-    && motion.shown.every((cam) => near(cam, state.cam))
-    && Math.abs(Math.log(motion.density / state.density)) < 0.0005;
+    && near(motion.cam, state.cam)
+    && Math.abs(Math.log(motion.density / state.density)) < 0.0005
+    && motion.lag.every((off) => Math.hypot(off.x, off.y) < 0.3);
 }
 
 function glideStep(dt) {
   const g = motion.glide;
   const { k } = state.cam;
-  state.cam.x -= (g.vx * dt) / 1000 / k;
-  state.cam.y -= (g.vy * dt) / 1000 / k;
+  const dx = (g.vx * dt) / 1000;
+  const dy = (g.vy * dt) / 1000;
+  state.cam.x -= dx / k;
+  state.cam.y -= dy / k;
+  motion.panned.x += dx;
+  motion.panned.y += dy;
   const decay = Math.exp(-dt / GLIDE_MS);
   g.vx *= decay;
   g.vy *= decay;
   if (Math.hypot(g.vx, g.vy) < STOP_PX_S) motion.glide = null;
+}
+
+function pace(dt) {
+  const { panned } = motion;
+  motion.trail.forEach((t, z) => {
+    const follow = TRAIL_MS[z] > 0 ? 1 - Math.exp(-dt / TRAIL_MS[z]) : 1;
+    t.x += (panned.x - t.x) * follow;
+    t.y += (panned.y - t.y) * follow;
+    const behind = Math.hypot(t.x - panned.x, t.y - panned.y);
+    if (behind > TRAIL_CAP_PX) {
+      t.x = panned.x + ((t.x - panned.x) * TRAIL_CAP_PX) / behind;
+      t.y = panned.y + ((t.y - panned.y) * TRAIL_CAP_PX) / behind;
+    }
+    const gap = Math.min(behind, TRAIL_CAP_PX);
+    const soft = gap > 1e-6 ? (LAG_CAP_PX * Math.tanh(gap / LAG_CAP_PX)) / gap : 1;
+    motion.lag[z].x = (t.x - panned.x) * soft;
+    motion.lag[z].y = (t.y - panned.y) * soft;
+  });
 }
 
 function tick(now) {
@@ -205,48 +265,63 @@ function tick(now) {
   motion.last = now;
   motion.frame = 0;
   if (motion.glide) glideStep(dt);
-  approach(motion.lead, state.cam, motion.tau, dt);
-  const smooth = motion.tau === DRAG_MS ? 0 : SMOOTH_MS;
-  motion.shown.forEach((cam, z) => approach(cam, motion.lead, TRAIL_MS[z] + smooth, dt));
+  approach(motion.cam, state.cam, motion.tau, dt);
+  pace(dt);
   motion.density = Math.exp(Math.log(motion.density) + Math.log(state.density / motion.density) * (1 - Math.exp(-dt / WHEEL_MS)));
   if (settled()) return jump();
+  slide(Boolean(motion.glide) || (motion.tau !== DRAG_MS && !near(motion.cam, state.cam)));
   draw();
   motion.frame = requestAnimationFrame(tick);
 }
 
 function showZoom() {
-  $("kg-zoom-level").value = `${Math.round(state.cam.k * 100)}%`;
+  const text = `${Math.round(state.cam.k * 100)}%`;
+  if (text === zoomShown) return;
+  zoomShown = text;
+  $("kg-zoom-level").value = text;
+}
+
+function slide(sliding) {
+  if (sliding === motion.sliding) return;
+  motion.sliding = sliding;
+  viewport.toggleAttribute("data-sliding", sliding);
 }
 
 function jump() {
   cancelAnimationFrame(motion.frame);
   motion.frame = 0;
   motion.glide = null;
-  Object.assign(motion.lead, state.cam);
-  for (const cam of motion.shown) Object.assign(cam, state.cam);
+  slide(false);
+  Object.assign(motion.cam, state.cam);
   motion.density = state.density;
+  for (const off of motion.lag) Object.assign(off, { x: 0, y: 0 });
+  for (const t of motion.trail) Object.assign(t, motion.panned);
   showZoom();
   draw();
+}
+
+function wake() {
+  if (REDUCED.matches) return jump();
+  if (motion.frame) return;
+  motion.last = document.timeline.currentTime ?? performance.now();
+  motion.frame = requestAnimationFrame(tick);
 }
 
 function moveTo(cam, tau) {
   state.cam = cam;
   motion.tau = tau;
+  if (tau !== DRAG_MS) motion.glide = null;
   showZoom();
-  if (REDUCED.matches) return jump();
-  if (motion.frame) return;
-  motion.last = performance.now();
-  motion.frame = requestAnimationFrame(tick);
+  wake();
 }
 
 function catchMotion() {
-  const [front] = motion.shown;
   const gliding = motion.glide && Math.hypot(motion.glide.vx, motion.glide.vy) > CATCH_PX_S;
-  const flying = motion.tau === FLY_MS && Math.hypot(front.x - state.cam.x, front.y - state.cam.y) * state.cam.k > CATCH_PX;
+  const flying = motion.tau === FLY_MS && Math.hypot(motion.cam.x - state.cam.x, motion.cam.y - state.cam.y) * state.cam.k > CATCH_PX;
   motion.glide = null;
   if (!gliding && !flying) return false;
   state.frame = FRAME_MOVED;
-  moveTo({ ...front }, DRAG_MS);
+  moveTo({ ...motion.cam }, DRAG_MS);
   return true;
 }
 
@@ -254,42 +329,19 @@ const clamp = (k) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, k));
 
 const FIT_MARGIN = 220;
 
-function root(falling) {
-  let lo = -1e5;
-  let hi = 1e5;
-  for (let i = 0; i < 60; i++) {
-    const mid = (lo + hi) / 2;
-    if (falling(mid) > 0) lo = mid;
-    if (falling(mid) <= 0) hi = mid;
-  }
-  return (lo + hi) / 2;
-}
-
-function fitAxis(points, margin) {
-  const spread = (cam) => {
-    const at = points.map(({ v, from, z }) => v - from + depthShift(from - cam, z));
-    return [Math.min(...at), Math.max(...at)];
-  };
-  const cam = root((c) => spread(c)[0] + spread(c)[1]);
-  const [min, max] = spread(cam);
-  return { cam, span: max - min + margin * 2 };
-}
-
 function fitCam() {
   const margin = FIT_MARGIN * Math.max(1, state.density);
-  const fx = fitAxis(placed.map((p) => ({ v: p.x, from: p.pivot.x, z: p.z })), margin);
-  const fy = fitAxis(placed.map((p) => ({ v: p.y, from: p.pivot.y, z: p.z })), margin);
+  const xs = [...placed, ...CLUSTERS].map((p) => p.x);
+  const ys = [...placed, ...CLUSTERS].map((p) => p.y);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   state.frame = FRAME_ALL;
-  return { x: fx.cam, y: fy.cam, k: clamp(Math.min(viewport.clientWidth / fx.span, (viewport.clientHeight - 96) / fy.span)) };
+  return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, k: clamp(Math.min(viewport.clientWidth / (x1 - x0 + margin * 2), (viewport.clientHeight - 96) / (y1 - y0 + margin * 2))) };
 }
 
 function centerOn(id, zoom = Math.max(state.cam.k, 0.75)) {
   const n = byId.get(id);
-  const k = clamp(zoom);
-  const pivot = pivotOf.get(n.cluster);
-  const axis = (v, from) => root((c) => v - from + depthShift(from - c, n.z));
   state.frame = FRAME_MOVED;
-  moveTo({ k, x: axis(n.x, pivot.x), y: axis(n.y, pivot.y) }, FLY_MS);
+  moveTo({ k: clamp(zoom), x: n.x, y: n.y }, FLY_MS);
 }
 
 function openingZoom() {
@@ -319,6 +371,7 @@ function reframe() {
 }
 
 function zoomAt(px, py, factor, tau) {
+  motion.glide = null;
   const { x, y, k } = state.cam;
   const next = clamp(k * factor);
   const dx = px - viewport.clientWidth / 2;
@@ -336,22 +389,23 @@ function setDensity(value) {
   try {
     localStorage.setItem(DENSITY_KEY, String(state.density));
   } catch {}
-  moveTo(state.cam, motion.tau);
+  wake();
 }
 
 function applyFocus() {
-  const id = state.hover ?? state.selected;
+  const id = state.selected;
   for (const el of viewport.querySelectorAll("[data-near]")) delete el.dataset.near;
-  if (!id) {
-    delete viewport.dataset.focus;
-    return;
+  nearLinks.clear();
+  if (id) {
+    viewport.dataset.focus = id;
+    itemEl(id).dataset.near = "";
+    for (const l of linksOf(id)) {
+      itemEl(l.from === id ? l.to : l.from).dataset.near = "";
+      nearLinks.add(l);
+    }
   }
-  viewport.dataset.focus = id;
-  itemEl(id).dataset.near = "";
-  for (const l of linksOf(id)) {
-    itemEl(l.from === id ? l.to : l.from).dataset.near = "";
-    svg.querySelector(`path[data-link="${l.index}"]`).dataset.near = "";
-  }
+  if (!id) delete viewport.dataset.focus;
+  drawLinks();
 }
 
 function searchText(item) {
@@ -485,6 +539,8 @@ function panBy(dx, dy) {
   const { k } = state.cam;
   state.cam.x -= dx / k;
   state.cam.y -= dy / k;
+  motion.panned.x += dx;
+  motion.panned.y += dy;
   state.frame = FRAME_MOVED;
   moveTo(state.cam, DRAG_MS);
 }
@@ -582,31 +638,13 @@ world.addEventListener("click", (e) => {
   if (!item || panned) return;
   select(item.dataset.id);
 });
-world.addEventListener("pointerover", (e) => {
-  const id = e.target.closest(".kg-item")?.dataset.id ?? null;
-  if (id === state.hover || pointers.size) return;
-  state.hover = id;
-  applyFocus();
-});
-world.addEventListener("pointerleave", () => {
-  state.hover = null;
-  applyFocus();
-});
 world.addEventListener("focusin", (e) => {
   const item = e.target.closest(".kg-item");
-  if (!item || story.open) return;
-  state.hover = item.dataset.id;
-  applyFocus();
-  if (!item.matches(":focus-visible")) return;
+  if (!item || story.open || !item.matches(":focus-visible")) return;
   const r = item.getBoundingClientRect();
   const v = viewport.getBoundingClientRect();
   const inside = r.left >= v.left + 120 && r.right <= v.right - 120 && r.top >= v.top + 120 && r.bottom <= v.bottom - 80;
   if (!inside || !settled()) centerOn(item.dataset.id);
-});
-world.addEventListener("focusout", (e) => {
-  if (world.contains(e.relatedTarget)) return;
-  state.hover = null;
-  applyFocus();
 });
 
 function pick(id) {
@@ -663,16 +701,27 @@ $("kg-copy").addEventListener("click", async () => {
 
 story.addEventListener("close", () => {
   const id = state.selected;
-  state.hover = null;
-  if (!id) return applyFocus();
+  if (!id) return;
   clearSelection();
   state.frame = FRAME_MOVED;
   itemEl(id)?.focus({ preventScroll: true });
 });
 
 new ResizeObserver(() => {
+  sizeCanvas();
   if (placed.length) reframe();
 }).observe(viewport);
+
+function watchDensity() {
+  matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener("change", () => {
+    sizeCanvas();
+    drawLinks();
+    watchDensity();
+  }, { once: true });
+}
+watchDensity();
+document.addEventListener("sd:theme", readInk);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readInk);
 
 function start() {
   opening();
@@ -681,5 +730,8 @@ function start() {
 }
 
 renderWorld();
+for (const l of links) Object.assign(l, { a: placed.findIndex((p) => p.id === l.from), b: placed.findIndex((p) => p.id === l.to) });
 renderRail();
+sizeCanvas();
+readInk();
 document.fonts.ready.then(start);
