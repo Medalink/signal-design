@@ -520,7 +520,12 @@ const first = words.find(isOpen);
 if (first) select(first.i, { scroll: false });
 else syncClock();
 
-$("shell").dataset.ready = "";
+// Reveal once the web fonts are in (at the latest 1.5 s), so the transcript does
+// not rewrap on screen when Geist arrives: its words take a different number of
+// lines than the fallback's, and a rewrap here shifts the whole page.
+Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, 1500))]).then(() => {
+  $("shell").dataset.ready = "";
+});
 
 $("play").addEventListener("click", () => setPlaying(!state.playing));
 $("back").addEventListener("click", () => seek(state.now - 1.5, { caption: state.caption, slate: state.slate }));
