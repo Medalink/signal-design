@@ -62,7 +62,7 @@
    * .sd-call-marks holds role="img" icons for what is off or on for that person.
    *
    *   <a class="sd-sidebar-link sd-sidebar-sub" href="#" style="--who: var(--sd-pending)"
-   *      data-sd-decor="voice" data-sd-decor-voice="loudness" data-sd-decor-group="call">
+   *      data-sd-decor="voice" data-sd-decor-voice="waves" data-sd-decor-group="call">
    *     <span class="sd-avatar sd-avatar-sm">MA</span><span class="sd-call-name">Mara</span>
    *     <span class="sd-call-marks"><span role="img" aria-label="Muted"><svg class="sd-icon">…</svg></span></span></a>
    *

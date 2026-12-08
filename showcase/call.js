@@ -473,15 +473,41 @@ function load(id) {
   if (SCENES[id].warn) toast(SCENES[id].warn, { tone: "warning" });
 }
 
-let voiceOn = false;
-let voiceUntil = 0;
-const simulate = (now) => {
-  if (now > voiceUntil) {
-    voiceOn = !voiceOn;
-    voiceUntil = now + (voiceOn ? 900 + Math.random() * 2200 : 1200 + Math.random() * 2600);
+const between = (lo, hi) => lo + Math.random() * (hi - lo);
+const pick = (list) => list[Math.floor(Math.random() * list.length)] ?? null;
+const TURN_MS = [1500, 5000];
+const PAUSE_MS = [400, 1800];
+const LULL_MS = [3000, 6000];
+const LULL_ODDS = 0.2;
+const ASIDE_ODDS = 0.15;
+const ASIDE_AFTER_MS = [600, 1200];
+const ASIDE_MS = [350, 700];
+const turn = { who: null, until: 0, last: null, aside: null, asideFrom: 0, asideUntil: 0 };
+function converse(now) {
+  if (call.phase !== "live" || !call.link) return;
+  if (now >= turn.until) {
+    if (turn.who) {
+      turn.last = turn.who;
+      turn.who = null;
+      turn.aside = null;
+      turn.until = now + between(...(Math.random() < LULL_ODDS ? LULL_MS : PAUSE_MS));
+    } else {
+      const { me } = call;
+      const voices = call.people.filter((p) => !p.muted && !p.serverMuted).map((p) => p.id);
+      if (!me.muted && !me.deafened && me.mode !== "ptt") voices.push("me");
+      const others = voices.filter((id) => id !== turn.last);
+      turn.who = pick(others.length ? others : voices);
+      turn.until = now + between(...TURN_MS);
+      turn.aside = Math.random() < ASIDE_ODDS ? pick(voices.filter((id) => id !== turn.who && id !== "me")) : null;
+      turn.asideFrom = now + between(...ASIDE_AFTER_MS);
+      turn.asideUntil = turn.asideFrom + between(...ASIDE_MS);
+    }
   }
-  return voiceOn ? 0.45 + Math.random() * 0.45 : Math.random() * 0.12;
-};
+  const talking = (p) => !p.muted && !p.serverMuted && (p.id === turn.who || (p.id === turn.aside && now >= turn.asideFrom && now < turn.asideUntil));
+  if (call.people.every((p) => p.speaking === talking(p))) return;
+  set({ people: call.people.map((p) => ({ ...p, speaking: talking(p) })) });
+}
+const simulate = () => (turn.who === "me" ? between(0.45, 0.9) : between(0, 0.12));
 
 const HOLD_MS = 300;
 const heard = new Map();
@@ -520,29 +546,19 @@ function writeLevels() {
   writeSpeaking(performance.now());
 }
 
-function rotate() {
-  if (call.phase !== "live" || !call.link) return;
-  const pool = call.people.filter((p) => !p.muted && !p.serverMuted);
-  const chosen = new Set(pool.filter(() => Math.random() < 0.4).slice(0, 2).map((p) => p.id));
-  if (call.people.every((p) => p.speaking === chosen.has(p.id))) return;
-  set({ people: call.people.map((p) => ({ ...p, speaking: chosen.has(p.id) })) });
-}
-
 const TICK_SECONDS = 0.1;
 let tickTimer = 0;
-let rotateTimer = 0;
 function startTicks() {
   clearInterval(tickTimer);
-  clearInterval(rotateTimer);
   cancelAnimationFrame(voiceFrame);
   if (reduced.matches) return;
   voiceFrame = requestAnimationFrame(feedVoices);
   tickTimer = setInterval(() => {
-    input = simulate(performance.now());
+    converse(performance.now());
+    input = simulate();
     writeLevels();
     writeLink(call, TICK_SECONDS);
   }, TICK_SECONDS * 1000);
-  rotateTimer = setInterval(rotate, 2400);
 }
 const peerPatch = (id, patch) => ({ people: call.people.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
 const idOf = (name) => Object.keys(CAST).find((id) => CAST[id].name === name);
