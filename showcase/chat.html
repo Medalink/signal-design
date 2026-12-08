@@ -119,11 +119,11 @@
     <div class="sd-sidebar-resize" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" aria-controls="channels" aria-valuemin="224" aria-valuemax="480" aria-valuenow="240" tabindex="0" data-sd-shell="resize"></div>
   </aside>
 
-  <div class="sd-call" role="region" aria-label="Voice call" data-call="dock" hidden>
+  <div class="sd-call" role="region" aria-label="Voice call" data-call="dock" data-sd-decor-color="custom" data-sd-decor-direction="rtl" hidden>
     <div class="sd-call-head">
       <b class="sd-call-title" data-call="title">greenhouse</b>
       <span class="sd-call-place" data-call="place">Garden Club</span>
-      <button type="button" class="sd-call-link" data-call="link" popovertarget="call-stats" aria-haspopup="dialog" aria-label="Voice stats: Good, 42 ms"><span class="sd-dot" data-tone="success" data-call="link-dot"></span><span data-call="rtt">42 ms</span></button>
+      <button type="button" class="sd-call-link" data-call="link" popovertarget="call-stats" aria-haspopup="dialog" aria-label="Voice stats: Excellent, 42 ms"><span class="sd-dot" data-call="link-dot"></span><span data-call="rtt">42 ms</span></button>
       <span class="sd-arcs sd-arcs-sm" data-sd-arcs data-state="wait" role="status" aria-label="Connecting" data-call="arcs" hidden></span>
     </div>
     <p class="sd-call-status" role="status" data-call="status" hidden><span data-call="status-text"></span><button type="button" class="sd-btn sd-btn-link" data-call="retry" hidden>Retry</button><button type="button" class="sd-btn sd-btn-link" data-call="dismiss" hidden>Dismiss</button></p>
@@ -355,6 +355,7 @@
   <footer class="sd-statusbar sd-shell-status">
     <div class="sd-statusbar-start">
       <button class="sd-statusbar-seg" type="button" popovertarget="call-scenes" aria-haspopup="menu" data-sd-tip="Choose a call state to look at" data-sd-tip-side="top">Scene: <span data-call="scene-label">Not in a call</span></button>
+      <button class="sd-statusbar-seg" type="button" popovertarget="call-link-tune" aria-haspopup="dialog" data-sd-tip="Set the link the call shows" data-sd-tip-side="top">Link: <span data-call="link-label">None</span></button>
       <button class="sd-statusbar-seg" type="button" popovertarget="update-scenes" aria-haspopup="menu" data-sd-tip="Choose an update state to look at" data-sd-tip-side="top">Update: <span data-update="scene-label">None</span></button>
     </div>
   </footer>
@@ -502,6 +503,30 @@
 
 <div popover id="call-scenes" class="sd-popover" data-sd-side="top" data-sd-align="start">
   <div class="sd-menu" role="menu" aria-label="Call state" data-call="scene-menu"></div>
+</div>
+
+<div popover id="call-link-tune" class="sd-popover sd-popover-panel" role="dialog" aria-label="Link" data-sd-side="top" data-sd-align="start">
+  <div class="sd-popover-head">Link
+    <button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" popovertarget="call-link-tune" popovertargetaction="hide" aria-label="Close" data-sd-tip="Close"><i data-ic="close"></i></button></div>
+  <div class="sd-call-form">
+    <div class="sd-call-volume" role="group" aria-label="Round trip time">
+      <label class="sd-field-label" for="call-tune-rttP95"><span>Round trip p95</span><span data-tune-readout="rttP95"></span></label>
+      <input id="call-tune-rttP95" type="range" min="20" max="800" step="1" data-tune="rttP95">
+    </div>
+    <div class="sd-call-volume" role="group" aria-label="Jitter">
+      <label class="sd-field-label" for="call-tune-jitterP95"><span>Jitter p95</span><span data-tune-readout="jitterP95"></span></label>
+      <input id="call-tune-jitterP95" type="range" min="0" max="200" step="1" data-tune="jitterP95">
+    </div>
+    <div class="sd-call-volume" role="group" aria-label="Packet loss">
+      <label class="sd-field-label" for="call-tune-loss"><span>Packet loss</span><span data-tune-readout="loss"></span></label>
+      <input id="call-tune-loss" type="range" min="0" max="15" step="0.1" data-tune="loss">
+    </div>
+    <div class="sd-call-volume" role="group" aria-label="Bandwidth">
+      <label class="sd-field-label" for="call-tune-kbps"><span>Bandwidth</span><span data-tune-readout="kbps"></span></label>
+      <input id="call-tune-kbps" type="range" min="4" max="96" step="1" data-tune="kbps">
+    </div>
+    <button type="button" class="sd-btn" data-call="link-follow">Follow scene</button>
+  </div>
 </div>
 
 <div popover id="update-scenes" class="sd-popover" data-sd-side="top" data-sd-align="start">

@@ -201,8 +201,9 @@ export function count(r, perK) {
   return Math.round((perK * r.crowd * r.w * r.h) / 1000);
 }
 
-/** Grows or trims `r.p` to `n` particles; a new one is made fresh (spread through the row) by `make(r, p, true)`. Adds none while the mount is leaving. */
+/** Grows or trims `r.p` to `n` particles. The first fill is made fresh (spread through the row) by `make(r, p, true)`; later growth comes in at the edge. Adds none while the mount is leaving. */
 export function pool(r, n, make) {
-  while (r.p.length < n && !r.out) r.p.push(make(r, {}, true));
+  const fresh = !r.p.length;
+  while (r.p.length < n && !r.out) r.p.push(make(r, {}, fresh));
   if (r.p.length > n) r.p.length = n;
 }

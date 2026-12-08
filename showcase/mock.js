@@ -10,6 +10,11 @@ export function writeParam(key, value) {
 
 export const isPlain = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
+export function merge(target, patch) {
+  for (const [key, value] of Object.entries(patch)) target[key] = isPlain(value) && isPlain(target[key]) ? merge(target[key], value) : value;
+  return target;
+}
+
 export function same(a, b) {
   if (isPlain(a) && isPlain(b)) {
     const keys = Object.keys(a);
@@ -24,6 +29,12 @@ export const attr = (el, name, value) => {
   if (el.getAttribute(name) === next) return;
   if (next === null) el.removeAttribute(name);
   else el.setAttribute(name, next);
+};
+export const prop = (el, name, value) => {
+  const next = value === null || value === undefined ? "" : String(value);
+  if (el.style.getPropertyValue(name) === next) return;
+  if (next === "") el.style.removeProperty(name);
+  else el.style.setProperty(name, next);
 };
 export const text = (el, value) => {
   if (el.textContent !== value) el.textContent = value;

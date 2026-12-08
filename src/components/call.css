@@ -13,8 +13,8 @@
    *   <div class="sd-call" role="region" aria-label="Voice call">
    *     <div class="sd-call-head">
    *       <b class="sd-call-title">greenhouse</b><span class="sd-call-place">Garden Club</span>
-   *       <button class="sd-call-link" popovertarget="stats" aria-haspopup="dialog" aria-label="Voice stats: Good, 42 ms">
-   *         <span class="sd-dot" data-tone="success"></span>42 ms</button>
+   *       <button class="sd-call-link" popovertarget="stats" aria-haspopup="dialog" aria-label="Voice stats: Excellent, 42 ms">
+   *         <span class="sd-dot"></span>42 ms</button>
    *       <span class="sd-arcs sd-arcs-sm" data-sd-arcs data-state="wait" role="status" aria-label="Connecting" hidden></span>
    *     </div>
    *     <p class="sd-call-status" role="status">…</p>
@@ -38,6 +38,19 @@
    * pinned at the bottom of the list.
    * State is ARIA and data attributes the app writes: aria-pressed, aria-disabled,
    * data-tone, hidden.
+   *
+   * The dock can show the link as its background. Set --call-link on it, a number
+   * from 0 (excellent) to 4 (emergency), and the link dot and --sd-decor-color take
+   * one color that runs green, yellow, orange to burnt red as it rises, drawn from
+   * the status tokens and mixed toward the dock's fill so text over an ember stays
+   * as legible as it can. Mount embers with the usual attributes, so quality is the color and
+   * bandwidth is how many embers and how fast; both change while the dock stays up:
+   *
+   *   <div class="sd-call" style="--call-link: 1.4" data-sd-decor="embers"
+   *        data-sd-decor-color="custom" data-sd-decor-direction="rtl"
+   *        data-sd-decor-density="1.1" data-sd-decor-tempo="1.2">
+   *
+   * Without --call-link the dot is grey and the embers fall back to the default color.
    *
    * People in a voice channel are .sd-sidebar-sub rows, in alphabetical order.
    * The name takes the person's color through --who, like every name in a
@@ -81,6 +94,27 @@
   }
   .sd-shell > .sd-call {
     grid-area: call;
+  }
+  .sd-call {
+    --call-link-yellow: color-mix(in oklch, var(--sd-success) 62%, var(--sd-pending));
+    --call-link-burnt: color-mix(in oklch, color-mix(in oklch, var(--sd-danger) 70%, var(--sd-warning)) 88%, var(--sd-tone-1));
+    --call-link-color: color-mix(
+      in oklch,
+      color-mix(
+        in oklch,
+        color-mix(
+          in oklch,
+          color-mix(in oklch, var(--sd-success), var(--call-link-yellow) calc(clamp(0, var(--call-link), 1) * 100%)),
+          var(--sd-pending) calc(clamp(0, var(--call-link) - 1, 1) * 100%)
+        ),
+        var(--sd-warning) calc(clamp(0, var(--call-link) - 2, 1) * 100%)
+      ),
+      var(--call-link-burnt) calc(clamp(0, var(--call-link) - 3, 1) * 100%)
+    );
+    --sd-decor-color: color-mix(in oklch, var(--call-link-color) 65%, var(--sd-tone-1));
+  }
+  .sd-call-link > .sd-dot {
+    --tone: var(--call-link-color, var(--sd-fg-subtle));
   }
   :is(.sd-call, .sd-call-form, .sd-call-stats, .sd-call-volume, .sd-sidebar-sub, .sd-call-stage, .sd-menu)[hidden],
   :is(.sd-call, .sd-call-form, .sd-call-stats, .sd-sidebar-sub, .sd-call-stage, .sd-menu) [hidden],
@@ -311,6 +345,10 @@
     display: flex;
     justify-content: space-between;
     gap: 12px;
+  }
+  .sd-call-volume > .sd-field-label > :last-child {
+    font-family: var(--sd-font-mono);
+    font-variant-numeric: tabular-nums;
   }
   .sd-call-volume > input[type="range"] {
     width: 100%;

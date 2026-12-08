@@ -1,63 +1,13 @@
 import { toast } from "../src/js/index.js";
-import { readParam, writeParam, isPlain, same, attr, text, show, setIcon, sceneMenu } from "./mock.js";
+import { CAST, IDLE, ME, SCENES, SHARED_FILE, joined, link, person } from "./call-scenes.js";
+import { TIERS, ease, load as traffic, quality, tierOf } from "./link.js";
+import { attr, merge, prop, readParam, same, sceneMenu, setIcon, show, text, writeParam } from "./mock.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-
-const CAST = {
-  mara: { name: "Mara", initials: "MA", who: "pending" },
-  felix: { name: "Felix", initials: "FE", who: "accent" },
-  ines: { name: "Ines", initials: "IN", who: "extra" },
-  hugo: { name: "Hugo", initials: "HU", who: "accent" },
-  rosa: { name: "Rosa", initials: "RO", who: "warning" },
-  theo: { name: "Theo", initials: "TH", who: "success" },
-  lena: { name: "Lena", initials: "LE", who: "pending" },
-};
-const ME = { key: "me", me: true, name: "Dana", initials: "DA", who: "success" };
-const SOUNDS = ["applause", "doorbell", "rimshot", "trowel"];
-const SHARED_FILE = "evening-mix.mp3";
-
-const person = (id, over = {}) => ({
-  id, ...CAST[id],
-  speaking: false, muted: false, deafened: false, serverMuted: false, camera: false, screen: false, audio: false,
-  localMuted: false, volume: 100, audioVolume: 100, ...over,
-});
-const link = (over = {}) => ({
-  tier: "Good", rtt: 42, kbpsIn: 24.1, kbpsOut: 23.8, route: "P2P mesh", switches: 1,
-  rttP50: 40, rttP95: 58, jitterP95: 6, jitterBuf: 40, delivery: 99.6, loss: 0.2, lateDrop: 0.3, fec: 1.1, plc: 0.4,
-  adaptive: "Tier 2", profile: "Opus, 32 kbps", echoDelay: 34, echoRemoved: 24, overruns: 0, underruns: 0, ...over,
-});
-const LOBBY = () => ({ greenhouse: ["mara", "felix"] });
-const base = () => ({
-  phase: "live",
-  kind: "channel",
-  place: { name: "greenhouse", group: "Garden Club" },
-  cap: 8,
-  lobby: LOBBY(),
-  attempt: 0,
-  reason: null,
-  me: { muted: false, deafened: false, mode: "continuous", threshold: -40, held: false, inField: false, camera: false, screen: false, audio: null, sound: null },
-  people: [person("mara", { speaking: true }), person("felix", { muted: true }), person("hugo")],
-  link: link(),
-  hint: null,
-  incoming: null,
-  missed: null,
-  notice: null,
-  sounds: SOUNDS,
-});
-const IDLE = () => ({
-  phase: "idle", kind: "channel", place: { name: "greenhouse", group: "Garden Club" }, people: [], link: null, attempt: 0, reason: null, hint: null, notice: null, lobby: LOBBY(),
-  me: { camera: false, screen: false, audio: null, sound: null, held: false, inField: false },
-});
-
-function merge(target, patch) {
-  for (const [key, value] of Object.entries(patch)) target[key] = isPlain(value) && isPlain(target[key]) ? merge(target[key], value) : value;
-  return target;
-}
 
 const MESSAGES = {
   already: "A voice call is already being joined.",
   join: "Could not join the voice channel.",
-  mic: "Your microphone stopped working. Whisper switched to another device if one was available. You can pick one in Settings, under Audio.",
 };
 const HINTS = {
   "echo-off": "Echo cancellation is off. Use headphones.",
@@ -66,52 +16,8 @@ const HINTS = {
 };
 const FIELD_NOTE = "Push to talk is held in a text field. Click outside the message box to transmit.";
 
-const scene = (group, label, patch, { real = true, enter } = {}) => ({ group, label, real, enter, make: () => merge(base(), patch()) });
-const joined = () => LOBBY().greenhouse.map((id) => person(id, { speaking: id === "mara" }));
-const dmWith = (over, people) => ({ kind: "dm", place: { name: "Ines", group: "Direct call" }, people, ...over });
-const bad = { tier: "Degraded", rtt: 312, kbpsIn: 11.2, kbpsOut: 10.4, route: "Relay", switches: 22, rttP50: 296, rttP95: 488, jitterP95: 64, jitterBuf: 120, delivery: 92.1, loss: 5.4, lateDrop: 6.3, fec: 3.8, plc: 5.2, adaptive: "Tier 4", profile: "Opus, 12 kbps", echoDelay: 61, echoRemoved: 14, overruns: 3, underruns: 5 };
-
-const SCENES = {
-  idle: scene("Joining", "Not in a call", () => ({ phase: "idle", people: [], link: null })),
-  joining: scene("Joining", "Connecting", () => ({ phase: "joining", people: [], link: null }), { real: false }),
-  alone: scene("Joining", "In a call, alone", () => ({ people: [], link: null, sounds: [] })),
-  live: scene("Talking", "In a call", () => ({})),
-  ptt: scene("Talking", "Push to talk", () => ({ me: { mode: "ptt" } })),
-  "ptt-field": scene("Talking", "Push to talk held in a text field", () => ({ me: { mode: "ptt", held: true, inField: true } })),
-  muted: scene("Talking", "Muted", () => ({ me: { muted: true } })),
-  deafened: scene("Talking", "Deafened", () => ({ me: { deafened: true } })),
-  full: scene("Talking", "Channel full, 8 of 8", () => ({
-    people: [
-      person("mara", { speaking: true }), person("felix", { serverMuted: true }), person("hugo", { localMuted: true }), person("rosa", { volume: 140 }),
-      person("theo", { muted: true }), person("lena"), person("ines"),
-    ],
-  })),
-  screen: scene("Sharing", "Sharing your screen", () => ({ me: { screen: true }, notice: "2 people can't see your screen: no direct connection" })),
-  watching: scene("Sharing", "Watching Mara's screen and two cameras", () => ({
-    people: [person("mara", { speaking: true, screen: true }), person("felix", { muted: true, camera: true }), person("hugo", { camera: true })],
-  })),
-  cameras: scene("Sharing", "Cameras only", () => ({
-    me: { camera: true },
-    people: [person("mara", { speaking: true, camera: true }), person("felix", { muted: true, camera: true }), person("hugo")],
-  })),
-  audio: scene("Sharing", "Sharing an audio file", () => ({ me: { audio: { name: SHARED_FILE, paused: false } } })),
-  constrained: scene("Link", "Constrained link", () => ({ link: link({ tier: "Constrained", rtt: 148, kbpsIn: 14.6, kbpsOut: 13.9, route: "Relay", switches: 9, rttP50: 140, rttP95: 212, jitterP95: 31, jitterBuf: 80, delivery: 96.8, loss: 2.1, lateDrop: 2.2, fec: 2.4, plc: 2.0, adaptive: "Tier 3", profile: "Opus, 20 kbps" }) })),
-  degraded: scene("Link", "Degraded link", () => ({ link: link(bad) })),
-  waiting: scene("Link", "No voice traffic yet", () => ({ link: null, people: [person("mara"), person("felix", { muted: true }), person("hugo")] })),
-  reconnecting: scene("Link", "Reconnecting", () => ({ phase: "reconnecting", attempt: 2, link: null }), { real: false }),
-  failed: scene("Link", "Call dropped", () => ({ phase: "failed", reason: { text: "The call dropped unexpectedly.", retryable: true }, people: [], link: null }), { real: false }),
-  removed: scene("Link", "Removed from the channel", () => ({ phase: "ended", reason: { from: "greenhouse" }, people: [], link: null }), { real: false }),
-  "mic-lost": scene("Link", "Microphone stopped", () => ({}), { enter: () => toast(MESSAGES.mic, { tone: "warning" }) }),
-  "echo-off": scene("Link", "Echo cancellation off", () => ({ hint: "echo-off" })),
-  "no-audio": scene("Link", "Voice audio not in this build", () => ({ hint: "no-audio", link: null })),
-  incoming: scene("Direct calls", "Ines is calling", () => ({ ...IDLE(), incoming: { from: "Ines" } })),
-  "incoming-busy": scene("Direct calls", "Ines is calling while you are in a call", () => ({ incoming: { from: "Ines" } })),
-  "dm-waiting": scene("Direct calls", "Direct call, Ines has not joined", () => dmWith({ link: null }, [])),
-  dm: scene("Direct calls", "Direct call with Ines", () => dmWith({}, [person("ines", { speaking: true })])),
-  missed: scene("Direct calls", "Missed call", () => ({ ...IDLE(), missed: { from: "Ines" } })),
-};
-
 let sceneId = "idle";
+let sceneBase = "idle";
 let call = SCENES.idle.make();
 let refs;
 let transmitting = false;
@@ -135,7 +41,7 @@ function watch(key, value, ms, fn) {
 
 const inRoom = (c) => c.phase === "live" || c.phase === "reconnecting";
 const busyCall = (c) => inRoom(c) || c.phase === "joining";
-const TIER = { Excellent: "success", Good: "success", Constrained: "warning", Degraded: "danger", Emergency: "danger" };
+const TIER_TONE = ["success", "success", "warning", "danger", "danger"];
 const GATE = { joining: "Available once connected", reconnecting: "Available once reconnected", failed: "Available once the call is back", ended: "You are no longer in this call" };
 const KEY = "Ctrl";
 
@@ -258,13 +164,34 @@ function writeDock(c) {
   if (hint) text(refs["hint-text"], hint);
 }
 
-function writeLink(c) {
-  const l = c.link ? shownLink(c.link) : null;
+let felt = null;
+function feel(l, seconds) {
+  const goal = quality(l);
+  const u = felt && !reduced.matches ? ease(felt.u, goal, seconds) : goal;
+  felt = { u, tier: tierOf(u, felt?.tier) };
+}
+
+const EMBERS = { density: [0.3, 1.2], tempo: [0.45, 1.1] };
+function writeEmbers(l) {
+  if (l) {
+    const x = traffic(l.kbpsIn + l.kbpsOut);
+    attr(refs.dock, "data-sd-decor-density", (EMBERS.density[0] + EMBERS.density[1] * x).toFixed(2));
+    attr(refs.dock, "data-sd-decor-tempo", (EMBERS.tempo[0] + EMBERS.tempo[1] * x).toFixed(2));
+    prop(refs.dock, "--call-link", felt.u.toFixed(2));
+  }
+  attr(refs.dock, "data-sd-decor", l ? "embers" : null);
+}
+
+function writeLink(c, seconds = 0) {
+  const l = c.link && inRoom(c) ? shownLink(c.link) : null;
+  if (l) feel(l, seconds);
+  else felt = null;
   const readout = l ? `${l.rtt} ms` : `${DASH} ms`;
   text(refs.rtt, readout);
   show(refs["link-dot"], !!l);
-  attr(refs["link-dot"], "data-tone", l ? TIER[c.link.tier] : null);
-  attr(refs.link, "aria-label", `Voice stats: ${l ? c.link.tier : "waiting for voice traffic"}, ${readout}`);
+  attr(refs.link, "aria-label", `Voice stats: ${l ? TIERS[felt.tier] : "waiting for voice traffic"}, ${readout}`);
+  text(refs["link-label"], l ? TIERS[felt.tier] : "None");
+  writeEmbers(l);
 }
 
 const fmt = {
@@ -272,6 +199,23 @@ const fmt = {
   pct: (v) => `${v.toFixed(1)}%`,
   kbps: (v) => `${v.toFixed(1)} kbps`,
 };
+const TUNE = {
+  rttP95: { read: (l) => l.rttP95, show: fmt.ms, write: (v) => ({ rttP95: v, rtt: Math.round(v * 0.72), rttP50: Math.round(v * 0.7) }) },
+  jitterP95: { read: (l) => l.jitterP95, show: fmt.ms, write: (v) => ({ jitterP95: v }) },
+  loss: { read: (l) => l.loss, show: fmt.pct, write: (v, l) => ({ loss: v, delivery: 100 - v - l.lateDrop }) },
+  kbps: { read: (l) => l.kbpsIn + l.kbpsOut, show: fmt.kbps, write: (v) => ({ kbpsIn: v / 2, kbpsOut: v / 2 }) },
+};
+function writeTune(c) {
+  for (const input of document.querySelectorAll("[data-tune]")) {
+    const { read, show: format } = TUNE[input.dataset.tune];
+    input.disabled = !c.link;
+    if (!c.link) continue;
+    const value = read(c.link);
+    if (Number(input.value) !== value) input.value = String(value);
+    text(document.querySelector(`[data-tune-readout="${input.dataset.tune}"]`), format(value));
+  }
+}
+
 function writeStats(c) {
   const l = c.link ? shownLink(c.link) : null;
   const rows = {
@@ -304,10 +248,10 @@ function writeStats(c) {
     attr(el, "data-tone", tone ?? null);
   }
   text(refs.strip, `in ${l ? fmt.kbps(l.kbpsIn) : DASH} · out ${l ? fmt.kbps(l.kbpsOut) : DASH} · ${l ? fmt.ms(l.rtt) : `${DASH} ms`}`);
-  show(refs.tier, !!l);
-  if (l) {
-    text(refs.tier, c.link.tier);
-    attr(refs.tier, "data-tone", TIER[c.link.tier]);
+  show(refs.tier, !!felt);
+  if (felt) {
+    text(refs.tier, TIERS[felt.tier]);
+    attr(refs.tier, "data-tone", TIER_TONE[felt.tier]);
   }
   show(refs["stats-empty"], !l);
   for (const section of document.querySelectorAll("[data-traffic]")) show(section, !!l);
@@ -440,6 +384,7 @@ function sync() {
   writeDock(call);
   writeLink(call);
   writeStats(call);
+  writeTune(call);
   writePeople(call);
   writeStage(call);
   writeBanners(call);
@@ -482,14 +427,16 @@ function load(id) {
   timers.clear();
   for (const key of Object.keys(seen)) delete seen[key];
   heard.clear();
+  felt = null;
   retries = 0;
   menuFor = null;
   sceneId = id;
+  sceneBase = id;
   call = SCENES[id].make();
   if (document.fullscreenElement) document.exitFullscreen();
   sync();
   reveal();
-  SCENES[id].enter?.();
+  if (SCENES[id].warn) toast(SCENES[id].warn, { tone: "warning" });
 }
 
 let voiceOn = false;
@@ -508,7 +455,7 @@ function writeSpeaking(now) {
   for (const row of document.querySelectorAll("[data-person]")) {
     const key = row.dataset.person;
     if (key === "me" ? transmitting : call.people.some((p) => p.id === key && p.speaking)) heard.set(key, now);
-    const speaking = now - (heard.get(key) ?? -HOLD_MS) < HOLD_MS;
+    const speaking = now - (heard.get(key) ?? -Infinity) <= (reduced.matches ? 0 : HOLD_MS);
     attr(row, "data-speaking", speaking);
     attr(row, "data-sd-decor", speaking ? "embers" : null);
     const meter = row.querySelector('[data-call="level"]');
@@ -535,6 +482,7 @@ function rotate() {
   set({ people: call.people.map((p) => ({ ...p, speaking: chosen.has(p.id) })) });
 }
 
+const TICK_SECONDS = 0.1;
 let tickTimer = 0;
 let rotateTimer = 0;
 function startTicks() {
@@ -544,7 +492,8 @@ function startTicks() {
   tickTimer = setInterval(() => {
     input = simulate(performance.now());
     writeLevels();
-  }, 100);
+    writeLink(call, TICK_SECONDS);
+  }, TICK_SECONDS * 1000);
   rotateTimer = setInterval(rotate, 2400);
 }
 const peerPatch = (id, patch) => ({ people: call.people.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
@@ -589,6 +538,7 @@ const ACT = {
   screen: () => set({ me: { screen: !call.me.screen } }),
   leave: () => set(IDLE()),
   retry,
+  "link-follow": () => set({ link: SCENES[sceneBase].make().link }),
   dismiss: () => set(IDLE()),
   join: acceptCall,
   decline: () => set({ incoming: null }),
@@ -662,6 +612,7 @@ function listen() {
     if (input.id === "call-threshold") set({ me: { threshold: Number(input.value) } });
     if (input.id === "call-local-volume") set(peerPatch(menuFor, { volume: Number(input.value) }));
     if (input.id === "call-audio-volume") set(peerPatch(menuFor, { audioVolume: Number(input.value) }));
+    if (input.dataset.tune) set({ link: TUNE[input.dataset.tune].write(Number(input.value), call.link) });
   });
   document.addEventListener("fullscreenchange", sync);
 
