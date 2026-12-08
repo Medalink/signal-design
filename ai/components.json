@@ -2788,6 +2788,25 @@
    "html": "<div class=\"sd-manuscript\">\n  <article class=\"sd-manuscript-page\" data-face=\"reading\" style=\"--measure: 44rem\" tabindex=\"0\" aria-label=\"Inline marks\">\n    <p>The <mark class=\"sd-mark\" data-mark=\"comment\" role=\"button\" tabindex=\"0\" aria-current=\"true\">harbour woke before the town did</mark>. <mark class=\"sd-mark\" data-mark=\"comment\" role=\"button\" tabindex=\"0\">Boats knocked against the quay</mark> in the half dark, and the <mark class=\"sd-mark\" data-mark=\"comment\" data-resolved=\"\">gull</mark> tried the same two notes again.</p>\n    <p>She wrote it <del class=\"sd-mark\" data-mark=\"delete\">forty times</del> <ins class=\"sd-mark\" data-mark=\"insert\">once more</ins> and sent it to <a class=\"sd-mark\" data-mark=\"mention\" style=\"--who: var(--sd-success)\" href=\"#marks-inline\">@Jane</a> in <span class=\"sd-mark\" data-mark=\"entity\" tabindex=\"0\">Lisbon</span>.</p>\n    <p>A search for “quay” finds it twice: <mark class=\"sd-mark\" data-mark=\"find\" aria-current=\"true\">quay</mark> at the harbour and again at the <mark class=\"sd-mark\" data-mark=\"find\">quay</mark> wall. The checker flags <span class=\"sd-mark\" data-mark=\"check\" aria-current=\"true\">teh</span> and <span class=\"sd-mark\" data-mark=\"check\">alot</span>.</p>\n  </article>\n</div>"
   },
   {
+   "id": "marks-transcript-words",
+   "section": "Editor",
+   "title": "Transcript words",
+   "classes": [
+    "sd-manuscript",
+    "sd-manuscript-page",
+    "sd-word",
+    "sd-word-note",
+    "sd-word-time",
+    "sd-words"
+   ],
+   "attributes": [
+    "data-sd-check-ignore"
+   ],
+   "usage": "sd-words (the line height the fills and lines need) · sd-word-time (mono, leads a line) · sd-word (role=\"button\", one tabindex=\"0\" in the transcript and -1 on the rest) · data-state=\"low | alt | fixed | verified\" (amber dashed, pink double, grey dotted, green thin; every state also differs by line shape) · --conf 0 to 1 on a low word (the less sure, the deeper the fill) · aria-current the selected word · data-playing the word under the playhead · data-match a search hit · sd-word-note (the second word or the percent) · the app owns the state and writes it, and sets data-sd-check-ignore=\"target\" on the transcript because its words are targets in running text",
+   "js": "JS: init() from signal-design/js wires data-sd-check-ignore.",
+   "html": "<div class=\"sd-manuscript\">\n  <article class=\"sd-manuscript-page\" style=\"--measure: 44rem\" aria-label=\"Transcript words\">\n    <p class=\"sd-words\" id=\"demo-words\" data-sd-check-ignore=\"target\"><time class=\"sd-word-time\" datetime=\"PT42S\">00:42.98</time> <span class=\"sd-word\" role=\"button\" tabindex=\"0\">The</span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\">tide</span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\" data-state=\"fixed\">Marlowe<span class=\"sd-word-note\">←Marlow</span></span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\">Strait</span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\" aria-current=\"true\">turns</span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\" data-playing=\"\">every</span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\" data-match=\"\">twelve</span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\" data-state=\"low\" style=\"--conf: 0.58\">hours,<span class=\"sd-word-note\">58%</span></span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\">and</span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\">each</span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\" data-state=\"alt\">turban<span class=\"sd-word-note\">→turbine</span></span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\" data-state=\"verified\">catches</span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\">the</span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\" data-state=\"low\" style=\"--conf: 0.21\">flow<span class=\"sd-word-note\">21%</span></span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\">for</span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\" data-state=\"low\" style=\"--conf: 0.71\">nearly<span class=\"sd-word-note\">71%</span></span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\">an</span> <span class=\"sd-word\" role=\"button\" tabindex=\"-1\">hour.</span></p>\n  </article>\n</div>"
+  },
+  {
    "id": "marks-gutter",
    "section": "Editor",
    "title": "Gutter markers",
