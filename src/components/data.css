@@ -619,6 +619,81 @@
   }
 
   /*
+   * Assets: a card of named rows with a price and a change, the quote list
+   * beside a portfolio. The head carries the title and its menu; the column
+   * heads name the columns; a row is a name with its ticker, a price and a
+   * change. Rows set apart by space, and the fill lifts on hover.
+   *   <div class="sd-card sd-assets">
+   *     <div class="sd-card-head">Top assets<button … aria-label="…">…</button></div>
+   *     <div class="sd-assets-head"><span>Assets</span><span>Price</span><span>Change</span></div>
+   *     <ul class="sd-assets-list">
+   *       <li class="sd-assets-row">
+   *         <span class="sd-assets-name">Bitcoin<small>BTC</small></span>
+   *         <span class="sd-assets-price">$68,420.50</span>
+   *         <span class="sd-assets-delta" data-tone="success">↑ 2.85%</span>
+   *       </li>…
+   *     </ul>
+   *   </div>
+   */
+  .sd-assets-head,
+  .sd-assets-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 4px 16px;
+    padding-inline: 16px;
+  }
+  .sd-assets-head {
+    padding-block: 6px;
+    color: var(--sd-fg-faint);
+    font-size: var(--text-2xs);
+    font-weight: 500;
+  }
+  .sd-assets-head > :nth-child(2),
+  .sd-assets-head > :nth-child(3),
+  .sd-assets-price,
+  .sd-assets-delta {
+    text-align: end;
+  }
+  .sd-assets-list {
+    margin: 0;
+    padding: 0 0 8px;
+    list-style: none;
+  }
+  .sd-assets-row {
+    padding-block: 9px;
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .sd-assets-row:hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
+    }
+  }
+  .sd-assets-name {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    color: var(--sd-fg);
+    font-weight: 500;
+  }
+  .sd-assets-name > small {
+    color: var(--sd-fg-faint);
+    font-family: var(--sd-font-mono);
+    font-size: var(--text-2xs);
+    font-weight: 400;
+  }
+  .sd-assets-price {
+    color: var(--sd-fg);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sd-assets-delta {
+    color: var(--tone, var(--sd-fg-subtle));
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /*
    * Sortable table headers. The app sets aria-sort and data-sort on the th;
    * the arrow is the only state the CSS draws.
    *   <th data-sort="created" aria-sort="descending">Created</th>

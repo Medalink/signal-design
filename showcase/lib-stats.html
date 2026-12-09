@@ -91,6 +91,22 @@
       <p class="demo-usage"><code>sd-stat</code> · <code>sd-stat-box</code> + <code>data-tone</code> (a square by the label) + <code>-sm</code> · <code>sd-stat-sub</code> · <code>sd-table</code> + <code>-hover|-compact</code> · <code>th[data-sort]</code> + <code>aria-sort</code> · <code>sd-plot</code> + <code>-inline</code> · <code>sd-num</code> · <code>sd-kv</code> · <code>sd-code</code> + <code>data-sd-copy</code> · <code>sd-shot</code></p>
     </div>
 
+    <div class="demo-block" id="components-assets-card">
+      <h2 class="sd-label">Assets card</h2>
+      <div class="sd-card sd-assets max-w-[26rem]">
+        <div class="sd-card-head">Top assets<button class="sd-btn sd-btn-sm sd-btn-ghost sd-btn-icon" data-icon="more" aria-label="More actions for top assets"></button></div>
+        <div class="sd-assets-head"><span>Assets</span><span>Price</span><span>Change</span></div>
+        <ul class="sd-assets-list">
+          <li class="sd-assets-row"><span class="sd-assets-name">Bitcoin<small>BTC</small></span><span class="sd-assets-price">$68,420.50</span><span class="sd-assets-delta" data-tone="success">↑ 2.85%</span></li>
+          <li class="sd-assets-row"><span class="sd-assets-name">Ethereum<small>ETH</small></span><span class="sd-assets-price">$3,412.80</span><span class="sd-assets-delta" data-tone="success">↑ 3.12%</span></li>
+          <li class="sd-assets-row"><span class="sd-assets-name">Solana<small>SOL</small></span><span class="sd-assets-price">$145.67</span><span class="sd-assets-delta" data-tone="success">↑ 5.46%</span></li>
+          <li class="sd-assets-row"><span class="sd-assets-name">Litecoin<small>LTC</small></span><span class="sd-assets-price">$82.14</span><span class="sd-assets-delta" data-tone="danger">↓ 0.74%</span></li>
+          <li class="sd-assets-row"><span class="sd-assets-name">XRP<small>XRP</small></span><span class="sd-assets-price">$0.6200</span><span class="sd-assets-delta" data-tone="success">↑ 4.03%</span></li>
+        </ul>
+      </div>
+      <p class="demo-usage"><code>sd-card sd-assets</code> + <code>sd-card-head</code> · <code>sd-assets-head</code> · <code>sd-assets-list</code> > <code>sd-assets-row</code> · <code>sd-assets-name</code> + <code>small</code> ticker · <code>sd-assets-price</code> · <code>sd-assets-delta</code> + <code>data-tone</code>. CSS only.</p>
+    </div>
+
     <div class="demo-block" id="components-key-value-list-with-long-keys">
       <h2 class="sd-label">Key-value list with long keys</h2>
       <div class="grid gap-6 sm:grid-cols-2 items-start">

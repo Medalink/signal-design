@@ -1,0 +1,4 @@
+order: 655
+row: Data
+
+`sd-assets` (a card of named rows with a price and a change: `sd-card-head` title and menu, `sd-assets-head` column heads, `sd-assets-row` with `sd-assets-name` + ticker, `sd-assets-price` and `sd-assets-delta` + `data-tone`)

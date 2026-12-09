@@ -9,3 +9,6 @@
 - `sd-linkgraph` with `mountLinkGraph(root, data)`: a link map of one site's
   mentions, links and citations in rings per relationship, with search, type
   and ring filters, pan, zoom buttons and a details readout.
+- `sd-assets`: a card of named rows with a price and a change, for the quote
+  list beside a portfolio: column heads, a name with its ticker, and a
+  tone-colored change.
