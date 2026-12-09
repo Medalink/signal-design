@@ -52,6 +52,7 @@ export { mountMachine, defineKind, machineKinds } from "./machine.js";
 export { mountGlobe, getGlobe } from "./globe.js";
 export { mountArcs, initArcs, ARC_STATES, ARC_LINES } from "./arcs.js";
 export { mountDecor, initDecor, decorLevel, decorMeter, decorQuality, DECOR_KINDS, DECOR_COLORS, DECOR_TEXT, DECOR_VOICES, DECOR_FATES } from "./decor.js";
+export { linkQuality, linkLoad, linkEase, linkTier, LINK_TIERS } from "./link.js";
 export { mountLivingTable } from "./living-table.js";
 export { setExpanded } from "./controls.js";
 export { setTheme, getTheme, restoreTheme, cycleTheme, THEMES } from "./theme.js";

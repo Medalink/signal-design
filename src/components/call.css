@@ -40,7 +40,7 @@
    * data-tone, hidden.
    *
    * The dock can show the link as its background. Set --call-link on it, a number
-   * from 0 (excellent) to 4 (emergency), and the link dot and --sd-decor-color take
+   * from 0 (excellent) to 4 (emergency) as linkQuality() folds it, and the link dot and --sd-decor-color take
    * one color that runs green, yellow, orange to burnt red as it rises, drawn from
    * the status tokens and mixed toward the dock's fill so text over an ember stays
    * as legible as it can. Mount embers with the usual attributes, so quality is the color and

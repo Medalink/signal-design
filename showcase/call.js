@@ -1,6 +1,5 @@
-import { decorLevel, decorQuality, toast } from "../src/js/index.js";
+import { LINK_TIERS as TIERS, decorLevel, decorQuality, linkEase, linkLoad, linkQuality, linkTier, toast } from "../src/js/index.js";
 import { CAST, IDLE, ME, SCENES, SHARED_FILE, TOUR, joined, link, person } from "./call-scenes.js";
-import { TIERS, ease, load as traffic, quality, tierOf } from "./link.js";
 import { Speaker } from "./speech.js";
 import { attr, merge, prop, readParam, same, sceneMenu, setIcon, show, text, writeParam } from "./mock.js";
 
@@ -186,15 +185,15 @@ function writeDock(c) {
 
 let felt = null;
 function feel(l, seconds) {
-  const goal = quality(l);
-  const u = felt && !reduced.matches ? ease(felt.u, goal, seconds) : goal;
-  felt = { u, tier: tierOf(u, felt?.tier) };
+  const goal = linkQuality(l);
+  const u = felt && !reduced.matches ? linkEase(felt.u, goal, seconds) : goal;
+  felt = { u, tier: linkTier(u, felt?.tier) };
 }
 
 const EMBERS = { density: [0.3, 1.2], tempo: [0.45, 1.1] };
 function writeEmbers(l) {
   if (l) {
-    const x = traffic(l.kbpsIn + l.kbpsOut);
+    const x = linkLoad(l.kbpsIn + l.kbpsOut);
     attr(refs.dock, "data-sd-decor-density", (EMBERS.density[0] + EMBERS.density[1] * x).toFixed(2));
     attr(refs.dock, "data-sd-decor-tempo", (EMBERS.tempo[0] + EMBERS.tempo[1] * x).toFixed(2));
     prop(refs.dock, "--call-link", felt.u.toFixed(2));

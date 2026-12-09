@@ -612,6 +612,34 @@ export function decorQuality(host: HTMLElement, quality: number | null, fate?: D
  */
 export function decorMeter(host: HTMLElement, analyser: AnalyserNode): () => void;
 
+/* Call link */
+/** The names of the five steps of a call link, from 0 (best) to 4 (worst). */
+export const LINK_TIERS: readonly ["Excellent", "Good", "Constrained", "Degraded", "Emergency"];
+/** The vitals of a call link, or of one person's path in it. A field that is missing, `null` or not a finite number is not measured. */
+export interface LinkVitals {
+  /** Round trip, 95th percentile, in ms. */
+  rttP95?: number | null | undefined;
+  /** Jitter, 95th percentile, in ms. */
+  jitterP95?: number | null | undefined;
+  /** Packet loss in percent. */
+  loss?: number | null | undefined;
+  /** Share of frames that reached playout, in percent. */
+  delivery?: number | null | undefined;
+}
+/**
+ * Folds the vitals into one number from 0 (Excellent) to 4 (Emergency), for `--call-link` on a call dock and for
+ * `decorQuality`. Each vital is placed on its own cuts, linearly between them, so the number never jumps; the worst
+ * one leads and several middling ones add up to a little worse than any alone. A vital that is not measured adds
+ * nothing; `null` when none is measured.
+ */
+export function linkQuality(vitals: LinkVitals): number | null;
+/** Folds traffic in kbps onto 0 (silent) to 1 (a full mesh) on a log scale, for the embers' density and tempo. */
+export function linkLoad(kbps: number): number;
+/** Moves a shown quality toward `goal` over `seconds`: quickly when it gets worse, slowly when it recovers. */
+export function linkEase(shown: number, goal: number, seconds: number): number;
+/** The step of a shown quality, an index into `LINK_TIERS`. It keeps `held` until the quality is clearly past it, so a value on a border does not flicker. */
+export function linkTier(shown: number, held?: number | null): number;
+
 /* Living tables */
 export interface LivingTableState {
   width: number;
