@@ -99,7 +99,7 @@
     font-family: var(--sd-font-data);
     font-variant-numeric: tabular-nums;
     font-size: var(--text-3xs);
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
   }
   .sd-schedule-axis > div {
     position: relative;
