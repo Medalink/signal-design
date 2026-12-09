@@ -175,7 +175,7 @@ function readTokens(canvas) {
     sphere,
     dots,
     silhouette,
-    mono: read("--sd-font-mono") || "monospace",
+    mono: read("--sd-font-data") || read("--sd-font-sans") || "sans-serif",
     tones,
   };
 }

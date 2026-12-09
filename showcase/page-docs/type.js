@@ -18,7 +18,7 @@ export default {
     { name: "tracking-display, tracking-tight", type: "token", desc: "-0.02em for large text and -0.025em for row titles." },
     { name: "tracking-caps, tracking-widest", type: "token", desc: "0.1em and 0.12em, for text you set in capitals yourself. Signal's own labels are sentence case with no tracking. <code>tracking-wordmark</code> (0.28em) is for the wordmark only." },
     { name: "font-normal, font-semibold", type: "token", desc: "400 and 600; <code>font-medium</code> is 500. <code>font-bold</code> also maps to 600." },
-    { name: "--sd-font-sans, --sd-font-mono, --sd-font-reading", type: "token", desc: "The text face, Source Code Pro for code, and Literata for long prose. Utilities: <code>font-sans</code>, <code>font-mono</code>, <code>font-reading</code>." },
+    { name: "--sd-font-sans, --sd-font-data, --sd-font-mono, --sd-font-reading", type: "token", desc: "The text face, the data face for numbers, times and counts (it follows the text face; set tabular figures with it), Source Code Pro for code, and Literata for long prose. Utilities: <code>font-sans</code>, <code>font-data</code>, <code>font-mono</code>, <code>font-reading</code>." },
     { name: "sd-display, sd-display-xl", type: "class", desc: "A display line. <code>em</code> or <code>sd-quiet</code> inside it gives the quiet half." },
     { name: "sd-title, sd-lead", type: "class", desc: "A section or panel heading, and the paragraph under a page title." },
     { name: "sd-label, sd-label-strong", type: "class", desc: "A sentence-case label in medium weight for section heads and captions." },

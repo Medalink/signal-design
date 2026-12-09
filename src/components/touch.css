@@ -35,7 +35,7 @@
       [role="menuitem"],
       [role="option"],
       [role="treeitem"]
-    ):not(:where(.sd-mark, .sd-gutter-marker, .sd-schedule-block, .sd-sidebar-resize, .sd-resize-handle, .sd-skip, .sd-window-controls > button, [role="switch"])) {
+    ):not(:where(.sd-mark, .sd-gutter-marker, .sd-schedule-block, .sd-heatgrid-unit, .sd-sidebar-resize, .sd-resize-handle, .sd-skip, .sd-window-controls > button, [role="switch"])) {
       min-height: var(--sd-touch);
     }
     input[type="checkbox"][role="switch"] {

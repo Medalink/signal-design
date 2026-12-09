@@ -1,0 +1,20 @@
+.cp-score-rows .sd-row-body { min-width: 0; }
+.cp-score-chart { position: relative; }
+.cp-score-dot { position: absolute; translate: -50% -50%; }
+.cp-score-chart .sd-plot :where(.mark) { fill: none; stroke: var(--sd-fg-faint); stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+.cp-score-weeks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; }
+.cp-score-weeks > span { display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 5.25rem; color: var(--sd-fg-subtle); font-family: var(--font-mono); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
+.cp-score-weeks b { color: var(--sd-fg); font-weight: 400; }
+.cp-score-key { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--sd-fg-subtle); font-size: var(--text-2xs); }
+.cp-score-key i { display: inline-block; height: 1.2em; border-inline-start: 1px dashed var(--sd-fg-faint); }
+.cp-score-block { display: grid; gap: var(--sd-space-item); }
+.cp-score-week { display: grid; gap: 4px; }
+.cp-score-week + .cp-score-week { margin-block-start: var(--sd-space-block); }
+.cp-score-moves { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+
+@media (max-width: 40rem) {
+  .cp-score-rows .sd-row { flex-wrap: wrap; }
+  .cp-score-rows .sd-row-end { flex-basis: 100%; padding-inline-start: 18px; }
+  .cp-score-rows .sd-kv { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cp-score-rows .sd-kv dd { margin: 0 0 8px; }
+}

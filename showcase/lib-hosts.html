@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="hosts-tiles">
+      <h2 class="sd-label">Host tiles</h2>
+      <div class="sd-hosts" style="--min: 13rem">
+        <button class="sd-host" type="button" aria-expanded="false">
+          <span class="sd-host-head"><span class="sd-dot" data-tone="success"></span><b class="sd-host-name">kestrel</b><span class="sd-host-role">builder</span></span>
+          <span class="sd-host-line"><span class="sd-badge">open</span><span>2 of 3 slots</span><span class="sd-host-heat">68°C</span></span>
+          <span class="sd-host-load" style="--v: 47%"></span>
+        </button>
+        <button class="sd-host" type="button" data-tone="warning" data-alert aria-expanded="false">
+          <span class="sd-host-head"><span class="sd-dot"></span><b class="sd-host-name">heron</b><span class="sd-host-role">builder</span></span>
+          <span class="sd-host-line"><span class="sd-badge">open</span><span>3 of 3 slots</span><span class="sd-host-heat" data-tone="warning">93°C</span></span>
+          <span class="sd-host-note">CPU at 93°C of a 95°C limit</span>
+          <span class="sd-host-load" style="--v: 91%"></span>
+        </button>
+        <button class="sd-host" type="button" data-resting aria-expanded="false">
+          <span class="sd-host-head"><span class="sd-dot" data-tone="success"></span><b class="sd-host-name">wren</b><span class="sd-host-role">macOS</span></span>
+          <span class="sd-host-line"><span class="sd-badge">rest</span><span class="sd-status" data-tone="success">Resting</span><span class="sd-host-heat">38°C</span></span>
+          <span class="sd-host-load" style="--v: 3%"></span>
+        </button>
+        <div class="sd-host">
+          <span class="sd-host-head"><span class="sd-dot" data-tone="success"></span><button class="sd-host-press" type="button" aria-expanded="false">Nimbus pods</button></span>
+          <span class="sd-host-line"><span>9 of 12 pods</span><span>412 of 600 pod-hours</span></span>
+          <label class="sd-check"><input type="checkbox" role="switch" checked><span class="sd-check-text">Takes work</span></label>
+        </div>
+      </div>
+      <p class="demo-usage"><code>sd-hosts</code> of <code>sd-host</code> tiles, each a head, a line of facts, a note and a load bar · <code>data-tone</code>, <code>data-resting</code> and <code>data-alert</code> set the state · <code>sd-host-press</code> when the tile holds its own controls</p>
+    </div>
+
+    <div class="demo-block" id="hosts-meter-rows">
+      <h2 class="sd-label">Meter rows</h2>
+      <div style="display: grid; gap: 8px; max-width: 26rem">
+        <div class="sd-meter-row"><span>CPU</span><div class="sd-meter" role="img" aria-label="CPU 47%" style="--value: 47"></div><b>47%</b></div>
+        <div class="sd-meter-row"><span>Memory</span><div class="sd-meter" role="img" aria-label="Memory 72%" style="--value: 72; --warn: 85; --crit: 95"><i data-at="warn"></i><i data-at="crit"></i></div><b>72%</b></div>
+        <div class="sd-meter-row" data-tone="warning"><span>Temperature</span><div class="sd-meter" role="img" aria-label="Temperature 93°C of 95°C" data-tone="warning" style="--value: 93; --crit: 95"><i data-at="crit"></i></div><b>93°C</b></div>
+      </div>
+      <p class="demo-usage"><code>sd-meter-row</code>: a name, an <code>sd-meter</code> and its reading in a <code>b</code> · <code>data-tone</code> on the row colors the reading like its bar</p>
+    </div>
+
+    <div class="demo-block" id="hosts-breakout">
+      <h2 class="sd-label">Breakout</h2>
+      <div class="sd-breakouts">
+        <section class="sd-breakout" data-tone="warning" aria-labelledby="hosts-b-h">
+          <header class="sd-breakout-head">
+            <div><h3 class="sd-breakout-title" id="hosts-b-h">heron<span class="sd-badge">open</span></h3><p class="sd-breakout-meta"><span>builder</span><span>Linux, 24 threads, 48 GB</span></p></div>
+            <button class="sd-btn sd-btn-ghost sd-btn-sm" type="button"><svg class="sd-icon" data-icon="close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" vector-effect="non-scaling-stroke"/></svg>Close</button>
+          </header>
+          <dl class="sd-breakout-facts">
+            <div><dt>Mode</dt><dd>Pinned for the code freeze</dd></div>
+            <div><dt>Slots</dt><dd>3 of 3 in use, 4 waiting</dd></div>
+            <div><dt>Temperature</dt><dd>93°C of a 95°C limit</dd></div>
+          </dl>
+          <div class="sd-breakout-actions">
+            <div class="sd-seg sd-seg-inline" role="group" aria-label="Mode for heron"><button type="button" aria-pressed="true">open</button><button type="button" aria-pressed="false">yield</button><button type="button" aria-pressed="false">rest</button></div>
+            <button class="sd-btn sd-btn-ghost" type="button">Machine page</button>
+          </div>
+        </section>
+      </div>
+      <p class="demo-usage"><code>sd-breakouts</code> holds <code>sd-breakout</code> sections, newest first: a head with a title, meta and a Close button, then facts, actions and any figure · <code>data-tone</code> colors the top edge</p>
+    </div>
+
+    <div class="demo-block" id="hosts-changes">
+      <h2 class="sd-label">Change log</h2>
+      <ul class="sd-changes">
+        <li class="sd-change"><time class="sd-change-at">19:58</time><span class="sd-change-who"><span class="sd-badge">governor</span></span><span class="sd-change-what"><b>wren</b><s>yield</s><span>rest</span></span><span class="sd-change-why">On battery at 41%</span></li>
+        <li class="sd-change"><time class="sd-change-at">18:30</time><span class="sd-change-who"><span class="sd-badge">AI</span></span><span class="sd-change-what"><b>Nimbus pods cap</b><s>500 pod-hours</s><span>600 pod-hours</span></span><span class="sd-change-why">Queue wait over 6 min for 3 days. Approved by the owner.</span></li>
+        <li class="sd-change"><time class="sd-change-at">17:05</time><span class="sd-change-who"><span class="sd-badge" data-tone="extra">owner</span></span><span class="sd-change-what"><b>heron</b><s>open</s><span>open, pinned</span></span><span class="sd-change-why">Code freeze</span></li>
+      </ul>
+      <p class="demo-usage"><code>sd-changes</code> of <code>sd-change</code> rows: when, who, what moved (the subject in <code>b</code>, the old value in <code>s</code>, the new one in a <code>span</code>) and why</p>
+    </div>
+
+    <div class="demo-block" id="hosts-matrix">
+      <h2 class="sd-label">Rule matrix</h2>
+      <table class="sd-matrix">
+        <caption class="sd-sr-only">Where a repo's code may go, by class</caption>
+        <thead><tr><td></td><th scope="col">Home</th><th scope="col">Outside services the repo names</th><th scope="col">Any outside service</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">public</th><td data-tone="success">Source</td><td data-tone="success">Source</td><td data-tone="success">Source</td></tr>
+          <tr><th scope="row">private</th><td data-tone="success">Source</td><td data-tone="success">Source</td><td>Nothing</td></tr>
+          <tr><th scope="row">sealed</th><td data-tone="success">Source</td><td>Nothing</td><td>Nothing</td></tr>
+        </tbody>
+      </table>
+      <p class="demo-usage"><code>sd-matrix</code>: a rule table with one answer per cell · <code>data-tone</code> on a cell washes it in that tone · a cell without one is empty ground</p>
+    </div>
+
+    <div class="demo-block" id="hosts-statusbar-cells">
+      <h2 class="sd-label">Status bar in cells</h2>
+      <footer class="sd-statusbar" data-cells aria-label="Fleet status">
+        <a class="sd-statusbar-cell" href="#hosts-tiles"><span class="sd-spark" aria-hidden="true" data-tone="accent" data-values="4 6 5 9 14 12 8 7 10 13 12 11"></span><b>22 queued</b><span data-extra>10 running</span></a>
+        <a class="sd-statusbar-cell" href="#hosts-tiles" data-hide="26"><span class="sd-bars" aria-hidden="true"><span style="--v: 47"></span><span style="--v: 91" data-tone="warning"></span><span style="--v: 18"></span><span style="--v: 35" data-tone="danger"></span></span><span data-tone="danger">finch 81°C</span></a>
+        <a class="sd-statusbar-cell" href="#hosts-changes" data-grow data-hide="26"><span class="sd-shares" role="img" aria-label="Last 24 hours: working 52%, resting 31%, held 17%"><i style="--v: 52%"></i><i style="--v: 31%" data-tone="success"></i><i style="--v: 17%" data-quiet></i></span><b>31% resting</b></a>
+        <div class="sd-statusbar-cell sd-statusbar-icons">
+          <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" aria-label="3 wait on you"><span class="sd-statusbar-glyph" data-tone="pending"><svg class="sd-icon" data-icon="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M7 15.7L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 15.7Q17 17 15.7 17L8.3 17Q7 17 7 15.7Z" fill="currentColor" fill-opacity="0.16" stroke="none"/><path d="M7 17L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 17M4.5 17L19.5 17M10.5 17L10.5 18.36Q10.5 19.5 11.64 19.5L12.36 19.5Q13.5 19.5 13.5 18.36L13.5 17M12 4.5L12 6" vector-effect="non-scaling-stroke"/></svg></span></button>
+          <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" aria-label="One batch failed"><span class="sd-statusbar-glyph" data-tone="warning" data-alert><svg class="sd-icon" data-icon="publish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15L12 4M8 8L11.08 4.92Q12 4 12.92 4.92L16 8M4 14L4 18.7Q4 20 5.3 20L18.7 20Q20 20 20 18.7L20 14" vector-effect="non-scaling-stroke"/></svg></span></button>
+          <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" aria-label="Nothing left the home network"><span class="sd-statusbar-glyph" data-tone="success"><svg class="sd-icon" data-icon="shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M6.29 6.32L7.21 6.18Q8.5 6 9.69 5.49L10.81 5.01Q12 4.5 13.19 5.01L14.31 5.49Q15.5 6 16.79 6.18L17.71 6.32Q19 6.5 19 7.8L19 10.2Q19 11.5 18.64 12.75L18.36 13.75Q18 15 17.08 15.92L16.42 16.58Q15.5 17.5 14.37 18.14L13.13 18.86Q12 19.5 10.87 18.86L9.63 18.14Q8.5 17.5 7.58 16.58L6.92 15.92Q6 15 5.64 13.75L5.36 12.75Q5 11.5 5 10.2L5 7.8Q5 6.5 6.29 6.32Z" fill="currentColor" fill-opacity="0.16" stroke="none"/><path d="M6.29 6.32L7.21 6.18Q8.5 6 9.69 5.49L10.81 5.01Q12 4.5 13.19 5.01L14.31 5.49Q15.5 6 16.79 6.18L17.71 6.32Q19 6.5 19 7.8L19 10.2Q19 11.5 18.64 12.75L18.36 13.75Q18 15 17.08 15.92L16.42 16.58Q15.5 17.5 14.37 18.14L13.13 18.86Q12 19.5 10.87 18.86L9.63 18.14Q8.5 17.5 7.58 16.58L6.92 15.92Q6 15 5.64 13.75L5.36 12.75Q5 11.5 5 10.2L5 7.8Q5 6.5 6.29 6.32ZM8.5 11.5L10.08 13.08Q11 14 11.87 13.03L15.5 9" vector-effect="non-scaling-stroke"/></svg></span></button>
+        </div>
+      </footer>
+      <p class="demo-usage"><code>sd-statusbar</code> with <code>data-cells</code> · <code>sd-statusbar-cell</code> (a link or button opens what it reports; <code>data-grow</code>; <code>data-hide="26|44|60"</code> drops it under that many rem) · a figure (<code>sd-spark</code>, <code>sd-bars</code>, <code>sd-shares</code>) and its value · <code>sd-statusbar-icons</code> of <code>sd-statusbar-glyph</code> (<code>data-tone</code>, <code>data-alert</code>)</p>
+    </div>
+
+    <div class="demo-block" id="hosts-preview">
+      <h2 class="sd-label">Preview card</h2>
+      <div class="sd-hovercard sd-preview" role="group" aria-label="Lander" data-tone="warning" style="position: static; animation: none">
+        <div class="sd-preview-head"><p class="sd-preview-title">Lander</p><span class="sd-badge" data-tone="warning">1 failed</span></div>
+        <p>Batch 412 is in e2e on heron.</p>
+        <div class="sd-preview-rows"><div><span>Batch 412</span><b>e2e, 60%</b></div><div><span>Batch 411</span><b data-tone="danger">Failed at build</b></div></div>
+        <p class="sd-preview-foot">Opens the lander</p>
+      </div>
+      <p class="demo-usage"><code>sd-preview</code> on an <code>sd-hovercard</code> (React <code>HoverCard</code> content) · <code>sd-preview-head</code> (<code>sd-preview-title</code>, an <code>sd-badge</code>) · <code>sd-preview-rows</code> of label and value · <code>sd-preview-foot</code> · <code>data-tone</code> colors the top edge</p>
+    </div>
+
+    <div class="demo-block" id="hosts-table-stack">
+      <h2 class="sd-label">Table that stacks on a phone</h2>
+      <div class="sd-table-wrap">
+        <table class="sd-table" data-stack>
+          <thead><tr><th scope="col">Bucket</th><th scope="col">Tool</th><th scope="col" class="sd-num">Size</th><th scope="col" class="sd-num">Cap</th><th scope="col">State</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Linux containers</th><td data-label="Tool">containers</td><td class="sd-num" data-label="Size">74 GB</td><td class="sd-num" data-label="Cap">35 GB</td><td data-label="State"><span class="sd-status" data-tone="danger">Over its cap by 39 GB</span></td></tr>
+            <tr><th scope="row">Rust build cache</th><td data-label="Tool">cargo</td><td class="sd-num" data-label="Size">36 GB</td><td class="sd-num" data-label="Cap">40 GB</td><td data-label="State"><span class="sd-status" data-tone="success">Within its cap</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="demo-usage"><code>data-stack</code> on an <code>sd-table</code>: under 40rem each row is a block and a cell with <code>data-label</code> prints its column name in front of its value</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+.cp-repos-rules {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--sd-space-block) var(--sd-space-region);
+  align-items: start;
+}
+.cp-repos-rules .sd-breakout-facts {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cp-repos-rules .sd-matrix thead td {
+  width: 6rem;
+}
+.cp-repos-rules .sd-matrix th {
+  white-space: normal;
+}
+.cp-repos-rows .sd-row-end {
+  align-self: center;
+}
+.cp-repos-rows .sd-btn-link {
+  font-size: inherit;
+}
+.cp-repos-log td,
+.cp-repos-log th {
+  white-space: nowrap;
+}
+@media (max-width: 64rem) {
+  .cp-repos-rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 40rem) {
+  .cp-repos-rows .sd-row {
+    flex-wrap: wrap;
+  }
+  .cp-repos-rows .sd-row-body {
+    flex-basis: 100%;
+  }
+  .cp-repos-rows .sd-row-end {
+    width: 100%;
+  }
+}

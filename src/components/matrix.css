@@ -1,0 +1,44 @@
+@layer components {
+  /**
+   * Matrix: a rule table, one answer per cell.
+   *
+   *   <table class="sd-matrix">
+   *     <thead><tr><td></td><th scope="col">owned</th>…</tr></thead>
+   *     <tbody><tr><th scope="row">private</th><td data-tone="success">Source</td><td data-tone="pending">Built binaries only</td><td>Nothing</td></tr></tbody>
+   *   </table>
+   *
+   * A cell with data-tone is washed in that tone; a cell without one is empty
+   * ground, for "nothing".
+   */
+  .sd-matrix {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 4px;
+    table-layout: fixed;
+  }
+  .sd-matrix th {
+    padding: 6px 10px;
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-2xs);
+    font-weight: 500;
+    text-align: start;
+    white-space: normal;
+  }
+  .sd-matrix thead th {
+    vertical-align: bottom;
+  }
+  .sd-matrix td {
+    padding: 12px;
+    border: 1px solid var(--sd-line);
+    color: var(--sd-fg-faint);
+    vertical-align: top;
+  }
+  .sd-matrix td[data-tone] {
+    border-color: color-mix(in srgb, var(--tone) 42%, transparent);
+    background: color-mix(in srgb, var(--tone) 8%, transparent);
+    color: var(--sd-fg);
+  }
+  .sd-matrix thead td {
+    border: 0;
+  }
+}

@@ -64,8 +64,8 @@ opposite by rule, and the rules are enforced, not suggested.
   hard-coded values; three text weights; transitions of 80–200ms in motion roles; style
   keyed on ARIA and `data-*` state; one writer per state.
 - Themes: `ink` (default), `graphite`, `paper`, `auto`. Fonts: Geist Sans by
-  default, system (SF Pro / Segoe UI), Leon Sans and Source Code Pro selectable; Source Code
-  Pro for code and numbers; Literata only for long-form prose.
+  default, system (SF Pro / Segoe UI), Leon Sans and Source Code Pro selectable; numbers in
+  the text face with tabular figures; Source Code Pro for code; Literata only for long-form prose.
 - Labels Signal's JS writes are English by default and translatable through
   `setLabels`.
 - Must keep working without a framework; React is optional and owns its own

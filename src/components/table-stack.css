@@ -1,0 +1,41 @@
+@layer components {
+  /**
+   * Table that stacks: under 40rem each row is a block, and a cell with
+   * data-label shows its column name in front of its value.
+   *   <table class="sd-table" data-stack>…<td data-label="Cost">$120</td>…</table>
+   */
+  @media (max-width: 40rem) {
+    .sd-table[data-stack] thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .sd-table[data-stack],
+    .sd-table[data-stack] tbody,
+    .sd-table[data-stack] tr {
+      display: block;
+    }
+    .sd-table[data-stack] tr {
+      display: grid;
+      gap: 4px;
+      padding-block: 12px;
+    }
+    .sd-table[data-stack] :is(th, td) {
+      display: block;
+      padding: 0;
+      text-align: start;
+      white-space: normal;
+    }
+    .sd-table[data-stack] td[data-label] {
+      display: grid;
+      grid-template-columns: 6rem minmax(0, 1fr);
+      gap: 12px;
+    }
+    .sd-table[data-stack] td[data-label]::before {
+      content: attr(data-label);
+      color: var(--sd-fg-subtle);
+    }
+  }
+}

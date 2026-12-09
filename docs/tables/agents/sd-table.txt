@@ -1,4 +1,4 @@
 order: 180
 row: Lists and rows
 
-`sd-table`
+`sd-table` (`data-stack` stacks each row under 40rem, with `data-label` on a cell as its column name)

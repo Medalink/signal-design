@@ -1,0 +1,111 @@
+@layer components {
+  /**
+   * Live state. A host tile washes in its tone, shows its load along the
+   * bottom edge and its slots as pips. data-alert on a tile, a row or a status
+   * icon makes its mark ping until the state clears: a look is needed now.
+   *
+   *   <button class="sd-host" data-tone="danger" data-alert>
+   *     …<span class="sd-cells" data-tone="accent" role="img" aria-label="2 of 3 slots"><i data-on></i><i data-on></i><i></i></span>
+   *     <span class="sd-host-load" style="--v: 91%"></span>
+   *   </button>
+   *
+   * data-live on a flow tints each job by its status, and a job that just
+   * arrived (data-new) rises in.
+   */
+  .sd-host[data-tone] {
+    background: color-mix(in srgb, var(--host-tone) 7%, var(--sd-card));
+  }
+  .sd-host[data-resting] {
+    --host-tone: var(--sd-success);
+    background: color-mix(in srgb, var(--sd-success) 5%, var(--sd-card));
+    border-top-color: color-mix(in srgb, var(--sd-success) 55%, transparent);
+  }
+  .sd-host-load {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: color-mix(in srgb, var(--sd-fg) 8%, transparent);
+  }
+  .sd-host-load::after {
+    content: "";
+    display: block;
+    width: var(--v, 0%);
+    height: 100%;
+    background: var(--host-tone, var(--sd-accent));
+    transition: width 1.2s linear;
+  }
+  .sd-host-heat[data-tone] {
+    color: var(--tone);
+    font-weight: var(--font-weight-medium);
+  }
+  .sd-row[data-alert] {
+    background: color-mix(in srgb, var(--tone) 7%, transparent);
+  }
+  .sd-statusbar-glyph[data-alert] {
+    position: relative;
+  }
+  .sd-statusbar-glyph[data-alert]::after {
+    content: "";
+    position: absolute;
+    inset: -3px -4px auto auto;
+    width: 5px;
+    height: 5px;
+    background: var(--tone);
+  }
+  .sd-flow[data-live] .sd-flow-job:is([data-status="running"], [data-status="waiting"], [data-status="failed"], [data-status="done"]) {
+    background-color: color-mix(in srgb, var(--status) 9%, var(--job-fill, var(--sd-card)));
+  }
+  .sd-flow[data-live] .sd-flow-job[data-status="running"] {
+    background-size: calc(var(--value, 0) * 1%) 3px;
+    transition: background-size 1.5s linear;
+  }
+  .sd-flow[data-live] .sd-flow-job[data-status="failed"] > b {
+    color: color-mix(in srgb, var(--status) 70%, var(--sd-fg));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-alert] > .sd-dot,
+    .sd-host[data-alert] > .sd-host-head > .sd-dot,
+    .sd-statusbar-glyph[data-alert]::after {
+      animation: sd-alert-ping 1.8s var(--ease-out, ease-out) infinite;
+    }
+    [data-alert][data-tone="danger"] > .sd-dot,
+    .sd-host[data-alert][data-tone="danger"] > .sd-host-head > .sd-dot,
+    .sd-statusbar-glyph[data-alert][data-tone="danger"]::after {
+      animation-duration: 1.1s;
+    }
+    .sd-host[data-resting] > .sd-host-head > .sd-dot {
+      animation: sd-rest-breathe 3.6s var(--ease-in-out, ease-in-out) infinite alternate;
+    }
+    .sd-host .sd-cells > i[data-on] {
+      animation: sd-rest-breathe 1.4s var(--ease-in-out, ease-in-out) infinite alternate;
+    }
+    .sd-host .sd-cells > i[data-on]:nth-child(2n) { animation-delay: -0.5s; }
+    .sd-host .sd-cells > i[data-on]:nth-child(3n) { animation-delay: -0.9s; }
+    .sd-flow[data-live] .sd-flow-job[data-status="failed"] {
+      animation: sd-alert-shake 420ms var(--sd-ease-move, ease) 1;
+    }
+    .sd-flow[data-live] .sd-flow-job[data-status="failed"] > i {
+      animation: sd-alert-ping 1.1s var(--ease-out, ease-out) infinite;
+    }
+    .sd-flow[data-live] .sd-flow-job[data-new],
+    .sd-change[data-new],
+    .sd-row[data-new] {
+      animation: sd-alert-arrive 520ms var(--sd-ease-enter, ease-out) 1;
+    }
+  }
+  @keyframes sd-alert-ping {
+    50% { scale: 1.8; opacity: 0.4; }
+  }
+  @keyframes sd-rest-breathe {
+    from { opacity: 0.45; }
+    to { opacity: 1; }
+  }
+  @keyframes sd-alert-shake {
+    25% { translate: -3px 0; }
+    60% { translate: 3px 0; }
+  }
+  @keyframes sd-alert-arrive {
+    from { opacity: 0; translate: 0 8px; outline: 1px solid var(--status, var(--tone, var(--sd-accent))); outline-offset: 2px; }
+    to { outline: 1px solid transparent; outline-offset: 2px; }
+  }
+}

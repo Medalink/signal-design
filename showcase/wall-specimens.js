@@ -295,6 +295,41 @@ const SPECIMENS = {
   schedule: () => shortSchedule(element(block("charts-schedule"), /<figure class="sd-schedule"/)),
   flow: () => element(block("charts-flow"), /<figure class="sd-flow"/),
 
+  heatgrid: () => `<figure class="sd-heatgrid" data-chart-theme="spectrum" aria-label="Where every agent is now">
+  <div class="sd-heatgrid-lanes" style="--fit: 9; --fit-gaps: 48px">
+    <div class="sd-heatgrid-stage" role="group" aria-label="AI"><span>AI</span><div>
+      <div class="sd-heatgrid-lane" data-tone="warning">
+        <span class="sd-heatgrid-lane-name"><b>Pool</b><span class="sd-heatgrid-load"><b>5</b> / 6</span></span>
+        <div class="sd-heatgrid-pool" style="--cols: 3" role="img" aria-label="Pool: 5 of 6 sessions in use"><span class="sd-heatgrid-unit" data-status="running" style="--v: 0.9"></span><span class="sd-heatgrid-unit" data-status="running" style="--v: 0.5"></span><span class="sd-heatgrid-unit" data-status="running" style="--v: 0.7"></span><span class="sd-heatgrid-unit" data-status="running" style="--v: 1"></span><span class="sd-heatgrid-unit" data-status="running" style="--v: 0.3"></span><i data-slot="free"></i></div>
+      </div>
+    </div></div>
+    <div class="sd-heatgrid-stage" role="group" aria-label="Owned"><span>Owned</span><div>
+      <div class="sd-heatgrid-lane" data-tone="danger">
+        <span class="sd-heatgrid-lane-name"><b>heron</b><span class="sd-heatgrid-load"><b>3</b> / 3</span></span>
+        <div class="sd-heatgrid-pool" style="--cols: 3" role="img" aria-label="heron: 3 of 3 slots in use"><span class="sd-heatgrid-unit" data-status="running" style="--v: 0.6"></span><span class="sd-heatgrid-unit" data-status="running" style="--v: 0.8"></span><span class="sd-heatgrid-unit" data-status="failed"></span></div>
+      </div>
+      <div class="sd-heatgrid-lane">
+        <span class="sd-heatgrid-lane-name"><b>wren</b><span class="sd-heatgrid-load"><b>0</b> / 3</span></span>
+        <div class="sd-heatgrid-pool" style="--cols: 3" role="img" aria-label="wren: 0 of 3 slots in use, closed now"><i data-slot="closed"></i><i data-slot="closed"></i><i data-slot="closed"></i></div>
+      </div>
+    </div></div>
+  </div>
+</figure>`,
+
+  hosts: () => `<div class="sd-hosts" style="--min: 11rem">
+  <div class="sd-host">
+    <span class="sd-host-head"><span class="sd-dot" data-tone="success"></span><b class="sd-host-name">kestrel</b><span class="sd-host-role">builder</span></span>
+    <span class="sd-host-line"><span class="sd-badge">open</span><span>2 of 3 slots</span><span class="sd-host-heat">68°C</span></span>
+    <span class="sd-host-load" style="--v: 47%"></span>
+  </div>
+  <div class="sd-host" data-tone="warning" data-alert>
+    <span class="sd-host-head"><span class="sd-dot"></span><b class="sd-host-name">heron</b><span class="sd-host-role">builder</span></span>
+    <span class="sd-host-line"><span class="sd-badge">open</span><span>3 of 3 slots</span><span class="sd-host-heat" data-tone="warning">93°C</span></span>
+    <span class="sd-host-note">CPU at 93°C of a 95°C limit</span>
+    <span class="sd-host-load" style="--v: 91%"></span>
+  </div>
+</div>`,
+
   machine: () => `<figure class="sd-machine" id="board" aria-labelledby="board-h">
   <div class="sd-machine-head"><span class="sd-label sd-label-strong" id="board-h">Deploy queue</span><span class="sd-machine-clock">sped up<i></i></span></div>
   <div class="sd-machine-board"></div>
@@ -540,7 +575,7 @@ init();</code></pre>
 };
 
 /** Columns a tile takes at four across; the rest take one. Parts that draw on a wide axis take the row. */
-export const WIDTH = { timeline: 2, schedule: 4, flow: 4, machine: 2, messages: 2, composer: 2, layout: 2, stats: 2, broadcast: 2 };
+export const WIDTH = { timeline: 2, schedule: 4, flow: 4, heatgrid: 2, hosts: 2, machine: 2, messages: 2, composer: 2, layout: 2, stats: 2, broadcast: 2 };
 
 export const specimen = (page) => {
   const make = SPECIMENS[page.id];

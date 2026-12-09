@@ -69,7 +69,7 @@ typography:
     fontWeight: 500
     letterSpacing: "0.28em"
   data:
-    fontFamily: "\"Source Code Pro\", \"Source Code Pro Fallback\", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    fontFamily: "\"Geist\", \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.35
@@ -171,7 +171,7 @@ The system rejects the default look of neighboring kits: pill buttons, a radius 
 - Space groups content: 48px between regions, 24px between blocks, 12px between items. A tile or card holds one thing; cards do not nest.
 - Soft depth: tonal steps for regions, a four-step elevation scale for what sits above them. Lines only where they mean something.
 - Monochrome by default; six signal colors, each with one meaning.
-- One text face in three weights (400 text, 500 labels and controls, 600 headings); Source Code Pro for code and numbers; Literata only for long-form prose.
+- One text face in three weights (400 text, 500 labels and controls, 600 headings); numbers, times and counts in the same face with tabular figures; Source Code Pro for code only; Literata only for long-form prose.
 - Transitions of 80–200ms, each in a motion role (press, state, enter, exit, move); loops are allowed (the ornament sparkle, the typing squares, the rain while work runs).
 - Four themes from one set of role tokens: ink (default), graphite, paper, auto.
 
@@ -235,12 +235,13 @@ On paper every signal takes its `-deep` value. The full per-theme set is in `ai/
 
 **Display Font:** Geist Sans (bundled), through `--sd-font-sans`
 **Body Font:** the same face
-**Label/Mono Font:** Source Code Pro (bundled), through `--sd-font-mono`, for code, charts and numbers
+**Data Font:** the text face with tabular figures, through `--sd-font-data`, for numbers, charts, times and counts
+**Code Font:** Source Code Pro (bundled), through `--sd-font-mono`, for code, commands, keys and hashes
 **Reading Font:** Literata (bundled), through `--sd-font-reading`, for prose read at length only
 
-**Character:** one plain face does all interface work at three weights, so hierarchy comes from size, weight and grey. Headings are semibold and tracked tight; nothing is bold and no label is set in capitals. The mono face is the instrument's readout.
+**Character:** one plain face does all interface work at three weights, so hierarchy comes from size, weight and grey. Headings are semibold and tracked tight; nothing is bold and no label is set in capitals. The readout is the same face in tabular figures, so numbers line up without a second family; the mono face is kept for code.
 
-A font picker (`data-font`) can swap the text face for the system UI face (SF Pro, Segoe UI), Leon Sans or Source Code Pro; code, charts and the rain stay mono, and Literata is unaffected.
+A font picker (`data-font`) can swap the text face for the system UI face (SF Pro, Segoe UI), Leon Sans or Source Code Pro; numbers and charts follow the text face, code and the rain stay mono, and Literata is unaffected.
 
 ### Hierarchy
 - **Display XL** (400, 4.125rem, 1.04): hero lines on landing surfaces; 3.125rem on phones.
@@ -251,12 +252,12 @@ A font picker (`data-font`) can swap the text face for the system UI face (SF Pr
 - **Body** (400, 1rem, 1.5): all running text and controls.
 - **Label** (500, 0.875rem, sentence case, subtle): section heads, field labels, badges, status lines.
 - **Wordmark** (500, 0.90625rem, 0.28em, uppercase): the product name.
-- **Data** (Source Code Pro 400, 0.75rem, tabular): chart labels, counts, initials. Nothing is set smaller than 0.75rem.
+- **Data** (the text face, 400, 0.75rem, tabular figures): chart labels, counts, times, initials. Nothing is set smaller than 0.75rem.
 
 ### Named Rules
 **The Three Weights Rule.** Only 400, 500 and 600 exist; `font-semibold` and `font-bold` resolve to 600. Regular is text, medium is labels, controls and strong text, semibold is headings and titles. Never reach for 700.
 
-**The Names Not Families Rule.** Set families through `font-sans`, `font-mono`, `font-reading` or their variables, never by name, so the font picker works.
+**The Names Not Families Rule.** Set families through `font-sans`, `font-data`, `font-mono`, `font-reading` or their variables, never by name, so the font picker works.
 
 **The Reading Room Rule.** Literata is for a manuscript or an article, with real italics and a semibold for strong text. Interface text never uses it.
 
@@ -343,7 +344,7 @@ Faint, still line art behind content (`data-sd-ornaments`): dust by default, or 
 - **Do** use one primary button per view.
 - **Do** style state through ARIA and `data-*` attributes (`aria-current`, `aria-pressed`, `data-open`, `data-tone`), and let one writer own each state.
 - **Do** give every transition a motion role and only on state change: `--sd-motion-press` (80ms), `--sd-motion-fast` (120ms on `--ease-out`), `--sd-motion-enter` with `--sd-ease-enter` (180ms), `--sd-motion-exit` with `--sd-ease-exit` (120ms), `--sd-motion-move` with `--sd-ease-move` (200ms).
-- **Do** set numbers and code in Source Code Pro with tabular figures.
+- **Do** set numbers in the data face (`font-data`) with tabular figures, and code in Source Code Pro (`font-mono`).
 - **Do** copy markup from `ai/components.json` and run `signal-design check --a11y` on the result.
 
 ### Don't:

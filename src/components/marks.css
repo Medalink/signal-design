@@ -155,7 +155,7 @@
   .sd-word-time {
     margin-inline-end: 0.5em;
     color: var(--sd-fg-muted);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
     font-size: var(--text-3xs);
     font-variant-numeric: tabular-nums;
     user-select: none;
@@ -222,7 +222,7 @@
     display: inline-block;
     margin-inline-start: 0.25em;
     color: var(--sd-fg-muted);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
     font-size: var(--text-3xs);
     font-variant-numeric: tabular-nums;
     line-height: 1;

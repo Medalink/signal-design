@@ -832,7 +832,7 @@ export function AccountScreen({
           }
         >
           <div className="flex flex-wrap items-center gap-2 bg-tone-1 px-3 py-2.5 text-sm">
-            <span className="sd-badge font-mono text-3xs" data-tone={toneOf(colorMap.chapter)}>
+            <span className="sd-badge font-data tabular-nums text-3xs" data-tone={toneOf(colorMap.chapter)}>
               C1
             </span>
             <span data-tone={toneOf(colorMap.book)} className={toneOf(colorMap.book) ? "font-medium text-(--tone)" : "font-medium text-fg"}>

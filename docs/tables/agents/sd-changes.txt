@@ -1,0 +1,4 @@
+order: 733
+row: Data
+
+`sd-changes` of `sd-change` rows (a decision log: `sd-change-at`, `-who`, `-what` as subject, old value in `<s>` and new value, `-why`)

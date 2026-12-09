@@ -344,7 +344,7 @@ function DocumentHeader({ work, scene, tree, onSelectScene, onUpdateCheck, onOpe
     <header className="flex min-h-12 shrink-0 items-center gap-3 bg-tone-1 px-3 py-2 shadow-(--sd-edge-below)" data-landmark="document-app-bar">
       {leading}
       <nav aria-label="Document location" className="flex min-w-0 flex-1 items-center gap-1">
-        <span className="sd-badge me-1 shrink-0 font-mono text-3xs">
+        <span className="sd-badge me-1 shrink-0 font-data tabular-nums text-3xs">
           {sceneMonogram(scene)}
         </span>
         {levels.length > 0 ? (

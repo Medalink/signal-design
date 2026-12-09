@@ -1,4 +1,4 @@
 order: 170
 row: Lists and rows
 
-`sd-row`
+`sd-row` (`data-wrap` wraps a long title instead of cutting it; `data-alert` washes the row and pings its dot)

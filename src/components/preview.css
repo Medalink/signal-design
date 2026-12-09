@@ -1,0 +1,79 @@
+@layer components {
+  /**
+   * Preview: what a hover card holds when it reports a state. A tone edge on
+   * top, a title with a badge, rows of label and value, and a closing line.
+   *
+   *   <div class="sd-hovercard sd-preview" data-tone="success" role="tooltip">
+   *     <div class="sd-preview-head"><p class="sd-preview-title">Lander</p><span class="sd-badge" data-tone="success">Running</span></div>
+   *     <p>Batch 412 is in e2e on heron.</p>
+   *     <div class="sd-preview-rows"><div><span>Batch 411</span><b data-tone="danger">Failed at build</b></div></div>
+   *     <p class="sd-preview-foot">Opens the lander</p>
+   *   </div>
+   */
+  .sd-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: min(17rem, calc(100vw - 16px));
+    max-width: min(24rem, calc(100vw - 16px));
+    padding: 16px 16px 14px;
+    border-block-start: 2px solid var(--tone, var(--sd-line-strong));
+    font-variant-numeric: tabular-nums;
+  }
+  .sd-preview[hidden] {
+    display: none;
+  }
+  .sd-hovercard.sd-preview > * {
+    margin: 0;
+  }
+  .sd-preview-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sd-preview-title {
+    margin: 0;
+    color: var(--sd-fg);
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.35;
+  }
+  .sd-preview-rows {
+    display: grid;
+    gap: 4px;
+  }
+  .sd-preview-rows > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .sd-preview-rows > div[data-bar] {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr) 3.75rem;
+    align-items: center;
+    gap: 10px;
+  }
+  .sd-preview-rows > div[data-bar] > .sd-shares {
+    min-width: 0;
+  }
+  .sd-preview-rows > div > span:first-child {
+    color: var(--sd-fg-subtle);
+  }
+  .sd-preview-rows > div > b {
+    color: var(--sd-fg);
+    font-weight: var(--font-weight-medium);
+    text-align: end;
+  }
+  .sd-preview-rows > div > :is(span:first-child, b)[data-tone] {
+    color: var(--tone);
+    font-weight: var(--font-weight-medium);
+  }
+  .sd-preview-foot {
+    padding-block-start: 2px;
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-2xs);
+  }
+}

@@ -1,0 +1,4 @@
+order: 701
+row: Data
+
+`sd-meter-row` (a name, an `sd-meter` and its reading on one line; `data-tone` colors the reading)

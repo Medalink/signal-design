@@ -165,7 +165,8 @@
 /* Semantic roles as utilities. inline = the utility reads the live variable. */
 @theme inline {
   --font-sans: var(--sd-font-sans); /* text; follows [data-font] */
-  --font-mono: var(--sd-font-mono); /* code, charts, numbers */
+  --font-mono: var(--sd-font-mono);
+  --font-data: var(--sd-font-data);
   --font-reading: var(--sd-font-reading); /* long-form prose */
   --color-canvas: var(--sd-canvas); /* page background */
   --color-surface: var(--sd-surface); /* wells, inputs, media frames */
@@ -528,6 +529,7 @@
   --sd-font-reading: "Literata", "Literata Fallback: Georgia", "Literata Fallback: Times New Roman", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
   --sd-font-geist: "Geist", "Geist Fallback", var(--sd-font-system);
   --sd-font-sans: var(--sd-font-geist);
+  --sd-font-data: var(--sd-font-sans);
 }
 @media (max-width: 40rem) {
   :root {
@@ -548,10 +550,12 @@
 [data-font="source-code-pro"] {
   --sd-font-sans: "Source Code Pro Text", "Source Code Pro Fallback", var(--sd-font-system);
 }
-/* font-family inherits as a resolved value, so a subtree restates it.
+/** font-family inherits as a resolved value, so a subtree restates it, and
+   the data face with it: numbers follow the text face a subtree picks.
    Base layer and zero specificity, so code, font-mono and app CSS still win. */
 @layer base {
   :where([data-font]) {
+    --sd-font-data: var(--sd-font-sans);
     font-family: var(--sd-font-sans);
   }
 }

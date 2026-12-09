@@ -28,6 +28,7 @@
   .sd-weighted,
   .sd-schedule,
   .sd-flow,
+  .sd-heatgrid,
   .sd-checklist,
   .sd-machine,
   .sd-machine-chain,
@@ -109,6 +110,7 @@
   .sd-weighted:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
   .sd-schedule:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
   .sd-flow:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
+  .sd-heatgrid:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
   .sd-checklist:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
   .sd-machine:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
   .sd-machine-chain:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
@@ -166,6 +168,7 @@
   .sd-weighted:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="paper"], [data-theme="paper"] *, [data-theme="light"], [data-theme="light"] *),
   .sd-schedule:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="paper"], [data-theme="paper"] *, [data-theme="light"], [data-theme="light"] *),
   .sd-flow:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="paper"], [data-theme="paper"] *, [data-theme="light"], [data-theme="light"] *),
+  .sd-heatgrid:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="paper"], [data-theme="paper"] *, [data-theme="light"], [data-theme="light"] *),
   .sd-checklist:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="paper"], [data-theme="paper"] *, [data-theme="light"], [data-theme="light"] *),
   .sd-machine:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="paper"], [data-theme="paper"] *, [data-theme="light"], [data-theme="light"] *),
   .sd-machine-chain:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="paper"], [data-theme="paper"] *, [data-theme="light"], [data-theme="light"] *) {
@@ -208,6 +211,7 @@
     .sd-weighted:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="auto"], [data-theme="auto"] *),
     .sd-schedule:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="auto"], [data-theme="auto"] *),
     .sd-flow:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="auto"], [data-theme="auto"] *),
+    .sd-heatgrid:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="auto"], [data-theme="auto"] *),
     .sd-checklist:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="auto"], [data-theme="auto"] *),
     .sd-machine:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="auto"], [data-theme="auto"] *),
     .sd-machine-chain:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="auto"], [data-theme="auto"] *) {
@@ -377,7 +381,7 @@
     bottom: calc(var(--at, 0) * var(--pitch));
     transform: translateY(50%);
     color: var(--sd-chart-tick);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
     font-size: var(--text-3xs);
     font-variant-numeric: tabular-nums;
     line-height: 1;
@@ -441,7 +445,7 @@
     grid-auto-columns: minmax(0, 1fr);
     gap: var(--col-gap, 8px);
     color: var(--sd-chart-tick);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
     font-size: var(--text-3xs);
     text-align: center;
   }
@@ -564,9 +568,10 @@
     }
   }
 
-  /*
-   * Meter (bullet): a value bar on a track, a target tick and optional
-   * threshold ticks, all from custom properties (0–100).
+  /**
+   * Meter (bullet): a value bar on a track, an optional target tick and
+   * optional threshold ticks, all from custom properties (0–100). The target
+   * tick draws only when --target is set.
    *   <div class="sd-meter" style="--value: 72; --target: 85; --warn: 80; --crit: 95"></div>
    * data-tone colors the value; past --crit it turns critical on its own
    * when you set data-over.
@@ -592,8 +597,8 @@
     position: absolute;
     top: -5px;
     bottom: -5px;
-    left: calc(var(--target, -10) * 1%);
-    width: 2px;
+    left: calc(var(--target, 0) * 1%);
+    width: clamp(0px, (var(--target, -1) + 1) * 2px, 2px);
     background: var(--sd-fg);
   }
   .sd-meter > i {

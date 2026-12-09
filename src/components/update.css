@@ -82,7 +82,8 @@
   .sd-update-facts {
     flex: none;
     color: var(--sd-fg-muted);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
   }
   .sd-update-text {
     flex: 1 1 12rem;

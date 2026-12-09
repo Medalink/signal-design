@@ -1,0 +1,108 @@
+@layer components {
+  /**
+   * Breakout: the detail of one thing, opened from the part that was pressed
+   * and stacked under the board it came from. The newest sits first.
+   *
+   *   <section class="sd-breakout" data-tone="warning" aria-labelledby="b-h">
+   *     <header class="sd-breakout-head">
+   *       <div><h3 class="sd-breakout-title" id="b-h">heron</h3><p class="sd-breakout-meta"><span>builder</span><span>open</span></p></div>
+   *       <button class="sd-btn sd-btn-ghost sd-btn-sm" type="button">Close</button>
+   *     </header>
+   *     <dl class="sd-breakout-facts"><div><dt>Slots</dt><dd>3 of 3</dd></div></dl>
+   *     <div class="sd-breakout-actions">…</div>
+   *     <figure class="sd-schedule">…</figure>
+   *   </section>
+   */
+  .sd-breakouts {
+    display: grid;
+    gap: var(--sd-space-block);
+    min-width: 0;
+  }
+  .sd-breakouts:empty {
+    display: none;
+  }
+  .sd-breakout {
+    display: grid;
+    gap: var(--sd-space-block);
+    min-width: 0;
+    padding: 22px;
+    border-top: 2px solid var(--tone, var(--sd-fg));
+    background: var(--sd-card);
+    box-shadow: var(--sd-shadow-1);
+    transition:
+      opacity var(--sd-motion-enter) var(--sd-ease-enter),
+      translate var(--sd-motion-enter) var(--sd-ease-enter);
+    @starting-style {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+  .sd-breakout-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  .sd-breakout-head > div {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .sd-breakout-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.4;
+  }
+  .sd-breakout-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin: 0;
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-2xs);
+  }
+  .sd-breakout-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+    gap: 14px 28px;
+    margin: 0;
+  }
+  .sd-breakout-facts > div {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-width: 0;
+  }
+  .sd-breakout-facts dt {
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-2xs);
+    font-weight: 500;
+  }
+  .sd-breakout-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .sd-breakout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  @media (max-width: 40rem) {
+    .sd-breakout {
+      padding: 16px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sd-breakout {
+      transition: none;
+    }
+  }
+}

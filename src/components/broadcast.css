@@ -77,7 +77,8 @@
     display: flex;
     align-items: center;
     gap: calc(var(--sd-u) * 18);
-    font: var(--font-weight-medium) calc(var(--sd-u) * 26) / 1 var(--sd-font-mono);
+    font: var(--font-weight-medium) calc(var(--sd-u) * 26) / 1 var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     color: var(--sd-fg-muted);
   }
   .sd-scene-title {
@@ -94,13 +95,14 @@
     display: flex;
     align-items: baseline;
     gap: calc(var(--sd-u) * 28);
-    font: var(--font-weight-semibold) calc(var(--sd-u) * 96) / 1 var(--sd-font-mono);
+    font: var(--font-weight-semibold) calc(var(--sd-u) * 96) / 1 var(--sd-font-data);
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
   }
   .sd-scene-count > small,
   .sd-scene-label-kind {
-    font: var(--font-weight-medium) calc(var(--sd-u) * 22) / 1 var(--sd-font-mono);
+    font: var(--font-weight-medium) calc(var(--sd-u) * 22) / 1 var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     color: var(--sd-fg-faint);
   }
   .sd-scene-line {
@@ -143,7 +145,8 @@
     margin-inline-start: auto;
     display: flex;
     gap: calc(var(--sd-u) * 40);
-    font: calc(var(--sd-u) * 22) / 1 var(--sd-font-mono);
+    font: calc(var(--sd-u) * 22) / 1 var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     color: var(--sd-fg-muted);
     white-space: nowrap;
   }
@@ -206,7 +209,8 @@
     align-items: center;
     padding: calc(var(--sd-u) * 12) calc(var(--sd-u) * 18);
     background: var(--sd-tone-0);
-    font: var(--font-weight-medium) calc(var(--sd-u) * 22) / 1 var(--sd-font-mono);
+    font: var(--font-weight-medium) calc(var(--sd-u) * 22) / 1 var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
   }
   .sd-cam-tag > :last-child {
     display: flex;
@@ -230,7 +234,8 @@
   .sd-scene-goal-head {
     display: flex;
     justify-content: space-between;
-    font: var(--font-weight-medium) calc(var(--sd-u) * 20) / 1 var(--sd-font-mono);
+    font: var(--font-weight-medium) calc(var(--sd-u) * 20) / 1 var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     color: var(--sd-fg-faint);
   }
   .sd-scene-goal-head b {
@@ -283,7 +288,8 @@
   }
   .sd-credits-roll h3 {
     margin: 0 0 calc(var(--sd-u) * 6);
-    font: var(--font-weight-medium) calc(var(--sd-u) * 22) / 1 var(--sd-font-mono);
+    font: var(--font-weight-medium) calc(var(--sd-u) * 22) / 1 var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     color: var(--tone, var(--sd-fg-muted));
   }
 
@@ -318,7 +324,8 @@
     padding: calc(var(--sd-u) * 26) calc(var(--sd-u) * 40) calc(var(--sd-u) * 30);
   }
   .sd-stream-alert-kind {
-    font: var(--font-weight-medium) calc(var(--sd-u) * 22) / 1 var(--sd-font-mono);
+    font: var(--font-weight-medium) calc(var(--sd-u) * 22) / 1 var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     color: var(--tone, var(--sd-fg-muted));
   }
   .sd-stream-alert-name {
@@ -328,7 +335,8 @@
     letter-spacing: -0.02em;
   }
   .sd-stream-alert-detail {
-    font: calc(var(--sd-u) * 26) / 1.3 var(--sd-font-mono);
+    font: calc(var(--sd-u) * 26) / 1.3 var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     color: var(--sd-fg-muted);
   }
   .sd-stream-alert[data-size="big"] {

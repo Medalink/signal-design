@@ -344,7 +344,7 @@
   .doc-nav-total {
     margin-inline-start: auto;
     color: var(--sd-fg-subtle);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
     font-size: var(--text-2xs);
     font-weight: 400;
   }
@@ -425,7 +425,7 @@
   .doc-release-ver {
     margin-inline-start: auto;
     color: var(--sd-fg-subtle);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
     font-size: var(--text-2xs);
     font-weight: 400;
   }

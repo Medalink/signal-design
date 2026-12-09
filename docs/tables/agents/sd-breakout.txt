@@ -1,0 +1,4 @@
+order: 732
+row: Data
+
+`sd-breakout` in `sd-breakouts` (the detail of what was pressed, stacked newest first: `sd-breakout-head` with `-title` and `-meta`, `sd-breakout-facts`, `sd-breakout-actions`, then a figure)

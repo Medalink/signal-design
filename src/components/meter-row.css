@@ -1,0 +1,27 @@
+@layer components {
+  /**
+   * Meter row: a name, a meter and its reading on one line.
+   *
+   *   <div class="sd-meter-row"><span>CPU</span><div class="sd-meter" …></div><b>47%</b></div>
+   */
+  .sd-meter-row {
+    display: grid;
+    grid-template-columns: minmax(3.25rem, auto) minmax(3rem, 1fr) minmax(3.25rem, auto);
+    align-items: center;
+    gap: 10px;
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-2xs);
+  }
+  .sd-meter-row > b {
+    color: var(--sd-fg);
+    font-family: var(--sd-font-data);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+
+  .sd-meter-row[data-tone] > b {
+    color: color-mix(in srgb, var(--tone) 70%, var(--sd-fg));
+  }
+}

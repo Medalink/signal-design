@@ -126,7 +126,7 @@ const esc = (value) => String(value).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt
 function row(link, cumMs, action) {
   return `<div class="atlas-link">
     <span class="atlas-link-name">${esc(link.name)}</span>
-    <span class="atlas-link-ms font-mono">${cumMs.toFixed(1)} ms</span>
+    <span class="atlas-link-ms font-data tabular-nums">${cumMs.toFixed(1)} ms</span>
     ${action}
   </div>`;
 }

@@ -1,0 +1,669 @@
+/**
+ * Heat grid: rows by columns, with one square per item in every cell. For a
+ * crowd that has to stay countable: 50 agents over a dozen places, hosts over
+ * regions, requests over routes. A square's color is its status and its
+ * brightness is --v (0 to 1), so the busiest items are the brightest.
+ *
+ *   <figure class="sd-heatgrid" data-chart-theme="spectrum" style="--cols: 3" aria-labelledby="hg-h">
+ *     <div class="sd-heatgrid-head">
+ *       <span class="sd-label sd-label-strong" id="hg-h">Where every agent is now</span>
+ *       <div class="sd-heatgrid-key">
+ *         <span data-status="running"><i style="--v: .2"></i><i style="--v: .6"></i><i style="--v: 1"></i>Working</span>
+ *         <span data-status="waiting"><i></i>Waiting</span>
+ *       </div>
+ *     </div>
+ *     <div class="sd-heatgrid-board" role="table">
+ *       <div class="sd-heatgrid-cols" role="row">
+ *         <span class="sd-heatgrid-corner" role="columnheader">Run</span>
+ *         <button class="sd-heatgrid-col" role="columnheader" data-group="Owned">
+ *           <b>heron</b>
+ *           <span class="sd-heatgrid-load"><b>2</b> / 3</span>
+ *           <span data-tone="warning">7 waiting</span>
+ *           <span class="sd-heatgrid-slots" aria-hidden="true"><i></i><i></i><i data-slot="free"></i></span>
+ *           <span class="sd-heatmap" style="--cols: 12">…</span>
+ *         </button>
+ *         …
+ *         <span class="sd-heatgrid-corner" role="columnheader">Landed</span>
+ *       </div>
+ *       <div class="sd-heatgrid-row" role="row">
+ *         <button class="sd-heatgrid-name" role="rowheader"><b>parley · video rooms</b><span>42 agents</span></button>
+ *         <div class="sd-heatgrid-cell" role="cell" data-label="heron">
+ *           <button class="sd-heatgrid-unit" data-status="running" style="--v: .8" aria-label="a14: clippy, 4 min"></button>
+ *           <button class="sd-heatgrid-unit" data-status="waiting" aria-label="a09: waits for a slot"></button>
+ *         </div>
+ *         …
+ *         <div class="sd-heatgrid-end" role="cell"><b>63</b><span>of 180</span></div>
+ *       </div>
+ *     </div>
+ *   </figure>
+ *
+ * Statuses are the flow's: running, waiting, failed, queued, done. data-status
+ * on a square sets its color; waiting and queued squares are hollow.
+ * data-group on a column head starts a group and prints its name above the
+ * head, and a .sd-heatmap strip in a head shows that column over time. A
+ * column is never narrower than the longest word in its head.
+ * A head shows load against a limit with .sd-heatgrid-load ("<b>2</b> / 3")
+ * and .sd-heatgrid-slots, one small square for each place under the limit:
+ * plain is in use, data-slot="free" is open, data-slot="closed" exists but
+ * cannot be used now. data-limit="theoretical" on the slots dashes the free
+ * ones: a limit nobody has reached yet. --slot sizes them. The same squares
+ * work in the key. A head's name and figure sit at its top and its slots and
+ * strip at its bottom, so both line up across columns.
+ * --tracks replaces the equal columns ("2fr 1fr 1fr"), --name-w and
+ * --end-w size the first and last column, --unit sizes a square. A square
+ * that is a button or a link is never under 22px (--unit-min), so with the
+ * 2px gap every press area is 24px, on a touch screen too. data-beat on
+ * a square flashes it once (it just did something). A head, a row name or a
+ * square can be a button; aria-expanded="true" marks the one that is open.
+ * In a container narrower than 60rem the grid stacks: column heads become a
+ * wrapping list, each row lists only its filled cells, and each of those
+ * prints its data-label when it has one.
+ *
+ * Lanes layout, for load against limits: .sd-heatgrid-lanes holds
+ * .sd-heatgrid-stage groups (a label, then a div of lanes) in the order work
+ * moves through them. A .sd-heatgrid-lane is a name (.sd-heatgrid-lane-name,
+ * a button or a link, with .sd-heatgrid-load), a .sd-heatgrid-pool with one
+ * square for every slot the lane has, and a .sd-heatgrid-wait (a line of
+ * counts, then a .sd-heatgrid-queue of squares) for what stands outside the
+ * limit; it never makes its lane wider. In a pool a .sd-heatgrid-unit is work in a slot, a plain
+ * <i> is a slot something else holds, and data-slot="free" and "closed" are
+ * the empty ones. --cols on a pool sets how many squares wide it is, and
+ * --cols-wide how many in a container of 100rem or more. --fit on the lanes
+ * is the --cols of every pool added up (--fit-wide for --cols-wide): with it
+ * the squares size themselves so the lanes fill the width, less --fit-gaps
+ * for the gaps between lanes.
+ * .sd-heatgrid-set wraps the squares of one group (a run, a project) so they
+ * stay together. data-layout="strips" on the figure turns each lane into one
+ * row and puts a gap between sets. data-color="set" colors squares by --hue
+ * on each one in place of status; failed stays red. data-lit on the figure
+ * dims every square that does not carry data-lit itself. .sd-heatgrid-sets
+ * lists the groups as .sd-heatgrid-entry buttons: a swatch <i>, a name, counts
+ * and a .sd-meter.
+ */
+@layer components {
+  .sd-heatgrid {
+    --unit: var(--unit-min, 16px);
+    display: grid;
+    gap: var(--sd-space-item, 12px);
+    min-width: 0;
+    container-type: inline-size;
+  }
+  .sd-heatgrid-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 20px;
+  }
+  .sd-heatgrid-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-2xs);
+  }
+  .sd-heatgrid-key > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .sd-heatgrid-key > span > i:last-of-type {
+    margin-inline-end: 4px;
+  }
+  .sd-heatgrid-board {
+    display: grid;
+    grid-template-columns:
+      var(--name-w, minmax(12rem, 1.5fr))
+      var(--tracks, repeat(var(--cols, 6), minmax(min-content, 1fr)))
+      var(--end-w, minmax(7rem, auto));
+    min-width: 0;
+  }
+  .sd-heatgrid-cols,
+  .sd-heatgrid-row {
+    display: contents;
+  }
+
+  .sd-heatgrid-corner,
+  .sd-heatgrid-col {
+    display: grid;
+    align-content: end;
+    gap: 1px;
+    min-width: 0;
+    padding: 22px 6px 8px;
+    border-block-end: 2px solid var(--tone, var(--sd-line-strong));
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-2xs);
+    text-align: start;
+  }
+  .sd-heatgrid-corner:first-child {
+    padding-inline-start: 0;
+  }
+  .sd-heatgrid-col {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-inline-start: 1px solid transparent;
+    background: none;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .sd-heatgrid-col > b {
+    color: var(--sd-fg);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .sd-heatgrid-col > .sd-heatgrid-slots {
+    margin-block-start: auto;
+    padding-block-start: 8px;
+  }
+  .sd-heatgrid-corner > b {
+    color: var(--sd-fg);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .sd-heatgrid-load {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sd-heatgrid-load > b {
+    color: var(--sd-fg);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .sd-heatgrid-slots {
+    --slot: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .sd-heatgrid-slots > i {
+    flex: none;
+    width: var(--slot);
+    height: var(--slot);
+    background: var(--sd-chart-accent);
+    transition: background-color 400ms linear;
+  }
+  .sd-heatgrid i[data-slot="free"] {
+    background: none;
+    outline: 1px solid var(--sd-fg-faint);
+    outline-offset: -1px;
+  }
+  .sd-heatgrid-slots[data-limit="theoretical"] > i[data-slot="free"] {
+    outline-style: dashed;
+  }
+  .sd-heatgrid i[data-slot="closed"] {
+    background: repeating-linear-gradient(135deg, var(--sd-fg-faint) 0 1px, transparent 1px 3px);
+    opacity: 0.55;
+  }
+  .sd-heatgrid-col > [data-tone] {
+    color: color-mix(in srgb, var(--tone) 78%, var(--sd-fg));
+  }
+  .sd-heatgrid-col > .sd-heatmap {
+    margin-block-start: 6px;
+  }
+  .sd-heatgrid-col[data-group] {
+    border-inline-start-color: var(--sd-line);
+  }
+  .sd-heatgrid-col[data-group]::before {
+    content: attr(data-group);
+    position: absolute;
+    inset: 0 auto auto 6px;
+    color: var(--sd-fg-faint);
+    font-size: var(--text-2xs);
+    white-space: nowrap;
+  }
+
+  .sd-heatgrid-name {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 10px 12px 10px 0;
+    border-block-end: 1px solid var(--sd-line);
+    background: none;
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-2xs);
+    text-align: start;
+    cursor: pointer;
+  }
+  .sd-heatgrid-name > b {
+    color: var(--sd-fg);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .sd-heatgrid-name > span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+  .sd-heatgrid-name [data-tone] {
+    color: color-mix(in srgb, var(--tone) 78%, var(--sd-fg));
+  }
+  .sd-heatgrid-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 6px;
+    border-block-end: 1px solid var(--sd-line);
+    border-inline-start: 1px solid color-mix(in srgb, var(--sd-line) 55%, transparent);
+  }
+  .sd-heatgrid-end {
+    display: grid;
+    align-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 8px 0 8px 12px;
+    border-block-end: 1px solid var(--sd-line);
+    border-inline-start: 1px solid var(--sd-line);
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-2xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .sd-heatgrid-end > span > b {
+    color: var(--sd-fg);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  @media (hover: hover) {
+    .sd-heatgrid-row:hover > :is(.sd-heatgrid-cell, .sd-heatgrid-name, .sd-heatgrid-end) {
+      background: color-mix(in srgb, var(--sd-fg) 4%, transparent);
+    }
+    :is(.sd-heatgrid-col, .sd-heatgrid-name):hover > b {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+  :is(.sd-heatgrid-col, .sd-heatgrid-name)[aria-expanded="true"] {
+    background: color-mix(in srgb, var(--sd-fg) 7%, transparent);
+  }
+
+  .sd-heatgrid [data-status="done"] { --status: var(--sd-chart-2); }
+  .sd-heatgrid [data-status="running"] { --status: var(--sd-chart-accent); }
+  .sd-heatgrid [data-status="waiting"] { --status: var(--sd-chart-warning); }
+  .sd-heatgrid [data-status="failed"] { --status: var(--sd-chart-critical); }
+  .sd-heatgrid [data-status="queued"] { --status: var(--sd-fg-faint); }
+  .sd-heatgrid-unit,
+  .sd-heatgrid-key i {
+    flex: none;
+    width: var(--unit);
+    height: var(--unit);
+    padding: 0;
+    border: 0;
+    background: color-mix(in srgb, var(--status, var(--sd-fg-faint)) calc(14% + var(--v, 1) * 86%), transparent);
+  }
+  .sd-heatgrid:has(:is(button, a).sd-heatgrid-unit) {
+    --unit-min: 22px;
+  }
+  .sd-heatgrid-unit {
+    position: relative;
+    cursor: pointer;
+    transition: background-color 600ms linear;
+  }
+  .sd-heatgrid-unit::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+  }
+  :is(.sd-heatgrid-unit, .sd-heatgrid-key i):is([data-status="waiting"], [data-status="queued"]),
+  :is([data-status="waiting"], [data-status="queued"]) > .sd-heatgrid-key i,
+  .sd-heatgrid-key > :is([data-status="waiting"], [data-status="queued"]) > i {
+    background: color-mix(in srgb, var(--status) 14%, transparent);
+    outline: 1px solid var(--status);
+    outline-offset: -1px;
+  }
+  .sd-heatgrid-unit[data-status="failed"] {
+    background: var(--status);
+  }
+  .sd-heatgrid-unit:focus-visible,
+  .sd-heatgrid-unit[aria-expanded="true"] {
+    outline: 2px solid var(--sd-fg);
+    outline-offset: 1px;
+    z-index: 1;
+  }
+  @media (hover: hover) {
+    .sd-heatgrid-unit:hover {
+      outline: 2px solid var(--sd-fg);
+      outline-offset: 1px;
+      z-index: 1;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sd-heatgrid-unit[data-beat] {
+      animation: sd-heatgrid-beat 700ms var(--ease-out, ease-out) 1;
+    }
+    .sd-heatgrid-unit[data-status="failed"] {
+      animation: sd-heatgrid-alarm 1.2s var(--ease-in-out, ease-in-out) infinite alternate;
+    }
+    .sd-heatgrid-unit[data-new] {
+      animation: sd-heatgrid-arrive 420ms var(--ease-out, ease-out) 1;
+    }
+  }
+  @keyframes sd-heatgrid-beat {
+    from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--status) 55%, transparent); }
+    to { box-shadow: 0 0 0 0 transparent; }
+  }
+  @keyframes sd-heatgrid-alarm {
+    from { box-shadow: 0 0 0 0 transparent; }
+    to { box-shadow: 0 0 0 3px color-mix(in srgb, var(--status) 45%, transparent); }
+  }
+  @keyframes sd-heatgrid-arrive {
+    from { scale: 0.2; opacity: 0; }
+  }
+
+  .sd-heatgrid-lanes {
+    --unit: clamp(var(--unit-min, 16px), 1.5cqi, 24px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 20px 22px;
+  }
+  @container (min-width: 60rem) {
+    .sd-heatgrid-lanes[style*="--fit"] {
+      --unit: clamp(var(--unit-min, 16px), calc((100cqi - var(--fit-gaps, 12rem)) / var(--fit) - 2px), 44px);
+      justify-content: space-between;
+    }
+  }
+  @container (min-width: 100rem) {
+    .sd-heatgrid-lanes[style*="--fit-wide"] {
+      --unit: clamp(var(--unit-min, 16px), calc((100cqi - var(--fit-gaps, 12rem)) / var(--fit-wide) - 2px), 44px);
+    }
+  }
+  .sd-heatgrid-stage {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .sd-heatgrid-stage > span {
+    color: var(--sd-fg-faint);
+    font-size: var(--text-2xs);
+  }
+  .sd-heatgrid-stage > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 14px 12px;
+  }
+  .sd-heatgrid-lane {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 6px;
+    min-width: 4.5rem;
+    padding-block-start: 8px;
+    border-block-start: 2px solid var(--tone, var(--sd-line-strong));
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-2xs);
+  }
+  .sd-heatgrid-lane-name {
+    display: grid;
+    gap: 1px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .sd-heatgrid-lane-name > b {
+    color: var(--sd-fg);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .sd-heatgrid-lane-name:focus-visible > b,
+  .sd-heatgrid-lane-name[aria-expanded="true"] > b {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media (hover: hover) {
+    .sd-heatgrid-lane-name:hover > b {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+  @media (pointer: coarse) {
+    .sd-heatgrid-lane-name {
+      min-inline-size: var(--sd-hit, 44px);
+    }
+  }
+  .sd-heatgrid-pool {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 4), var(--unit));
+    gap: 2px;
+  }
+  @container (min-width: 100rem) {
+    .sd-heatgrid-pool {
+      grid-template-columns: repeat(var(--cols-wide, var(--cols, 4)), var(--unit));
+    }
+  }
+  .sd-heatgrid-queue {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .sd-heatgrid-set {
+    display: contents;
+  }
+  .sd-heatgrid-pool > i {
+    width: var(--unit);
+    height: var(--unit);
+    background: color-mix(in srgb, var(--sd-fg-subtle) 55%, transparent);
+  }
+  .sd-heatgrid-wait {
+    display: grid;
+    gap: 4px;
+    inline-size: 0;
+    min-inline-size: 100%;
+  }
+  .sd-heatgrid-wait > span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    white-space: nowrap;
+  }
+  .sd-heatgrid-wait > [data-tone] {
+    color: color-mix(in srgb, var(--tone) 78%, var(--sd-fg));
+  }
+  .sd-heatgrid[data-color="set"] :is(.sd-heatgrid-unit, .sd-heatgrid-entry > i):not([data-status="failed"]) {
+    --status: var(--hue, var(--sd-fg-faint));
+  }
+  .sd-heatgrid[data-lit] .sd-heatgrid-unit:not([data-lit]) {
+    opacity: 0.22;
+  }
+  .sd-heatgrid-unit {
+    transition:
+      background-color 600ms linear,
+      opacity var(--sd-motion-fast, 150ms) linear;
+  }
+
+  .sd-heatgrid[data-layout="strips"] .sd-heatgrid-lanes {
+    --unit: clamp(var(--unit-min, 14px), 1.25cqi, 20px);
+    display: grid;
+    gap: 0;
+  }
+  .sd-heatgrid[data-layout="strips"] .sd-heatgrid-stage {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: start;
+    padding-block: 8px;
+    border-block-start: 1px solid var(--sd-line);
+  }
+  .sd-heatgrid[data-layout="strips"] .sd-heatgrid-stage > span {
+    padding-block-start: 3px;
+  }
+  .sd-heatgrid[data-layout="strips"] .sd-heatgrid-stage > div {
+    display: grid;
+    gap: 8px;
+  }
+  .sd-heatgrid[data-layout="strips"] .sd-heatgrid-lane {
+    grid-template-columns: 9.5rem minmax(0, auto) minmax(0, auto);
+    justify-content: start;
+    align-items: center;
+    gap: 4px 14px;
+    padding: 0 0 0 8px;
+    border-block-start: 0;
+    border-inline-start: 2px solid var(--tone, var(--sd-line-strong));
+  }
+  .sd-heatgrid[data-layout="strips"] .sd-heatgrid-lane-name {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .sd-heatgrid[data-layout="strips"] :is(.sd-heatgrid-pool, .sd-heatgrid-queue) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sd-heatgrid[data-layout="strips"] .sd-heatgrid-set {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-inline-end: 5px;
+  }
+  .sd-heatgrid[data-layout="strips"] .sd-heatgrid-wait {
+    inline-size: auto;
+    min-inline-size: 0;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sd-heatgrid-sets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+    gap: 0 28px;
+  }
+  .sd-heatgrid-entry {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 4rem;
+    align-items: center;
+    gap: 2px 0;
+    padding: 7px 6px 8px 0;
+    border: 0;
+    border-block-start: 1px solid var(--sd-line);
+    background: none;
+    color: var(--sd-fg-subtle);
+    font: inherit;
+    font-size: var(--text-2xs);
+    text-align: start;
+    cursor: pointer;
+  }
+  .sd-heatgrid-entry > i {
+    grid-area: 1 / 1;
+    width: 10px;
+    height: 10px;
+    margin-inline-end: 8px;
+    background: var(--status, var(--sd-fg-faint));
+  }
+  .sd-heatgrid:not([data-color="set"]) .sd-heatgrid-entry > i {
+    display: none;
+  }
+  .sd-heatgrid-entry > b {
+    grid-area: 1 / 2 / 2 / 4;
+    color: var(--sd-fg);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .sd-heatgrid-entry > span:not(.sd-meter) {
+    grid-area: 2 / 2;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sd-heatgrid-entry > .sd-meter {
+    grid-area: 2 / 3;
+  }
+  .sd-heatgrid-entry [data-tone] {
+    color: color-mix(in srgb, var(--tone) 78%, var(--sd-fg));
+  }
+  .sd-heatgrid-entry:is(:focus-visible, [aria-expanded="true"], [data-lit]) {
+    background: color-mix(in srgb, var(--sd-fg) 7%, transparent);
+  }
+  @media (hover: hover) {
+    .sd-heatgrid-entry:hover {
+      background: color-mix(in srgb, var(--sd-fg) 7%, transparent);
+    }
+  }
+
+  @container (max-width: 60rem) {
+    .sd-heatgrid-board {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sd-heatgrid-cols {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-block-end: 10px;
+      border-block-end: 1px solid var(--sd-line-strong);
+    }
+    .sd-heatgrid-corner {
+      display: none;
+    }
+    .sd-heatgrid-col {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--sd-line);
+      border-inline-start: 3px solid var(--tone, var(--sd-line-strong));
+    }
+    .sd-heatgrid-col[data-group] {
+      border-inline-start-color: var(--tone, var(--sd-line-strong));
+    }
+    .sd-heatgrid-col[data-group]::before {
+      position: static;
+    }
+    .sd-heatgrid-col > .sd-heatgrid-slots {
+      flex: 1 1 100%;
+      margin: 0;
+      padding: 0;
+    }
+    .sd-heatgrid-col > .sd-heatmap {
+      margin: 0;
+    }
+    .sd-heatgrid-row {
+      display: grid;
+      gap: 6px;
+      padding-block: 12px;
+      border-block-end: 1px solid var(--sd-line);
+    }
+    .sd-heatgrid-name,
+    .sd-heatgrid-cell,
+    .sd-heatgrid-end {
+      padding: 0;
+      border: 0;
+      min-height: 0;
+    }
+    .sd-heatgrid-cell:empty {
+      display: none;
+    }
+    .sd-heatgrid-cell {
+      align-items: center;
+      gap: 4px;
+    }
+    .sd-heatgrid-cell[data-label]::before {
+      content: attr(data-label);
+      flex: none;
+      inline-size: 8.5rem;
+      color: var(--sd-fg-subtle);
+      font-size: var(--text-2xs);
+    }
+    .sd-heatgrid-end {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
+    }
+    .sd-heatgrid-end > .sd-meter {
+      flex: 1 1 5rem;
+      max-inline-size: 9rem;
+    }
+  }
+}

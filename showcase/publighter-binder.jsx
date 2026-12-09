@@ -285,7 +285,7 @@ function SceneRow({ scene, ctx }) {
         >
           <span className="flex w-full min-w-0 items-center gap-2">
             <span className="flex min-w-0 flex-1 items-center gap-1.5">
-              <span className="sd-badge shrink-0 font-mono text-3xs">
+              <span className="sd-badge shrink-0 font-data tabular-nums text-3xs">
                 {sceneMonogram(scene)}
               </span>
               <span className="min-w-0 truncate text-2xs text-fg-subtle">

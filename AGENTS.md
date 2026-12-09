@@ -135,12 +135,13 @@ render it; feed levels through the `Decor` ref's `level()`.
    Never hard-code a hex value; themes would break.
 5. **Two faces, three weights, plus one face to read.** One text face in regular (400, text),
    medium (500, labels and controls) and semibold (600, headings and titles, tracked tight:
-   `--tracking-display` on display sizes, `--tracking-tight` on titles); Source Code Pro (bundled) for code.
+   `--tracking-display` on display sizes, `--tracking-tight` on titles); numbers, times and counts in the same face with
+   tabular figures (`font-data`, `--sd-font-data`); Source Code Pro (bundled) for code only.
    Labels, table heads, nav links and badges are written in sentence case and shown as written:
    no `uppercase` and no wide tracking, except on a wordmark.
    The text face is Geist Sans unless the font picker swaps it, for example for the system UI font
-   (SF Pro; Segoe UI Variable on Windows 11, Segoe UI before it) (see Fonts). Set families through `font-sans` / `font-mono`
-   or `var(--sd-font-sans)` / `var(--sd-font-mono)`, never by name. No other weights, and no bold.
+   (SF Pro; Segoe UI Variable on Windows 11, Segoe UI before it) (see Fonts). Set families through `font-sans` / `font-data` / `font-mono`
+   or `var(--sd-font-sans)` / `var(--sd-font-data)` / `var(--sd-font-mono)`, never by name. No other weights, and no bold.
    The one exception is prose to be read at length (a manuscript, an article):
    `font-reading` / `var(--sd-font-reading)`, Literata, with real italics and a
    semibold for strong text. Interface text never uses it.
@@ -184,7 +185,7 @@ Any element can carry `data-theme` to theme a subtree. Charts add
 `source-code-pro` (Source Code Pro as the text face). `setFont("leon-sans")`
 loads the face, then switches and remembers it; `<button data-sd-font="leon-sans">`
 does the same on click. Any element can carry `data-font`. Only the text face
-changes: code, charts and the rain stay in `--sd-font-mono`. A framework that
+changes, and numbers and charts follow it through `--sd-font-data`: code and the rain stay in `--sd-font-mono`. A framework that
 renders the choice sets `data-font` itself.
 
 `<Manuscript face="reading">` (or `class="sd-reading"`, or `font-reading`) sets
@@ -256,7 +257,7 @@ it breaks:
 - `shadows`: a blurred shadow that is not an elevation step or an edge shadow
   (`--sd-shadow-1` to `-4`, `--sd-shadow-control`, `--sd-edge-*`). The halo of
   an `sd-glow` passes.
-- `type`: text in a weight other than 400, 500 and 600, or in a family that is not `--sd-font-sans`, `--sd-font-mono` or
+- `type`: text in a weight other than 400, 500 and 600, or in a family that is not `--sd-font-sans`, `--sd-font-data`, `--sd-font-mono` or
   `--sd-font-reading`, or under the size floor: any text under 12px, or a
   nav link, sidebar link, rail item, tab, breadcrumb, menu item, button, field
   or field label under 14px. A key hint, badge, count or avatar inside one

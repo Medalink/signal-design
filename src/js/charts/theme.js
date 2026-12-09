@@ -53,8 +53,7 @@ export function readTheme(el) {
   const band = parseFloat(style.getPropertyValue("--sd-chart-band")) || 0.1;
   const series = ["1", "2", "3", "4", "5", "6"].map((k) => colors[k]);
   const mono = style.getPropertyValue("--sd-chart-dashes").trim() === "on";
-  // Chart text is set in the code face, read from the token like the colors.
-  const font = style.getPropertyValue("--sd-font-mono").trim() || "monospace";
+  const font = style.getPropertyValue("--sd-font-data").trim() || style.getPropertyValue("--sd-font-sans").trim() || "sans-serif";
   return { colors, dashes, band, series, mono, font };
 }
 

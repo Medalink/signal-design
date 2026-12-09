@@ -33,7 +33,7 @@ export default async function checkTimedItems(page, where, fail) {
         const mid = t.top + t.height / 2;
         return mid >= title.top - 1 && mid <= title.top + lineHeight(titles[i]) + 1;
       }),
-      timeMono: times.every((t) => getComputedStyle(t).fontFamily === getComputedStyle(document.documentElement).getPropertyValue("--sd-font-mono").trim() || /mono|Source Code/i.test(getComputedStyle(t).fontFamily)),
+      timeTabular: times.every((t) => getComputedStyle(t).fontVariantNumeric.includes("tabular-nums") && getComputedStyle(t).fontFamily === getComputedStyle(document.body).fontFamily),
       timeSize: times.every((t) => parseFloat(getComputedStyle(t).fontSize) >= 12),
       fillsContainer: rows.every((row) => close(row.getBoundingClientRect().width, inner.width - 2)),
       currentMarked: !!current && getComputedStyle(current).borderInlineStartColor !== "rgba(0, 0, 0, 0)" && getComputedStyle(current).backgroundColor !== "rgba(0, 0, 0, 0)",

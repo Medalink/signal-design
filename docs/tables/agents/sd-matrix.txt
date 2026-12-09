@@ -1,0 +1,4 @@
+order: 734
+row: Data
+
+`sd-matrix` (a rule table with one answer per cell; `data-tone` on a cell washes it)

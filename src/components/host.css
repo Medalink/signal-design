@@ -1,0 +1,130 @@
+@layer components {
+  /**
+   * Host: one machine as a tile. A button or link when it opens something.
+   *
+   *   <button class="sd-host" type="button" data-tone="warning" aria-expanded="false">
+   *     <span class="sd-host-head"><span class="sd-dot"></span><b class="sd-host-name">heron</b><span class="sd-host-role">builder</span></span>
+   *     <span class="sd-host-line"><span class="sd-badge">open</span><span>3 of 3 slots</span><span>93°C</span></span>
+   *     <span class="sd-host-note">CPU at 93°C of a 95°C limit</span>
+   *   </button>
+   *
+   * data-tone colors the top edge, the dot and the note. data-resting marks a
+   * machine that takes no work right now.
+   */
+  .sd-host {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding: 14px 16px;
+    border: 0;
+    border-top: 2px solid transparent;
+    background: var(--sd-card);
+    box-shadow: var(--sd-shadow-1);
+    color: var(--sd-fg);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    transition:
+      background-color var(--sd-motion-fast) var(--ease-out),
+      box-shadow var(--sd-motion-fast) var(--ease-out);
+  }
+  .sd-host[data-tone] {
+    --host-tone: var(--tone);
+    border-top-color: var(--tone);
+  }
+  :where(.sd-host > :not([data-tone])),
+  :where(.sd-breakout > :not([data-tone])) {
+    --tone: initial;
+  }
+  :is(a, button).sd-host {
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    :is(a, button).sd-host:hover {
+      box-shadow: var(--sd-shadow-2);
+    }
+  }
+  .sd-host:focus-visible {
+    outline: 1px solid var(--sd-fg);
+    outline-offset: 2px;
+  }
+  .sd-host:is([aria-expanded="true"], [aria-current]:not([aria-current="false"])) {
+    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
+    border-top-color: var(--host-tone, var(--sd-fg));
+  }
+  .sd-host-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+  .sd-host-name {
+    font-weight: 500;
+  }
+  .sd-host-role {
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-2xs);
+  }
+  .sd-host-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    color: var(--sd-fg-muted);
+    font-size: var(--text-2xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .sd-host-note {
+    color: color-mix(in srgb, var(--host-tone, var(--sd-fg-muted)) 80%, var(--sd-fg));
+    font-size: var(--text-2xs);
+  }
+  .sd-hosts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(var(--min, 16rem), 100%), 1fr));
+    gap: var(--sd-space-item);
+  }
+
+  /**
+   * Host with its own controls: a div tile whose name is the press target,
+   * stretched over the tile, so a switch or a button can sit on it too.
+   *   <div class="sd-host">
+   *     <span class="sd-host-head"><span class="sd-dot"></span><button class="sd-host-press" type="button" aria-expanded="false">Nimbus pods</button></span>
+   *     <label class="sd-check">…</label>
+   *   </div>
+   */
+  .sd-host-press {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--font-weight-medium);
+    text-align: start;
+    cursor: pointer;
+  }
+  .sd-host-press::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .sd-host-press:focus-visible {
+    outline: none;
+  }
+  .sd-host:has(.sd-host-press:focus-visible) {
+    outline: 1px solid var(--sd-fg);
+    outline-offset: 2px;
+  }
+  .sd-host:has(.sd-host-press[aria-expanded="true"]) {
+    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
+    border-top-color: var(--host-tone, var(--sd-fg));
+  }
+  .sd-host:has(.sd-host-press) :is(.sd-check, .sd-btn, .sd-seg, select, a) {
+    position: relative;
+    z-index: 1;
+  }
+}

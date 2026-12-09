@@ -1,0 +1,4 @@
+order: 235
+row: Profile card
+
+`sd-preview` (a state report in an `sd-hovercard`: `sd-preview-head` with `-title` and a badge, `sd-preview-rows`, `sd-preview-foot`, `data-tone`)

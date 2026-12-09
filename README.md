@@ -3,7 +3,7 @@
 A quiet, mono design library with soft depth and soft-cornered controls for Tailwind CSS v4. It works in web apps,
 Tauri apps and plain HTML.
 
-- **Two faces, three weights, and one face to read.** Geist Sans (bundled, OFL) in regular for text, medium for labels and controls and semibold for headings; Source Code Pro (bundled, OFL) for code, charts and numbers. A font picker swaps the text face for the system UI font (SF Pro, Segoe UI), Leon Sans or Source Code Pro. Literata (bundled, OFL) is for prose read at length, such as a manuscript, and never for interface text.
+- **Two faces, three weights, and one face to read.** Geist Sans (bundled, OFL) in regular for text, medium for labels and controls and semibold for headings; numbers, charts and times in the same face with tabular figures; Source Code Pro (bundled, OFL) for code. A font picker swaps the text face for the system UI font (SF Pro, Segoe UI), Leon Sans or Source Code Pro. Literata (bundled, OFL) is for prose read at length, such as a manuscript, and never for interface text.
 - **Radius has roles.** Buttons, pills, text fields, text labels and icon parts are rounded a little, on a three-step scale (2px, 4px and round); cards, menus, dialogs, regions, tables and small marks stay square.
 - **Space groups content.** Groups sit 48px apart; a tile or card holds one thing, and cards do not nest.
 - **Labels read as written.** Sentence case in medium weight, headings in semibold; only a wordmark is in capitals.
@@ -170,8 +170,8 @@ Set `data-theme` on `<html>` or on any element to theme a subtree.
 ## Fonts
 
 The text face is a role, like the colors. Set `data-font` on `<html>` or on any
-element to change it for a subtree. Code stays in Source Code Pro whatever the
-text face is.
+element to change it for a subtree. Numbers, charts and times follow the text
+face. Code stays in Source Code Pro whatever the text face is.
 
 | Font | |
 |---|---|
@@ -191,7 +191,8 @@ Never name a family in your own CSS. Use the tokens, which follow the picker:
 | Token | Tailwind | Is |
 |---|---|---|
 | `--sd-font-sans` | `font-sans` | The current text face |
-| `--sd-font-mono` | `font-mono` | Source Code Pro, for code, charts and numbers |
+| `--sd-font-data` | `font-data` | The text face, for numbers, charts, times and counts; set `tabular-nums` with it |
+| `--sd-font-mono` | `font-mono` | Source Code Pro, for code, commands, keys and hashes |
 | `--sd-font-reading` | `font-reading` | Literata, for prose read at length; `data-font` does not change it |
 | `--sd-font-geist` | | Geist Sans, the default text face |
 | `--sd-font-system` | | The system UI stack every text face falls back to |

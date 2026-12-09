@@ -1,0 +1,57 @@
+/** The doc sections of lib-heatgrid.html: see page-docs/index.js. */
+export default {
+  when: [
+    "A crowd that has to stay countable: 50 agents over a dozen places, hosts over regions, requests over routes. Every item is one square.",
+    "Load against a limit: the lanes layout draws one square for every slot a lane has, so what is in use, what is free and what is closed read at a glance.",
+    "Work that moves: give each square a stable key and it can be moved to its next lane as its item moves.",
+  ],
+  notWhen: [
+    "A value per cell with no items to count: a heatmap does that (see Charts).",
+    "Stages and jobs with edges between them: a flow shows the order (see Flow).",
+    "A handful of machines with their readings: host tiles carry text (see Hosts and breakouts).",
+  ],
+  usage: "&lt;figure class=\"sd-heatgrid\" data-chart-theme=\"spectrum\" aria-labelledby=\"hg-h\"&gt;\n  &lt;div class=\"sd-heatgrid-head\"&gt;&lt;span class=\"sd-label sd-label-strong\" id=\"hg-h\"&gt;Where every agent is now&lt;/span&gt;&lt;/div&gt;\n  &lt;div class=\"sd-heatgrid-lanes\" style=\"--fit: 3; --fit-gaps: 24px\"&gt;\n    &lt;div class=\"sd-heatgrid-stage\" role=\"group\" aria-label=\"Owned\"&gt;&lt;span&gt;Owned&lt;/span&gt;&lt;div&gt;\n      &lt;div class=\"sd-heatgrid-lane\"&gt;\n        &lt;button class=\"sd-heatgrid-lane-name\" type=\"button\"&gt;&lt;b&gt;heron&lt;/b&gt;&lt;span class=\"sd-heatgrid-load\"&gt;&lt;b&gt;2&lt;/b&gt; / 3&lt;/span&gt;&lt;/button&gt;\n        &lt;div class=\"sd-heatgrid-pool\" data-sd-check-ignore=\"target\" style=\"--cols: 3\" role=\"group\" aria-label=\"heron: 2 of 3 slots in use\"&gt;\n          &lt;button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 0.8\" aria-label=\"a14: clippy, 4 min\"&gt;&lt;/button&gt;\n          &lt;i&gt;&lt;/i&gt;\n          &lt;i data-slot=\"free\"&gt;&lt;/i&gt;\n        &lt;/div&gt;\n      &lt;/div&gt;\n    &lt;/div&gt;&lt;/div&gt;\n  &lt;/div&gt;\n&lt;/figure&gt;",
+  api: [
+    { name: "sd-heatgrid", type: "class", desc: "The figure. CSS only; it is its own size container." },
+    { name: "sd-heatgrid-head, sd-heatgrid-key", type: "class", desc: "A title row and a key whose spans take <code>data-status</code> and hold sample squares in <code>i</code>." },
+    { name: "sd-heatgrid-lanes, sd-heatgrid-stage", type: "class", desc: "The lanes layout: groups of lanes, left to right in the order work moves. A stage is a label and a <code>div</code> of lanes." },
+    { name: "sd-heatgrid-lane, sd-heatgrid-lane-name, sd-heatgrid-load", type: "class", desc: "One lane: its name (a button or link) with load over limit as <code>&lt;b&gt;2&lt;/b&gt; / 3</code>. <code>data-tone</code> on the lane colors its top edge." },
+    { name: "sd-heatgrid-pool", type: "class", desc: "One square for every slot the lane has: an <code>sd-heatgrid-unit</code> is work in a slot, a plain <code>i</code> a slot something else holds." },
+    { name: "data-slot", type: "attribute", desc: "<code>free</code> or <code>closed</code> on an <code>i</code> in a pool or the key: an open slot, or one that exists but cannot be used now." },
+    { name: "sd-heatgrid-wait, sd-heatgrid-queue", type: "class", desc: "What stands outside the limit: a line of counts, then the waiting and failed squares. It never makes its lane wider." },
+    { name: "sd-heatgrid-unit", type: "class", desc: "One square. A <code>button</code> when it opens its item; name it with <code>aria-label</code>." },
+    { name: "data-status", type: "attribute", desc: "<code>running</code>, <code>waiting</code>, <code>failed</code>, <code>queued</code> or <code>done</code> on a square or a key entry. Waiting and queued squares are hollow." },
+    { name: "--v", type: "token", def: "1", desc: "0 to 1 on a square: its brightness, so the busiest items are the brightest." },
+    { name: "--cols, --cols-wide", type: "token", desc: "On a pool: how many squares wide it is, and how many in a container of 100rem or more." },
+    { name: "--fit, --fit-wide, --fit-gaps", type: "token", desc: "On the lanes: the <code>--cols</code> of every pool added up, and the room the gaps between lanes take. With them the squares size themselves so the lanes fill the width." },
+    { name: "sd-heatgrid-set", type: "class", desc: "Wraps the squares of one group (a run, a project) so they stay together." },
+    { name: "sd-heatgrid-sets, sd-heatgrid-entry", type: "class", desc: "The groups as a list of buttons: a swatch <code>i</code>, a name, counts and an <code>sd-meter</code>." },
+    { name: "data-layout", type: "attribute", def: "blocks", desc: "<code>strips</code> on the figure turns each lane into one row." },
+    { name: "data-color", type: "attribute", def: "status", desc: "<code>set</code> on the figure colors each square by its <code>--hue</code>; failed stays red." },
+    { name: "data-lit", type: "attribute", desc: "On the figure it dims every square that does not carry <code>data-lit</code> itself: one group lit across all lanes." },
+    { name: "sd-heatgrid-board, sd-heatgrid-cols, sd-heatgrid-row", type: "class", desc: "The rows by columns layout: column heads, then rows of <code>sd-heatgrid-name</code>, <code>sd-heatgrid-cell</code> and <code>sd-heatgrid-end</code>." },
+    { name: "data-beat", type: "attribute", desc: "On a square: flashes it once, for an item that just did something." },
+  ],
+  a11y: [
+    "A square carries no text: give each one an <code>aria-label</code> that says what it is and what it is doing.",
+    "Name each pool with <code>role=\"group\"</code> and an <code>aria-label</code> that states load and limit in words.",
+    "Status is color and shape together: waiting and queued squares are hollow, free slots are outlined and closed slots are hatched.",
+    "A square that is a button is never under 22px, and with the 2px gap every press area is 24px. It keeps that size on a touch screen, because its size is the data: give every item a second way in, such as its group in the list.",
+    "Put <code>data-sd-check-ignore=\"target\"</code> on a pool or queue of button squares, so <code>signal-design check</code> does not ask a square for 44px on a phone.",
+    "<code>sd-heatgrid-sets</code> is a group of buttons: give it <code>role=\"group\"</code> and an <code>aria-label</code>.",
+  ],
+  motion: [
+    "A square's brightness changes over 600ms, so a live grid breathes instead of flickering.",
+    "prefers-reduced-motion stops the flash of <code>data-beat</code>.",
+  ],
+  responsive: [
+    "With <code>--fit</code> the squares grow with the container, up to 44px, and the lanes fill one line when they fit. A square is never under 16px, or 22px when it is a button, and lanes that do not fit wrap.",
+    "Under 60rem the lanes wrap and the rows by columns layout stacks into a list: each row lists only its filled cells, with <code>data-label</code> as the column name.",
+  ],
+  notes: [
+    "Draw every slot of a lane, used or not: the empty squares are what makes the limit visible.",
+    "Keep the squares of one group together with <code>sd-heatgrid-set</code>, in the same order in every lane.",
+    "Use <code>data-color=\"set\"</code> only for a few groups: give the largest ones a <code>--hue</code> from <code>--sd-chart-1</code> to <code>-6</code> and leave the rest grey.",
+  ],
+  related: ["charts", "hosts", "flow", "schedule"],
+};

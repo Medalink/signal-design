@@ -1,0 +1,4 @@
+order: 731
+row: Data
+
+`sd-hosts` of `sd-host` tiles (one machine or lane each: `sd-host-head`, `sd-host-line`, `sd-host-note`, `sd-host-load` with `--v`, `sd-host-heat`; `data-tone`, `data-resting`, `data-alert` pings its dot until the state clears; `sd-host-press` when the tile holds its own controls)

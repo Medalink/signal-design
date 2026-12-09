@@ -1,5 +1,5 @@
 @layer components {
-  /*
+  /**
    * Row: one item in a feed. A square marker, a one-line outcome and a
    * status line under it. Detail lives in an .sd-expand after the row.
    *   <article class="sd-row" data-tone="danger" aria-current="true">
@@ -11,7 +11,9 @@
    *     <div class="sd-row-end">...</div>
    *   </article>
    * States: aria-current = focused (1px fg edge), data-tone="danger" on a
-   * row = high risk (pink edge), data-done = handled (dimmed).
+   * row = high risk (pink edge), data-done = handled (dimmed). data-wrap on
+   * a row lets a long title wrap instead of ending in an ellipsis, and lets
+   * badges sit in the title line.
    */
   .sd-row {
     position: relative;
@@ -40,6 +42,18 @@
     letter-spacing: var(--tracking-tight);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .sd-row[data-wrap] .sd-row-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
   }
   .sd-row-end {
     display: flex;
@@ -799,7 +813,8 @@
   }
   .sd-plot text {
     fill: var(--sd-chart-tick);
-    font-family: var(--font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     font-size: var(--text-2xs);
   }
   .sd-plot .sd-plot-note {

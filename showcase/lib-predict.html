@@ -13,10 +13,10 @@
         <button class="sd-btn" type="button" data-sd-predict>Members</button>
       </div>
       <dl class="sd-kv">
-        <dt>Predicted</dt><dd class="font-mono" id="predict-name">none</dd>
-        <dt>Via</dt><dd class="font-mono" id="predict-via">none</dd>
-        <dt>Arrives in</dt><dd class="font-mono" id="predict-eta">none</dd>
-        <dt>Lead before click</dt><dd class="font-mono" id="predict-lead">none</dd>
+        <dt>Predicted</dt><dd class="font-data tabular-nums" id="predict-name">none</dd>
+        <dt>Via</dt><dd class="font-data tabular-nums" id="predict-via">none</dd>
+        <dt>Arrives in</dt><dd class="font-data tabular-nums" id="predict-eta">none</dd>
+        <dt>Lead before click</dt><dd class="font-data tabular-nums" id="predict-lead">none</dd>
       </dl>
       <p class="demo-usage"><code>data-sd-predict</code> on any element · <code>sd:predict</code> bubbles with <code>{ via, eta }</code> · <code>data-sd-predicted</code> marks the current one · <code>predict(el, fn)</code> returns a disposer</p>
       <script type="text/plain" data-demo-js>
@@ -47,8 +47,8 @@ const stop = predict(button, () => loadSettingsDialog());
         <button class="sd-btn" type="button" data-sd-open="predict-dialog" data-sd-predict="off">Not predicted</button>
       </div>
       <dl class="sd-kv">
-        <dt>Predicted</dt><dd class="font-mono" id="parts-name">none</dd>
-        <dt>Via</dt><dd class="font-mono" id="parts-via">none</dd>
+        <dt>Predicted</dt><dd class="font-data tabular-nums" id="parts-name">none</dd>
+        <dt>Via</dt><dd class="font-data tabular-nums" id="parts-via">none</dd>
       </dl>
       <dialog class="sd-dialog" id="predict-dialog" aria-labelledby="predict-dialog-h">
         <header class="sd-dialog-head"><span id="predict-dialog-h">Settings</span><button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" data-sd-close aria-label="Close">×</button></header>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" data-theme="ink" data-page="control-plane">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Control plane</title>
+  <script>
+    try { const t = localStorage.getItem("sd-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <link rel="stylesheet" href="./app.css">
+  <style>
+    html[data-page="control-plane"] {
+      --sd-font-sans: var(--sd-font-geist);
+      --sd-font-mono: var(--sd-font-geist);
+      font-variant-numeric: tabular-nums;
+    }
+    .cp-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sd-space-region); align-content: start; }
+    .cp-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+    .cp-head .sd-display { margin: 0; }
+    .cp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .cp-zone { display: grid; gap: var(--sd-space-block); min-width: 0; container-type: inline-size; }
+    .cp-zone .sd-flow { --stage-w: clamp(11.5rem, calc(100cqi / 5), 18rem); }
+    .cp-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: var(--sd-space-region); align-items: start; }
+    .cp-chain { display: grid; gap: 6px; }
+    .cp-select { width: auto; }
+    .cp-fit { display: grid; gap: 8px; }
+    :root { --cp-private: #5b8cff; --cp-sealed: #e879f9; }
+    :is([data-theme="paper"], [data-theme="light"]) { --cp-private: #2f5fd0; --cp-sealed: #a2289b; }
+    .cp-repo[data-class="private"] { color: var(--cp-private); }
+    .cp-repo[data-class="sealed"] { color: var(--cp-sealed); }
+    .cp-repo > .sd-icon { inline-size: 0.85em; block-size: 0.85em; margin-inline-start: 0.3em; vertical-align: -0.06em; }
+    .cp-classkey { gap: 12px; }
+    .sd-btn-link { position: relative; }
+    @media not (pointer: coarse) { .sd-btn-link { min-block-size: 24px; } }
+    .sd-btn-link::after { content: ""; position: absolute; inset: min(0px, calc((100% - 24px) / 2)); }
+    a.sd-btn-link { display: inline-flex; align-items: center; }
+    .cp-tags { gap: 2px 10px; color: var(--sd-fg-subtle); }
+    .cp-tags-set { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cp-flags { display: grid; gap: var(--sd-space-block); }
+    .cp-flags-group { display: grid; gap: 6px; }
+    .cp-flags-bars { display: grid; gap: 6px; align-content: start; }
+    a.cp-stage { text-decoration: none; }
+    .cp-loop { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--sd-space-item); }
+    .cp-loop-trend { inline-size: 100%; max-inline-size: 9rem; block-size: 1.5rem; margin-block-start: 4px; }
+    @media (max-width: 640px) {
+      .cp-loop > .sd-stat-box { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; }
+      .cp-loop > .sd-stat-box > .sd-stat-label { grid-area: 1 / 1; }
+      .cp-loop > .sd-stat-box > .sd-stat-value { grid-area: 1 / 2; justify-self: end; white-space: nowrap; }
+      .cp-loop > .sd-stat-box > .sd-stat-sub { grid-column: 1; }
+      .cp-loop > .sd-stat-box > .cp-loop-trend { grid-area: 2 / 2 / 4 / 3; inline-size: 6rem; align-self: center; margin: 0; }
+    }
+    .cp-coverage :is(.sd-heatgrid-name, .sd-heatgrid-unit) { cursor: default; }
+    .cp-agents-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+    .cp-agents > .sd-heatgrid-head > .sd-heatgrid-key { flex: 1 1 100%; }
+    .cp-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--sd-space-item); margin-block-end: var(--sd-space-item); }
+    .cp-stage { font: inherit; color: inherit; text-align: start; cursor: pointer; }
+    .cp-stage[aria-expanded="true"] { outline: 1px solid var(--sd-fg); outline-offset: -1px; }
+    .cp-strip { --gap: 2px; inline-size: 6.5rem; max-inline-size: 100%; }
+    .sd-heatgrid-col > .cp-strip { inline-size: 100%; max-inline-size: 7rem; }
+    .cp-banners { display: grid; gap: 8px; }
+    .cp-banners:not(:empty) { margin-block-end: var(--sd-space-block); }
+    .cp-aside { display: grid; align-content: start; padding-inline: 16px; overflow-y: auto; }
+    .cp-aside .sd-row { flex-wrap: wrap; }
+    .cp-aside .sd-row-end { width: 100%; padding-inline-start: 20px; }
+    .cp-catchup { margin: 0; }
+    .cp-catchup :is(.sd-catchup-title, .sd-catchup-stat, .sd-catchup-count) { font-size: var(--text-sm); }
+    .cp-catchup .sd-catchup-text { overflow: visible; white-space: normal; }
+    #cp-needs-h { flex: 1; }
+    @media (max-width: 64rem) { .cp-split { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+  <script type="module" src="./control-plane.js"></script>
+</head>
+<body>
+<a class="sd-skip" href="#main">Skip to content</a>
+
+<div class="sd-shell" id="shell">
+
+  <header class="sd-shell-topbar">
+    <button class="sd-btn sd-btn-ghost sd-btn-icon" data-sd-shell="drawer" aria-controls="shell-rail" aria-label="Open navigation"><i data-ic="menu"></i></button>
+    <span class="sd-shell-topbar-label" data-view-title>Work</span>
+  </header>
+
+  <nav class="sd-rail" id="shell-rail" aria-label="Pages" data-sd-ornaments="bottom" data-sd-ornaments-size="200">
+    <div class="sd-rail-home">
+      <a class="sd-rail-tile" href="#work" aria-label="Aerie" data-sd-tip="Aerie" data-sd-tip-side="right"><span class="sd-mascot sd-mascot-sm" data-sd-mascot="eagle" data-mood="focused"></span></a>
+    </div>
+    <div class="sd-rail-list" data-rail></div>
+    <div class="sd-rail-tools">
+      <button class="sd-rail-tile" type="button" data-sd-open="cp-palette" data-sd-key="mod+k" aria-label="Go to" data-sd-tip="Go to a machine, flag, run, agent, lane, account, repo or job" data-sd-tip-side="right"><i data-ic="search"></i></button>
+      <button class="sd-rail-tile" type="button" data-ask aria-label="Ask AI" data-sd-tip="Ask AI" data-sd-tip-side="right"><i data-ic="sparkle"></i></button>
+      <button class="sd-rail-tile" type="button" data-sd-theme-cycle aria-label="Theme" data-sd-tip="Theme" data-sd-tip-side="right"><i data-ic="theme"></i></button>
+    </div>
+  </nav>
+
+  <main class="sd-shell-main" id="main" tabindex="-1">
+    <div class="sd-shell-content">
+      <div class="cp-banners" data-banner></div>
+      <div class="cp-view" data-view></div>
+    </div>
+  </main>
+
+  <aside class="sd-shell-aside" id="cp-needs" aria-labelledby="cp-needs-h">
+    <div class="sd-shell-aside-head">
+      <span class="sd-label sd-label-strong" id="cp-needs-h">Waiting on you</span>
+      <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" data-sd-shell="aside" aria-label="Close"><i data-ic="close"></i></button>
+    </div>
+    <div class="cp-aside" data-needs></div>
+  </aside>
+
+  <footer class="sd-statusbar sd-shell-status" data-cells data-statusbar aria-label="Fleet status"></footer>
+
+  <div class="sd-shell-scrim" data-sd-shell="close"></div>
+</div>
+
+<div data-cards></div>
+<div data-menus></div>
+
+<dialog class="sd-command" id="cp-palette" data-sd-palette aria-label="Go to">
+  <input type="search" placeholder="Go to a machine, flag, run, agent, lane, account, repo or job" aria-label="Go to">
+  <div class="sd-menu" role="listbox"></div>
+</dialog>
+
+<dialog class="sd-dialog" id="cp-shortcuts" data-sd-shortcuts aria-labelledby="cp-shortcuts-h">
+  <header class="sd-dialog-head"><span id="cp-shortcuts-h">Keyboard shortcuts</span><button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" type="button" data-sd-close aria-label="Close"><i data-ic="close"></i></button></header>
+  <div class="sd-dialog-body">
+    <dl class="sd-shortcuts">
+      <dt><kbd>Ctrl</kbd><kbd>K</kbd></dt><dd>Go to a machine, flag, run, agent, lane, account, repo or job</dd>
+      <dt><kbd>1</kbd> to <kbd>8</kbd></dt><dd>Work, Flags, Runners, Accounts, Storage, Repos, Scorecard, Decisions</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close the open dialog or menu</dd>
+      <dt><kbd>?</kbd></dt><dd>This list</dd>
+    </dl>
+  </div>
+</dialog>
+
+<dialog class="sd-dialog" id="cp-max" aria-labelledby="cp-max-h">
+  <header class="sd-dialog-head"><span id="cp-max-h">Start max</span><button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" type="button" data-sd-close aria-label="Close"><i data-ic="close"></i></button></header>
+  <div class="sd-dialog-body sd-form">
+    <div class="sd-field">
+      <label class="sd-field-label" for="cp-max-job">Job</label>
+      <select id="cp-max-job"></select>
+    </div>
+    <div class="sd-field">
+      <span class="sd-field-label" id="cp-max-limit-l">Time limit</span>
+      <div class="sd-seg sd-seg-wrap" role="group" aria-labelledby="cp-max-limit-l" data-sd-seg id="cp-max-limit">
+        <button type="button" value="30" aria-pressed="false">30 min</button><button type="button" value="45" aria-pressed="true">45 min</button><button type="button" value="60" aria-pressed="false">60 min</button><button type="button" value="90" aria-pressed="false">90 min</button>
+      </div>
+    </div>
+    <div class="sd-field">
+      <span class="sd-field-label">Machines that fit this job</span>
+      <div class="cp-fit" id="cp-max-fit"></div>
+    </div>
+  </div>
+  <footer class="sd-dialog-foot">
+    <button class="sd-btn sd-btn-ghost" type="button" data-sd-close>Cancel</button>
+    <button class="sd-btn sd-btn-primary" type="button" id="cp-max-go">Start max</button>
+  </footer>
+</dialog>
+
+<dialog class="sd-dialog" id="cp-ask" aria-labelledby="cp-ask-h">
+  <header class="sd-dialog-head"><span id="cp-ask-h">Ask AI to change the fleet</span><button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" type="button" data-sd-close aria-label="Close"><i data-ic="close"></i></button></header>
+  <div class="sd-dialog-body sd-form">
+    <div class="sd-field">
+      <label class="sd-field-label" for="cp-ask-text">Request</label>
+      <textarea id="cp-ask-text" rows="2">Keep kestrel out of builds while I render</textarea>
+    </div>
+    <div><button class="sd-btn" type="button" id="cp-ask-show">Show the change</button></div>
+    <div class="cp-fit" id="cp-ask-proposal" aria-live="polite" hidden></div>
+  </div>
+  <footer class="sd-dialog-foot">
+    <button class="sd-btn sd-btn-ghost" type="button" data-sd-close>Discard</button>
+    <button class="sd-btn sd-btn-primary" type="button" id="cp-ask-apply" disabled>Apply</button>
+  </footer>
+</dialog>
+
+</body>
+</html>

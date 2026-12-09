@@ -46,7 +46,8 @@
     align-items: center;
     gap: 8px;
     color: var(--sd-fg-faint);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     font-size: var(--text-3xs);
   }
   .sd-machine-clock > i {
@@ -253,13 +254,15 @@
     font-weight: 500;
   }
   .sd-machine-label span {
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
   }
   .sd-machine-label b + span::before {
     content: " · ";
   }
   .sd-machine-note {
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
   }
   .sd-machine-label[data-side="top"] {
     bottom: calc(100% + 8px);
@@ -410,7 +413,8 @@
   .sd-machine-chain > span {
     padding: 1px 7px;
     color: var(--sd-fg-faint);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     font-size: var(--text-3xs);
     white-space: nowrap;
     background: var(--sd-field-fill);
@@ -551,7 +555,8 @@
     justify-content: center;
     overflow: hidden;
     color: var(--sd-fg);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     background: var(--sd-field-fill);
     transition: background-color 200ms var(--ease-out);
   }
@@ -670,7 +675,8 @@
     top: 50%;
     translate: 0 -50%;
     color: var(--sd-fg-muted);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     font-size: var(--text-3xs);
     line-height: 1;
   }
@@ -689,7 +695,8 @@
     left: 50%;
     translate: -50% 0;
     color: var(--sd-fg-muted);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     font-size: var(--text-3xs);
     line-height: 1;
   }
@@ -715,7 +722,8 @@
     position: absolute;
     white-space: nowrap;
     color: var(--sd-fg-faint);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     font-size: var(--text-3xs);
     line-height: 1.6;
     pointer-events: none;

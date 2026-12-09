@@ -87,7 +87,7 @@ function renderExtras() {
 
 function range(id, label, value, min, max, step, format) {
   return `<div class="sd-field">
-    <label class="sd-field-label ship-range-label" for="${id}"><span>${label}</span><output for="${id}" class="font-mono">${format(value)}</output></label>
+    <label class="sd-field-label ship-range-label" for="${id}"><span>${label}</span><output for="${id}" class="font-data tabular-nums">${format(value)}</output></label>
     <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}">
   </div>`;
 }
@@ -142,7 +142,7 @@ function renderCounts() {
   const text = rows.map(([k, v]) => `${k}${v}`).join("|");
   if (list.dataset.text === text) return;
   list.dataset.text = text;
-  list.innerHTML = rows.map(([k, v]) => html`<dt>${k}</dt><dd class="font-mono">${v}</dd>`).join("");
+  list.innerHTML = rows.map(([k, v]) => html`<dt>${k}</dt><dd class="font-data tabular-nums">${v}</dd>`).join("");
 }
 
 $("tab-station").addEventListener("input", (e) => {
@@ -250,7 +250,7 @@ function flushLog() {
     const status = e.token?.status;
     const tone = status === "failed" ? "danger" : status === "waiting" ? "pending" : status === "done" ? "success" : "";
     const count = e.token?.count > 1 ? ` · ${e.token.count} changes` : "";
-    return html`<tr><td class="font-mono">${clock(e.t)}</td><td>${spec?.label ?? e.node}</td><td><span class="sd-status" data-tone="${tone}">${e.word}${count}</span></td><td class="font-mono">${e.token?.label ?? ""}</td></tr>`;
+    return html`<tr><td class="font-data tabular-nums">${clock(e.t)}</td><td>${spec?.label ?? e.node}</td><td><span class="sd-status" data-tone="${tone}">${e.word}${count}</span></td><td class="font-data tabular-nums">${e.token?.label ?? ""}</td></tr>`;
   });
   pending = [];
   $("log").insertAdjacentHTML("afterbegin", rows.join(""));

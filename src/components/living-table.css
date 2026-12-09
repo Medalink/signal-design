@@ -40,7 +40,8 @@
   }
   .sd-living-table-count {
     color: var(--sd-fg-subtle);
-    font-family: var(--font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     font-size: var(--text-2xs);
   }
   .sd-living-table[data-mounted] table {

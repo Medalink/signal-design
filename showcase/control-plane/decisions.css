@@ -1,0 +1,13 @@
+.cp-decisions-ask { display: grid; gap: var(--sd-space-block); min-width: 0; }
+.cp-decisions-proposal { display: grid; gap: var(--sd-space-item); }
+.cp-decisions-proposal .sd-kv dd { margin: 0; }
+.cp-decisions-rules { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.cp-decisions-mark { background: var(--sd-fg-muted); }
+.cp-decisions-mark[data-label]::after { top: auto; bottom: 8px; color: var(--sd-fg); }
+
+@media (max-width: 40rem) {
+  .cp-decisions-needs .sd-row { flex-wrap: wrap; }
+  .cp-decisions-needs .sd-row-end { flex-basis: 100%; padding-inline-start: 18px; }
+  .cp-decisions-proposal .sd-kv { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cp-decisions-proposal .sd-kv dd { margin: 0 0 8px; }
+}

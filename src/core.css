@@ -40,7 +40,17 @@
 @import "./components/timeline.css";
 @import "./components/schedule.css";
 @import "./components/flow.css";
+@import "./components/heatgrid.css";
 @import "./components/machine.css";
+@import "./components/host.css";
+@import "./components/breakout.css";
+@import "./components/meter-row.css";
+@import "./components/changes.css";
+@import "./components/matrix.css";
+@import "./components/statusbar-cells.css";
+@import "./components/preview.css";
+@import "./components/table-stack.css";
+@import "./components/live.css";
 
 @import "./components/globe.css";
 @import "./components/arcs.css";

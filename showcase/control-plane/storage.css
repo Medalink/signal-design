@@ -1,0 +1,56 @@
+.cp-storage-group {
+  display: grid;
+}
+.cp-storage-group + .cp-storage-group {
+  margin-top: var(--sd-space-block);
+}
+.cp-storage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+.cp-storage-group .sd-row-end {
+  align-self: center;
+}
+.cp-storage-group .sd-num {
+  white-space: nowrap;
+}
+.cp-storage-chart .sd-chart-plot {
+  min-height: var(--h);
+}
+@media (max-width: 40rem) {
+  .cp-storage-group .sd-row {
+    flex-wrap: wrap;
+  }
+  .cp-storage-group .sd-row-body {
+    flex-basis: 100%;
+  }
+  .cp-storage-group .sd-row-end {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+.cp-storage-head > b {
+  font-size: var(--text-sm);
+}
+.cp-storage-note {
+  display: block;
+  font-weight: 400;
+}
+.cp-storage-size {
+  display: inline-grid;
+  grid-template-columns: auto 4.5rem;
+  align-items: center;
+  gap: 10px;
+}
+.cp-storage-open {
+  block-size: 6px;
+  border: 1px dashed var(--sd-fg-faint);
+}
+.cp-storage-nocap {
+  color: color-mix(in srgb, var(--sd-warning, #ff6a00) 78%, var(--sd-fg));
+}
+.cp-storage-tooling {
+  gap: 2px 12px;
+}

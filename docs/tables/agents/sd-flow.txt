@@ -1,4 +1,4 @@
 order: 730
 row: Data
 
-`sd-flow` (pipeline of stages and jobs on a dot grid, `data-status`, mono/spectrum)
+`sd-flow` (pipeline of stages and jobs on a dot grid, `data-status`, mono/spectrum; `data-wrap` wraps job names, `data-live` tints each job by its status and `data-new` on a job makes it rise in)

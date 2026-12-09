@@ -278,7 +278,7 @@
     padding: 8px 16px 16px;
   }
   .sd-call-stats [data-stat] {
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
     font-variant-numeric: tabular-nums;
   }
   .sd-call-stats [data-stat][data-tone] {
@@ -388,7 +388,7 @@
     gap: 12px;
   }
   .sd-call-volume > .sd-field-label > :last-child {
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
     font-variant-numeric: tabular-nums;
   }
   .sd-call-volume > input[type="range"] {
@@ -432,7 +432,8 @@
   .sd-call-marks .sd-count {
     min-width: 0;
     padding: 0;
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
   }
   .sd-sidebar-link[data-in-call],
   .sd-sidebar-link[data-in-call] > svg {

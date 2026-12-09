@@ -1,0 +1,4 @@
+order: 702
+row: Data
+
+`sd-shares` (one bar divided into shares: an `<i style="--v: 52%">` each, `data-tone`, `data-quiet`)

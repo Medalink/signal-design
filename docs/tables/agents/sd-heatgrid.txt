@@ -1,0 +1,4 @@
+order: 685
+row: Data
+
+`sd-heatgrid` (one square per item so a crowd stays countable: rows by columns with `sd-heatgrid-board`, or `sd-heatgrid-lanes` of `sd-heatgrid-lane` with an `sd-heatgrid-pool` square for every slot and `sd-heatgrid-load` as load over limit; `data-status` and `--v` on a square, `data-slot="free"` or `"closed"`, `sd-heatgrid-set` keeps a group together, `data-layout="strips"`, `data-color="set"`, `data-lit`)

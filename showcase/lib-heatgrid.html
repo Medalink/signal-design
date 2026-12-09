@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="heatgrid-lanes">
+      <h2 class="sd-label">Lanes of slots</h2>
+      <figure class="sd-heatgrid" data-chart-theme="spectrum" aria-labelledby="heatgrid-lanes-h">
+        <div class="sd-heatgrid-head">
+          <span class="sd-label sd-label-strong" id="heatgrid-lanes-h">Where every agent is now</span>
+          <div class="sd-heatgrid-key">
+            <span data-status="running"><i style="--v: 0.2"></i><i style="--v: 0.6"></i><i style="--v: 1"></i>Working, brighter is busier</span>
+            <span data-status="waiting"><i></i>Waiting</span>
+            <span data-status="failed"><i></i>Failed</span>
+            <span><i data-slot="free"></i>Free</span>
+            <span><i data-slot="closed"></i>Closed now</span>
+          </div>
+        </div>
+        <div class="sd-heatgrid-lanes" style="--fit: 15; --fit-gaps: 96px">
+          <div class="sd-heatgrid-stage" role="group" aria-label="AI"><span>AI</span><div>
+            <div class="sd-heatgrid-lane" data-tone="warning">
+              <button class="sd-heatgrid-lane-name" type="button" aria-expanded="false"><b>Lumen pool</b><span class="sd-heatgrid-load"><b>9</b> / 12</span></button>
+              <div class="sd-heatgrid-pool" data-sd-check-ignore="target" style="--cols: 6" role="group" aria-label="Lumen pool: 9 of 12 sessions in use">
+                <span class="sd-heatgrid-set"><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.9" aria-label="a01 capture pipeline: thinking, 4 min"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.6" aria-label="a02 encoder settings: thinking, 9 min"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.4" aria-label="a03 stage layout: thinking, 2 min"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 1" aria-label="a04 room picker: thinking, 6 min"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.7" aria-label="a05 audio mix: thinking, 11 min"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.5" aria-label="a06 frame pacing: thinking, 3 min"></button></span>
+                <span class="sd-heatgrid-set"><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.8" aria-label="b01 lint rules: thinking, 5 min"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.3" aria-label="b02 lint rules: thinking, 1 min"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.6" aria-label="b03 lint rules: thinking, 8 min"></button></span>
+                <i data-slot="free"></i><i data-slot="free"></i><i data-slot="free"></i>
+              </div>
+              <div class="sd-heatgrid-wait"><span><span data-tone="warning">2 waiting</span></span><div class="sd-heatgrid-queue" data-sd-check-ignore="target"><button class="sd-heatgrid-unit" type="button" data-status="waiting" aria-label="a07 hotkeys: waits for a quota window"></button><button class="sd-heatgrid-unit" type="button" data-status="waiting" aria-label="a08 reconnect: waits for a quota window"></button></div></div>
+            </div>
+          </div></div>
+          <div class="sd-heatgrid-stage" role="group" aria-label="Owned"><span>Owned</span><div>
+            <div class="sd-heatgrid-lane" data-tone="danger">
+              <button class="sd-heatgrid-lane-name" type="button" aria-expanded="false"><b>heron</b><span class="sd-heatgrid-load"><b>3</b> / 3</span></button>
+              <div class="sd-heatgrid-pool" data-sd-check-ignore="target" style="--cols: 3" role="group" aria-label="heron: 3 of 3 slots in use">
+                <button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.4" aria-label="a09 clippy on heron, 2 min"></button><i></i><i></i>
+              </div>
+              <div class="sd-heatgrid-wait"><span><span data-tone="warning">1 waiting</span><span data-tone="danger">1 failed</span></span><div class="sd-heatgrid-queue" data-sd-check-ignore="target"><button class="sd-heatgrid-unit" type="button" data-status="failed" aria-label="a10 failed at fmt on heron"></button><button class="sd-heatgrid-unit" type="button" data-status="waiting" aria-label="a11 waits for a slot on heron"></button></div></div>
+            </div>
+            <div class="sd-heatgrid-lane">
+              <button class="sd-heatgrid-lane-name" type="button" aria-expanded="false"><b>wren</b><span class="sd-heatgrid-load"><b>0</b> / 2</span></button>
+              <div class="sd-heatgrid-pool" data-sd-check-ignore="target" style="--cols: 2" role="group" aria-label="wren: 0 of 2 slots in use, closed now"><i data-slot="closed"></i><i data-slot="closed"></i></div>
+            </div>
+          </div></div>
+          <div class="sd-heatgrid-stage" role="group" aria-label="Landing"><span>Landing</span><div>
+            <div class="sd-heatgrid-lane">
+              <button class="sd-heatgrid-lane-name" type="button" aria-expanded="false"><b>Lander</b><span class="sd-heatgrid-load"><b>2</b> / 4</span></button>
+              <div class="sd-heatgrid-pool" data-sd-check-ignore="target" style="--cols: 4" role="group" aria-label="Lander: 2 of 4 changes in check">
+                <button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.5" aria-label="change of a12: in batch 412"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.5" aria-label="change of b04: compile check"></button><i data-slot="free"></i><i data-slot="free"></i>
+              </div>
+            </div>
+          </div></div>
+        </div>
+        <div class="sd-heatgrid-sets" role="group" aria-label="Runs">
+          <button class="sd-heatgrid-entry" type="button" style="--hue: var(--sd-chart-1)" aria-expanded="false"><i aria-hidden="true"></i><b>parley · video rooms rewrite</b><span><span>11 agents</span><span data-tone="danger">1 failed</span><span data-tone="warning">3 waiting</span><span><b>63</b> of 180</span></span><span class="sd-meter" role="img" aria-label="35% landed" data-tone="success" style="--value: 35"></span></button>
+          <button class="sd-heatgrid-entry" type="button" style="--hue: var(--sd-chart-2)" aria-expanded="false"><i aria-hidden="true"></i><b>courier · lint rules</b><span><span>4 agents</span><span><b>1</b> of 2</span></span><span class="sd-meter" role="img" aria-label="50% landed" data-tone="success" style="--value: 50"></span></button>
+        </div>
+      </figure>
+      <p class="demo-usage"><code>sd-heatgrid-lanes</code> of <code>sd-heatgrid-stage</code> groups · a lane is a name with its load, a pool with one square per slot, and what waits outside the limit · a square that is a button is never under 22px, so with its 2px gap every press area is 24px · <code>data-sd-check-ignore="target"</code> on a pool or queue tells <code>signal-design check</code> that its squares keep that size on a phone</p>
+    </div>
+
+    <div class="demo-block" id="heatgrid-strips">
+      <h2 class="sd-label">Strips, colored by group</h2>
+      <figure class="sd-heatgrid" data-chart-theme="spectrum" data-layout="strips" data-color="set" aria-labelledby="heatgrid-strips-h">
+        <div class="sd-heatgrid-head"><span class="sd-label sd-label-strong" id="heatgrid-strips-h">The same lanes, one per row</span></div>
+        <div class="sd-heatgrid-lanes">
+          <div class="sd-heatgrid-stage" role="group" aria-label="AI"><span>AI</span><div>
+            <div class="sd-heatgrid-lane">
+              <button class="sd-heatgrid-lane-name" type="button" aria-expanded="false"><b>Lumen pool</b><span class="sd-heatgrid-load"><b>5</b> / 8</span></button>
+              <div class="sd-heatgrid-pool" data-sd-check-ignore="target" style="--cols: 8" role="group" aria-label="Lumen pool: 5 of 8 sessions in use">
+                <span class="sd-heatgrid-set"><button class="sd-heatgrid-unit" type="button" data-status="running" style="--hue: var(--sd-chart-1); --v: 0.9" aria-label="a01: thinking. parley · video rooms rewrite"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--hue: var(--sd-chart-1); --v: 0.6" aria-label="a02: thinking. parley · video rooms rewrite"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--hue: var(--sd-chart-1); --v: 0.7" aria-label="a03: thinking. parley · video rooms rewrite"></button></span>
+                <span class="sd-heatgrid-set"><button class="sd-heatgrid-unit" type="button" data-status="running" style="--hue: var(--sd-chart-2); --v: 0.8" aria-label="b01: thinking. courier · lint rules"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--hue: var(--sd-chart-2); --v: 0.5" aria-label="b02: thinking. courier · lint rules"></button></span>
+                <i data-slot="free"></i><i data-slot="free"></i><i data-slot="free"></i>
+              </div>
+            </div>
+          </div></div>
+          <div class="sd-heatgrid-stage" role="group" aria-label="Owned"><span>Owned</span><div>
+            <div class="sd-heatgrid-lane">
+              <button class="sd-heatgrid-lane-name" type="button" aria-expanded="false"><b>heron</b><span class="sd-heatgrid-load"><b>2</b> / 3</span></button>
+              <div class="sd-heatgrid-pool" data-sd-check-ignore="target" style="--cols: 3" role="group" aria-label="heron: 2 of 3 slots in use">
+                <span class="sd-heatgrid-set"><button class="sd-heatgrid-unit" type="button" data-status="running" style="--hue: var(--sd-chart-1); --v: 0.4" aria-label="a04: clippy on heron. parley · video rooms rewrite"></button></span>
+                <span class="sd-heatgrid-set"><button class="sd-heatgrid-unit" type="button" data-status="failed" style="--hue: var(--sd-chart-2)" aria-label="b03: failed at fmt on heron. courier · lint rules"></button></span>
+                <i data-slot="free"></i>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </figure>
+      <p class="demo-usage"><code>data-layout="strips"</code> on the figure turns each lane into one row · <code>data-color="set"</code> colors squares by <code>--hue</code> in place of status, and failed stays red · <code>data-lit</code> on the figure dims every square that does not carry <code>data-lit</code> itself</p>
+    </div>
+
+    <div class="demo-block" id="heatgrid-matrix">
+      <h2 class="sd-label">Rows by columns</h2>
+      <figure class="sd-heatgrid" data-chart-theme="spectrum" style="--cols: 3" aria-labelledby="heatgrid-matrix-h">
+        <div class="sd-heatgrid-head">
+          <span class="sd-label sd-label-strong" id="heatgrid-matrix-h">What the newest build exercised</span>
+          <div class="sd-heatgrid-key"><span data-status="done"><i></i>Exercised</span><span data-status="running"><i style="--v: 1"></i>Running now</span><span data-status="queued"><i></i>Not yet</span><span data-status="failed"><i></i>Flagged</span></div>
+        </div>
+        <div class="sd-heatgrid-board" role="table" aria-labelledby="heatgrid-matrix-h">
+          <div class="sd-heatgrid-cols" role="row">
+            <span class="sd-heatgrid-corner" role="columnheader">Detector</span>
+            <span class="sd-heatgrid-col" role="columnheader"><b>Desktop</b><span class="sd-heatgrid-load"><b>8</b> / 8</span></span>
+            <span class="sd-heatgrid-col" role="columnheader"><b>Android</b><span class="sd-heatgrid-load"><b>5</b> / 9</span></span>
+            <span class="sd-heatgrid-col" role="columnheader"><b>iOS</b><span class="sd-heatgrid-load"><b>0</b> / 6</span></span>
+            <span class="sd-heatgrid-corner" role="columnheader">Done</span>
+          </div>
+          <div class="sd-heatgrid-row" role="row">
+            <span class="sd-heatgrid-name" role="rowheader"><b>Message actions</b><span>bots</span></span>
+            <div class="sd-heatgrid-cell" role="cell" data-label="Desktop"><i class="sd-heatgrid-unit" data-status="done"></i><i class="sd-heatgrid-unit" data-status="done"></i><i class="sd-heatgrid-unit" data-status="done"></i><i class="sd-heatgrid-unit" data-status="done"></i></div>
+            <div class="sd-heatgrid-cell" role="cell" data-label="Android"><i class="sd-heatgrid-unit" data-status="done"></i><i class="sd-heatgrid-unit" data-status="done"></i><i class="sd-heatgrid-unit" data-status="running" style="--v: 1"></i><i class="sd-heatgrid-unit" data-status="queued"></i></div>
+            <div class="sd-heatgrid-cell" role="cell" data-label="iOS"><i class="sd-heatgrid-unit" data-status="queued"></i><i class="sd-heatgrid-unit" data-status="queued"></i><i class="sd-heatgrid-unit" data-status="queued"></i></div>
+            <div class="sd-heatgrid-end" role="cell"><b>6</b><span>of 11</span></div>
+          </div>
+          <div class="sd-heatgrid-row" role="row">
+            <span class="sd-heatgrid-name" role="rowheader"><b>Calls</b><span>bots</span></span>
+            <div class="sd-heatgrid-cell" role="cell" data-label="Desktop"><i class="sd-heatgrid-unit" data-status="done"></i><i class="sd-heatgrid-unit" data-status="done"></i><i class="sd-heatgrid-unit" data-status="done"></i><i class="sd-heatgrid-unit" data-status="failed"></i></div>
+            <div class="sd-heatgrid-cell" role="cell" data-label="Android"><i class="sd-heatgrid-unit" data-status="done"></i><i class="sd-heatgrid-unit" data-status="done"></i><i class="sd-heatgrid-unit" data-status="done"></i><i class="sd-heatgrid-unit" data-status="queued"></i><i class="sd-heatgrid-unit" data-status="queued"></i></div>
+            <div class="sd-heatgrid-cell" role="cell" data-label="iOS"><i class="sd-heatgrid-unit" data-status="queued"></i><i class="sd-heatgrid-unit" data-status="queued"></i><i class="sd-heatgrid-unit" data-status="queued"></i></div>
+            <div class="sd-heatgrid-end" role="cell"><b>6</b><span>of 12</span></div>
+          </div>
+        </div>
+      </figure>
+      <p class="demo-usage"><code>sd-heatgrid</code> (<code>--cols</code>) · <code>sd-heatgrid-head</code> with an <code>sd-heatgrid-key</code> · <code>sd-heatgrid-board</code> of <code>sd-heatgrid-cols</code> (<code>sd-heatgrid-corner</code>, <code>sd-heatgrid-col</code> with <code>sd-heatgrid-load</code>) and <code>sd-heatgrid-row</code> (<code>sd-heatgrid-name</code>, <code>sd-heatgrid-cell</code> of <code>sd-heatgrid-unit</code> squares, <code>sd-heatgrid-end</code>) · <code>data-status</code> on a square sets its color and <code>--v</code> its brightness</p>
+    </div>
+</body>
+</html>

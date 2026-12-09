@@ -1,0 +1,7 @@
+.cp-lanes-card { align-content: start; }
+.cp-lanes-card .sd-breakout-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+.cp-lanes-card .sd-check { justify-self: start; }
+.cp-lanes-pass { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.cp-lanes-passes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--sd-space-item); }
+.cp-lanes-passes .sd-uptime { inline-size: 10rem; flex: none; }
+.cp-lanes-meter { max-width: 44rem; display: grid; gap: var(--sd-space-item); }

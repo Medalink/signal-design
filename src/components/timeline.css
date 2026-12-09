@@ -138,7 +138,8 @@
     border: 1px solid var(--tone, transparent);
     background: var(--sd-tone-3);
     color: var(--sd-fg-faint);
-    font-family: var(--font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     font-size: var(--text-3xs);
     line-height: 1;
     white-space: nowrap;
@@ -166,7 +167,8 @@
     margin-inline-start: calc(var(--label-w) + var(--label-gap));
     border-block-start: 1px solid var(--sd-line-strong);
     color: var(--sd-fg-faint);
-    font-family: var(--font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     font-size: var(--text-3xs);
     letter-spacing: 0.04em;
   }
@@ -227,7 +229,8 @@
     inset-block-start: 5px;
     left: calc((var(--from) + var(--to)) / 2 * 1%);
     transform: translateX(-50%);
-    font-family: var(--font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     font-size: var(--text-3xs);
     font-weight: 400;
     letter-spacing: 0.04em;

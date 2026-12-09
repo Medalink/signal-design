@@ -81,7 +81,7 @@
     flex-shrink: 0;
     min-inline-size: 8ch;
     color: var(--sd-fg-muted);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
     font-size: var(--text-3xs);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -154,7 +154,8 @@
     height: 24px;
     background: var(--sd-tone-3);
     color: var(--sd-fg-muted);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     font-size: var(--text-sm);
     line-height: 1;
   }
@@ -283,7 +284,8 @@
   }
   .sd-activity .sd-item-end {
     color: var(--sd-fg-faint);
-    font-family: var(--sd-font-mono);
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
     font-size: var(--text-3xs);
   }
 
@@ -987,7 +989,7 @@
   }
   .sd-event-card-count {
     color: var(--sd-fg-subtle);
-    font-family: var(--font-mono);
+    font-family: var(--sd-font-data);
     font-size: var(--text-3xs);
     font-variant-numeric: tabular-nums;
   }
@@ -1061,7 +1063,7 @@
     gap: 7px;
   }
   .sd-tasklist-count {
-    font-family: var(--font-mono);
+    font-family: var(--sd-font-data);
     font-size: var(--text-3xs);
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
@@ -1184,7 +1186,7 @@
   .sd-ack-count {
     order: 1;
     color: var(--sd-fg-subtle);
-    font-family: var(--font-mono);
+    font-family: var(--sd-font-data);
     font-size: var(--text-3xs);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
