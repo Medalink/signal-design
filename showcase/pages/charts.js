@@ -99,3 +99,68 @@ document.getElementById("demo-heat").innerHTML = Array.from({ length: 7 * 24 }, 
 document.getElementById("demo-waffle").innerHTML =
   '<i data-s="1"></i>'.repeat(42) + '<i data-s="2"></i>'.repeat(31) + '<i data-s="3"></i>'.repeat(19) + "<i></i>".repeat(8);
 document.getElementById("demo-uptime").innerHTML = Array.from({ length: 60 }, (_, i) => `<i data-state="${i === 38 ? "down" : i === 37 ? "degraded" : "ok"}"></i>`).join("");
+
+// Sales trend: pixel columns over three ranges. One <i> per unit of value.
+{
+  const el = document.querySelector("#sales-bars");
+  const total = document.querySelector("#sales-total");
+  const seg = document.querySelector("#sales-range");
+  const ranges = {
+    weekly: {
+      labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], unit: 0.5, rows: 48, tick: 10,
+      series: [["New user", 2, [9, 12, 14, 11, 16, 21, 18]], ["Existing user", 1, [6, 7, 8, 7, 9, 12, 10]]],
+    },
+    monthly: {
+      labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], unit: 1, rows: 60, tick: 10,
+      series: [["New user", 2, [38, 30, 42, 55, 48, 38, 34, 30, 44, 58, 40, 36]], ["Existing user", 1, [12, 14, 10, 16, 18, 18, 12, 10, 14, 16, 12, 11]]],
+    },
+    yearly: {
+      labels: ["2021", "2022", "2023", "2024", "2025"], unit: 2, rows: 48, tick: 30,
+      series: [["New user", 2, [42, 55, 61, 78, 96]], ["Existing user", 1, [18, 24, 30, 38, 46]]],
+    },
+  };
+  let current = "monthly";
+  const render = (key) => {
+    const r = ranges[key];
+    el.style.setProperty("--rows", r.rows);
+    const ticks = [];
+    for (let k = 0; k <= r.rows * r.unit; k += r.tick) ticks.push(k);
+    el.innerHTML = `
+      <div class="sd-pixelbars-y" aria-hidden="true">${ticks.map((k) => `<span style="--at: ${k / r.unit}">${k}k</span>`).join("")}</div>
+      <div class="sd-pixelbars-cols">${r.labels.map((m, i) => `
+        <div class="sd-pixelbars-col" data-label="${m}" data-index="${i}">
+          ${r.series.map(([name, s, vals]) => `<span class="sd-pixelbars-stack">${`<i data-s="${s}"></i>`.repeat(Math.max(1, Math.round(vals[i] / r.unit)))}</span>`).join("")}
+        </div>`).join("")}</div>
+      <div class="sd-pixelbars-x" aria-hidden="true">${r.labels.map((m) => `<span>${m}</span>`).join("")}</div>
+      <span class="sd-pixelbars-readout" hidden></span>`;
+    const readout = el.querySelector(".sd-pixelbars-readout");
+    const xLabels = [...el.querySelectorAll(".sd-pixelbars-x > span")];
+    total.textContent = Math.round(r.series.reduce((sum, [, , vals]) => sum + vals.reduce((a, v) => a + v, 0), 0) * r.unit * 1000).toLocaleString("en-US");
+    for (const col of el.querySelectorAll(".sd-pixelbars-col")) {
+      col.addEventListener("pointerenter", () => {
+        const i = +col.dataset.index;
+        col.setAttribute("data-current", "");
+        xLabels[i]?.setAttribute("data-current", "");
+        readout.innerHTML = `<b>${col.dataset.label}</b>${r.series.map(([name, s, vals]) => `<span class="sd-pixelbars-readout-row"><i data-s="${s}"></i>${name}<b>${vals[i]}k</b></span>`).join("")}`;
+        readout.hidden = false;
+        const box = el.getBoundingClientRect();
+        const at = col.getBoundingClientRect();
+        const left = Math.min(Math.max(0, at.left - box.left + at.width / 2 - readout.offsetWidth / 2), box.width - readout.offsetWidth);
+        readout.style.left = `${left}px`;
+      });
+      col.addEventListener("pointerleave", () => {
+        col.removeAttribute("data-current");
+        for (const s of xLabels) s.removeAttribute("data-current");
+        readout.hidden = true;
+      });
+    }
+  };
+  seg.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-range]");
+    if (!btn || btn.getAttribute("aria-pressed") === "true") return;
+    for (const b of seg.querySelectorAll("[data-range]")) b.setAttribute("aria-pressed", String(b === btn));
+    current = btn.dataset.range;
+    render(current);
+  });
+  render(current);
+}

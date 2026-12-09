@@ -295,12 +295,12 @@
     aspect-ratio: 1;
     background: color-mix(in srgb, var(--sd-fg) 8%, transparent);
   }
-  :is(.sd-waffle, .sd-key) [data-s="1"] { background: var(--sd-chart-1); }
-  :is(.sd-waffle, .sd-key) [data-s="2"] { background: var(--sd-chart-2); }
-  :is(.sd-waffle, .sd-key) [data-s="3"] { background: var(--sd-chart-3); }
-  :is(.sd-waffle, .sd-key) [data-s="4"] { background: var(--sd-chart-4); }
-  :is(.sd-waffle, .sd-key) [data-s="5"] { background: var(--sd-chart-5); }
-  :is(.sd-waffle, .sd-key) [data-s="6"] { background: var(--sd-chart-6); }
+  :is(.sd-waffle, .sd-key, .sd-pixelbars) [data-s="1"] { background: var(--sd-chart-1); }
+  :is(.sd-waffle, .sd-key, .sd-pixelbars) [data-s="2"] { background: var(--sd-chart-2); }
+  :is(.sd-waffle, .sd-key, .sd-pixelbars) [data-s="3"] { background: var(--sd-chart-3); }
+  :is(.sd-waffle, .sd-key, .sd-pixelbars) [data-s="4"] { background: var(--sd-chart-4); }
+  :is(.sd-waffle, .sd-key, .sd-pixelbars) [data-s="5"] { background: var(--sd-chart-5); }
+  :is(.sd-waffle, .sd-key, .sd-pixelbars) [data-s="6"] { background: var(--sd-chart-6); }
 
   /* A legend for square charts: <ul class="sd-key"><li><i data-s="1"></i> API <b>42%</b></li></ul> */
   .sd-key {
@@ -327,6 +327,154 @@
     color: var(--sd-fg);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * Pixelbars: columns of square pixels, one stack per series (the square
+   * answer to a column chart). The app emits one <i> per unit of value; the
+   * CSS owns the pitch, the axes and the hover guide.
+   *   <div class="sd-pixelbars" style="--rows: 60">
+   *     <div class="sd-pixelbars-y" aria-hidden="true"><span style="--at: 10">10k</span>…</div>
+   *     <div class="sd-pixelbars-cols">
+   *       <div class="sd-pixelbars-col" data-label="Jan">
+   *         <span class="sd-pixelbars-stack"><i data-s="2"></i>…</span>
+   *         <span class="sd-pixelbars-stack"><i data-s="1"></i>…</span>
+   *       </div>…
+   *     </div>
+   *     <div class="sd-pixelbars-x" aria-hidden="true"><span>Jan</span>…</div>
+   *     <span class="sd-pixelbars-readout" hidden><b>Jun 2025</b>
+   *       <span class="sd-pixelbars-readout-row"><i data-s="2"></i>New user<b>38k</b></span>…</span>
+   *   </div>
+   * --px is one pixel and --gap the space between pixels; --rows is the tallest
+   * column in pixels, so the plot height follows the data. A y tick sits at
+   * --at pixels from the bottom. data-current on a column or an x label marks
+   * the hovered one; the readout is positioned by the app, as sd-plot's is.
+   */
+  .sd-pixelbars {
+    --px: 6px;
+    --gap: 2px;
+    --pitch: calc(var(--px) + var(--gap));
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 8px 10px;
+    min-width: 0;
+  }
+  .sd-pixelbars-y {
+    position: relative;
+    grid-row: 1;
+    grid-column: 1;
+    inline-size: 2.5rem;
+    block-size: calc(var(--rows, 40) * var(--pitch));
+  }
+  .sd-pixelbars-y > span {
+    position: absolute;
+    inset-inline-end: 0;
+    bottom: calc(var(--at, 0) * var(--pitch));
+    transform: translateY(50%);
+    color: var(--sd-chart-tick);
+    font-family: var(--sd-font-mono);
+    font-size: var(--text-3xs);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .sd-pixelbars-cols {
+    grid-row: 1;
+    grid-column: 2;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: end;
+    gap: var(--col-gap, 8px);
+    block-size: calc(var(--rows, 40) * var(--pitch));
+    min-width: 0;
+  }
+  .sd-pixelbars-col {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: var(--gap);
+    block-size: 100%;
+    min-width: 0;
+  }
+  /* The hover guide: one dashed line down the column, as sd-plot's cross. */
+  .sd-pixelbars-col::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 50%;
+    border-inline-start: 1px dashed var(--sd-chart-accent);
+    opacity: 0;
+    transition: opacity var(--sd-motion-fast) var(--ease-out);
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .sd-pixelbars-col:hover::after {
+      opacity: 1;
+    }
+  }
+  .sd-pixelbars-col[data-current]::after {
+    opacity: 1;
+  }
+  .sd-pixelbars-stack {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--gap);
+  }
+  .sd-pixelbars-stack > i {
+    inline-size: var(--px);
+    block-size: var(--px);
+  }
+  .sd-pixelbars-x {
+    grid-row: 2;
+    grid-column: 2;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--col-gap, 8px);
+    color: var(--sd-chart-tick);
+    font-family: var(--sd-font-mono);
+    font-size: var(--text-3xs);
+    text-align: center;
+  }
+  .sd-pixelbars-x > span[data-current] {
+    color: var(--sd-fg);
+    font-weight: 500;
+  }
+  .sd-pixelbars-readout {
+    position: absolute;
+    top: 0;
+    display: grid;
+    gap: 4px;
+    padding: 6px 8px;
+    background: var(--sd-chart-tooltip-bg);
+    box-shadow: var(--sd-lift);
+    color: var(--sd-chart-tooltip-body);
+    font-size: var(--text-2xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .sd-pixelbars-readout > b {
+    color: var(--sd-chart-tooltip-title);
+    font-weight: 500;
+  }
+  .sd-pixelbars-readout-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sd-pixelbars-readout-row > i {
+    flex-shrink: 0;
+    inline-size: 8px;
+    block-size: 8px;
+  }
+  .sd-pixelbars-readout-row > b {
+    margin-inline-start: auto;
+    padding-inline-start: 12px;
+    color: var(--sd-chart-tooltip-title);
+    font-weight: 500;
   }
 
   /*

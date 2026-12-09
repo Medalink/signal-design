@@ -1,0 +1,4 @@
+order: 665
+row: Data
+
+`sd-pixelbars` (columns of square pixels, one stack per series: `--rows` is the plot height in pixels, `--px` and `--gap` the pixel pitch, the app emits one `<i>` per unit of value, and `data-current` marks the hovered column)
