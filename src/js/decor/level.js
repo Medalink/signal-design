@@ -6,6 +6,11 @@
  * rate on the mount's own clock, so tempo only changes how fast it scrolls.
  * The last reading holds for HOLD_MS, then reads as silence, so a feed that
  * stops goes quiet.
+ *
+ * Beside the level it keeps what the app says about the link the voice came
+ * over: a quality from 0 (best) to 4 (worst), which stays until it is fed
+ * again, and what happened to the audio of the moment (FATES), which holds for
+ * HOLD_MS like a reading. Not a number is "not measured".
  */
 import { clamp } from "./paint.js";
 
@@ -14,6 +19,11 @@ export const SPEED = 60;
 export const LEN = 4096;
 export const MASK = LEN - 1;
 export const HOLD_MS = 250;
+/** What happened to a moment of audio: it arrived, it was rebuilt or guessed, or it never came. */
+export const FATES = ["heard", "repaired", "dropped"];
+export const REPAIRED = 1;
+export const DROPPED = 2;
+export const TIERS = 5;
 const STEP = 1 / HZ;
 const POWER = 0.6;
 
@@ -23,6 +33,11 @@ class Level {
   constructor() {
     this.pk = new Float32Array(LEN);
     this.av = new Float32Array(LEN);
+    this.q = new Float32Array(LEN).fill(NaN);
+    this.f = new Uint8Array(LEN);
+    this.quality = NaN;
+    this.fate = 0;
+    this.fateAt = -Infinity;
     this.n = 0;
     this.acc = 0;
     this.T = 0;
@@ -64,7 +79,16 @@ export function feedLevel(level, peak, average, now = performance.now()) {
   level.wake?.();
 }
 
+/** Feed the link: a quality from 0 to 4 (anything else is "not measured") and one of FATES for the audio of this moment. */
+export function feedQuality(level, quality, fate, now = performance.now()) {
+  level.quality = Number.isFinite(quality) ? clamp(quality, 0, TIERS - 1) : NaN;
+  level.fate = Math.max(0, FATES.indexOf(fate));
+  level.fateAt = now;
+}
+
 function take(level, now, i) {
+  level.q[i] = level.quality;
+  level.f[i] = now - level.fateAt <= HOLD_MS ? level.fate : 0;
   let p = 0;
   let a = 0;
   if (now - level.at <= HOLD_MS) {
@@ -106,6 +130,8 @@ export function blank(level, seconds) {
     const i = level.n & MASK;
     level.pk[i] = 0;
     level.av[i] = 0;
+    level.q[i] = level.quality;
+    level.f[i] = 0;
     level.n++;
   }
   level.max = 0;

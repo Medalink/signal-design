@@ -6,11 +6,12 @@
  * `edge`, `recede`); `data-text` is rendered from `text` or the kind's own. The custom color is
  * `--sd-decor-color`, passed through `style`. The canvas takes no `width` or `height`: the engine sizes it.
  * A voice row is fed through the `ref`: `ref.current.level(peak, average)` writes into the row's level history
- * without rendering, so a reading per frame costs React nothing. React never renders `data-sd-talker`: the
+ * without rendering, so a reading per frame costs React nothing, and `ref.current.quality(quality, fate)` tells it
+ * about the link the same way. React never renders `data-sd-talker`: the
  * engine writes it on the row.
  */
 import { createElement as h, useEffect, useImperativeHandle, useRef } from "react";
-import { decorLevel, decorText, mountDecor } from "../js/decor.js";
+import { decorLevel, decorQuality, decorText, mountDecor } from "../js/decor.js";
 import { cx } from "./util.js";
 
 export function Decor({ ref: handle, kind, color, text, direction, tempo, density, avoid, pile, voice, group, talker, highlight, strength, edge, recede, className, style, ...props }) {
@@ -22,6 +23,9 @@ export function Decor({ ref: handle, kind, color, text, direction, tempo, densit
     () => ({
       level(peak, average) {
         if (ref.current) decorLevel(ref.current.parentElement, peak, average);
+      },
+      quality(quality, fate) {
+        if (ref.current) decorQuality(ref.current.parentElement, quality, fate);
       },
     }),
     [],

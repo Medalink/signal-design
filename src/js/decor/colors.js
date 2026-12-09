@@ -63,6 +63,9 @@ export function rgbOf(css) {
 }
 
 const css = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
+const mix = (a, b, share) => a.map((v, k) => Math.round(v + (b[k] - v) * share));
+const GOOD_TOWARD_PENDING = 0.45;
+const WORST_TOWARD_WARNING = 0.3;
 
 function ramp(stops, steps) {
   const out = [];
@@ -83,7 +86,9 @@ function ramp(stops, steps) {
  * lookup tables, `gain`, the brightness multiplier that keeps particles readable on a
  * light theme (the kinds are tuned on ink, where `--sd-fg` is light; 1 there), and for
  * the talker highlight `highlight` (`--sd-decor-highlight`, default `--sd-accent`),
- * `warning` and `heatStops` (the four colors `heat` runs through after the foreground).
+ * `warning` and `heatStops` (the four colors `heat` runs through after the foreground),
+ * and for a voice row that is fed its link `tiers` (five colors from `--sd-success` through
+ * `--sd-pending` and `--sd-warning` to a red, best first), `muted` (`--sd-fg-muted`) and `fg`.
  * Returns `previous` itself when nothing it is made from has changed, so a periodic read costs no tables.
  */
 export function readHues(style, previous) {
@@ -94,7 +99,8 @@ export function readHues(style, previous) {
   const highlight = rgbOf(style.getPropertyValue("--sd-decor-highlight")) ?? token("--sd-accent");
   const spectrum = SPECTRUM.map(token);
   const heat = HEAT.map(token);
-  const key = [element, custom, person, highlight, ...spectrum, ...heat].join("|");
+  const muted = token("--sd-fg-muted");
+  const key = [element, custom, person, highlight, muted, ...spectrum, ...heat].join("|");
   if (previous && previous.key === key) return previous;
   const [red, green, blue] = heat[0];
   const lightTheme = 0.2126 * red + 0.7152 * green + 0.0722 * blue < 128;
@@ -111,5 +117,8 @@ export function readHues(style, previous) {
     sweep: ramp([...spectrum, spectrum[0]], SWEEP_STEPS),
     heat: ramp(heat, HEAT_STEPS),
     radiance: ramp([heat[0], custom, custom], RADIANCE_STEPS),
+    tiers: [spectrum[1], mix(spectrum[1], spectrum[2], GOOD_TOWARD_PENDING), spectrum[2], spectrum[3], mix(spectrum[4], spectrum[3], WORST_TOWARD_WARNING)].map(css),
+    muted: css(muted),
+    fg: css(heat[0]),
   };
 }

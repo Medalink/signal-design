@@ -109,6 +109,8 @@ export function Arcs(props: ArcsProps): ReactElement;
 export interface DecorHandle {
   /** Writes a reading into the row's level history, as `decorLevel(row, peak, average)` does: linear amplitudes from 0 to 1, `average` defaulting to `peak`. Call it as often as you like; it never renders. */
   level(peak: number, average?: number): void;
+  /** Tells the row about the link its voice came over, as `decorQuality(row, quality, fate)` does. It never renders. */
+  quality(quality: number | null, fate?: "heard" | "repaired" | "dropped"): void;
 }
 export interface DecorProps extends Omit<ComponentProps<"canvas">, "children" | "width" | "height" | "color" | "ref">, DecorOptions {
   ref?: Ref<DecorHandle> | undefined;

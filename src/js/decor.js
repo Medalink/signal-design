@@ -45,7 +45,7 @@ import { readHues } from "./decor/colors.js";
 import { decorHosts } from "./decor/hosts.js";
 import { KINDS } from "./decor/kinds.js";
 import { labelBox } from "./decor/label.js";
-import { feedLevel, levelOf } from "./decor/level.js";
+import { FATES, feedLevel, feedQuality, levelOf } from "./decor/level.js";
 import { feeders, frames, schedule, stopIfIdle } from "./decor/loop.js";
 import { CLEAR, clamp } from "./decor/paint.js";
 import { joinGroup, leaveGroup } from "./decor/talker.js";
@@ -113,6 +113,20 @@ const fromDocument = new Set();
  */
 export function decorLevel(host, peak, average = peak) {
   feedLevel(levelOf(host), peak, average);
+}
+
+/** What happened to a moment of a voice row's audio. */
+export const DECOR_FATES = FATES;
+
+/**
+ * Tell the voice row on `host` about the link its voice came over: `quality` from 0 (best) to
+ * 4 (worst), which stays until the next call (`null` is "not measured"), and what happened to
+ * the audio of this moment, one of DECOR_FATES, which holds 250 ms like a reading. The skyline
+ * version colors each bar by the quality it arrived with, draws a repaired bar in the muted
+ * text color and a dropped one as a mark on the base line.
+ */
+export function decorQuality(host, quality, fate = FATES[0]) {
+  feedQuality(levelOf(host), quality, fate);
 }
 
 const METER_GAIN = 3;
@@ -203,7 +217,7 @@ export function mountDecor(host, options) {
   const owned = !options?.canvas;
   const canvas = options?.canvas ?? document.createElement("canvas");
   const ctx = canvas.getContext("2d");
-  if (!ctx) return { update() {}, level() {}, leave() {}, stay() {}, destroy() {} };
+  if (!ctx) return { update() {}, level() {}, quality() {}, leave() {}, stay() {}, destroy() {} };
   if (owned) {
     canvas.className = "sd-decor";
     canvas.setAttribute("aria-hidden", "true");
@@ -462,6 +476,9 @@ export function mountDecor(host, options) {
     },
     level(peak, average = peak) {
       if (!destroyed) feedLevel(levelOf(host), peak, average);
+    },
+    quality(quality, fate = FATES[0]) {
+      if (!destroyed) feedQuality(levelOf(host), quality, fate);
     },
     leave() {
       if (destroyed || leaving) return;

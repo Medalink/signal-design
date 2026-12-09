@@ -511,6 +511,9 @@ export const DECOR_TEXT: readonly DecorText[];
 export type DecorVoice = "envelope" | "scope" | "segments" | "loudness" | "memo" | "waves" | "strata" | "words" | "trail" | "skyline";
 /** Every version, the first being the default. */
 export const DECOR_VOICES: readonly DecorVoice[];
+/** What happened to a moment of a voice row's audio: it arrived, it was rebuilt or guessed, or it never came. */
+export type DecorFate = "heard" | "repaired" | "dropped";
+export const DECOR_FATES: readonly DecorFate[];
 /** The mark a voice row in a group wears while it is the active talker: a tint across the row, a lit edge with a falloff inside the row, or nothing. */
 export type DecorTalker = "fill" | "glow" | "off";
 /** The color of that mark: the waveform's own coloring, the person's `--who`, or `--sd-decor-highlight`. */
@@ -558,6 +561,8 @@ export interface DecorMount {
   update(options: DecorOptions): void;
   /** The same as `decorLevel(host, peak, average)` for the host this mount draws on. */
   level(peak: number, average?: number): void;
+  /** The same as `decorQuality(host, quality, fate)` for the host this mount draws on. */
+  quality(quality: number | null, fate?: DecorFate): void;
   /**
    * Leaves gracefully: stops adding particles, lets the ones in flight finish, fades them out over twice
    * `--sd-motion-move` (embers lose lift and fall), then does what `destroy()` does. Under reduced motion, forced
@@ -593,6 +598,14 @@ export function initDecor(root?: ParentNode): void;
  * silence. Works before the host is mounted and after it is mounted again.
  */
 export function decorLevel(host: HTMLElement, peak: number, average?: number): void;
+/**
+ * Tells the voice row on `host` about the link its voice came over. `quality` runs from 0 (best) to 4 (worst) and
+ * stays until the next call; `null` is "not measured". `fate` is what happened to the audio of this moment and
+ * holds 250ms, like a reading. The `skyline` version colors each bar by the quality it arrived with (`--sd-success`
+ * through `--sd-pending` and `--sd-warning` to a red), draws a repaired bar in `--sd-fg-muted` and a dropped one as a
+ * mark on the base line; the other versions ignore it.
+ */
+export function decorQuality(host: HTMLElement, quality: number | null, fate?: DecorFate): void;
 /**
  * Reads `analyser` on every frame and feeds `host` with its peak and RMS (times 3, so ordinary speech reaches the
  * middle of the scale). Returns a function that stops reading; it also stops by itself once `host` is out of the document.

@@ -9,9 +9,11 @@
  *   NEAR         0 to 1, how close an x is to the label box; INNER is the half height of the gap kept for the
  *                text when it goes around, ROOM what is left above it
  *   AMP          the height every reading is scaled by (the others recede), K the alpha scale (fade-in and recede)
+ *   Q, F         the link quality at the end of the last `span()` (not a number when it is not measured) and
+ *                the fate most of it had (0 heard, REPAIRED, DROPPED)
  */
 import { paintHighlight } from "./highlight.js";
-import { HZ, LEN, MASK, SPEED, advance, blank, levelOf } from "./level.js";
+import { DROPPED, HZ, LEN, MASK, REPAIRED, SPEED, advance, blank, levelOf } from "./level.js";
 import { clamp, hot, ink, ss } from "./paint.js";
 
 const MAXP = 4096;
@@ -27,6 +29,8 @@ let AMP = 1;
 let PK = 0;
 let AV = 0;
 let PM = 0;
+let Q = NaN;
+let F = 0;
 let NEAR = 0;
 let INNER = 0;
 let ROOM = 0;
@@ -61,13 +65,23 @@ function span(t0, t1) {
   PK = 0;
   AV = 0;
   PM = 0;
+  Q = NaN;
+  F = 0;
   if (i1 <= i0) return;
+  let repaired = 0;
+  let dropped = 0;
   for (let i = i0; i < i1; i++) {
     const p = src.pk[i & MASK];
     if (p > PK) PK = p;
     PM += p;
     AV += src.av[i & MASK];
+    const fate = src.f[i & MASK];
+    if (fate === DROPPED) dropped++;
+    else if (fate === REPAIRED) repaired++;
   }
+  Q = src.q[(i1 - 1) & MASK];
+  if (dropped * 2 >= i1 - i0) F = DROPPED;
+  else if ((dropped + repaired) * 2 >= i1 - i0) F = REPAIRED;
   PM *= AMP / (i1 - i0);
   AV *= AMP / (i1 - i0);
   PK *= AMP;
@@ -378,6 +392,8 @@ function trail(r, c) {
   c.fillRect(x, cy + INNER + cap, 3, 1);
 }
 
+const DROP_MARK = 2;
+
 function skyline(r, c) {
   const pitch = Math.max(3, Math.round(5 / r.density));
   const bw = Math.max(2, pitch - 2);
@@ -389,9 +405,17 @@ function skyline(r, c) {
     const room = r.mode === "around" ? full + (low - full) * NEAR : full;
     const X = Math.round(x);
     const g = fade(r, f);
+    if (F === DROPPED) {
+      c.fillStyle = r.hues.fg;
+      c.globalAlpha = clamp(g) * K;
+      c.fillRect(X, base - DROP_MARK, bw, DROP_MARK);
+      return;
+    }
     const h = Math.max(1, Math.round(AV * room));
     const cap = Math.max(h + 2, Math.round(PK * room));
     tone(r, c, mod6(id / 4), X + bw / 2, base - h, AV, 0.92 * g);
+    if (F === REPAIRED) c.fillStyle = r.hues.muted;
+    else if (Q === Q) c.fillStyle = r.hues.tiers[Math.round(Q)];
     c.fillRect(X, base - h, bw, h);
     if (PK > 0.08) {
       c.globalAlpha = clamp(0.6 * g * hot.am) * K;

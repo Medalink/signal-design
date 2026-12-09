@@ -55,14 +55,15 @@
    * People in a voice channel are .sd-sidebar-sub rows, in alphabetical order.
    * The name takes the person's color through --who, like every name in a
    * conversation. data-sd-decor="voice" draws the person's level behind the
-   * row in their color; feed it with decorLevel(row, peak, average), and give
+   * row; feed it with decorLevel(row, peak, average) and, for bars colored by
+   * how well that person is heard, decorQuality(row, quality, fate), and give
    * the rows of one call the same data-sd-decor-group so the one speaking is
    * marked. data-speaking raises the row's fill where the waveform is not
    * drawn (reduced motion, a contrast theme);
    * .sd-call-marks holds role="img" icons for what is off or on for that person.
    *
    *   <a class="sd-sidebar-link sd-sidebar-sub" href="#" style="--who: var(--sd-pending)"
-   *      data-sd-decor="voice" data-sd-decor-voice="waves" data-sd-decor-group="call">
+   *      data-sd-decor="voice" data-sd-decor-voice="skyline" data-sd-decor-group="call">
    *     <span class="sd-avatar sd-avatar-sm">MA</span><span class="sd-call-name">Mara</span>
    *     <span class="sd-call-marks"><span role="img" aria-label="Muted"><svg class="sd-icon">…</svg></span></span></a>
    *

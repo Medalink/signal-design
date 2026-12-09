@@ -17,7 +17,7 @@ const MIC_LOST = "Your microphone stopped working. Whisper switched to another d
 export const person = (id, over = {}) => ({
   id, ...CAST[id],
   speaking: false, muted: false, deafened: false, serverMuted: false, camera: false, screen: false, audio: false,
-  localMuted: false, volume: 100, audioVolume: 100, ...over,
+  localMuted: false, volume: 100, audioVolume: 100, quality: 0, ...over,
 });
 export const link = (over = {}) => ({
   rtt: 42, kbpsIn: 24.1, kbpsOut: 23.8, route: "P2P mesh", switches: 1,
@@ -87,6 +87,9 @@ export const SCENES = {
   })),
   audio: scene("Sharing", "Sharing an audio file", () => ({ me: { audio: { name: SHARED_FILE, paused: false } } })),
   tour: scene("Link", "Tour of bandwidth and quality", () => ({ tour: 0, link: TOUR[0].link })),
+  "peer-link": scene("Link", "One person's link is bad", () => ({
+    people: [person("mara", { speaking: true }), person("felix", { muted: true }), person("hugo", { quality: 1.8 }), person("rosa", { quality: 3.4 })],
+  })),
   constrained: scene("Link", "Constrained link", () => ({ link: link(constrained) })),
   degraded: scene("Link", "Degraded link", () => ({ link: link(degraded) })),
   emergency: scene("Link", "Emergency link", () => ({ link: link(emergency) })),

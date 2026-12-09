@@ -1,4 +1,4 @@
-import { decorLevel, toast } from "../src/js/index.js";
+import { decorLevel, decorQuality, toast } from "../src/js/index.js";
 import { CAST, IDLE, ME, SCENES, SHARED_FILE, TOUR, joined, link, person } from "./call-scenes.js";
 import { TIERS, ease, load as traffic, quality, tierOf } from "./link.js";
 import { Speaker } from "./speech.js";
@@ -541,6 +541,28 @@ const micClosed = (key) => {
   const p = key === "me" ? call.me : call.people.find((x) => x.id === key);
   return !p || p.muted || p.serverMuted;
 };
+function linkOf(key) {
+  if (!felt) return null;
+  return Math.max(felt.u, call.people.find((p) => p.id === key)?.quality ?? 0);
+}
+const DROP_ODDS = [0, 0.004, 0.03, 0.1, 0.22];
+const REPAIR_ODDS = [0.002, 0.03, 0.1, 0.16, 0.2];
+const FATE_MS = { heard: [100, 100], repaired: [60, 180], dropped: [80, 320] };
+const along = (table, u) => {
+  const at = Math.min(table.length - 2, Math.floor(u));
+  return table[at] + (table[at + 1] - table[at]) * (u - at);
+};
+const fates = new Map();
+function fateOf(key, u, talking, now) {
+  const held = fates.get(key);
+  if (held && now < held.until) return held.fate;
+  const roll = Math.random();
+  const drop = talking && u !== null ? along(DROP_ODDS, u) : 0;
+  const repair = talking && u !== null ? along(REPAIR_ODDS, u) : 0;
+  const fate = roll < drop ? "dropped" : roll < drop + repair ? "repaired" : "heard";
+  fates.set(key, { fate, until: now + between(...FATE_MS[fate]) });
+  return fate;
+}
 let voiceFrame = 0;
 let voiceLast = 0;
 let voiceClock = 0;
@@ -548,6 +570,13 @@ function feedVoices(now) {
   voiceClock += Math.min(MAX_FRAME_SECONDS, (now - voiceLast) / 1000);
   voiceLast = now;
   const rows = [...document.querySelectorAll("[data-person]")].filter((row) => !micClosed(row.dataset.person));
+  const heardAs = new Map();
+  for (const row of rows) {
+    const key = row.dataset.person;
+    const u = linkOf(key);
+    if (!heardAs.has(key)) heardAs.set(key, fateOf(key, u, row.hasAttribute("data-speaking"), now));
+    decorQuality(row, u, heardAs.get(key));
+  }
   for (; voiceClock >= VOICE_STEP; voiceClock -= VOICE_STEP) {
     const peaks = new Map();
     for (const row of rows) {
@@ -559,7 +588,7 @@ function feedVoices(now) {
         voice.talking = talking;
         peaks.set(key, voice.step(VOICE_STEP));
       }
-      const peak = peaks.get(key);
+      const peak = heardAs.get(key) === "dropped" ? 0 : peaks.get(key);
       decorLevel(row, peak, peak * between(0.5, 0.64));
     }
   }
