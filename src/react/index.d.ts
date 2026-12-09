@@ -988,8 +988,13 @@ export interface HoverCardRect {
   right: number;
   bottom: number;
 }
-/** What a card sits beside: an element, anything with `getBoundingClientRect`, a rect, or a function that returns a rect (measured again when the page scrolls or resizes). */
-export type HoverCardAnchor = HoverCardRect | { getBoundingClientRect(): HoverCardRect } | (() => HoverCardRect);
+/**
+ * What a card sits beside: an element, anything with `getBoundingClientRect`, a rect, or a function that returns a rect
+ * (measured again when the page scrolls or resizes). The card opens in the anchor's `ownerDocument`, so an element in a
+ * window opened with `window.open` gets its card in that window; a rect or function opens it in this window, and an
+ * object with `getBoundingClientRect` can name its window's document as `ownerDocument`.
+ */
+export type HoverCardAnchor = HoverCardRect | { getBoundingClientRect(): HoverCardRect; ownerDocument?: Document | undefined } | (() => HoverCardRect);
 export interface HoverCardShowOptions {
   /** The card's accessible name. Default "Preview". */
   label?: string | undefined;

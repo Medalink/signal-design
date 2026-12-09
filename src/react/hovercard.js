@@ -2,9 +2,10 @@
  * Hover card rendered by React: a preview beside its trigger that opens on
  * hover (after a short delay) or keyboard focus and closes on leave, blur or
  * Escape. The pointer can move onto the card without closing it. Like the
- * tooltip it is a portal on <body> that exists only while open, so server
- * output has none. It is a preview: it is not in the tab order, so what it
- * shows must be reachable elsewhere too.
+ * tooltip it is a portal on the <body> of its anchor's document, so a trigger
+ * in a window opened with `window.open` gets its card in that window, and it
+ * exists only while open, so server output has none. It is a preview: it is
+ * not in the tab order, so what it shows must be reachable elsewhere too.
  *
  * `HoverCard` wraps one React trigger. `HoverCardHost` is for a trigger React
  * does not render, such as a ProseMirror decoration: the code that owns the
@@ -28,28 +29,30 @@ function anchorOf(anchor) {
 /** The card: a portal placed beside `anchor.current`, placed again when `at` (a new aim) or the content changes and while the page scrolls or resizes, closed by Escape through `onEscape`. */
 function Card({ id, anchor, at, side, align, label, className, content, leaving, presence, onEscape, onPointerEnter, onPointerLeave, ref }) {
   const node = useRef(null);
+  const anchorDocument = anchor.current?.ownerDocument ?? document;
 
   useIsomorphicLayoutEffect(() => {
     const position = () => anchor.current && anchor.current.isConnected !== false && place(node.current, anchor.current, { side, align });
     position();
-    addEventListener("scroll", position, { passive: true, capture: true });
-    addEventListener("resize", position, { passive: true });
+    const anchorWindow = anchorDocument.defaultView;
+    anchorWindow.addEventListener("scroll", position, { passive: true, capture: true });
+    anchorWindow.addEventListener("resize", position, { passive: true });
     return () => {
-      removeEventListener("scroll", position, { capture: true });
-      removeEventListener("resize", position);
+      anchorWindow.removeEventListener("scroll", position, { capture: true });
+      anchorWindow.removeEventListener("resize", position);
     };
-  }, [anchor, at, side, align, content]);
+  }, [anchor, anchorDocument, at, side, align, content]);
 
   // A layout effect, so the listener exists in the same commit that shows the card.
   useIsomorphicLayoutEffect(() => {
     const onKey = (event) => event.key === "Escape" && onEscape();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onEscape]);
+    anchorDocument.addEventListener("keydown", onKey);
+    return () => anchorDocument.removeEventListener("keydown", onKey);
+  }, [anchorDocument, onEscape]);
 
   return createPortal(
     h("div", { id, ref: mergeRefs(node, ref, presence), role: "tooltip", "aria-label": label, className: cx("sd-hovercard", className), "data-leaving": leaving ? "" : undefined, onPointerEnter, onPointerLeave }, content),
-    document.body,
+    anchorDocument.body,
   );
 }
 

@@ -1,7 +1,9 @@
 /**
  * Tooltip rendered by React: shown on hover, focus and a touch tap, hidden on
- * leave, blur or Escape. It is a portal on <body>, so no clipping ancestor
- * can cut it off, and it exists only while visible, so server output has none.
+ * leave, blur or Escape. It is a portal on the <body> of the trigger's own
+ * document (a trigger in a window opened with `window.open` gets its tip in
+ * that window), so no clipping ancestor can cut it off, and it exists only
+ * while visible, so server output has none.
  * It is a manual popover, so it paints above a modal dialog. `delay` holds
  * back the pointer only. Focus shows the tip at once unless the delay the
  * pointer started on this trigger is still running, which then decides: a
@@ -41,6 +43,7 @@ export function Tooltip({ content, side = "top", delay = 0, closeDelay = 0, clas
   const hoverable = closeDelay > 0;
   const left = usePredicted(anchor);
   const [mounted, leaving, presence] = usePresence(visible);
+  const triggerDocument = () => anchor.current?.ownerDocument ?? document;
 
   const stop = () => {
     clearTimeout(wait.current);
@@ -109,8 +112,9 @@ export function Tooltip({ content, side = "top", delay = 0, closeDelay = 0, clas
   useEffect(() => {
     if (!visible) return;
     const away = (event) => anchor.current?.contains(event.target) || tip.current?.contains(event.target) || dismiss();
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
+    const pressed = triggerDocument();
+    pressed.addEventListener("pointerdown", away);
+    return () => pressed.removeEventListener("pointerdown", away);
   }, [visible, setVisible]);
 
   const on = (name, run) => (event) => {
@@ -160,7 +164,7 @@ export function Tooltip({ content, side = "top", delay = 0, closeDelay = 0, clas
           },
           content,
         ),
-        document.body,
+        triggerDocument().body,
       ),
   );
 }
