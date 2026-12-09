@@ -304,7 +304,7 @@ export function createChart(canvas, options = {}) {
         min: 0,
         grid: { ...grid, drawOnChartArea: true },
         border: { display: false },
-        ticks: { ...ticks, display: !opts.compact, maxTicksLimit: 4, callback: (v) => formatValue(v, sources.find((x) => x.axis === "y1")?.unit ?? " ms") },
+        ticks: { ...ticks, display: !opts.compact, maxTicksLimit: 4, callback: (v, i, all) => (i === all.length - 1 ? "" : formatValue(v, sources.find((x) => x.axis === "y1")?.unit ?? " ms")) },
       };
     }
     result.y = {
@@ -316,7 +316,7 @@ export function createChart(canvas, options = {}) {
       border: { display: false },
       ticks: {
         ...ticks,
-        callback: (v, i) => (stacked && i === 0 ? "" : formatValue(v, primaryUnit)),
+        callback: (v) => formatValue(v, primaryUnit),
       },
       ...(stacked ? { stack: "core", stackWeight: Math.max(10, 100 - opts.secondaryWeight) } : {}),
     };
