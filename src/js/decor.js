@@ -112,12 +112,17 @@ const METER_GAIN = 3;
 /**
  * Read an AnalyserNode on every frame and feed `host` with its level (the peak and the RMS of
  * the time-domain buffer, times 3 so ordinary speech reaches the middle of the scale). Returns
- * a function that stops it.
+ * a function that stops it; it also stops by itself once the host is out of the document.
  */
 export function decorMeter(host, analyser) {
   const samples = new Float32Array(analyser.fftSize);
   const level = levelOf(host);
+  const stop = () => {
+    feeders.delete(run);
+    stopIfIdle();
+  };
   const run = () => {
+    if (!host.isConnected) return stop();
     analyser.getFloatTimeDomainData(samples);
     let peak = 0;
     let sum = 0;
@@ -131,11 +136,10 @@ export function decorMeter(host, analyser) {
   };
   feeders.add(run);
   schedule();
-  return () => {
-    feeders.delete(run);
-    stopIfIdle();
-  };
+  return stop;
 }
+
+const groupOf = (host) => host.closest("[data-sd-decor-group]")?.dataset.sdDecorGroup;
 
 function milliseconds(style, name, fallback) {
   const raw = style.getPropertyValue(name).trim();
@@ -164,7 +168,7 @@ function fromHost(host) {
     avoid: d.sdDecorAvoid,
     pile: d.sdDecorPile,
     voice: d.sdDecorVoice,
-    group: host.closest("[data-sd-decor-group]")?.dataset.sdDecorGroup,
+    group: groupOf(host),
     talker: d.sdDecorTalker,
     highlight: d.sdDecorHighlight,
     strength: d.sdDecorStrength,
@@ -272,7 +276,7 @@ export function mountDecor(host, options) {
     r.voice = oneOf(DECOR_VOICES, o.voice, DEFAULT_VOICE);
     r.talker = oneOf(TALKERS, o.talker, DEFAULT_TALKER);
     r.highlight = oneOf(HIGHLIGHTS, o.highlight, DEFAULT_HIGHLIGHT);
-    r.edge = o.edge === "on" || o.edge === true;
+    r.edge = o.edge === "on";
     r.strength = number(o.strength, UNIT, DEFAULT_STRENGTH);
     r.recede = number(o.recede, UNIT, DEFAULT_RECEDE);
     regroup(KINDS[next].talk && o.group ? String(o.group) : "");
@@ -332,6 +336,7 @@ export function mountDecor(host, options) {
     if (r.ct <= 0) {
       r.ct = COLOR_EVERY;
       r.hues = readHues(style, r.hues);
+      if (r.fx.talk && !("group" in given)) regroup(groupOf(host) || "");
     }
     ctx.setTransform(r.dpr, 0, 0, r.dpr, 0, 0);
     ctx.clearRect(0, 0, r.w, r.h);

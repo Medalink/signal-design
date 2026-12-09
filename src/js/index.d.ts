@@ -583,7 +583,7 @@ export function initDecor(root?: ParentNode): void;
 export function decorLevel(host: HTMLElement, peak: number, average?: number): void;
 /**
  * Reads `analyser` on every frame and feeds `host` with its peak and RMS (times 3, so ordinary speech reaches the
- * middle of the scale). Returns a function that stops reading.
+ * middle of the scale). Returns a function that stops reading; it also stops by itself once `host` is out of the document.
  */
 export function decorMeter(host: HTMLElement, analyser: AnalyserNode): () => void;
 
