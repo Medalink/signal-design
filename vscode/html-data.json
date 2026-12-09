@@ -290,6 +290,10 @@
    "description": "How far the rows that are not the active talker dim and shorten, from 0 to 1; default 0.75."
   },
   {
+   "name": "data-sd-decor-paused",
+   "description": "Holds the row's last frame and stops drawing while present (any value but off), so an app can rest a decorator while nobody is using it."
+  },
+  {
    "name": "data-sd-talker",
    "description": "Written by the engine on a voice row in a group: active while it holds the floor, recent once it has gone quiet or lost the floor and its highlight fades, absent otherwise. Style on it; never write or render it. sd:talker bubbles from the row with detail.state active, recent or idle."
   },
