@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { hotkeys, toast } from "../src/js/index.js";
-import { Badge, Button, HoverCard, HoverCardHost, Icon, IconButton, Input, Mark, Menu, MenuContent, MenuItem, MenuItemRadio, MenuRadioGroup, MenuSeparator, MenuTrigger } from "../src/react/index.js";
+import { Badge, Button, Dialog, DialogBody, DialogFooter, DialogHeader, Field, HoverCard, HoverCardHost, Icon, IconButton, Input, Mark, Menu, MenuContent, MenuItem, MenuItemRadio, MenuRadioGroup, MenuSeparator, MenuTrigger, Select } from "../src/react/index.js";
 import { useControllable } from "../src/react/util.js";
-import { BOOK, DEFAULT_COLOR_MAP, WORD_GOAL, flattenTreeScenes, hierarchyRoleOf, sceneMonogram, shortFolderName, toneOf, treeFromChapters } from "./publighter-data.js";
+import { BOOK, DEFAULT_COLOR_MAP, WORD_GOAL, flattenTreeScenes, folderIdsWithin, hierarchyRoleOf, locateNode, sceneMonogram, shortFolderName, toneOf, treeFromChapters } from "./publighter-data.js";
 import { PreviewCard } from "./publighter-card.jsx";
 
 const format = (n) => n.toLocaleString("en-US");
@@ -43,21 +43,90 @@ function SceneActionItems({ scene, ctx }) {
           <kbd>C</kbd>
         </MenuItem>
       </div>
+      <div className="sd-menu-tiles" role="group" aria-label="Move">
+        <MenuItem aria-keyshortcuts="Alt+ArrowUp" title="Alt+↑" onSelect={() => ctx.onStep(scene.id, -1)}>
+          <Icon name="chevron-up" />
+          Up
+        </MenuItem>
+        <MenuItem aria-keyshortcuts="Alt+ArrowDown" title="Alt+↓" onSelect={() => ctx.onStep(scene.id, 1)}>
+          <Icon name="chevron-down" />
+          Down
+        </MenuItem>
+        <MenuItem onSelect={() => ctx.openMoveTo(scene.id)}>
+          <Icon name="forward" />
+          Move to…
+        </MenuItem>
+      </div>
       <MenuSeparator />
-      <MenuItem aria-keyshortcuts="I" onSelect={() => ctx.onToggleNoAi(scene.id)}>
-        <Icon name={excluded ? "link" : "unlink"} />
-        <span>{excluded ? "Include in AI" : "Exclude from AI"}</span>
-        <kbd className="sd-kbd ms-auto">I</kbd>
+      <MenuItem aria-keyshortcuts="F2" onSelect={() => ctx.startRename(scene.id)}>
+        <Icon name="edit" />
+        <span>Rename</span>
+        <kbd className="sd-kbd ms-auto">F2</kbd>
       </MenuItem>
-      <MenuItem aria-keyshortcuts="C" onSelect={copyTitle}>
-        <Icon name="copy" />
-        <span>Copy title</span>
-        <kbd className="sd-kbd ms-auto">C</kbd>
+      <MenuItem onSelect={() => ctx.onToggleNote(scene.id)}>
+        <Icon name={scene.note ? "book" : "pin"} />
+        <span>{scene.note ? "Mark as chapter" : "Mark as note"}</span>
       </MenuItem>
       <MenuSeparator />
-      <MenuItem tone={toneOf(ctx.colorMap.danger)} onSelect={() => ctx.onTrash(scene.id)}>
+      <MenuRadioGroup label="Status" value={scene.status} onValueChange={(status) => ctx.onStatus(scene.id, status)}>
+        <MenuItemRadio value="outline">Outline</MenuItemRadio>
+        <MenuItemRadio value="draft">Draft</MenuItemRadio>
+        <MenuItemRadio value="done">Done</MenuItemRadio>
+      </MenuRadioGroup>
+      <MenuSeparator />
+      <MenuItem tone={toneOf(ctx.colorMap.danger)} aria-keyshortcuts="Delete" onSelect={() => ctx.onTrash(scene.id)}>
         <Icon name="delete" />
         <span>Move to Trash</span>
+        <kbd className="sd-kbd ms-auto">Del</kbd>
+      </MenuItem>
+    </>
+  );
+}
+
+function FolderActionItems({ folder, ctx }) {
+  const excluded = ctx.noAi.includes(folder.id);
+  return (
+    <>
+      <div className="sd-menu-tiles" role="group" aria-label="Move">
+        <MenuItem aria-keyshortcuts="Alt+ArrowUp" title="Alt+↑" onSelect={() => ctx.onStep(folder.id, -1)}>
+          <Icon name="chevron-up" />
+          Up
+        </MenuItem>
+        <MenuItem aria-keyshortcuts="Alt+ArrowDown" title="Alt+↓" onSelect={() => ctx.onStep(folder.id, 1)}>
+          <Icon name="chevron-down" />
+          Down
+        </MenuItem>
+        <MenuItem onSelect={() => ctx.openMoveTo(folder.id)}>
+          <Icon name="forward" />
+          Move to…
+        </MenuItem>
+      </div>
+      <MenuSeparator />
+      <MenuItem aria-keyshortcuts="F2" onSelect={() => ctx.startRename(folder.id)}>
+        <Icon name="edit" />
+        <span>Rename</span>
+        <kbd className="sd-kbd ms-auto">F2</kbd>
+      </MenuItem>
+      <MenuItem aria-keyshortcuts="F3" onSelect={() => ctx.onReadFolder(folder.id)}>
+        <Icon name="book" />
+        <span>Read as one manuscript</span>
+        <kbd className="sd-kbd ms-auto">F3</kbd>
+      </MenuItem>
+      <MenuItem aria-keyshortcuts="F6" onSelect={() => ctx.onShareFolder(folder.id)}>
+        <Icon name="people" />
+        <span>Share with other writers</span>
+        <kbd className="sd-kbd ms-auto">F6</kbd>
+      </MenuItem>
+      <MenuItem aria-keyshortcuts="F4" onSelect={() => ctx.onToggleNoAi(folder.id)}>
+        <Icon name={excluded ? "link" : "unlink"} />
+        <span>{excluded ? "Include in AI" : "Exclude from AI"}</span>
+        <kbd className="sd-kbd ms-auto">F4</kbd>
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem tone={toneOf(ctx.colorMap.danger)} aria-keyshortcuts="Delete" onSelect={() => ctx.onTrash(folder.id)}>
+        <Icon name="delete" />
+        <span>Move to Trash</span>
+        <kbd className="sd-kbd ms-auto">Del</kbd>
       </MenuItem>
     </>
   );
@@ -123,79 +192,193 @@ function SceneHoverDetail({ scene, excluded, colorMap = DEFAULT_COLOR_MAP }) {
   );
 }
 
+function RenameField({ title, label, onDone, className = "" }) {
+  const [draft, setDraft] = useState(title);
+  const finish = (save) => onDone(save && draft.trim() !== "" && draft.trim() !== title ? draft.trim() : null);
+  return (
+    <form
+      className={className}
+      onSubmit={(event) => {
+        event.preventDefault();
+        finish(true);
+      }}
+    >
+      <Input
+        autoFocus
+        aria-label={label}
+        className="w-full"
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onFocus={(event) => event.currentTarget.select()}
+        onBlur={() => finish(true)}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          event.preventDefault();
+          event.stopPropagation();
+          finish(false);
+        }}
+      />
+    </form>
+  );
+}
+
 function SceneRow({ scene, ctx }) {
   const current = ctx.selected === scene.id;
-  const excluded = ctx.noAi.includes(scene.id);
+  const excluded = ctx.noAi.includes(scene.id) || scene.pathIds.some((id) => ctx.noAi.includes(id));
   const { colorMap } = ctx;
   const sceneTone = toneOf(colorMap.scene);
   const aiTone = toneOf(colorMap.ai);
+  const drop = ctx.dropAt?.id === scene.id ? ctx.dropAt.side : null;
+  const keys = (event) => {
+    const handled = {
+      F2: () => ctx.startRename(scene.id),
+      F4: () => ctx.onToggleNoAi(scene.id),
+      Delete: () => ctx.onTrash(scene.id),
+      ArrowUp: event.altKey ? () => ctx.onStep(scene.id, -1) : null,
+      ArrowDown: event.altKey ? () => ctx.onStep(scene.id, 1) : null,
+    }[event.key];
+    if (!handled) return;
+    event.preventDefault();
+    handled();
+  };
   return (
-    <li>
-      <button
-        type="button"
-        className={`group flex w-full flex-col gap-1 px-2.5 py-2.5 text-left transition-colors hover:bg-raised${current ? " bg-raised" : ""}`}
-        aria-current={current ? "true" : undefined}
-        onClick={() => (ctx.hidePreview(true), ctx.onSelect(scene.id))}
-        onContextMenu={(event) => (ctx.hidePreview(true), ctx.openMenu(event, scene.id))}
-        onPointerEnter={(event) => (ctx.setHovered(scene.id), event.pointerType !== "touch" && ctx.schedulePreview(event, scene, excluded))}
-        onPointerMove={(event) => event.pointerType !== "touch" && ctx.movePreview(event)}
-        onPointerLeave={(event) => (ctx.setHovered(null), event.pointerType !== "touch" && ctx.hidePreview(false))}
-        onPointerDown={() => ctx.hidePreview(true)}
-        data-scene-id={scene.id}
-      >
-        <span className="flex w-full min-w-0 items-center gap-2">
-          <span className="flex min-w-0 flex-1 items-center gap-1.5">
-            <span className="sd-badge shrink-0 font-mono text-3xs">
-              {sceneMonogram(scene)}
-            </span>
-            <span className="min-w-0 truncate text-2xs text-fg-subtle">
-              {scene.path.length > 0 ? (
-                scene.path.map((segment, index) => {
-                  const segTone = toneOf(colorMap[hierarchyRoleOf(segment, index)]);
-                  return (
-                    <span key={`${segment}-${index}`}>
-                      {index > 0 && <span className="text-fg-faint"> / </span>}
-                      <span data-tone={segTone} className={segTone ? "text-(--tone)" : undefined}>
-                        {shortFolderName(segment)}
-                      </span>
-                    </span>
-                  );
-                })
-              ) : (
-                <span data-tone={toneOf(colorMap.book)} className={toneOf(colorMap.book) ? "text-(--tone)" : undefined}>
-                  {BOOK.title}
-                </span>
-              )}
-            </span>
-          </span>
-          <span className="ms-auto flex shrink-0 items-center gap-1 text-2xs">
-            <SceneStatus scene={scene} colorMap={colorMap} />
-          </span>
-        </span>
-        <span
-          data-tone={sceneTone}
-          className={
-            sceneTone
-              ? `line-clamp-2 break-words text-base leading-snug text-(--tone) ${current ? "font-semibold" : "font-medium"}`
-              : current
-                ? "line-clamp-2 break-words text-base font-semibold leading-snug text-fg"
-                : "line-clamp-2 break-words text-base font-medium leading-snug text-fg-muted group-hover:text-fg"
-          }
+    <li className="relative">
+      {drop && <span aria-hidden="true" className={`pointer-events-none absolute inset-x-1 z-10 h-[2px] bg-fg ${drop === "before" ? "-top-px" : "-bottom-px"}`} />}
+      {ctx.renaming === scene.id ? (
+        <div className="flex flex-col gap-1 bg-raised px-2.5 py-2.5">
+          <span className="text-2xs text-fg-subtle">Rename</span>
+          <RenameField title={scene.title} label={`Rename ${scene.title}`} onDone={(title) => ctx.finishRename(scene.id, title)} />
+        </div>
+      ) : (
+        <button
+          type="button"
+          draggable
+          className={`group flex w-full flex-col gap-1 px-2.5 py-2.5 text-left transition-colors hover:bg-raised${current ? " bg-raised" : ""}${ctx.dragId === scene.id ? " opacity-50" : ""}`}
+          aria-current={current ? "true" : undefined}
+          aria-keyshortcuts="F2 F4 Delete Alt+ArrowUp Alt+ArrowDown"
+          onClick={() => (ctx.hidePreview(true), ctx.onSelect(scene.id))}
+          onContextMenu={(event) => (ctx.hidePreview(true), ctx.openMenu(event, scene.id))}
+          onKeyDown={keys}
+          onPointerEnter={(event) => (ctx.setHovered(scene.id), event.pointerType !== "touch" && ctx.schedulePreview(event, scene, excluded))}
+          onPointerMove={(event) => event.pointerType !== "touch" && ctx.movePreview(event)}
+          onPointerLeave={(event) => (ctx.setHovered(null), event.pointerType !== "touch" && ctx.hidePreview(false))}
+          onPointerDown={() => ctx.hidePreview(true)}
+          onDragStart={(event) => {
+            ctx.hidePreview(true);
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", scene.title);
+            ctx.setDragId(scene.id);
+          }}
+          onDragOver={(event) => {
+            if (!ctx.dragId || ctx.dragId === scene.id) return;
+            event.preventDefault();
+            const box = event.currentTarget.getBoundingClientRect();
+            const side = event.clientY < box.top + box.height / 2 ? "before" : "after";
+            if (ctx.dropAt?.id !== scene.id || ctx.dropAt.side !== side) ctx.setDropAt({ id: scene.id, side });
+          }}
+          onDrop={(event) => {
+            event.preventDefault();
+            ctx.dropOn(scene.id);
+          }}
+          onDragEnd={ctx.endDrag}
+          data-scene-id={scene.id}
         >
-          {scene.title}
-        </span>
-        <span className="flex w-full min-w-0 items-center justify-between gap-2 text-2xs text-fg-subtle tabular-nums">
-          <span>{format(scene.words)} words</span>
-          {excluded ? (
-            <Badge tone={toneOf(colorMap.attention)}>No AI</Badge>
-          ) : (
-            <span data-tone={ctx.aiConnected ? aiTone : undefined} className={ctx.aiConnected && aiTone ? "inline-flex shrink-0 text-(--tone)" : "inline-flex shrink-0 text-fg-faint"}>
-              <Icon name="sparkle" />
+          <span className="flex w-full min-w-0 items-center gap-2">
+            <span className="flex min-w-0 flex-1 items-center gap-1.5">
+              <span className="sd-badge shrink-0 font-mono text-3xs">
+                {sceneMonogram(scene)}
+              </span>
+              <span className="min-w-0 truncate text-2xs text-fg-subtle">
+                {scene.path.length > 0 ? (
+                  scene.path.map((segment, index) => {
+                    const segTone = toneOf(colorMap[hierarchyRoleOf(segment, index)]);
+                    return (
+                      <span key={`${segment}-${index}`}>
+                        {index > 0 && <span className="text-fg-faint"> / </span>}
+                        <span data-tone={segTone} className={segTone ? "text-(--tone)" : undefined}>
+                          {shortFolderName(segment)}
+                        </span>
+                      </span>
+                    );
+                  })
+                ) : (
+                  <span data-tone={toneOf(colorMap.book)} className={toneOf(colorMap.book) ? "text-(--tone)" : undefined}>
+                    {BOOK.title}
+                  </span>
+                )}
+              </span>
             </span>
-          )}
-        </span>
-      </button>
+            <span className="ms-auto flex shrink-0 items-center gap-1 text-2xs">
+              <SceneStatus scene={scene} colorMap={colorMap} />
+            </span>
+          </span>
+          <span
+            data-tone={sceneTone}
+            className={
+              sceneTone
+                ? `line-clamp-2 break-words text-base leading-snug text-(--tone) ${current ? "font-semibold" : "font-medium"}`
+                : current
+                  ? "line-clamp-2 break-words text-base font-semibold leading-snug text-fg"
+                  : "line-clamp-2 break-words text-base font-medium leading-snug text-fg-muted group-hover:text-fg"
+            }
+          >
+            {scene.title}
+          </span>
+          <span className="flex w-full min-w-0 items-center justify-between gap-2 text-2xs text-fg-subtle tabular-nums">
+            <span className="inline-flex items-center gap-2">
+              {format(scene.words)} words
+              {scene.note && <Badge>Note</Badge>}
+            </span>
+            {excluded ? (
+              <Badge tone={toneOf(colorMap.attention)}>No AI</Badge>
+            ) : (
+              <span data-tone={ctx.aiConnected ? aiTone : undefined} className={ctx.aiConnected && aiTone ? "inline-flex shrink-0 text-(--tone)" : "inline-flex shrink-0 text-fg-faint"}>
+                <Icon name="sparkle" />
+              </span>
+            )}
+          </span>
+        </button>
+      )}
     </li>
+  );
+}
+
+function MoveToDialog({ node, tree, onMove, onClose }) {
+  const folders = useMemo(() => folderOptions(tree), [tree]);
+  const blocked = useMemo(() => (node ? folderIdsWithin(node) : []), [node]);
+  const [target, setTarget] = useState(BOOK.id);
+  return (
+    <Dialog open={node !== null} onOpenChange={(open) => !open && onClose()} unmountOnClose>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          onMove(node.id, { into: target });
+          onClose();
+        }}
+      >
+        <DialogHeader>Move “{node?.title}”</DialogHeader>
+        <DialogBody>
+          <Field label="Move to">
+            <Select value={target} onChange={(event) => setTarget(event.target.value)}>
+              <option value={BOOK.id}>Top level</option>
+              {folders.map((folder) => (
+                <option key={folder.id} value={folder.id} disabled={blocked.includes(folder.id)}>
+                  {`${"  ".repeat(folder.depth)}${folder.title}${blocked.includes(folder.id) ? " (a folder cannot move into itself)" : ""}`}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary">
+            Move
+          </Button>
+        </DialogFooter>
+      </form>
+    </Dialog>
   );
 }
 
@@ -309,12 +492,40 @@ function ManuscriptMeter({ scenes, total, goal, colorMap }) {
 }
 
 /** The binder: a filter, a folder scope, a calm list of scenes, the manuscript total and the Trash. */
-export function Binder({ chapters, tree, goal = WORD_GOAL, trashed, selected, onSelect, onTrash, onRestore, noAi: noAiProp, onToggleNoAi, aiConnected = false, colorMap = DEFAULT_COLOR_MAP, filterRef }) {
+export function Binder({
+  chapters,
+  tree,
+  goal = WORD_GOAL,
+  trashed,
+  selected,
+  onSelect,
+  onTrash,
+  onRestore,
+  onDeleteForever,
+  onRename,
+  onStatus,
+  onToggleNote,
+  onMove,
+  onStep,
+  onCreate,
+  onReadFolder,
+  onShareFolder,
+  noAi: noAiProp,
+  onToggleNoAi,
+  aiConnected = false,
+  colorMap = DEFAULT_COLOR_MAP,
+  filterRef,
+}) {
   const [filter, setFilter] = useState("");
   const [scope, setScope] = useState(BOOK.id);
   const [trashOpen, setTrashOpen] = useState(false);
   const [innerNoAi, setInnerNoAi] = useState(["sc-4-3"]);
   const [menu, setMenu] = useState({ open: false, anchor: undefined, id: null });
+  const [renaming, setRenaming] = useState(null);
+  const [dragId, setDragId] = useState(null);
+  const [dropAt, setDropAt] = useState(null);
+  const [moveId, setMoveId] = useState(null);
+  const [confirmId, setConfirmId] = useState(null);
   const preview = useRef(null);
   const hoverTimer = useRef(0);
   const hoveredId = useRef(null);
@@ -326,7 +537,8 @@ export function Binder({ chapters, tree, goal = WORD_GOAL, trashed, selected, on
   const source = useMemo(() => tree ?? treeFromChapters(chapters), [tree, chapters]);
   const scenes = useMemo(() => flattenTreeScenes(source), [source]);
   const folders = useMemo(() => folderOptions(source), [source]);
-  const total = scenes.reduce((sum, scene) => sum + scene.words, 0);
+  const manuscript = scenes.filter((scene) => !scene.note);
+  const total = manuscript.reduce((sum, scene) => sum + scene.words, 0);
   const scopeFolder = folders.find((folder) => folder.id === scope);
   const matches = scenes.filter((scene) => (scope === BOOK.id || scene.pathIds.includes(scope)) && scene.title.toLowerCase().includes(query));
 
@@ -393,8 +605,74 @@ export function Binder({ chapters, tree, goal = WORD_GOAL, trashed, selected, on
   const setHovered = (id) => {
     hoveredId.current = id;
   };
-  const ctx = { selected, noAi, aiConnected, colorMap, onSelect, onTrash, onToggleNoAi: toggleNoAi, openMenu, schedulePreview, movePreview, hidePreview, setHovered };
+  const endDrag = () => {
+    setDragId(null);
+    setDropAt(null);
+  };
+  const dropOn = (targetId) => {
+    if (dragId && dropAt?.id === targetId) onMove(dragId, { [dropAt.side]: targetId });
+    endDrag();
+  };
+  const startRename = (id) => {
+    setMenu((now) => ({ ...now, open: false }));
+    setRenaming(id);
+  };
+  const finishRename = (id, title) => {
+    setRenaming(null);
+    if (title) onRename(id, title);
+    requestAnimationFrame(() => document.querySelector(`[data-scene-id="${id}"]`)?.focus());
+  };
+  const create = (kind) => {
+    const parentId = scopeFolder ? scopeFolder.id : (scenes.find((scene) => scene.id === selected)?.pathIds.at(-1) ?? BOOK.id);
+    const id = onCreate(kind, parentId);
+    if (kind === "folder") setScope(id);
+    setFilter("");
+    setRenaming(id);
+  };
+  const ctx = {
+    selected,
+    noAi,
+    aiConnected,
+    colorMap,
+    renaming,
+    dragId,
+    dropAt,
+    onSelect,
+    onTrash,
+    onStatus,
+    onStep,
+    onToggleNote,
+    onReadFolder,
+    onShareFolder,
+    onToggleNoAi: toggleNoAi,
+    openMenu,
+    schedulePreview,
+    movePreview,
+    hidePreview,
+    setHovered,
+    startRename,
+    finishRename,
+    setDragId,
+    setDropAt,
+    dropOn,
+    endDrag,
+    openMoveTo: (id) => (setMenu((now) => ({ ...now, open: false })), setMoveId(id)),
+  };
   const menuScene = scenes.find((scene) => scene.id === menu.id);
+  const scopeNode = scopeFolder ? locateNode(source, scopeFolder.id)?.node : null;
+  const moveNodeShown = moveId ? (locateNode(source, moveId)?.node ?? null) : null;
+  const folderKeys = (event) => {
+    if (!scopeFolder) return;
+    const handled = {
+      F2: () => startRename(scopeFolder.id),
+      F3: () => onReadFolder(scopeFolder.id),
+      F4: () => toggleNoAi(scopeFolder.id),
+      F6: () => onShareFolder(scopeFolder.id),
+    }[event.key];
+    if (!handled) return;
+    event.preventDefault();
+    handled();
+  };
   const folderTone = toneOf(colorMap.folder);
 
   return (
@@ -442,24 +720,53 @@ export function Binder({ chapters, tree, goal = WORD_GOAL, trashed, selected, on
               </IconButton>
             </MenuTrigger>
             <MenuContent label="New" align="end">
-              <MenuItem>New document</MenuItem>
-              <MenuItem>New folder</MenuItem>
+              <MenuItem onSelect={() => create("scene")}>New document</MenuItem>
+              <MenuItem onSelect={() => create("folder")}>New folder</MenuItem>
             </MenuContent>
           </Menu>
         </div>
       </div>
       {scopeFolder && (
-        <div className="flex shrink-0 items-center gap-2 px-3 py-1.5">
-          <span className="min-w-0 flex-1 truncate text-2xs text-fg-subtle" title={scopeFolder.title}>
-            {scopeFolder.title}
-          </span>
+        <div className="flex shrink-0 items-center gap-2 px-3 py-1.5" onKeyDown={folderKeys} data-landmark="binder-folder">
+          {renaming === scopeFolder.id ? (
+            <RenameField className="min-w-0 flex-1" title={scopeFolder.title} label={`Rename ${scopeFolder.title}`} onDone={(title) => (setRenaming(null), title && onRename(scopeFolder.id, title))} />
+          ) : (
+            <span className="min-w-0 flex-1 truncate text-2xs text-fg-subtle" title={scopeFolder.title}>
+              {scopeFolder.title}
+              {noAi.includes(scopeFolder.id) && (
+                <>
+                  {" "}
+                  <Badge tone={toneOf(colorMap.attention)}>No AI</Badge>
+                </>
+              )}
+            </span>
+          )}
+          <Menu>
+            <MenuTrigger>
+              <IconButton label={`Folder actions for ${scopeFolder.title}`} variant="ghost" size="sm">
+                <Icon name="more" />
+              </IconButton>
+            </MenuTrigger>
+            <MenuContent label="Folder actions" align="end">
+              {scopeNode && <FolderActionItems folder={scopeNode} ctx={ctx} />}
+            </MenuContent>
+          </Menu>
           <Button size="sm" variant="link" onClick={() => setScope(BOOK.id)}>
             Clear
           </Button>
         </div>
       )}
       <div className="min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5 [scrollbar-gutter:stable_both-edges]">
-        {matches.length === 0 && <p className="m-0 px-2.5 py-2 text-sm text-fg-subtle">No documents match.</p>}
+        {matches.length === 0 && (query || !scopeFolder) && <p className="m-0 px-2.5 py-2 text-sm text-fg-subtle">No documents match.</p>}
+        {matches.length === 0 && !query && scopeFolder && (
+          <div className="flex flex-col items-start gap-2 px-2.5 py-2">
+            <p className="m-0 text-sm text-fg-subtle">No documents in this folder.</p>
+            <Button size="sm" onClick={() => create("scene")}>
+              <Icon name="plus" />
+              New document
+            </Button>
+          </div>
+        )}
         <ul className="m-0 flex list-none flex-col gap-1 p-0">
           {matches.map((scene) => (
             <SceneRow key={scene.id} scene={scene} ctx={ctx} />
@@ -479,7 +786,8 @@ export function Binder({ chapters, tree, goal = WORD_GOAL, trashed, selected, on
         }}
         className="p-0! max-w-[min(26rem,calc(100vw-16px))]!"
       />
-      <ManuscriptMeter scenes={scenes} total={total} goal={goal} colorMap={colorMap} />
+      <MoveToDialog node={moveNodeShown} tree={source} onMove={onMove} onClose={() => setMoveId(null)} />
+      <ManuscriptMeter scenes={manuscript} total={total} goal={goal} colorMap={colorMap} />
       <div className="flex shrink-0 flex-col gap-1 bg-tone-0 px-2 pb-2" data-landmark="binder-trash">
         <Button variant="ghost" size="sm" className="justify-between" aria-expanded={trashOpen} onClick={() => setTrashOpen(!trashOpen)}>
           <span className="sd-icon-text">
@@ -493,14 +801,38 @@ export function Binder({ chapters, tree, goal = WORD_GOAL, trashed, selected, on
         {trashOpen && (
           <ul className="m-0 flex max-h-40 list-none flex-col gap-1 overflow-y-auto p-0">
             {trashed.length === 0 && <li className="px-2 text-sm text-fg-subtle">Nothing in the Trash.</li>}
-            {trashed.map((scene) => (
-              <li key={scene.id} className="flex items-center justify-between gap-2 px-2">
-                <span className="min-w-0 break-words text-sm">{scene.title}</span>
-                <Button size="sm" variant="ghost" onClick={() => onRestore(scene.id)}>
-                  Restore
-                </Button>
-              </li>
-            ))}
+            {trashed.map((item) =>
+              confirmId === item.id ? (
+                <li key={item.id} className="flex flex-col gap-1.5 px-2 py-1">
+                  <span className="text-sm">
+                    Delete “{item.title}” forever? This cannot be undone.{item.kind === "folder" ? " Everything in it goes too." : ""}
+                  </span>
+                  <span className="flex gap-2">
+                    <Button size="sm" variant="danger" onClick={() => (setConfirmId(null), onDeleteForever(item.id))}>
+                      Delete forever
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => setConfirmId(null)}>
+                      Cancel
+                    </Button>
+                  </span>
+                </li>
+              ) : (
+                <li key={item.id} className="flex items-center justify-between gap-2 px-2">
+                  <span className="min-w-0 break-words text-sm">
+                    {item.title}
+                    {item.kind === "folder" && <span className="text-fg-subtle"> · Folder</span>}
+                  </span>
+                  <span className="flex shrink-0 gap-1">
+                    <Button size="sm" variant="ghost" onClick={() => onRestore(item.id)}>
+                      Restore
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => setConfirmId(item.id)}>
+                      Delete forever
+                    </Button>
+                  </span>
+                </li>
+              ),
+            )}
           </ul>
         )}
       </div>

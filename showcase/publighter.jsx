@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { mountBar } from "./viewport.js";
-import { cycleTheme, hotkeys, initScrollbars } from "../src/js/index.js";
+import { cycleTheme, hotkeys, initScrollbars, toast } from "../src/js/index.js";
 import {
   AppShell,
   Button,
@@ -22,7 +22,7 @@ import {
 import { Binder, Knowledge, SearchPanel } from "./publighter-binder.jsx";
 import { Workspace } from "./publighter-editor.jsx";
 import { AccountScreen, AiScreen, FONT_SIZE_DEFAULT, PublishScreen, SourcesScreen, StudioScreen } from "./publighter-screens.jsx";
-import { BOOK, BOOK_TREE, COMMENTS, DEFAULT_COLOR_MAP, EXPORTS, RECORDS, SEARCH_INDEX, SOURCES, WORD_GOAL, filterTree, flattenTreeScenes, toneOf } from "./publighter-data.js";
+import { BOOK, BOOK_TREE, COMMENTS, DEFAULT_COLOR_MAP, EXPORTS, RECORDS, SEARCH_INDEX, SOURCES, WORD_GOAL, addNode, filterTree, flattenTreeScenes, locateNode, moveNode, removeNode, stepNode, toneOf, updateNode } from "./publighter-data.js";
 
 mountBar();
 initScrollbars();
@@ -251,6 +251,7 @@ function App() {
   const [sidebarTab, setSidebarTab] = useState("binder");
   const [selected, setSelected] = useState("sc-1-1");
   const [trashedIds, setTrashedIds] = useState([]);
+  const [tree, setTree] = useState(BOOK_TREE);
   const [record, setRecord] = useState(null);
   const [focus, setFocus] = useState(false);
   const [sidebar, setSidebar] = useState("pinned");
@@ -283,21 +284,39 @@ function App() {
   const searchInputRef = useRef(null);
   const tabRefs = useRef({});
 
-  const allScenes = useMemo(() => flattenTreeScenes(BOOK_TREE).map(withChapter), []);
-  const liveTree = useMemo(() => filterTree(BOOK_TREE, trashedIds, openWords !== null ? { "sc-1-1": openWords } : {}), [trashedIds, openWords]);
+  const allScenes = useMemo(() => flattenTreeScenes(tree).map(withChapter), [tree]);
+  const liveTree = useMemo(() => filterTree(tree, trashedIds, openWords !== null ? { "sc-1-1": openWords } : {}), [tree, trashedIds, openWords]);
   const liveScenes = useMemo(() => flattenTreeScenes(liveTree).map(withChapter), [liveTree]);
-  const trashed = allScenes.filter((scene) => trashedIds.includes(scene.id));
-  const total = liveScenes.reduce((sum, scene) => sum + scene.words, 0);
+  const trashed = trashedIds.map((id) => locateNode(tree, id)?.node).filter(Boolean);
+  const total = liveScenes.filter((item) => !item.note).reduce((sum, item) => sum + item.words, 0);
   const scene = allScenes.find((item) => item.id === selected) ?? null;
   const first = allScenes.find((item) => !trashedIds.includes(item.id));
 
   const trash = (id) => {
+    const gone = new Set(flattenTreeScenes(locateNode(liveTree, id)?.node ?? { kind: "folder", children: [] }).map((item) => item.id));
+    if (locateNode(liveTree, id)?.node.kind === "scene") gone.add(id);
     setTrashedIds((now) => [...now, id]);
-    if (id === selected) setSelected(allScenes.find((item) => item.id !== id && !trashedIds.includes(item.id))?.id ?? null);
+    if (gone.has(selected)) setSelected(liveScenes.find((item) => !gone.has(item.id))?.id ?? null);
   };
   const restore = (id) => {
     setTrashedIds((now) => now.filter((item) => item !== id));
-    if (selected === null) setSelected(id);
+    if (selected === null) setSelected(flattenTreeScenes(locateNode(tree, id)?.node ?? { kind: "folder", children: [] })[0]?.id ?? id);
+  };
+  const deleteForever = (id) => {
+    setTrashedIds((now) => now.filter((item) => item !== id));
+    setTree((now) => removeNode(now, id));
+  };
+  const renameNode = (id, title) => setTree((now) => updateNode(now, id, (node) => ({ ...node, title })));
+  const setStatus = (id, status) => setTree((now) => updateNode(now, id, (node) => ({ ...node, statusSet: status })));
+  const toggleNote = (id) => setTree((now) => updateNode(now, id, (node) => ({ ...node, note: !node.note })));
+  const move = (id, place) => setTree((now) => moveNode(now, id, place));
+  const step = (id, delta) => setTree((now) => stepNode(now, id, delta));
+  const create = (kind, parentId) => {
+    const id = `${kind === "scene" ? "sc" : "fo"}-new-${Date.now()}`;
+    const node = kind === "scene" ? { kind: "scene", id, title: "Untitled", words: 0, excerpt: "" } : { kind: "folder", id, title: "Untitled folder", children: [] };
+    setTree((now) => addNode(now, parentId, node));
+    if (kind === "scene") setSelected(id);
+    return id;
   };
   const toggleNoAi = (id) => setNoAi((now) => (now.includes(id) ? now.filter((item) => item !== id) : [...now, id]));
   const openRecord = (id) => {
@@ -480,6 +499,15 @@ function App() {
                 onSelect={(id) => (setSelected(id), goScreen("write"))}
                 onTrash={trash}
                 onRestore={restore}
+                onDeleteForever={deleteForever}
+                onRename={renameNode}
+                onStatus={setStatus}
+                onToggleNote={toggleNote}
+                onMove={move}
+                onStep={step}
+                onCreate={create}
+                onReadFolder={(id) => toast(`Reading “${locateNode(tree, id)?.node.title}” as one manuscript`)}
+                onShareFolder={(id) => toast(`Sharing “${locateNode(tree, id)?.node.title}” with other writers`)}
               />
             </div>
           )}

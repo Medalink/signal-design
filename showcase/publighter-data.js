@@ -203,7 +203,7 @@ export const BOOK_TREE = folderNode("book", BOOK.title, [
       sceneNode("sc-1-3", "Tomas's kitchen", 884),
       folderNode("sub-1-alt", "Draft alternates & cut scenes", [
         sceneNode("sc-1-4", "Alternate opening from the viaduct bridge", 412),
-        folderNode("sub-1-notes", "Early character notes", [sceneNode("sc-1-5", "Stationmaster conversation sketch (unused)", 198)]),
+        folderNode("sub-1-notes", "Early character notes", [{ ...sceneNode("sc-1-5", "Stationmaster conversation sketch (unused)", 198), note: true }]),
       ]),
     ]),
     chapterNode("ch-2", "Chapter 2: Ledgers and accounts in green ink"),
@@ -303,12 +303,79 @@ export function breadcrumbLevels(tree, sceneId) {
 
 /** A copy of the tree without the trashed scenes, with `openWords` (scene id to live count) replacing stored word counts. */
 export function filterTree(node, trashedIds = [], openWords = {}) {
+  if (trashedIds.includes(node.id)) return null;
   if (node.kind === "scene") {
-    if (trashedIds.includes(node.id)) return null;
     const words = openWords[node.id] ?? node.words;
-    return { ...node, words, status: statusOf(words) };
+    return { ...node, words, status: node.statusSet ?? statusOf(words) };
   }
   return { ...node, children: node.children.map((child) => filterTree(child, trashedIds, openWords)).filter(Boolean) };
+}
+
+/** The node with `id`, its parent folder and its place among the parent's children. */
+export function locateNode(node, id, parent = null, index = -1) {
+  if (node.id === id) return { node, parent, index };
+  if (node.kind === "scene") return null;
+  for (let at = 0; at < node.children.length; at += 1) {
+    const hit = locateNode(node.children[at], id, node, at);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+/** Every folder id inside `node`, `node` included. */
+export function folderIdsWithin(node) {
+  if (node.kind === "scene") return [];
+  return [node.id, ...node.children.flatMap(folderIdsWithin)];
+}
+
+export function updateNode(node, id, change) {
+  if (node.id === id) return change(node);
+  if (node.kind === "scene") return node;
+  return { ...node, children: node.children.map((child) => updateNode(child, id, change)) };
+}
+
+function withoutNode(node, id) {
+  if (node.kind === "scene") return node;
+  return { ...node, children: node.children.filter((child) => child.id !== id).map((child) => withoutNode(child, id)) };
+}
+
+function insertAt(node, parentId, index, child) {
+  if (node.kind === "scene") return node;
+  if (node.id === parentId) {
+    const children = [...node.children];
+    children.splice(Math.max(0, Math.min(index, children.length)), 0, child);
+    return { ...node, children };
+  }
+  return { ...node, children: node.children.map((item) => insertAt(item, parentId, index, child)) };
+}
+
+export const removeNode = withoutNode;
+
+export const addNode = (tree, parentId, child, index = Infinity) => insertAt(tree, parentId, index, child);
+
+/** Moves `id` before or after another node, or last into a folder. A folder never moves into itself or below itself. */
+export function moveNode(tree, id, place) {
+  const moving = locateNode(tree, id);
+  if (!moving) return tree;
+  const blocked = folderIdsWithin(moving.node);
+  const anchorId = place.before ?? place.after;
+  const anchor = anchorId ? locateNode(tree, anchorId) : null;
+  const parentId = anchor ? anchor.parent.id : place.into;
+  if (!parentId || blocked.includes(parentId) || anchorId === id) return tree;
+  const pruned = withoutNode(tree, id);
+  if (place.into) return insertAt(pruned, parentId, Infinity, moving.node);
+  const after = locateNode(pruned, anchorId);
+  return insertAt(pruned, parentId, after.index + (place.after ? 1 : 0), moving.node);
+}
+
+/** Moves `id` one place up (-1) or down (+1) among its siblings. */
+export function stepNode(tree, id, delta) {
+  const here = locateNode(tree, id);
+  if (!here?.parent) return tree;
+  const target = here.index + delta;
+  if (target < 0 || target >= here.parent.children.length) return tree;
+  const sibling = here.parent.children[target];
+  return moveNode(tree, id, delta < 0 ? { before: sibling.id } : { after: sibling.id });
 }
 
 export const PAPER_STOCKS = {
