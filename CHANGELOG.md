@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 1.5.42 (2026-12-09)
+
+### Added
+- Reflect reviewer example page: a transcript review screen for a video. A
+  pinned frame sits over a chaptered scrub track, a queue of low-confidence and
+  disagreeing words clears as each one is fixed or approved, and chapters,
+  catalog facts, references, automatic fixes and on-screen slates sit in a side
+  panel. It is built from `sd-word`, `sd-scrub`, timed `sd-item` rows and the
+  existing shell, fields, segmented controls and status bar.
+
+### Fixed
+- `decorMeter()` stops by itself once its host is out of the document. Before, a meter whose stop function was dropped kept reading its `AnalyserNode` on every frame after the row was gone.
+- A voice row moved under another `data-sd-decor-group`, or whose ancestor's group value changes, joins the new group within a fifth of a second while it draws. Before, it stayed in the group it mounted in.
+- `mountDecor()`'s `edge` option takes `"on"` only, as its type says; `true` no longer turns the edge on.
+
 ## 1.5.41 (2026-12-08)
 
 ### Changed
