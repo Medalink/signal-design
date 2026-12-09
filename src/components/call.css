@@ -77,7 +77,7 @@
    *   </div>
    */
   .sd-call {
-    --call-glyph: 22px;
+    --call-glyph: 26px;
     --call-edge: calc((36px - var(--call-glyph)) / 2);
     position: relative;
     z-index: 30;
