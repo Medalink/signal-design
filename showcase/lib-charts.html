@@ -117,26 +117,28 @@ document.getElementById("demo-uptime").innerHTML = '<i data-state="ok"></i>'.rep
         <ul class="sd-key"><li><i data-s="2"></i>New user</li><li><i data-s="1"></i>Existing user</li></ul>
         <p class="m-0 font-mono text-sm text-fg-muted">Total users: <span id="sales-total" class="text-fg text-lg font-medium"></span></p>
         <div class="sd-seg sd-seg-sm sd-seg-inline justify-self-start" id="sales-range" role="group" aria-label="Range">
-          <button type="button" data-range="weekly" aria-pressed="false">weekly</button>
-          <button type="button" data-range="monthly" aria-pressed="true">monthly</button>
+          <button type="button" data-range="quarterly" aria-pressed="true">quarterly</button>
           <button type="button" data-range="yearly" aria-pressed="false">yearly</button>
         </div>
         <div class="sd-pixelbars" id="sales-bars" style="--col-gap: 14px; --gap: 1px"></div>
       </figure>
       <script type="text/plain" data-demo-js>// One <i> per unit of value per series; the CSS stacks each stack from the bottom.
 const el = document.getElementById("sales-bars");
-const unit = 2; // thousands per pixel
-const labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const unit = 5; // thousands per pixel
+const wide = 12; // squares per row, sized to the column's slot
+const labels = ["Q1", "Q2", "Q3", "Q4"];
 const values = [
-  [38, 30, 42, 55, 48, 38, 34, 30, 44, 58, 40, 36], // new user, thousands
-  [12, 14, 10, 16, 18, 18, 12, 10, 14, 16, 12, 11], // existing user, thousands
+  [110, 141, 108, 134], // new user, thousands
+  [36, 52, 36, 39], // existing user, thousands
 ];
+const rows = (s, k) => Array.from({ length: Math.max(1, Math.round(k / unit)) },
+  () => `<span class="sd-pixelbars-row">${`<i data-s="${s}"></i>`.repeat(wide)}</span>`).join("");
 el.style.setProperty("--rows", 40);
 el.innerHTML = `
-  <div class="sd-pixelbars-y" aria-hidden="true">${[0, 10, 20, 30, 40, 50, 60, 70, 80].map((k) => `<span style="--at: ${k / unit}">${k}k</span>`).join("")}</div>
+  <div class="sd-pixelbars-y" aria-hidden="true">${[0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200].map((k) => `<span style="--at: ${k / unit}">${k}k</span>`).join("")}</div>
   <div class="sd-pixelbars-cols">${labels.map((m, i) => `
     <div class="sd-pixelbars-col" data-label="${m}">
-      <span class="sd-pixelbars-stack">${`<i data-s="1"></i>`.repeat(values[1][i] / unit)}${`<i data-s="2"></i>`.repeat(values[0][i] / unit)}</span>
+      <span class="sd-pixelbars-stack">${rows(1, values[1][i])}${rows(2, values[0][i])}</span>
     </div>`).join("")}</div>
   <div class="sd-pixelbars-x" aria-hidden="true">${labels.map((m) => `<span>${m}</span>`).join("")}</div>
   <span class="sd-pixelbars-readout" hidden></span>`;</script>

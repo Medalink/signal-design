@@ -618,7 +618,7 @@
     min-height: 0;
   }
 
-  /*
+  /**
    * Assets: a card of named rows with a price and a change, the quote list
    * beside a portfolio. The head carries the title and its menu; the column
    * heads name the columns; a row is a name with its ticker, a price and a

@@ -46,7 +46,6 @@ const html = (tag, attrs = {}, ...kids) => {
   return node;
 };
 
-/** One node's place: its ring, its order in it, and a deterministic jitter. */
 function place(node, order, count) {
   const angle = -Math.PI / 2 + ((order + 0.5) * TAU) / count;
   const jitter = node.ring === "mention" ? (((order * 37) % 23) - 11) : 0;
@@ -72,7 +71,6 @@ export function mountLinkGraph(root, data) {
   let query = "";
   let selected = null;
 
-  /* ---- the drawing ---- */
   const view = el("g", { class: "sd-linkgraph-view" });
   const edgeLayer = el("g", { class: "sd-linkgraph-edges" });
   const nodeLayer = el("g", { class: "sd-linkgraph-nodes" });
@@ -107,8 +105,6 @@ export function mountLinkGraph(root, data) {
     g.append(el("circle", { class: "sd-linkgraph-hit", cx: p.x, cy: p.y, r: Math.max(12, r + 6) }));
     g.append(el("circle", { class: "sd-linkgraph-dot", cx: p.x, cy: p.y, r }));
     if (node.ring === "center" || node.ring === "link") {
-      // The pill sits radially outside its dot, two depths alternating, so
-      // neighbours never share a row with it.
       const w = node.label.length * 7.2 + 14;
       const depth = node.ring === "center" ? 40 : 22 + (nodeEls.length % 2) * 22;
       const cx = Math.cos(p.angle) * (RINGS[node.ring] + depth);
@@ -124,7 +120,6 @@ export function mountLinkGraph(root, data) {
   for (const node of data.nodes) drawNode(node);
   drawNode(center);
 
-  /* ---- pan and zoom ---- */
   const cam = { x: 0, y: 0, k: 1 };
   const applyCam = () => view.setAttribute("transform", `translate(${cam.x} ${cam.y}) scale(${cam.k})`);
   const toView = (event) => {
@@ -148,8 +143,6 @@ export function mountLinkGraph(root, data) {
     const p = toView(event);
     pan = { x: p.x, y: p.y, camX: cam.x, camY: cam.y };
     dragged = false;
-    // The capture below would retarget the click to the svg, so the node is
-    // remembered here and read back on pointerup.
     downNode = event.target.closest?.(".sd-linkgraph-node")?.getAttribute("data-k") ?? null;
     svg.setPointerCapture(event.pointerId);
     svg.setAttribute("data-panning", "");
@@ -177,7 +170,6 @@ export function mountLinkGraph(root, data) {
     zoomAt(toView(event), Math.exp(-event.deltaY * 0.0015));
   }, { passive: false });
 
-  /* ---- the controls ---- */
   const search = html("input", { id, type: "search", placeholder: "eg. meridian", autocomplete: "off" });
   const searchField = html("div", { class: "sd-field" },
     html("label", { class: "sd-field-label", for: id, text: "Search sites" }),
@@ -244,13 +236,11 @@ export function mountLinkGraph(root, data) {
     html("div", {}, html("p", { class: "sd-label", text: "Show" }), ringList),
     detail,
   );
-  // The figure keeps its own chrome (a title bar); only the body is the mount's.
   const body = html("div", { class: "sd-linkgraph-body" }, canvas, side);
   const old = root.querySelector(":scope > .sd-linkgraph-body");
   if (old) old.replaceWith(body);
   else root.append(body);
 
-  /* ---- state ---- */
   const label = (node) => node.label;
   function select(id) {
     selected = id;

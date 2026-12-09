@@ -331,7 +331,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /*
+  /**
    * Pixelbars: columns of square pixels (the square answer to a column
    * chart). The app emits one <i> per unit of value; a stack can mix series
    * pixel by pixel, and the CSS owns the pitch, the axes and the hover guide.
@@ -340,6 +340,8 @@
    *     <div class="sd-pixelbars-cols">
    *       <div class="sd-pixelbars-col" data-label="Jan">
    *         <span class="sd-pixelbars-stack"><i data-s="1"></i>…<i data-s="2"></i>…</span>
+   *         a wide column emits one row of squares per unit instead:
+   *         <span class="sd-pixelbars-stack"><span class="sd-pixelbars-row"><i data-s="1"></i>…</span>…</span>
    *       </div>…
    *     </div>
    *     <div class="sd-pixelbars-x" aria-hidden="true"><span>Jan</span>…</div>
@@ -400,7 +402,6 @@
     block-size: 100%;
     min-width: 0;
   }
-  /* The hover guide: one dashed line down the column, as sd-plot's cross. */
   .sd-pixelbars-col::after {
     content: "";
     position: absolute;
@@ -423,9 +424,14 @@
     flex-direction: column-reverse;
     gap: var(--gap);
   }
-  .sd-pixelbars-stack > i {
+  .sd-pixelbars-stack i {
     inline-size: var(--px);
     block-size: var(--px);
+    flex-shrink: 0;
+  }
+  .sd-pixelbars-stack > .sd-pixelbars-row {
+    display: flex;
+    gap: var(--gap);
   }
   .sd-pixelbars-x {
     grid-row: 2;
@@ -478,7 +484,7 @@
     font-weight: 500;
   }
 
-  /*
+  /**
    * Pie: a part-to-whole pie with rounded slices and even gaps, shaded by
    * share, with a linked legend that lifts each slice. mountPie(root, slices)
    * draws it; the CSS owns the colors (series slots 1-6, so a pie follows
@@ -697,7 +703,7 @@
     }
   }
 
-  /*
+  /**
    * Link graph: a network of who mentions, links to and is cited by one
    * site: a hub in the middle, clusters of links and citations around it and
    * an outer ring of mentions, with search, type and ring filters, pan, zoom

@@ -23,7 +23,6 @@ const GAP = 0.05;
 const n = (v) => +v.toFixed(2);
 const polar = (angle, radius) => [CENTER + Math.cos(angle) * radius, CENTER + Math.sin(angle) * radius];
 
-/** One rounded wedge: filleted tip, filleted outer corners, an outer arc. */
 function wedgePath(a0, a1) {
   const span = a1 - a0;
   if (span < 0.2) {

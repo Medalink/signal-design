@@ -101,38 +101,37 @@ document.getElementById("demo-waffle").innerHTML =
   '<i data-s="1"></i>'.repeat(42) + '<i data-s="2"></i>'.repeat(31) + '<i data-s="3"></i>'.repeat(19) + "<i></i>".repeat(8);
 document.getElementById("demo-uptime").innerHTML = Array.from({ length: 60 }, (_, i) => `<i data-state="${i === 38 ? "down" : i === 37 ? "degraded" : "ok"}"></i>`).join("");
 
-// Sales trend: pixel columns over three ranges. One <i> per unit of value.
 {
   const el = document.querySelector("#sales-bars");
   const total = document.querySelector("#sales-total");
   const seg = document.querySelector("#sales-range");
-  // rowsK is the top of the y axis in thousands; unit is thousands per pixel,
-  // so the tallest stacked column always fits the box.
+  const Y_AXIS_AND_GAP_PX = 50;
+  const SLOT_INSET_PX = 24;
   const ranges = {
-    weekly: {
-      labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], unit: 1, rowsK: 40, tick: 10,
-      series: [["New user", 2, [9, 12, 14, 11, 16, 21, 18]], ["Existing user", 1, [6, 7, 8, 7, 9, 12, 10]]],
-    },
-    monthly: {
-      labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], unit: 2, rowsK: 80, tick: 10,
-      series: [["New user", 2, [38, 30, 42, 55, 48, 38, 34, 30, 44, 58, 40, 36]], ["Existing user", 1, [12, 14, 10, 16, 18, 18, 12, 10, 14, 16, 12, 11]]],
+    quarterly: {
+      labels: ["Q1", "Q2", "Q3", "Q4"], kPerPx: 5, axisTopK: 200, tick: 20,
+      series: [["New user", 2, [110, 141, 108, 134]], ["Existing user", 1, [36, 52, 36, 39]]],
     },
     yearly: {
-      labels: ["2021", "2022", "2023", "2024", "2025"], unit: 4, rowsK: 160, tick: 40,
+      labels: ["2021", "2022", "2023", "2024", "2025"], kPerPx: 4, axisTopK: 160, tick: 20,
       series: [["New user", 2, [42, 55, 61, 78, 96]], ["Existing user", 1, [18, 24, 30, 38, 46]]],
     },
   };
-  let current = "monthly";
+  let current = "quarterly";
   const render = (key) => {
     const r = ranges[key];
-    el.style.setProperty("--rows", r.rowsK / r.unit);
+    el.style.setProperty("--rows", r.axisTopK / r.kPerPx);
     const ticks = [];
-    for (let k = 0; k <= r.rowsK; k += r.tick) ticks.push(k);
+    for (let k = 0; k <= r.axisTopK; k += r.tick) ticks.push(k);
+    const pitch = parseFloat(getComputedStyle(el).getPropertyValue("--px"))
+      + parseFloat(getComputedStyle(el).getPropertyValue("--gap"));
+    const colsW = el.clientWidth - Y_AXIS_AND_GAP_PX;
+    const wide = Math.max(1, Math.floor((colsW / r.labels.length - SLOT_INSET_PX) / pitch));
     el.innerHTML = `
-      <div class="sd-pixelbars-y" aria-hidden="true">${ticks.map((k) => `<span style="--at: ${k / r.unit}">${k}k</span>`).join("")}</div>
+      <div class="sd-pixelbars-y" aria-hidden="true">${ticks.map((k) => `<span style="--at: ${k / r.kPerPx}">${k}k</span>`).join("")}</div>
       <div class="sd-pixelbars-cols">${r.labels.map((m, i) => `
         <div class="sd-pixelbars-col" data-label="${m}" data-index="${i}">
-          <span class="sd-pixelbars-stack">${[...r.series].reverse().map(([, s, vals]) => `<i data-s="${s}"></i>`.repeat(Math.max(1, Math.round(vals[i] / r.unit)))).join("")}</span>
+          <span class="sd-pixelbars-stack">${[...r.series].reverse().map(([, s, vals]) => Array.from({ length: Math.max(1, Math.round(vals[i] / r.kPerPx)) }, () => `<span class="sd-pixelbars-row">${`<i data-s="${s}"></i>`.repeat(wide)}</span>`).join("")).join("")}</span>
         </div>`).join("")}</div>
       <div class="sd-pixelbars-x" aria-hidden="true">${r.labels.map((m) => `<span>${m}</span>`).join("")}</div>
       <span class="sd-pixelbars-readout" hidden></span>`;
@@ -164,6 +163,11 @@ document.getElementById("demo-uptime").innerHTML = Array.from({ length: 60 }, (_
     for (const b of seg.querySelectorAll("[data-range]")) b.setAttribute("aria-pressed", String(b === btn));
     current = btn.dataset.range;
     render(current);
+  });
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => render(current), 150);
   });
   render(current);
 }

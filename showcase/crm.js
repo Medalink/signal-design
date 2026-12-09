@@ -1,14 +1,13 @@
+import { mountBar, savedScrollbars } from "./viewport.js";
 import { init } from "../src/js/index.js";
 import { icon } from "../src/js/icons.js";
 
-init();
-
-// The page's own icon slots: data-icon on a button, badge or link.
+mountBar();
 for (const el of document.querySelectorAll("[data-icon]")) {
   if (!el.querySelector(":scope > svg")) el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon));
 }
+init({ scrollbars: savedScrollbars() });
 
-// The tabs switch the record's panels; init() keeps aria-selected current.
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
 const showPanel = (index) => {
@@ -19,7 +18,6 @@ const showPanel = (index) => {
 };
 tabs.forEach((tab, i) => tab.addEventListener("click", () => showPanel(i)));
 
-// "Show 3 upcoming activities" folds the rest of the upcoming group.
 const more = document.querySelector("[data-crm-more]");
 more.addEventListener("click", () => {
   const open = more.getAttribute("aria-expanded") === "true";
@@ -28,7 +26,6 @@ more.addEventListener("click", () => {
   more.textContent = open ? "Show 3 upcoming activities" : "Hide upcoming activities";
 });
 
-// The Filters seg narrows the activity rows by kind.
 const KINDS = { all: null, email: ["email"], meeting: ["meeting"], file: ["file"], note: ["note"], task: ["task"] };
 const filter = document.querySelector("[data-crm-filter]");
 filter.addEventListener("click", (event) => {
