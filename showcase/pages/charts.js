@@ -130,7 +130,7 @@ document.getElementById("demo-uptime").innerHTML = Array.from({ length: 60 }, (_
       <div class="sd-pixelbars-y" aria-hidden="true">${ticks.map((k) => `<span style="--at: ${k / r.unit}">${k}k</span>`).join("")}</div>
       <div class="sd-pixelbars-cols">${r.labels.map((m, i) => `
         <div class="sd-pixelbars-col" data-label="${m}" data-index="${i}">
-          ${r.series.map(([name, s, vals]) => `<span class="sd-pixelbars-stack">${`<i data-s="${s}"></i>`.repeat(Math.max(1, Math.round(vals[i] / r.unit)))}</span>`).join("")}
+          <span class="sd-pixelbars-stack">${[...r.series].reverse().map(([, s, vals]) => `<i data-s="${s}"></i>`.repeat(Math.max(1, Math.round(vals[i] / r.unit)))).join("")}</span>
         </div>`).join("")}</div>
       <div class="sd-pixelbars-x" aria-hidden="true">${r.labels.map((m) => `<span>${m}</span>`).join("")}</div>
       <span class="sd-pixelbars-readout" hidden></span>`;

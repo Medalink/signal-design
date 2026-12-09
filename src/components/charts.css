@@ -332,15 +332,14 @@
   }
 
   /*
-   * Pixelbars: columns of square pixels, one stack per series (the square
-   * answer to a column chart). The app emits one <i> per unit of value; the
-   * CSS owns the pitch, the axes and the hover guide.
+   * Pixelbars: columns of square pixels (the square answer to a column
+   * chart). The app emits one <i> per unit of value; a stack can mix series
+   * pixel by pixel, and the CSS owns the pitch, the axes and the hover guide.
    *   <div class="sd-pixelbars" style="--rows: 60">
    *     <div class="sd-pixelbars-y" aria-hidden="true"><span style="--at: 10">10k</span>…</div>
    *     <div class="sd-pixelbars-cols">
    *       <div class="sd-pixelbars-col" data-label="Jan">
-   *         <span class="sd-pixelbars-stack"><i data-s="2"></i>…</span>
-   *         <span class="sd-pixelbars-stack"><i data-s="1"></i>…</span>
+   *         <span class="sd-pixelbars-stack"><i data-s="1"></i>…<i data-s="2"></i>…</span>
    *       </div>…
    *     </div>
    *     <div class="sd-pixelbars-x" aria-hidden="true"><span>Jan</span>…</div>
