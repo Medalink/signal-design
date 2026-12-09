@@ -15,6 +15,8 @@
  * positive offset keeps its gap. For every other anchor it writes `data-side` (the
  * side it placed on, after any flip) and a `transform-origin` on the edge facing the anchor, which
  * the entrance and exit transforms of a floating layer read.
+ * The viewport is the floating element's own window, so a layer portalled into
+ * another window (one opened with `window.open`) stays inside that window.
  * Nothing is placed without a floating element and an anchor.
  *
  * @param {HTMLElement | null} floating  element with position: fixed
@@ -29,8 +31,9 @@ export function place(floating, anchor, { side = "bottom", align = "start", offs
   offset ??= a.point ? 0 : 6;
   const box = floating.offsetWidth === undefined ? floating.getBoundingClientRect() : { width: floating.offsetWidth, height: floating.offsetHeight };
   const f = { width: box.width, height: box.height };
-  const vw = document.documentElement.clientWidth;
-  const vh = document.documentElement.clientHeight;
+  const viewport = floating.ownerDocument.documentElement;
+  const vw = viewport.clientWidth;
+  const vh = viewport.clientHeight;
   const pad = 8;
 
   const fits = {

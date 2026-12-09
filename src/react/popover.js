@@ -69,11 +69,12 @@ export function PopoverContent({ side = "bottom", align = "start", pad, initialF
 
   useEffect(() => {
     if (!isOpen) return;
-    addEventListener("scroll", position, { passive: true, capture: true });
-    addEventListener("resize", position, { passive: true });
+    const panelWindow = node.current.ownerDocument.defaultView;
+    panelWindow.addEventListener("scroll", position, { passive: true, capture: true });
+    panelWindow.addEventListener("resize", position, { passive: true });
     return () => {
-      removeEventListener("scroll", position, { capture: true });
-      removeEventListener("resize", position);
+      panelWindow.removeEventListener("scroll", position, { capture: true });
+      panelWindow.removeEventListener("resize", position);
     };
   }, [isOpen, position]);
 
@@ -90,7 +91,7 @@ export function PopoverContent({ side = "bottom", align = "start", pad, initialF
         shown.current = event.newState === "open";
         // Hidden until placed, so it never flashes in the wrong spot.
         if (shown.current) event.currentTarget.style.visibility = "hidden";
-        if (shown.current && !trigger.current) opener.current = document.activeElement;
+        if (shown.current && !trigger.current) opener.current = event.currentTarget.ownerDocument.activeElement;
       },
       onToggle: (event) => {
         onToggle?.(event);
@@ -120,7 +121,7 @@ export function MenuTrigger({ children }) {
 /** Arrows, Home, End and type-to-jump move focus between the items, like init() does for markup. `typing` is the menu's own type-ahead buffer. */
 function onMenuKeyDown(event, typing) {
   const items = [...event.currentTarget.querySelectorAll(ITEM)];
-  const at = items.indexOf(document.activeElement);
+  const at = items.indexOf(event.currentTarget.ownerDocument.activeElement);
   let next;
   if (event.key === "ArrowDown") next = items[(at + 1) % items.length];
   else if (event.key === "ArrowUp") next = items[(at - 1 + items.length) % items.length];
