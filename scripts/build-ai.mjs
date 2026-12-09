@@ -131,6 +131,7 @@ const ATTRIBUTES = {
   "data-sd-decor-strength": "How strong the highlight is, from 0 to 1; default 0.65.",
   "data-sd-decor-edge": "off (default) or on: a 3px bar on the row's start edge while it is the active talker.",
   "data-sd-decor-recede": "How far the rows that are not the active talker dim and shorten, from 0 to 1; default 0.75.",
+  "data-sd-decor-paused": "Holds the row's last frame and stops drawing while present (any value but off), so an app can rest a decorator while nobody is using it.",
   "data-sd-talker": "Written by the engine on a voice row in a group: active while it holds the floor, recent once it has gone quiet or lost the floor and its highlight fades, absent otherwise. Style on it; never write or render it. sd:talker bubbles from the row with detail.state active, recent or idle.",
   "data-sd-fps": "Frame-rate counter; the number goes in a child <b>.",
   "data-sd-combobox": "Text input with a filtered listbox (role=combobox, aria-controls).",

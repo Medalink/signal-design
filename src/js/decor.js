@@ -38,7 +38,8 @@
  * the same canvas and resumes. `destroy()` is immediate, and so is the exit under reduced motion and forced colors.
  *
  * Every mount draws on one shared animation frame. A mount sleeps while its
- * canvas is off screen, while the tab is hidden and under
+ * canvas is off screen, while the tab is hidden, while it is paused (the `paused` option or
+ * data-sd-decor-paused, which hold the last frame) and under
  * prefers-reduced-motion, and the loop stops when no mount is awake.
  */
 import { readHues } from "./decor/colors.js";
@@ -85,7 +86,7 @@ const MIN_FADE = 0.001;
 const GLIDE = 0.8;
 const EXIT_MOVES = 2;
 const COLOR_EVERY = 0.2;
-const OBSERVED = ["data-sd-decor", "data-sd-decor-color", "data-sd-decor-text", "data-sd-decor-direction", "data-sd-decor-tempo", "data-sd-decor-density", "data-sd-decor-avoid", "data-sd-decor-pile", "data-sd-decor-voice", "data-sd-decor-group", "data-sd-decor-talker", "data-sd-decor-highlight", "data-sd-decor-strength", "data-sd-decor-edge", "data-sd-decor-recede", "style", "class"];
+const OBSERVED = ["data-sd-decor", "data-sd-decor-color", "data-sd-decor-text", "data-sd-decor-direction", "data-sd-decor-tempo", "data-sd-decor-density", "data-sd-decor-avoid", "data-sd-decor-pile", "data-sd-decor-voice", "data-sd-decor-group", "data-sd-decor-talker", "data-sd-decor-highlight", "data-sd-decor-strength", "data-sd-decor-edge", "data-sd-decor-recede", "data-sd-decor-paused", "style", "class"];
 
 /** The text mode a kind uses when the author names none. An unknown `kind` or `text` falls back to the default kind's. */
 export function decorText(kind, text) {
@@ -196,6 +197,7 @@ function fromHost(host) {
     strength: d.sdDecorStrength,
     edge: d.sdDecorEdge,
     recede: d.sdDecorRecede,
+    paused: d.sdDecorPaused === undefined ? undefined : d.sdDecorPaused !== "off",
   };
 }
 
@@ -278,6 +280,7 @@ export function mountDecor(host, options) {
   let appear = 0;
   let pace = 1;
   let leaving = false;
+  let paused = false;
   r.lead = goal;
   r.bright = 1 + LEAD_GLOW * goal;
 
@@ -311,6 +314,7 @@ export function mountDecor(host, options) {
     r.strength = number(o.strength, UNIT, DEFAULT_STRENGTH);
     r.recede = number(o.recede, UNIT, DEFAULT_RECEDE);
     regroup(KINDS[next].talk && o.group ? String(o.group) : "");
+    const hold = o.paused === true;
     if (owned && canvas.dataset.text !== r.mode) canvas.dataset.text = r.mode;
     if (next !== kind) {
       kind = next;
@@ -318,6 +322,10 @@ export function mountDecor(host, options) {
       reset();
     }
     r.ct = 0;
+    if (hold !== paused) {
+      paused = hold;
+      sync();
+    }
   }
 
   function measure() {
@@ -383,7 +391,7 @@ export function mountDecor(host, options) {
   }
 
   function sync() {
-    if (!destroyed && visible && r.w > 0 && !document.hidden && !reducedQuery.matches) {
+    if (!destroyed && !paused && visible && r.w > 0 && !document.hidden && !reducedQuery.matches) {
       if (!frames.has(frame)) r.fx.wake?.(r);
       frames.add(frame);
       schedule();

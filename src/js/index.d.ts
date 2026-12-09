@@ -555,6 +555,8 @@ export interface DecorOptions {
   edge?: "on" | "off" | undefined;
   /** How far the voice rows that are not the talker dim and shorten, 0 to 1. Default 0.75; a row in no group is never dimmed. */
   recede?: number | undefined;
+  /** Holds the last frame and stops drawing until it is false again, as an off-screen canvas does. `data-sd-decor-paused` on the host does the same (any value but `off`); this wins. Default false. */
+  paused?: boolean | undefined;
 }
 export interface DecorMount {
   /** Changes the options named in `options`; a field set to `undefined` goes back to the host's attribute or the default. */
