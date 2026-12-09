@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.53 (2026-12-09)
+
+### Changed
+- Schedule axis ticks center on their lines again in WebKit
+
 ## 1.5.52 (2026-12-09)
 
 ### Changed
