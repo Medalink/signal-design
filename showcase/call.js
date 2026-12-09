@@ -1,5 +1,5 @@
 import { decorLevel, toast } from "../src/js/index.js";
-import { CAST, IDLE, ME, SCENES, SHARED_FILE, joined, link, person } from "./call-scenes.js";
+import { CAST, IDLE, ME, SCENES, SHARED_FILE, TOUR, joined, link, person } from "./call-scenes.js";
 import { TIERS, ease, load as traffic, quality, tierOf } from "./link.js";
 import { Speaker } from "./speech.js";
 import { attr, merge, prop, readParam, same, sceneMenu, setIcon, show, text, writeParam } from "./mock.js";
@@ -210,7 +210,7 @@ function writeLink(c, seconds = 0) {
   text(refs.rtt, readout);
   show(refs["link-dot"], !!l);
   attr(refs.link, "aria-label", `Voice stats: ${l ? TIERS[felt.tier] : "waiting for voice traffic"}, ${readout}`);
-  text(refs["link-label"], l ? TIERS[felt.tier] : "None");
+  text(refs["link-label"], !l ? "None" : c.tour == null ? TIERS[felt.tier] : `${TOUR[c.tour].name} bandwidth, ${TIERS[TOUR[c.tour].tier]}`);
   writeEmbers(l);
 }
 
@@ -461,6 +461,7 @@ function load(id) {
   timers.clear();
   for (const key of Object.keys(seen)) delete seen[key];
   heard.clear();
+  tourNext = performance.now() + TOUR_STOP_MS;
   felt = null;
   series = null;
   retries = 0;
@@ -507,6 +508,14 @@ function converse(now) {
   const talking = (p) => !p.muted && !p.serverMuted && (p.id === turn.who || (p.id === turn.aside && now >= turn.asideFrom && now < turn.asideUntil));
   if (call.people.every((p) => p.speaking === talking(p))) return;
   set({ people: call.people.map((p) => ({ ...p, speaking: talking(p) })) });
+}
+const TOUR_STOP_MS = 5000;
+let tourNext = 0;
+function tour(now) {
+  if (call.tour == null || now < tourNext) return;
+  tourNext = now + TOUR_STOP_MS;
+  const at = (call.tour + 1) % TOUR.length;
+  set({ tour: at, link: TOUR[at].link });
 }
 const simulate = () => (turn.who === "me" ? between(0.45, 0.9) : between(0, 0.12));
 
@@ -576,6 +585,7 @@ function startTicks() {
   voiceFrame = requestAnimationFrame(feedVoices);
   tickTimer = setInterval(() => {
     converse(performance.now());
+    tour(performance.now());
     input = simulate();
     writeLevels();
     writeLink(call, TICK_SECONDS);

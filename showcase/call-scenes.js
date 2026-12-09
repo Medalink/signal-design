@@ -51,9 +51,16 @@ const scene = (group, label, patch, { real = true, warn } = {}) => ({ group, lab
 export const joined = () => LOBBY().greenhouse.map((id) => person(id, { speaking: id === "mara" }));
 const dmWith = (over, people) => ({ kind: "dm", place: { name: "Ines", group: "Direct call" }, people, ...over });
 
+const good = { rtt: 78, kbpsIn: 20.2, kbpsOut: 19.6, switches: 3, rttP50: 72, rttP95: 100, jitterP95: 18, jitterBuf: 60, delivery: 98.4, loss: 1.2, lateDrop: 0.6, fec: 1.8, plc: 1.0 };
 const constrained = { rtt: 130, kbpsIn: 14.6, kbpsOut: 13.9, route: "Relay", switches: 9, rttP50: 120, rttP95: 170, jitterP95: 24, jitterBuf: 80, delivery: 96, loss: 2.5, lateDrop: 1.5, fec: 2.4, plc: 2.0, adaptive: "Tier 3", profile: "Opus, 20 kbps" };
 const degraded = { rtt: 205, kbpsIn: 11.2, kbpsOut: 10.4, route: "Relay", switches: 22, rttP50: 190, rttP95: 260, jitterP95: 56, jitterBuf: 120, delivery: 93, loss: 4.2, lateDrop: 2.8, fec: 3.8, plc: 5.2, adaptive: "Tier 4", profile: "Opus, 12 kbps", echoDelay: 61, echoRemoved: 14, overruns: 3, underruns: 5 };
 const emergency = { rtt: 420, kbpsIn: 5.1, kbpsOut: 4.2, route: "Relay", switches: 41, rttP50: 390, rttP95: 640, jitterP95: 120, jitterBuf: 200, delivery: 84, loss: 9, lateDrop: 7, fec: 5.5, plc: 9.5, adaptive: "Tier 5", profile: "Opus, 6 kbps", echoDelay: 88, echoRemoved: 9, overruns: 8, underruns: 14 };
+
+const BANDWIDTHS = [["Low", 5], ["Medium", 14], ["Heavy", 40], ["Extreme", 96]];
+const QUALITIES = [{}, good, constrained, degraded, emergency].map((vitals, tier) => ({ vitals, tier }));
+export const TOUR = BANDWIDTHS.flatMap(([name, kbps], at) =>
+  (at % 2 ? QUALITIES.toReversed() : QUALITIES).map(({ vitals, tier }) => ({ name, tier, link: link({ ...vitals, kbpsIn: kbps / 2, kbpsOut: kbps / 2 }) })),
+);
 
 export const SCENES = {
   idle: scene("Joining", "Not in a call", () => ({ phase: "idle", people: [], link: null })),
@@ -79,6 +86,7 @@ export const SCENES = {
     people: [person("mara", { speaking: true, camera: true }), person("felix", { muted: true, camera: true }), person("hugo")],
   })),
   audio: scene("Sharing", "Sharing an audio file", () => ({ me: { audio: { name: SHARED_FILE, paused: false } } })),
+  tour: scene("Link", "Tour of bandwidth and quality", () => ({ tour: 0, link: TOUR[0].link })),
   constrained: scene("Link", "Constrained link", () => ({ link: link(constrained) })),
   degraded: scene("Link", "Degraded link", () => ({ link: link(degraded) })),
   emergency: scene("Link", "Emergency link", () => ({ link: link(emergency) })),
