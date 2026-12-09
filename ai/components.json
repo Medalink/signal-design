@@ -1717,6 +1717,240 @@
    "html": "<figure class=\"sd-flow\" aria-labelledby=\"flow-mono-h\">\n  <div class=\"sd-flow-head\">\n    <span class=\"sd-label sd-label-strong\" id=\"flow-mono-h\">Stages · run 4821</span>\n    <div class=\"sd-flow-legend\">\n      <span data-status=\"done\"><i></i>Done</span>\n      <span data-status=\"running\"><i></i>Running</span>\n      <span data-status=\"queued\"><i></i>Queued</span>\n      <span data-status=\"waiting\"><i></i>Needs approval</span>\n    </div>\n  </div>\n  <div class=\"sd-flow-board\">\n    <div class=\"sd-flow-canvas\">\n      <div class=\"sd-flow-stage\" role=\"group\" aria-labelledby=\"flow-mono-lint\" data-status=\"done\">\n        <div class=\"sd-flow-stage-head\" style=\"--value: 100\"><i></i><b id=\"flow-mono-lint\">Lint</b><span>42s</span><span>1/1</span></div>\n        <div class=\"sd-flow-jobs\">\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"done\"><i></i><b>lint</b><span>42s</span><span class=\"sd-sr-only\">Done</span></button>\n        </div>\n      </div>\n      <div class=\"sd-flow-stage\" role=\"group\" aria-labelledby=\"flow-mono-build\" data-status=\"done\">\n        <div class=\"sd-flow-stage-head\" style=\"--value: 100\"><i></i><b id=\"flow-mono-build\">Build</b><span>2m 10s</span><span>2/2</span></div>\n        <div class=\"sd-flow-jobs\">\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"done\"><i></i><b>build-web</b><span>1m 48s</span><span class=\"sd-sr-only\">Done</span></button>\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"done\"><i></i><b>build-desktop</b><span>2m 10s</span><span class=\"sd-sr-only\">Done</span></button>\n        </div>\n      </div>\n      <div class=\"sd-flow-stage\" role=\"group\" aria-labelledby=\"flow-mono-verify\" data-status=\"running\">\n        <div class=\"sd-flow-stage-head\" style=\"--value: 33\"><i></i><b id=\"flow-mono-verify\">Verify</b><span>3m 12s</span><span>1/3</span></div>\n        <div class=\"sd-flow-jobs\">\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"done\"><i></i><b>a11y</b><span>1m 04s</span><span class=\"sd-sr-only\">Done</span></button>\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"running\" style=\"--value: 43\" aria-current=\"true\" data-sd-tip=\"18 of 42 specs · retried once · 4 workers\"><i></i><b>e2e-chromium</b><span>3m 12s · 18/42</span><span class=\"sd-sr-only\">Running</span></button>\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"running\" style=\"--value: 70\"><i></i><b>e2e-webkit</b><span>2m 51s · 70%</span><span class=\"sd-sr-only\">Running</span></button>\n        </div>\n      </div>\n      <div class=\"sd-flow-stage\" role=\"group\" aria-labelledby=\"flow-mono-package\" data-status=\"queued\">\n        <div class=\"sd-flow-stage-head\"><i></i><b id=\"flow-mono-package\">Package</b><span>queued</span><span>0/2</span></div>\n        <div class=\"sd-flow-jobs\">\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"queued\"><i></i><b>image</b><span>queued</span></button>\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"queued\"><i></i><b>installers</b><span>queued</span></button>\n        </div>\n      </div>\n      <div class=\"sd-flow-stage\" role=\"group\" aria-labelledby=\"flow-mono-deploy\" data-status=\"waiting\">\n        <div class=\"sd-flow-stage-head\"><i></i><b id=\"flow-mono-deploy\">Deploy</b><span>1 approval</span><span>0/2</span></div>\n        <div class=\"sd-flow-jobs\">\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"queued\"><i></i><b>preview</b><span>queued</span></button>\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"waiting\"><i></i><b>production</b><span>needs approval</span></button>\n        </div>\n      </div>\n    </div>\n  </div>\n  <figcaption class=\"sd-meta\"><span>main</span><span>4f2a1c0</span><span>6m 12s</span></figcaption>\n</figure>\n\n<figure class=\"sd-flow\" data-chart-theme=\"spectrum\" aria-labelledby=\"flow-spectrum-h\">\n  <div class=\"sd-flow-head\">\n    <span class=\"sd-label sd-label-strong\" id=\"flow-spectrum-h\">Stages · spectrum</span>\n    <div class=\"sd-flow-legend\">\n      <span data-status=\"done\"><i></i>Done</span>\n      <span data-status=\"running\"><i></i>Running</span>\n      <span data-status=\"queued\"><i></i>Queued</span>\n      <span data-status=\"waiting\"><i></i>Needs approval</span>\n    </div>\n  </div>\n  <div class=\"sd-flow-board\">\n    <div class=\"sd-flow-canvas\">\n      <div class=\"sd-flow-stage\" role=\"group\" aria-labelledby=\"flow-spectrum-lint\" data-status=\"done\">\n        <div class=\"sd-flow-stage-head\" style=\"--value: 100\"><i></i><b id=\"flow-spectrum-lint\">Lint</b><span>42s</span><span>1/1</span></div>\n        <div class=\"sd-flow-jobs\">\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"done\"><i></i><b>lint</b><span>42s</span><span class=\"sd-sr-only\">Done</span></button>\n        </div>\n      </div>\n      <div class=\"sd-flow-stage\" role=\"group\" aria-labelledby=\"flow-spectrum-build\" data-status=\"done\">\n        <div class=\"sd-flow-stage-head\" style=\"--value: 100\"><i></i><b id=\"flow-spectrum-build\">Build</b><span>2m 10s</span><span>2/2</span></div>\n        <div class=\"sd-flow-jobs\">\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"done\"><i></i><b>build-web</b><span>1m 48s</span><span class=\"sd-sr-only\">Done</span></button>\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"done\"><i></i><b>build-desktop</b><span>2m 10s</span><span class=\"sd-sr-only\">Done</span></button>\n        </div>\n      </div>\n      <div class=\"sd-flow-stage\" role=\"group\" aria-labelledby=\"flow-spectrum-verify\" data-status=\"running\">\n        <div class=\"sd-flow-stage-head\" style=\"--value: 33\"><i></i><b id=\"flow-spectrum-verify\">Verify</b><span>3m 12s</span><span>1/3</span></div>\n        <div class=\"sd-flow-jobs\">\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"done\"><i></i><b>a11y</b><span>1m 04s</span><span class=\"sd-sr-only\">Done</span></button>\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"running\" style=\"--value: 43\" aria-current=\"true\" data-sd-tip=\"18 of 42 specs · retried once · 4 workers\"><i></i><b>e2e-chromium</b><span>3m 12s · 18/42</span><span class=\"sd-sr-only\">Running</span></button>\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"running\" style=\"--value: 70\"><i></i><b>e2e-webkit</b><span>2m 51s · 70%</span><span class=\"sd-sr-only\">Running</span></button>\n        </div>\n      </div>\n      <div class=\"sd-flow-stage\" role=\"group\" aria-labelledby=\"flow-spectrum-package\" data-status=\"queued\">\n        <div class=\"sd-flow-stage-head\"><i></i><b id=\"flow-spectrum-package\">Package</b><span>queued</span><span>0/2</span></div>\n        <div class=\"sd-flow-jobs\">\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"queued\"><i></i><b>image</b><span>queued</span></button>\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"queued\"><i></i><b>installers</b><span>queued</span></button>\n        </div>\n      </div>\n      <div class=\"sd-flow-stage\" role=\"group\" aria-labelledby=\"flow-spectrum-deploy\" data-status=\"waiting\">\n        <div class=\"sd-flow-stage-head\"><i></i><b id=\"flow-spectrum-deploy\">Deploy</b><span>1 approval</span><span>0/2</span></div>\n        <div class=\"sd-flow-jobs\">\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"queued\"><i></i><b>preview</b><span>queued</span></button>\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"waiting\"><i></i><b>production</b><span>needs approval</span></button>\n        </div>\n      </div>\n    </div>\n  </div>\n  <figcaption class=\"sd-meta\"><span>main</span><span>4f2a1c0</span><span>6m 12s</span></figcaption>\n</figure>\n\n<figure class=\"sd-flow\" aria-labelledby=\"flow-failed-h\">\n  <div class=\"sd-flow-head\">\n    <span class=\"sd-label sd-label-strong\" id=\"flow-failed-h\">Stages · run 4818</span>\n    <div class=\"sd-flow-legend\">\n      <span data-status=\"done\"><i></i>Done</span>\n      <span data-status=\"failed\"><i></i>Failed</span>\n      <span data-status=\"skipped\"><i></i>Skipped</span>\n    </div>\n  </div>\n  <div class=\"sd-flow-board\">\n    <div class=\"sd-flow-canvas\">\n      <div class=\"sd-flow-stage\" role=\"group\" aria-labelledby=\"flow-failed-build\" data-status=\"done\">\n        <div class=\"sd-flow-stage-head\" style=\"--value: 100\"><i></i><b id=\"flow-failed-build\">Build</b><span>2m 02s</span><span>2/2</span></div>\n        <div class=\"sd-flow-jobs\">\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"done\"><i></i><b>build-web</b><span>1m 51s</span><span class=\"sd-sr-only\">Done</span></button>\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"done\"><i></i><b>build-desktop</b><span>2m 02s</span><span class=\"sd-sr-only\">Done</span></button>\n        </div>\n      </div>\n      <div class=\"sd-flow-stage\" role=\"group\" aria-labelledby=\"flow-failed-verify\" data-status=\"failed\">\n        <div class=\"sd-flow-stage-head\" style=\"--value: 50\"><i></i><b id=\"flow-failed-verify\">Verify</b><span>1 failed</span><span>1/2</span></div>\n        <div class=\"sd-flow-jobs\">\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"done\"><i></i><b>a11y</b><span>1m 02s</span><span class=\"sd-sr-only\">Done</span></button>\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"failed\" aria-current=\"true\"><i></i><b>e2e-webkit</b><span>3 of 42 failed</span><span class=\"sd-sr-only\">Failed</span></button>\n        </div>\n      </div>\n      <div class=\"sd-flow-stage\" role=\"group\" aria-labelledby=\"flow-failed-deploy\" data-status=\"skipped\">\n        <div class=\"sd-flow-stage-head\"><i></i><b id=\"flow-failed-deploy\">Deploy</b><span>skipped</span><span>0/1</span></div>\n        <div class=\"sd-flow-jobs\">\n          <button class=\"sd-flow-job\" type=\"button\" data-status=\"skipped\"><i></i><b>preview</b><span>skipped</span></button>\n        </div>\n      </div>\n    </div>\n  </div>\n  <figcaption class=\"sd-meta\"><span>fix/login-redirect</span><span>9c03e7d</span><span>4m 40s</span></figcaption>\n</figure>"
   },
   {
+   "id": "heatgrid-lanes",
+   "section": "Data",
+   "title": "Lanes of slots",
+   "classes": [
+    "sd-heatgrid",
+    "sd-heatgrid-entry",
+    "sd-heatgrid-head",
+    "sd-heatgrid-key",
+    "sd-heatgrid-lane",
+    "sd-heatgrid-lane-name",
+    "sd-heatgrid-lanes",
+    "sd-heatgrid-load",
+    "sd-heatgrid-pool",
+    "sd-heatgrid-queue",
+    "sd-heatgrid-set",
+    "sd-heatgrid-sets",
+    "sd-heatgrid-stage",
+    "sd-heatgrid-unit",
+    "sd-heatgrid-wait",
+    "sd-label",
+    "sd-label-strong",
+    "sd-meter"
+   ],
+   "attributes": [
+    "data-sd-check-ignore"
+   ],
+   "usage": "sd-heatgrid-lanes of sd-heatgrid-stage groups · a lane is a name with its load, a pool with one square per slot, and what waits outside the limit · a square that is a button is never under 22px, so with its 2px gap every press area is 24px · data-sd-check-ignore=\"target\" on a pool or queue tells signal-design check that its squares keep that size on a phone",
+   "js": "JS: init() from signal-design/js wires data-sd-check-ignore.",
+   "html": "<figure class=\"sd-heatgrid\" data-chart-theme=\"spectrum\" aria-labelledby=\"heatgrid-lanes-h\">\n  <div class=\"sd-heatgrid-head\">\n    <span class=\"sd-label sd-label-strong\" id=\"heatgrid-lanes-h\">Where every agent is now</span>\n    <div class=\"sd-heatgrid-key\">\n      <span data-status=\"running\"><i style=\"--v: 0.2\"></i><i style=\"--v: 0.6\"></i><i style=\"--v: 1\"></i>Working, brighter is busier</span>\n      <span data-status=\"waiting\"><i></i>Waiting</span>\n      <span data-status=\"failed\"><i></i>Failed</span>\n      <span><i data-slot=\"free\"></i>Free</span>\n      <span><i data-slot=\"closed\"></i>Closed now</span>\n    </div>\n  </div>\n  <div class=\"sd-heatgrid-lanes\" style=\"--fit: 15; --fit-gaps: 96px\">\n    <div class=\"sd-heatgrid-stage\" role=\"group\" aria-label=\"AI\"><span>AI</span><div>\n      <div class=\"sd-heatgrid-lane\" data-tone=\"warning\">\n        <button class=\"sd-heatgrid-lane-name\" type=\"button\" aria-expanded=\"false\"><b>Lumen pool</b><span class=\"sd-heatgrid-load\"><b>9</b> / 12</span></button>\n        <div class=\"sd-heatgrid-pool\" data-sd-check-ignore=\"target\" style=\"--cols: 6\" role=\"group\" aria-label=\"Lumen pool: 9 of 12 sessions in use\">\n          <span class=\"sd-heatgrid-set\"><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 0.9\" aria-label=\"a01 capture pipeline: thinking, 4 min\"></button><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 0.6\" aria-label=\"a02 encoder settings: thinking, 9 min\"></button><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 0.4\" aria-label=\"a03 stage layout: thinking, 2 min\"></button><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 1\" aria-label=\"a04 room picker: thinking, 6 min\"></button><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 0.7\" aria-label=\"a05 audio mix: thinking, 11 min\"></button><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 0.5\" aria-label=\"a06 frame pacing: thinking, 3 min\"></button></span>\n          <span class=\"sd-heatgrid-set\"><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 0.8\" aria-label=\"b01 lint rules: thinking, 5 min\"></button><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 0.3\" aria-label=\"b02 lint rules: thinking, 1 min\"></button><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 0.6\" aria-label=\"b03 lint rules: thinking, 8 min\"></button></span>\n          <i data-slot=\"free\"></i><i data-slot=\"free\"></i><i data-slot=\"free\"></i>\n        </div>\n        <div class=\"sd-heatgrid-wait\"><span><span data-tone=\"warning\">2 waiting</span></span><div class=\"sd-heatgrid-queue\" data-sd-check-ignore=\"target\"><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"waiting\" aria-label=\"a07 hotkeys: waits for a quota window\"></button><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"waiting\" aria-label=\"a08 reconnect: waits for a quota window\"></button></div></div>\n      </div>\n    </div></div>\n    <div class=\"sd-heatgrid-stage\" role=\"group\" aria-label=\"Owned\"><span>Owned</span><div>\n      <div class=\"sd-heatgrid-lane\" data-tone=\"danger\">\n        <button class=\"sd-heatgrid-lane-name\" type=\"button\" aria-expanded=\"false\"><b>heron</b><span class=\"sd-heatgrid-load\"><b>3</b> / 3</span></button>\n        <div class=\"sd-heatgrid-pool\" data-sd-check-ignore=\"target\" style=\"--cols: 3\" role=\"group\" aria-label=\"heron: 3 of 3 slots in use\">\n          <button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 0.4\" aria-label=\"a09 clippy on heron, 2 min\"></button><i></i><i></i>\n        </div>\n        <div class=\"sd-heatgrid-wait\"><span><span data-tone=\"warning\">1 waiting</span><span data-tone=\"danger\">1 failed</span></span><div class=\"sd-heatgrid-queue\" data-sd-check-ignore=\"target\"><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"failed\" aria-label=\"a10 failed at fmt on heron\"></button><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"waiting\" aria-label=\"a11 waits for a slot on heron\"></button></div></div>\n      </div>\n      <div class=\"sd-heatgrid-lane\">\n        <button class=\"sd-heatgrid-lane-name\" type=\"button\" aria-expanded=\"false\"><b>wren</b><span class=\"sd-heatgrid-load\"><b>0</b> / 2</span></button>\n        <div class=\"sd-heatgrid-pool\" data-sd-check-ignore=\"target\" style=\"--cols: 2\" role=\"group\" aria-label=\"wren: 0 of 2 slots in use, closed now\"><i data-slot=\"closed\"></i><i data-slot=\"closed\"></i></div>\n      </div>\n    </div></div>\n    <div class=\"sd-heatgrid-stage\" role=\"group\" aria-label=\"Landing\"><span>Landing</span><div>\n      <div class=\"sd-heatgrid-lane\">\n        <button class=\"sd-heatgrid-lane-name\" type=\"button\" aria-expanded=\"false\"><b>Lander</b><span class=\"sd-heatgrid-load\"><b>2</b> / 4</span></button>\n        <div class=\"sd-heatgrid-pool\" data-sd-check-ignore=\"target\" style=\"--cols: 4\" role=\"group\" aria-label=\"Lander: 2 of 4 changes in check\">\n          <button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 0.5\" aria-label=\"change of a12: in batch 412\"></button><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 0.5\" aria-label=\"change of b04: compile check\"></button><i data-slot=\"free\"></i><i data-slot=\"free\"></i>\n        </div>\n      </div>\n    </div></div>\n  </div>\n  <div class=\"sd-heatgrid-sets\" role=\"group\" aria-label=\"Runs\">\n    <button class=\"sd-heatgrid-entry\" type=\"button\" style=\"--hue: var(--sd-chart-1)\" aria-expanded=\"false\"><i aria-hidden=\"true\"></i><b>parley · video rooms rewrite</b><span><span>11 agents</span><span data-tone=\"danger\">1 failed</span><span data-tone=\"warning\">3 waiting</span><span><b>63</b> of 180</span></span><span class=\"sd-meter\" role=\"img\" aria-label=\"35% landed\" data-tone=\"success\" style=\"--value: 35\"></span></button>\n    <button class=\"sd-heatgrid-entry\" type=\"button\" style=\"--hue: var(--sd-chart-2)\" aria-expanded=\"false\"><i aria-hidden=\"true\"></i><b>courier · lint rules</b><span><span>4 agents</span><span><b>1</b> of 2</span></span><span class=\"sd-meter\" role=\"img\" aria-label=\"50% landed\" data-tone=\"success\" style=\"--value: 50\"></span></button>\n  </div>\n</figure>"
+  },
+  {
+   "id": "heatgrid-strips",
+   "section": "Data",
+   "title": "Strips, colored by group",
+   "classes": [
+    "sd-heatgrid",
+    "sd-heatgrid-head",
+    "sd-heatgrid-lane",
+    "sd-heatgrid-lane-name",
+    "sd-heatgrid-lanes",
+    "sd-heatgrid-load",
+    "sd-heatgrid-pool",
+    "sd-heatgrid-set",
+    "sd-heatgrid-stage",
+    "sd-heatgrid-unit",
+    "sd-label",
+    "sd-label-strong"
+   ],
+   "attributes": [
+    "data-sd-check-ignore"
+   ],
+   "usage": "data-layout=\"strips\" on the figure turns each lane into one row · data-color=\"set\" colors squares by --hue in place of status, and failed stays red · data-lit on the figure dims every square that does not carry data-lit itself",
+   "js": "JS: init() from signal-design/js wires data-sd-check-ignore.",
+   "html": "<figure class=\"sd-heatgrid\" data-chart-theme=\"spectrum\" data-layout=\"strips\" data-color=\"set\" aria-labelledby=\"heatgrid-strips-h\">\n  <div class=\"sd-heatgrid-head\"><span class=\"sd-label sd-label-strong\" id=\"heatgrid-strips-h\">The same lanes, one per row</span></div>\n  <div class=\"sd-heatgrid-lanes\">\n    <div class=\"sd-heatgrid-stage\" role=\"group\" aria-label=\"AI\"><span>AI</span><div>\n      <div class=\"sd-heatgrid-lane\">\n        <button class=\"sd-heatgrid-lane-name\" type=\"button\" aria-expanded=\"false\"><b>Lumen pool</b><span class=\"sd-heatgrid-load\"><b>5</b> / 8</span></button>\n        <div class=\"sd-heatgrid-pool\" data-sd-check-ignore=\"target\" style=\"--cols: 8\" role=\"group\" aria-label=\"Lumen pool: 5 of 8 sessions in use\">\n          <span class=\"sd-heatgrid-set\"><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--hue: var(--sd-chart-1); --v: 0.9\" aria-label=\"a01: thinking. parley · video rooms rewrite\"></button><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--hue: var(--sd-chart-1); --v: 0.6\" aria-label=\"a02: thinking. parley · video rooms rewrite\"></button><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--hue: var(--sd-chart-1); --v: 0.7\" aria-label=\"a03: thinking. parley · video rooms rewrite\"></button></span>\n          <span class=\"sd-heatgrid-set\"><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--hue: var(--sd-chart-2); --v: 0.8\" aria-label=\"b01: thinking. courier · lint rules\"></button><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--hue: var(--sd-chart-2); --v: 0.5\" aria-label=\"b02: thinking. courier · lint rules\"></button></span>\n          <i data-slot=\"free\"></i><i data-slot=\"free\"></i><i data-slot=\"free\"></i>\n        </div>\n      </div>\n    </div></div>\n    <div class=\"sd-heatgrid-stage\" role=\"group\" aria-label=\"Owned\"><span>Owned</span><div>\n      <div class=\"sd-heatgrid-lane\">\n        <button class=\"sd-heatgrid-lane-name\" type=\"button\" aria-expanded=\"false\"><b>heron</b><span class=\"sd-heatgrid-load\"><b>2</b> / 3</span></button>\n        <div class=\"sd-heatgrid-pool\" data-sd-check-ignore=\"target\" style=\"--cols: 3\" role=\"group\" aria-label=\"heron: 2 of 3 slots in use\">\n          <span class=\"sd-heatgrid-set\"><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--hue: var(--sd-chart-1); --v: 0.4\" aria-label=\"a04: clippy on heron. parley · video rooms rewrite\"></button></span>\n          <span class=\"sd-heatgrid-set\"><button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"failed\" style=\"--hue: var(--sd-chart-2)\" aria-label=\"b03: failed at fmt on heron. courier · lint rules\"></button></span>\n          <i data-slot=\"free\"></i>\n        </div>\n      </div>\n    </div></div>\n  </div>\n</figure>"
+  },
+  {
+   "id": "heatgrid-matrix",
+   "section": "Data",
+   "title": "Rows by columns",
+   "classes": [
+    "sd-heatgrid",
+    "sd-heatgrid-board",
+    "sd-heatgrid-cell",
+    "sd-heatgrid-col",
+    "sd-heatgrid-cols",
+    "sd-heatgrid-corner",
+    "sd-heatgrid-end",
+    "sd-heatgrid-head",
+    "sd-heatgrid-key",
+    "sd-heatgrid-load",
+    "sd-heatgrid-name",
+    "sd-heatgrid-row",
+    "sd-heatgrid-unit",
+    "sd-label",
+    "sd-label-strong"
+   ],
+   "attributes": [],
+   "usage": "sd-heatgrid (--cols) · sd-heatgrid-head with an sd-heatgrid-key · sd-heatgrid-board of sd-heatgrid-cols (sd-heatgrid-corner, sd-heatgrid-col with sd-heatgrid-load) and sd-heatgrid-row (sd-heatgrid-name, sd-heatgrid-cell of sd-heatgrid-unit squares, sd-heatgrid-end) · data-status on a square sets its color and --v its brightness",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<figure class=\"sd-heatgrid\" data-chart-theme=\"spectrum\" style=\"--cols: 3\" aria-labelledby=\"heatgrid-matrix-h\">\n  <div class=\"sd-heatgrid-head\">\n    <span class=\"sd-label sd-label-strong\" id=\"heatgrid-matrix-h\">What the newest build exercised</span>\n    <div class=\"sd-heatgrid-key\"><span data-status=\"done\"><i></i>Exercised</span><span data-status=\"running\"><i style=\"--v: 1\"></i>Running now</span><span data-status=\"queued\"><i></i>Not yet</span><span data-status=\"failed\"><i></i>Flagged</span></div>\n  </div>\n  <div class=\"sd-heatgrid-board\" role=\"table\" aria-labelledby=\"heatgrid-matrix-h\">\n    <div class=\"sd-heatgrid-cols\" role=\"row\">\n      <span class=\"sd-heatgrid-corner\" role=\"columnheader\">Detector</span>\n      <span class=\"sd-heatgrid-col\" role=\"columnheader\"><b>Desktop</b><span class=\"sd-heatgrid-load\"><b>8</b> / 8</span></span>\n      <span class=\"sd-heatgrid-col\" role=\"columnheader\"><b>Android</b><span class=\"sd-heatgrid-load\"><b>5</b> / 9</span></span>\n      <span class=\"sd-heatgrid-col\" role=\"columnheader\"><b>iOS</b><span class=\"sd-heatgrid-load\"><b>0</b> / 6</span></span>\n      <span class=\"sd-heatgrid-corner\" role=\"columnheader\">Done</span>\n    </div>\n    <div class=\"sd-heatgrid-row\" role=\"row\">\n      <span class=\"sd-heatgrid-name\" role=\"rowheader\"><b>Message actions</b><span>bots</span></span>\n      <div class=\"sd-heatgrid-cell\" role=\"cell\" data-label=\"Desktop\"><i class=\"sd-heatgrid-unit\" data-status=\"done\"></i><i class=\"sd-heatgrid-unit\" data-status=\"done\"></i><i class=\"sd-heatgrid-unit\" data-status=\"done\"></i><i class=\"sd-heatgrid-unit\" data-status=\"done\"></i></div>\n      <div class=\"sd-heatgrid-cell\" role=\"cell\" data-label=\"Android\"><i class=\"sd-heatgrid-unit\" data-status=\"done\"></i><i class=\"sd-heatgrid-unit\" data-status=\"done\"></i><i class=\"sd-heatgrid-unit\" data-status=\"running\" style=\"--v: 1\"></i><i class=\"sd-heatgrid-unit\" data-status=\"queued\"></i></div>\n      <div class=\"sd-heatgrid-cell\" role=\"cell\" data-label=\"iOS\"><i class=\"sd-heatgrid-unit\" data-status=\"queued\"></i><i class=\"sd-heatgrid-unit\" data-status=\"queued\"></i><i class=\"sd-heatgrid-unit\" data-status=\"queued\"></i></div>\n      <div class=\"sd-heatgrid-end\" role=\"cell\"><b>6</b><span>of 11</span></div>\n    </div>\n    <div class=\"sd-heatgrid-row\" role=\"row\">\n      <span class=\"sd-heatgrid-name\" role=\"rowheader\"><b>Calls</b><span>bots</span></span>\n      <div class=\"sd-heatgrid-cell\" role=\"cell\" data-label=\"Desktop\"><i class=\"sd-heatgrid-unit\" data-status=\"done\"></i><i class=\"sd-heatgrid-unit\" data-status=\"done\"></i><i class=\"sd-heatgrid-unit\" data-status=\"done\"></i><i class=\"sd-heatgrid-unit\" data-status=\"failed\"></i></div>\n      <div class=\"sd-heatgrid-cell\" role=\"cell\" data-label=\"Android\"><i class=\"sd-heatgrid-unit\" data-status=\"done\"></i><i class=\"sd-heatgrid-unit\" data-status=\"done\"></i><i class=\"sd-heatgrid-unit\" data-status=\"done\"></i><i class=\"sd-heatgrid-unit\" data-status=\"queued\"></i><i class=\"sd-heatgrid-unit\" data-status=\"queued\"></i></div>\n      <div class=\"sd-heatgrid-cell\" role=\"cell\" data-label=\"iOS\"><i class=\"sd-heatgrid-unit\" data-status=\"queued\"></i><i class=\"sd-heatgrid-unit\" data-status=\"queued\"></i><i class=\"sd-heatgrid-unit\" data-status=\"queued\"></i></div>\n      <div class=\"sd-heatgrid-end\" role=\"cell\"><b>6</b><span>of 12</span></div>\n    </div>\n  </div>\n</figure>"
+  },
+  {
+   "id": "hosts-tiles",
+   "section": "Data",
+   "title": "Host tiles",
+   "classes": [
+    "sd-badge",
+    "sd-check",
+    "sd-check-text",
+    "sd-dot",
+    "sd-host",
+    "sd-host-head",
+    "sd-host-heat",
+    "sd-host-line",
+    "sd-host-load",
+    "sd-host-name",
+    "sd-host-note",
+    "sd-host-press",
+    "sd-host-role",
+    "sd-hosts",
+    "sd-status"
+   ],
+   "attributes": [],
+   "usage": "sd-hosts of sd-host tiles, each a head, a line of facts, a note and a load bar · data-tone, data-resting and data-alert set the state · sd-host-press when the tile holds its own controls",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"sd-hosts\" style=\"--min: 13rem\">\n  <button class=\"sd-host\" type=\"button\" aria-expanded=\"false\">\n    <span class=\"sd-host-head\"><span class=\"sd-dot\" data-tone=\"success\"></span><b class=\"sd-host-name\">kestrel</b><span class=\"sd-host-role\">builder</span></span>\n    <span class=\"sd-host-line\"><span class=\"sd-badge\">open</span><span>2 of 3 slots</span><span class=\"sd-host-heat\">68°C</span></span>\n    <span class=\"sd-host-load\" style=\"--v: 47%\"></span>\n  </button>\n  <button class=\"sd-host\" type=\"button\" data-tone=\"warning\" data-alert=\"\" aria-expanded=\"false\">\n    <span class=\"sd-host-head\"><span class=\"sd-dot\"></span><b class=\"sd-host-name\">heron</b><span class=\"sd-host-role\">builder</span></span>\n    <span class=\"sd-host-line\"><span class=\"sd-badge\">open</span><span>3 of 3 slots</span><span class=\"sd-host-heat\" data-tone=\"warning\">93°C</span></span>\n    <span class=\"sd-host-note\">CPU at 93°C of a 95°C limit</span>\n    <span class=\"sd-host-load\" style=\"--v: 91%\"></span>\n  </button>\n  <button class=\"sd-host\" type=\"button\" data-resting=\"\" aria-expanded=\"false\">\n    <span class=\"sd-host-head\"><span class=\"sd-dot\" data-tone=\"success\"></span><b class=\"sd-host-name\">wren</b><span class=\"sd-host-role\">macOS</span></span>\n    <span class=\"sd-host-line\"><span class=\"sd-badge\">rest</span><span class=\"sd-status\" data-tone=\"success\">Resting</span><span class=\"sd-host-heat\">38°C</span></span>\n    <span class=\"sd-host-load\" style=\"--v: 3%\"></span>\n  </button>\n  <div class=\"sd-host\">\n    <span class=\"sd-host-head\"><span class=\"sd-dot\" data-tone=\"success\"></span><button class=\"sd-host-press\" type=\"button\" aria-expanded=\"false\">Nimbus pods</button></span>\n    <span class=\"sd-host-line\"><span>9 of 12 pods</span><span>412 of 600 pod-hours</span></span>\n    <label class=\"sd-check\"><input type=\"checkbox\" role=\"switch\" checked=\"\"><span class=\"sd-check-text\">Takes work</span></label>\n  </div>\n</div>"
+  },
+  {
+   "id": "hosts-meter-rows",
+   "section": "Data",
+   "title": "Meter rows",
+   "classes": [
+    "sd-meter",
+    "sd-meter-row"
+   ],
+   "attributes": [],
+   "usage": "sd-meter-row: a name, an sd-meter and its reading in a b · data-tone on the row colors the reading like its bar",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div style=\"display: grid; gap: 8px; max-width: 26rem\">\n  <div class=\"sd-meter-row\"><span>CPU</span><div class=\"sd-meter\" role=\"img\" aria-label=\"CPU 47%\" style=\"--value: 47\"></div><b>47%</b></div>\n  <div class=\"sd-meter-row\"><span>Memory</span><div class=\"sd-meter\" role=\"img\" aria-label=\"Memory 72%\" style=\"--value: 72; --warn: 85; --crit: 95\"><i data-at=\"warn\"></i><i data-at=\"crit\"></i></div><b>72%</b></div>\n  <div class=\"sd-meter-row\" data-tone=\"warning\"><span>Temperature</span><div class=\"sd-meter\" role=\"img\" aria-label=\"Temperature 93°C of 95°C\" data-tone=\"warning\" style=\"--value: 93; --crit: 95\"><i data-at=\"crit\"></i></div><b>93°C</b></div>\n</div>"
+  },
+  {
+   "id": "hosts-breakout",
+   "section": "Data",
+   "title": "Breakout",
+   "classes": [
+    "sd-badge",
+    "sd-breakout",
+    "sd-breakout-actions",
+    "sd-breakout-facts",
+    "sd-breakout-head",
+    "sd-breakout-meta",
+    "sd-breakout-title",
+    "sd-breakouts",
+    "sd-btn",
+    "sd-btn-ghost",
+    "sd-btn-sm",
+    "sd-icon",
+    "sd-seg",
+    "sd-seg-inline"
+   ],
+   "attributes": [],
+   "usage": "sd-breakouts holds sd-breakout sections, newest first: a head with a title, meta and a Close button, then facts, actions and any figure · data-tone colors the top edge",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"sd-breakouts\">\n  <section class=\"sd-breakout\" data-tone=\"warning\" aria-labelledby=\"hosts-b-h\">\n    <header class=\"sd-breakout-head\">\n      <div><h3 class=\"sd-breakout-title\" id=\"hosts-b-h\">heron<span class=\"sd-badge\">open</span></h3><p class=\"sd-breakout-meta\"><span>builder</span><span>Linux, 24 threads, 48 GB</span></p></div>\n      <button class=\"sd-btn sd-btn-ghost sd-btn-sm\" type=\"button\"><svg class=\"sd-icon\" data-icon=\"close\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6L18 18M18 6L6 18\" vector-effect=\"non-scaling-stroke\"></path></svg>Close</button>\n    </header>\n    <dl class=\"sd-breakout-facts\">\n      <div><dt>Mode</dt><dd>Pinned for the code freeze</dd></div>\n      <div><dt>Slots</dt><dd>3 of 3 in use, 4 waiting</dd></div>\n      <div><dt>Temperature</dt><dd>93°C of a 95°C limit</dd></div>\n    </dl>\n    <div class=\"sd-breakout-actions\">\n      <div class=\"sd-seg sd-seg-inline\" role=\"group\" aria-label=\"Mode for heron\"><button type=\"button\" aria-pressed=\"true\">open</button><button type=\"button\" aria-pressed=\"false\">yield</button><button type=\"button\" aria-pressed=\"false\">rest</button></div>\n      <button class=\"sd-btn sd-btn-ghost\" type=\"button\">Machine page</button>\n    </div>\n  </section>\n</div>"
+  },
+  {
+   "id": "hosts-changes",
+   "section": "Data",
+   "title": "Change log",
+   "classes": [
+    "sd-badge",
+    "sd-change",
+    "sd-change-at",
+    "sd-change-what",
+    "sd-change-who",
+    "sd-change-why",
+    "sd-changes"
+   ],
+   "attributes": [],
+   "usage": "sd-changes of sd-change rows: when, who, what moved (the subject in b, the old value in s, the new one in a span) and why",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<ul class=\"sd-changes\">\n  <li class=\"sd-change\"><time class=\"sd-change-at\">19:58</time><span class=\"sd-change-who\"><span class=\"sd-badge\">governor</span></span><span class=\"sd-change-what\"><b>wren</b><s>yield</s><span>rest</span></span><span class=\"sd-change-why\">On battery at 41%</span></li>\n  <li class=\"sd-change\"><time class=\"sd-change-at\">18:30</time><span class=\"sd-change-who\"><span class=\"sd-badge\">AI</span></span><span class=\"sd-change-what\"><b>Nimbus pods cap</b><s>500 pod-hours</s><span>600 pod-hours</span></span><span class=\"sd-change-why\">Queue wait over 6 min for 3 days. Approved by the owner.</span></li>\n  <li class=\"sd-change\"><time class=\"sd-change-at\">17:05</time><span class=\"sd-change-who\"><span class=\"sd-badge\" data-tone=\"extra\">owner</span></span><span class=\"sd-change-what\"><b>heron</b><s>open</s><span>open, pinned</span></span><span class=\"sd-change-why\">Code freeze</span></li>\n</ul>"
+  },
+  {
+   "id": "hosts-matrix",
+   "section": "Data",
+   "title": "Rule matrix",
+   "classes": [
+    "sd-matrix",
+    "sd-sr-only"
+   ],
+   "attributes": [],
+   "usage": "sd-matrix: a rule table with one answer per cell · data-tone on a cell washes it in that tone · a cell without one is empty ground",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<table class=\"sd-matrix\">\n  <caption class=\"sd-sr-only\">Where a repo's code may go, by class</caption>\n  <thead><tr><td></td><th scope=\"col\">Home</th><th scope=\"col\">Outside services the repo names</th><th scope=\"col\">Any outside service</th></tr></thead>\n  <tbody>\n    <tr><th scope=\"row\">public</th><td data-tone=\"success\">Source</td><td data-tone=\"success\">Source</td><td data-tone=\"success\">Source</td></tr>\n    <tr><th scope=\"row\">private</th><td data-tone=\"success\">Source</td><td data-tone=\"success\">Source</td><td>Nothing</td></tr>\n    <tr><th scope=\"row\">sealed</th><td data-tone=\"success\">Source</td><td>Nothing</td><td>Nothing</td></tr>\n  </tbody>\n</table>"
+  },
+  {
+   "id": "hosts-statusbar-cells",
+   "section": "Data",
+   "title": "Status bar in cells",
+   "classes": [
+    "sd-bars",
+    "sd-btn",
+    "sd-btn-ghost",
+    "sd-btn-icon",
+    "sd-btn-sm",
+    "sd-icon",
+    "sd-icon-tone",
+    "sd-shares",
+    "sd-spark",
+    "sd-statusbar",
+    "sd-statusbar-cell",
+    "sd-statusbar-glyph",
+    "sd-statusbar-icons"
+   ],
+   "attributes": [],
+   "usage": "sd-statusbar with data-cells · sd-statusbar-cell (a link or button opens what it reports; data-grow; data-hide=\"26|44|60\" drops it under that many rem) · a figure (sd-spark, sd-bars, sd-shares) and its value · sd-statusbar-icons of sd-statusbar-glyph (data-tone, data-alert)",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<footer class=\"sd-statusbar\" data-cells=\"\" aria-label=\"Fleet status\">\n  <a class=\"sd-statusbar-cell\" href=\"#hosts-tiles\"><span class=\"sd-spark\" aria-hidden=\"true\" data-tone=\"accent\" data-values=\"4 6 5 9 14 12 8 7 10 13 12 11\"></span><b>22 queued</b><span data-extra=\"\">10 running</span></a>\n  <a class=\"sd-statusbar-cell\" href=\"#hosts-tiles\" data-hide=\"26\"><span class=\"sd-bars\" aria-hidden=\"true\"><span style=\"--v: 47\"></span><span style=\"--v: 91\" data-tone=\"warning\"></span><span style=\"--v: 18\"></span><span style=\"--v: 35\" data-tone=\"danger\"></span></span><span data-tone=\"danger\">finch 81°C</span></a>\n  <a class=\"sd-statusbar-cell\" href=\"#hosts-changes\" data-grow=\"\" data-hide=\"26\"><span class=\"sd-shares\" role=\"img\" aria-label=\"Last 24 hours: working 52%, resting 31%, held 17%\"><i style=\"--v: 52%\"></i><i style=\"--v: 31%\" data-tone=\"success\"></i><i style=\"--v: 17%\" data-quiet=\"\"></i></span><b>31% resting</b></a>\n  <div class=\"sd-statusbar-cell sd-statusbar-icons\">\n    <button class=\"sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm\" type=\"button\" aria-label=\"3 wait on you\"><span class=\"sd-statusbar-glyph\" data-tone=\"pending\"><svg class=\"sd-icon\" data-icon=\"bell\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path class=\"sd-icon-tone\" d=\"M7 15.7L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 15.7Q17 17 15.7 17L8.3 17Q7 17 7 15.7Z\" fill=\"currentColor\" fill-opacity=\"0.16\" stroke=\"none\"></path><path d=\"M7 17L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 17M4.5 17L19.5 17M10.5 17L10.5 18.36Q10.5 19.5 11.64 19.5L12.36 19.5Q13.5 19.5 13.5 18.36L13.5 17M12 4.5L12 6\" vector-effect=\"non-scaling-stroke\"></path></svg></span></button>\n    <button class=\"sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm\" type=\"button\" aria-label=\"One batch failed\"><span class=\"sd-statusbar-glyph\" data-tone=\"warning\" data-alert=\"\"><svg class=\"sd-icon\" data-icon=\"publish\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 15L12 4M8 8L11.08 4.92Q12 4 12.92 4.92L16 8M4 14L4 18.7Q4 20 5.3 20L18.7 20Q20 20 20 18.7L20 14\" vector-effect=\"non-scaling-stroke\"></path></svg></span></button>\n    <button class=\"sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm\" type=\"button\" aria-label=\"Nothing left the home network\"><span class=\"sd-statusbar-glyph\" data-tone=\"success\"><svg class=\"sd-icon\" data-icon=\"shield-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path class=\"sd-icon-tone\" d=\"M6.29 6.32L7.21 6.18Q8.5 6 9.69 5.49L10.81 5.01Q12 4.5 13.19 5.01L14.31 5.49Q15.5 6 16.79 6.18L17.71 6.32Q19 6.5 19 7.8L19 10.2Q19 11.5 18.64 12.75L18.36 13.75Q18 15 17.08 15.92L16.42 16.58Q15.5 17.5 14.37 18.14L13.13 18.86Q12 19.5 10.87 18.86L9.63 18.14Q8.5 17.5 7.58 16.58L6.92 15.92Q6 15 5.64 13.75L5.36 12.75Q5 11.5 5 10.2L5 7.8Q5 6.5 6.29 6.32Z\" fill=\"currentColor\" fill-opacity=\"0.16\" stroke=\"none\"></path><path d=\"M6.29 6.32L7.21 6.18Q8.5 6 9.69 5.49L10.81 5.01Q12 4.5 13.19 5.01L14.31 5.49Q15.5 6 16.79 6.18L17.71 6.32Q19 6.5 19 7.8L19 10.2Q19 11.5 18.64 12.75L18.36 13.75Q18 15 17.08 15.92L16.42 16.58Q15.5 17.5 14.37 18.14L13.13 18.86Q12 19.5 10.87 18.86L9.63 18.14Q8.5 17.5 7.58 16.58L6.92 15.92Q6 15 5.64 13.75L5.36 12.75Q5 11.5 5 10.2L5 7.8Q5 6.5 6.29 6.32ZM8.5 11.5L10.08 13.08Q11 14 11.87 13.03L15.5 9\" vector-effect=\"non-scaling-stroke\"></path></svg></span></button>\n  </div>\n</footer>"
+  },
+  {
+   "id": "hosts-preview",
+   "section": "Data",
+   "title": "Preview card",
+   "classes": [
+    "sd-badge",
+    "sd-hovercard",
+    "sd-preview",
+    "sd-preview-foot",
+    "sd-preview-head",
+    "sd-preview-rows",
+    "sd-preview-title"
+   ],
+   "attributes": [],
+   "usage": "sd-preview on an sd-hovercard (React HoverCard content) · sd-preview-head (sd-preview-title, an sd-badge) · sd-preview-rows of label and value · sd-preview-foot · data-tone colors the top edge",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"sd-hovercard sd-preview\" role=\"group\" aria-label=\"Lander\" data-tone=\"warning\" style=\"position: static; animation: none\">\n  <div class=\"sd-preview-head\"><p class=\"sd-preview-title\">Lander</p><span class=\"sd-badge\" data-tone=\"warning\">1 failed</span></div>\n  <p>Batch 412 is in e2e on heron.</p>\n  <div class=\"sd-preview-rows\"><div><span>Batch 412</span><b>e2e, 60%</b></div><div><span>Batch 411</span><b data-tone=\"danger\">Failed at build</b></div></div>\n  <p class=\"sd-preview-foot\">Opens the lander</p>\n</div>"
+  },
+  {
+   "id": "hosts-table-stack",
+   "section": "Data",
+   "title": "Table that stacks on a phone",
+   "classes": [
+    "sd-num",
+    "sd-status",
+    "sd-table",
+    "sd-table-wrap"
+   ],
+   "attributes": [],
+   "usage": "data-stack on an sd-table: under 40rem each row is a block and a cell with data-label prints its column name in front of its value",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"sd-table-wrap\">\n  <table class=\"sd-table\" data-stack=\"\">\n    <thead><tr><th scope=\"col\">Bucket</th><th scope=\"col\">Tool</th><th scope=\"col\" class=\"sd-num\">Size</th><th scope=\"col\" class=\"sd-num\">Cap</th><th scope=\"col\">State</th></tr></thead>\n    <tbody>\n      <tr><th scope=\"row\">Linux containers</th><td data-label=\"Tool\">containers</td><td class=\"sd-num\" data-label=\"Size\">74 GB</td><td class=\"sd-num\" data-label=\"Cap\">35 GB</td><td data-label=\"State\"><span class=\"sd-status\" data-tone=\"danger\">Over its cap by 39 GB</span></td></tr>\n      <tr><th scope=\"row\">Rust build cache</th><td data-label=\"Tool\">cargo</td><td class=\"sd-num\" data-label=\"Size\">36 GB</td><td class=\"sd-num\" data-label=\"Cap\">40 GB</td><td data-label=\"State\"><span class=\"sd-status\" data-tone=\"success\">Within its cap</span></td></tr>\n    </tbody>\n  </table>\n</div>"
+  },
+  {
    "id": "charts-checklist",
    "section": "Data",
    "title": "Checklist",
@@ -1791,7 +2025,7 @@
    "attributes": [],
    "usage": "driven: true in the spec, and nothing starts by itself · machine.emit(node, { key, label, row }) · machine.start(node, { key, label, from, hold, since, count, link }) · machine.finish(key, \"pass\" | \"fail\" | { outcome: \"fail\", items: { perf: \"failed\" } }) · machine.land(line, { key, label, status }) · instant: true draws what is already true without a glide machine.set(node, { tone, frozen, label, meta, items, value }) changes how a node looks · machine.status(key, \"waiting\") retones a token · machine.fold(key, intoKey) merges one into another · machine.emit(sink) sends a copy down each wire · machine.clear() starts over · a link on a node or token fires sd:machine open on click",
    "js": "JS: Call mountMachine(figure, spec) from signal-design/js (the JS tab); it draws the board. init() does not mount it.",
-   "html": "<figure class=\"sd-machine\" id=\"machine-hand\" aria-labelledby=\"machine-hand-h\">\n  <div class=\"sd-machine-head\">\n    <span class=\"sd-label sd-label-strong\" id=\"machine-hand-h\">Your events</span>\n  </div>\n  <div class=\"sd-machine-board\"></div>\n  <div class=\"sd-machine-foot\">\n    <div class=\"flex flex-wrap items-center gap-2\">\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"push\">Push</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"run\">Run lab</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"pass\">Pass</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"fail\">Fail</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"freeze\" aria-pressed=\"false\">Freeze lab</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"agent\">Agent run</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"stall\">Stall</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"join\">Join</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"tag\">Tag</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"clear\">Clear</button>\n    </div>\n    <output class=\"text-fg-faint font-mono text-xs\" data-machine-log=\"\"></output>\n  </div>\n</figure>",
+   "html": "<figure class=\"sd-machine\" id=\"machine-hand\" aria-labelledby=\"machine-hand-h\">\n  <div class=\"sd-machine-head\">\n    <span class=\"sd-label sd-label-strong\" id=\"machine-hand-h\">Your events</span>\n  </div>\n  <div class=\"sd-machine-board\"></div>\n  <div class=\"sd-machine-foot\">\n    <div class=\"flex flex-wrap items-center gap-2\">\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"push\">Push</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"run\">Run lab</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"pass\">Pass</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"fail\">Fail</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"freeze\" aria-pressed=\"false\">Freeze lab</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"agent\">Agent run</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"stall\">Stall</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"join\">Join</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"tag\">Tag</button>\n      <button class=\"sd-btn sd-btn-sm\" type=\"button\" data-drive=\"clear\">Clear</button>\n    </div>\n    <output class=\"text-fg-faint font-data tabular-nums text-xs\" data-machine-log=\"\"></output>\n  </div>\n</figure>",
    "script": "import { mountMachine } from \"signal-design/js\";\n\nconst machine = mountMachine(document.getElementById(\"machine-hand\"), {\n  driven: true,\n  size: [52, 17],\n  nodes: [\n    { id: \"agents\", kind: \"source\", at: [1, 2], size: [5, 6], agents: 3, to: \"main\", label: \"agents\", labelSide: \"top-start\" },\n    { id: \"main\", kind: \"line\", at: [9, 4], size: [30, 2], label: \"main\", labelSide: \"top-start\", note: \"\", notes: { done: \"green\", failed: \"red\" } },\n    {\n      id: \"lab\", kind: \"checks\", at: [14, 8], size: [18, 3], judge: true, keep: true, hold: 8, items: [\"build\", \"a11y\", \"perf\"], link: \"ring/lab\",\n      label: \"lab\", labelSide: \"top-start\", out: { pass: { status: \"done\" }, fail: { status: \"failed\" } },\n    },\n  ],\n  wires: [\n    { from: \"agents\", to: \"main\" },\n    { from: \"main\", to: \"lab\", start: [10, 5], via: [[10, 9.5]] },\n  ],\n});\n\nmachine.emit(\"agents\", { key: \"a1b2c3d\", label: \"a1b2c3d\", row: 0 });\nmachine.start(\"lab\", { key: \"lab:a1b2c3d\", label: \"a1b2c3d\", from: \"main\" });\nmachine.finish(\"lab:a1b2c3d\", \"pass\");"
   },
   {
@@ -3659,7 +3893,7 @@
    ],
    "usage": "data-sd-predict on any element · sd:predict bubbles with { via, eta } · data-sd-predicted marks the current one · predict(el, fn) returns a disposer",
    "js": "JS: init() from signal-design/js wires data-sd-predict.",
-   "html": "<div class=\"demo-predict-field\" id=\"predict-field\">\n  <button class=\"sd-btn\" type=\"button\" data-sd-predict=\"\">Inbox</button>\n  <button class=\"sd-btn\" type=\"button\" data-sd-predict=\"\">Drafts</button>\n  <button class=\"sd-btn\" type=\"button\" data-sd-predict=\"\">Archive</button>\n  <button class=\"sd-btn\" type=\"button\" data-sd-predict=\"\">Settings</button>\n  <button class=\"sd-btn\" type=\"button\" data-sd-predict=\"\">Billing</button>\n  <button class=\"sd-btn\" type=\"button\" data-sd-predict=\"\">Members</button>\n</div>\n\n<dl class=\"sd-kv\">\n  <dt>Predicted</dt><dd class=\"font-mono\" id=\"predict-name\">none</dd>\n  <dt>Via</dt><dd class=\"font-mono\" id=\"predict-via\">none</dd>\n  <dt>Arrives in</dt><dd class=\"font-mono\" id=\"predict-eta\">none</dd>\n  <dt>Lead before click</dt><dd class=\"font-mono\" id=\"predict-lead\">none</dd>\n</dl>",
+   "html": "<div class=\"demo-predict-field\" id=\"predict-field\">\n  <button class=\"sd-btn\" type=\"button\" data-sd-predict=\"\">Inbox</button>\n  <button class=\"sd-btn\" type=\"button\" data-sd-predict=\"\">Drafts</button>\n  <button class=\"sd-btn\" type=\"button\" data-sd-predict=\"\">Archive</button>\n  <button class=\"sd-btn\" type=\"button\" data-sd-predict=\"\">Settings</button>\n  <button class=\"sd-btn\" type=\"button\" data-sd-predict=\"\">Billing</button>\n  <button class=\"sd-btn\" type=\"button\" data-sd-predict=\"\">Members</button>\n</div>\n\n<dl class=\"sd-kv\">\n  <dt>Predicted</dt><dd class=\"font-data tabular-nums\" id=\"predict-name\">none</dd>\n  <dt>Via</dt><dd class=\"font-data tabular-nums\" id=\"predict-via\">none</dd>\n  <dt>Arrives in</dt><dd class=\"font-data tabular-nums\" id=\"predict-eta\">none</dd>\n  <dt>Lead before click</dt><dd class=\"font-data tabular-nums\" id=\"predict-lead\">none</dd>\n</dl>",
    "script": "import { init } from \"signal-design/js\";\ninit();\n\n// Start the work as soon as the pointer heads for the button.\ndocument.addEventListener(\"sd:predict\", (event) => {\n  const { via, eta } = event.detail; // via: \"path\" | \"hover\" | \"touch\" | \"focus\"\n  router.preloadRoute({ to: event.target.dataset.to });\n});\n\n// Or for one element, from a framework effect:\nimport { predict } from \"signal-design/js\";\nconst stop = predict(button, () => loadSettingsDialog());"
   },
   {
@@ -3687,7 +3921,7 @@
    ],
    "usage": "sd-rail-tile, sd-thread-chip, button.sd-shot, [data-sd-open], and [data-sd-decor] are targets with no attribute · data-sd-predict=\"off\" on one or an ancestor opts out",
    "js": "JS: init() from signal-design/js wires data-sd-open · data-sd-predict · data-sd-close.",
-   "html": "<div class=\"demo-predict-field demo-predict-parts\" id=\"predict-parts\">\n  <button class=\"sd-rail-tile\" type=\"button\" aria-label=\"OP — Operations\">OP</button>\n  <button class=\"sd-thread-chip\" type=\"button\">\n    <span class=\"sd-avatar-stack\" aria-hidden=\"true\"><span class=\"sd-avatar\" data-tone=\"accent\">M</span><span class=\"sd-avatar\" data-tone=\"success\">L</span></span>\n    <b>4 replies</b><time datetime=\"12:41\">12:41 PM</time>\n  </button>\n  <button class=\"sd-btn\" type=\"button\" data-sd-open=\"predict-dialog\">Open settings</button>\n  <button class=\"sd-btn\" type=\"button\" data-sd-open=\"predict-dialog\" data-sd-predict=\"off\">Not predicted</button>\n</div>\n\n<dl class=\"sd-kv\">\n  <dt>Predicted</dt><dd class=\"font-mono\" id=\"parts-name\">none</dd>\n  <dt>Via</dt><dd class=\"font-mono\" id=\"parts-via\">none</dd>\n</dl>\n\n<dialog class=\"sd-dialog\" id=\"predict-dialog\" aria-labelledby=\"predict-dialog-h\">\n  <header class=\"sd-dialog-head\"><span id=\"predict-dialog-h\">Settings</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close\">×</button></header>\n  <div class=\"sd-dialog-body\"><p>Loaded when the pointer headed for the button.</p></div>\n</dialog>",
+   "html": "<div class=\"demo-predict-field demo-predict-parts\" id=\"predict-parts\">\n  <button class=\"sd-rail-tile\" type=\"button\" aria-label=\"OP — Operations\">OP</button>\n  <button class=\"sd-thread-chip\" type=\"button\">\n    <span class=\"sd-avatar-stack\" aria-hidden=\"true\"><span class=\"sd-avatar\" data-tone=\"accent\">M</span><span class=\"sd-avatar\" data-tone=\"success\">L</span></span>\n    <b>4 replies</b><time datetime=\"12:41\">12:41 PM</time>\n  </button>\n  <button class=\"sd-btn\" type=\"button\" data-sd-open=\"predict-dialog\">Open settings</button>\n  <button class=\"sd-btn\" type=\"button\" data-sd-open=\"predict-dialog\" data-sd-predict=\"off\">Not predicted</button>\n</div>\n\n<dl class=\"sd-kv\">\n  <dt>Predicted</dt><dd class=\"font-data tabular-nums\" id=\"parts-name\">none</dd>\n  <dt>Via</dt><dd class=\"font-data tabular-nums\" id=\"parts-via\">none</dd>\n</dl>\n\n<dialog class=\"sd-dialog\" id=\"predict-dialog\" aria-labelledby=\"predict-dialog-h\">\n  <header class=\"sd-dialog-head\"><span id=\"predict-dialog-h\">Settings</span><button class=\"sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost\" data-sd-close=\"\" aria-label=\"Close\">×</button></header>\n  <div class=\"sd-dialog-body\"><p>Loaded when the pointer headed for the button.</p></div>\n</dialog>",
    "script": "document.addEventListener(\"sd:predict\", (event) => {\n  const el = event.target;\n  if (el.matches(\".sd-rail-tile\")) loadGroup(el.dataset.group);\n  else if (el.matches(\".sd-thread-chip\")) loadReplies(el.closest(\".sd-message\").id);\n  else if (el.matches(\"button.sd-shot\")) new Image().src = el.dataset.full;\n  else if (el.matches(\"[data-sd-open]\")) loadDialog(el.dataset.sdOpen);\n});"
   },
   {
