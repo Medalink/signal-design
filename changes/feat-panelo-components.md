@@ -9,9 +9,9 @@
 - `sd-linkgraph` with `mountLinkGraph(root, data)`: a link map of one site's
   mentions, links and citations in rings per relationship, with search, type
   and ring filters, pan, zoom buttons and a details readout.
-- `sd-assets`: a card of named rows with a price and a change, for the quote
-  list beside a portfolio: column heads, a name with its ticker, and a
-  tone-colored change.
+- `sd-assets`: a card of named rows with a price, a change and a seven-day
+  sparkline in the same tone, for the quote list beside a portfolio: column
+  heads, a name with its ticker, and a tone-colored change.
 - `crm.html`, a CRM company record example: a sidebar of places and lists, a
   breadcrumb and the company with its connection and last email, underline
   tabs with counts over an activity timeline grouped by when, and the record
