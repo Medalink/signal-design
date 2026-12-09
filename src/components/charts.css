@@ -830,9 +830,6 @@
     padding: 0;
     list-style: none;
   }
-  .sd-linkgraph-list .sd-check {
-    min-height: 28px;
-  }
   .sd-linkgraph-list .sd-check > b {
     margin-inline-start: auto;
     color: var(--sd-fg-faint);
