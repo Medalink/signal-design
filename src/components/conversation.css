@@ -2032,6 +2032,22 @@
   .sd-roster {
     padding: 0 0 16px;
   }
+  [data-sd-sorting] .sd-roster-group > :not(.sd-roster-head) {
+    display: none;
+  }
+  [data-sd-sorting] .sd-roster-group + .sd-roster-group {
+    margin-top: 0;
+  }
+  [data-sd-sorting] .sd-roster-head {
+    position: static;
+    background: none;
+  }
+  [data-sd-sorting] .sd-roster-head > button {
+    cursor: inherit;
+  }
+  [data-sd-sorting] .sd-roster-head svg {
+    visibility: hidden;
+  }
   .sd-roster-group + .sd-roster-group {
     margin-top: 12px;
   }

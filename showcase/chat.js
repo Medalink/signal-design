@@ -18,31 +18,89 @@ init({ scrollbars: savedScrollbars() });
 mountCall();
 mountUpdate();
 
-const channels = document.querySelector("[data-channels]");
-const channelsAdd = channels.querySelector("[data-channels-add]");
-function arrangeChannels(on) {
-  const label = on ? "Save channel layout" : "Add or arrange channels";
-  channels.toggleAttribute("data-sd-sorting", on);
-  channelsAdd.innerHTML = icon(on ? "save" : "plus");
-  channelsAdd.setAttribute("aria-label", label);
-  channelsAdd.dataset.sdTip = label;
-  channelsAdd.toggleAttribute("popovertarget", !on);
-  channelsAdd.toggleAttribute("aria-haspopup", !on);
-  if (!on) {
-    channelsAdd.setAttribute("popovertarget", "channel-add");
-    channelsAdd.setAttribute("aria-haspopup", "menu");
+const DISCARD_AFTER = 4000;
+function arrangeOnDrag({ root, idle, undo, save, unlock, menu, saved, discarded, onChange }) {
+  let before = null;
+  let held = false;
+  let timer = 0;
+  const arm = () => {
+    clearTimeout(timer);
+    if (before && !held) timer = setTimeout(() => end(false, discarded), DISCARD_AFTER);
+  };
+  function start() {
+    if (before) return;
+    before = [...root.querySelectorAll("[data-sd-sort]")].map((list) => [list, [...list.children]]);
+    root.setAttribute("data-sd-sorting", "");
+    undo.hidden = save.hidden = false;
+    idle.hidden = true;
+    onChange?.(true);
+    arm();
   }
-  channelsAdd.focus();
+  function end(keep, note) {
+    clearTimeout(timer);
+    if (!keep) for (const [list, children] of before) list.append(...children);
+    before = null;
+    const focused = root.contains(document.activeElement);
+    root.removeAttribute("data-sd-sorting");
+    undo.hidden = save.hidden = true;
+    idle.hidden = false;
+    onChange?.(false);
+    if (focused) idle.focus();
+    if (note) toast(note);
+  }
+  root.addEventListener("sd:sortstart", start);
+  for (const type of ["pointerdown", "keydown"]) {
+    root.addEventListener(type, () => {
+      held = true;
+      clearTimeout(timer);
+    });
+  }
+  for (const type of ["pointerup", "pointercancel", "keyup"]) {
+    document.addEventListener(type, () => {
+      if (!held) return;
+      held = false;
+      arm();
+    });
+  }
+  undo.addEventListener("click", () => end(false));
+  save.addEventListener("click", () => end(true, saved));
+  unlock.addEventListener("click", () => {
+    menu.hidePopover();
+    start();
+    save.focus();
+  });
 }
-document.querySelector("[data-channels-unlock]").addEventListener("click", () => {
-  document.getElementById("channel-add").hidePopover();
-  arrangeChannels(true);
+
+const channels = document.querySelector("[data-channels]");
+arrangeOnDrag({
+  root: channels,
+  idle: channels.querySelector("[data-channels-add]"),
+  undo: channels.querySelector("[data-channels-undo]"),
+  save: channels.querySelector("[data-channels-save]"),
+  unlock: document.querySelector("[data-channels-unlock]"),
+  menu: document.getElementById("channel-add"),
+  saved: "Channel layout saved",
+  discarded: "Channel layout not saved",
 });
-channelsAdd.addEventListener("click", (event) => {
-  if (!channels.hasAttribute("data-sd-sorting")) return;
-  event.preventDefault();
-  arrangeChannels(false);
-  toast("Channel layout saved");
+
+const roles = document.querySelector("[data-roles]");
+const rosterSearch = roles.querySelector("[data-roster-search]");
+arrangeOnDrag({
+  root: roles,
+  idle: roles.querySelector("[data-roles-menu]"),
+  undo: roles.querySelector("[data-roles-undo]"),
+  save: roles.querySelector("[data-roles-save]"),
+  unlock: document.querySelector("[data-roles-unlock]"),
+  menu: document.getElementById("roles-menu"),
+  saved: "Role order saved",
+  discarded: "Role order not saved",
+  onChange(on) {
+    if (on && rosterSearch.value) {
+      rosterSearch.value = "";
+      rosterSearch.dispatchEvent(new Event("input"));
+    }
+    rosterSearch.disabled = on;
+  },
 });
 
 const arrivals = document.querySelector("[data-rail-arrivals]");
@@ -420,7 +478,7 @@ document.addEventListener("click", (event) => {
     input.focus();
   }
   const head = event.target.closest("[data-roster-toggle]");
-  if (head) {
+  if (head && !head.closest("[data-sd-sorting]")) {
     const open = head.getAttribute("aria-expanded") !== "true";
     head.setAttribute("aria-expanded", String(open));
     head.closest(".sd-roster-group").querySelector("ul").hidden = !open;

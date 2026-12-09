@@ -24,6 +24,11 @@
  *
  * Each move that ends somewhere new fires `sd:sort` on the list the item
  * landed in. It bubbles, and `detail` is `{ item, from, to, index }`.
+ *
+ * An ancestor with `data-sd-sort-drag` needs no separate switch for mouse
+ * and pen: dragging one of its items sets `data-sd-sorting` on it and fires
+ * `sd:sortstart` there (bubbling, `detail` is `{ item }`), so the page can
+ * offer save and undo. The page still removes `data-sd-sorting` when done.
  */
 import { getLabel } from "./labels.js";
 
@@ -40,6 +45,11 @@ const itemOf = (target) => {
   const item = target instanceof Element ? target.closest(ITEM) : null;
   return item?.closest("[data-sd-sorting]") ? item : null;
 };
+const unlockable = (target) => {
+  const item = target instanceof Element ? target.closest(ITEM) : null;
+  const root = item?.closest("[data-sd-sort-drag]");
+  return root && !item.closest("[data-sd-sorting]") ? { item, root } : null;
+};
 const shown = (el) => (el.checkVisibility ? el.checkVisibility() : el.getClientRects().length > 0);
 const itemsOf = (list) => [...list.children].filter((el) => el.matches(":not(summary, [data-sd-sort-fixed], [hidden])"));
 const placeOf = (item) => ({ list: item.parentElement, next: item.nextElementSibling });
@@ -47,7 +57,7 @@ const listsFor = (item) =>
   [...item.closest("[data-sd-sorting]").querySelectorAll("[data-sd-sort]")].filter(
     (list) => list.dataset.sdSort === item.parentElement.dataset.sdSort && !item.contains(list) && shown(list),
   );
-const nameOf = (item) => item.getAttribute("aria-label") ?? (item.querySelector(":scope > summary") ?? item).textContent.replace(/\s+/g, " ").trim().slice(0, 60);
+const nameOf = (item) => item.getAttribute("aria-label") ?? (item.querySelector(":scope > :is(summary, h1, h2, h3, h4, h5, h6)") ?? item).textContent.replace(/\s+/g, " ").trim().slice(0, 60);
 
 function say(key, item) {
   const items = itemsOf(item.parentElement);
@@ -145,15 +155,21 @@ function release() {
 export function onSortPointerdown(event) {
   keyed = null;
   if (event.button !== 0 || !event.isPrimary || event.pointerType === "touch") return;
-  const item = itemOf(event.target);
-  if (item) drag = { item, id: event.pointerId, y: event.clientY, grab: event.clientY - item.getBoundingClientRect().top, origin: placeOf(item), moving: false };
+  const locked = itemOf(event.target) ? null : unlockable(event.target);
+  const item = locked?.item ?? itemOf(event.target);
+  if (item) drag = { item, unlock: locked?.root ?? null, id: event.pointerId, y: event.clientY, grab: event.clientY - item.getBoundingClientRect().top, origin: placeOf(item), moving: false };
 }
 
 export function onSortPointermove(event) {
   if (!drag || event.pointerId !== drag.id) return;
-  if (!drag.item.closest("[data-sd-sorting]")) return release();
+  if (!drag.unlock && !drag.item.closest("[data-sd-sorting]")) return release();
   if (!drag.moving) {
     if (Math.abs(event.clientY - drag.y) < DRAG_START) return;
+    if (drag.unlock) {
+      drag.unlock.setAttribute("data-sd-sorting", "");
+      drag.unlock.dispatchEvent(new CustomEvent("sd:sortstart", { bubbles: true, detail: { item: drag.item } }));
+      drag.unlock = null;
+    }
     drop(false);
     drag.origin = placeOf(drag.item);
     drag.moving = true;
@@ -174,7 +190,7 @@ export function onSortPointerup(event) {
 }
 
 export function onSortDragstart(event) {
-  if (itemOf(event.target)) event.preventDefault();
+  if (itemOf(event.target) || unlockable(event.target)) event.preventDefault();
 }
 
 function forget() {

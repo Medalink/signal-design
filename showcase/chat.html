@@ -20,6 +20,7 @@
     }
     .chat-feed { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 8px; }
     .chat-aside-title { flex: 1; }
+    .chat-tools { display: flex; gap: 4px; margin-inline-start: auto; }
     .chat-search { padding: 12px 16px; }
     .chat-roster { --sd-ring: var(--sd-surface); }
     @media (max-width: 47.99rem) {
@@ -74,12 +75,12 @@
     <div class="sd-sidebar-panel" data-section="garden-club">
       <div class="sd-sidebar-head"><span class="sd-sidebar-title">Garden Club</span>
         <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-sd-shell="sidebar" data-sd-key="[" aria-label="Collapse sidebar" data-sd-tip="Collapse sidebar ([)"><i data-ic="chevrons-left"></i></button></div>
-      <nav class="sd-sidebar-body" aria-label="Channels" data-channels>
+      <nav class="sd-sidebar-body" aria-label="Channels" data-channels data-sd-sort-drag>
         <div role="group" aria-label="Direct call" data-slot="dm" hidden>
           <div class="sd-item-group">Direct call</div>
           <a class="sd-sidebar-link" href="#" data-in-call><i data-ic="phone"></i> <span data-call="slot-name">Ines</span></a>
         </div>
-        <div class="sd-item-group">Channels <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-channels-add aria-label="Add or arrange channels" data-sd-tip="Add or arrange channels" aria-haspopup="menu" popovertarget="channel-add"><i data-ic="plus"></i></button></div>
+        <div class="sd-item-group">Channels <span class="chat-tools"><button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-channels-undo aria-label="Undo channel layout" data-sd-tip="Undo channel layout" hidden><i data-ic="undo"></i></button><button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-channels-save aria-label="Save channel layout" data-sd-tip="Save channel layout" hidden><i data-ic="save"></i></button><button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-channels-add aria-label="Add or arrange channels" data-sd-tip="Add or arrange channels" aria-haspopup="menu" popovertarget="channel-add"><i data-ic="plus"></i></button></span></div>
         <div data-sd-sort="channels">
           <a class="sd-sidebar-link" href="#" aria-current="page"><i data-ic="hash"></i> plans</a>
           <a class="sd-sidebar-link" href="#"><i data-ic="megaphone"></i> announcements<span class="sd-sr-only"> (broadcast channel)</span></a>
@@ -321,12 +322,17 @@
   </main>
 
   <!-- Members: grouped by role, with a search field -->
-  <aside class="sd-shell-aside" aria-label="Members">
+  <aside class="sd-shell-aside" aria-label="Members" data-roles data-sd-sort-drag>
     <div class="sd-shell-aside-head"><span class="chat-aside-title">Members</span>
-      <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-sd-shell="aside" aria-label="Close members" data-sd-tip="Close members"><i data-ic="close"></i></button></div>
+      <span class="chat-tools">
+        <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-roles-undo aria-label="Undo role order" data-sd-tip="Undo role order" hidden><i data-ic="undo"></i></button>
+        <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-roles-save aria-label="Save role order" data-sd-tip="Save role order" hidden><i data-ic="save"></i></button>
+        <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-roles-menu aria-label="Member settings" data-sd-tip="Member settings" aria-haspopup="menu" popovertarget="roles-menu"><i data-ic="settings"></i></button>
+        <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-sd-shell="aside" aria-label="Close members" data-sd-tip="Close members"><i data-ic="close"></i></button>
+      </span></div>
     <div class="chat-search"><input type="search" placeholder="Search members" aria-label="Search members" data-roster-search></div>
-    <div class="sd-roster chat-roster">
-      <section class="sd-roster-group">
+    <div class="sd-roster chat-roster" data-sd-sort="roles">
+      <section class="sd-roster-group" data-sd-sort-fixed>
         <h2 class="sd-roster-head"><button aria-expanded="true" data-roster-toggle><span class="sd-roster-label">Owner</span><span class="sd-roster-count"><b>1</b> / 1</span><i data-ic="chevron-down"></i></button></h2>
         <ul><li><button class="sd-roster-row" data-presence="online" style="--who: var(--sd-extra)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm">IN</span></span><span class="sd-roster-name">Ines</span></button></li></ul>
       </section>
@@ -641,8 +647,15 @@
     <button role="menuitem"><i data-ic="hash"></i> New channel</button>
     <button role="menuitem"><i data-ic="container"></i> New channel group</button>
     <hr class="sd-menu-sep">
-    <button role="menuitem" data-channels-unlock><i data-ic="unlock"></i> Unlock to rearrange</button>
+    <button role="menuitem" data-channels-unlock><i data-ic="unlock"></i> Rearrange channels</button>
     <button role="menuitem"><i data-ic="settings"></i> Channel settings</button>
+  </div>
+</div>
+
+<div popover id="roles-menu" class="sd-popover" data-sd-side="bottom" data-sd-align="end">
+  <div class="sd-menu" role="menu" aria-label="Member settings">
+    <button role="menuitem" data-roles-unlock><i data-ic="unlock"></i> Rearrange roles</button>
+    <button role="menuitem"><i data-ic="settings"></i> Role settings</button>
   </div>
 </div>
 

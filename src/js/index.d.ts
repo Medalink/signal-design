@@ -980,6 +980,7 @@ declare global {
     "sd:globe-view": CustomEvent<GlobeView>;
     "sd:predict": CustomEvent<PredictDetail>;
     "sd:sort": CustomEvent<SortDetail>;
+    "sd:sortstart": CustomEvent<{ item: HTMLElement }>;
   }
   interface DocumentEventMap {
     "sd:living-table": CustomEvent<LivingTableState>;
@@ -1001,5 +1002,6 @@ declare global {
     "sd:tab": CustomEvent<{ tab: HTMLElement }>;
     "sd:predict": CustomEvent<PredictDetail>;
     "sd:sort": CustomEvent<SortDetail>;
+    "sd:sortstart": CustomEvent<{ item: HTMLElement }>;
   }
 }
