@@ -25,7 +25,7 @@ const RELATION = {
   cite: "Cited by us",
   mention: "Mentions us",
 };
-const DOT = { center: 13, link: 7, cite: 5, mention: 3 };
+const DOT = { center: 16, link: 7, cite: 5, mention: 3 };
 
 let counter = 0;
 
@@ -90,9 +90,10 @@ export function mountLinkGraph(root, data) {
     const width = node.ring === "link" ? 0.8 + node.weight * 0.7 : node.ring === "cite" ? 1.2 : 0.8;
     const line = el("line", {
       class: "sd-linkgraph-edge",
+      "data-ring": node.ring,
       x1: 0, y1: 0, x2: p.x.toFixed(1), y2: p.y.toFixed(1),
       "stroke-width": width.toFixed(1),
-      opacity: node.ring === "link" ? (0.2 + node.weight * 0.12).toFixed(2) : node.ring === "cite" ? 0.22 : 0.16,
+      opacity: node.ring === "link" ? (0.35 + node.weight * 0.15).toFixed(2) : node.ring === "cite" ? 0.35 : 0.25,
     });
     edgeLayer.append(line);
     edges.push({ node, line });

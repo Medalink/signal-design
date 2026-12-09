@@ -740,6 +740,9 @@
     stroke: var(--sd-fg-faint);
     transition: opacity var(--sd-motion-fast) var(--ease-out);
   }
+  .sd-linkgraph-edge[data-ring="link"] { stroke: var(--sd-chart-2); }
+  .sd-linkgraph-edge[data-ring="cite"] { stroke: var(--sd-chart-3); }
+  .sd-linkgraph-edge[data-ring="mention"] { stroke: var(--sd-chart-4); }
   .sd-linkgraph-edge[data-off] {
     display: none;
   }
