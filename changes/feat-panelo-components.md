@@ -6,3 +6,6 @@
 - `sd-pie` with `mountPie(root, slices)`: a part-to-whole pie with rounded
   slices and even gaps, shaded by series slot so it follows `data-chart-theme`,
   with a linked legend that lifts each slice on hover.
+- `sd-linkgraph` with `mountLinkGraph(root, data)`: a link map of one site's
+  mentions, links and citations in rings per relationship, with search, type
+  and ring filters, pan, zoom buttons and a details readout.

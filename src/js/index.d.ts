@@ -216,6 +216,27 @@ export interface PieMount {
 /** Draw a rounded-slice pie with a linked legend into `root`. Slices take the series slot of their place in the list. */
 export function mountPie(root: HTMLElement, slices: PieSlice[]): PieMount;
 
+/* Link graph */
+/** One site in a link graph: its label, its type and the ring it sits on. */
+export interface LinkGraphNode {
+  id: string;
+  label: string;
+  type: string;
+  /** "link" who links to us, "cite" who we cite, "mention" who mentions us. */
+  ring: "link" | "cite" | "mention";
+  /** Links between the two sites; sizes the dot and the edge. */
+  weight?: number;
+}
+export interface LinkGraphData {
+  site: string;
+  nodes: LinkGraphNode[];
+}
+export interface LinkGraphMount {
+  destroy(): void;
+}
+/** Draw a link graph with search, type and ring filters, pan, zoom and a details readout into `root`. */
+export function mountLinkGraph(root: HTMLElement, data: LinkGraphData): LinkGraphMount;
+
 /* Machines */
 /** A point on the machine's grid, in cells (spec.cell px each). */
 export type MachineCell = [number, number];

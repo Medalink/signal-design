@@ -1,6 +1,6 @@
 import { mountLibrary } from "../library.js";
 import { lazyChart } from "../lazy.js";
-import { mountPie } from "../../src/js/index.js";
+import { mountPie, mountLinkGraph } from "../../src/js/index.js";
 
 mountLibrary();
 // After mountLibrary(), which snapshots each block's markup before these scripts fill it.
@@ -172,3 +172,41 @@ mountPie(document.querySelector("#traffic-pie"), [
   { label: "Referral", value: 13 },
   { label: "Social", value: 6 },
 ]);
+
+mountLinkGraph(document.querySelector("#demo-linkgraph"), {
+  site: "meridian.edu",
+  nodes: [
+    { id: "atlas.press", label: "atlas.press", type: "Publisher", ring: "link", weight: 3 },
+    { id: "civictrust.org", label: "civictrust.org", type: "Education", ring: "link", weight: 2 },
+    { id: "openlibrary.dev", label: "openlibrary.dev", type: "Wiki", ring: "link", weight: 3 },
+    { id: "fieldnotes.blog", label: "fieldnotes.blog", type: "Blog", ring: "link", weight: 2 },
+    { id: "harbor.news", label: "harbor.news", type: "News", ring: "link", weight: 1 },
+    { id: "quanta.dev", label: "quanta.dev", type: "Research", ring: "link", weight: 2 },
+    { id: "ledgerworks.com", label: "ledgerworks.com", type: "Company", ring: "link", weight: 1 },
+    { id: "commons.wiki", label: "commons.wiki", type: "Wiki", ring: "link", weight: 1 },
+    { id: "brightpath.org", label: "brightpath.org", type: "Education", ring: "link", weight: 2 },
+    { id: "tidepool.io", label: "tidepool.io", type: "Service", ring: "link", weight: 1 },
+    { id: "standards.ietf.org", label: "standards.ietf.org", type: "Research", ring: "cite", weight: 2 },
+    { id: "almanac.gov", label: "almanac.gov", type: "Portal", ring: "cite", weight: 1 },
+    { id: "seedbank.org", label: "seedbank.org", type: "Research", ring: "cite", weight: 1 },
+    { id: "transit.city.gov", label: "transit.city.gov", type: "Portal", ring: "cite", weight: 2 },
+    { id: "review.press", label: "review.press", type: "News", ring: "cite", weight: 1 },
+    { id: "stackfile.dev", label: "stackfile.dev", type: "Service", ring: "cite", weight: 1 },
+    { id: "campus.forum", label: "campus.forum", type: "Social media", ring: "mention" },
+    { id: "daily.record", label: "daily.record", type: "News", ring: "mention" },
+    { id: "study.hub", label: "study.hub", type: "Education", ring: "mention" },
+    { id: "open.course", label: "open.course", type: "Education", ring: "mention" },
+    { id: "tech.radar", label: "tech.radar", type: "Portal", ring: "mention" },
+    { id: "city.watch", label: "city.watch", type: "News", ring: "mention" },
+    { id: "lab.notes", label: "lab.notes", type: "Blog", ring: "mention" },
+    { id: "data.repo", label: "data.repo", type: "Research", ring: "mention" },
+    { id: "alumni.net", label: "alumni.net", type: "Social media", ring: "mention" },
+    { id: "press.box", label: "press.box", type: "Publisher", ring: "mention" },
+    { id: "guild.dev", label: "guild.dev", type: "Company", ring: "mention" },
+    { id: "field.trip", label: "field.trip", type: "Blog", ring: "mention" },
+    { id: "state.gov", label: "state.gov", type: "Portal", ring: "mention" },
+    { id: "union.org", label: "union.org", type: "Company", ring: "mention" },
+    { id: "review.daily", label: "review.daily", type: "News", ring: "mention" },
+    { id: "wiki.edu", label: "wiki.edu", type: "Wiki", ring: "mention" },
+  ],
+});

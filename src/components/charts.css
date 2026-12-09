@@ -30,7 +30,8 @@
   .sd-flow,
   .sd-checklist,
   .sd-machine,
-  .sd-machine-chain {
+  .sd-machine-chain,
+  .sd-linkgraph {
     /* Frame */
     --sd-chart-grid: var(--sd-line);
     --sd-chart-tick: var(--sd-fg-faint);
@@ -110,7 +111,8 @@
   .sd-flow:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
   .sd-checklist:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
   .sd-machine:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
-  .sd-machine-chain:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *) {
+  .sd-machine-chain:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
+  .sd-linkgraph:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *) {
     --sd-chart-down: #22c55e;
     --sd-chart-up: #ff3366;
     --sd-chart-up-dash: none;
@@ -693,6 +695,164 @@
   @media (max-width: 40rem) {
     .sd-chart-plot {
       height: min(var(--h, 320px), 300px);
+    }
+  }
+
+  /*
+   * Link graph: a network of who mentions, links to and is cited by one
+   * site: a hub in the middle, clusters of links and citations around it and
+   * an outer ring of mentions, with search, type and ring filters, pan, zoom
+   * and a details readout. mountLinkGraph(root, data) draws it; the CSS owns
+   * the colors (series slots, so it follows data-chart-theme) and the states.
+   *   <figure class="sd-chart sd-linkgraph" id="map"></figure>
+   */
+  .sd-linkgraph-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: 16px;
+    align-items: start;
+    min-width: 0;
+  }
+  @media (max-width: 60rem) {
+    .sd-linkgraph-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .sd-linkgraph-canvas {
+    position: relative;
+    min-width: 0;
+    aspect-ratio: 4 / 3;
+    max-block-size: 34rem;
+    background: var(--sd-card);
+    box-shadow: var(--sd-shadow-1);
+    overflow: hidden;
+  }
+  .sd-linkgraph-svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+  .sd-linkgraph-svg[data-panning] {
+    cursor: grabbing;
+  }
+  .sd-linkgraph-edge {
+    stroke: var(--sd-fg-faint);
+    transition: opacity var(--sd-motion-fast) var(--ease-out);
+  }
+  .sd-linkgraph-edge[data-off] {
+    display: none;
+  }
+  .sd-linkgraph-node {
+    transition: opacity var(--sd-motion-fast) var(--ease-out);
+  }
+  .sd-linkgraph-node[data-off] {
+    display: none;
+  }
+  .sd-linkgraph-node[data-dim] {
+    opacity: 0.25;
+  }
+  .sd-linkgraph-node > .sd-linkgraph-hit {
+    fill: transparent;
+  }
+  .sd-linkgraph-node > .sd-linkgraph-dot {
+    fill: var(--sd-chart-fallback);
+  }
+  .sd-linkgraph-node[data-ring="center"] > .sd-linkgraph-dot { fill: var(--sd-chart-1); }
+  .sd-linkgraph-node[data-ring="link"] > .sd-linkgraph-dot { fill: var(--sd-chart-2); }
+  .sd-linkgraph-node[data-ring="cite"] > .sd-linkgraph-dot { fill: var(--sd-chart-3); }
+  .sd-linkgraph-node[data-ring="mention"] > .sd-linkgraph-dot { fill: var(--sd-chart-4); }
+  .sd-linkgraph-node[data-selected] > .sd-linkgraph-dot {
+    stroke: var(--sd-fg);
+    stroke-width: 2;
+  }
+  .sd-linkgraph-label > rect {
+    fill: var(--sd-overlay);
+    rx: 4px;
+  }
+  .sd-linkgraph-label > text {
+    fill: var(--sd-fg);
+    font-family: var(--sd-font-mono);
+    font-size: 12px;
+  }
+  .sd-linkgraph-node[data-ring="center"] .sd-linkgraph-label > rect {
+    fill: var(--sd-fg);
+  }
+  .sd-linkgraph-node[data-ring="center"] .sd-linkgraph-label > text {
+    fill: var(--sd-canvas);
+  }
+  .sd-linkgraph-key {
+    position: absolute;
+    inset: auto auto 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    color: var(--sd-fg-faint);
+    font-family: var(--sd-font-mono);
+    font-size: 12px;
+    pointer-events: none;
+  }
+  .sd-linkgraph-key > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sd-linkgraph-key > span > i {
+    flex-shrink: 0;
+    inline-size: 8px;
+    block-size: 8px;
+    background: var(--sd-chart-1);
+  }
+  .sd-linkgraph-key > span > i[data-line] {
+    inline-size: 18px;
+    block-size: 0;
+    background: none;
+    border-block-start: var(--w, 1)px solid var(--sd-fg-faint);
+  }
+  .sd-linkgraph-zoom {
+    position: absolute;
+    inset: auto 10px 10px auto;
+    display: grid;
+    gap: 6px;
+  }
+  .sd-linkgraph-side {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+    min-width: 0;
+  }
+  .sd-linkgraph-list {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sd-linkgraph-list .sd-check {
+    min-height: 28px;
+  }
+  .sd-linkgraph-list .sd-check > b {
+    margin-inline-start: auto;
+    color: var(--sd-fg-faint);
+    font-size: var(--text-2xs);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .sd-linkgraph-dot {
+    flex-shrink: 0;
+    margin-block-start: 4px;
+    inline-size: 8px;
+    block-size: 8px;
+  }
+  .sd-linkgraph-dot[data-ring="link"] { background: var(--sd-chart-2); }
+  .sd-linkgraph-dot[data-ring="cite"] { background: var(--sd-chart-3); }
+  .sd-linkgraph-dot[data-ring="mention"] { background: var(--sd-chart-4); }
+  @media (prefers-reduced-motion: reduce) {
+    .sd-linkgraph-edge,
+    .sd-linkgraph-node {
+      transition: none;
     }
   }
 }

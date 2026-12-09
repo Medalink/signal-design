@@ -165,6 +165,28 @@ mountPie(document.getElementById("traffic-pie"), [
       <p class="demo-usage"><code>mountPie(root, slices)</code> from <code>signal-design/js</code> · <code>sd-pie</code> + <code>sd-key sd-pie-key</code> · slices take series slots 1–6, so a pie follows <code>data-chart-theme</code>; the legend lifts its slice on hover.</p>
     </div>
 
+    <div class="demo-block" id="charts-link-graph">
+      <h2 class="sd-label">Link graph</h2>
+      <figure class="sd-chart sd-linkgraph" id="demo-linkgraph">
+        <div class="sd-chart-bar">
+          <div>
+            <span class="sd-label sd-label-strong">Link map</span>
+            <p class="sd-subtle text-sm">Who mentions, links to and is cited by <b>meridian.edu</b></p>
+          </div>
+        </div>
+      </figure>
+      <script type="text/plain" data-demo-js>import { mountLinkGraph } from "signal-design/js";
+
+mountLinkGraph(document.getElementById("demo-linkgraph"), {
+  site: "meridian.edu",
+  nodes: [
+    { id: "atlas.press", label: "atlas.press", type: "Publisher", ring: "link", weight: 3 },
+    // …one node per site: ring is who links to us, who we cite or who mentions us
+  ],
+});</script>
+      <p class="demo-usage"><code>mountLinkGraph(root, data)</code> from <code>signal-design/js</code> · <code>sd-linkgraph</code> + <code>-body|-canvas|-side|-key|-zoom|-list</code> · drag pans, the wheel and the buttons zoom, search and the two filters narrow, a click reads the site out.</p>
+    </div>
+
     <div class="demo-block" id="charts-small-plots">
       <h2 class="sd-label">Small plots</h2>
       <div class="grid gap-6 lg:grid-cols-2">

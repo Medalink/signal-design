@@ -49,6 +49,7 @@ export { mountStream, ALERT_KINDS } from "./broadcast.js";
 
 export { mountFeed } from "./feed.js";
 export { mountPie } from "./pie.js";
+export { mountLinkGraph } from "./linkgraph.js";
 export { mountMachine, defineKind, machineKinds } from "./machine.js";
 export { mountGlobe, getGlobe } from "./globe.js";
 export { mountArcs, initArcs, ARC_STATES, ARC_LINES } from "./arcs.js";
