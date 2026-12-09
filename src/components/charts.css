@@ -478,6 +478,54 @@
   }
 
   /*
+   * Pie: a part-to-whole pie with rounded slices and even gaps, shaded by
+   * share, with a linked legend that lifts each slice. mountPie(root, slices)
+   * draws it; the CSS owns the colors (series slots 1-6, so a pie follows
+   * data-chart-theme) and the lift.
+   *   <div class="sd-pie" id="traffic"></div>
+   */
+  .sd-pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 40px;
+    min-width: 0;
+  }
+  .sd-pie-svg {
+    flex-shrink: 0;
+    inline-size: min(100%, 13rem);
+    block-size: auto;
+    overflow: visible;
+  }
+  .sd-pie-slice {
+    transition: transform var(--sd-motion-fast) var(--ease-out);
+  }
+  .sd-pie-slice[data-lift] {
+    transform: translate(calc(var(--lx, 0) * 1px), calc(var(--ly, 0) * 1px));
+  }
+  .sd-pie-slice > path {
+    fill: var(--sd-chart-fallback);
+  }
+  .sd-pie-slice[data-s="1"] > path { fill: var(--sd-chart-1); }
+  .sd-pie-slice[data-s="2"] > path { fill: var(--sd-chart-2); }
+  .sd-pie-slice[data-s="3"] > path { fill: var(--sd-chart-3); }
+  .sd-pie-slice[data-s="4"] > path { fill: var(--sd-chart-4); }
+  .sd-pie-slice[data-s="5"] > path { fill: var(--sd-chart-5); }
+  .sd-pie-slice[data-s="6"] > path { fill: var(--sd-chart-6); }
+  .sd-pie-key > li {
+    transition: color var(--sd-motion-fast) var(--ease-out);
+  }
+  .sd-pie-key > li[data-lift] {
+    color: var(--sd-fg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sd-pie-slice,
+    .sd-pie-key > li {
+      transition: none;
+    }
+  }
+
+  /*
    * Uptime: one square per period. ok is quiet; degraded and down carry color.
    *   <div class="sd-uptime"><i data-state="ok" title="Oct 3 · 100%"></i>…</div>
    */

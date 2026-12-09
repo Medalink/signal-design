@@ -1,5 +1,6 @@
 import { mountLibrary } from "../library.js";
 import { lazyChart } from "../lazy.js";
+import { mountPie } from "../../src/js/index.js";
 
 mountLibrary();
 // After mountLibrary(), which snapshots each block's markup before these scripts fill it.
@@ -164,3 +165,10 @@ document.getElementById("demo-uptime").innerHTML = Array.from({ length: 60 }, (_
   });
   render(current);
 }
+
+mountPie(document.querySelector("#traffic-pie"), [
+  { label: "Direct", value: 56 },
+  { label: "Organic search", value: 24 },
+  { label: "Referral", value: 13 },
+  { label: "Social", value: 6 },
+]);

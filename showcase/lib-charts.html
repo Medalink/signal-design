@@ -148,6 +148,23 @@ el.innerHTML = `
       <p class="demo-usage"><code>sd-pixelbars</code> + <code>-y|-cols|-col|-stack|-x|-readout</code> · <code>data-s</code> · <code>--rows|--px|--gap</code> · <code>--at</code> on a y tick · <code>data-current</code> on the hovered column and label. CSS only; the app emits the pixels and positions the readout.</p>
     </div>
 
+    <div class="demo-block" id="charts-pie">
+      <h2 class="sd-label">Pie</h2>
+      <figure class="sd-chart" id="demo-pie">
+        <div class="sd-chart-bar"><span class="sd-label sd-label-strong">Traffic sources</span></div>
+        <div class="sd-pie" id="traffic-pie"></div>
+      </figure>
+      <script type="text/plain" data-demo-js>import { mountPie } from "signal-design/js";
+
+mountPie(document.getElementById("traffic-pie"), [
+  { label: "Direct", value: 56 },
+  { label: "Organic search", value: 24 },
+  { label: "Referral", value: 13 },
+  { label: "Social", value: 6 },
+]);</script>
+      <p class="demo-usage"><code>mountPie(root, slices)</code> from <code>signal-design/js</code> · <code>sd-pie</code> + <code>sd-key sd-pie-key</code> · slices take series slots 1–6, so a pie follows <code>data-chart-theme</code>; the legend lifts its slice on hover.</p>
+    </div>
+
     <div class="demo-block" id="charts-small-plots">
       <h2 class="sd-label">Small plots</h2>
       <div class="grid gap-6 lg:grid-cols-2">

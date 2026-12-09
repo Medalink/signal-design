@@ -1,0 +1,4 @@
+order: 685
+row: Data
+
+`sd-pie` + `mountPie(root, slices)` (a rounded-slice pie with even gaps, shaded by series slot 1–6, with a linked legend that lifts each slice)

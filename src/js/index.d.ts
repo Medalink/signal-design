@@ -204,6 +204,18 @@ export function mountFeed(root: HTMLElement, options?: {
   align?: number;
 }): FeedMount;
 
+/* Pie */
+/** One slice of a pie: its label and its share of the whole. */
+export interface PieSlice {
+  label: string;
+  value: number;
+}
+export interface PieMount {
+  destroy(): void;
+}
+/** Draw a rounded-slice pie with a linked legend into `root`. Slices take the series slot of their place in the list. */
+export function mountPie(root: HTMLElement, slices: PieSlice[]): PieMount;
+
 /* Machines */
 /** A point on the machine's grid, in cells (spec.cell px each). */
 export type MachineCell = [number, number];
