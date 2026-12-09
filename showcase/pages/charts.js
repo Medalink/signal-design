@@ -106,26 +106,28 @@ document.getElementById("demo-uptime").innerHTML = Array.from({ length: 60 }, (_
   const el = document.querySelector("#sales-bars");
   const total = document.querySelector("#sales-total");
   const seg = document.querySelector("#sales-range");
+  // rowsK is the top of the y axis in thousands; unit is thousands per pixel,
+  // so the tallest stacked column always fits the box.
   const ranges = {
     weekly: {
-      labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], unit: 0.5, rows: 48, tick: 10,
+      labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], unit: 1, rowsK: 40, tick: 10,
       series: [["New user", 2, [9, 12, 14, 11, 16, 21, 18]], ["Existing user", 1, [6, 7, 8, 7, 9, 12, 10]]],
     },
     monthly: {
-      labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], unit: 1, rows: 60, tick: 10,
+      labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], unit: 2, rowsK: 80, tick: 10,
       series: [["New user", 2, [38, 30, 42, 55, 48, 38, 34, 30, 44, 58, 40, 36]], ["Existing user", 1, [12, 14, 10, 16, 18, 18, 12, 10, 14, 16, 12, 11]]],
     },
     yearly: {
-      labels: ["2021", "2022", "2023", "2024", "2025"], unit: 2, rows: 48, tick: 30,
+      labels: ["2021", "2022", "2023", "2024", "2025"], unit: 4, rowsK: 160, tick: 40,
       series: [["New user", 2, [42, 55, 61, 78, 96]], ["Existing user", 1, [18, 24, 30, 38, 46]]],
     },
   };
   let current = "monthly";
   const render = (key) => {
     const r = ranges[key];
-    el.style.setProperty("--rows", r.rows);
+    el.style.setProperty("--rows", r.rowsK / r.unit);
     const ticks = [];
-    for (let k = 0; k <= r.rows * r.unit; k += r.tick) ticks.push(k);
+    for (let k = 0; k <= r.rowsK; k += r.tick) ticks.push(k);
     el.innerHTML = `
       <div class="sd-pixelbars-y" aria-hidden="true">${ticks.map((k) => `<span style="--at: ${k / r.unit}">${k}k</span>`).join("")}</div>
       <div class="sd-pixelbars-cols">${r.labels.map((m, i) => `
@@ -136,7 +138,7 @@ document.getElementById("demo-uptime").innerHTML = Array.from({ length: 60 }, (_
       <span class="sd-pixelbars-readout" hidden></span>`;
     const readout = el.querySelector(".sd-pixelbars-readout");
     const xLabels = [...el.querySelectorAll(".sd-pixelbars-x > span")];
-    total.textContent = Math.round(r.series.reduce((sum, [, , vals]) => sum + vals.reduce((a, v) => a + v, 0), 0) * r.unit * 1000).toLocaleString("en-US");
+    total.textContent = Math.round(r.series.reduce((sum, [, , vals]) => sum + vals.reduce((a, v) => a + v, 0), 0) * 1000).toLocaleString("en-US");
     for (const col of el.querySelectorAll(".sd-pixelbars-col")) {
       col.addEventListener("pointerenter", () => {
         const i = +col.dataset.index;

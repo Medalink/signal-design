@@ -121,19 +121,19 @@ document.getElementById("demo-uptime").innerHTML = '<i data-state="ok"></i>'.rep
           <button type="button" data-range="monthly" aria-pressed="true">monthly</button>
           <button type="button" data-range="yearly" aria-pressed="false">yearly</button>
         </div>
-        <div class="sd-pixelbars" id="sales-bars" style="--col-gap: 14px"></div>
+        <div class="sd-pixelbars" id="sales-bars" style="--col-gap: 14px; --gap: 1px"></div>
       </figure>
       <script type="text/plain" data-demo-js>// One <i> per unit of value per series; the CSS stacks each stack from the bottom.
 const el = document.getElementById("sales-bars");
-const unit = 1; // thousands per pixel
+const unit = 2; // thousands per pixel
 const labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const values = [
   [38, 30, 42, 55, 48, 38, 34, 30, 44, 58, 40, 36], // new user, thousands
   [12, 14, 10, 16, 18, 18, 12, 10, 14, 16, 12, 11], // existing user, thousands
 ];
-el.style.setProperty("--rows", 60);
+el.style.setProperty("--rows", 40);
 el.innerHTML = `
-  <div class="sd-pixelbars-y" aria-hidden="true">${[0, 10, 20, 30, 40, 50, 60].map((k) => `<span style="--at: ${k / unit}">${k}k</span>`).join("")}</div>
+  <div class="sd-pixelbars-y" aria-hidden="true">${[0, 10, 20, 30, 40, 50, 60, 70, 80].map((k) => `<span style="--at: ${k / unit}">${k}k</span>`).join("")}</div>
   <div class="sd-pixelbars-cols">${labels.map((m, i) => `
     <div class="sd-pixelbars-col" data-label="${m}">
       <span class="sd-pixelbars-stack">${`<i data-s="1"></i>`.repeat(values[1][i] / unit)}${`<i data-s="2"></i>`.repeat(values[0][i] / unit)}</span>
