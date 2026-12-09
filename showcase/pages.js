@@ -170,6 +170,7 @@ const examples = {
       { file: "stream.html", title: "Stream", summary: "A Twitch overlay package: starting soon, in game, BRB, and ending scenes with live alerts, ready for OBS." },
       { file: "stream-setup.html", title: "Stream setup", summary: "Builds the OBS source URLs for each Stream scene and layer." },
       { file: "reflect.html", title: "Reflect reviewer", summary: "A transcript review screen for a video: a pinned frame with a chaptered scrub track, a queue of low-confidence and disagreeing words to fix or approve, and the chapters, facts, references and slates in a side panel." },
+      { file: "crm.html", title: "CRM company record", summary: "A company record in the workspace: a sidebar of places and lists, a breadcrumb and the company with its connection and last email, underline tabs with counts over an activity timeline grouped by when, and the record details in a side panel." },
     ]),
     group("React apps", [
       { file: "react.html", title: "React", summary: "Every React binding on one page, with no init(). Buttons, fields, overlays, menus, tabs, tables, and toasts." },

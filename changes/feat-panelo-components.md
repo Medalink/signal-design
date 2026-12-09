@@ -12,3 +12,7 @@
 - `sd-assets`: a card of named rows with a price and a change, for the quote
   list beside a portfolio: column heads, a name with its ticker, and a
   tone-colored change.
+- `crm.html`, a CRM company record example: a sidebar of places and lists, a
+  breadcrumb and the company with its connection and last email, underline
+  tabs with counts over an activity timeline grouped by when, and the record
+  details in a side panel.

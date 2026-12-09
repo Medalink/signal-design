@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en" data-theme="ink" data-page="crm">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CRM Company Record</title>
+  <script>
+    try { const t = localStorage.getItem("sd-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <link rel="stylesheet" href="./app.css">
+  <style>
+    /* Layout glue only. Plain CSS, so the page also works on the prebuilt stylesheet. */
+    .sd-shell { --shell-sidebar: 17rem; }
+    .crm-crumbs { display: flex; align-items: center; gap: 8px; padding: 10px 0; }
+    .crm-crumbs > .sd-breadcrumb { margin-inline-end: auto; }
+    .crm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+    .crm-head-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .crm-head-text { display: grid; gap: 2px; min-width: 0; }
+    .crm-head-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; }
+    .crm-tabs { margin-block-start: 16px; }
+    .crm-main { padding-block: 24px 48px; }
+    .crm-activity-head { display: flex; align-items: center; gap: 10px; }
+    .crm-activity-head > .sd-btn { margin-inline-start: auto; }
+    .crm-groups { display: grid; gap: 32px; margin-block-start: 20px; }
+    .crm-group { display: grid; gap: 12px; }
+    .crm-group:not([data-open]) > .crm-rows { display: none; }
+    .crm-group-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 4px 0;
+      background: none;
+      border: 0;
+      color: var(--sd-fg-subtle);
+      font: inherit;
+      font-size: var(--text-2xs);
+      font-weight: 500;
+      text-align: start;
+      cursor: pointer;
+    }
+    .crm-group-head > .sd-icon { transition: transform var(--sd-motion-fast) var(--ease-out); }
+    .crm-group[data-open] .crm-group-head > .sd-icon { transform: rotate(180deg); }
+    .crm-year { color: var(--sd-fg-faint); font-size: var(--text-2xs); font-weight: 500; }
+    .crm-rows { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+    .crm-row { display: flex; align-items: flex-start; gap: 12px; }
+    .crm-row-body { flex: 1; min-width: 0; display: grid; gap: 8px; }
+    .crm-row-text { margin: 0; color: var(--sd-fg-muted); font-size: var(--text-sm); line-height: 1.5; }
+    .crm-row-text b { color: var(--sd-fg); font-weight: 500; }
+    .crm-row-time { flex-shrink: 0; color: var(--sd-fg-faint); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; white-space: nowrap; padding-block-start: 2px; }
+    .crm-card { padding: 12px 14px; display: grid; gap: 6px; max-width: 40rem; }
+    .crm-card-head { display: flex; align-items: center; gap: 8px; }
+    .crm-card-head > :last-child { margin-inline-start: auto; }
+    .crm-card-title { color: var(--sd-fg); font-size: var(--text-sm); font-weight: 500; }
+    .crm-card-text { margin: 0; color: var(--sd-fg-muted); font-size: var(--text-sm); line-height: 1.5; }
+    .crm-strength { display: inline-flex; align-items: center; gap: 2px; }
+    .crm-strength > i { inline-size: 6px; block-size: 6px; background: var(--sd-fg-faint); }
+    .crm-strength > i[data-on] { background: var(--tone, var(--sd-fg)); }
+    .crm-aside-body { display: grid; gap: 24px; padding: 16px; }
+    .crm-aside-body dd > a { position: relative; }
+    .crm-aside-body dd > a::after { content: ""; position: absolute; inset: -8px -6px; }
+    .crm-section { display: grid; gap: 10px; }
+    .crm-section > p { margin: 0; color: var(--sd-fg-muted); font-size: var(--text-sm); line-height: 1.5; }
+    .crm-filter { display: none; padding: 12px 0 0; }
+    .crm-filter[data-open] { display: block; }
+    .crm-sidebar-search { padding: 4px 12px 8px; }
+    .crm-aside-title { flex: 1; }
+    .crm-foot-text { display: grid; gap: 0; min-width: 0; flex: 1; }
+    .crm-foot-text > b { color: var(--sd-fg); font-size: var(--text-sm); font-weight: 500; }
+    .crm-foot-text > small { overflow: hidden; color: var(--sd-fg-faint); font-size: var(--text-2xs); text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 47.99rem) {
+      .crm-row-time { display: none; }
+      .crm-head-badges { margin-inline-start: 0; }
+    }
+    @media (forced-colors: active) {
+      .crm-strength > i { outline: 1px solid CanvasText; }
+      .crm-strength > i[data-on] { background: Highlight; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .crm-group-head > .sd-icon { transition: none; }
+    }
+  </style>
+  <script type="module" src="./crm.js"></script>
+</head>
+<body>
+<a class="sd-skip" href="#main">Skip to content</a>
+
+<div class="sd-shell" id="shell">
+  <script>if (matchMedia("(min-width: 80rem)").matches) document.getElementById("shell").dataset.aside = "open";</script>
+
+  <div class="sd-titlebar sd-desktop-only" data-tauri-drag-region role="region" aria-label="Window">
+    <div class="sd-titlebar-start"><span class="sd-titlebar-brand"><b>Arcwell</b></span></div>
+    <div class="sd-titlebar-end">
+      <div class="sd-window-controls">
+        <button data-sd-window="minimize" data-icon="minimize" aria-label="Minimize"></button>
+        <button data-sd-window="maximize" aria-label="Maximize"><span class="sd-icon-maximize" data-icon="maximize"></span><span class="sd-icon-restore" data-icon="restore"></span></button>
+        <button data-sd-window="close" data-icon="close" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <header class="sd-shell-topbar">
+    <button class="sd-btn sd-btn-ghost sd-btn-icon" data-sd-shell="drawer" aria-controls="shell-rail" data-icon="menu" aria-label="Open navigation"></button>
+    <span class="sd-shell-topbar-label">Customers</span>
+  </header>
+
+  <nav class="sd-rail" id="shell-rail" aria-label="Workspace">
+    <a class="sd-rail-home" href="./index.html" data-icon="view" aria-label="Signal library"></a>
+    <div class="sd-rail-list">
+      <a class="sd-rail-item" href="#" data-icon="home" aria-current="page"><span>Home</span></a>
+      <a class="sd-rail-item" href="#" data-icon="building"><span>Records</span></a>
+      <a class="sd-rail-item" href="#" data-icon="list-bullet"><span>Lists</span></a>
+      <a class="sd-rail-item" href="#" data-icon="history"><span>Recent</span></a>
+    </div>
+    <div class="sd-rail-tools">
+      <button class="sd-rail-item" type="button" data-sd-theme-cycle data-icon="theme"><span>Theme</span></button>
+    </div>
+  </nav>
+
+  <aside class="sd-sidebar" id="workspace" aria-label="Workspace navigation">
+    <div class="sd-sidebar-panel">
+      <div class="sd-sidebar-head">
+        <span class="sd-sidebar-title">Arcwell HQ</span>
+        <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-sd-shell="sidebar" aria-label="Collapse sidebar" data-icon="chevrons-left"></button>
+      </div>
+      <div class="sd-sidebar-body">
+        <div class="sd-field crm-sidebar-search">
+          <label class="sd-field-label" for="crm-search">Search</label>
+          <input id="crm-search" type="search" placeholder="People, companies, lists">
+        </div>
+        <div class="sd-seg sd-seg-sm" data-sd-seg aria-label="Workspace view">
+          <button type="button" aria-pressed="true">Workspace</button>
+          <button type="button" aria-pressed="false">Reports</button>
+        </div>
+        <a class="sd-sidebar-link" href="#" data-icon="bell">Inbox <span class="sd-badge-count" data-tone="danger">4</span></a>
+        <a class="sd-sidebar-link" href="#" data-icon="check">My tasks <span class="sd-badge-count">3</span></a>
+        <a class="sd-sidebar-link" href="#" data-icon="calendar">Meetings</a>
+        <a class="sd-sidebar-link" href="#" data-icon="send">Emails</a>
+        <div class="sd-item-group">Records</div>
+        <details class="sd-sidebar-group" open>
+          <summary>Companies</summary>
+          <a class="sd-sidebar-link" href="#" data-icon="building">All companies <span class="sd-badge-count">128</span></a>
+          <a class="sd-sidebar-link" href="#" data-icon="people" aria-current="page">Customers <span class="sd-badge-count">42</span></a>
+          <a class="sd-sidebar-link" href="#" data-icon="sparkle">Prospects <span class="sd-badge-count">71</span></a>
+          <a class="sd-sidebar-link" href="#" data-icon="join">Partners <span class="sd-badge-count">15</span></a>
+        </details>
+        <details class="sd-sidebar-group">
+          <summary>People</summary>
+        </details>
+        <details class="sd-sidebar-group">
+          <summary>Deals</summary>
+        </details>
+        <div class="sd-item-group">Lists</div>
+        <a class="sd-sidebar-link" href="#" data-icon="rocket">Onboarding <span class="sd-badge-count">6</span></a>
+        <a class="sd-sidebar-link" href="#" data-icon="trophy">Enterprise customers <span class="sd-badge-count">24</span></a>
+        <a class="sd-sidebar-link" href="#" data-icon="timer">Renewals Q1 <span class="sd-badge-count">14</span></a>
+        <div class="sd-item-group">Recent</div>
+        <a class="sd-sidebar-link" href="#" data-icon="person">Ines Duarte</a>
+      </div>
+      <div class="sd-sidebar-foot">
+        <span class="sd-avatar sd-avatar-sm" data-tone="extra">ID</span>
+        <span class="crm-foot-text"><b>Ines Duarte</b><small>ines@arcwell.io</small></span>
+        <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-icon="more" aria-label="Account actions"></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="sd-shell-main" id="main" tabindex="-1">
+    <div class="sd-shell-content crm-main">
+      <div class="crm-crumbs">
+        <ol class="sd-breadcrumb">
+          <li><a href="#">Companies</a></li>
+          <li><a href="#">Customers</a></li>
+          <li aria-current="page">Harborline</li>
+        </ol>
+        <button class="sd-btn sd-btn-ghost sd-btn-icon" data-icon="bookmark" aria-label="Follow Harborline"></button>
+        <button class="sd-btn sd-btn-ghost sd-btn-icon" data-sd-shell="aside" aria-label="Record details" data-icon="view"></button>
+      </div>
+
+      <header class="crm-head">
+        <div class="crm-head-id">
+          <span class="sd-avatar sd-avatar-lg" data-tone="accent">H</span>
+          <div class="crm-head-text">
+            <h1 class="sd-title">Harborline</h1>
+            <p class="sd-meta">Logistics software · Portland, Oregon</p>
+          </div>
+        </div>
+        <div class="crm-head-badges">
+          <span class="sd-badge" data-tone="success">
+            <span class="crm-strength" data-tone="success" role="img" aria-label="Connection: very strong"><i data-on></i><i data-on></i><i data-on></i><i></i></span>
+            Very strong with Rae Whitfield
+          </span>
+          <span class="sd-badge" data-icon="send">Last email from Ines Duarte · 2 days ago</span>
+        </div>
+      </header>
+
+      <div class="sd-tabs crm-tabs" role="tablist" aria-label="Record sections">
+        <button role="tab" aria-selected="true" aria-controls="crm-panel-activity" id="crm-tab-activity">Activity</button>
+        <button role="tab" aria-controls="crm-panel-emails" id="crm-tab-emails">Emails <span class="sd-count">3</span></button>
+        <button role="tab" aria-controls="crm-panel-files" id="crm-tab-files">Files <span class="sd-count">1</span></button>
+        <button role="tab" aria-controls="crm-panel-notes" id="crm-tab-notes">Notes <span class="sd-count">2</span></button>
+        <button role="tab" aria-controls="crm-panel-team" id="crm-tab-team">Team <span class="sd-count">6</span></button>
+        <button role="tab" aria-controls="crm-panel-tasks" id="crm-tab-tasks">Tasks <span class="sd-count">3</span></button>
+      </div>
+
+      <section class="crm-panel" id="crm-panel-activity" role="tabpanel" aria-labelledby="crm-tab-activity">
+        <div class="crm-activity-head">
+          <h2 class="sd-label sd-label-strong">Activity</h2>
+          <button class="sd-btn sd-btn-sm sd-btn-ghost" data-sd-toggle="crm-filter" aria-expanded="false" data-icon="sliders">Filters</button>
+        </div>
+        <div class="crm-filter" id="crm-filter">
+          <div class="sd-seg sd-seg-sm" data-sd-seg data-crm-filter aria-label="Filter activity">
+            <button type="button" aria-pressed="true" data-value="all">all</button>
+            <button type="button" aria-pressed="false" data-value="email">emails</button>
+            <button type="button" aria-pressed="false" data-value="meeting">meetings</button>
+            <button type="button" aria-pressed="false" data-value="file">files</button>
+            <button type="button" aria-pressed="false" data-value="note">notes</button>
+            <button type="button" aria-pressed="false" data-value="task">tasks</button>
+          </div>
+        </div>
+
+        <div class="crm-groups">
+          <section class="crm-group" id="crm-grp-upcoming" data-open aria-label="Upcoming">
+            <button class="crm-group-head" data-sd-toggle="crm-grp-upcoming" aria-expanded="true" data-icon="chevron-down">Upcoming</button>
+            <ul class="crm-rows"
+              <li class="crm-row" data-kind="meeting">
+                <span class="sd-avatar-stack" role="img" aria-label="Seven people invited">
+                  <span class="sd-avatar sd-avatar-sm" data-tone="success">RD</span>
+                  <span class="sd-avatar sd-avatar-sm" data-tone="extra">JC</span>
+                  <span class="sd-avatar sd-avatar-sm" data-tone="warning">MC</span>
+                </span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>7 people</b> are invited to a meeting</p>
+                  <div class="sd-card crm-card">
+                    <div class="crm-card-head">
+                      <span class="sd-badge" data-tone="pending" data-icon="clock">Scheduled</span>
+                      <span class="sd-avatar-stack" role="img" aria-label="Attendees: Rae, Jonah, Maya">
+                        <span class="sd-avatar sd-avatar-sm" data-tone="success">RD</span>
+                        <span class="sd-avatar sd-avatar-sm" data-tone="extra">JC</span>
+                        <span class="sd-avatar sd-avatar-sm" data-tone="warning">MC</span>
+                      </span>
+                    </div>
+                    <span class="crm-card-title">Harborline × Arcwell: rollout planning</span>
+                    <span class="sd-meta">3:00 PM – 3:45 PM</span>
+                  </div>
+                </div>
+                <span class="crm-row-time">Tomorrow</span>
+              </li>
+              <li class="crm-row" data-kind="meeting" data-crm-extra hidden>
+                <span class="sd-avatar sd-avatar-sm" data-tone="extra">JC</span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>Jonah Clarke</b> is invited to a meeting</p>
+                  <div class="sd-card crm-card">
+                    <div class="crm-card-head"><span class="sd-badge" data-tone="pending" data-icon="clock">Scheduled</span></div>
+                    <span class="crm-card-title">Security questionnaire walkthrough</span>
+                    <span class="sd-meta">10:00 AM – 10:30 AM</span>
+                  </div>
+                </div>
+                <span class="crm-row-time">Thu</span>
+              </li>
+              <li class="crm-row" data-kind="meeting" data-crm-extra hidden>
+                <span class="sd-avatar sd-avatar-sm" data-tone="warning">MC</span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>Maya Chen</b> is invited to a meeting</p>
+                  <div class="sd-card crm-card">
+                    <div class="crm-card-head"><span class="sd-badge" data-tone="pending" data-icon="clock">Scheduled</span></div>
+                    <span class="crm-card-title">Admin training kickoff</span>
+                    <span class="sd-meta">1:00 PM – 1:45 PM</span>
+                  </div>
+                </div>
+                <span class="crm-row-time">Fri</span>
+              </li>
+              <li class="crm-row" data-kind="meeting" data-crm-extra hidden>
+                <span class="sd-avatar sd-avatar-sm" data-tone="success">RD</span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>Rae Whitfield</b> is invited to a meeting</p>
+                  <div class="sd-card crm-card">
+                    <div class="crm-card-head"><span class="sd-badge" data-tone="pending" data-icon="clock">Scheduled</span></div>
+                    <span class="crm-card-title">Quarterly review</span>
+                    <span class="sd-meta">9:00 AM – 9:30 AM</span>
+                  </div>
+                </div>
+                <span class="crm-row-time">Next Mon</span>
+              </li>
+              <li>
+                <button class="sd-btn sd-btn-sm sd-btn-ghost" data-crm-more aria-expanded="false">Show 3 upcoming activities</button>
+              </li>
+            </ul>
+          </section>
+
+          <p class="crm-year">2026</p>
+
+          <section class="crm-group" id="crm-grp-week" data-open aria-label="This week">
+            <button class="crm-group-head" data-sd-toggle="crm-grp-week" aria-expanded="true" data-icon="chevron-down">This week</button>
+            <ul class="crm-rows">
+              <li class="crm-row" data-kind="file">
+                <span class="sd-avatar sd-avatar-sm" data-tone="success">RD</span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>Rae Whitfield</b> added <a href="#" class="sd-badge" data-icon="file">harborline-msa-countersigned.pdf</a> to <a href="#">Files</a></p>
+                </div>
+                <span class="crm-row-time">2 hours ago</span>
+              </li>
+              <li class="crm-row" data-kind="file">
+                <span class="sd-avatar sd-avatar-sm" data-tone="success">RD</span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>Rae Whitfield</b> added <a href="#" class="sd-badge" data-icon="building">Harborline</a> to <a href="#" class="sd-badge" data-icon="rocket">Onboarding</a></p>
+                </div>
+                <span class="crm-row-time">2 hours ago</span>
+              </li>
+              <li class="crm-row" data-kind="note">
+                <span class="sd-avatar sd-avatar-sm" data-tone="extra">JC</span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>Jonah Clarke</b> left a comment</p>
+                  <div class="sd-card crm-card">
+                    <p class="crm-card-text">Contract is countersigned. Rae owns onboarding from here: SSO goes live first, then the design team joins in week two.</p>
+                  </div>
+                </div>
+                <span class="crm-row-time">1 day ago</span>
+              </li>
+              <li class="crm-row" data-kind="move">
+                <span class="sd-avatar sd-avatar-sm" data-tone="warning">MC</span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>Maya Chen</b> moved <b>Enterprise plan</b> from <span class="sd-badge" data-icon="hash">Negotiation</span> to <span class="sd-badge" data-tone="success" data-icon="check">Won</span></p>
+                </div>
+                <span class="crm-row-time">1 day ago</span>
+              </li>
+              <li class="crm-row" data-kind="email">
+                <span class="sd-avatar sd-avatar-sm" data-tone="accent">ID</span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>Ines Duarte</b> sent an email</p>
+                  <div class="sd-card crm-card">
+                    <span class="crm-card-title">Re: Countersigned MSA</span>
+                    <p class="crm-card-text">Signed copy attached. The team is keen to start. Could admin training land before our holiday freeze on the 18th?</p>
+                    <span class="sd-meta">4 messages in thread</span>
+                  </div>
+                </div>
+                <span class="crm-row-time">2 days ago</span>
+              </li>
+            </ul>
+          </section>
+
+          <section class="crm-group" id="crm-grp-lastweek" data-open aria-label="Last week">
+            <button class="crm-group-head" data-sd-toggle="crm-grp-lastweek" aria-expanded="true" data-icon="chevron-down">Last week</button>
+            <ul class="crm-rows">
+              <li class="crm-row" data-kind="email">
+                <span class="sd-avatar sd-avatar-sm" data-tone="warning">MC</span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>Maya Chen</b> sent an email</p>
+                  <div class="sd-card crm-card">
+                    <span class="crm-card-title">Proposal: Enterprise plan for 180 seats</span>
+                    <p class="crm-card-text">Pricing for 180 seats with the SSO add-on, a 12-month term and today's price locked through Q3.</p>
+                  </div>
+                </div>
+                <span class="crm-row-time">Nov 26</span>
+              </li>
+              <li class="crm-row" data-kind="note">
+                <span class="sd-avatar sd-avatar-sm" data-tone="extra">JC</span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>Jonah Clarke</b> added a note</p>
+                  <div class="sd-card crm-card">
+                    <span class="crm-card-title">Security review</span>
+                    <p class="crm-card-text">Rae needs SAML SSO and audit-log export on day one. SCIM can follow in Q1; our SOC 2 Type II report covers the rest.</p>
+                  </div>
+                </div>
+                <span class="crm-row-time">Nov 25</span>
+              </li>
+              <li class="crm-row" data-kind="meeting">
+                <span class="sd-avatar-stack" role="img" aria-label="Three people met">
+                  <span class="sd-avatar sd-avatar-sm" data-tone="success">RD</span>
+                  <span class="sd-avatar sd-avatar-sm" data-tone="extra">JC</span>
+                  <span class="sd-avatar sd-avatar-sm" data-tone="warning">MC</span>
+                </span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>3 people</b> met</p>
+                  <div class="sd-card crm-card">
+                    <div class="crm-card-head"><span class="sd-badge" data-tone="success" data-icon="check">Completed</span></div>
+                    <span class="crm-card-title">Pricing walkthrough</span>
+                    <span class="sd-meta">2:00 PM – 2:45 PM</span>
+                  </div>
+                </div>
+                <span class="crm-row-time">Nov 24</span>
+              </li>
+            </ul>
+          </section>
+
+          <section class="crm-group" id="crm-grp-earlier" aria-label="Earlier in November">
+            <button class="crm-group-head" data-sd-toggle="crm-grp-earlier" aria-expanded="false" data-icon="chevron-down">Earlier in November</button>
+            <ul class="crm-rows">
+              <li class="crm-row" data-kind="task">
+                <span class="sd-avatar sd-avatar-sm" data-tone="warning">MC</span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>Maya Chen</b> completed a task <b>Send the security questionnaire</b></p>
+                </div>
+                <span class="crm-row-time">Nov 12</span>
+              </li>
+              <li class="crm-row" data-kind="email">
+                <span class="sd-avatar sd-avatar-sm" data-tone="accent">ID</span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>Ines Duarte</b> sent an email</p>
+                  <div class="sd-card crm-card">
+                    <span class="crm-card-title">Intro: who owns the rollout</span>
+                    <p class="crm-card-text">Looping in Jonah for budget and Rae for IT. Oskar will lead the migration of our component library.</p>
+                  </div>
+                </div>
+                <span class="crm-row-time">Nov 4</span>
+              </li>
+            </ul>
+          </section>
+
+          <p class="crm-year">2025</p>
+
+          <section class="crm-group" id="crm-grp-december" aria-label="December">
+            <button class="crm-group-head" data-sd-toggle="crm-grp-december" aria-expanded="false" data-icon="chevron-down">December</button>
+            <ul class="crm-rows">
+              <li class="crm-row" data-kind="file">
+                <span class="sd-avatar sd-avatar-sm" data-tone="warning">MC</span>
+                <div class="crm-row-body">
+                  <p class="crm-row-text"><b>Maya Chen</b> added <a href="#" class="sd-badge" data-icon="building">Harborline</a> to <a href="#" class="sd-badge" data-icon="sparkle">Prospects</a></p>
+                </div>
+                <span class="crm-row-time">Dec 10, 2025</span>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </section>
+
+      <section class="crm-panel" id="crm-panel-emails" role="tabpanel" aria-labelledby="crm-tab-emails" hidden>
+        <div class="crm-activity-head"><h2 class="sd-label sd-label-strong">Emails</h2></div>
+        <ul class="crm-rows crm-groups">
+          <li class="crm-row" data-kind="email">
+            <span class="sd-avatar sd-avatar-sm" data-tone="accent">ID</span>
+            <div class="crm-row-body">
+              <p class="crm-row-text"><b>Ines Duarte</b> sent an email</p>
+              <div class="sd-card crm-card">
+                <span class="crm-card-title">Re: Countersigned MSA</span>
+                <p class="crm-card-text">Signed copy attached. The team is keen to start.</p>
+                <span class="sd-meta">2 days ago · 4 messages in thread</span>
+              </div>
+            </div>
+          </li>
+          <li class="crm-row" data-kind="email">
+            <span class="sd-avatar sd-avatar-sm" data-tone="warning">MC</span>
+            <div class="crm-row-body">
+              <p class="crm-row-text"><b>Maya Chen</b> sent an email</p>
+              <div class="sd-card crm-card">
+                <span class="crm-card-title">Proposal: Enterprise plan for 180 seats</span>
+                <p class="crm-card-text">Pricing for 180 seats with the SSO add-on.</p>
+                <span class="sd-meta">Nov 26</span>
+              </div>
+            </div>
+          </li>
+          <li class="crm-row" data-kind="email">
+            <span class="sd-avatar sd-avatar-sm" data-tone="accent">ID</span>
+            <div class="crm-row-body">
+              <p class="crm-row-text"><b>Ines Duarte</b> sent an email</p>
+              <div class="sd-card crm-card">
+                <span class="crm-card-title">Intro: who owns the rollout</span>
+                <p class="crm-card-text">Looping in Jonah for budget and Rae for IT.</p>
+                <span class="sd-meta">Nov 4</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="crm-panel" id="crm-panel-files" role="tabpanel" aria-labelledby="crm-tab-files" hidden>
+        <div class="crm-activity-head"><h2 class="sd-label sd-label-strong">Files</h2></div>
+        <ul class="crm-rows crm-groups">
+          <li class="crm-row" data-kind="file">
+            <span class="sd-avatar sd-avatar-sm" data-tone="success">RD</span>
+            <div class="crm-row-body">
+              <p class="crm-row-text"><a href="#" class="sd-badge" data-icon="file">harborline-msa-countersigned.pdf</a> · 1.2 MB</p>
+              <span class="sd-meta">Added by Rae Whitfield · 2 hours ago</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="crm-panel" id="crm-panel-notes" role="tabpanel" aria-labelledby="crm-tab-notes" hidden>
+        <div class="crm-activity-head"><h2 class="sd-label sd-label-strong">Notes</h2></div>
+        <ul class="crm-rows crm-groups">
+          <li class="crm-row" data-kind="note">
+            <span class="sd-avatar sd-avatar-sm" data-tone="extra">JC</span>
+            <div class="crm-row-body">
+              <div class="sd-card crm-card">
+                <span class="crm-card-title">Security review</span>
+                <p class="crm-card-text">Rae needs SAML SSO and audit-log export on day one.</p>
+                <span class="sd-meta">Jonah Clarke · Nov 25</span>
+              </div>
+            </div>
+          </li>
+          <li class="crm-row" data-kind="note">
+            <span class="sd-avatar sd-avatar-sm" data-tone="success">RD</span>
+            <div class="crm-row-body">
+              <div class="sd-card crm-card">
+                <span class="crm-card-title">Onboarding plan</span>
+                <p class="crm-card-text">SSO first, design team in week two, admin training before the freeze.</p>
+                <span class="sd-meta">Rae Whitfield · Nov 12</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="crm-panel" id="crm-panel-team" role="tabpanel" aria-labelledby="crm-tab-team" hidden>
+        <div class="crm-activity-head"><h2 class="sd-label sd-label-strong">Team</h2></div>
+        <ul class="crm-rows crm-groups">
+          <li class="crm-row"><span class="sd-avatar sd-avatar-sm" data-tone="success">RD</span><div class="crm-row-body"><p class="crm-row-text"><b>Rae Whitfield</b> · Account owner</p></div></li>
+          <li class="crm-row"><span class="sd-avatar sd-avatar-sm" data-tone="extra">JC</span><div class="crm-row-body"><p class="crm-row-text"><b>Jonah Clarke</b> · Security</p></div></li>
+          <li class="crm-row"><span class="sd-avatar sd-avatar-sm" data-tone="warning">MC</span><div class="crm-row-body"><p class="crm-row-text"><b>Maya Chen</b> · Sponsor</p></div></li>
+          <li class="crm-row"><span class="sd-avatar sd-avatar-sm" data-tone="accent">ID</span><div class="crm-row-body"><p class="crm-row-text"><b>Ines Duarte</b> · Champion</p></div></li>
+          <li class="crm-row"><span class="sd-avatar sd-avatar-sm" data-tone="extra">OK</span><div class="crm-row-body"><p class="crm-row-text"><b>Oskar Kalnins</b> · Migration lead</p></div></li>
+          <li class="crm-row"><span class="sd-avatar sd-avatar-sm" data-tone="success">AL</span><div class="crm-row-body"><p class="crm-row-text"><b>Aspen Lubin</b> · Onboarding</p></div></li>
+        </ul>
+      </section>
+
+      <section class="crm-panel" id="crm-panel-tasks" role="tabpanel" aria-labelledby="crm-tab-tasks" hidden>
+        <div class="crm-activity-head"><h2 class="sd-label sd-label-strong">Tasks</h2></div>
+        <ul class="crm-rows crm-groups">
+          <li class="crm-row" data-kind="task"><span class="sd-avatar sd-avatar-sm" data-tone="warning">MC</span><div class="crm-row-body"><p class="crm-row-text"><b>Send the security questionnaire</b> · done Nov 12</p></div></li>
+          <li class="crm-row" data-kind="task"><span class="sd-avatar sd-avatar-sm" data-tone="success">RD</span><div class="crm-row-body"><p class="crm-row-text"><b>Countersign the MSA</b> · done Nov 30</p></div></li>
+          <li class="crm-row" data-kind="task"><span class="sd-avatar sd-avatar-sm" data-tone="extra">JC</span><div class="crm-row-body"><p class="crm-row-text"><b>Book admin training</b> · open</p></div></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <aside class="sd-shell-aside" aria-label="Record details">
+    <div class="sd-shell-aside-head">
+      <span class="crm-aside-title">Record details</span>
+      <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-sd-shell="aside" aria-label="Close record details" data-icon="close"></button>
+    </div>
+    <div class="crm-aside-body">
+      <dl class="sd-kv sd-kv-plain">
+        <dt>Domain</dt><dd><a href="#">harborline.io <span class="sd-icon" data-icon="external"></span></a></dd>
+        <dt>Categories</dt><dd><span class="sd-badge">Logistics</span> <span class="sd-badge">B2B</span> <span class="sd-badge">SaaS</span></dd>
+        <dt>Location</dt><dd>Portland, Oregon</dd>
+        <dt>Employees</dt><dd>51–200</dd>
+        <dt>Est. ARR</dt><dd>$1M–$10M</dd>
+        <dt>Founded</dt><dd>2021</dd>
+        <dt>Owner</dt><dd><span class="sd-avatar sd-avatar-sm" data-tone="success">RD</span> Rae Whitfield</dd>
+        <dt>Connection</dt><dd><span class="crm-strength" data-tone="success" role="img" aria-label="Very strong"><i data-on></i><i data-on></i><i data-on></i><i></i></span> Very strong</dd>
+      </dl>
+      <section class="crm-section">
+        <h2 class="sd-label">About</h2>
+        <p>Harborline moves freight for the Pacific Northwest: routing, customs paperwork and a customer portal, in one console. On the Enterprise plan since November.</p>
+      </section>
+      <section class="crm-section">
+        <div class="crm-card-head"><h2 class="sd-label">Deal</h2><span class="sd-meta">Closed Dec 2</span></div>
+        <div class="sd-card crm-card">
+          <div class="crm-card-head">
+            <span class="crm-card-title">Enterprise plan</span>
+            <span class="sd-badge" data-tone="success" data-icon="check">Won</span>
+          </div>
+          <span class="sd-meta">$186,000 · 180 seats</span>
+        </div>
+      </section>
+      <section class="crm-section">
+        <h2 class="sd-label">Lists</h2>
+        <dl class="sd-kv sd-kv-plain">
+          <dt>Onboarding</dt><dd><span class="sd-badge" data-tone="pending">Kickoff</span></dd>
+          <dt>Enterprise customers</dt><dd><span class="sd-badge" data-tone="success">Active</span></dd>
+        </dl>
+      </section>
+    </div>
+  </aside>
+</div>
+</body>
+</html>
