@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.46 (2026-12-09)
+
+### Fixed
+- Charts with the `core` preset label the line between the bandwidth and latency panels with the bandwidth zero. The latency panel's top value no longer sits on it, where it read as a bandwidth figure.
+
 ## 1.5.45 (2026-12-09)
 
 ### Changed
