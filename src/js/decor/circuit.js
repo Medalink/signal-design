@@ -1,6 +1,7 @@
 /**
  * The circuit kind: traces routed on a grid of 4px cells that run across the
- * row (and jog around the label box when the text goes around it), with
+ * row (and jog around every run of the row's content, `r.obs`, when the text
+ * goes around it, so a title and a group of buttons at the far end are both kept clear), with
  * pulses that travel each trace and light a pad at either end. The layout is
  * built once per size, density, direction and text mode, then only the pulses
  * move. A layout that leaves part of the row's width without a trace is drawn
@@ -47,13 +48,14 @@ function layout(r) {
   const y0 = Math.round((r.h - (nL - 1) * P) / 2);
   const occ = new Uint8Array(cols * nL);
   const diag = new Uint8Array(cols * nL);
-  const o = r.ob;
   const X = (ci) => (r.dir > 0 ? ci * P : r.w - ci * P);
   const Y = (l) => y0 + l * P;
   if (r.mode === "around") {
-    for (let ci = 0; ci < cols; ci++) {
-      for (let l = 0; l < nL; l++) {
-        if (Math.abs(X(ci) - o.cx) < o.hw + 3 && Math.abs(Y(l) - o.cy) < o.hh + 1) occ[ci * nL + l] = 2;
+    for (const o of r.obs ?? [r.ob]) {
+      for (let ci = 0; ci < cols; ci++) {
+        for (let l = 0; l < nL; l++) {
+          if (Math.abs(X(ci) - o.cx) < o.hw + 3 && Math.abs(Y(l) - o.cy) < o.hh + 1) occ[ci * nL + l] = 2;
+        }
       }
     }
   }

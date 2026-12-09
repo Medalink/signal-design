@@ -7,36 +7,43 @@
    *   <div class="sd-banner sd-update" data-tone="pending" data-phase="available" role="group" aria-label="Update">
    *     <b>Update available</b>
    *     <span class="sd-meta sd-update-facts"><span>v2.26.36-beta</span><span>17.9 MB</span></span>
-   *     <span class="sd-badge">Beta</span>
+   *     <span class="sd-badge" data-tone="danger">Security</span> (a security release only)
    *     <div class="sd-banner-actions">…</div>
    *   </div>
    *
-   *   <dialog class="sd-dialog sd-update" aria-labelledby="update-title">
+   *   <dialog class="sd-dialog sd-update sd-update-card" aria-labelledby="update-title">
    *     <header class="sd-dialog-head"><h2 class="sd-dialog-title" id="update-title">Update available</h2>…</header>
    *     <div class="sd-dialog-body">
    *       <div class="sd-update-readout">
-   *         <p class="sd-update-versions"><span class="sd-sr-only">Current </span><span>v2.26.35-beta</span>
-   *           <svg class="sd-icon">…</svg><span class="sd-sr-only">New </span><span class="sd-update-new">v2.26.36-beta</span></p>
-   *         <p class="sd-meta"><span>17.9 MB</span><span>Beta</span>
-   *           <span class="sd-update-verified" data-tone="success" tabindex="0" data-sd-tip="…"><svg class="sd-icon">…</svg>Verified release</span></p>
+   *         <div class="sd-update-versions">
+   *           <p class="sd-update-version"><span class="sd-update-version-label">Installed</span><span class="sd-update-mono">v2.26.35-beta</span></p>
+   *           <svg class="sd-icon">…</svg>
+   *           <p class="sd-update-version sd-update-new"><span class="sd-update-version-label">New</span><span class="sd-update-mono">v2.26.36-beta</span></p></div>
+   *         <dl class="sd-update-stats"><div><dt>Size</dt><dd>17.9 MB</dd></div> … Channel, Released</dl>
+   *         <p class="sd-update-origin">
+   *           <span class="sd-update-verified" data-tone="success" tabindex="0" data-sd-tip="…"><svg class="sd-icon">…</svg>Verified release</span>
+   *           <span class="sd-update-source"><svg class="sd-icon">…</svg><span>Peer</span><span class="sd-update-source-name" style="--who: var(--sd-extra)">Ines</span></span></p>
+   *           (a trusted relay's source carries data-tone="success")
    *       </div>
    *       <div class="sd-update-state">a progress bar, a note, a callout: only what applies</div>
-   *       <section class="sd-update-group"><h3 class="sd-label sd-label-strong">Release</h3>
-   *         <dl class="sd-kv sd-kv-plain"><dt>Source</dt>
-   *           <dd class="sd-update-source"><svg class="sd-icon">…</svg><span>Peer · <span class="sd-update-source-name" style="--who: var(--sd-extra)">Ines</span></span></dd>
-   *           <dt>Released</dt><dd>Dec 8, 2026, 12:41 PM CST · <time class="sd-reltime" data-sd-reltime>…</time></dd></dl>
-   *         <p class="sd-update-aside">…</p></section>
-   *       <section class="sd-update-group"><h3 class="sd-label sd-label-strong">Checksums</h3>
-   *         <div class="sd-update-sums">
-   *           <div class="sd-update-sum">
-   *             <div class="sd-update-sum-head"><b>BLAKE3</b><span class="sd-subtle">signed manifest</span><button class="sd-btn sd-btn-ghost sd-btn-sm" data-sd-copy="…">Copy</button></div>
-   *             <p class="sd-update-hash"><span>01f4c549</span> <span>16192b16</span> … eight blocks of eight characters</p>
-   *             <p class="sd-update-sum-state" data-tone="success"><svg class="sd-icon">…</svg><span>Installer matches</span></p>
-   *             <p class="sd-update-hash" data-tone="danger" hidden>the installer's own hash, when it does not match</p>
-   *           </div></div>
-   *         <p class="sd-update-aside">…</p></section>
-   *       <section class="sd-update-group"><h3 class="sd-label sd-label-strong">What's new</h3>
-   *         <div class="sd-update-notes"><div class="sd-update-group"><h4 class="sd-label">New</h4><ul class="sd-update-list"><li>…</li></ul></div></div></section>
+   *       <section class="sd-update-details">
+   *         <div class="sd-tabs" role="tablist">
+   *           <button role="tab" aria-selected="true" aria-controls="changes">What's Changed?</button>
+   *           <button role="tab" aria-controls="sums">Checksums<span class="sd-dot" data-tone="success"></span></button></div>
+   *         <div class="sd-tabpanel sd-update-panel" role="tabpanel" id="changes">
+   *           <div class="sd-update-notes"><div class="sd-update-group"><h4 class="sd-label">New</h4><ul class="sd-update-list"><li>…</li></ul></div></div></div>
+   *         <div class="sd-tabpanel sd-update-panel" role="tabpanel" id="sums" hidden>
+   *           <div class="sd-update-sums">
+   *             <div class="sd-update-sum">
+   *               <div class="sd-update-sum-head"><b>BLAKE3</b>
+   *                 <span class="sd-update-sum-state" data-tone="success"><svg class="sd-icon">…</svg>Matches</span>
+   *                 <button class="sd-btn sd-btn-ghost sd-btn-sm" data-sd-copy="…">Copy</button></div>
+   *               <div class="sd-update-sum-row"><span class="sd-update-sum-label">Signed</span>
+   *                 <p class="sd-update-hash" data-tone="success"><span>01f4c549</span> … eight blocks of eight characters</p></div>
+   *               <div class="sd-update-sum-row"><span class="sd-update-sum-label">Installer</span>
+   *                 <p class="sd-update-hash" data-tone="success">…</p></div></div></div>
+   *           <a class="sd-update-compare" href="…">Compare on the release page<svg class="sd-icon">…</svg></a></div>
+   *       </section>
    *     </div>
    *     <footer class="sd-dialog-foot">…</footer>
    *   </dialog>
@@ -46,11 +53,15 @@
    * sit in slots sized for their longest value (data-phase="downloading"), so
    * a progress tick never moves the row, and the banner keeps the height of its
    * tallest state (a row of small buttons), so switching states never moves the
-   * feed. A card taller than the window scrolls its body; the head and the
-   * actions stay, and take an edge shadow (--sd-edge-below, --sd-edge-above)
-   * only while there is more to scroll in that direction. What the person acts
-   * on or vets comes first (progress and failures, the release facts, the
-   * checksums) and the notes, the part that grows with the changelog, come last.
+   * feed. The card (sd-update-card) fills most of the window and keeps one
+   * height, so switching tabs never moves the footer. Only the open tab panel
+   * scrolls; the tab strip and the actions take an edge shadow
+   * (--sd-edge-below, --sd-edge-above) only while there is more to scroll in
+   * that direction. What the person acts on or vets comes first (the versions
+   * and release facts, then progress and failures); the changes and the
+   * checksums share one tab strip below them. A
+   * hash and its state take the success tone when the installer matches and the
+   * danger tone when it does not; before the download they stay neutral.
    * A hash is eight blocks of eight characters, four to a line, two to a line
    * in a column too narrow for four, and never scrolls sideways.
    */
@@ -67,9 +78,6 @@
   .sd-update[data-phase] > .sd-progress {
     position: absolute;
     inset: auto 0 0;
-  }
-  .sd-update .sd-badge:not([data-tone]) {
-    --tone: initial;
   }
   .sd-update-facts {
     flex: none;
@@ -102,20 +110,31 @@
     z-index: 1;
     flex: none;
   }
+  .sd-update-card {
+    max-width: min(80rem, calc(100vw - 32px));
+  }
+  .sd-update-card[open] {
+    block-size: min(56rem, calc(100dvh - 64px));
+  }
   .sd-update > .sd-dialog-body {
-    display: grid;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
     gap: var(--sd-space-block, 24px);
     min-block-size: 0;
     overflow-y: auto;
+  }
+  .sd-update > .sd-dialog-body > * {
+    flex: none;
   }
   @supports (animation-timeline: scroll()) {
     dialog.sd-update {
       timeline-scope: --sd-update-scroll;
     }
-    .sd-update > .sd-dialog-body {
+    .sd-update-panel:not([hidden]) {
       scroll-timeline: --sd-update-scroll block;
     }
-    .sd-update > .sd-dialog-head {
+    .sd-update-details > .sd-tabs {
       animation: sd-update-edge-below linear both;
       animation-timeline: --sd-update-scroll;
       animation-range: 0 24px;
@@ -153,45 +172,152 @@
   }
   .sd-update-readout {
     display: grid;
-    gap: 8px;
+    gap: 20px;
+    padding: 20px;
+    border-radius: var(--sd-radius-control);
+    background: color-mix(in srgb, var(--sd-fg) 4%, transparent);
+    container-type: inline-size;
   }
   .sd-update-versions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 12px;
-    margin: 0;
-    color: var(--sd-fg-muted);
-    font-family: var(--sd-font-mono);
-    font-size: var(--text-lg);
-    white-space: nowrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: 16px;
   }
   .sd-update-versions > svg {
     flex: none;
+    width: 20px;
+    height: 20px;
+    margin-block-end: 4px;
     color: var(--sd-fg-subtle);
+  }
+  .sd-update-version {
+    display: grid;
+    gap: 6px;
+    min-inline-size: 0;
+    margin: 0;
+    color: var(--sd-fg-muted);
+    font-size: var(--text-lg);
+  }
+  .sd-update-version > .sd-update-mono {
+    white-space: nowrap;
+  }
+  @container (max-width: 25.99rem) {
+    .sd-update-versions {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .sd-update-versions > svg {
+      display: none;
+    }
+    .sd-update-version {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: 12px;
+    }
+  }
+  .sd-update-version-label {
+    color: var(--sd-fg-subtle);
+    font-family: var(--sd-font-sans, inherit);
+    font-size: var(--text-sm);
   }
   .sd-update-new {
     color: var(--sd-fg);
+  }
+  .sd-update-new > .sd-update-mono {
+    font-weight: var(--font-weight-medium);
+  }
+  .sd-update-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+    gap: 14px 16px;
+    margin: 0;
+  }
+  .sd-update-stats > div {
+    display: grid;
+    gap: 4px;
+    min-inline-size: 0;
+  }
+  .sd-update-stats dt {
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-sm);
+  }
+  .sd-update-stats dd {
+    margin: 0;
+    color: var(--sd-fg);
+  }
+  .sd-update-origin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    margin: 0;
+    font-size: var(--text-sm);
   }
   .sd-update-verified {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    color: var(--tone);
   }
   .sd-update-verified > svg {
     width: 16px;
     height: 16px;
   }
-  .sd-update-notes,
-  .sd-update-state {
-    display: grid;
-    gap: var(--sd-space-block, 24px);
+  .sd-update-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-inline-size: 0;
+    color: var(--sd-fg-muted);
+  }
+  .sd-update-source > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--sd-fg-subtle);
+  }
+  .sd-update-source[data-tone],
+  .sd-update-source[data-tone] > svg,
+  .sd-update-source[data-tone] > .sd-update-source-name {
+    color: var(--tone);
+  }
+  .sd-update-source-name {
+    overflow-wrap: anywhere;
+    color: color-mix(in srgb, var(--who, var(--sd-fg-muted)) 70%, var(--sd-fg));
+    font-weight: var(--font-weight-medium);
   }
   .sd-update-state {
+    display: grid;
     gap: var(--sd-space-item, 12px);
   }
   .sd-update-state:not(:has(> :not([hidden]))) {
     display: none;
+  }
+  .sd-update > .sd-dialog-body > .sd-update-details {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 16px;
+    min-block-size: 8rem;
+  }
+  .sd-update-details > .sd-tabs .sd-dot {
+    margin-inline-start: 8px;
+  }
+  .sd-update-panel {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sd-update-notes {
+    display: grid;
+    gap: 20px;
+    padding: 16px 20px;
+    border-radius: var(--sd-radius-control);
+    background: var(--sd-canvas);
   }
   .sd-update-group {
     display: grid;
@@ -200,48 +326,68 @@
   .sd-update-group > p {
     margin: 0;
   }
-  .sd-update-source {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
+  .sd-update-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0 0 0 18px;
+    color: var(--sd-fg-muted);
+    list-style: disc;
   }
-  .sd-update-source > svg {
-    flex: none;
-    width: 16px;
-    height: 16px;
-    margin-block-start: calc((1lh - 16px) / 2);
+  .sd-update-list > li::marker {
     color: var(--sd-fg-subtle);
   }
-  .sd-update-source-name {
-    color: color-mix(in srgb, var(--who, var(--sd-fg-muted)) 70%, var(--sd-fg));
-    font-weight: var(--font-weight-medium);
-  }
-  .sd-update-aside {
+  .sd-update-empty {
+    margin: 0;
     color: var(--sd-fg-subtle);
-    font-size: var(--text-sm);
-  }
-  .sd-update-aside a {
-    color: var(--sd-fg);
-    text-decoration: underline;
-    text-decoration-color: var(--sd-line-strong);
-    text-underline-offset: 3px;
   }
   .sd-update-sums {
     display: grid;
-    gap: 16px;
+    gap: 12px;
     container-type: inline-size;
   }
   .sd-update-sum {
     display: grid;
-    gap: 6px;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: var(--sd-radius-control);
+    background: color-mix(in srgb, var(--sd-fg) 4%, transparent);
   }
   .sd-update-sum-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 6px 12px;
   }
   .sd-update-sum-head > .sd-btn {
     margin-inline-start: auto;
+  }
+  .sd-update-sum-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--tone, var(--sd-fg-subtle));
+    font-size: var(--text-sm);
+  }
+  .sd-update-sum-state > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  .sd-update-sum-row {
+    display: grid;
+    gap: 4px;
+  }
+  @container (min-width: 26rem) {
+    .sd-update-sum-row {
+      grid-template-columns: 6rem max-content;
+      align-items: baseline;
+      gap: 12px;
+    }
+  }
+  .sd-update-sum-label {
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-sm);
   }
   .sd-update-hash {
     display: grid;
@@ -260,62 +406,123 @@
       grid-template-columns: repeat(4, 8ch);
     }
   }
-  @container (min-width: 28rem) {
-    .sd-update-sum {
-      grid-template-columns: max-content minmax(0, 1fr);
-      grid-template-areas:
-        "head head"
-        "hash state";
-      align-items: center;
-      column-gap: 16px;
-    }
-    .sd-update-sum:has(> .sd-update-installer:not([hidden])) {
-      grid-template-areas:
-        "head head"
-        "hash ."
-        "installer state";
-    }
-    .sd-update-sum-head {
-      grid-area: head;
-    }
-    .sd-update-hash {
-      grid-area: hash;
-    }
-    .sd-update-hash.sd-update-installer {
-      grid-area: installer;
-    }
-    .sd-update-sum-state {
-      grid-area: state;
-    }
-  }
-  .sd-update-sum-state {
-    display: flex;
+  .sd-update-compare {
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    margin: 0;
-    color: var(--sd-fg-subtle);
+    gap: 6px;
+    justify-self: start;
+    color: var(--sd-fg-muted);
     font-size: var(--text-sm);
+    text-decoration: none;
   }
-  .sd-update-sum-state[data-tone="danger"] {
-    color: var(--tone);
+  @media (hover: hover) {
+    .sd-update-compare:hover {
+      color: var(--sd-fg);
+    }
   }
-  .sd-update-sum-state > svg {
-    flex: none;
+  .sd-update-compare > svg {
     width: 16px;
     height: 16px;
   }
-  .sd-update-sum-state[data-tone] > svg {
-    color: var(--tone);
-  }
-  .sd-update-list {
-    display: grid;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: var(--sd-fg-muted);
-  }
   .sd-update-mono {
     font-family: var(--sd-font-mono);
+  }
+  .sd-update .sd-banner-actions > .sd-btn {
+    --btn-bg: color-mix(in srgb, var(--sd-fg) 12%, var(--sd-raised));
+    --btn-border: var(--sd-fill-edge);
+  }
+  @media (hover: hover) {
+    .sd-update .sd-banner-actions > .sd-btn:hover {
+      --btn-bg: color-mix(in srgb, var(--sd-fg) 18%, var(--sd-raised));
+    }
+  }
+  .sd-update[data-phase] {
+    --sd-decor-color: color-mix(in oklab, var(--color-orange) calc(var(--update-heat, 0) * 100%), var(--color-orange-deep));
+    --glow-reach: 140px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sd-update[data-phase]:not([hidden]) {
+      transition:
+        opacity var(--sd-motion-enter) var(--sd-ease-enter),
+        translate var(--sd-motion-enter) var(--sd-ease-enter);
+    }
+    @starting-style {
+      .sd-update[data-phase]:not([hidden]) {
+        opacity: 0;
+        translate: 0 -8px;
+      }
+    }
+    dialog.sd-update[open] :is(.sd-update-version, .sd-update-versions > svg, .sd-update-stats > div, .sd-update-origin) {
+      animation: sd-update-rise 420ms var(--sd-ease-enter) both;
+    }
+    dialog.sd-update[open] .sd-update-versions > svg {
+      animation-name: sd-update-nudge;
+      animation-delay: 120ms;
+      animation-duration: 640ms;
+    }
+    dialog.sd-update[open] .sd-update-new {
+      animation-delay: 180ms;
+    }
+    dialog.sd-update[open] .sd-update-stats > div {
+      animation-delay: 260ms;
+    }
+    dialog.sd-update[open] .sd-update-stats > div:nth-child(2) {
+      animation-delay: 310ms;
+    }
+    dialog.sd-update[open] .sd-update-stats > div:nth-child(3) {
+      animation-delay: 360ms;
+    }
+    dialog.sd-update[open] .sd-update-origin {
+      animation-delay: 420ms;
+    }
+    .sd-update-panel:not([hidden]) {
+      animation: sd-update-fade var(--sd-motion-move) var(--sd-ease-enter);
+    }
+    .sd-update-panel:not([hidden]) .sd-update-hash[data-tone] > span {
+      animation: sd-update-light 360ms var(--sd-ease-enter) both;
+      animation-delay: calc(80ms + 45ms * var(--i, 0));
+    }
+    .sd-update-panel:not([hidden]) .sd-update-sum:nth-child(2) .sd-update-hash[data-tone] > span {
+      animation-delay: calc(260ms + 45ms * var(--i, 0));
+    }
+    .sd-update-details > .sd-tabs .sd-dot[data-tone="danger"] {
+      animation: sd-update-pulse 1.6s var(--sd-ease-move) infinite;
+    }
+  }
+  @keyframes sd-update-rise {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+  @keyframes sd-update-nudge {
+    0% {
+      opacity: 0;
+      translate: -8px 0;
+    }
+    60% {
+      opacity: 1;
+      translate: 3px 0;
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+  @keyframes sd-update-fade {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+  @keyframes sd-update-light {
+    from {
+      color: var(--sd-fg-subtle);
+      opacity: 0.4;
+    }
+  }
+  @keyframes sd-update-pulse {
+    50% {
+      opacity: 0.35;
+    }
   }
 }

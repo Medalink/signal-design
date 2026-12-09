@@ -1,4 +1,4 @@
-import { toast, openDialog, closeDialog, formatExactTimestamp } from "../src/js/index.js";
+import { toast, openDialog, closeDialog, formatExactTimestamp, selectTab, flashGlow } from "../src/js/index.js";
 import { callPlace } from "./call.js";
 import { readParam, writeParam, same, attr, text, show, setIcon, sceneMenu } from "./mock.js";
 
@@ -76,7 +76,7 @@ const SOURCES = {
   own: { kind: "own", name: "Dana's desktop" },
 };
 const SOURCE_KINDS = {
-  trustedRelay: { label: "Trusted relay", icon: "shield-check" },
+  trustedRelay: { label: "Trusted relay", icon: "shield-check", tone: "success" },
   relay: { label: "Relay", icon: "globe" },
   peer: { label: "Peer", icon: "person" },
   own: { label: "Your desktop app", icon: "desktop" },
@@ -93,7 +93,6 @@ const base = () => ({
   channel: "beta",
   source: SOURCES.trustedRelay,
   released: ago(3),
-  built: ago(5),
   checksums: SUMS.beta,
   installer: null,
   progress: null,
@@ -107,7 +106,7 @@ const base = () => ({
 const scene = (label, patch, { real = true, tag } = {}) => ({ label, tag, real, make: () => ({ ...base(), ...patch() }) });
 const offer = (patch = {}) => () => ({ status: "available", ...patch });
 const securityNotes = () => [{ group: "Security", items: SECURITY_NOTES }, ...RELEASE_NOTES()];
-const securityRelease = { kind: "security", notes: securityNotes(), released: ago(0.7), built: ago(2) };
+const securityRelease = { kind: "security", notes: securityNotes(), released: ago(0.7) };
 
 const UPDATE_SCENES = {
   none: scene("No update", () => ({}), { tag: "None" }),
@@ -125,7 +124,7 @@ const UPDATE_SCENES = {
   ready: scene("Restart to finish", () => ({ status: "ready", installer: SUMS.beta })),
   failed: scene("Download failed", () => ({ status: "failed", failure: { reason: "Could not reach the update server.", attempts: 1 } })),
   mismatch: scene("Download failed, installer does not match", () => ({ status: "failed", installer: SUMS.tampered, failure: { reason: "The installer does not match the signed release.", attempts: 1 } })),
-  expired: scene("Release expired", offer({ expired: true, released: ago(8 * 24), built: ago(9 * 24) })),
+  expired: scene("Release expired", offer({ expired: true, released: ago(8 * 24) })),
   security: scene("Security update", offer(securityRelease)),
   reinstall: scene("Reinstall available", offer({ kind: "reinstall", current: "2.26.36-beta", notes: [] })),
   reminded: scene("Reminded later (banner gone, gear dot lit)", offer({ dismissed: true })),
@@ -153,7 +152,7 @@ const PHASES = {
     tone: (u) => KINDS[u.kind].tone,
     lead: (u) => KINDS[u.kind].title,
     facts: (u) => [v(u.version), u.size],
-    badge: (u) => KINDS[u.kind].badge ?? { text: CHANNEL[u.channel] },
+    badge: (u) => KINDS[u.kind].badge,
     buttons: ["details", "install", "dismiss"],
     install: (u) => KINDS[u.kind].short,
     main: (u) => ({ label: KINDS[u.kind].main }),
@@ -190,7 +189,7 @@ const PHASES = {
     tone: () => "pending",
     lead: () => "Update ready",
     text: () => RESTART,
-    buttons: ["install", "dismiss"],
+    buttons: ["details", "install", "dismiss"],
     install: () => "Restart",
     main: () => ({ label: "Restart" }),
     block: () => ({ note: RESTART }),
@@ -229,6 +228,18 @@ const PHASES = {
   },
 };
 
+const MOTION = {
+  available: { glow: "follow breathe", circuit: true },
+  downloading: { glow: "follow", circuit: true, run: true },
+  installing: { glow: "follow", busy: true, circuit: true, run: true },
+  ready: { glow: "follow breathe", circuit: true },
+  failed: { glow: "follow", flash: true },
+  expired: { glow: "follow" },
+  manual: { glow: "follow breathe" },
+};
+const CALM_TEMPO = 0.8;
+const FULL_TEMPO = 3;
+
 const phaseOf = (u) => (u.status === "none" ? null : u.expired ? "expired" : u.status === "available" && u.route === "manual" ? "manual" : u.status);
 
 let update = UPDATE_SCENES.none.make();
@@ -237,6 +248,7 @@ let refs;
 let sums;
 let place = null;
 let ticker = 0;
+let shownPhase = null;
 let settle = 0;
 
 const shown = (u) => (u.status === "none" ? { status: "none" } : u);
@@ -304,14 +316,33 @@ function writeBar(bar, { name, value }) {
   bar.style.setProperty("--value", String(value ?? 0));
 }
 
+function writeMotion(phase, visible) {
+  const M = MOTION[phase];
+  const entered = visible && phase !== shownPhase;
+  shownPhase = visible ? phase : null;
+  attr(refs.glow, "data-sd-glow", M.glow);
+  attr(refs.banner, "aria-busy", M.busy ? "true" : null);
+  if (entered && M.flash) requestAnimationFrame(() => flashGlow(refs.banner));
+  attr(refs.banner, "data-sd-decor", visible && M.circuit ? "circuit" : null);
+  const heat = M.run ? (phase === "downloading" ? (update.progress?.percent ?? 0) / 100 : 1) : 0;
+  attr(refs.banner, "data-sd-decor-direction", M.run ? "ltr" : "rtl");
+  attr(refs.banner, "data-sd-decor-tempo", (CALM_TEMPO + (FULL_TEMPO - CALM_TEMPO) * heat).toFixed(2));
+  refs.banner.style.setProperty("--update-heat", heat.toFixed(2));
+}
+
 function writeBanner(phase) {
   const visible = !!phase && !update.dismissed;
   show(refs.banner, visible);
+  if (!phase || !visible) {
+    shownPhase = null;
+    attr(refs.banner, "data-sd-decor", null);
+  }
   if (!phase) return text(refs.announce, "");
   const P = PHASES[phase];
   const u = update;
   attr(refs.banner, "data-tone", P.tone?.(u));
   attr(refs.banner, "data-phase", phase);
+  writeMotion(phase, visible);
   text(refs.lead, P.lead(u));
   const facts = P.facts?.(u) ?? [];
   show(refs.facts, facts.length > 0);
@@ -354,19 +385,28 @@ function writeNotes(notes) {
   refs.groups.dataset.shown = signature;
   const groups = NOTE_ORDER.map((name) => notes.find((n) => n.group === name)).filter((n) => n?.items.length);
   refs.groups.replaceChildren(...groups.map(noteGroup));
-  show(refs.notes, groups.length > 0);
+  show(refs.groups, groups.length > 0);
+  show(refs["notes-empty"], groups.length === 0);
 }
 
 const CHECKS = {
-  pending: { text: "Checked when the download finishes" },
-  match: { text: "Installer matches", icon: "check", tone: "success" },
-  mismatch: { text: "Installer does not match", icon: "close", tone: "danger" },
+  pending: { text: "Checked after download", icon: "clock" },
+  match: { text: "Matches", icon: "check", tone: "success" },
+  mismatch: { text: "Does not match", icon: "close", tone: "danger" },
 };
 const checkOf = (u, algo) => (!u.installer ? "pending" : u.installer[algo] === u.checksums[algo] ? "match" : "mismatch");
+const overallCheck = (u) => {
+  const keys = Object.keys(ALGOS).map((algo) => checkOf(u, algo));
+  return keys.includes("mismatch") ? "mismatch" : keys.includes("pending") ? "pending" : "match";
+};
 
 function writeHash(el, hex) {
   if (el.textContent.replaceAll(" ", "") === hex) return;
-  const blocks = hex.match(/.{8}/g).map((block) => Object.assign(document.createElement("span"), { textContent: block }));
+  const blocks = hex.match(/.{8}/g).map((block, i) => {
+    const span = Object.assign(document.createElement("span"), { textContent: block });
+    span.style.setProperty("--i", String(i));
+    return span;
+  });
   el.replaceChildren(...blocks.flatMap((block, i) => (i ? [" ", block] : [block])));
 }
 function writeSums(u) {
@@ -379,15 +419,20 @@ function writeSums(u) {
     text(ref["state-text"], check.text);
     attr(ref.state, "data-tone", check.tone);
     setIcon(ref.state, check.icon);
-    attr(ref.state.querySelector(":scope > svg"), "hidden", !check.icon);
-    show(ref.installer, key === "mismatch");
-    if (key === "mismatch") writeHash(ref.installer, u.installer[algo]);
+    attr(ref.hash, "data-tone", check.tone);
+    attr(ref.installer, "data-tone", check.tone);
+    show(ref["installer-row"], key !== "pending");
+    if (key !== "pending") writeHash(ref.installer, u.installer[algo]);
   }
+  const overall = CHECKS[overallCheck(u)];
+  show(refs["sums-dot"], !!overall.tone);
+  attr(refs["sums-dot"], "data-tone", overall.tone);
+  attr(refs["sums-tab"], "aria-description", overall.tone ? `Installer ${overall.text.toLowerCase()}` : null);
 }
 
 function writeWhen(name, ms) {
-  text(refs[`${name}-at`], formatExactTimestamp(ms).local);
   attr(refs[`${name}-age`], "datetime", new Date(ms).toISOString());
+  attr(refs[`${name}-age`], "title", formatExactTimestamp(ms).local);
 }
 function writeRelease(u) {
   const kind = SOURCE_KINDS[u.source.kind];
@@ -395,13 +440,16 @@ function writeRelease(u) {
   text(refs["source-kind"], kind.label);
   text(refs["source-name"], u.source.name);
   refs["source-name"].style.setProperty("--who", u.source.who ? `var(--sd-${u.source.who})` : "");
+  attr(refs.source, "data-tone", kind.tone);
   writeWhen("released", u.released);
-  writeWhen("built", u.built);
 }
 
 function writeCard(phase) {
   const open = update.detail && !!phase;
-  if (open !== refs.card.open) (open ? openDialog : closeDialog)(refs.card);
+  if (open !== refs.card.open) {
+    if (open) selectTab(document.getElementById("update-tab-changes"));
+    (open ? openDialog : closeDialog)(refs.card);
+  }
   if (!phase) return;
   const P = PHASES[phase];
   const u = update;
@@ -543,5 +591,5 @@ export function mountUpdate() {
   place = callPlace();
   listen();
   const asked = readParam("update");
-  load(UPDATE_SCENES[asked] ? asked : "none");
+  load(UPDATE_SCENES[asked] ? asked : "available");
 }

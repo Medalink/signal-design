@@ -1,0 +1,4 @@
+### Changed
+- The chat showcase's update card is wide, fills most of the window and keeps one height. Its version panel shows Installed and New side by side, with Size, Channel and Released below and where the release came from (a trusted relay in green). What's Changed? and Checksums are tabs, and only the open tab scrolls. A checksum and its state read green when the installer matches and red when it does not.
+- The chat showcase's update banner carries a dark orange circuit that runs right to left, and left to right while an update downloads and installs, faster and brighter as the download progresses. Its buttons have a solid fill, and it no longer shows the channel badge.
+- `sd-decor` circuit routes its traces around every group of the row's content, not only the widest, and a button or an element with a filled background (a badge) counts as its whole box.

@@ -199,7 +199,9 @@ function fromHost(host) {
   };
 }
 
-const sameBox = (a, b) => a && b && Math.abs(a.x0 - b.x0) < 0.5 && Math.abs(a.x1 - b.x1) < 0.5 && Math.abs(a.y0 - b.y0) < 0.5 && Math.abs(a.y1 - b.y1) < 0.5;
+const sameEdges = (a, b) => Math.abs(a.x0 - b.x0) < 0.5 && Math.abs(a.x1 - b.x1) < 0.5 && Math.abs(a.y0 - b.y0) < 0.5 && Math.abs(a.y1 - b.y1) < 0.5;
+const sameBox = (a, b) => a && b && sameEdges(a, b) && (a.runs?.length ?? 0) === (b.runs?.length ?? 0) && (a.runs ?? []).every((run, i) => sameEdges(run, b.runs[i]));
+const obstacle = (box) => ({ cx: (box.x0 + box.x1) / 2, cy: (box.y0 + box.y1) / 2, hw: (box.x1 - box.x0) / 2 + CLEAR, hh: (box.y1 - box.y0) / 2 + CLEAR });
 
 /**
  * Mount the decorator on one host. Without `options.canvas` the engine creates
@@ -343,7 +345,8 @@ export function mountDecor(host, options) {
     if (!same) {
       box = next;
       r.lab = next;
-      r.ob = { cx: (next.x0 + next.x1) / 2, cy: (next.y0 + next.y1) / 2, hw: (next.x1 - next.x0) / 2 + CLEAR, hh: (next.y1 - next.y0) / 2 + CLEAR };
+      r.ob = obstacle(next);
+      r.obs = (next.runs ?? [next]).map(obstacle);
       reset();
     }
     sync();
@@ -408,7 +411,8 @@ export function mountDecor(host, options) {
     remeasure();
   });
   const content = new MutationObserver((records) => {
-    const own = (record) => record.type === "childList" && [...record.addedNodes, ...record.removedNodes].every((node) => node === canvas);
+    const own = (record) =>
+      record.type === "attributes" ? record.target === canvas || record.target === host : record.type === "childList" && [...record.addedNodes, ...record.removedNodes].every((node) => node === canvas);
     if (!records.every(own)) remeasure();
   });
   const predicted = new MutationObserver(() => {
@@ -453,7 +457,7 @@ export function mountDecor(host, options) {
   resize.observe(canvas);
   intersect.observe(canvas);
   attributes.observe(host, { attributes: true, attributeFilter: OBSERVED });
-  content.observe(host, { childList: true, characterData: true, subtree: true });
+  content.observe(host, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class"] });
   predicted.observe(host, { attributes: true, attributeFilter: ["data-sd-predicted"] });
   host.addEventListener("sd:predict", onPredict);
   rootTheme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-font", "class", "style"] });

@@ -191,7 +191,7 @@
         <span class="sd-glow" aria-hidden="true"></span>
       </div>
       <p class="sd-sr-only" role="status" data-update="announce"></p>
-      <div class="sd-banner sd-update" role="group" aria-label="Update" data-update="banner" hidden>
+      <div class="sd-banner sd-update" role="group" aria-label="Update" data-update="banner" data-sd-ornaments="tr" data-sd-ornaments-style="circuit" data-sd-ornaments-size="180" data-sd-decor-color="custom" data-sd-decor-density="0.6" hidden>
         <b data-update="lead">Update available</b>
         <span class="sd-meta sd-update-facts" data-update="facts"><span></span><span></span><span></span></span>
         <span class="sd-update-text" data-update="text" hidden></span>
@@ -202,6 +202,7 @@
           <button type="button" class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-update="dismiss" aria-label="Dismiss update" data-sd-tip="Dismiss update" hidden><i data-ic="close"></i></button>
         </div>
         <div class="sd-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-update="strip" hidden></div>
+        <span class="sd-glow" aria-hidden="true" data-sd-glow="follow" data-update="glow"></span>
       </div>
       <div class="sd-call-stage" role="group" aria-label="Shared screens and cameras" data-call="stage" hidden></div>
       <div class="sd-banner" data-tone="warning" role="status" data-call="notice" hidden><span data-call="notice-text"></span></div>
@@ -390,12 +391,18 @@
 <template id="t-sum">
   <div class="sd-update-sum">
     <div class="sd-update-sum-head">
-      <b data-sum="name"></b><span class="sd-subtle">signed manifest</span>
+      <b data-sum="name"></b>
+      <span class="sd-update-sum-state" data-sum="state"><i data-ic="check"></i><span data-sum="state-text"></span></span>
       <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-sum="copy"><i data-ic="copy"></i>Copy</button>
     </div>
-    <p class="sd-update-hash" data-sum="hash"></p>
-    <p class="sd-update-sum-state" data-sum="state"><i data-ic="check"></i><span data-sum="state-text"></span></p>
-    <p class="sd-update-hash sd-update-installer" data-tone="danger" data-sum="installer" hidden></p>
+    <div class="sd-update-sum-row">
+      <span class="sd-update-sum-label">Signed</span>
+      <p class="sd-update-hash" data-sum="hash"></p>
+    </div>
+    <div class="sd-update-sum-row" data-sum="installer-row" hidden>
+      <span class="sd-update-sum-label">Installer</span>
+      <p class="sd-update-hash" data-sum="installer"></p>
+    </div>
   </div>
 </template>
 
@@ -564,15 +571,27 @@
   <div class="sd-menu" role="menu" aria-label="Update state" data-update="scene-menu"></div>
 </div>
 
-<dialog class="sd-dialog sd-update" id="update-card" aria-labelledby="update-card-title" data-update="card">
+<dialog class="sd-dialog sd-update sd-update-card" id="update-card" aria-labelledby="update-card-title" data-update="card">
   <header class="sd-dialog-head">
     <h2 class="sd-dialog-title" id="update-card-title" data-update="title">Update available</h2>
     <button type="button" class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" data-sd-close aria-label="Close update details" data-sd-tip="Close"><i data-ic="close"></i></button>
   </header>
   <div class="sd-dialog-body">
-    <div class="sd-update-readout">
-      <p class="sd-update-versions"><span class="sd-sr-only">Current </span><span data-update="current">v2.26.35-beta</span><i data-ic="arrow-right"></i><span class="sd-sr-only">New </span><span class="sd-update-new" data-update="version">v2.26.36-beta</span></p>
-      <p class="sd-meta"><span data-update="size">17.9 MB</span><span data-update="channel">Beta</span><span class="sd-update-verified" data-tone="success" tabindex="0" data-sd-tip="Signed with Whisper's release key. The installer is checked against the signed size and hash before it runs."><i data-ic="shield-check"></i>Verified release</span></p>
+    <div class="sd-update-readout" data-sd-ornaments="tr" data-sd-ornaments-size="220">
+      <div class="sd-update-versions">
+        <p class="sd-update-version"><span class="sd-update-version-label">Installed</span><span class="sd-update-mono" data-update="current">v2.26.35-beta</span></p>
+        <i data-ic="arrow-right"></i>
+        <p class="sd-update-version sd-update-new"><span class="sd-update-version-label">New</span><span class="sd-update-mono" data-update="version">v2.26.36-beta</span></p>
+      </div>
+      <dl class="sd-update-stats">
+        <div><dt>Size</dt><dd data-update="size">17.9 MB</dd></div>
+        <div><dt>Channel</dt><dd data-update="channel">Beta</dd></div>
+        <div><dt>Released</dt><dd><time class="sd-reltime" data-sd-reltime data-sd-reltime-style="long" tabindex="0" datetime="2026-12-08T12:00:00Z" data-update="released-age"></time></dd></div>
+      </dl>
+      <p class="sd-update-origin">
+        <span class="sd-update-verified" data-tone="success" tabindex="0" data-sd-tip="Signed with Whisper's release key. The installer is checked against the signed size and hash before it runs."><i data-ic="shield-check"></i>Verified release</span>
+        <span class="sd-update-source" data-update="source"><i data-ic="shield-check"></i><span data-update="source-kind">Trusted relay</span><span class="sd-update-source-name" data-update="source-name">relay.garden.example</span></span>
+      </p>
     </div>
     <div class="sd-update-state">
       <div data-update="progress" hidden>
@@ -583,26 +602,19 @@
       <div class="sd-callout" data-tone="danger" data-update="failure" hidden><p class="sd-callout-title"><span class="sd-dot"></span>Download failed</p><p data-update="failure-reason"></p><p data-update="failure-tries"></p></div>
       <div class="sd-callout" data-tone="warning" data-update="call" hidden><p class="sd-callout-title"><span class="sd-dot"></span>You are in a call</p><p data-update="call-text"></p></div>
     </div>
-    <section class="sd-update-group">
-      <h3 class="sd-label sd-label-strong">Release</h3>
-      <dl class="sd-kv sd-kv-plain">
-        <dt>Source</dt>
-        <dd class="sd-update-source" data-update="source"><i data-ic="shield-check"></i><span><span data-update="source-kind">Trusted relay</span> · <span class="sd-update-source-name" data-update="source-name">relay.garden.example</span></span></dd>
-        <dt>Released</dt>
-        <dd><span data-update="released-at"></span> · <time class="sd-reltime" data-sd-reltime data-sd-reltime-style="long" tabindex="0" datetime="2026-12-08T12:00:00Z" data-update="released-age"></time></dd>
-        <dt>Binary age</dt>
-        <dd><time class="sd-reltime" data-sd-reltime data-sd-reltime-style="long" tabindex="0" datetime="2026-12-08T10:00:00Z" data-update="built-age"></time> · built <span data-update="built-at"></span></dd>
-      </dl>
-      <p class="sd-update-aside">Every source delivers the same signed release. Whisper checks it against the release key before installing.</p>
-    </section>
-    <section class="sd-update-group">
-      <h3 class="sd-label sd-label-strong">Checksums</h3>
-      <div class="sd-update-sums" data-update="sums"></div>
-      <p class="sd-update-aside">The same checksums are published with every release, so you can check this one yourself. <a href="#" data-update="release-page">Compare on the release page</a></p>
-    </section>
-    <section class="sd-update-group" data-update="notes" hidden>
-      <h3 class="sd-label sd-label-strong">What's new</h3>
-      <div class="sd-update-notes" data-update="groups"></div>
+    <section class="sd-update-details">
+      <div class="sd-tabs" role="tablist" aria-label="Release details">
+        <button type="button" role="tab" id="update-tab-changes" aria-selected="true" aria-controls="update-changes">What's Changed?</button>
+        <button type="button" role="tab" id="update-tab-sums" aria-selected="false" aria-controls="update-sums" tabindex="-1" data-update="sums-tab">Checksums<span class="sd-dot" data-update="sums-dot" hidden></span></button>
+      </div>
+      <div class="sd-tabpanel sd-update-panel" role="tabpanel" id="update-changes" aria-labelledby="update-tab-changes">
+        <div class="sd-update-notes" data-update="groups"></div>
+        <p class="sd-update-empty" data-update="notes-empty" hidden>No changes listed for this release.</p>
+      </div>
+      <div class="sd-tabpanel sd-update-panel" role="tabpanel" id="update-sums" aria-labelledby="update-tab-sums" hidden>
+        <div class="sd-update-sums" data-update="sums"></div>
+        <a class="sd-update-compare" href="#" data-update="release-page">Compare on the release page<i data-ic="arrow-right"></i></a>
+      </div>
     </section>
   </div>
   <footer class="sd-dialog-foot">

@@ -12,6 +12,7 @@
  *   avoid       0 to 3, how strongly particles keep off the label box when mode is "around"
  *   pile        0 to 3, how far leaves build up on the bottom edge before the oldest fade
  *   lab, ob     the label box, and the same box grown by CLEAR as center and half sizes
+ *   obs         every run of the content, each as `ob` is (the label box is the widest)
  *   p, s        particles and state of the kind, cleared whenever the geometry or kind changes
  *
  * Helpers return their answer through `hot`, one shared record, so no frame
