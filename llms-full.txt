@@ -380,7 +380,7 @@ The table of Signal parts. `AGENTS.md` ("Building pages") points here; `llms-ful
 | Group emoji | A group's image emoji in `sd-emoji-picker`: a `data-group` category button (initials or an `img`), `img` buttons in `sd-emoji-grid` (`aria-current="true"` for the one the footer names), a `button[data-add]` slot, a footer of image and `:name:`; in text, `img.sd-emoji` (1.25em) with `alt=":name:"` |
 | People | `sd-avatar` (`-sm` `-md` `-lg` `-xl`, or `--sd-avatar-size`) with `data-status` (online keeps its color, offline is grey, away and busy add a corner square); on your own panel set `--sd-ring` to its background so the square's ring matches, `sd-avatar-grid` (a group chat: four `sd-avatar` two by two in one square, `role="img"` + `aria-label`; React `AvatarGrid`) |
 | Chat and feeds | `sd-message` (time column, inline `sd-message-author` and an `sd-badge` after it for Agent; `--who` name color, `data-grouped`, `data-own`, `data-reply` + `sd-message-ref`, `data-editing`, `data-selected`), `sd-message-actions`, `sd-reltime` (`<time class="sd-reltime" datetime="…" data-sd-reltime tabindex="0">`: "3m ago" or "in 2h", refreshed every 30s, exact local and UTC time on hover and focus; React `RelativeTime`), `sd-message-menu`, `sd-emoji-picker`, `sd-feed-day`, `sd-event`, `sd-feed-jump`, `sd-composer` (`-add`, `-reply`, `-status`, `-mic`; `data-recording` swaps the row for `-discard` and `-rec` with a pending dot, time and level wave; `sd-add-menu`) in an `sd-shell-dock` (`data-flush`), `data-sd-follow` on the feed (stays at the newest row, runs the jump bar), `data-joined` on `sd-shell-main` (bar, feed and composer as one surface), `sd-reactions`, `sd-roster`, `sd-banner`, `sd-file` (`-preview`: a text file's first 7 lines), `sd-link-card` (`-hero`, `-media` for an image-only card, `-compact`, `-type`, `-actions`, `-dismiss`, `-thumb-label`, `-thumb-action`, `data-blocked`, `aria-busy`; a `<div role="link">` hovers like a link), `sd-poll` (a decision: `-head`, `data-tone` while it waits, `data-chosen`, `-voters`), `button.sd-shot` (an image attachment: `-hint` icon on hover, `aria-busy` + `-status`, `data-failed` + `-note`), `sd-spoiler` (inline text behind a solid block: `role="button"` with `aria-expanded`, one inner `span`, `data-sd-spoiler`; React `Spoiler`), `sd-thread-chip` (under a root message: avatars, "N replies", last reply time; a button, `aria-expanded` while its thread is open, the root row takes `aria-current`; React `ThreadChip`), `sd-thread` (thread panel for `sd-shell-aside`: `-head`, `-title`, `-body`, `-root`, `-replies`, `-foot`; replies are `sd-message` with `data-compact`), `sd-catchup` (the "While you were away" card above the first unread row: `-head`, `-title`, `-stat`, `-list` with `-mark`, `-text`, `-count`, `-actions`; `sd-marker data-tone="pending"` under it is the new-messages line), `sd-activity` (an inbox: `sd-tabs` over `sd-tabpanel`s of `sd-item` rows with an `sd-item-mark` box, `<b class="sd-message-author">` + action, `sd-item-sub`, a mono `sd-item-end` time; `data-unread` puts a pending-tone square on the left edge), `sd-suggest-command` (a slash-command option in `sd-suggest`: mono command, faint `sd-menu-hint` arguments; `data-sd-trigger-start="/"` on the textarea, `data-trigger="/"` on the option), silent mark (an icon-only `bell-off` `<span role="img" aria-label="Sent silently">` in `sd-message-meta`) and send menu (`data-sd-contextmenu="id"` on `sd-composer-send` opening an `sd-message-menu`; no class of its own), `sd-voice` (a voice note in a message: `-play`, `-wave` as a slider of `<i>` bars with `--h` and `--at`, `--progress` to light them, `-time`, `-speed`; `data-playing`; the app owns the audio; React `VoiceNote`), `sd-event-card` (an event in a message: `-head`, `-title`, `-line`, `-who` with `sd-avatar-stack` and `-count`, `-rsvp` buttons with `aria-pressed` for the viewer's answer in success, `-add`; React `EventCard`), `sd-cw` (media behind a solid cover: `-media` holding an `sd-shot` or `sd-file`, `-cover` with an `sd-badge` chip and `button.sd-cw-toggle` whose `aria-expanded` is the state, `-show`/`-hide` labels, `data-sd-cw`; React `ContentWarning`), `sd-tasklist` (a shared checklist in a message: `-head`, `-label`, `-count`, `-title`, `-items` of `li` > `label` > checkbox + `span`, then `b` for who ticked it in `--who`, `-add`; the bar is `sd-progress` + `data-tone="success"`; React `TaskList`), `sd-ack` (the "Got it" row under an announce: primary `sd-btn`, `sd-cells sd-ack-cells` with `i[data-on]` per member who answered, `-count` as n/m in mono, `-waiting` with `b` names in `--who` for the announcer only; once answered the button is `data-tone="success"` + `disabled`; the announcer gets no button; React `AckBar`, `showAction={false}` for the announcer) |
-| Data | `sd-stat` (a number with no box; `sd-stat-sub`, `sd-stat-end`, `sd-stat-sm`), `sd-snippet` (one copyable line: a command, SHA, URL or token: `sd-snippet-prompt` (`$`, `aria-hidden`, not selectable, optional), `code.sd-snippet-text` with an `id` and `tabindex="0"`, scrolls sideways and is never cut, and `button.sd-btn-ghost.sd-btn-sm.sd-snippet-copy[data-sd-copy="#id"]`; `sd-snippet-inline` shrinks it to its text; React `Snippet` with `text`, `prompt`, `inline`, `onCopy`, no `data-sd-copy`), `sd-stat-box`, `createChart(canvas, { type })`, `sd-plot`, `sd-heatmap`, `sd-uptime`, `sd-meter`, `sd-timeline` (`--from`/`--to` ranges over one axis), `sd-schedule` (hour roster, `data-status` blocks, mono/spectrum), `sd-flow` (pipeline of stages and jobs on a dot grid, `data-status`, mono/spectrum), `sd-machine` (a live state machine from one JSON spec: `mountMachine(figure, spec)` draws stations, wires and tokens that glide, wait, fold (`queue: "latest"`) and land; kinds `box`, `press`, `scan`, `checks`, `line`, `source`, `sink`, more with `defineKind()`; `judge: true` colors a line's dots; `machine.set()` tunes a node live, `machine.load()` swaps the machine; `driven: true` starts nothing by itself, so live events drive it through `machine.emit()`, `start()`, `finish()` and `land()` by key, and `status()` retones a token, `fold()` merges one into another, `clear()` starts over; `set()` also takes `tone`, `frozen`, `label`, `meta`, `items` (checks chips; a finish outcome's `items` sets them by name) and `value` (a sink's tag; `emit` from a sink fans out down its wires); a `link` on a node or `start()` token fires an `open` event on click, and a `predict` event (with `via` and `eta`) when the pointer heads for it; mono/spectrum), `sd-machine-chain` (dashed steps joined by arrows, `data-status` once they run), `sd-globe` (a canvas globe of points and great-circle routes: `mountGlobe(canvas, { points, arcs, view })` or the `data-sd-globe` attribute (value `spin` for the 6 deg/s eastward spin, `data-sd-globe-view="lat,lon,zoom"`, `data-sd-globe-static` for role=img); perspective view with the camera 4.5 sphere radii out, land from a Natural Earth 110m mask at 0.75 degrees, three flat light bands over sphere and land dots sorted from the theme's tone steps and fg greys by measured luminance; arcs slerp through `via` waypoints with states `idle`, `active` (2px tone + square pulse), `pending` (dashed) and `cut` (dashed danger); points take a tone, the selected one an accent outline; drag to turn, wheel/pinch zoom, arrow keys, `+`/`-`, `0`, `Enter`, `Escape`; `flyTo()`, `reset()`, `zoomBy()`, `select()`, `update()`; fires `sd:globe-select`, `sd:globe-hover`, `sd:globe-view`; zoom buttons with `data-sd-globe-zoom` + `aria-controls`; still by default, stops while dragged, hidden, off screen, or under reduced motion), `sd-json` (a JSON viewer on nested native `<details>` in one grey ramp: `mountJson(root, data, { expandDepth, copy, label })` returns `set()`, `expandAll()`, `collapseAll()` and `dispose()`; arrow keys walk the nodes; circular references, functions, `undefined` and BigInt show as text; React `JsonView` with `data`, `expandDepth`, `onCopied`), `sd-checklist` (named checks with a result and progress, the flow's `data-status`), `sd-weighted` (segments sized by `--weight` toward a goal) |
+| Data | `sd-stat` (a number with no box; `sd-stat-sub`, `sd-stat-end`, `sd-stat-sm`), `sd-snippet` (one copyable line: a command, SHA, URL or token: `sd-snippet-prompt` (`$`, `aria-hidden`, not selectable, optional), `code.sd-snippet-text` with an `id` and `tabindex="0"`, scrolls sideways and is never cut, and `button.sd-btn-ghost.sd-btn-sm.sd-snippet-copy[data-sd-copy="#id"]`; `sd-snippet-inline` shrinks it to its text; React `Snippet` with `text`, `prompt`, `inline`, `onCopy`, no `data-sd-copy`), `sd-stat-box`, `sd-assets` (a card of named rows with a price, a change and a seven-day sparkline: `sd-card-head` title and menu, `sd-assets-head` column heads, `sd-assets-row` with `sd-assets-name` + ticker, `sd-assets-price`, `sd-assets-delta` + `data-tone` and an `sd-plot sd-plot-inline` trend in the same tone), `createChart(canvas, { type })`, `sd-pixelbars` (columns of square pixels: `--rows` is the plot height in pixels, `--px` and `--gap` the pixel pitch, the app emits one `<i>` per unit of value, a wide column emits a `.sd-pixelbars-row` of squares per unit so the bar fills its slot, and `data-current` marks the hovered column), `sd-plot`, `sd-heatmap`, `sd-pie` + `mountPie(root, slices)` (a rounded-slice pie with even gaps, shaded by series slot 1–6, with a linked legend that lifts each slice), `sd-uptime`, `sd-meter`, `sd-timeline` (`--from`/`--to` ranges over one axis), `sd-schedule` (hour roster, `data-status` blocks, mono/spectrum), `sd-flow` (pipeline of stages and jobs on a dot grid, `data-status`, mono/spectrum), `sd-machine` (a live state machine from one JSON spec: `mountMachine(figure, spec)` draws stations, wires and tokens that glide, wait, fold (`queue: "latest"`) and land; kinds `box`, `press`, `scan`, `checks`, `line`, `source`, `sink`, more with `defineKind()`; `judge: true` colors a line's dots; `machine.set()` tunes a node live, `machine.load()` swaps the machine; `driven: true` starts nothing by itself, so live events drive it through `machine.emit()`, `start()`, `finish()` and `land()` by key, and `status()` retones a token, `fold()` merges one into another, `clear()` starts over; `set()` also takes `tone`, `frozen`, `label`, `meta`, `items` (checks chips; a finish outcome's `items` sets them by name) and `value` (a sink's tag; `emit` from a sink fans out down its wires); a `link` on a node or `start()` token fires an `open` event on click, and a `predict` event (with `via` and `eta`) when the pointer heads for it; mono/spectrum), `sd-machine-chain` (dashed steps joined by arrows, `data-status` once they run), `sd-globe` (a canvas globe of points and great-circle routes: `mountGlobe(canvas, { points, arcs, view })` or the `data-sd-globe` attribute (value `spin` for the 6 deg/s eastward spin, `data-sd-globe-view="lat,lon,zoom"`, `data-sd-globe-static` for role=img); perspective view with the camera 4.5 sphere radii out, land from a Natural Earth 110m mask at 0.75 degrees, three flat light bands over sphere and land dots sorted from the theme's tone steps and fg greys by measured luminance; arcs slerp through `via` waypoints with states `idle`, `active` (2px tone + square pulse), `pending` (dashed) and `cut` (dashed danger); points take a tone, the selected one an accent outline; drag to turn, wheel/pinch zoom, arrow keys, `+`/`-`, `0`, `Enter`, `Escape`; `flyTo()`, `reset()`, `zoomBy()`, `select()`, `update()`; fires `sd:globe-select`, `sd:globe-hover`, `sd:globe-view`; zoom buttons with `data-sd-globe-zoom` + `aria-controls`; still by default, stops while dragged, hidden, off screen, or under reduced motion), `sd-json` (a JSON viewer on nested native `<details>` in one grey ramp: `mountJson(root, data, { expandDepth, copy, label })` returns `set()`, `expandAll()`, `collapseAll()` and `dispose()`; arrow keys walk the nodes; circular references, functions, `undefined` and BigInt show as text; React `JsonView` with `data`, `expandDepth`, `onCopied`), `sd-linkgraph` + `mountLinkGraph(root, data)` (a network of who mentions, links to and is cited by one site: rings per relationship, search, type and ring filters, pan, zoom and a details readout), `sd-checklist` (named checks with a result and progress, the flow's `data-status`), `sd-weighted` (segments sized by `--weight` toward a goal) |
 | Transcripts | `sd-word` (a transcript word: `role="button"`, one `tabindex="0"` and `-1` on the rest, `data-state="low | alt | fixed | verified"`, `--conf` 0 to 1 on a `low` word, `aria-current` selected, `data-playing` under the playhead, `data-match` a search hit, `-note` for the second word or percent; inside `sd-words` with `sd-word-time` leading a line and `data-sd-check-ignore="target"`; the app owns the state), `sd-scrub` (a seek track: `role="slider"` with `aria-valuenow` in seconds and `aria-valuetext`, `--progress` 0 to 1; `-chapter` segments with `--from`/`--to` and `aria-current`, `-flag` marks with `--at` and `data-tone` `danger` full height, `pending` lower half, `success` upper half; the app owns the media and the keys) |
 | ASCII art | `mountAscii(el, piece)` from `signal-design/ascii` draws an `ascii-magic-art` piece as greys in `sd-ascii`; still until `aria-busy="true"` (`pnpm add ascii-magic-art`); `data-tone` colors the brightest level |
 | Art, mascots and scenes | `sd-art` + `data-sd-art` (15 tech pieces: router, switch, server, database, chip, signal, wifi, mast, battery, globe, packet, terminal, laptop, shield, gear; 16 nature pieces: pine, oak, sprout, mountain, sun, moon, cloud, birds, rock, grass, flower, mushroom, acorn, leaf, waves, signpost; `defineArt()` adds more; React `<Art name tone>`, or `artRects()` for another framework); `sd-mascot` + `data-sd-mascot` (iris, eagle, squirrel, elephant) with `data-mood` (idle, calm, happy, curious, focused, sleepy, alert, offline), `data-tone` on its status light, `aria-busy` to work; `sd-art-scene` (`--cols`, `--rows`) with children at `--x`/`--y` cells and an `sd-art-horizon`; `data-sd-ornaments-style="circuit"` for tech corners |
@@ -3049,6 +3049,28 @@ JS: init() from signal-design/js wires data-sd-copy.
       </div>
 ```
 
+## Data / Assets card
+
+sd-card sd-assets + sd-card-head · sd-assets-head · sd-assets-list > sd-assets-row · sd-assets-name + small ticker · sd-assets-price · sd-assets-delta + data-tone · sd-plot sd-plot-inline seven-day trend in the same tone. CSS only.
+
+Classes: sd-assets, sd-assets-delta, sd-assets-head, sd-assets-list, sd-assets-name, sd-assets-price, sd-assets-row, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-card, sd-card-head, sd-plot, sd-plot-inline
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<div class="sd-card sd-assets max-w-[26rem]">
+  <div class="sd-card-head">Top assets<button class="sd-btn sd-btn-sm sd-btn-ghost sd-btn-icon" data-icon="more" aria-label="More actions for top assets"></button></div>
+  <div class="sd-assets-head"><span>Assets</span><span>Price</span><span>Change</span><span>7d</span></div>
+  <ul class="sd-assets-list">
+    <li class="sd-assets-row"><span class="sd-assets-name">Bitcoin<small>BTC</small></span><span class="sd-assets-price">$68,420.50</span><span class="sd-assets-delta" data-tone="success">↑ 2.85%</span><span class="sd-plot sd-plot-inline" data-tone="success"><svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polygon class="area" points="0,24 0,18 20,16 40,17 60,12 80,10 100,6 100,24"></polygon><polyline class="line" points="0,18 20,16 40,17 60,12 80,10 100,6"></polyline></svg></span></li>
+    <li class="sd-assets-row"><span class="sd-assets-name">Ethereum<small>ETH</small></span><span class="sd-assets-price">$3,412.80</span><span class="sd-assets-delta" data-tone="success">↑ 3.12%</span><span class="sd-plot sd-plot-inline" data-tone="success"><svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polygon class="area" points="0,24 0,16 20,18 40,12 60,10 80,8 100,5 100,24"></polygon><polyline class="line" points="0,16 20,18 40,12 60,10 80,8 100,5"></polyline></svg></span></li>
+    <li class="sd-assets-row"><span class="sd-assets-name">Solana<small>SOL</small></span><span class="sd-assets-price">$145.67</span><span class="sd-assets-delta" data-tone="success">↑ 5.46%</span><span class="sd-plot sd-plot-inline" data-tone="success"><svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polygon class="area" points="0,24 0,20 20,14 40,16 60,8 80,6 100,4 100,24"></polygon><polyline class="line" points="0,20 20,14 40,16 60,8 80,6 100,4"></polyline></svg></span></li>
+    <li class="sd-assets-row"><span class="sd-assets-name">Litecoin<small>LTC</small></span><span class="sd-assets-price">$82.14</span><span class="sd-assets-delta" data-tone="danger">↓ 0.74%</span><span class="sd-plot sd-plot-inline" data-tone="danger"><svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polygon class="area" points="0,24 0,6 20,8 40,7 60,12 80,14 100,18 100,24"></polygon><polyline class="line" points="0,6 20,8 40,7 60,12 80,14 100,18"></polyline></svg></span></li>
+    <li class="sd-assets-row"><span class="sd-assets-name">XRP<small>XRP</small></span><span class="sd-assets-price">$0.6200</span><span class="sd-assets-delta" data-tone="success">↑ 4.03%</span><span class="sd-plot sd-plot-inline" data-tone="success"><svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polygon class="area" points="0,24 0,14 20,12 40,15 60,9 80,7 100,5 100,24"></polygon><polyline class="line" points="0,14 20,12 40,15 60,9 80,7 100,5"></polyline></svg></span></li>
+  </ul>
+</div>
+```
+
 ## Data / Key-value list with long keys
 
 sd-kv keys are small caps · sd-kv-plain keys are sentence case and truncate with an ellipsis
@@ -3327,6 +3349,106 @@ document.getElementById("demo-heat").innerHTML = Array.from({ length: 7 * 24 }, 
 document.getElementById("demo-waffle").innerHTML =
   '<i data-s="1"></i>'.repeat(42) + '<i data-s="2"></i>'.repeat(31) + '<i data-s="3"></i>'.repeat(19) + "<i></i>".repeat(8);
 document.getElementById("demo-uptime").innerHTML = '<i data-state="ok"></i>'.repeat(57) + '<i data-state="degraded"></i><i data-state="down"></i><i data-state="ok"></i>';
+```
+
+## Data / Sales trend
+
+sd-pixelbars + -y|-cols|-col|-stack|-x|-readout · data-s · --rows|--px|--gap · --at on a y tick · data-current on the hovered column and label. CSS only; the app emits the pixels and positions the readout.
+
+Classes: sd-chart, sd-key, sd-pixelbars, sd-seg, sd-seg-inline, sd-seg-sm
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<figure class="sd-chart" id="demo-sales">
+  <ul class="sd-key"><li><i data-s="2"></i>New user</li><li><i data-s="1"></i>Existing user</li></ul>
+  <p class="m-0 font-mono text-sm text-fg-muted">Total users: <span id="sales-total" class="text-fg text-lg font-medium"></span></p>
+  <div class="sd-seg sd-seg-sm sd-seg-inline justify-self-start" id="sales-range" role="group" aria-label="Range">
+    <button type="button" data-range="quarterly" aria-pressed="true">quarterly</button>
+    <button type="button" data-range="yearly" aria-pressed="false">yearly</button>
+  </div>
+  <div class="sd-pixelbars" id="sales-bars" style="--col-gap: 14px; --gap: 1px"></div>
+</figure>
+```
+
+```js
+// One <i> per unit of value per series; the CSS stacks each stack from the bottom.
+const el = document.getElementById("sales-bars");
+const unit = 5; // thousands per pixel
+const wide = 12; // squares per row, sized to the column's slot
+const labels = ["Q1", "Q2", "Q3", "Q4"];
+const values = [
+  [110, 141, 108, 134], // new user, thousands
+  [36, 52, 36, 39], // existing user, thousands
+];
+const rows = (s, k) => Array.from({ length: Math.max(1, Math.round(k / unit)) },
+  () => `<span class="sd-pixelbars-row">${`<i data-s="${s}"></i>`.repeat(wide)}</span>`).join("");
+el.style.setProperty("--rows", 40);
+el.innerHTML = `
+  <div class="sd-pixelbars-y" aria-hidden="true">${[0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200].map((k) => `<span style="--at: ${k / unit}">${k}k</span>`).join("")}</div>
+  <div class="sd-pixelbars-cols">${labels.map((m, i) => `
+    <div class="sd-pixelbars-col" data-label="${m}">
+      <span class="sd-pixelbars-stack">${rows(1, values[1][i])}${rows(2, values[0][i])}</span>
+    </div>`).join("")}</div>
+  <div class="sd-pixelbars-x" aria-hidden="true">${labels.map((m) => `<span>${m}</span>`).join("")}</div>
+  <span class="sd-pixelbars-readout" hidden></span>`;
+```
+
+## Data / Pie
+
+mountPie(root, slices) from signal-design/js · sd-pie + sd-key sd-pie-key · slices take series slots 1–6, so a pie follows data-chart-theme; the legend lifts its slice on hover.
+
+Classes: sd-chart, sd-chart-bar, sd-label, sd-label-strong, sd-pie
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<figure class="sd-chart" id="demo-pie">
+  <div class="sd-chart-bar"><span class="sd-label sd-label-strong">Traffic sources</span></div>
+  <div class="sd-pie" id="traffic-pie"></div>
+</figure>
+```
+
+```js
+import { mountPie } from "signal-design/js";
+
+mountPie(document.getElementById("traffic-pie"), [
+  { label: "Direct", value: 56 },
+  { label: "Organic search", value: 24 },
+  { label: "Referral", value: 13 },
+  { label: "Social", value: 6 },
+]);
+```
+
+## Data / Link graph
+
+mountLinkGraph(root, data) from signal-design/js · sd-linkgraph + -body|-canvas|-side|-key|-zoom|-list · drag pans, the wheel and the buttons zoom, search and the two filters narrow, a click reads the site out.
+
+Classes: sd-chart, sd-chart-bar, sd-label, sd-label-strong, sd-linkgraph, sd-subtle
+
+No JS needed: the HTML works with the CSS alone.
+
+```html
+<figure class="sd-chart sd-linkgraph" id="demo-linkgraph" data-chart-theme="spectrum">
+  <div class="sd-chart-bar">
+    <div>
+      <span class="sd-label sd-label-strong">Link map</span>
+      <p class="sd-subtle text-sm">Who mentions, links to and is cited by <b>meridian.edu</b></p>
+    </div>
+  </div>
+</figure>
+```
+
+```js
+import { mountLinkGraph } from "signal-design/js";
+
+mountLinkGraph(document.getElementById("demo-linkgraph"), {
+  site: "meridian.edu",
+  nodes: [
+    { id: "atlas.press", label: "atlas.press", type: "Publisher", ring: "link", weight: 3 },
+    // …one node per site: ring is who links to us, who we cite or who mentions us
+  ],
+});
 ```
 
 ## Data / Small plots

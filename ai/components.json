@@ -1238,6 +1238,32 @@
    "html": "<div class=\"grid gap-6 sm:grid-cols-4\">\n  <div class=\"sd-stat\"><span class=\"sd-stat-value\">32</span><span class=\"sd-stat-label\">Open</span></div>\n  <div class=\"sd-stat\"><span class=\"sd-stat-value\">8<small>/32</small></span><span class=\"sd-stat-label\">Done</span></div>\n  <div class=\"sd-stat\"><span class=\"sd-stat-value\">260<small>ms</small></span><span class=\"sd-stat-label\">Checkout p95</span><span class=\"sd-stat-delta\" data-tone=\"success\">−150ms</span></div>\n  <div class=\"sd-stat\"><span class=\"sd-stat-value\">6</span><span class=\"sd-stat-label\">High risk</span><span class=\"sd-stat-delta\" data-tone=\"danger\">+2 today</span></div>\n</div>\n\n<div class=\"grid gap-6 sm:grid-cols-4\">\n  <div class=\"sd-stat-box\" data-tone=\"success\">\n    <span class=\"sd-stat-label\">Running</span>\n    <span class=\"sd-stat-value\">4<small>/ 9</small></span>\n    <span class=\"sd-stat-sub\">containers with samples</span>\n  </div>\n  <div class=\"sd-stat-box\" data-tone=\"accent\">\n    <span class=\"sd-stat-label\">Memory</span>\n    <span class=\"sd-stat-value\">2.1<small>GiB</small></span>\n    <span class=\"sd-stat-sub\">of 8.0 GiB granted</span>\n  </div>\n  <div class=\"sd-stat-box\" data-tone=\"pending\">\n    <span class=\"sd-stat-label\">Orphaned</span>\n    <span class=\"sd-stat-value\">1</span>\n    <span class=\"sd-stat-end\"><button class=\"sd-btn sd-btn-sm\">Reap</button></span>\n  </div>\n  <div class=\"sd-stat-box\">\n    <span class=\"sd-stat-label\">Windows</span>\n    <span class=\"sd-stat-value\">31<small>%</small></span>\n    <span class=\"sd-stat-sub\">CPU across 24 cores</span>\n  </div>\n</div>\n\n<div class=\"grid gap-3 sm:grid-cols-4\">\n  <div class=\"sd-stat-box sd-stat-box-sm\"><span class=\"sd-stat-label\">Region</span><span class=\"sd-stat-value\">us-east-1</span></div>\n  <div class=\"sd-stat-box sd-stat-box-sm\"><span class=\"sd-stat-label\">Uptime</span><span class=\"sd-stat-value\">41 days</span></div>\n  <div class=\"sd-stat-box sd-stat-box-sm\" data-tone=\"pending\"><span class=\"sd-stat-label\">Queue</span><span class=\"sd-stat-value\">72 jobs</span></div>\n  <div class=\"sd-stat-box sd-stat-box-sm\"><span class=\"sd-stat-label\">Version</span><span class=\"sd-stat-value\">1.4.2</span></div>\n</div>\n\n<div class=\"sd-card\" data-tone=\"accent\">\n  <div class=\"sd-card-head\">Total CPU<span class=\"sd-subtle\">5 min buckets</span></div>\n  <div class=\"sd-card-body\">\n    <div class=\"sd-plot\" data-tone=\"accent\">\n      <svg viewBox=\"0 0 600 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n        <path class=\"grid\" d=\"M0 30H600M0 60H600M0 90H600\"></path>\n        <polygon class=\"area\" points=\"0,120 0,80 60,72 120,88 180,50 240,58 300,34 360,44 420,26 480,40 540,30 600,38 600,120\"></polygon>\n        <polyline class=\"line\" points=\"0,80 60,72 120,88 180,50 240,58 300,34 360,44 420,26 480,40 540,30 600,38\"></polyline>\n      </svg>\n      <span class=\"sd-plot-readout\">14:05<b>31%</b></span>\n    </div>\n  </div>\n</div>\n\n<div class=\"sd-cluster\">\n  <span class=\"sd-plot sd-plot-inline\" data-tone=\"accent\">\n    <svg viewBox=\"0 0 100 24\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n      <path class=\"grid\" d=\"M0 6H100M0 12H100M0 18H100\"></path>\n      <polygon class=\"area\" points=\"0,24 0,16 25,12 50,18 75,8 100,12 100,24\"></polygon>\n      <polyline class=\"line\" points=\"0,16 25,12 50,18 75,8 100,12\"></polyline>\n    </svg>\n  </span>\n  <span class=\"sd-plot sd-plot-inline\" data-tone=\"extra\">\n    <svg viewBox=\"0 0 100 24\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n      <polygon class=\"area\" points=\"0,24 0,10 25,14 50,6 75,12 100,4 100,24\"></polygon>\n      <polyline class=\"line\" points=\"0,10 25,14 50,6 75,12 100,4\"></polyline>\n    </svg>\n  </span>\n</div>\n\n<div class=\"sd-table-wrap\">\n  <table class=\"sd-table sd-table-hover\">\n    <thead><tr><th data-sort=\"\" aria-sort=\"descending\">Team</th><th data-sort=\"\">Project</th><th class=\"sd-num\" data-sort=\"\">Items</th><th class=\"sd-num\">Done</th><th>Status</th></tr></thead>\n    <tbody>\n      <tr><td>Platform</td><td>Website</td><td class=\"sd-num\">12</td><td class=\"sd-num\">9</td><td><span class=\"sd-status\" data-tone=\"success\">live</span></td></tr>\n      <tr aria-selected=\"true\"><td>Sales</td><td>Billing</td><td class=\"sd-num\">4</td><td class=\"sd-num\">1</td><td><span class=\"sd-badge\" data-tone=\"danger\">Risk</span></td></tr>\n      <tr><td>Design</td><td>Mobile app</td><td class=\"sd-num\">31</td><td class=\"sd-num\">31</td><td><span class=\"sd-status\">idle</span></td></tr>\n    </tbody>\n  </table>\n</div>\n\n<div class=\"grid gap-6 sm:grid-cols-2 items-start\">\n        <dl class=\"sd-kv\">\n          <dt>Plan</dt><dd>Pro <span class=\"sd-badge\" data-tone=\"accent\">Trial</span></dd>\n          <dt>Seats</dt><dd>12 of 20</dd>\n          <dt>Notify</dt><dd>important only</dd>\n        </dl>\n        <div class=\"sd-code\">\n          <div class=\"sd-code-head\">app.css <button class=\"sd-btn sd-btn-sm sd-btn-ghost\" data-sd-copy=\"#snippet-css\">Copy</button></div>\n          <pre id=\"snippet-css\"><code>@import \"tailwindcss\";\n@import \"signal-design\";</code></pre>\n        </div>\n      </div>"
   },
   {
+   "id": "components-assets-card",
+   "section": "Data",
+   "title": "Assets card",
+   "classes": [
+    "sd-assets",
+    "sd-assets-delta",
+    "sd-assets-head",
+    "sd-assets-list",
+    "sd-assets-name",
+    "sd-assets-price",
+    "sd-assets-row",
+    "sd-btn",
+    "sd-btn-ghost",
+    "sd-btn-icon",
+    "sd-btn-sm",
+    "sd-card",
+    "sd-card-head",
+    "sd-plot",
+    "sd-plot-inline"
+   ],
+   "attributes": [],
+   "usage": "sd-card sd-assets + sd-card-head · sd-assets-head · sd-assets-list > sd-assets-row · sd-assets-name + small ticker · sd-assets-price · sd-assets-delta + data-tone · sd-plot sd-plot-inline seven-day trend in the same tone. CSS only.",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"sd-card sd-assets max-w-[26rem]\">\n  <div class=\"sd-card-head\">Top assets<button class=\"sd-btn sd-btn-sm sd-btn-ghost sd-btn-icon\" data-icon=\"more\" aria-label=\"More actions for top assets\"></button></div>\n  <div class=\"sd-assets-head\"><span>Assets</span><span>Price</span><span>Change</span><span>7d</span></div>\n  <ul class=\"sd-assets-list\">\n    <li class=\"sd-assets-row\"><span class=\"sd-assets-name\">Bitcoin<small>BTC</small></span><span class=\"sd-assets-price\">$68,420.50</span><span class=\"sd-assets-delta\" data-tone=\"success\">↑ 2.85%</span><span class=\"sd-plot sd-plot-inline\" data-tone=\"success\"><svg viewBox=\"0 0 100 24\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><polygon class=\"area\" points=\"0,24 0,18 20,16 40,17 60,12 80,10 100,6 100,24\"></polygon><polyline class=\"line\" points=\"0,18 20,16 40,17 60,12 80,10 100,6\"></polyline></svg></span></li>\n    <li class=\"sd-assets-row\"><span class=\"sd-assets-name\">Ethereum<small>ETH</small></span><span class=\"sd-assets-price\">$3,412.80</span><span class=\"sd-assets-delta\" data-tone=\"success\">↑ 3.12%</span><span class=\"sd-plot sd-plot-inline\" data-tone=\"success\"><svg viewBox=\"0 0 100 24\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><polygon class=\"area\" points=\"0,24 0,16 20,18 40,12 60,10 80,8 100,5 100,24\"></polygon><polyline class=\"line\" points=\"0,16 20,18 40,12 60,10 80,8 100,5\"></polyline></svg></span></li>\n    <li class=\"sd-assets-row\"><span class=\"sd-assets-name\">Solana<small>SOL</small></span><span class=\"sd-assets-price\">$145.67</span><span class=\"sd-assets-delta\" data-tone=\"success\">↑ 5.46%</span><span class=\"sd-plot sd-plot-inline\" data-tone=\"success\"><svg viewBox=\"0 0 100 24\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><polygon class=\"area\" points=\"0,24 0,20 20,14 40,16 60,8 80,6 100,4 100,24\"></polygon><polyline class=\"line\" points=\"0,20 20,14 40,16 60,8 80,6 100,4\"></polyline></svg></span></li>\n    <li class=\"sd-assets-row\"><span class=\"sd-assets-name\">Litecoin<small>LTC</small></span><span class=\"sd-assets-price\">$82.14</span><span class=\"sd-assets-delta\" data-tone=\"danger\">↓ 0.74%</span><span class=\"sd-plot sd-plot-inline\" data-tone=\"danger\"><svg viewBox=\"0 0 100 24\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><polygon class=\"area\" points=\"0,24 0,6 20,8 40,7 60,12 80,14 100,18 100,24\"></polygon><polyline class=\"line\" points=\"0,6 20,8 40,7 60,12 80,14 100,18\"></polyline></svg></span></li>\n    <li class=\"sd-assets-row\"><span class=\"sd-assets-name\">XRP<small>XRP</small></span><span class=\"sd-assets-price\">$0.6200</span><span class=\"sd-assets-delta\" data-tone=\"success\">↑ 4.03%</span><span class=\"sd-plot sd-plot-inline\" data-tone=\"success\"><svg viewBox=\"0 0 100 24\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><polygon class=\"area\" points=\"0,24 0,14 20,12 40,15 60,9 80,7 100,5 100,24\"></polygon><polyline class=\"line\" points=\"0,14 20,12 40,15 60,9 80,7 100,5\"></polyline></svg></span></li>\n  </ul>\n</div>"
+  },
+  {
    "id": "components-key-value-list-with-long-keys",
    "section": "Data",
    "title": "Key-value list with long keys",
@@ -1401,6 +1427,59 @@
    "js": "No JS needed: the HTML works with the CSS alone.",
    "html": "<div class=\"grid gap-8 lg:grid-cols-2\">\n  <div class=\"grid gap-3\">\n    <p class=\"sd-label\">sd-heatmap</p>\n    <div class=\"sd-heatmap\" style=\"--cols: 24\" id=\"demo-heat\"></div>\n    <div class=\"sd-heatmap-key\">less <i style=\"--v: 0\"></i><i style=\"--v: .25\"></i><i style=\"--v: .5\"></i><i style=\"--v: .75\"></i><i style=\"--v: 1\"></i> more</div>\n  </div>\n  <div class=\"flex flex-wrap items-center gap-6\">\n    <div class=\"sd-waffle\" style=\"--w: 150px\" id=\"demo-waffle\"></div>\n    <ul class=\"sd-key flex-1 min-w-[10rem]\"><li><i data-s=\"1\"></i>API<b>42%</b></li><li><i data-s=\"2\"></i>Web<b>31%</b></li><li><i data-s=\"3\"></i>Mobile<b>19%</b></li></ul>\n  </div>\n  <div class=\"grid gap-2\">\n    <div class=\"flex justify-between text-sm\"><span>api</span><span class=\"sd-subtle\">99.58%</span></div>\n    <div class=\"sd-uptime\" id=\"demo-uptime\"></div>\n  </div>\n  <div class=\"grid gap-2\">\n    <div class=\"flex justify-between text-sm\"><span>Memory</span><span class=\"sd-subtle\">84% · target 75%</span></div>\n    <div class=\"sd-meter\" style=\"--value: 84; --target: 75; --warn: 80; --crit: 95\"><i data-at=\"warn\"></i><i data-at=\"crit\"></i></div>\n  </div>\n</div>",
    "script": "// One <i> per square; the CSS reads --v (0–1) on the heatmap, data-s on the waffle, data-state on the uptime bar.\ndocument.getElementById(\"demo-heat\").innerHTML = Array.from({ length: 7 * 24 }, () => `<i style=\"--v: ${Math.random().toFixed(2)}\"></i>`).join(\"\");\ndocument.getElementById(\"demo-waffle\").innerHTML =\n  '<i data-s=\"1\"></i>'.repeat(42) + '<i data-s=\"2\"></i>'.repeat(31) + '<i data-s=\"3\"></i>'.repeat(19) + \"<i></i>\".repeat(8);\ndocument.getElementById(\"demo-uptime\").innerHTML = '<i data-state=\"ok\"></i>'.repeat(57) + '<i data-state=\"degraded\"></i><i data-state=\"down\"></i><i data-state=\"ok\"></i>';"
+  },
+  {
+   "id": "charts-sales-trend",
+   "section": "Data",
+   "title": "Sales trend",
+   "classes": [
+    "sd-chart",
+    "sd-key",
+    "sd-pixelbars",
+    "sd-seg",
+    "sd-seg-inline",
+    "sd-seg-sm"
+   ],
+   "attributes": [],
+   "usage": "sd-pixelbars + -y|-cols|-col|-stack|-x|-readout · data-s · --rows|--px|--gap · --at on a y tick · data-current on the hovered column and label. CSS only; the app emits the pixels and positions the readout.",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<figure class=\"sd-chart\" id=\"demo-sales\">\n  <ul class=\"sd-key\"><li><i data-s=\"2\"></i>New user</li><li><i data-s=\"1\"></i>Existing user</li></ul>\n  <p class=\"m-0 font-mono text-sm text-fg-muted\">Total users: <span id=\"sales-total\" class=\"text-fg text-lg font-medium\"></span></p>\n  <div class=\"sd-seg sd-seg-sm sd-seg-inline justify-self-start\" id=\"sales-range\" role=\"group\" aria-label=\"Range\">\n    <button type=\"button\" data-range=\"quarterly\" aria-pressed=\"true\">quarterly</button>\n    <button type=\"button\" data-range=\"yearly\" aria-pressed=\"false\">yearly</button>\n  </div>\n  <div class=\"sd-pixelbars\" id=\"sales-bars\" style=\"--col-gap: 14px; --gap: 1px\"></div>\n</figure>",
+   "script": "// One <i> per unit of value per series; the CSS stacks each stack from the bottom.\nconst el = document.getElementById(\"sales-bars\");\nconst unit = 5; // thousands per pixel\nconst wide = 12; // squares per row, sized to the column's slot\nconst labels = [\"Q1\", \"Q2\", \"Q3\", \"Q4\"];\nconst values = [\n  [110, 141, 108, 134], // new user, thousands\n  [36, 52, 36, 39], // existing user, thousands\n];\nconst rows = (s, k) => Array.from({ length: Math.max(1, Math.round(k / unit)) },\n  () => `<span class=\"sd-pixelbars-row\">${`<i data-s=\"${s}\"></i>`.repeat(wide)}</span>`).join(\"\");\nel.style.setProperty(\"--rows\", 40);\nel.innerHTML = `\n  <div class=\"sd-pixelbars-y\" aria-hidden=\"true\">${[0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200].map((k) => `<span style=\"--at: ${k / unit}\">${k}k</span>`).join(\"\")}</div>\n  <div class=\"sd-pixelbars-cols\">${labels.map((m, i) => `\n    <div class=\"sd-pixelbars-col\" data-label=\"${m}\">\n      <span class=\"sd-pixelbars-stack\">${rows(1, values[1][i])}${rows(2, values[0][i])}</span>\n    </div>`).join(\"\")}</div>\n  <div class=\"sd-pixelbars-x\" aria-hidden=\"true\">${labels.map((m) => `<span>${m}</span>`).join(\"\")}</div>\n  <span class=\"sd-pixelbars-readout\" hidden></span>`;"
+  },
+  {
+   "id": "charts-pie",
+   "section": "Data",
+   "title": "Pie",
+   "classes": [
+    "sd-chart",
+    "sd-chart-bar",
+    "sd-label",
+    "sd-label-strong",
+    "sd-pie"
+   ],
+   "attributes": [],
+   "usage": "mountPie(root, slices) from signal-design/js · sd-pie + sd-key sd-pie-key · slices take series slots 1–6, so a pie follows data-chart-theme; the legend lifts its slice on hover.",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<figure class=\"sd-chart\" id=\"demo-pie\">\n  <div class=\"sd-chart-bar\"><span class=\"sd-label sd-label-strong\">Traffic sources</span></div>\n  <div class=\"sd-pie\" id=\"traffic-pie\"></div>\n</figure>",
+   "script": "import { mountPie } from \"signal-design/js\";\n\nmountPie(document.getElementById(\"traffic-pie\"), [\n  { label: \"Direct\", value: 56 },\n  { label: \"Organic search\", value: 24 },\n  { label: \"Referral\", value: 13 },\n  { label: \"Social\", value: 6 },\n]);"
+  },
+  {
+   "id": "charts-link-graph",
+   "section": "Data",
+   "title": "Link graph",
+   "classes": [
+    "sd-chart",
+    "sd-chart-bar",
+    "sd-label",
+    "sd-label-strong",
+    "sd-linkgraph",
+    "sd-subtle"
+   ],
+   "attributes": [],
+   "usage": "mountLinkGraph(root, data) from signal-design/js · sd-linkgraph + -body|-canvas|-side|-key|-zoom|-list · drag pans, the wheel and the buttons zoom, search and the two filters narrow, a click reads the site out.",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<figure class=\"sd-chart sd-linkgraph\" id=\"demo-linkgraph\" data-chart-theme=\"spectrum\">\n  <div class=\"sd-chart-bar\">\n    <div>\n      <span class=\"sd-label sd-label-strong\">Link map</span>\n      <p class=\"sd-subtle text-sm\">Who mentions, links to and is cited by <b>meridian.edu</b></p>\n    </div>\n  </div>\n</figure>",
+   "script": "import { mountLinkGraph } from \"signal-design/js\";\n\nmountLinkGraph(document.getElementById(\"demo-linkgraph\"), {\n  site: \"meridian.edu\",\n  nodes: [\n    { id: \"atlas.press\", label: \"atlas.press\", type: \"Publisher\", ring: \"link\", weight: 3 },\n    // …one node per site: ring is who links to us, who we cite or who mentions us\n  ],\n});"
   },
   {
    "id": "charts-small-plots",
