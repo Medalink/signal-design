@@ -18,6 +18,8 @@
     .models-rows > li { padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4); transition: background-color var(--sd-motion-fast) var(--ease-out); }
     .models-rows > li[aria-current="true"] { background: var(--sd-current-fill); }
     .models-rows > li:has(> .sd-decor) { background: none; }
+    .models-drops > li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sd-space-item); }
+    .models-drops > li[data-lost] > .sd-lead { color: var(--sd-fg-subtle); text-decoration: line-through var(--sd-danger); }
     .models-vector { display: grid; grid-template-columns: calc(5rem * var(--deck-scale, 1)) minmax(0, 1fr); align-items: center; gap: var(--sd-space-item); }
     .models-net { grid-template-rows: minmax(0, 1fr) auto; min-block-size: 0; }
     .models-net > svg { block-size: 100%; max-block-size: none; }
@@ -44,7 +46,7 @@
       <div class="grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-center">
         <div class="grid gap-6">
           <h1 class="sd-display sd-display-xl" id="start-h">How language models work, <em>and how to run them on long jobs.</em></h1>
-          <p class="sd-meta"><span>26 slides</span><span>Every number here is an example, not a measurement</span></p>
+          <p class="sd-meta"><span>29 slides</span><span>Every number here is an example, not a measurement</span></p>
         </div>
         <div class="grid gap-4 justify-items-center">
           <span class="sd-arcs models-ring" id="start-ring" data-sd-arcs data-state="think" data-lines="5" data-sweep="ride" role="img" aria-label="Rings that change shape with the kind of work a model is doing" style="--sd-arcs-sweep: var(--sd-accent), var(--sd-extra), var(--sd-success), var(--sd-accent)"></span>
@@ -367,6 +369,64 @@
           <div class="sd-callout" data-tone="warning"><p class="sd-callout-title">Usually lost</p><p>The exact words of an instruction. Tool output. Why an option was rejected. Anything said once, a long time ago.</p></div>
         </div>
       </div>
+    </section>
+
+    <section class="sd-slide" id="compaction-bugs" aria-labelledby="compaction-bugs-h" tabindex="0">
+      <h2 class="sd-display" id="compaction-bugs-h">Compaction can drop a detail the code depends on</h2>
+      <div class="grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start">
+        <div class="grid gap-3">
+          <p class="sd-label sd-label-strong">Example: what a summary might drop while adding refunds to a billing app</p>
+          <ul class="models-rows models-drops" id="drop-rows"></ul>
+        </div>
+        <div class="grid gap-4">
+          <div class="sd-card gap-4 p-5" id="drop-card" aria-busy="false" style="--glow: var(--sd-pending)">
+            <div class="flex items-center gap-4">
+              <span class="sd-arcs models-ring-sm" id="drop-ring" data-sd-arcs data-state="wait" role="img" aria-label="Before compaction"></span>
+              <div class="grid gap-1">
+                <span class="sd-title" id="drop-state">Before compaction</span>
+                <span class="sd-subtle" id="drop-count">7 details in the window</span>
+              </div>
+            </div>
+            <span class="sd-glow" aria-hidden="true" data-sd-glow="hover"></span>
+          </div>
+          <div class="sd-seg sd-seg-inline justify-self-start" id="drop-pick" role="group" aria-label="Dropped detail" hidden></div>
+          <div class="sd-callout" id="drop-bug"><p class="sd-callout-title" id="drop-bug-title">What the agent does next</p><p id="drop-bug-text">Every detail is still in the window.</p></div>
+          <p class="sd-lead">The summary does not list what it left out, so nothing cues the agent to check for it.</p>
+          <div class="sd-actions"><button class="sd-btn" type="button" id="drop-go">Compact again<span class="sd-glow" aria-hidden="true" data-sd-glow="hover press"></span></button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sd-slide" id="compaction-scale" aria-labelledby="compaction-scale-h" tabindex="0" data-fill>
+      <h2 class="sd-display" id="compaction-scale-h">The more details a change depends on, the more likely one is lost</h2>
+      <div class="sd-slide-fill grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch">
+        <figure class="sd-chart">
+          <div class="sd-chart-bar"><span class="sd-label sd-label-strong">Example shape: chance a compaction drops at least one detail a change needs, if each is dropped 3 times in 100</span></div>
+          <div class="sd-chart-plot"><canvas id="chart-drops" role="img" aria-label="Example shape, not a measurement: if each detail is dropped 3 times in 100, the chance that at least one needed detail is dropped rises from 3% when a change depends on 1 detail to 26% at 10, 70% at 40 and 91% at 80"></canvas></div>
+        </figure>
+        <ul class="grid gap-4 sd-lead content-center">
+          <li>In a large app a change depends on more details: other files, other services, decisions never written into the code.</li>
+          <li>In a small app the agent can read most of what a change touches again, so a dropped detail that lives in the code is often found. A dropped decision or rule is in no file, at any size.</li>
+          <li>A long job compacts several times. Each time is another chance to drop one.</li>
+          <li>The code that follows often looks correct by itself and is wrong for the app, so a quick look misses it.</li>
+          <li>Real details are not dropped equally often. The shape matters, not the numbers.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sd-slide" id="compaction-guards" aria-labelledby="compaction-guards-h" tabindex="0">
+      <h2 class="sd-display" id="compaction-guards-h">Bugs that follow a compaction, and what prevents each</h2>
+      <table class="sd-table text-lg" data-stack>
+        <thead><tr><th scope="col">Lost in the summary</th><th scope="col">Bug that follows</th><th scope="col">What prevents it</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">A rule said once in the chat</th><td data-label="Bug that follows">The rule is broken ten files later</td><td data-label="What prevents it">A rules file that the harness loads into every window</td></tr>
+          <tr><th scope="row">Why an approach was rejected</th><td data-label="Bug that follows">The rejected approach comes back</td><td data-label="What prevents it">A decisions file: each option tried and why it failed</td></tr>
+          <tr><th scope="row">A helper that already exists</th><td data-label="Bug that follows">A second copy that behaves differently</td><td data-label="What prevents it">A rules line: search for a helper before writing one</td></tr>
+          <tr><th scope="row">A fact that spans modules, such as a unit</th><td data-label="Bug that follows">Parts that each work and fail together</td><td data-label="What prevents it">A type or a check, so breaking it fails the build</td></tr>
+          <tr><th scope="row">Which half of a rename or migration is done</th><td data-label="Bug that follows">The old path and the new one both left running</td><td data-label="What prevents it">Each step ends in a commit, with a plan on disk</td></tr>
+          <tr><th scope="row">What a command printed</th><td data-label="Bug that follows">"All checks pass", said from memory</td><td data-label="What prevents it">Run it again and show the output</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <section class="sd-slide" id="agent-loop" aria-labelledby="agent-loop-h" tabindex="0">

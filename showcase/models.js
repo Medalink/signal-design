@@ -355,6 +355,81 @@ function compact() {
   after(3800, () => setCompaction("compacted"));
 }
 
+const DROPS = [
+  { text: "Goal: customers can refund an order from the billing page" },
+  { text: "Changed so far: the refund form and its API route" },
+  { text: "Left to do: the confirmation email" },
+  { text: "Amounts are stored in cents, not dollars", pick: "Cents", bug: "It writes the email with the stored number as dollars. A 42 dollar refund is shown as 4,200 dollars." },
+  { text: "A money formatter already exists in the shared folder", pick: "Formatter", bug: "It writes a second money formatter. The two round differently, so the page and the email disagree by a cent." },
+  { text: "Retrying the payment call was tried and rejected: it refunds twice", pick: "Retry", bug: "A refund times out, and it adds the retry that was rejected. Some customers are refunded twice." },
+  { text: "The nightly export reads the refunds table too", pick: "Export", bug: "It renames a column to suit the email. The nightly export fails the next morning." },
+];
+const dropRows = DROPS.map(({ text }) => {
+  const row = document.createElement("li");
+  row.innerHTML = '<span class="sd-lead"></span>';
+  row.firstElementChild.textContent = text;
+  return row;
+});
+$("drop-rows").append(...dropRows);
+const lostDrops = DROPS.flatMap(({ bug }, at) => (bug ? [at] : []));
+$("drop-pick").innerHTML = lostDrops.map((at) => `<button type="button" data-drop="${at}" aria-pressed="false">${DROPS[at].pick}</button>`).join("");
+let dropHeld = false;
+$("drop-pick").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-drop]");
+  if (!button) return;
+  dropHeld = true;
+  setDrops("after", Number(button.dataset.drop));
+});
+const DROP_PHASES = {
+  before: { ring: "wait", state: "Before compaction", count: `${DROPS.length} details in the window`, busy: false },
+  summarizing: { ring: "write", state: "Summarizing the session", count: `${DROPS.length} details in the window`, busy: true },
+  after: { ring: "done", state: "A new window with the summary", count: `In this example, ${DROPS.length - lostDrops.length} of ${DROPS.length} details survive`, busy: false },
+};
+function setDrops(phase, shown = -1) {
+  const { ring, state, count, busy } = DROP_PHASES[phase];
+  const compacted = phase === "after";
+  $("drop-ring").dataset.state = ring;
+  $("drop-ring").setAttribute("aria-label", state);
+  $("drop-state").textContent = state;
+  $("drop-count").textContent = count;
+  $("drop-card").setAttribute("aria-busy", String(busy));
+  dropRows.forEach((row, at) => {
+    const lost = compacted && Boolean(DROPS[at].bug);
+    row.toggleAttribute("data-lost", lost);
+    row.querySelector(".sd-badge")?.remove();
+    if (compacted) row.insertAdjacentHTML("beforeend", `<span class="sd-badge" data-tone="${lost ? "danger" : "success"}">${lost ? "Dropped" : "Kept"}</span>`);
+    mark(row, at === shown, "march");
+  });
+  $("drop-pick").hidden = !compacted;
+  for (const button of $("drop-pick").children) button.setAttribute("aria-pressed", String(Number(button.dataset.drop) === shown));
+  const bug = DROPS[shown]?.bug;
+  if (bug) $("drop-bug").dataset.tone = "danger";
+  else delete $("drop-bug").dataset.tone;
+  $("drop-bug-title").textContent = bug ? "Bug that follows" : "What the agent does next";
+  $("drop-bug-text").textContent = bug ?? (compacted ? "It carries on with what the summary kept." : "Every detail is still in the window.");
+}
+function dropDetails() {
+  dropHeld = false;
+  if (still()) return setDrops("after", lostDrops[0]);
+  setDrops("before");
+  after(1600, () => setDrops("summarizing"));
+  after(3800, () => setDrops("after"));
+  lostDrops.forEach((at, turn) => after(5200 + turn * 3200, () => dropHeld || setDrops("after", at)));
+}
+
+const DEPENDS_ON = [1, 5, 10, 20, 40, 80];
+const DROP_CHANCE = DEPENDS_ON.map((details) => Math.round(100 * (1 - 0.97 ** details)));
+const dropsChart = createChart($("chart-drops"), {
+  type: "line",
+  unit: "%",
+  legend: false,
+  points: true,
+  labels: DEPENDS_ON.map((details) => (details === 1 ? "1 detail" : `${details} details`)),
+  series: [{ label: "At least one dropped", data: DROP_CHANCE }],
+  beginAtZero: true,
+  yMax: 100,
+});
+
 const LOOP = ["think", "search", "write", "step"];
 const loopRows = [...$("loop-rows").children];
 const LOOP_FULL = 160;
@@ -484,6 +559,10 @@ const SCENES = {
     after(4200, () => cacheHeld || setCache(false));
   },
   compaction: compact,
+  "compaction-bugs": dropDetails,
+  "compaction-scale"() {
+    reveal(DEPENDS_ON.length, 320, (at) => dropsChart.setData({ series: [{ label: "At least one dropped", data: upTo(DROP_CHANCE, at) }] }));
+  },
   "agent-loop"() {
     let at = 0;
     let pass = 1;
@@ -528,6 +607,7 @@ $("deck-pause").addEventListener("click", () => setPaused(!paused));
 reducedMotion.addEventListener("change", replay);
 $("training-go").addEventListener("click", () => play($("training")));
 $("compaction-go").addEventListener("click", () => play($("compaction")));
+$("drop-go").addEventListener("click", () => play($("compaction-bugs")));
 
 deck.addEventListener("sd:deck", (event) => {
   const { slide, index } = event.detail;
