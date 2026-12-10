@@ -20,7 +20,7 @@
        code panel only more empty line. */
     --doc-article-max: 1600px;
     /* Running prose stops here: about 75 characters in the body face. */
-    --doc-measure: 68ch;
+    --doc-measure: 46.75em;
   }
   /* The topbar is the only bar on a library page and on the overview: the
      showcase bar (viewport.js) mounts on example pages only. Anything
@@ -2122,7 +2122,8 @@
     font-size: var(--text-2xs);
     white-space: nowrap;
   }
-  .demo-head {
+  .demo-head,
+  .demo-block > h2.sd-label {
     display: flex;
     align-items: center;
     justify-content: space-between;
