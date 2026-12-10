@@ -10,6 +10,8 @@
    *   </p>
    *
    * data-state="next" is a token not written yet: a dashed edge and no fill.
+   * data-state="weighted" fills a token by --w, 0 to 1, for a weight such as
+   * attention, and aria-current="true" marks the token the weights belong to.
    */
   .sd-token-strip {
     display: flex;
@@ -36,6 +38,17 @@
     outline: 1px dashed var(--sd-line-control);
     outline-offset: -1px;
   }
+  .sd-token[data-state="weighted"] {
+    background: color-mix(in srgb, var(--sd-fg) calc(var(--w, 0) * 35%), transparent);
+    transition: background-color var(--sd-motion-move) var(--sd-ease-move);
+  }
+  .sd-token[aria-current="true"] {
+    background: var(--sd-fg);
+    color: var(--sd-on-primary);
+  }
+  .sd-token[aria-current="true"][data-id]::after {
+    color: inherit;
+  }
   .sd-token[data-id]::after {
     content: attr(data-id);
     content: attr(data-id) / "";
@@ -53,6 +66,14 @@
     }
     .sd-token[data-state="next"] {
       outline-style: dashed;
+    }
+    .sd-token[data-state="weighted"] {
+      outline-width: calc(1px + var(--w, 0) * 3px);
+      outline-offset: calc(-1px - var(--w, 0) * 3px);
+    }
+    .sd-token[aria-current="true"] {
+      background: Highlight;
+      color: HighlightText;
     }
   }
 }

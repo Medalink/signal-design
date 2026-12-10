@@ -13,5 +13,11 @@
       <p class="sd-token-strip" id="demo-token-ids"><span class="sd-token" data-id="791">The</span><span class="sd-token" data-id="4059"> sky</span><span class="sd-token" data-id="374"> is</span><span class="sd-token" data-id="6437" data-state="next"> blue</span></p>
       <p class="demo-usage"><code>data-id</code> prints the token's number under it · <code>data-state="next"</code> is a token not written yet</p>
     </div>
+    <div class="demo-block" id="token-strip-weights">
+      <h2 class="sd-label">A weight on each token</h2>
+      <p class="sd-token-strip" id="demo-token-weights"><span class="sd-token" data-state="weighted" style="--w: 0.05">The</span><span class="sd-token" data-state="weighted" style="--w: 0.45"> robot</span><span class="sd-token" data-state="weighted" style="--w: 0.05"> could</span><span class="sd-token" data-state="weighted" style="--w: 0.05"> not</span><span class="sd-token" data-state="weighted" style="--w: 0.3"> lift</span><span class="sd-token" data-state="weighted" style="--w: 0.05"> the</span><span class="sd-token" data-state="weighted" style="--w: 1"> box</span><span class="sd-token" data-state="weighted" style="--w: 0.1"> because</span><span class="sd-token" aria-current="true"> it</span><span class="sd-token" data-state="weighted" style="--w: 0"> was</span><span class="sd-token" data-state="weighted" style="--w: 0"> heavy</span><span class="sd-token" data-state="weighted" style="--w: 0">.</span></p>
+      <p class="text-fg-muted">"it" reads mostly from "box", then "robot" and "lift". It reads nothing written after it.</p>
+      <p class="demo-usage"><code>data-state="weighted"</code> + <code>--w</code> from 0 to 1 fills a token by its weight · <code>aria-current="true"</code> is the token the weights are read from</p>
+    </div>
 </body>
 </html>

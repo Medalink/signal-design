@@ -31,10 +31,22 @@ export default {
       "name": "data-state=\"next\"",
       "type": "attribute",
       "desc": "On a token that is not written yet: a dashed edge and no fill."
+    },
+    {
+      "name": "data-state=\"weighted\", --w",
+      "type": "attribute, token",
+      "def": "0",
+      "desc": "On a token: a fill as strong as <code>--w</code>, from 0 to 1. Use it for how much one token draws on the others, or any weight per token."
+    },
+    {
+      "name": "aria-current=\"true\"",
+      "type": "ARIA",
+      "desc": "On the one token the weights are read from: a solid fill."
     }
   ],
   a11y: [
-    "The strip reads as its text. The fills and the numbers are for the eye, so say in the text around the strip how many tokens it holds when that matters."
+    "The strip reads as its text. The fills and the numbers are for the eye, so say in the text around the strip how many tokens it holds when that matters.",
+    "A weight is shown by fill, and in a Windows contrast theme by an edge as thick as the weight. Say the heaviest ones in a sentence beside the strip."
   ],
   notes: [
     "Write the tokens with no white space between the <code>span</code>s: every space inside the strip is shown.",
