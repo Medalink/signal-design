@@ -8,7 +8,6 @@ for (const el of document.querySelectorAll("[data-icon]")) el.insertAdjacentHTML
 
 const $ = (id) => document.getElementById(id);
 const deck = $("main");
-const strip = deck.querySelector(".sd-deck-slides");
 const slides = [...deck.querySelectorAll(".sd-slide")];
 const titleOf = (slide) => document.getElementById(slide.getAttribute("aria-labelledby")).textContent.trim();
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -494,15 +493,7 @@ const PSTACK = {
     { from: "verify", to: "build", start: [33.5, 8], via: [[33.5, 10.5], [22.5, 10.5]], end: [22.5, 9], dashed: true },
   ],
 };
-const deckScale = () => Number(getComputedStyle(strip).getPropertyValue("--deck-scale")) || 1;
-let machineScale = deckScale();
-const machine = mountMachine($("pstack-machine"), { ...PSTACK, cell: 20 * machineScale });
-new ResizeObserver(() => {
-  const scale = deckScale();
-  if (Math.abs(scale - machineScale) < 0.05) return;
-  machineScale = scale;
-  machine.load({ ...PSTACK, cell: 20 * scale });
-}).observe(deck);
+const machine = mountMachine($("pstack-machine"), PSTACK);
 
 const SAWTOOTH = [14, 38, 66, 97, 128, 156, 170, 24, 52, 84, 119, 150, 170, 26, 60, 95, 131, 162, 170, 25, 49, 78, 104, 127, 146];
 const sawtoothChart = createChart($("chart-sawtooth"), {
