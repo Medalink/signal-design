@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.54 (2026-12-10)
+
+### Changed
+- The color rule no longer reads stale styles from skipped wall tiles
+
 ## 1.5.53 (2026-12-09)
 
 ### Changed
