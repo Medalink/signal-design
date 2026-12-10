@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 1.5.66 (2026-12-10)
+
+### Added
+- Control plane example: a Flow page that opens the example, a board of the
+  whole continuous flow with live work on it and a Devices lens that shows every
+  device at once, and a Network page that maps a home network. Both run on
+  invented data. The board, node, port and cable parts they use live in the
+  showcase only.
+
+### Fixed
+- `sd-deck`: a slide no longer shows a focus ring around its whole content
+  after a click or a link put the focus on it and a key, a button or a link
+  then moved the deck. The ring shows on a slide reached with Tab and follows
+  the deck's keys from there. The script writes `data-focus="moved"` on a
+  slide that took the focus any other way.
+
 ## 1.5.65 (2026-12-10)
 
 ### Added
