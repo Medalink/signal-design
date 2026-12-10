@@ -1,0 +1,76 @@
+@layer components {
+  /**
+   * Network of weights: layers of units joined by a line for every weight.
+   * mountNet() (net.js) draws the picture; the line's weight and strength
+   * come from --w, 0 to 1, and a negative weight is dashed, so the picture
+   * reads in greys. A group with data-lit is a layer a pass has reached.
+   *
+   *   <div class="sd-net" role="img" aria-label="Three inputs, two layers of five, two outputs">
+   *     <div class="sd-net-ends"><span>In</span><span>Out</span></div>
+   *   </div>
+   *
+   * --h caps the picture's height.
+   */
+  .sd-net {
+    display: grid;
+    gap: 8px;
+    min-inline-size: 0;
+    margin: 0;
+  }
+  .sd-net > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: var(--h, none);
+    overflow: visible;
+  }
+  .sd-net line {
+    stroke: var(--sd-fg-muted);
+    stroke-width: calc(0.5px + var(--w, 0.5) * 2.5px);
+    stroke-opacity: calc(0.1 + var(--w, 0.5) * 0.45);
+    vector-effect: non-scaling-stroke;
+    transition:
+      stroke var(--sd-motion-move) var(--sd-ease-move),
+      stroke-opacity var(--sd-motion-move) var(--sd-ease-move);
+  }
+  .sd-net line[data-sign="negative"] {
+    stroke-dasharray: 4 3;
+  }
+  .sd-net rect {
+    fill: var(--sd-fg-faint);
+    shape-rendering: crispEdges;
+    transition: fill var(--sd-motion-move) var(--sd-ease-move);
+  }
+  .sd-net [data-lit] > line {
+    stroke: var(--sd-fg);
+    stroke-opacity: calc(0.25 + var(--w, 0.5) * 0.75);
+  }
+  .sd-net [data-lit] > rect {
+    fill: var(--sd-fg);
+  }
+  .sd-net-ends {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sd-space-item);
+    color: var(--sd-fg-subtle);
+    font-size: var(--text-2xs);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sd-net :is(line, rect) {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .sd-net line {
+      stroke: CanvasText;
+    }
+    .sd-net rect {
+      fill: CanvasText;
+    }
+    .sd-net [data-lit] > :is(line, rect) {
+      stroke: Highlight;
+      fill: Highlight;
+    }
+  }
+}

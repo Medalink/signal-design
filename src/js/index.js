@@ -50,6 +50,7 @@ export { mountStream, ALERT_KINDS } from "./broadcast.js";
 
 export { mountFeed } from "./feed.js";
 export { mountPie } from "./pie.js";
+export { mountNet } from "./net.js";
 export { mountLinkGraph } from "./linkgraph.js";
 export { mountMachine, defineKind, machineKinds } from "./machine.js";
 export { mountGlobe, getGlobe } from "./globe.js";

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="net-weights">
+      <h2 class="sd-label">Network of weights</h2>
+      <div class="sd-net" id="demo-net" role="img" aria-label="A network of four layers: 4 inputs, two layers of 6 units and 3 outputs, joined by 78 weights. A heavier line is a larger weight and a dashed line a negative one." style="max-inline-size: 36rem">
+        <div class="sd-net-ends"><span>Inputs</span><span>Outputs</span></div>
+      </div>
+      <div class="sd-actions"><button class="sd-btn sd-btn-sm" type="button" id="demo-net-pass">Run a value through</button><button class="sd-btn sd-btn-sm sd-btn-ghost" type="button" id="demo-net-seed">Other weights</button></div>
+      <p class="demo-usage"><code>sd-net</code> + <code>mountNet(root, { layers, seed, weights })</code> · <code>pass()</code> lights the layers first to last · <code>set()</code> draws again · <code>sd-net-ends</code> for a caption under the first and last layer · <code>--h</code> caps the height</p>
+    </div>
+</body>
+</html>

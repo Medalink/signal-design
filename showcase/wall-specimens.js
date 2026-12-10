@@ -511,6 +511,8 @@ init();</code></pre>
   <div class="sd-weighted" role="img" aria-label="41,200 of 80,000 words drafted"><i data-state="drafted" style="--weight: 30000"></i><i data-state="current" style="--weight: 11200"></i><i data-state="planned" style="--weight: 18800"></i><i data-state="open" style="--weight: 20000"></i></div>
 </div>`,
 
+  net: () => `<div class="sd-net" data-wall-net role="img" aria-label="A network of 3 inputs, a layer of 5 units and 2 outputs"><div class="sd-net-ends"><span>Inputs</span><span>Outputs</span></div></div>`,
+
   "token-strip": () => `<p class="sd-token-strip"><span class="sd-token" data-id="791">The</span><span class="sd-token" data-id="4059"> sky</span><span class="sd-token" data-id="374"> is</span><span class="sd-token" data-id="6437" data-state="next"> blue</span></p>`,
 
   deck: () => `<section class="sd-deck" data-sd-deck aria-label="Release review slides" style="--deck-h: 11rem">

@@ -87,6 +87,7 @@ const library = [
         { id: "hosts", title: "Hosts and breakouts", summary: "Machine tiles with live state, the breakout that opens under one, meter rows, a change log, a rule matrix, a status bar in cells, and a preview card.", find: "fleet machine tile status bar preview decision log" },
         { id: "checklist", title: "Checklist", summary: "A list of steps with a state each, in mono or spectrum.", find: "steps todo progress" },
         { id: "machine", title: "Machine", summary: "A live state machine from one JSON spec: stations, wires, and tokens that travel, wait, fold, and land." },
+        { id: "net", title: "Network of weights", summary: "Layers of units joined by a line for every weight, with a pass that lights the layers in turn.", find: "neural network model weights parameters layers nodes edges diagram" },
         { id: "globe", title: "Globe", summary: "A globe of points and routes you can turn, zoom, and select from." },
       ]),
     ],

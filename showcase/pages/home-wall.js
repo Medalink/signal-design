@@ -4,7 +4,7 @@
  * tile scrolls near the screen and stop when it leaves. Chart.js never loads
  * here: the plot tile is Signal's SVG plot, not a chart.
  */
-import { decorLevel, hotkeys, mountCountdown, mountFeed, mountJson } from "../../src/js/index.js";
+import { decorLevel, hotkeys, mountCountdown, mountFeed, mountJson, mountNet } from "../../src/js/index.js";
 import { markScrollers } from "./home-scrollers.js";
 
 /** Run `start` when `el` comes near the screen; it may return a stop function, called when the part leaves. */
@@ -34,6 +34,11 @@ function mountLevel() {
 function mountJsonTile() {
   const root = document.querySelector("[data-wall-json]");
   if (root) mountJson(root, { service: "checkout", replicas: 3, healthy: true, regions: ["us-east", "eu-west"] }, { expandDepth: 1 });
+}
+
+function mountNetTile() {
+  const root = document.querySelector("[data-wall-net]");
+  if (root) mountNet(root, { layers: [3, 5, 2], seed: 7 });
 }
 
 function mountOwned() {
@@ -175,6 +180,7 @@ function mountVoiceTile() {
 export function mountWall() {
   mountLevel();
   mountJsonTile();
+  mountNetTile();
   mountOwned();
   mountPredict();
   mountCount();

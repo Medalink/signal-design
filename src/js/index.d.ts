@@ -238,6 +238,26 @@ export interface PieMount {
 /** Draw a rounded-slice pie with a linked legend into `root`. Slices take the series slot of their place in the list. */
 export function mountPie(root: HTMLElement, slices: PieSlice[]): PieMount;
 
+/* Network of weights */
+export interface NetOptions {
+  /** The number of units in each layer, first to last. Two layers or more. */
+  layers: number[];
+  /** Draws the weights when `weights` is not given; the same seed draws the same network. Default 1. */
+  seed?: number;
+  /** `weights[layer][from][to]`, from -1 to 1: the line from unit `from` of a layer to unit `to` of the next. */
+  weights?: number[][][];
+}
+export interface NetMount {
+  /** Light the layers first to last, one every `--sd-motion-move`. Resolves when the last is lit; they stay lit until `clear()` or the next pass. */
+  pass(): Promise<void>;
+  clear(): void;
+  /** Draw again with some options replaced. */
+  set(next: Partial<NetOptions>): void;
+  destroy(): void;
+}
+/** Draw a layered network into `root` (`sd-net`): a square per unit and a line per weight, heavier the larger the weight and dashed when it is negative. Not mounted by `init()`. */
+export function mountNet(root: HTMLElement, options: NetOptions): NetMount;
+
 /* Link graph */
 /** One site in a link graph: its label, its type and the ring it sits on. */
 export interface LinkGraphNode {
