@@ -52,6 +52,7 @@
 @import "./components/table-stack.css";
 @import "./components/live.css";
 @import "./components/deck.css";
+@import "./components/token-strip.css";
 
 @import "./components/globe.css";
 @import "./components/arcs.css";

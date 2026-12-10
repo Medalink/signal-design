@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="token-strip-text">
+      <h2 class="sd-label">Token strip</h2>
+      <p class="sd-token-strip" id="demo-token-strip"><span class="sd-token">The</span><span class="sd-token"> model</span><span class="sd-token"> reads</span><span class="sd-token"> text</span><span class="sd-token"> as</span><span class="sd-token"> tok</span><span class="sd-token">ens</span><span class="sd-token">,</span><span class="sd-token"> not</span><span class="sd-token"> words</span><span class="sd-token">.</span></p>
+      <p class="demo-usage"><code>sd-token-strip</code> &gt; <code>sd-token</code>, one per token. A token keeps its own leading space. CSS only.</p>
+    </div>
+
+    <div class="demo-block" id="token-strip-ids">
+      <h2 class="sd-label">Token numbers and the next token</h2>
+      <p class="sd-token-strip" id="demo-token-ids"><span class="sd-token" data-id="791">The</span><span class="sd-token" data-id="4059"> sky</span><span class="sd-token" data-id="374"> is</span><span class="sd-token" data-id="6437" data-state="next"> blue</span></p>
+      <p class="demo-usage"><code>data-id</code> prints the token's number under it · <code>data-state="next"</code> is a token not written yet</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+@layer components {
+  /**
+   * Token strip: a line of text cut into the pieces a language model reads.
+   * Each piece is a chip in one of two alternating fills, so the cuts show
+   * without a line between them. A token keeps its own spaces, and data-id
+   * prints its number under it.
+   *
+   *   <p class="sd-token-strip">
+   *     <span class="sd-token" data-id="791">The</span><span class="sd-token" data-id="2746"> model</span><span class="sd-token" data-state="next"> reads</span>
+   *   </p>
+   *
+   * data-state="next" is a token not written yet: a dashed edge and no fill.
+   */
+  .sd-token-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 2px;
+    min-inline-size: 0;
+    font-family: var(--sd-font-mono);
+  }
+  .sd-token {
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    padding: 2px 6px;
+    border-radius: var(--sd-radius-mark);
+    background: var(--sd-current-fill);
+    color: var(--sd-fg);
+    white-space: pre;
+  }
+  .sd-token:nth-child(even) {
+    background: color-mix(in srgb, var(--sd-fg) 20%, transparent);
+  }
+  .sd-token[data-state="next"] {
+    background: transparent;
+    outline: 1px dashed var(--sd-line-control);
+    outline-offset: -1px;
+  }
+  .sd-token[data-id]::after {
+    content: attr(data-id);
+    content: attr(data-id) / "";
+    color: var(--sd-fg-muted);
+    font-family: var(--sd-font-data);
+    font-size: var(--text-3xs);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--text-3xs--line-height);
+  }
+
+  @media (forced-colors: active) {
+    .sd-token {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    .sd-token[data-state="next"] {
+      outline-style: dashed;
+    }
+  }
+}

@@ -1,0 +1,4 @@
+order: 752
+row: Data
+
+`sd-token-strip` > `sd-token` (a line of text cut into a model's tokens: chips in two alternating fills, each keeping its own spaces, so write the `span`s with no white space between them; `data-id` prints the token's number under it; `data-state="next"` is a token not written yet, with a dashed edge; CSS only)

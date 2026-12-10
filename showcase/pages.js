@@ -78,6 +78,7 @@ const library = [
         { id: "living-tables", title: "Living tables", summary: "Tables whose rows arrive, change, and leave while you read them." },
         { id: "charts", title: "Charts", summary: "Live time series, chart types, square CSS charts, sparklines, and diffs." },
         { id: "weighted", title: "Weighted bar", summary: "A bar whose segments are sized by their weight, such as words drafted against a goal.", find: "progress proportion segments" },
+        { id: "token-strip", title: "Token strip", summary: "A line of text cut into the tokens a language model reads, with each token's number and the one not written yet.", find: "llm tokenizer tokens prompt completion pieces" },
         { id: "timeline", title: "Timeline", summary: "Ranges over one time axis." },
         { id: "reltime", title: "Relative time", summary: "A time that reads as how long ago it was and keeps itself current.", find: "ago date format" },
         { id: "schedule", title: "Schedule", summary: "An hour roster of status blocks in mono or spectrum." },
