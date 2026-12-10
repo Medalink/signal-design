@@ -256,10 +256,13 @@ async function checkLeavesPile(page, at, fail, until) {
   await page.locator(LEAVES).scrollIntoViewIfNeeded();
   await setAttribute(page, LEAVES, "data-sd-decor-pile", null);
   let held = 0;
+  let prev = 0;
   const deadline = Date.now() + 15000;
   while (Date.now() < deadline) {
-    held = await painted(page, LEAVES, "bottom", 20, 64);
-    if (held >= 250) break;
+    const now = await painted(page, LEAVES, "bottom", 20, 64);
+    held = Math.max(held, now);
+    if (held >= 250 && now - prev < 25) break;
+    prev = now;
   }
   if (held < 250) fail(at, `leaves at the default pile held ${Math.round(held)} painted pixels in the bottom fifth after 15 s (need 250)`);
   await setAttribute(page, LEAVES, "data-sd-decor-pile", "0");
