@@ -405,6 +405,11 @@ const SPECIMENS = {
   <button type="button" class="demo-glow-tile" aria-pressed="false" aria-label="Key">${icon("key")}<span class="sd-glow" aria-hidden="true" data-sd-glow="follow press"></span></button>
 </div>`,
 
+  cutout: () => `<div class="sd-options" role="radiogroup" aria-label="Plan" style="--min: 9rem">
+  <label class="sd-option sd-cutout" data-cutout="top-start round" style="--cutout-size: 22px; min-block-size: 7rem; justify-content: end"><input type="radio" name="cutout-plan" value="warranty" checked><span class="sd-cutout-mark sd-cutout-check" aria-hidden="true"></span><span class="sd-option-title">Warranty</span><span class="sd-option-desc">Two more years</span></label>
+  <label class="sd-option sd-cutout" data-cutout="top-start round" style="--cutout-size: 22px; min-block-size: 7rem; justify-content: end"><input type="radio" name="cutout-plan" value="none"><span class="sd-cutout-mark sd-cutout-check" aria-hidden="true"></span><span class="sd-option-title">No cover</span><span class="sd-option-desc">One year only</span></label>
+</div>`,
+
   surfaces: () => `<div class="sd-cluster" style="--gap: 12px">
   <nav class="sd-nav" aria-label="Hover demo"><a href="#">Overview</a><a href="#">Activity</a><a href="#">Settings</a></nav>
   <button class="sd-btn">Hover me</button>

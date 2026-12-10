@@ -63,4 +63,5 @@
 @import "./components/interface.css";
 @import "./components/disabled.css";
 @import "./components/glow.css";
+@import "./components/cutout.css";
 @import "./components/contrast.css";

@@ -76,7 +76,8 @@ render it; feed levels through the `Decor` ref's `level()`.
    progress tracks, a slider and its thumb, charts. Small marks stay square too (`sd-dot`,
    `sd-status`, the presence square, the `sd-typing` squares). No radius of
    your own (`rounded-[7px]`, `border-radius: 12px`), and no circle or stadium
-   on anything else.
+   on anything else. The one cut into a part is `sd-cutout`, a corner cut away
+   around a mark, its curves set by the mark's size and the gap.
 2. **Tone, depth and space, not lines.** Regions are told apart by background steps
    (`--sd-tone-0` chrome, `-1` side panels, `-2` content, `-3` raised;
    `--sd-field-fill` for a field, chip or plain button), not by borders. Sets

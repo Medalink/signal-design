@@ -2035,6 +2035,57 @@
     align-content: start;
     gap: 12px;
   }
+  .demo-cutout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--sd-space-block) var(--sd-space-block);
+    align-items: start;
+  }
+  .demo-cutout-part {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 12px;
+    min-width: 0;
+  }
+  .demo-cutout-plans {
+    --min: 15rem;
+  }
+  .demo-cutout-plan {
+    --cutout-size: 24px;
+    min-block-size: 9.5rem;
+    justify-content: end;
+  }
+  .demo-cutout-price {
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline-end: 16px;
+    color: var(--sd-fg);
+    font-family: var(--sd-font-data);
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+  .demo-cutout-profile .sd-profile-head {
+    min-block-size: 48px;
+    padding-inline-start: 64px;
+  }
+  .demo-cutout-dialog .sd-dialog-head {
+    padding-inline-start: 56px;
+  }
+  .demo-cutout-card {
+    display: grid;
+    inline-size: 100%;
+    text-align: start;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .demo-cutout-corner {
+    display: grid;
+    place-items: center;
+    min-block-size: 7rem;
+    color: var(--sd-fg-muted);
+  }
   .demo-icons {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));

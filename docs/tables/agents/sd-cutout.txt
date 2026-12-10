@@ -1,0 +1,4 @@
+order: 796
+row: Cutout
+
+`class="sd-cutout" data-cutout="<corner> [round]"` on a part cuts its corner away around a child `<… class="sd-cutout-mark">` (a check, count, status dot, avatar or icon), with a gap all round. Corners `top-start` `top-end` `bottom-start` `bottom-end`; the cut is concentric with a square mark, or `round` for a round one. `--cutout-size`, `--cutout-gap`, `--cutout-width`/`--cutout-height`, `--cutout-inset` (negative hangs the mark past the edge), `--cutout-radius` (the mark's corner). `sd-cutout-check` shows the part's own pressed, checked or selected state. A child that paints its own fill from the cut corner takes `sd-cutout-fill`
