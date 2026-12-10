@@ -5,7 +5,6 @@
 @property --cutout-radius { syntax: "*"; inherits: false; }
 @property --cutout-inset { syntax: "*"; inherits: false; }
 @property --cutout-round { syntax: "*"; inherits: false; }
-@property --cutout-corner { syntax: "*"; inherits: false; }
 @property --cutout-border { syntax: "*"; inherits: false; }
 
 @layer components {
@@ -15,11 +14,12 @@
     --_cut-w: var(--cutout-width, var(--_cut-s));
     --_cut-h: var(--cutout-height, var(--_cut-s));
     --_cut-mr: var(--cutout-radius, var(--sd-radius-mark));
-    --_cut-C: var(--cutout-corner, 0px);
     --_cut-I: var(--cutout-inset, 0px);
     --_cut-F: var(--cutout-round, calc(var(--_cut-G) + var(--_cut-mr)));
     --_cut-b: var(--cutout-border, 0px);
     --_cut-o: 0px;
+    --_cut-e: 0px;
+    --_cut-far: 100vmax;
     --_cut-x0: 0%;
     --_cut-xs: 1;
     --_cut-y0: 0%;
@@ -27,8 +27,10 @@
     --_cut-cw: cw;
     --_cut-ccw: ccw;
   }
-  .sd-cutout::before {
+  .sd-cutout::before,
+  .sd-cutout::after {
     --_cut-o: var(--_cut-b);
+    --_cut-e: calc(var(--_cut-G) / 2);
   }
   :where(.sd-cutout:not(dialog, [popover])) {
     position: relative;
@@ -40,14 +42,8 @@
   .sd-cutout:where(.sd-option, .sd-btn, .sd-icon-btn, .sd-chip, .sd-pill, .sd-rail-tile, .sd-poll-option, .sd-flow-job, .sd-note, .sd-callout) {
     --_cut-b: var(--cutout-border, 1px);
   }
-  .sd-cutout:where(.sd-btn, .sd-icon-btn, .sd-chip, .sd-pill, .sd-seg, .sd-rail-tile, .sd-rail-item, .sd-toolbar-btn, .sd-flow-job, .sd-tooltip, .sd-composer, .sd-avatar) {
-    --_cut-C: var(--cutout-corner, var(--sd-radius-control));
-  }
-  .sd-cutout:where(.sd-badge, .sd-badge-count, .sd-count, .sd-kbd, kbd) {
-    --_cut-C: var(--cutout-corner, var(--sd-radius-mark));
-  }
   .sd-cutout[data-cutout~="round"] {
-    --_cut-F: var(--cutout-round, round(calc((var(--_cut-s) / 2 + var(--_cut-G)) * 2 / 3), 1px));
+    --_cut-F: var(--cutout-round, round(calc((var(--_cut-s) / 2 + var(--_cut-G)) * 0.41421), 1px));
     --_cut-I: var(--cutout-inset, round(calc((var(--_cut-s) / 2 + var(--_cut-G)) * 1.41421 - var(--_cut-s) / 2), 1px));
   }
   .sd-cutout[data-cutout~="out"]:not([data-cutout~="round"]) {
@@ -63,30 +59,27 @@
   .sd-cutout:dir(rtl):is([data-cutout~="top-end"], [data-cutout~="bottom-start"]) { --_cut-cw: cw; --_cut-ccw: ccw; }
 
   .sd-cutout,
-  .sd-cutout::before {
+  .sd-cutout::before,
+  .sd-cutout::after {
     --_cut-g: calc(var(--_cut-G) + var(--_cut-o));
     --_cut-i: calc(var(--_cut-I) - var(--_cut-o));
     --_cut-f: max(0px, var(--_cut-F) - var(--_cut-o));
-    --_cut-c: max(0px, var(--_cut-C) - var(--_cut-o));
 
-    --_cut-ax: calc(var(--_cut-x0) + var(--_cut-xs) * (100% - var(--_cut-c)));
-    --_cut-bx: calc(var(--_cut-x0) + var(--_cut-xs) * 100%);
-    --_cut-ex: calc(var(--_cut-x0) + var(--_cut-xs) * var(--_cut-c));
-    --_cut-fx: var(--_cut-x0);
-    --_cut-ay: var(--_cut-y0);
-    --_cut-by: calc(var(--_cut-y0) + var(--_cut-ys) * var(--_cut-c));
-    --_cut-cy: calc(var(--_cut-y0) + var(--_cut-ys) * (100% - var(--_cut-c)));
-    --_cut-dy: calc(var(--_cut-y0) + var(--_cut-ys) * 100%);
+    --_cut-ox: calc(var(--_cut-x0) - var(--_cut-xs) * var(--_cut-far));
+    --_cut-oy: calc(var(--_cut-y0) - var(--_cut-ys) * var(--_cut-far));
+    --_cut-px: calc(var(--_cut-x0) + var(--_cut-xs) * (100% + var(--_cut-far)));
+    --_cut-py: calc(var(--_cut-y0) + var(--_cut-ys) * (100% + var(--_cut-far)));
 
     --_cut-bxl: calc(var(--_cut-i) + var(--_cut-w) + var(--_cut-g));
     --_cut-byl: calc(var(--_cut-i) + var(--_cut-h) + var(--_cut-g));
     --_cut-rho: calc(var(--_cut-mr) + var(--_cut-g));
 
-    --_cut-body: from var(--_cut-t2x) var(--_cut-t2y),
-      line to var(--_cut-ax) var(--_cut-ay), arc to var(--_cut-bx) var(--_cut-by) of var(--_cut-c) var(--_cut-cw),
-      line to var(--_cut-bx) var(--_cut-cy), arc to var(--_cut-ax) var(--_cut-dy) of var(--_cut-c) var(--_cut-cw),
-      line to var(--_cut-ex) var(--_cut-dy), arc to var(--_cut-fx) var(--_cut-cy) of var(--_cut-c) var(--_cut-cw),
-      line to var(--_cut-t1x) var(--_cut-t1y), var(--_cut-arcs),
+    --_cut-keep: from var(--_cut-t1x) var(--_cut-t1y), var(--_cut-arcs),
+      line to var(--_cut-t2x) var(--_cut-oy),
+      line to var(--_cut-px) var(--_cut-oy),
+      line to var(--_cut-px) var(--_cut-py),
+      line to var(--_cut-ox) var(--_cut-py),
+      line to var(--_cut-ox) var(--_cut-t1y),
       close;
     --_cut-notch: from var(--_cut-x0) var(--_cut-y0),
       line to var(--_cut-t1x) var(--_cut-t1y), var(--_cut-arcs),
@@ -94,7 +87,8 @@
   }
 
   .sd-cutout:not([data-cutout~="round"]),
-  .sd-cutout:not([data-cutout~="round"])::before {
+  .sd-cutout:not([data-cutout~="round"])::before,
+  .sd-cutout:not([data-cutout~="round"])::after {
     --_cut-t1x: var(--_cut-x0);
     --_cut-t1y: calc(var(--_cut-y0) + var(--_cut-ys) * (var(--_cut-byl) + var(--_cut-f)));
     --_cut-u1x: calc(var(--_cut-x0) + var(--_cut-xs) * var(--_cut-f));
@@ -115,24 +109,26 @@
       line to var(--_cut-v1x) var(--_cut-v1y), arc to var(--_cut-v2x) var(--_cut-v2y) of var(--_cut-rho) var(--_cut-ccw),
       line to var(--_cut-u2x) var(--_cut-u2y), arc to var(--_cut-t2x) var(--_cut-t2y) of var(--_cut-f) var(--_cut-cw);
 
-    --_cut-ml: calc(var(--_cut-x0) + var(--_cut-xs) * var(--_cut-i));
+    --_cut-ml: calc(var(--_cut-x0) + var(--_cut-xs) * (var(--_cut-i) - var(--_cut-e)));
     --_cut-ml2: calc(var(--_cut-x0) + var(--_cut-xs) * (var(--_cut-i) + var(--_cut-mr)));
     --_cut-mr2: calc(var(--_cut-x0) + var(--_cut-xs) * (var(--_cut-i) + var(--_cut-w) - var(--_cut-mr)));
-    --_cut-mrx: calc(var(--_cut-x0) + var(--_cut-xs) * (var(--_cut-i) + var(--_cut-w)));
-    --_cut-mt: calc(var(--_cut-y0) + var(--_cut-ys) * var(--_cut-i));
+    --_cut-mrx: calc(var(--_cut-x0) + var(--_cut-xs) * (var(--_cut-i) + var(--_cut-w) + var(--_cut-e)));
+    --_cut-mt: calc(var(--_cut-y0) + var(--_cut-ys) * (var(--_cut-i) - var(--_cut-e)));
     --_cut-mt2: calc(var(--_cut-y0) + var(--_cut-ys) * (var(--_cut-i) + var(--_cut-mr)));
     --_cut-mb2: calc(var(--_cut-y0) + var(--_cut-ys) * (var(--_cut-i) + var(--_cut-h) - var(--_cut-mr)));
-    --_cut-mb: calc(var(--_cut-y0) + var(--_cut-ys) * (var(--_cut-i) + var(--_cut-h)));
+    --_cut-mb: calc(var(--_cut-y0) + var(--_cut-ys) * (var(--_cut-i) + var(--_cut-h) + var(--_cut-e)));
+    --_cut-me: calc(var(--_cut-mr) + var(--_cut-e));
     --_cut-mark: move to var(--_cut-ml2) var(--_cut-mt),
-      line to var(--_cut-mr2) var(--_cut-mt), arc to var(--_cut-mrx) var(--_cut-mt2) of var(--_cut-mr) var(--_cut-cw),
-      line to var(--_cut-mrx) var(--_cut-mb2), arc to var(--_cut-mr2) var(--_cut-mb) of var(--_cut-mr) var(--_cut-cw),
-      line to var(--_cut-ml2) var(--_cut-mb), arc to var(--_cut-ml) var(--_cut-mb2) of var(--_cut-mr) var(--_cut-cw),
-      line to var(--_cut-ml) var(--_cut-mt2), arc to var(--_cut-ml2) var(--_cut-mt) of var(--_cut-mr) var(--_cut-cw),
+      line to var(--_cut-mr2) var(--_cut-mt), arc to var(--_cut-mrx) var(--_cut-mt2) of var(--_cut-me) var(--_cut-cw),
+      line to var(--_cut-mrx) var(--_cut-mb2), arc to var(--_cut-mr2) var(--_cut-mb) of var(--_cut-me) var(--_cut-cw),
+      line to var(--_cut-ml2) var(--_cut-mb), arc to var(--_cut-ml) var(--_cut-mb2) of var(--_cut-me) var(--_cut-cw),
+      line to var(--_cut-ml) var(--_cut-mt2), arc to var(--_cut-ml2) var(--_cut-mt) of var(--_cut-me) var(--_cut-cw),
       close;
   }
 
   .sd-cutout[data-cutout~="round"],
-  .sd-cutout[data-cutout~="round"]::before {
+  .sd-cutout[data-cutout~="round"]::before,
+  .sd-cutout[data-cutout~="round"]::after {
     --_cut-R: calc(var(--_cut-s) / 2 + var(--_cut-g));
     --_cut-m: calc(var(--_cut-i) + var(--_cut-s) / 2);
     --_cut-hh: calc(sqrt(max(0, pow((var(--_cut-R) + var(--_cut-f)) / 1px, 2) - pow((var(--_cut-m) - var(--_cut-f)) / 1px, 2))) * 1px);
@@ -159,11 +155,20 @@
       arc to var(--_cut-p2x) var(--_cut-p2y) of var(--_cut-R) var(--_cut-ccw),
       arc to var(--_cut-t2x) var(--_cut-t2y) of var(--_cut-f) var(--_cut-cw);
 
-    --_cut-mark: move to calc(var(--_cut-x0) + var(--_cut-xs) * var(--_cut-i)) calc(var(--_cut-y0) + var(--_cut-ys) * var(--_cut-m)),
-      arc to calc(var(--_cut-x0) + var(--_cut-xs) * (var(--_cut-i) + var(--_cut-s))) calc(var(--_cut-y0) + var(--_cut-ys) * var(--_cut-m)) of calc(var(--_cut-s) / 2) cw,
-      arc to calc(var(--_cut-x0) + var(--_cut-xs) * var(--_cut-i)) calc(var(--_cut-y0) + var(--_cut-ys) * var(--_cut-m)) of calc(var(--_cut-s) / 2) cw,
+    --_cut-mark: move to calc(var(--_cut-x0) + var(--_cut-xs) * (var(--_cut-i) - var(--_cut-e))) calc(var(--_cut-y0) + var(--_cut-ys) * var(--_cut-m)),
+      arc to calc(var(--_cut-x0) + var(--_cut-xs) * (var(--_cut-i) + var(--_cut-s) + var(--_cut-e))) calc(var(--_cut-y0) + var(--_cut-ys) * var(--_cut-m)) of calc(var(--_cut-s) / 2 + var(--_cut-e)) cw,
+      arc to calc(var(--_cut-x0) + var(--_cut-xs) * (var(--_cut-i) - var(--_cut-e))) calc(var(--_cut-y0) + var(--_cut-ys) * var(--_cut-m)) of calc(var(--_cut-s) / 2 + var(--_cut-e)) cw,
       close;
   }
+
+  .sd-cutout {
+    clip-path: shape(nonzero var(--_cut-keep), var(--_cut-mark));
+  }
+  .sd-shot.sd-cutout > img,
+  .sd-avatar.sd-cutout > img {
+    border-radius: inherit;
+  }
+  .sd-cutout > .sd-cutout-mark:focus-visible { outline-offset: -2px; }
 
   .sd-cutout:where(.sd-btn:not(.sd-btn-icon), .sd-chip, .sd-pill):is([data-cutout~="top-end"], [data-cutout~="bottom-end"]) {
     padding-inline-end: calc(var(--_cut-clear) + 2 * var(--_cut-G) - var(--_cut-b));
@@ -175,61 +180,38 @@
   .sd-option.sd-cutout::after {
     content: none;
   }
-  .sd-cutout:not(dialog, [popover]) > :is(.sd-link-card-thumb, .sd-cutout-fill):not(.sd-cutout-mark),
-  .sd-shot.sd-cutout > img,
-  .sd-avatar.sd-cutout > img,
-  .sd-code.sd-cutout > pre {
-    clip-path: shape(var(--_cut-body));
+  .sd-cutout:where(.sd-option, .sd-btn, .sd-icon-btn, .sd-chip, .sd-pill, .sd-note, .sd-callout):not(.sd-glow)::before,
+  .sd-poll-option.sd-cutout:not(.sd-glow)::after {
+    content: "";
+    position: absolute;
+    inset: auto;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: auto;
+    box-sizing: border-box;
+    inline-size: calc(var(--cutout-reach) + 2px);
+    block-size: calc(var(--cutout-reach-block) + 2px);
+    border: inherit;
+    border-style: solid;
+    border-width: calc(var(--cutout-reach-block) / 2 + 1px) calc(var(--cutout-reach) / 2 + 1px);
+    border-radius: 0;
+    background: none;
+    opacity: 1;
+    transform: none;
+    clip-path: shape(evenodd var(--_cut-notch), var(--_cut-mark));
+    pointer-events: none;
+    transition: none;
   }
-  @supports (border-shape: shape(from 0 0, line to 1px 0, close)) {
-    .sd-cutout:not(dialog, [popover]) { border-shape: shape(var(--_cut-body)); }
-    .sd-option.sd-cutout::before {
-      content: none;
-    }
-    .sd-cutout:is(.sd-host, .sd-preview, .sd-composer) {
-      border-color: transparent;
-      background-image: linear-gradient(var(--_cut-edge) 0 0);
-      background-repeat: no-repeat;
-      background-origin: border-box;
-      background-position: var(--_cut-edge-at, top);
-      background-size: 100% var(--_cut-edge-w, 2px);
-    }
-    .sd-host.sd-cutout { --_cut-edge: var(--_host-edge, transparent); }
-    .sd-preview.sd-cutout { --_cut-edge: var(--tone, var(--sd-line-strong)); }
-    .sd-composer.sd-cutout {
-      --_cut-edge: var(--sd-field-edge, var(--sd-line-control));
-      --_cut-edge-at: bottom;
-      --_cut-edge-w: 1px;
-    }
-    .sd-shell-dock > .sd-composer.sd-cutout { --_cut-edge: transparent; }
+  .sd-cutout:where(.sd-option, .sd-btn, .sd-icon-btn, .sd-chip, .sd-pill, .sd-note, .sd-callout):not(.sd-glow):is([data-cutout~="top-end"], [data-cutout~="bottom-end"])::before,
+  .sd-poll-option.sd-cutout:not(.sd-glow):is([data-cutout~="top-end"], [data-cutout~="bottom-end"])::after {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
   }
-  @supports not (border-shape: shape(from 0 0, line to 1px 0, close)) {
-    .sd-cutout { clip-path: shape(nonzero var(--_cut-body), var(--_cut-mark)); }
-    .sd-cutout:is(:focus-visible, :has(> input:focus-visible)),
-    .sd-cutout > .sd-cutout-mark:focus-visible { outline-offset: -2px; }
-
-    .sd-option.sd-cutout::before {
-      inset: auto;
-      inset-block-start: 0;
-      inset-inline-start: 0;
-      inline-size: calc(var(--cutout-reach) + 2px);
-      block-size: calc(var(--cutout-reach-block) + 2px);
-      border: 0;
-      background: var(--sd-accent);
-      clip-path: shape(evenodd var(--_cut-notch), var(--_cut-mark));
-    }
-    .sd-option.sd-cutout:is([data-cutout~="top-end"], [data-cutout~="bottom-end"])::before {
-      inset-inline-start: auto;
-      inset-inline-end: 0;
-    }
-    .sd-option.sd-cutout:is([data-cutout~="bottom-start"], [data-cutout~="bottom-end"])::before {
-      inset-block-start: auto;
-      inset-block-end: 0;
-    }
+  .sd-cutout:where(.sd-option, .sd-btn, .sd-icon-btn, .sd-chip, .sd-pill, .sd-note, .sd-callout):not(.sd-glow):is([data-cutout~="bottom-start"], [data-cutout~="bottom-end"])::before,
+  .sd-poll-option.sd-cutout:not(.sd-glow):is([data-cutout~="bottom-start"], [data-cutout~="bottom-end"])::after {
+    inset-block-start: auto;
+    inset-block-end: 0;
   }
-  .sd-cutout:is(dialog, [popover]) { clip-path: shape(nonzero var(--_cut-body), var(--_cut-mark)); }
-  .sd-cutout:is(dialog, [popover]):is(:focus-visible, :has(> input:focus-visible)),
-  .sd-cutout:is(dialog, [popover]) > .sd-cutout-mark:focus-visible { outline-offset: -2px; }
 
   .sd-cutout > .sd-cutout-mark {
     position: absolute;
