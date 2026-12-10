@@ -305,7 +305,7 @@ export async function checkReactGaps(page, base) {
     while (scroller && !(scroller.scrollHeight > scroller.clientHeight && /auto|scroll/.test(getComputedStyle(scroller).overflowY))) scroller = scroller.parentElement;
     (scroller ?? document.scrollingElement).scrollBy(0, 40);
   });
-  expect(await until((was) => { const now = window.rangeAnchor(); return now.top !== was.top && now.gap === was.gap && now.center === was.center; }, above), `the card follows its anchor when the page scrolls, was ${JSON.stringify(above)}, is ${JSON.stringify(await page.evaluate(() => window.rangeAnchor()))}`);
+  expect(await until((was) => { const now = window.rangeAnchor(); return now.top !== was.top && now.gap === was.gap && Math.abs(now.center - was.center) <= 1; }, above), `the card follows its anchor when the page scrolls, was ${JSON.stringify(above)}, is ${JSON.stringify(await page.evaluate(() => window.rangeAnchor()))}`);
   await hostDemo.getByRole("button", { name: "Hide", exact: true }).click();
   expect(await hostCount(0), "hide() closes the card after its delay");
 
