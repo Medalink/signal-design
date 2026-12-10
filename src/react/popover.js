@@ -47,6 +47,7 @@ export function PopoverContent({ side = "bottom", align = "start", pad, initialF
   const { id, isOpen, setOpen, trigger, opener } = usePopover();
   const node = useRef(null);
   const shown = useRef(false);
+  const unreportedToggle = useRef(false);
   const target = useRef(anchor);
   target.current = anchor;
   const [, rerender] = useReducer((n) => n + 1, 0);
@@ -54,6 +55,7 @@ export function PopoverContent({ side = "bottom", align = "start", pad, initialF
 
   // Run after every render: a parent that refuses a change gets the DOM put back.
   useEffect(() => {
+    if (unreportedToggle.current) return;
     if (isOpen && !shown.current) {
       node.current.showPopover();
       // Placed and shown now, not when the toggle event arrives: a pointer released in between would miss it and light dismiss it.
@@ -89,12 +91,14 @@ export function PopoverContent({ side = "bottom", align = "start", pad, initialF
       onBeforeToggle: (event) => {
         onBeforeToggle?.(event);
         shown.current = event.newState === "open";
+        unreportedToggle.current = !event.defaultPrevented;
         // Hidden until placed, so it never flashes in the wrong spot.
         if (shown.current) event.currentTarget.style.visibility = "hidden";
         if (shown.current && !trigger.current) opener.current = event.currentTarget.ownerDocument.activeElement;
       },
       onToggle: (event) => {
         onToggle?.(event);
+        unreportedToggle.current = false;
         const open = event.newState === "open";
         if (open) {
           position();
