@@ -2068,6 +2068,23 @@
    "html": "<div class=\"grid gap-4\">\n  <div class=\"sd-machine-chain\" aria-label=\"Planned steps\">\n    <span>red on main</span><span>rerun since green</span><span>revert the culprit</span><span>reopen its task</span>\n  </div>\n  <div class=\"sd-machine-chain\" aria-label=\"Steps of a run\">\n    <span data-status=\"done\">merge</span><span data-status=\"done\">compile</span><span data-status=\"running\">fmt</span><span>guard</span><span>push</span>\n  </div>\n  <div class=\"sd-machine-chain\" data-chart-theme=\"spectrum\" aria-label=\"Checks after the push\">\n    <span data-status=\"done\">docs</span><span data-status=\"done\">clippy</span><span data-status=\"failed\">tests</span><span data-status=\"running\">static</span>\n  </div>\n</div>"
   },
   {
+   "id": "net-weights",
+   "section": "Data",
+   "title": "Network of weights",
+   "classes": [
+    "sd-actions",
+    "sd-btn",
+    "sd-btn-ghost",
+    "sd-btn-sm",
+    "sd-net",
+    "sd-net-ends"
+   ],
+   "attributes": [],
+   "usage": "sd-net + mountNet(root, { layers, seed, weights }) · pass() lights the layers first to last · set() draws again · sd-net-ends for a caption under the first and last layer · --h caps the height",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<div class=\"sd-net\" id=\"demo-net\" role=\"img\" aria-label=\"A network of four layers: 4 inputs, two layers of 6 units and 3 outputs, joined by 78 weights. A heavier line is a larger weight and a dashed line a negative one.\" style=\"max-inline-size: 36rem\">\n  <div class=\"sd-net-ends\"><span>Inputs</span><span>Outputs</span></div>\n</div>\n\n<div class=\"sd-actions\"><button class=\"sd-btn sd-btn-sm\" type=\"button\" id=\"demo-net-pass\">Run a value through</button><button class=\"sd-btn sd-btn-sm sd-btn-ghost\" type=\"button\" id=\"demo-net-seed\">Other weights</button></div>"
+  },
+  {
    "id": "globe-plain",
    "section": "Data",
    "title": "Land and graticule",
