@@ -511,6 +511,21 @@ init();</code></pre>
   <div class="sd-weighted" role="img" aria-label="41,200 of 80,000 words drafted"><i data-state="drafted" style="--weight: 30000"></i><i data-state="current" style="--weight: 11200"></i><i data-state="planned" style="--weight: 18800"></i><i data-state="open" style="--weight: 20000"></i></div>
 </div>`,
 
+  "token-strip": () => `<p class="sd-token-strip"><span class="sd-token" data-id="791">The</span><span class="sd-token" data-id="4059"> sky</span><span class="sd-token" data-id="374"> is</span><span class="sd-token" data-id="6437" data-state="next"> blue</span></p>`,
+
+  deck: () => `<section class="sd-deck" data-sd-deck aria-label="Release review slides" style="--deck-h: 11rem">
+  <div class="sd-deck-slides" tabindex="0" role="group" aria-label="Slides">
+    <section class="sd-slide" id="one" aria-labelledby="one-h"><h6 class="sd-title" id="one-h">Release 4.2</h6><p class="sd-muted">14 changes, no rollbacks.</p></section>
+    <section class="sd-slide" id="two" aria-labelledby="two-h"><h6 class="sd-title" id="two-h">What is next</h6><p class="sd-muted">Move the export job to the queue.</p></section>
+  </div>
+  <footer class="sd-deck-bar">
+    <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" data-sd-deck-go="prev" aria-label="Previous slide">${icon("chevron-left")}</button>
+    <span class="sd-deck-count" data-sd-deck-count></span>
+    <div class="sd-progress" role="progressbar" aria-label="Slides"></div>
+    <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" data-sd-deck-go="next" aria-label="Next slide">${icon("chevron-right")}</button>
+  </footer>
+</section>`,
+
   checklist: () => `<section class="sd-checklist" aria-labelledby="checks-h">
   <h6 class="sd-checklist-head" id="checks-h">Release checks</h6>
   <ul><li data-status="done"><i></i><b>Build</b><span>41s</span></li><li data-status="running" style="--value: 60"><i></i><b>Tests</b><span>60%</span></li><li data-status="queued"><i></i><b>Deploy</b><span>Queued</span></li></ul>
