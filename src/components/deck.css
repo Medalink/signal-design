@@ -6,8 +6,8 @@
    * state. deck.js reads it and writes aria-current, the count and the bar.
    *
    *   <section class="sd-deck" data-sd-deck="page" aria-label="Quarterly review">
-   *     <div class="sd-deck-slides" tabindex="0" role="group" aria-label="Slides">
-   *       <section class="sd-slide" id="plan" aria-labelledby="plan-h">
+   *     <div class="sd-deck-slides">
+   *       <section class="sd-slide" id="plan" aria-labelledby="plan-h" tabindex="0">
    *         <h2 class="sd-display" id="plan-h">The plan</h2>
    *       </section>
    *     </div>
@@ -26,7 +26,7 @@
   .sd-deck {
     --deck-gutter: 24px;
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
     block-size: var(--deck-h, 100dvh);
     min-inline-size: 0;
     background: var(--sd-tone-2);
@@ -46,10 +46,11 @@
   .sd-deck-slides::-webkit-scrollbar {
     display: none;
   }
-  .sd-deck-slides:focus-visible {
+  .sd-slide:focus-visible {
     outline-offset: -2px;
   }
   .sd-slide {
+    position: relative;
     flex: 0 0 100%;
     display: grid;
     align-content: safe center;
@@ -79,9 +80,10 @@
   }
   .sd-deck-bar > .sd-progress {
     flex: 1;
-    min-inline-size: 2rem;
+    min-inline-size: 6rem;
   }
   .sd-deck-title {
+    min-inline-size: 0;
     overflow: hidden;
     color: var(--sd-fg);
     font-weight: var(--font-weight-medium);

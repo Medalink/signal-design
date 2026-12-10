@@ -10,7 +10,7 @@ export default {
     "Steps of a form: use <code>sd-steps</code> (see Combobox and tags).",
     "Tabs of one view: use <code>sd-tabs</code> (see Bars and tabs)."
   ],
-  usage: "&lt;section class=\"sd-deck\" data-sd-deck=\"page\" aria-label=\"Release review\"&gt;\n  &lt;div class=\"sd-deck-slides\" tabindex=\"0\" role=\"group\" aria-label=\"Slides\"&gt;\n    &lt;section class=\"sd-slide\" id=\"shipped\" aria-labelledby=\"shipped-h\"&gt;\n      &lt;h2 class=\"sd-display\" id=\"shipped-h\"&gt;What shipped&lt;/h2&gt;\n    &lt;/section&gt;\n  &lt;/div&gt;\n  &lt;footer class=\"sd-deck-bar\"&gt;\n    &lt;button class=\"sd-btn sd-btn-ghost sd-btn-icon\" type=\"button\" data-sd-deck-go=\"prev\" aria-label=\"Previous slide\"&gt;…&lt;/button&gt;\n    &lt;span class=\"sd-deck-count\" data-sd-deck-count&gt;&lt;/span&gt;\n    &lt;div class=\"sd-progress\" role=\"progressbar\" aria-label=\"Slides\"&gt;&lt;/div&gt;\n    &lt;button class=\"sd-btn sd-btn-ghost sd-btn-icon\" type=\"button\" data-sd-deck-go=\"next\" aria-label=\"Next slide\"&gt;…&lt;/button&gt;\n  &lt;/footer&gt;\n&lt;/section&gt;",
+  usage: "&lt;section class=\"sd-deck\" data-sd-deck=\"page\" aria-label=\"Release review\"&gt;\n  &lt;div class=\"sd-deck-slides\"&gt;\n    &lt;section class=\"sd-slide\" id=\"shipped\" aria-labelledby=\"shipped-h\" tabindex=\"0\"&gt;\n      &lt;h2 class=\"sd-display\" id=\"shipped-h\"&gt;What shipped&lt;/h2&gt;\n    &lt;/section&gt;\n  &lt;/div&gt;\n  &lt;footer class=\"sd-deck-bar\"&gt;\n    &lt;button class=\"sd-btn sd-btn-ghost sd-btn-icon\" type=\"button\" data-sd-deck-go=\"prev\" aria-label=\"Previous slide\"&gt;…&lt;/button&gt;\n    &lt;span class=\"sd-deck-count\" data-sd-deck-count&gt;&lt;/span&gt;\n    &lt;div class=\"sd-progress\" role=\"progressbar\" aria-label=\"Slides\"&gt;&lt;/div&gt;\n    &lt;button class=\"sd-btn sd-btn-ghost sd-btn-icon\" type=\"button\" data-sd-deck-go=\"next\" aria-label=\"Next slide\"&gt;…&lt;/button&gt;\n  &lt;/footer&gt;\n&lt;/section&gt;",
   api: [
     {
       "name": "sd-deck",
@@ -30,7 +30,7 @@ export default {
     {
       "name": "sd-slide",
       "type": "class",
-      "desc": "One slide. Its content is centered, held to <code>--deck-measure</code> and scrolls down when it is taller than the deck."
+      "desc": "One slide. Its content is centered, held to <code>--deck-measure</code> and scrolls down when it is taller than the deck. It holds its positioned content, so a visually hidden label inside it does not widen the page."
     },
     {
       "name": "aria-current=\"true\"",
@@ -45,7 +45,7 @@ export default {
     {
       "name": "data-sd-deck-go=\"first|prev|next|last\"",
       "type": "attribute",
-      "desc": "A button that moves the deck. It is disabled at the end it points to. Outside the deck, name the deck with <code>aria-controls</code>."
+      "desc": "A button that moves the deck. It is disabled at the end it points to. Outside the deck, give it <code>aria-controls</code> with the deck's <code>id</code>; a count or a full screen button outside the deck takes the same."
     },
     {
       "name": "data-sd-deck-count",
@@ -66,7 +66,7 @@ export default {
     {
       "name": "goToSlide(deck, to)",
       "type": "function",
-      "desc": "Shows a slide: its place from 0, its element or id, or <code>\"first\"</code>, <code>\"prev\"</code>, <code>\"next\"</code>, <code>\"last\"</code>."
+      "desc": "Shows a slide: its place from 0, its element or id, or <code>\"first\"</code>, <code>\"prev\"</code>, <code>\"next\"</code>, <code>\"last\"</code>. Those four words are steps even when a slide has one as its id; pass that slide's element instead."
     },
     {
       "name": "initDeck()",
@@ -80,15 +80,18 @@ export default {
     }
   ],
   keyboard: [
-    ["→ or Page Down or Space", "Next slide"],
-    ["← or Page Up or Shift Space", "Previous slide"],
+    ["→", "Next slide (the previous one in a right-to-left deck)"],
+    ["←", "Previous slide (the next one in a right-to-left deck)"],
+    ["Page Down or Space", "Scrolls a slide taller than the deck, then the next slide"],
+    ["Page Up or Shift Space", "Scrolls a slide taller than the deck back, then the previous slide"],
     ["Home / End", "First and last slide"]
   ],
   a11y: [
     "Name the deck with <code>aria-label</code> and each slide with <code>aria-labelledby</code> pointing at its heading. The deck's name must differ from every slide's.",
-    "The strip scrolls, so give it <code>tabindex=\"0\"</code>, <code>role=\"group\"</code> and an <code>aria-label</code>: the keys then work from it with no button focused.",
+    "Give each slide <code>tabindex=\"0\"</code>: a slide taller than the deck scrolls, and the keyboard reaches it that way. When the deck moves and the focus was in the slide that left, the focus goes to the slide that arrived.",
     "Every slide stays in the page, so a screen reader reads the deck as one document and Tab walks into the next slide, which scrolls into view.",
-    "The keys are left alone inside a field, a menu, a tab list, a slider and an open dialog, and Space still presses a focused button.",
+    "The keys are left alone inside a field, a menu, a list box, a tab list, a tree, a grid, a radio group, a slider, a popover and a dialog that does not hold the deck. Space still presses a focused button or follows a focused link, and a focused part that scrolls sideways inside a slide keeps the arrow keys.",
+    "A page holds one <code>data-sd-deck=\"page\"</code>. Its address names the slide in view; an address that names something inside a slide opens that slide and is kept.",
     "The progress bar reads \"Slide 3 of 17\" (label <code>deck.slide</code>)."
   ],
   motion: [

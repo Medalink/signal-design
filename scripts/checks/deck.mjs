@@ -46,6 +46,23 @@ export default async function checkDeck(page, where, fail) {
   await page.evaluate(() => document.querySelector("#demo-deck .sd-deck-slides").scrollTo({ left: 99999, behavior: "instant" }));
   await expect("a scroll of the strip", { current: "demo-deck-next", count: "3 / 3", valuetext: "Slide 3 of 3" });
 
+  await page.evaluate(() => document.getElementById("demo-deck-next").focus());
+  await page.keyboard.press("ArrowLeft");
+  await expect("ArrowLeft from a focused slide", { current: "demo-deck-shipped", inView: "demo-deck-shipped" });
+  const focusedSlide = await page.evaluate(() => document.activeElement?.id);
+  if (focusedSlide !== "demo-deck-shipped") fail(`${where} deck`, `the focus stayed on ${JSON.stringify(focusedSlide)} when its slide left`);
+  await page.keyboard.press("End");
+
+  const widened = await page.evaluate(() => {
+    const before = document.scrollingElement.scrollWidth;
+    const label = Object.assign(document.createElement("span"), { className: "sd-sr-only", textContent: "Hidden label" });
+    document.getElementById("demo-deck-next").append(label);
+    const after = document.scrollingElement.scrollWidth;
+    label.remove();
+    return after - before;
+  });
+  if (widened !== 0) fail(`${where} deck`, `a visually hidden label in a slide widened the page by ${widened}px`);
+
   await page.evaluate(() => document.activeElement?.blur());
   await page.keyboard.press("ArrowLeft");
   await expect("a key with the focus outside a deck that is not the page's", { current: "demo-deck-next" });

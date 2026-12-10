@@ -516,9 +516,9 @@ init();</code></pre>
   "token-strip": () => `<p class="sd-token-strip"><span class="sd-token" data-id="791">The</span><span class="sd-token" data-id="4059"> sky</span><span class="sd-token" data-id="374"> is</span><span class="sd-token" data-id="6437" data-state="next"> blue</span></p>`,
 
   deck: () => `<section class="sd-deck" data-sd-deck aria-label="Release review slides" style="--deck-h: 11rem">
-  <div class="sd-deck-slides" tabindex="0" role="group" aria-label="Slides">
-    <section class="sd-slide" id="one" aria-labelledby="one-h"><h6 class="sd-title" id="one-h">Release 4.2</h6><p class="sd-muted">14 changes, no rollbacks.</p></section>
-    <section class="sd-slide" id="two" aria-labelledby="two-h"><h6 class="sd-title" id="two-h">What is next</h6><p class="sd-muted">Move the export job to the queue.</p></section>
+  <div class="sd-deck-slides">
+    <section class="sd-slide" id="one" aria-labelledby="one-h" tabindex="0"><h6 class="sd-title" id="one-h">Release 4.2</h6><p class="sd-muted">14 changes, no rollbacks.</p></section>
+    <section class="sd-slide" id="two" aria-labelledby="two-h" tabindex="0"><h6 class="sd-title" id="two-h">What is next</h6><p class="sd-muted">Move the export job to the queue.</p></section>
   </div>
   <footer class="sd-deck-bar">
     <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" data-sd-deck-go="prev" aria-label="Previous slide">${icon("chevron-left")}</button>

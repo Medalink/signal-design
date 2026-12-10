@@ -143,7 +143,10 @@ export interface JsonMount {
 export function mountJson(root: HTMLElement, data: unknown, options?: JsonOptions): JsonMount;
 
 /* Slide deck */
-/** A place in a deck: a slide's index from 0, its element or id, or a step from the slide in view. */
+/**
+ * A place in a deck: a slide's index from 0, its element or id, or a step from the slide in
+ * view. The four step words are steps even when a slide has one as its id; pass its element.
+ */
 export type DeckTarget = number | string | Element | "first" | "prev" | "next" | "last";
 /** `detail` of `sd:deck`, fired on the deck when another slide comes into view. */
 export interface DeckState {
@@ -154,9 +157,10 @@ export interface DeckState {
 }
 /**
  * Bring every `[data-sd-deck]`'s count, progress bar and buttons in line with the slide in
- * view, and open the slide the address names on a `data-sd-deck="page"` deck. `init()` calls
- * it; call it again after adding a deck or slides. It writes `aria-current` on the slide in
- * view and nothing else on the slides, so a framework can render them.
+ * view, and on a `data-sd-deck="page"` deck (one per page) open the slide the address names,
+ * or the slide that holds the element it names. `init()` calls it; call it again after adding
+ * a deck or slides. It writes `aria-current` on the slide in view and nothing else on the
+ * slides, so a framework can render them.
  */
 export function initDeck(): void;
 /** Show a slide of `deck` (the `[data-sd-deck]` element). An unknown target does nothing. */

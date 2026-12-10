@@ -3,14 +3,17 @@
  * (see deck.css). The strip's scroll position is the deck's only state: this
  * module reads it and writes aria-current on the slide in view, the count,
  * the progress bar, the ends of the previous and next buttons, and, for
- * data-sd-deck="page", the slide's id into the address.
+ * data-sd-deck="page", the slide's id into the address. A slide with
+ * tabindex="0" can be scrolled from the keyboard, and the focus moves with
+ * the deck when it was inside the slide that left.
  *
  *   data-sd-deck-go="first|prev|next|last"  a button that moves the deck
  *   data-sd-deck-count                      text "3 / 17"
  *   data-sd-deck-full                       a button that toggles full screen
  *
  * A control outside the deck names it with aria-controls. Keys move the deck
- * the focus is in; data-sd-deck="page" also takes them from anywhere on the page.
+ * the focus is in; data-sd-deck="page" also takes them from anywhere on the
+ * page, so a page holds one such deck.
  */
 import { getLabel } from "./labels.js";
 
@@ -22,15 +25,16 @@ const STEPS = {
 };
 
 const KEYS = {
-  ArrowRight: "next",
-  ArrowLeft: "prev",
-  PageDown: "next",
-  PageUp: "prev",
-  Home: "first",
-  End: "last",
-  " ": "next",
+  ArrowRight: { step: "next", axis: "x" },
+  ArrowLeft: { step: "prev", axis: "x" },
+  PageDown: { step: "next", axis: "y", page: 1 },
+  PageUp: { step: "prev", axis: "y", page: -1 },
+  " ": { step: "next", axis: "y", page: 1 },
+  "shift+ ": { step: "prev", axis: "y", page: -1 },
+  Home: { step: "first" },
+  End: { step: "last" },
 };
-const MIRRORED = { ArrowRight: "prev", ArrowLeft: "next" };
+const MIRRORED = { next: "prev", prev: "next" };
 
 const USES_KEYS =
   'input, textarea, select, [contenteditable]:not([contenteditable="false"]), dialog, [popover], [role="slider"], [role="tablist"], [role="menu"], [role="listbox"], [role="tree"], [role="grid"], [role="radiogroup"], [data-sd-globe]';
@@ -39,6 +43,13 @@ const PRESSED_BY_SPACE = 'button, a[href], summary, [role="button"], [role="swit
 const stripOf = (deck) => deck.querySelector(":scope > .sd-deck-slides");
 const slidesOf = (deck) => [...(stripOf(deck)?.children ?? [])].filter((child) => child.classList.contains("sd-slide"));
 const deckOf = (control) => control.closest("[data-sd-deck]") ?? document.getElementById(control.getAttribute("aria-controls") ?? "");
+
+function controlsOf(deck, selector) {
+  const inside = [...deck.querySelectorAll(selector)];
+  if (!deck.id) return inside;
+  const named = document.querySelectorAll(`${selector}[aria-controls="${CSS.escape(deck.id)}"]`);
+  return [...inside, ...[...named].filter((control) => !deck.contains(control))];
+}
 
 function indexIn(deck, count) {
   const strip = stripOf(deck);
@@ -51,13 +62,27 @@ function attribute(element, name, value) {
   else if (element.getAttribute(name) !== value) element.setAttribute(name, value);
 }
 
-function setEnd(button, atEnd, deck) {
-  if (button.disabled === atEnd) return;
-  if (atEnd && button === document.activeElement) {
-    const back = button.dataset.sdDeckGo === "next" || button.dataset.sdDeckGo === "last" ? "prev" : "next";
-    deck.querySelector(`[data-sd-deck-go="${back}"]`)?.focus();
+function addressTarget() {
+  if (location.hash.length < 2) return null;
+  const raw = location.hash.slice(1);
+  try {
+    return document.getElementById(decodeURIComponent(raw));
+  } catch {
+    return document.getElementById(raw);
   }
-  button.disabled = atEnd;
+}
+
+function syncEnds(deck, slides, index) {
+  const buttons = controlsOf(deck, "button[data-sd-deck-go]").map((button) => {
+    const to = STEPS[button.dataset.sdDeckGo]?.(index, slides.length);
+    return { button, atEnd: to === undefined ? button.disabled : to === index || to < 0 || to >= slides.length };
+  });
+  for (const { button, atEnd } of buttons) if (!atEnd) button.disabled = false;
+  for (const { button, atEnd } of buttons) {
+    if (!atEnd || button.disabled) continue;
+    if (button === document.activeElement) (buttons.find((other) => !other.atEnd)?.button ?? slides[index]).focus({ preventScroll: true });
+    button.disabled = true;
+  }
 }
 
 function sync(deck) {
@@ -67,10 +92,10 @@ function sync(deck) {
   const slide = slides[index];
   const at = String(index + 1);
   const count = String(slides.length);
-  const moved = slide.getAttribute("aria-current") !== "true";
+  const before = slides.find((other) => other.getAttribute("aria-current") === "true");
   for (const other of slides) attribute(other, "aria-current", other === slide ? "true" : null);
 
-  for (const label of deck.querySelectorAll("[data-sd-deck-count]")) {
+  for (const label of controlsOf(deck, "[data-sd-deck-count]")) {
     const text = getLabel("deck.count", { at, count });
     if (label.textContent !== text) label.textContent = text;
   }
@@ -82,25 +107,31 @@ function sync(deck) {
     const value = String((100 * (index + 1)) / slides.length);
     if (bar.style.getPropertyValue("--value") !== value) bar.style.setProperty("--value", value);
   }
-  for (const button of deck.querySelectorAll("button[data-sd-deck-go]")) {
-    const to = STEPS[button.dataset.sdDeckGo]?.(index, slides.length);
-    if (to !== undefined) setEnd(button, to === index || to < 0 || to >= slides.length, deck);
-  }
+  syncEnds(deck, slides, index);
 
-  if (!moved) return;
-  if (deck.dataset.sdDeck === "page" && slide.id && location.hash !== `#${slide.id}`) history.replaceState(history.state, "", `#${slide.id}`);
+  if (before === slide) return;
+  if (before && deck.dataset.sdDeck === "page" && slide.id && !slide.contains(addressTarget())) {
+    history.replaceState(history.state, "", `#${encodeURIComponent(slide.id)}`);
+  }
   deck.dispatchEvent(new CustomEvent("sd:deck", { bubbles: true, detail: { index, count: slides.length, slide } }));
 }
 
-/** Show a slide: its place from 0, its element or id, or "first", "prev", "next" or "last". */
+/**
+ * Show a slide: its place from 0, its element, its id, or "first", "prev",
+ * "next" or "last". Those four words are steps even when a slide has one as
+ * its id; pass that slide's element instead.
+ */
 export function goToSlide(deck, to) {
   const strip = stripOf(deck);
   const slides = slidesOf(deck);
   if (!strip || !slides.length) return;
   const at = indexIn(deck, slides.length);
-  const index = typeof to === "number" ? to : STEPS[to] ? STEPS[to](at, slides.length) : slides.indexOf(typeof to === "string" ? document.getElementById(to) : to);
+  const step = typeof to === "string" && Object.hasOwn(STEPS, to) ? STEPS[to] : null;
+  const index = typeof to === "number" ? to : step ? step(at, slides.length) : slides.indexOf(typeof to === "string" ? document.getElementById(to) : to);
   if (!Number.isInteger(index) || index < 0 || index >= slides.length) return;
+  const focused = document.activeElement?.closest(".sd-slide");
   strip.scrollTo({ left: slides[index].offsetLeft - slides[0].offsetLeft, behavior: "instant" });
+  if (focused && focused !== slides[index] && strip.contains(focused)) slides[index].focus({ preventScroll: true });
   sync(deck);
 }
 
@@ -118,17 +149,43 @@ function onClick(event) {
   else deck.requestFullscreen?.().catch(() => {});
 }
 
+function scrolls(element, axis) {
+  const style = getComputedStyle(element);
+  if (axis === "x") return element.scrollWidth > element.clientWidth + 1 && /auto|scroll/.test(style.overflowX);
+  return element.scrollHeight > element.clientHeight + 1 && /auto|scroll/.test(style.overflowY);
+}
+
+function scrollerBetween(target, slide, axis) {
+  for (let element = target; element && element !== slide; element = element.parentElement) {
+    if (scrolls(element, axis)) return true;
+  }
+  return false;
+}
+
+function hasRoomToPage(slide, page) {
+  if (!scrolls(slide, "y")) return false;
+  return page > 0 ? slide.scrollTop + slide.clientHeight < slide.scrollHeight - 1 : slide.scrollTop > 0;
+}
+
 function onKeydown(event) {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  const key = KEYS[event.shiftKey && event.key === " " ? "shift+ " : event.key];
+  if (!key) return;
   const target = event.target instanceof Element ? event.target : null;
   const deck = target?.closest("[data-sd-deck]") ?? document.querySelector('[data-sd-deck="page"]');
-  if (!deck || target?.closest(USES_KEYS)) return;
+  if (!deck) return;
+  const owner = target?.closest(USES_KEYS);
+  if (owner && !owner.contains(deck)) return;
   if (event.key === " " && target?.closest(PRESSED_BY_SPACE)) return;
-  const mirrored = getComputedStyle(deck).direction === "rtl" ? MIRRORED[event.key] : undefined;
-  const step = event.key === " " && event.shiftKey ? "prev" : (mirrored ?? KEYS[event.key]);
-  if (!step) return;
+
+  const slides = slidesOf(deck);
+  if (!slides.length) return;
+  const slide = slides[indexIn(deck, slides.length)];
+  if (key.axis && target && slide.contains(target) && scrollerBetween(target, slide, key.axis)) return;
   event.preventDefault();
-  goToSlide(deck, step);
+  if (key.page && hasRoomToPage(slide, key.page)) return slide.scrollBy({ top: key.page * slide.clientHeight * 0.9 });
+  const mirrored = key.axis === "x" && getComputedStyle(deck).direction === "rtl";
+  goToSlide(deck, mirrored ? MIRRORED[key.step] : key.step);
 }
 
 function onScroll(event) {
@@ -136,19 +193,22 @@ function onScroll(event) {
   if (strip instanceof Element && strip.matches("[data-sd-deck] > .sd-deck-slides")) sync(strip.parentElement);
 }
 
-function onFullscreenChange() {
-  for (const button of document.querySelectorAll("[data-sd-deck-full]")) {
-    const deck = deckOf(button);
-    if (deck) attribute(button, "aria-pressed", String(document.fullscreenElement === deck));
+function syncFullButtons(deck) {
+  for (const button of controlsOf(deck, "[data-sd-deck-full]")) {
+    if (!document.fullscreenEnabled) button.hidden = true;
+    else attribute(button, "aria-pressed", String(document.fullscreenElement === deck));
   }
 }
+
+const everyDeck = (run) => document.querySelectorAll("[data-sd-deck]").forEach(run);
 
 let started = false;
 
 /**
  * Bring every deck's count, bar and buttons in line with the slide in view,
- * and open the slide the address names. `init()` calls it; call it again
- * after adding a deck or slides. Safe to call twice.
+ * and open the slide the address names, or the slide that holds the element
+ * it names. `init()` calls it; call it again after adding a deck or slides.
+ * Safe to call twice.
  */
 export function initDeck() {
   if (typeof document === "undefined") return;
@@ -157,16 +217,13 @@ export function initDeck() {
     document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKeydown);
     document.addEventListener("scroll", onScroll, { passive: true, capture: true });
-    document.addEventListener("fullscreenchange", onFullscreenChange);
-    addEventListener("resize", () => document.querySelectorAll("[data-sd-deck]").forEach(sync), { passive: true });
+    document.addEventListener("fullscreenchange", () => everyDeck(syncFullButtons));
+    addEventListener("resize", () => everyDeck(sync), { passive: true });
   }
-  for (const deck of document.querySelectorAll("[data-sd-deck]")) {
-    for (const button of deck.querySelectorAll("[data-sd-deck-full]")) {
-      if (!document.fullscreenEnabled) button.hidden = true;
-      else attribute(button, "aria-pressed", String(document.fullscreenElement === deck));
-    }
-    const named = deck.dataset.sdDeck === "page" && location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  everyDeck((deck) => {
+    syncFullButtons(deck);
+    const named = deck.dataset.sdDeck === "page" ? addressTarget()?.closest(".sd-slide") : null;
     if (named && slidesOf(deck).includes(named)) goToSlide(deck, named);
     else sync(deck);
-  }
+  });
 }
