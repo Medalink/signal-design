@@ -237,7 +237,7 @@ function port(node, n, on) {
   const [what, takes, count] = PORTS[node][n];
   const [state, now] = portNow(node, n);
   const links = LINKS.filter((l) => l.from === ref);
-  return { ref, n, state, key, pressed: pick === key, peer: lens === "time" ? takes : lens === "volume" ? String(count) : now, lit: on && links.some((l) => on.links.has(l.id)), label: `${n}. ${what}` };
+  return { ref, n, state, key, pressed: pick === key, peer: lens === "time" ? takes : lens === "volume" ? String(count) : now, lit: on && links.some((l) => on.links.has(l.id)), label: `${n}${now ? `, ${now}` : ""}: ${what}` };
 }
 
 function node(id, on) {

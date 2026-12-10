@@ -16,10 +16,10 @@ export const mark = (lit, id) => (lit ? (lit.nodes.has(id) ? " data-on" : " data
  */
 export function portHtml(p) {
   const pips = (p.colors ?? []).map((c) => `<i style="--net: ${c}"></i>`).join("");
-  const inner = `<span class="sd-port-n">${esc(p.n)}</span><i class="sd-port-socket"></i>${p.state === "free" ? `<span class="sd-sr-only">free</span>` : `<span class="sd-port-nets">${pips}</span><span class="sd-port-peer">${esc(p.peer ?? "")}</span>`}`;
+  const inner = `<span class="sd-port-n">${esc(p.n)}</span><i class="sd-port-socket"></i> ${p.state === "free" ? `<span class="sd-sr-only">free</span>` : `<span class="sd-port-nets">${pips}</span><span class="sd-port-peer">${esc(p.peer ?? "")}</span>`}`;
   const ref = p.ref ? ` data-port="${esc(p.ref)}"` : "";
   if (!p.key) return `<span class="sd-port"${ref} data-state="${p.state}">${inner}</span>`;
-  return `<button class="sd-port" type="button"${ref} data-state="${p.state}"${p.uplink ? " data-uplink" : ""}${p.lit ? " data-on" : ""} data-pick="${esc(p.key)}" aria-pressed="${Boolean(p.pressed)}" aria-label="${esc(p.label ?? p.n)}">${inner}</button>`;
+  return `<button class="sd-port" type="button"${ref} data-state="${p.state}"${p.uplink ? " data-uplink" : ""}${p.lit ? " data-on" : ""} data-pick="${esc(p.key)}" aria-pressed="${Boolean(p.pressed)}" aria-label="${esc(p.label ?? (p.peer ? `${p.n} ${p.peer}` : `${p.n}`))}">${inner}</button>`;
 }
 
 /** Rows inside a node: [name, detail, tone]. A row without a tone has a hollow mark. */

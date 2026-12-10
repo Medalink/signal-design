@@ -78,7 +78,7 @@ function port(n, p, on) {
     ref, n: p.n, state: "up", uplink: p.up, peer, key, pressed: pick === key,
     colors: [...new Set(links.flatMap((l) => l.nets))].map(netColor),
     lit: on && links.some((l) => on.links.has(l.id)),
-    label: `Port ${p.n}, ${p.up ? "uplink to" : "to"} ${peer}, ${speedText(first.speed)}`,
+    label: `Port ${p.n}: ${peer}, ${speedText(first.speed)}`,
   };
 }
 
