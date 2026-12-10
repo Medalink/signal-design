@@ -224,7 +224,11 @@ export function colorRule() {
 
   const was = holders.map((el) => el.getAttribute("data-theme"));
   const quiet = document.createElement("style");
-  quiet.textContent = "*,*::before,*::after{transition:none!important}";
+  // Content-visibility off while reading: a skipped subtree (a wall tile below
+  // the fold) can serve its cached style through the theme flip and read as
+  // the same color in every theme. Nothing here renders; forcing the subtree
+  // in only makes the reads current.
+  quiet.textContent = "*,*::before,*::after{transition:none!important;content-visibility:visible!important}";
   document.head.append(quiet);
   let ink, paper, user;
   try {
