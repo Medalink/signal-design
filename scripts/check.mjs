@@ -4,7 +4,10 @@
  *   node scripts/check.mjs [baseUrl] [screenshotDir] [--engine chromium|webkit] [--only|--except lib-buttons,charts,behaviors,webkit-1,...] [--jobs N] [--times]
  *
  * Pages run in parallel, both engines at once, --jobs at a time (default: half
- * the CPUs, at most 16); output prints in the same order as a serial run.
+ * the CPUs, at most 16, and either one lowered to what the available memory
+ * holds; see bin/share.mjs); output prints in the same order as a serial run.
+ * Where `fleet` is on the PATH, the sweep first waits for a slot in the
+ * machine's build queue.
  * --times ends with the 20 slowest jobs, to keep the order below honest.
  *
  * Pages: every page in showcase/pages.js (the overview, the library pages and
@@ -19,7 +22,7 @@
  * (Chromium, 1280px, with each font held back 600ms), and broken JS behaviors.
  */
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { availableParallelism, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { format } from "node:util";
 import { join } from "node:path";
@@ -36,6 +39,12 @@ import { checkShowcaseBar } from "./check-showcase-bar.mjs";
 import { gotoSettled } from "./settle.mjs";
 import { TRANSIENT_ATTEMPTS, transient, watchTransient } from "./transient.mjs";
 import { ALL, EXAMPLES, HOME, LIBRARY, byId, keyOf } from "../showcase/pages.js";
+import { GB, MB, halfTheCpus, pagesAtOnce, takeTurn } from "../bin/share.mjs";
+
+await takeTurn("check.mjs");
+
+const PEAK_PER_PAGE = { chromium: 250 * MB, webkit: 400 * MB };
+const sweepCost = (engines) => ({ fixed: engines.length * GB, perPage: Math.max(...engines.map((name) => PEAK_PER_PAGE[name])) });
 
 // One file per component in scripts/checks/, each exporting
 // `default async (page, where, fail)` and `page`, the id of the library page
@@ -75,9 +84,9 @@ const onlyParts = expand(listFlag("--only"));
 const exceptParts = expand(listFlag("--except"));
 const jobsFlag = listFlag("--jobs");
 const showTimes = args.includes("--times") && !!args.splice(args.indexOf("--times"), 1);
-const concurrency = jobsFlag ? Number(jobsFlag[0]) : Math.max(1, Math.min(16, Math.floor(availableParallelism() / 2)));
-if (!Number.isInteger(concurrency) || concurrency < 1) {
-  console.log(`FAIL --jobs ${jobsFlag?.join(",")}: use a whole number of 1 or more`);
+const asked = jobsFlag ? Number(jobsFlag[0]) : undefined;
+if (jobsFlag && (!Number.isInteger(asked) || asked < 1)) {
+  console.log(`FAIL --jobs ${jobsFlag.join(",")}: use a whole number of 1 or more`);
   process.exit(1);
 }
 const base = (args[0] || "http://localhost:5178/").replace(/\/?$/, "/");
@@ -103,6 +112,7 @@ for (const [flag, given, allowed] of [["--engine", onlyEngines, ["chromium", "we
   }
 }
 const engines = Object.fromEntries(Object.entries({ chromium, webkit }).filter(([name]) => !onlyEngines || onlyEngines.includes(name)));
+const concurrency = pagesAtOnce("check.mjs", { asked, preset: halfTheCpus(), ...sweepCost(Object.keys(engines)) });
 const runs =(part) => (!onlyParts || onlyParts.includes(part)) && !exceptParts?.includes(part);
 const themes = ["ink", "graphite", "paper"];
 const examplePages = new Set(EXAMPLES.map(keyOf));
@@ -1218,8 +1228,10 @@ async function runJob(job, kept) {
     let watch = null;
     try {
       browser = await browsers[job.engine].get();
-      page = job.reuse && kept[job.engine]?.context().browser() === browser && !kept[job.engine].isClosed() ? kept[job.engine] : null;
+      const spare = kept[job.engine];
       delete kept[job.engine];
+      page = job.reuse && spare?.context().browser() === browser && !spare.isClosed() ? spare : null;
+      if (!page) await spare?.close().catch(() => {});
       if (page) await reset(page, job.viewport);
       else {
         page = await browser.newPage(job.viewport ? { viewport: job.viewport } : undefined);

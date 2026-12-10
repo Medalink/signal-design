@@ -8,7 +8,9 @@
  * default stays headed so the lab ring's numbers stay comparable.
  *
  * Pages run in --jobs separate browsers side by side (default: one per 8 CPUs,
- * at most 4). The CPU slowdown is per page, so a browser with its own cores
+ * at most 4, and either one lowered to what the available memory holds; see
+ * bin/share.mjs). Where `fleet` is on the PATH, the pass first waits for a slot
+ * in the machine's build queue. The CPU slowdown is per page, so a browser with its own cores
  * measures what a serial run does; on a machine with fewer cores pass --jobs 1.
  * Per page it reports:
  *   load     main-thread time until the page settles, and the longest task
@@ -20,6 +22,9 @@
 import { availableParallelism } from "node:os";
 import { chromium } from "playwright";
 import { ALL, keyOf } from "../showcase/pages.js";
+import { GB, MB, pagesAtOnce, takeTurn } from "../bin/share.mjs";
+
+await takeTurn("perf.mjs");
 
 const args = process.argv.slice(2);
 const base = (args.find((a) => a.startsWith("http")) || "http://localhost:5178/").replace(/\/?$/, "/");
@@ -30,7 +35,12 @@ const opt = (name, fallback) => {
 const throttle = Number(opt("throttle", "4"));
 const PAGES = Object.fromEntries(ALL.map((p) => [keyOf(p), p.file]));
 const only = opt("pages", Object.keys(PAGES).join(",")).split(",");
-const jobs = Math.max(1, Math.min(only.length, Number(opt("jobs", Math.min(4, Math.floor(availableParallelism() / 8))))));
+const askedJobs = opt("jobs");
+if (askedJobs !== undefined && !(Number.isInteger(Number(askedJobs)) && Number(askedJobs) >= 1)) {
+  console.log(`FAIL --jobs ${askedJobs}: use a whole number of 1 or more`);
+  process.exit(1);
+}
+const jobs = Math.min(only.length, pagesAtOnce("perf.mjs", { asked: askedJobs && Number(askedJobs), preset: Math.max(1, Math.min(4, Math.floor(availableParallelism() / 8))), fixed: 1.5 * GB, perPage: 300 * MB }));
 
 const headless = args.includes("--headless");
 const launch = () => chromium.launch({ headless, args: ["--enable-gpu", "--ignore-gpu-blocklist"] });

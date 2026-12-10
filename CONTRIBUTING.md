@@ -156,6 +156,13 @@ pnpm check:utf8                                 # fail on a tracked text file th
 pnpm check:ai                                   # the AI-files build with nothing written (after build:css)
 ```
 
+The browser sweeps (`scripts/check.mjs`, `scripts/a11y.mjs`, `scripts/perf.mjs`
+and `signal-design check`) take their turn in the machine's build queue by
+themselves where roster's `fleet` is on the PATH, and run directly when a
+`fleet slot` or `fleet quiet` above them already holds the machine. `SIGNAL_DESIGN_IN_SLOT=1` runs one without the
+queue. Each prints how many pages it opens at once: `--jobs`, or half the CPUs
+up to 16, lowered to what the available memory holds.
+
 ## Releasing
 
 The flow releases; nobody runs these steps by hand. For each change to the

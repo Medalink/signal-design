@@ -4,6 +4,11 @@
  *
  *   node scripts/a11y.mjs [baseUrl] [--pages index,lib-color,chat] [--jobs N] [--json]
  *
+ * Pages run --jobs at a time (default: half the CPUs, at most 16, and either
+ * one lowered to what the available memory holds; see bin/share.mjs). Where
+ * `fleet` is on the PATH, the audit first waits for a slot in the machine's
+ * build queue.
+ *
  * Exits non-zero when any violation is found. A page whose audit met a network
  * change (a failed request or console error, see scripts/transient.mjs) is
  * audited again while that keeps happening, up to TRANSIENT_ATTEMPTS; a hit
@@ -12,10 +17,12 @@
  */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { availableParallelism } from "node:os";
 import { chromium } from "playwright";
 import { ALL, keyOf } from "../showcase/pages.js";
 import { TRANSIENT_ATTEMPTS, transient, watchTransient } from "./transient.mjs";
+import { GB, MB, halfTheCpus, pagesAtOnce, takeTurn } from "../bin/share.mjs";
+
+await takeTurn("a11y.mjs");
 
 const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -27,11 +34,12 @@ const only = (i >= 0 ? args[i + 1] : Object.keys(PAGES).join(",")).split(",");
 const jobsAt = args.indexOf("--jobs");
 const jobsFlag = jobsAt >= 0 ? (args[jobsAt + 1] ?? "").split(",").filter(Boolean) : [];
 if (jobsAt >= 0) args.splice(jobsAt, 2);
-const concurrency = jobsFlag.length ? Number(jobsFlag[0]) : Math.max(1, Math.min(16, Math.floor(availableParallelism() / 2)));
-if (!Number.isInteger(concurrency) || concurrency < 1) {
+const asked = jobsFlag.length ? Number(jobsFlag[0]) : undefined;
+if (jobsAt >= 0 && (!Number.isInteger(asked) || asked < 1)) {
   console.log(`FAIL --jobs ${jobsFlag.join(",")}: use a whole number of 1 or more`);
   process.exit(1);
 }
+const concurrency = pagesAtOnce("a11y.mjs", { asked, preset: halfTheCpus(), fixed: GB, perPage: 200 * MB });
 const themes = ["ink", "graphite", "paper"];
 const widths = [1280, 390];
 

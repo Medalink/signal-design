@@ -16,13 +16,16 @@
  * 2.2 A/AA). Every finding
  * starts with its rule (see RULES in rules.mjs). --skip turns rules off for the
  * run; data-sd-check-ignore="rule …" on an element exempts that element and
- * what it holds. Needs playwright in your project (and axe-core for --a11y):
+ * what it holds. Where `fleet` is on the PATH (the owner's build machines), the
+ * check first waits for a slot in the machine's build queue (bin/share.mjs).
+ * Needs playwright in your project (and axe-core for --a11y):
  *
  *   pnpm add -D playwright axe-core && npx playwright install chromium
  */
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
+import { takeTurn } from "./share.mjs";
 import { RULES, TARGET_MIN, TARGET_MIN_COARSE, sweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, targetRule, transitionRule, zoomRule, schemeRule, fontFaces, overflow, holdFonts, watchShifts, shiftFindings, CHROMIUM_LAUNCH } from "./rules.mjs";
 
 const USAGE = `Usage: signal-design check <url> [url…] [--a11y] [--widths 1280,768,375] [--theme ink|graphite|paper] [--skip rule,rule]
@@ -88,6 +91,7 @@ if (a11y && !skip.has("a11y")) {
   }
 }
 
+await takeTurn("signal-design check");
 const browser = await chromium.launch(CHROMIUM_LAUNCH);
 let problems = 0;
 /** A finding is "<rule>: <what>". */
