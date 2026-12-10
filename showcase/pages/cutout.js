@@ -19,7 +19,7 @@ const size = document.getElementById("cut-size");
 const gap = document.getElementById("cut-gap");
 let gapChosen = false;
 const resize = () => {
-  if (!gapChosen) gap.value = String(Math.max(3, Math.round(size.value / 4)));
+  if (!gapChosen) gap.value = String(Math.max(3, Math.round(size.value / 6)));
   for (const tile of document.querySelectorAll(".demo-cutout-corner")) {
     tile.style.setProperty("--cutout-size", `${size.value}px`);
     if (gapChosen) tile.style.setProperty("--cutout-gap", `${gap.value}px`);

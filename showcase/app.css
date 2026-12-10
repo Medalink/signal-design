@@ -2052,13 +2052,13 @@
     --min: 15rem;
   }
   .demo-cutout-plan {
-    --cutout-size: 24px;
-    min-block-size: 9.5rem;
+    min-block-size: 8.5em;
+    padding-block-start: var(--cutout-reach-block);
     justify-content: end;
   }
   .demo-cutout-price {
     position: absolute;
-    inset-block-start: 14px;
+    inset-block-start: calc(var(--cutout-reach-block) * 0.5858 - 0.5lh - 1px);
     inset-inline-end: 16px;
     color: var(--sd-fg);
     font-family: var(--sd-font-data);

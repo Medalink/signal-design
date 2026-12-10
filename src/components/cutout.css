@@ -6,17 +6,29 @@
 @property --cutout-inset { syntax: "*"; inherits: false; }
 @property --cutout-round { syntax: "*"; inherits: false; }
 @property --cutout-border { syntax: "*"; inherits: false; }
+@property --_cut-s { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --_cut-G { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --_cut-w { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --_cut-h { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --_cut-mr { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --_cut-I { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --_cut-F { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --_cut-b { syntax: "<length>"; inherits: true; initial-value: 0px; }
 
 @layer components {
+  :where(.sd-cutout) {
+    --cutout-size: round(up, 1.5em, 2px);
+  }
   .sd-cutout {
     --_cut-s: var(--cutout-size);
-    --_cut-G: var(--cutout-gap, max(3px, round(calc(var(--_cut-s) / 4), 1px)));
+    --_cut-G: var(--cutout-gap, max(3px, round(calc(var(--_cut-s) / 6), 1px)));
     --_cut-w: var(--cutout-width, var(--_cut-s));
     --_cut-h: var(--cutout-height, var(--_cut-s));
     --_cut-mr: var(--cutout-radius, var(--sd-radius-mark));
     --_cut-I: var(--cutout-inset, 0px);
     --_cut-F: var(--cutout-round, calc(var(--_cut-G) + var(--_cut-mr)));
     --_cut-b: var(--cutout-border, 0px);
+    --_cut-bw: var(--_cut-b);
     --_cut-o: 0px;
     --_cut-e: 0px;
     --_cut-far: 100vmax;
@@ -29,7 +41,7 @@
   }
   .sd-cutout::before,
   .sd-cutout::after {
-    --_cut-o: var(--_cut-b);
+    --_cut-o: var(--_cut-bw);
     --_cut-e: calc(var(--_cut-G) / 2);
   }
   :where(.sd-cutout:not(dialog, [popover])) {
@@ -43,7 +55,7 @@
     --_cut-b: var(--cutout-border, 1px);
   }
   .sd-cutout[data-cutout~="round"] {
-    --_cut-F: var(--cutout-round, round(calc((var(--_cut-s) / 2 + var(--_cut-G)) * 0.41421), 1px));
+    --_cut-F: var(--cutout-round, calc((var(--_cut-s) / 2 + var(--_cut-G)) * 0.41421));
     --_cut-I: var(--cutout-inset, round(calc((var(--_cut-s) / 2 + var(--_cut-G)) * 1.41421 - var(--_cut-s) / 2), 1px));
   }
   .sd-cutout[data-cutout~="out"]:not([data-cutout~="round"]) {
@@ -177,20 +189,30 @@
     padding-inline-start: calc(var(--_cut-clear) + 2 * var(--_cut-G) - var(--_cut-b));
   }
 
-  .sd-option.sd-cutout::after {
-    content: none;
+  .sd-option.sd-cutout {
+    --_cut-bw: 2px;
+    border-radius: var(--sd-radius-control);
   }
-  .sd-cutout:where(.sd-option, .sd-btn, .sd-icon-btn, .sd-chip, .sd-pill, .sd-note, .sd-callout):not(.sd-glow)::before,
+  .sd-option.sd-cutout::before {
+    border-radius: inherit;
+  }
+  .sd-option.sd-cutout::after,
+  .sd-cutout:where(.sd-btn, .sd-icon-btn, .sd-chip, .sd-pill, .sd-note, .sd-callout):not(.sd-glow)::before,
   .sd-poll-option.sd-cutout:not(.sd-glow)::after {
     content: "";
     position: absolute;
     inset: auto;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    z-index: auto;
-    box-sizing: border-box;
+    inset-block-start: calc(var(--_cut-bw) - var(--_cut-b));
+    inset-inline-start: calc(var(--_cut-bw) - var(--_cut-b));
     inline-size: calc(var(--cutout-reach) + 2px);
     block-size: calc(var(--cutout-reach-block) + 2px);
+    clip-path: shape(evenodd var(--_cut-notch), var(--_cut-mark));
+    pointer-events: none;
+  }
+  .sd-cutout:where(.sd-btn, .sd-icon-btn, .sd-chip, .sd-pill, .sd-note, .sd-callout):not(.sd-glow)::before,
+  .sd-poll-option.sd-cutout:not(.sd-glow)::after {
+    z-index: auto;
+    box-sizing: border-box;
     border: inherit;
     border-style: solid;
     border-width: calc(var(--cutout-reach-block) / 2 + 1px) calc(var(--cutout-reach) / 2 + 1px);
@@ -198,19 +220,19 @@
     background: none;
     opacity: 1;
     transform: none;
-    clip-path: shape(evenodd var(--_cut-notch), var(--_cut-mark));
-    pointer-events: none;
     transition: none;
   }
-  .sd-cutout:where(.sd-option, .sd-btn, .sd-icon-btn, .sd-chip, .sd-pill, .sd-note, .sd-callout):not(.sd-glow):is([data-cutout~="top-end"], [data-cutout~="bottom-end"])::before,
+  .sd-option.sd-cutout:is([data-cutout~="top-end"], [data-cutout~="bottom-end"])::after,
+  .sd-cutout:where(.sd-btn, .sd-icon-btn, .sd-chip, .sd-pill, .sd-note, .sd-callout):not(.sd-glow):is([data-cutout~="top-end"], [data-cutout~="bottom-end"])::before,
   .sd-poll-option.sd-cutout:not(.sd-glow):is([data-cutout~="top-end"], [data-cutout~="bottom-end"])::after {
     inset-inline-start: auto;
-    inset-inline-end: 0;
+    inset-inline-end: calc(var(--_cut-bw) - var(--_cut-b));
   }
-  .sd-cutout:where(.sd-option, .sd-btn, .sd-icon-btn, .sd-chip, .sd-pill, .sd-note, .sd-callout):not(.sd-glow):is([data-cutout~="bottom-start"], [data-cutout~="bottom-end"])::before,
+  .sd-option.sd-cutout:is([data-cutout~="bottom-start"], [data-cutout~="bottom-end"])::after,
+  .sd-cutout:where(.sd-btn, .sd-icon-btn, .sd-chip, .sd-pill, .sd-note, .sd-callout):not(.sd-glow):is([data-cutout~="bottom-start"], [data-cutout~="bottom-end"])::before,
   .sd-poll-option.sd-cutout:not(.sd-glow):is([data-cutout~="bottom-start"], [data-cutout~="bottom-end"])::after {
     inset-block-start: auto;
-    inset-block-end: 0;
+    inset-block-end: calc(var(--_cut-bw) - var(--_cut-b));
   }
 
   .sd-cutout > .sd-cutout-mark {
@@ -238,7 +260,7 @@
     display: block;
     border: 1px solid var(--sd-line-control);
     border-radius: var(--sd-radius-mark);
-    background: transparent center / 100% 100% no-repeat;
+    background: transparent center / 83.333% 83.333% no-repeat;
     pointer-events: none;
     transition: background-color var(--sd-motion-fast) var(--ease-out), border-color var(--sd-motion-fast) var(--ease-out);
   }
@@ -246,8 +268,8 @@
     border-radius: var(--sd-radius-round);
   }
   .sd-cutout:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], :has(> input:checked)) > .sd-cutout-check {
-    border-color: var(--sd-primary);
-    background-color: var(--sd-primary);
+    border-color: var(--sd-accent);
+    background-color: var(--sd-accent);
     background-image: var(--sd-icon-check);
   }
 
@@ -255,10 +277,20 @@
     .sd-cutout-check {
       transition: none;
     }
+    .sd-option.sd-cutout:not([aria-pressed="true"], [aria-checked="true"], :has(> input:checked)) {
+      --_cut-bw: var(--_cut-b);
+    }
+    .sd-option.sd-cutout:not([aria-pressed="true"], [aria-checked="true"], :has(> input:checked))::after {
+      background-color: CanvasText;
+      opacity: 1;
+    }
+    .sd-option.sd-cutout:is([aria-pressed="true"], [aria-checked="true"], :has(> input:checked))::before {
+      border-color: Highlight;
+    }
     .sd-cutout:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], :has(> input:checked)) > .sd-cutout-check {
       border-color: Highlight;
       background: Highlight;
-      mask: var(--sd-icon-check) center / 100% 100% no-repeat, linear-gradient(#000 0 0);
+      mask: var(--sd-icon-check) center / 83.333% 83.333% no-repeat, linear-gradient(#000 0 0);
       mask-composite: exclude;
     }
   }

@@ -4,7 +4,7 @@
 <body>
     <div class="demo-block" id="effects-cutout-anatomy">
       <h2 class="sd-label">A cut around a check</h2>
-      <p class="demo-usage">The corner is cut away around the check with a gap all round it. Every length comes from the mark's size: the gap is a quarter of it, and the curves follow from the two, so the cut scales with the mark. Pick a plan.</p>
+      <p class="demo-usage">The corner is cut away around the check with a gap all round it. Every length comes from the mark's size, which is one and a half times the text: the gap is a sixth of it, and the curves follow from the two, so the cut scales with the text. Pick a plan.</p>
       <div class="sd-options demo-cutout-plans" role="radiogroup" aria-label="Plan">
         <label class="sd-option sd-cutout demo-cutout-plan" data-cutout="top-start round">
           <input type="radio" name="cut-plan" value="warranty" checked>
@@ -28,7 +28,7 @@
           <span class="sd-option-desc">The one-year warranty only</span>
         </label>
       </div>
-      <p class="demo-usage"><code>class="sd-cutout" data-cutout="top-start round"</code> on the part, <code>class="sd-cutout-mark"</code> on the mark inside it · <code>--cutout-size</code> sets the cut, and <code>--cutout-gap</code> replaces the quarter</p>
+      <p class="demo-usage"><code>class="sd-cutout" data-cutout="top-start round"</code> on the part, <code>class="sd-cutout-mark"</code> on the mark inside it · <code>--cutout-size</code> sets the cut, and <code>--cutout-gap</code> replaces the sixth</p>
     </div>
 
     <div class="demo-block" id="effects-cutout-selection">
@@ -312,7 +312,7 @@
         </div>
         <div class="sd-field">
           <label class="sd-field-label" for="cut-gap">Gap</label>
-          <input id="cut-gap" type="range" min="0" max="12" value="4">
+          <input id="cut-gap" type="range" min="0" max="12" value="3">
         </div>
       </div>
     </div>

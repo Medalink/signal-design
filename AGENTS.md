@@ -77,7 +77,8 @@ render it; feed levels through the `Decor` ref's `level()`.
    `sd-status`, the presence square, the `sd-typing` squares). No radius of
    your own (`rounded-[7px]`, `border-radius: 12px`), and no circle or stadium
    on anything else. The one cut into a part is `sd-cutout`, a corner cut away
-   around a mark, its curves set by the mark's size and the gap.
+   around a mark, its curves set by the mark's size and the gap; a cut
+   `sd-option` takes `--sd-radius-control` on its other corners.
 2. **Tone, depth and space, not lines.** Regions are told apart by background steps
    (`--sd-tone-0` chrome, `-1` side panels, `-2` content, `-3` raised;
    `--sd-field-fill` for a field, chip or plain button), not by borders. Sets
@@ -110,8 +111,9 @@ render it; feed levels through the `Decor` ref's `level()`.
    `accent`, `success`, `danger`, `warning`, `pending`, `extra` (`data-tone="danger"`,
    `text-danger`). Everything else, navigation included, is black, white and grey.
    Focus rings and current nav links and tabs (`aria-current`) are `fg`, not a
-   color. Three selection markers are `accent`: the ring around the current
-   `sd-rail-tile`, the edge and corner of a chosen `sd-option`, and the start
+   color. Four selection markers are `accent`: the ring around the current
+   `sd-rail-tile`, the edge and corner of a chosen `sd-option`, a
+   `sd-cutout-check` that is on, and the start
    edge of the command palette's active result. A resize grip
    (`sd-sidebar-resize`, `sd-resize-handle`) is a 3px `accent` line while it is
    dragged or focused: it shows the edge that moves, so it stands in for the

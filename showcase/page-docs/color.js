@@ -46,7 +46,7 @@ export default {
   notes: [
     "Name the job, not the hue: <code>text-danger</code>, never <code>text-pink</code> or a hex value.",
     "Only status and selection are colored. Navigation, headings, icons, and focus rings stay black, white, and grey.",
-    "Three selection markers are accent: the ring around the current <code>sd-rail-tile</code>, the edge and corner of a chosen <code>sd-option</code>, and the start edge of the command palette's active result.",
+    "Four selection markers are accent: the ring around the current <code>sd-rail-tile</code>, the edge and corner of a chosen <code>sd-option</code>, a <code>sd-cutout-check</code> that is on, and the start edge of the command palette's active result.",
     "Never dim text with <code>opacity</code>; use <code>text-fg-muted</code> or <code>text-fg-faint</code>.",
     "A themed subtree needs only <code>data-theme</code>; tokens resolve against the nearest one.",
   ],
