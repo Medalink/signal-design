@@ -2150,6 +2150,9 @@
     gap: 8px;
     min-width: 0;
   }
+  .swatch [data-value] {
+    min-height: 1lh;
+  }
   .swatch-chip {
     height: 56px;
     border: 1px solid var(--sd-line);

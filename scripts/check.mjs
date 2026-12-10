@@ -26,7 +26,7 @@ import { join } from "node:path";
 import ts from "typescript";
 import { fileURLToPath } from "node:url";
 import { chromium, webkit } from "playwright";
-import { sweep as rulesSweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, transitionRule, zoomRule, schemeRule, targetRule, TARGET_MIN, TARGET_MIN_COARSE, fontFaces, holdFonts, watchShifts, shiftFindings } from "../bin/rules.mjs";
+import { sweep as rulesSweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, transitionRule, zoomRule, schemeRule, targetRule, TARGET_MIN, TARGET_MIN_COARSE, fontFaces, holdFonts, watchShifts, shiftFindings, CHROMIUM_LAUNCH } from "../bin/rules.mjs";
 import { checkLivingTable, checkLivingTableTypes } from "./check-living-table.mjs";
 import { checkReact, checkReactSsr, checkReactTypes, reactSuites } from "./check-react.mjs";
 import { checkFonts } from "./check-fonts.mjs";
@@ -1172,7 +1172,7 @@ const browsers = Object.fromEntries(Object.entries(engines).map(([name, engine])
   const get = async () => {
     if (!launching || (current && !current.isConnected())) {
       current = null;
-      launching = engine.launch().then((browser) => (current = browser), (error) => {
+      launching = engine.launch(name === "chromium" ? CHROMIUM_LAUNCH : {}).then((browser) => (current = browser), (error) => {
         launching = null;
         throw error;
       });

@@ -94,6 +94,7 @@ export function onConversationClick(event) {
 /* ---- Composer ----------------------------------------------------------- */
 
 function grow(textarea) {
+  if (!textarea.clientWidth) return;
   textarea.style.height = "auto";
   textarea.style.height = `${textarea.scrollHeight + (textarea.offsetHeight - textarea.clientHeight)}px`;
 }
@@ -393,7 +394,20 @@ function follow(feed) {
   settle();
 }
 
+let regrow = null;
+const grownAt = new WeakMap();
+
 export function initConversation(root = document) {
-  for (const t of root.querySelectorAll("textarea[data-sd-autogrow]")) grow(t);
+  regrow ??= new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (grownAt.get(target) === target.clientWidth) continue;
+      grownAt.set(target, target.clientWidth);
+      requestAnimationFrame(() => grow(target));
+    }
+  });
+  for (const t of root.querySelectorAll("textarea[data-sd-autogrow]")) {
+    grow(t);
+    regrow.observe(t);
+  }
   for (const feed of root.querySelectorAll("[data-sd-follow]")) follow(feed);
 }

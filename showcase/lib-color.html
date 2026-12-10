@@ -39,21 +39,66 @@
 
     <div class="demo-block" id="tokens-semantic-roles">
       <h2 class="sd-label">Semantic roles</h2>
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" data-swatches="roles"></div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" data-swatches="roles">
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-canvas)"></div><div><p class="text-sm">canvas</p><p class="text-2xs text-fg-subtle">bg-canvas</p><p class="text-2xs text-fg-faint" data-value="--sd-canvas"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-surface)"></div><div><p class="text-sm">surface</p><p class="text-2xs text-fg-subtle">bg-surface</p><p class="text-2xs text-fg-faint" data-value="--sd-surface"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-raised)"></div><div><p class="text-sm">raised</p><p class="text-2xs text-fg-subtle">bg-raised</p><p class="text-2xs text-fg-faint" data-value="--sd-raised"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-overlay)"></div><div><p class="text-sm">overlay</p><p class="text-2xs text-fg-subtle">bg-overlay</p><p class="text-2xs text-fg-faint" data-value="--sd-overlay"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-line)"></div><div><p class="text-sm">line</p><p class="text-2xs text-fg-subtle">border-line</p><p class="text-2xs text-fg-faint" data-value="--sd-line"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-line-strong)"></div><div><p class="text-sm">line-strong</p><p class="text-2xs text-fg-subtle">border-line-strong</p><p class="text-2xs text-fg-faint" data-value="--sd-line-strong"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-fg)"></div><div><p class="text-sm">fg</p><p class="text-2xs text-fg-subtle">text-fg</p><p class="text-2xs text-fg-faint" data-value="--sd-fg"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-fg-muted)"></div><div><p class="text-sm">fg-muted</p><p class="text-2xs text-fg-subtle">text-fg-muted</p><p class="text-2xs text-fg-faint" data-value="--sd-fg-muted"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-fg-subtle)"></div><div><p class="text-sm">fg-subtle</p><p class="text-2xs text-fg-subtle">text-fg-subtle</p><p class="text-2xs text-fg-faint" data-value="--sd-fg-subtle"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-fg-faint)"></div><div><p class="text-sm">fg-faint</p><p class="text-2xs text-fg-subtle">text-fg-faint</p><p class="text-2xs text-fg-faint" data-value="--sd-fg-faint"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-primary)"></div><div><p class="text-sm">primary</p><p class="text-2xs text-fg-subtle">bg-primary</p><p class="text-2xs text-fg-faint" data-value="--sd-primary"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-on-primary)"></div><div><p class="text-sm">on-primary</p><p class="text-2xs text-fg-subtle">bg-on-primary</p><p class="text-2xs text-fg-faint" data-value="--sd-on-primary"></p></div></div>
+      </div>
       <p class="demo-usage"><code>accent</code> · <code>success</code> · <code>danger</code> · <code>warning</code> · <code>pending</code> · <code>extra</code> · apply with <code>data-tone</code> or <code>text-danger</code>, <code>bg-success</code>, <code>border-warning</code> · read the value from <code>--sd-accent</code> and its siblings, never from a hue name</p>
     </div>
 
     <div class="demo-block" id="tokens-signals">
       <h2 class="sd-label">Signals</h2>
       <p class="demo-usage">The only saturated colors. Each one has a job. Use the role (<code>text-danger</code>), not the hue (<code>text-pink</code>), so paper (the light theme) can deepen it.</p>
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-4" data-swatches="signals"></div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-4" data-swatches="signals">
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-accent)"></div><div><p class="text-sm">accent</p><p class="text-2xs text-fg-subtle">Selected, active</p><p class="text-2xs text-fg-faint" data-value="--sd-accent"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-success)"></div><div><p class="text-sm">success</p><p class="text-2xs text-fg-subtle">Approved, passing</p><p class="text-2xs text-fg-faint" data-value="--sd-success"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-danger)"></div><div><p class="text-sm">danger</p><p class="text-2xs text-fg-subtle">Irreversible, risk</p><p class="text-2xs text-fg-faint" data-value="--sd-danger"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-warning)"></div><div><p class="text-sm">warning</p><p class="text-2xs text-fg-subtle">Costly</p><p class="text-2xs text-fg-faint" data-value="--sd-warning"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-pending)"></div><div><p class="text-sm">pending</p><p class="text-2xs text-fg-subtle">Unproven, waiting</p><p class="text-2xs text-fg-faint" data-value="--sd-pending"></p></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:var(--sd-extra)"></div><div><p class="text-sm">extra</p><p class="text-2xs text-fg-subtle">People, presence</p><p class="text-2xs text-fg-faint" data-value="--sd-extra"></p></div></div>
+      </div>
     </div>
 
     <div class="demo-block" id="tokens-greys">
       <h2 class="sd-label">Greys</h2>
       <p class="demo-usage"><b class="text-fg font-semibold">Ink</b> is the shipped Signal ramp: cool and near-black. <b class="text-fg font-semibold">Graphite</b> is the original ramp from the spec table. The ink theme uses the first, the graphite theme the second.</p>
-      <div class="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1" data-swatches="ink" data-sd-check-ignore="color"></div>
-      <div class="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1" data-swatches="graphite" data-sd-check-ignore="color"></div>
+      <div class="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1" data-swatches="ink" data-sd-check-ignore="color">
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-1000)"></div><p class="text-2xs text-fg-subtle">1000</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-950)"></div><p class="text-2xs text-fg-subtle">950</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-900)"></div><p class="text-2xs text-fg-subtle">900</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-850)"></div><p class="text-2xs text-fg-subtle">850</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-800)"></div><p class="text-2xs text-fg-subtle">800</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-700)"></div><p class="text-2xs text-fg-subtle">700</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-600)"></div><p class="text-2xs text-fg-subtle">600</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-500)"></div><p class="text-2xs text-fg-subtle">500</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-400)"></div><p class="text-2xs text-fg-subtle">400</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-300)"></div><p class="text-2xs text-fg-subtle">300</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-200)"></div><p class="text-2xs text-fg-subtle">200</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-100)"></div><p class="text-2xs text-fg-subtle">100</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-50)"></div><p class="text-2xs text-fg-subtle">50</p></div>
+      </div>
+      <div class="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1" data-swatches="graphite" data-sd-check-ignore="color">
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-950)"></div><p class="text-2xs text-fg-subtle">950</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-900)"></div><p class="text-2xs text-fg-subtle">900</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-850)"></div><p class="text-2xs text-fg-subtle">850</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-800)"></div><p class="text-2xs text-fg-subtle">800</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-700)"></div><p class="text-2xs text-fg-subtle">700</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-600)"></div><p class="text-2xs text-fg-subtle">600</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-500)"></div><p class="text-2xs text-fg-subtle">500</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-400)"></div><p class="text-2xs text-fg-subtle">400</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-300)"></div><p class="text-2xs text-fg-subtle">300</p></div>
+        <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-200)"></div><p class="text-2xs text-fg-subtle">200</p></div>
+      </div>
     </div>
 
     <div class="demo-block" id="tokens-spec-vs-shipped">

@@ -288,9 +288,11 @@ it breaks:
 - `overflow`: horizontal overflow at 1280/768/375px.
 - `shift`: a layout shift of 0.1 or more while the fonts arrive. The check holds
   each font back 600ms, then reads Chrome's layout shift and names what moved.
-  Give a fallback font the web font's metrics (`size-adjust` and the
-  `ascent-override`, `descent-override` and `line-gap-override` of a
-  `local()` face), or reserve the space. Content that moves on purpose takes
+  It sets text without hinting, as desktop Chrome does, so a fallback's widths
+  are the ones a reader sees. Give a fallback font the web font's metrics
+  (`size-adjust` and the `ascent-override`, `descent-override` and
+  `line-gap-override` of a `local()` face), one face for each weight the page
+  uses, or reserve the space. Content that moves on purpose takes
   `data-sd-check-ignore="shift"`.
 - `fonts`: a font that did not load.
 - `target`: a control with a hit area under 24 by 24px, or 44 by 44px on the

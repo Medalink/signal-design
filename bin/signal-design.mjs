@@ -23,7 +23,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { RULES, TARGET_MIN, TARGET_MIN_COARSE, sweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, targetRule, transitionRule, zoomRule, schemeRule, fontFaces, overflow, holdFonts, watchShifts, shiftFindings } from "./rules.mjs";
+import { RULES, TARGET_MIN, TARGET_MIN_COARSE, sweep, typeRule, colorRule, navColorRule, primaryRule, labelRule, hoverRule, targetRule, transitionRule, zoomRule, schemeRule, fontFaces, overflow, holdFonts, watchShifts, shiftFindings, CHROMIUM_LAUNCH } from "./rules.mjs";
 
 const USAGE = `Usage: signal-design check <url> [url…] [--a11y] [--widths 1280,768,375] [--theme ink|graphite|paper] [--skip rule,rule]
 
@@ -88,7 +88,7 @@ if (a11y && !skip.has("a11y")) {
   }
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(CHROMIUM_LAUNCH);
 let problems = 0;
 /** A finding is "<rule>: <what>". */
 const report = (where, finding) => {

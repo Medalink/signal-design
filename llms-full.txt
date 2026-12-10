@@ -288,9 +288,11 @@ it breaks:
 - `overflow`: horizontal overflow at 1280/768/375px.
 - `shift`: a layout shift of 0.1 or more while the fonts arrive. The check holds
   each font back 600ms, then reads Chrome's layout shift and names what moved.
-  Give a fallback font the web font's metrics (`size-adjust` and the
-  `ascent-override`, `descent-override` and `line-gap-override` of a
-  `local()` face), or reserve the space. Content that moves on purpose takes
+  It sets text without hinting, as desktop Chrome does, so a fallback's widths
+  are the ones a reader sees. Give a fallback font the web font's metrics
+  (`size-adjust` and the `ascent-override`, `descent-override` and
+  `line-gap-override` of a `local()` face), one face for each weight the page
+  uses, or reserve the space. Content that moves on purpose takes
   `data-sd-check-ignore="shift"`.
 - `fonts`: a font that did not load.
 - `target`: a control with a hit area under 24 by 24px, or 44 by 44px on the
@@ -468,7 +470,20 @@ Classes: none
 No JS needed: the HTML works with the CSS alone.
 
 ```html
-<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" data-swatches="roles"></div>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" data-swatches="roles">
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-canvas)"></div><div><p class="text-sm">canvas</p><p class="text-2xs text-fg-subtle">bg-canvas</p><p class="text-2xs text-fg-faint" data-value="--sd-canvas"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-surface)"></div><div><p class="text-sm">surface</p><p class="text-2xs text-fg-subtle">bg-surface</p><p class="text-2xs text-fg-faint" data-value="--sd-surface"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-raised)"></div><div><p class="text-sm">raised</p><p class="text-2xs text-fg-subtle">bg-raised</p><p class="text-2xs text-fg-faint" data-value="--sd-raised"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-overlay)"></div><div><p class="text-sm">overlay</p><p class="text-2xs text-fg-subtle">bg-overlay</p><p class="text-2xs text-fg-faint" data-value="--sd-overlay"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-line)"></div><div><p class="text-sm">line</p><p class="text-2xs text-fg-subtle">border-line</p><p class="text-2xs text-fg-faint" data-value="--sd-line"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-line-strong)"></div><div><p class="text-sm">line-strong</p><p class="text-2xs text-fg-subtle">border-line-strong</p><p class="text-2xs text-fg-faint" data-value="--sd-line-strong"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-fg)"></div><div><p class="text-sm">fg</p><p class="text-2xs text-fg-subtle">text-fg</p><p class="text-2xs text-fg-faint" data-value="--sd-fg"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-fg-muted)"></div><div><p class="text-sm">fg-muted</p><p class="text-2xs text-fg-subtle">text-fg-muted</p><p class="text-2xs text-fg-faint" data-value="--sd-fg-muted"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-fg-subtle)"></div><div><p class="text-sm">fg-subtle</p><p class="text-2xs text-fg-subtle">text-fg-subtle</p><p class="text-2xs text-fg-faint" data-value="--sd-fg-subtle"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-fg-faint)"></div><div><p class="text-sm">fg-faint</p><p class="text-2xs text-fg-subtle">text-fg-faint</p><p class="text-2xs text-fg-faint" data-value="--sd-fg-faint"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-primary)"></div><div><p class="text-sm">primary</p><p class="text-2xs text-fg-subtle">bg-primary</p><p class="text-2xs text-fg-faint" data-value="--sd-primary"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-on-primary)"></div><div><p class="text-sm">on-primary</p><p class="text-2xs text-fg-subtle">bg-on-primary</p><p class="text-2xs text-fg-faint" data-value="--sd-on-primary"></p></div></div>
+</div>
 ```
 
 ## Design / Signals
@@ -480,7 +495,14 @@ Classes: none
 No JS needed: the HTML works with the CSS alone.
 
 ```html
-<div class="grid grid-cols-2 sm:grid-cols-3 gap-4" data-swatches="signals"></div>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-4" data-swatches="signals">
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-accent)"></div><div><p class="text-sm">accent</p><p class="text-2xs text-fg-subtle">Selected, active</p><p class="text-2xs text-fg-faint" data-value="--sd-accent"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-success)"></div><div><p class="text-sm">success</p><p class="text-2xs text-fg-subtle">Approved, passing</p><p class="text-2xs text-fg-faint" data-value="--sd-success"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-danger)"></div><div><p class="text-sm">danger</p><p class="text-2xs text-fg-subtle">Irreversible, risk</p><p class="text-2xs text-fg-faint" data-value="--sd-danger"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-warning)"></div><div><p class="text-sm">warning</p><p class="text-2xs text-fg-subtle">Costly</p><p class="text-2xs text-fg-faint" data-value="--sd-warning"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-pending)"></div><div><p class="text-sm">pending</p><p class="text-2xs text-fg-subtle">Unproven, waiting</p><p class="text-2xs text-fg-faint" data-value="--sd-pending"></p></div></div>
+  <div class="swatch"><div class="swatch-chip" style="background:var(--sd-extra)"></div><div><p class="text-sm">extra</p><p class="text-2xs text-fg-subtle">People, presence</p><p class="text-2xs text-fg-faint" data-value="--sd-extra"></p></div></div>
+</div>
 ```
 
 ## Design / Greys
@@ -492,9 +514,34 @@ Classes: none
 JS: init() from signal-design/js wires data-sd-check-ignore.
 
 ```html
-<div class="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1" data-swatches="ink" data-sd-check-ignore="color"></div>
+<div class="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1" data-swatches="ink" data-sd-check-ignore="color">
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-1000)"></div><p class="text-2xs text-fg-subtle">1000</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-950)"></div><p class="text-2xs text-fg-subtle">950</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-900)"></div><p class="text-2xs text-fg-subtle">900</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-850)"></div><p class="text-2xs text-fg-subtle">850</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-800)"></div><p class="text-2xs text-fg-subtle">800</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-700)"></div><p class="text-2xs text-fg-subtle">700</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-600)"></div><p class="text-2xs text-fg-subtle">600</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-500)"></div><p class="text-2xs text-fg-subtle">500</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-400)"></div><p class="text-2xs text-fg-subtle">400</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-300)"></div><p class="text-2xs text-fg-subtle">300</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-200)"></div><p class="text-2xs text-fg-subtle">200</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-100)"></div><p class="text-2xs text-fg-subtle">100</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-ink-50)"></div><p class="text-2xs text-fg-subtle">50</p></div>
+</div>
 
-<div class="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1" data-swatches="graphite" data-sd-check-ignore="color"></div>
+<div class="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1" data-swatches="graphite" data-sd-check-ignore="color">
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-950)"></div><p class="text-2xs text-fg-subtle">950</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-900)"></div><p class="text-2xs text-fg-subtle">900</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-850)"></div><p class="text-2xs text-fg-subtle">850</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-800)"></div><p class="text-2xs text-fg-subtle">800</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-700)"></div><p class="text-2xs text-fg-subtle">700</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-600)"></div><p class="text-2xs text-fg-subtle">600</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-500)"></div><p class="text-2xs text-fg-subtle">500</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-400)"></div><p class="text-2xs text-fg-subtle">400</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-300)"></div><p class="text-2xs text-fg-subtle">300</p></div>
+  <div class="swatch"><div class="swatch-chip" style="height:40px;background:var(--color-graphite-200)"></div><p class="text-2xs text-fg-subtle">200</p></div>
+</div>
 ```
 
 ## Design / Spec vs shipped
@@ -569,12 +616,29 @@ No JS needed: the HTML works with the CSS alone.
 
 text-3xs … text-5xl, each with its line height built in (--text-*) · text-base (16px) for body, text-sm for meta, text-2xs uppercase for labels, text-3xl for display · nothing below text-3xs (12px)
 
-Classes: sd-table, sd-table-wrap
+Classes: sd-num, sd-table, sd-table-wrap
 
 No JS needed: the HTML works with the CSS alone.
 
 ```html
-<div class="sd-table-wrap"><table class="sd-table" data-type-scale=""></table></div>
+<div class="sd-table-wrap">
+  <table class="sd-table">
+    <thead><tr><th>Token</th><th class="sd-num">Size</th><th>Use</th><th>Sample</th></tr></thead>
+    <tbody>
+    <tr><td><code>text-2xs</code></td><td class="sd-num" data-type-px="2xs">14px</td><td class="text-fg-subtle">labels, status lines</td><td class="whitespace-nowrap" style="font-size:var(--text-2xs);line-height:1.2">Signal</td></tr>
+    <tr><td><code>text-xs</code></td><td class="sd-num" data-type-px="xs">14.5px</td><td class="text-fg-subtle">nav, wordmark, kbd</td><td class="whitespace-nowrap" style="font-size:var(--text-xs);line-height:1.2">Signal</td></tr>
+    <tr><td><code>text-sm</code></td><td class="sd-num" data-type-px="sm">15px</td><td class="text-fg-subtle">meta, hints</td><td class="whitespace-nowrap" style="font-size:var(--text-sm);line-height:1.2">Signal</td></tr>
+    <tr><td><code>text-base</code></td><td class="sd-num" data-type-px="base">16px</td><td class="text-fg-subtle">body</td><td class="whitespace-nowrap" style="font-size:var(--text-base);line-height:1.2">Signal</td></tr>
+    <tr><td><code>text-md</code></td><td class="sd-num" data-type-px="md">17px</td><td class="text-fg-subtle">dense lead</td><td class="whitespace-nowrap" style="font-size:var(--text-md);line-height:1.2">Signal</td></tr>
+    <tr><td><code>text-lg</code></td><td class="sd-num" data-type-px="lg">19px</td><td class="text-fg-subtle">row outcome, lead</td><td class="whitespace-nowrap" style="font-size:var(--text-lg);line-height:1.2">Signal</td></tr>
+    <tr><td><code>text-xl</code></td><td class="sd-num" data-type-px="xl">23px</td><td class="text-fg-subtle">page title</td><td class="whitespace-nowrap" style="font-size:var(--text-xl);line-height:1.2">Signal</td></tr>
+    <tr><td><code>text-2xl</code></td><td class="sd-num" data-type-px="2xl">28px</td><td class="text-fg-subtle">display on phones</td><td class="whitespace-nowrap" style="font-size:var(--text-2xl);line-height:1.2">Signal</td></tr>
+    <tr><td><code>text-3xl</code></td><td class="sd-num" data-type-px="3xl">38px</td><td class="text-fg-subtle">display</td><td class="whitespace-nowrap" style="font-size:var(--text-3xl);line-height:1.2">Signal</td></tr>
+    <tr><td><code>text-4xl</code></td><td class="sd-num" data-type-px="4xl">50px</td><td class="text-fg-subtle">landing</td><td class="whitespace-nowrap" style="font-size:var(--text-4xl);line-height:1.2">Signal</td></tr>
+    <tr><td><code>text-5xl</code></td><td class="sd-num" data-type-px="5xl">66px</td><td class="text-fg-subtle">hero</td><td class="whitespace-nowrap" style="font-size:var(--text-5xl);line-height:1.2">Signal</td></tr>
+    </tbody>
+  </table>
+</div>
 ```
 
 ## Design / Tracking and weight
@@ -1596,12 +1660,18 @@ JS: init() from signal-design/js wires data-sd-open · data-sd-tip · data-sd-cl
 ```html
 <div class="sd-actions">
   <button class="sd-btn" data-sd-open="demo-dialog">Dialog</button>
-  <button class="sd-btn" data-sd-open="demo-sheet">Sheet</button>
-  <button class="sd-btn" data-sd-open="demo-command">Command panel</button>
   <button class="sd-btn" data-sd-open="demo-dialog-sm">Small dialog</button>
   <button class="sd-btn" data-sd-open="demo-dialog-lg">Large dialog</button>
+  <button class="sd-btn" data-sd-open="demo-command">Command panel</button>
+</div>
+
+<div class="sd-actions">
+  <button class="sd-btn" data-sd-open="demo-sheet">Sheet</button>
   <button class="sd-btn" data-sd-open="demo-sheet-left">Sheet from the left</button>
   <button class="sd-btn" data-sd-open="demo-sheet-bottom">Sheet from the bottom</button>
+</div>
+
+<div class="sd-actions">
   <button class="sd-btn" data-sd-tip="Tooltips show on hover and focus">Hover for tooltip</button>
   <button class="sd-btn" data-sd-tip="Below" data-sd-tip-side="bottom">Tooltip below</button>
 </div>
@@ -5153,7 +5223,7 @@ No JS needed: the HTML works with the CSS alone.
 
 ## Conversation / Composer
 
-sd-composer + -row|-add|-send|-reply|-status|-chips|-hint · send stays quiet until there is text · sd-add-menu (the + opens every content type) · in an sd-shell-dock (data-flush to rest on the window bottom) the status line and composer share one box · data-sd-autogrow · data-sd-enter-submit · data-sd-suggest + data-sd-trigger · sd-suggest
+sd-composer + -row|-add|-send|-reply|-status|-chips|-hint · the send button stays quiet until there is text · sd-add-menu (the + opens every content type) · in an sd-shell-dock (data-flush to rest on the window bottom) the status line and composer share one box · data-sd-autogrow · data-sd-enter-submit · data-sd-suggest + data-sd-trigger · sd-suggest
 
 Classes: sd-add-menu, sd-avatar, sd-avatar-sm, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-primary, sd-btn-sm, sd-composer, sd-composer-add, sd-composer-hint, sd-composer-reply, sd-composer-row, sd-composer-send, sd-composer-status, sd-menu, sd-message-menu, sd-popover, sd-shell-dock, sd-suggest, sd-typing
 

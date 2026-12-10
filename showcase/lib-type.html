@@ -4,7 +4,24 @@
 <body>
     <div class="demo-block" id="tokens-type-scale">
       <h2 class="sd-label">Type scale</h2>
-      <div class="sd-table-wrap"><table class="sd-table" data-type-scale></table></div>
+      <div class="sd-table-wrap">
+        <table class="sd-table">
+          <thead><tr><th>Token</th><th class="sd-num">Size</th><th>Use</th><th>Sample</th></tr></thead>
+          <tbody>
+          <tr><td><code>text-2xs</code></td><td class="sd-num" data-type-px="2xs">14px</td><td class="text-fg-subtle">labels, status lines</td><td class="whitespace-nowrap" style="font-size:var(--text-2xs);line-height:1.2">Signal</td></tr>
+          <tr><td><code>text-xs</code></td><td class="sd-num" data-type-px="xs">14.5px</td><td class="text-fg-subtle">nav, wordmark, kbd</td><td class="whitespace-nowrap" style="font-size:var(--text-xs);line-height:1.2">Signal</td></tr>
+          <tr><td><code>text-sm</code></td><td class="sd-num" data-type-px="sm">15px</td><td class="text-fg-subtle">meta, hints</td><td class="whitespace-nowrap" style="font-size:var(--text-sm);line-height:1.2">Signal</td></tr>
+          <tr><td><code>text-base</code></td><td class="sd-num" data-type-px="base">16px</td><td class="text-fg-subtle">body</td><td class="whitespace-nowrap" style="font-size:var(--text-base);line-height:1.2">Signal</td></tr>
+          <tr><td><code>text-md</code></td><td class="sd-num" data-type-px="md">17px</td><td class="text-fg-subtle">dense lead</td><td class="whitespace-nowrap" style="font-size:var(--text-md);line-height:1.2">Signal</td></tr>
+          <tr><td><code>text-lg</code></td><td class="sd-num" data-type-px="lg">19px</td><td class="text-fg-subtle">row outcome, lead</td><td class="whitespace-nowrap" style="font-size:var(--text-lg);line-height:1.2">Signal</td></tr>
+          <tr><td><code>text-xl</code></td><td class="sd-num" data-type-px="xl">23px</td><td class="text-fg-subtle">page title</td><td class="whitespace-nowrap" style="font-size:var(--text-xl);line-height:1.2">Signal</td></tr>
+          <tr><td><code>text-2xl</code></td><td class="sd-num" data-type-px="2xl">28px</td><td class="text-fg-subtle">display on phones</td><td class="whitespace-nowrap" style="font-size:var(--text-2xl);line-height:1.2">Signal</td></tr>
+          <tr><td><code>text-3xl</code></td><td class="sd-num" data-type-px="3xl">38px</td><td class="text-fg-subtle">display</td><td class="whitespace-nowrap" style="font-size:var(--text-3xl);line-height:1.2">Signal</td></tr>
+          <tr><td><code>text-4xl</code></td><td class="sd-num" data-type-px="4xl">50px</td><td class="text-fg-subtle">landing</td><td class="whitespace-nowrap" style="font-size:var(--text-4xl);line-height:1.2">Signal</td></tr>
+          <tr><td><code>text-5xl</code></td><td class="sd-num" data-type-px="5xl">66px</td><td class="text-fg-subtle">hero</td><td class="whitespace-nowrap" style="font-size:var(--text-5xl);line-height:1.2">Signal</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p class="demo-usage"><code>text-3xs</code> … <code>text-5xl</code>, each with its line height built in (<code>--text-*</code>) · <code>text-base</code> (16px) for body, <code>text-sm</code> for meta, <code>text-2xs</code> uppercase for labels, <code>text-3xl</code> for display · nothing below <code>text-3xs</code> (12px)</p>
     </div>
 

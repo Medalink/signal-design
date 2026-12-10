@@ -1,0 +1,4 @@
+### Fixed
+- `Geist Fallback` has a face for each weight Signal sets: 400 and 500 on Arial, sized to Geist at that weight, and 600 on Arial Bold. Medium labels, buttons and tabs and semibold headings no longer set 2 to 5% narrower until Geist arrives, so their lines stop rewrapping when it does.
+- `data-sd-autogrow`: a textarea that `init()` meets with no width (hidden, or while its layout is changing) waits for one, and grows again when its width changes. Before, it took the height of its placeholder wrapped one letter per line, up to its `max-height`.
+- `signal-design check`: the shift rule sets text without hinting, as desktop Chrome does. Headless Chromium's full hinting moved each glyph of a system fallback font to the pixel grid, so a matched fallback still measured 4 to 8% off at some sizes.

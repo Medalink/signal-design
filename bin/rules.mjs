@@ -621,6 +621,16 @@ export function overflow(nodes) {
 /** A page whose layout shift reaches this value, while its fonts arrive late, fails the shift rule. */
 export const SHIFT_LIMIT = 0.1;
 
+/**
+ * Launch options for the Chromium that checks a page. Headless Chromium hints
+ * glyphs fully, which snaps each advance of a hinted system font (Arial,
+ * Liberation Sans) to the pixel grid, so a fallback face sized to the web font
+ * still sets 4 to 8% wider or narrower depending on the font size. Chrome on a
+ * desktop keeps the font's own advances (no hinting on macOS, slight on
+ * Linux), and so does this, so the shift rule measures what people see.
+ */
+export const CHROMIUM_LAUNCH = { args: ["--font-render-hinting=none"] };
+
 /** How long holdFonts keeps each font response back. */
 export const SHIFT_HOLD_MS = 600;
 

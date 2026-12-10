@@ -8,9 +8,28 @@
 
 @font-face {
   font-family: "Geist Fallback";
+  font-weight: 400;
   src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
   size-adjust: 102.5122%;
   ascent-override: 98.0372%;
   descent-override: 28.7771%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Geist Fallback";
+  font-weight: 500;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 104.9796%;
+  ascent-override: 95.7329%;
+  descent-override: 28.1007%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Geist Fallback";
+  font-weight: 600;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Arimo Bold"), local("Arimo-Bold");
+  size-adjust: 99.5874%;
+  ascent-override: 100.9164%;
+  descent-override: 29.6222%;
   line-gap-override: 0%;
 }

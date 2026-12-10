@@ -2,47 +2,7 @@ import { mountLibrary } from "../library.js";
 
 mountLibrary();
 
-/* ---- Token swatches, read live from the current theme ---------------- */
-
-const ROLES = ["canvas", "surface", "raised", "overlay", "line", "line-strong", "fg", "fg-muted", "fg-subtle", "fg-faint", "primary", "on-primary"];
-const SIGNALS = [
-  ["accent", "Selected, active"],
-  ["success", "Approved, passing"],
-  ["danger", "Irreversible, risk"],
-  ["warning", "Costly"],
-  ["pending", "Unproven, waiting"],
-  ["extra", "People, presence"],
-];
-const INK = [1000, 950, 900, 850, 800, 700, 600, 500, 400, 300, 200, 100, 50];
-const GRAPHITE = [950, 900, 850, 800, 700, 600, 500, 400, 300, 200];
-
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-function swatch(varName, title, sub) {
-  const el = document.createElement("div");
-  el.className = "swatch";
-  el.innerHTML = `<div class="swatch-chip"></div><div><p class="text-sm"></p><p class="text-2xs text-fg-subtle"></p><p class="text-2xs text-fg-faint"></p></div>`;
-  el.querySelector(".swatch-chip").style.background = `var(${varName})`;
-  el.querySelector(".text-sm").textContent = title;
-  el.querySelector(".text-fg-subtle").textContent = sub;
-  el.querySelector(".text-fg-faint").dataset.value = varName;
-  return el;
-}
-
-function ramp(prefix, steps) {
-  return steps.map((s) => {
-    const el = document.createElement("div");
-    el.className = "swatch";
-    el.innerHTML = `<div class="swatch-chip" style="height:40px;background:var(--color-${prefix}-${s})"></div><p class="text-2xs text-fg-subtle">${s}</p>`;
-    return el;
-  });
-}
-
-const utilityFor = (role) => (role.startsWith("line") ? "border-" : role.startsWith("fg") ? "text-" : "bg-") + role;
-document.querySelector('[data-swatches="roles"]').append(...ROLES.map((r) => swatch(`--sd-${r}`, r, utilityFor(r))));
-document.querySelector('[data-swatches="signals"]').append(...SIGNALS.map(([r, m]) => swatch(`--sd-${r}`, r, m)));
-document.querySelector('[data-swatches="ink"]').append(...ramp("ink", INK));
-document.querySelector('[data-swatches="graphite"]').append(...ramp("graphite", GRAPHITE));
 
 /* ---- Contrast ------------------------------------------------------------ */
 
