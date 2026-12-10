@@ -56,6 +56,33 @@
         ],
         "createdAt": "2026-11-19T03:10:32.893Z",
         "reason": "agent decision, not user confirmed: lib-layout.html is a body fragment of library demos; its h1 (38px) and prose (16px) come from layout-plugin.js and app.css, so the file alone shows no heading roles"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "showcase/models.html"
+        ],
+        "createdAt": "2026-12-10T19:05:36.234Z",
+        "reason": "agent: false positive, the file has no gradient and no background-clip; headings use sd-display with a solid grey em"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "showcase/models.html"
+        ],
+        "createdAt": "2026-12-10T19:12:26.215Z",
+        "reason": "agent: false positive, sizes come from Signal classes the static scan cannot resolve; measured in the browser the slide headings are 38px (66px on the title slide) over 19px body, a 2x step"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "showcase/lib-deck.html"
+        ],
+        "createdAt": "2026-12-10T19:12:26.949Z",
+        "reason": "agent: false positive, a library page fragment whose h2 is the 14px sd-label every demo block carries by convention; the deck's own headings are 38px sd-display over 19px sd-lead"
       }
     ]
   }
