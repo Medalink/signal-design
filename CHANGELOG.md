@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.62 (2026-12-10)
+
+### Fixed
+- Living tables: the fold tiers are CSS now, a container query on `.sd-living-table` with each cell placed by its own `data-fold`, and `mountLivingTable()` adds the behavior, roles and folded labels. Markup whose folding cells carry `data-fold` lays out before the mount as it does after, so the table and the page below it no longer jump when the script runs (the showcase's layout shift at 768px drops from 0.225 to 0.018). The mount no longer writes the `--sd-living-*-tracks` and `--sd-living-*-area` inline properties, and the layout no longer needs subgrid (Chromium 105+, Safari 16+, Firefox 121+). A folded label comes from the header at mount, so a label that wraps its cell still moves the table a little unless the cell carries `data-label`. Closes #95.
+
 ## 1.5.61 (2026-12-10)
 
 ### Fixed
