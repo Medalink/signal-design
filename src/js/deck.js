@@ -5,7 +5,9 @@
  * the progress bar, the ends of the previous and next buttons, and, for
  * data-sd-deck="page", the slide's id into the address. A slide with
  * tabindex="0" can be scrolled from the keyboard, and the focus moves with
- * the deck when it was inside the slide that left.
+ * the deck when it was inside the slide that left. In a deck with data-enter,
+ * a key or a button also writes data-arrived on the slide it cuts to, which
+ * the CSS animates in; the attribute is removed when another slide is in view.
  *
  *   data-sd-deck-go="first|prev|next|last"  a button that moves the deck
  *   data-sd-deck-count                      text "3 / 17"
@@ -13,7 +15,8 @@
  *
  * A control outside the deck names it with aria-controls. Keys move the deck
  * the focus is in; data-sd-deck="page" also takes them from anywhere on the
- * page, so a page holds one such deck.
+ * page, so a page holds one such deck. F toggles full screen in a deck that
+ * has a data-sd-deck-full button.
  */
 import { getLabel } from "./labels.js";
 
@@ -110,6 +113,7 @@ function sync(deck) {
   syncEnds(deck, slides, index);
 
   if (before === slide) return;
+  for (const other of slides) if (other !== slide) attribute(other, "data-arrived", null);
   if (before && deck.dataset.sdDeck === "page" && slide.id && !slide.contains(addressTarget())) {
     history.replaceState(history.state, "", `#${encodeURIComponent(slide.id)}`);
   }
@@ -130,6 +134,7 @@ export function goToSlide(deck, to) {
   const index = typeof to === "number" ? to : step ? step(at, slides.length) : slides.indexOf(typeof to === "string" ? document.getElementById(to) : to);
   if (!Number.isInteger(index) || index < 0 || index >= slides.length) return;
   const focused = document.activeElement?.closest(".sd-slide");
+  if (index !== at && strip.clientWidth && deck.hasAttribute("data-enter")) attribute(slides[index], "data-arrived", "");
   strip.scrollTo({ left: slides[index].offsetLeft - slides[0].offsetLeft, behavior: "instant" });
   if (focused && focused !== slides[index] && strip.contains(focused)) slides[index].focus({ preventScroll: true });
   sync(deck);
@@ -145,6 +150,10 @@ function onClick(event) {
     focusClickedButtonInSafariToo(control);
     return goToSlide(deck, control.dataset.sdDeckGo);
   }
+  toggleFullScreen(deck);
+}
+
+function toggleFullScreen(deck) {
   if (document.fullscreenElement === deck) document.exitFullscreen();
   else deck.requestFullscreen?.().catch(() => {});
 }
@@ -169,13 +178,20 @@ function hasRoomToPage(slide, page) {
 
 function onKeydown(event) {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  const letter = /^[a-z]$/i.test(event.key) ? event.key.toLowerCase() : event.code === "KeyF" ? "f" : "";
+  const full = letter === "f" && !event.shiftKey && !event.repeat && !event.isComposing;
   const key = KEYS[event.shiftKey && event.key === " " ? "shift+ " : event.key];
-  if (!key) return;
+  if (!key && !full) return;
   const target = event.target instanceof Element ? event.target : null;
   const deck = target?.closest("[data-sd-deck]") ?? document.querySelector('[data-sd-deck="page"]');
   if (!deck) return;
   const owner = target?.closest(USES_KEYS);
   if (owner && !owner.contains(deck)) return;
+  if (full) {
+    if (!document.fullscreenEnabled || !controlsOf(deck, "[data-sd-deck-full]").length) return;
+    event.preventDefault();
+    return toggleFullScreen(deck);
+  }
   if (event.key === " " && target?.closest(PRESSED_BY_SPACE)) return;
 
   const slides = slidesOf(deck);

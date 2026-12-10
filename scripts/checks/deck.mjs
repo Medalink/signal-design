@@ -66,4 +66,57 @@ export default async function checkDeck(page, where, fail) {
   await page.evaluate(() => document.activeElement?.blur());
   await page.keyboard.press("ArrowLeft");
   await expect("a key with the focus outside a deck that is not the page's", { current: "demo-deck-next" });
+
+  const scaled = await page.evaluate(async () => {
+    const deck = document.getElementById("demo-deck-fill");
+    const strip = deck.querySelector(".sd-deck-slides");
+    const slide = document.getElementById("demo-deck-fill-load");
+    deck.scrollIntoView();
+    const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const sizeOf = (host, declaration) => {
+      const probe = document.createElement("span");
+      probe.style.cssText = `position: absolute; display: block; ${declaration}`;
+      host.append(probe);
+      const size = `${getComputedStyle(probe).fontSize} ${getComputedStyle(probe).inlineSize}`;
+      probe.remove();
+      return size;
+    };
+    const lengths = ["3xs", "2xs", "xs", "sm", "base", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl"].map((step) => `font-size: var(--text-${step})`);
+    lengths.push("inline-size: calc(var(--spacing) * 16)", "inline-size: var(--sd-space-item)", "inline-size: var(--sd-space-block)", "inline-size: var(--sd-space-region)");
+    const drifted = lengths.filter((declaration) => sizeOf(slide, declaration) !== sizeOf(document.body, declaration));
+    const fill = slide.querySelector(".sd-slide-fill");
+    const inner = slide.getBoundingClientRect().bottom - parseFloat(getComputedStyle(slide).paddingBlockEnd);
+
+    const before = deck.getAttribute("style");
+    deck.style.setProperty("--deck-h", "90rem");
+    deck.style.inlineSize = "160rem";
+    await frame();
+    const grown = parseFloat(getComputedStyle(strip).getPropertyValue("--deck-scale"));
+    const grownTitle = parseFloat(getComputedStyle(slide.querySelector("h3")).fontSize);
+    deck.setAttribute("style", before);
+    await frame();
+    return {
+      atRest: getComputedStyle(strip).getPropertyValue("--deck-scale").trim(),
+      drifted,
+      gapUnderFill: Math.round(Math.abs(fill.getBoundingClientRect().bottom - inner)),
+      blockHeight: Math.round(fill.firstElementChild.getBoundingClientRect().height),
+      fillHeight: Math.round(fill.getBoundingClientRect().height),
+      grown,
+      titleRatio: grownTitle / parseFloat(getComputedStyle(slide.querySelector("h3")).fontSize),
+    };
+  });
+  if (scaled.atRest !== "1") fail(`${where} deck`, `data-scale: --deck-scale is ${scaled.atRest} in a deck under 1280 by 720, expected 1`);
+  if (scaled.drifted.length) fail(`${where} deck`, `data-scale at 1 changed ${scaled.drifted.join(", ")}: the sizes in deck.css no longer match tokens.css`);
+  if (scaled.gapUnderFill > 1) fail(`${where} deck`, `sd-slide-fill stops ${scaled.gapUnderFill}px short of the end of its slide`);
+  if (scaled.fillHeight < 192 || Math.abs(scaled.blockHeight - scaled.fillHeight) > 1) fail(`${where} deck`, `what sd-slide-fill holds is ${scaled.blockHeight}px tall in a ${scaled.fillHeight}px block, expected both to be the height left in the slide`);
+  if (Math.abs(scaled.grown - 2) > 0.01) fail(`${where} deck`, `data-scale: --deck-scale is ${scaled.grown} in a 160rem by 90rem deck, expected 2`);
+  if (Math.abs(scaled.titleRatio - 2) > 0.02) fail(`${where} deck`, `data-scale: a title grew ${scaled.titleRatio} times at a scale of 2`);
+
+  const arrived = () => page.evaluate(() => [...document.querySelectorAll("#demo-deck-fill .sd-slide[data-arrived]")].map((slide) => slide.id).join());
+  await page.click('#demo-deck-fill [data-sd-deck-go="next"]');
+  await page.waitForFunction(() => document.querySelector("#demo-deck-fill .sd-slide[aria-current='true']")?.id === "demo-deck-fill-plan", null, { timeout: 2000 }).catch(() => {});
+  if ((await arrived()) !== "demo-deck-fill-plan") fail(`${where} deck`, `data-enter: after the Next button data-arrived is on ${JSON.stringify(await arrived())}, expected the slide it cut to`);
+  await page.evaluate(() => document.querySelector("#demo-deck-fill .sd-deck-slides").scrollTo({ left: 0, behavior: "instant" }));
+  await page.waitForFunction(() => document.querySelector("#demo-deck-fill .sd-slide[aria-current='true']")?.id === "demo-deck-fill-load", null, { timeout: 2000 }).catch(() => {});
+  if ((await arrived()) !== "") fail(`${where} deck`, `data-enter: after a scroll of the strip data-arrived is still on ${JSON.stringify(await arrived())}`);
 }

@@ -1,3 +1,5 @@
+@property --deck-scale { syntax: "<number>"; inherits: true; initial-value: 1; }
+
 @layer components {
   /**
    * Slide deck: one slide fills the deck at a time. The slides sit side by
@@ -22,6 +24,18 @@
    * --deck-h is the deck's height (the viewport by default), --deck-measure
    * the widest a slide's content runs and --deck-gutter the least space at
    * its sides.
+   *
+   * data-fill on a slide gives the height left under its heading to the block
+   * marked sd-slide-fill, and a chart in that block fills it. sd-slide-backdrop
+   * is a layer behind a slide's content, edge to edge: a canvas or a picture.
+   *
+   * data-scale on the deck sizes type and space with the deck: at 1280 by 720
+   * and under they are as written, and past it they grow with the smaller of
+   * the two ratios, so a slide fills a large screen. --deck-scale is that
+   * ratio, for a length of your own: calc(40rem * var(--deck-scale)).
+   *
+   * data-enter on the deck brings a slide's blocks in one after another when a
+   * key or a button cuts to it. deck.js marks that slide with data-arrived.
    */
   .sd-deck {
     --deck-gutter: 24px;
@@ -61,9 +75,84 @@
     overflow: hidden auto;
     scroll-snap-align: start;
     scroll-snap-stop: always;
+    isolation: isolate;
   }
   .sd-slide > * {
     min-inline-size: 0;
+  }
+
+  .sd-slide[data-fill] {
+    display: flex;
+    flex-direction: column;
+  }
+  .sd-slide-fill {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-rows: minmax(12rem, 1fr);
+    min-block-size: 14rem;
+    min-inline-size: 0;
+  }
+  .sd-slide-fill .sd-chart {
+    grid-template-rows: auto minmax(0, 1fr);
+    min-block-size: 0;
+  }
+  .sd-slide-fill .sd-chart-plot {
+    height: auto;
+    min-block-size: 12rem;
+  }
+  .sd-slide-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  .sd-deck[data-scale] {
+    container-type: size;
+  }
+  .sd-deck[data-scale] > .sd-deck-slides {
+    --deck-scale: max(1, min(tan(atan2(100cqi, 80rem)), tan(atan2(100cqb, 45rem))));
+    --deck-measure: calc(72rem * var(--deck-scale));
+    --sd-chart-text-scale: var(--deck-scale);
+    --spacing: calc(0.25rem * var(--deck-scale));
+    --text-3xs: calc(0.75rem * var(--deck-scale));
+    --text-2xs: calc(0.875rem * var(--deck-scale));
+    --text-xs: calc(0.90625rem * var(--deck-scale));
+    --text-sm: calc(0.9375rem * var(--deck-scale));
+    --text-base: calc(1rem * var(--deck-scale));
+    --text-md: calc(1.0625rem * var(--deck-scale));
+    --text-lg: calc(1.1875rem * var(--deck-scale));
+    --text-xl: calc(1.4375rem * var(--deck-scale));
+    --text-2xl: calc(1.75rem * var(--deck-scale));
+    --text-3xl: calc(2.375rem * var(--deck-scale));
+    --text-4xl: calc(3.125rem * var(--deck-scale));
+    --text-5xl: calc(4.125rem * var(--deck-scale));
+    font-size: var(--text-base);
+  }
+  @media (min-width: 48rem) {
+    .sd-deck[data-scale] > .sd-deck-slides {
+      --deck-gutter: calc(24px * var(--deck-scale));
+      --sd-space-item: calc(12px * var(--deck-scale));
+      --sd-space-block: calc(24px * var(--deck-scale));
+      --sd-space-region: calc(48px * var(--deck-scale));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sd-deck[data-enter] .sd-slide[data-arrived] > :not(.sd-slide-backdrop, .sd-decor) {
+      animation: sd-rise-in var(--sd-motion-enter) var(--sd-ease-enter) backwards;
+    }
+    .sd-deck[data-enter] .sd-slide[data-arrived] > :nth-child(2 of :not(.sd-slide-backdrop, .sd-decor)) {
+      animation-delay: var(--sd-motion-press);
+    }
+    .sd-deck[data-enter] .sd-slide[data-arrived] > :nth-child(3 of :not(.sd-slide-backdrop, .sd-decor)) {
+      animation-delay: calc(var(--sd-motion-press) * 2);
+    }
+    .sd-deck[data-enter] .sd-slide[data-arrived] > :nth-child(n + 4 of :not(.sd-slide-backdrop, .sd-decor)) {
+      animation-delay: calc(var(--sd-motion-press) * 3);
+    }
   }
 
   .sd-deck-bar {

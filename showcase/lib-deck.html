@@ -37,5 +37,31 @@
       </section>
       <p class="demo-usage"><code>sd-deck</code> + <code>data-sd-deck</code> &gt; <code>sd-deck-slides</code> &gt; <code>sd-slide</code>, then <code>sd-deck-bar</code> · <code>data-sd-deck-go="first|prev|next|last"</code> · <code>data-sd-deck-count</code> · <code>data-sd-deck-full</code> · <code>data-sd-deck="page"</code> takes the keys from anywhere and keeps the slide's id in the address · <code>--deck-h</code></p>
     </div>
+    <div class="demo-block" id="deck-fill">
+      <h2 class="sd-label">A block that fills the slide, on a deck that scales</h2>
+      <section class="sd-deck" id="demo-deck-fill" data-sd-deck data-scale data-enter aria-label="Capacity slides" style="--deck-h: 30rem">
+        <div class="sd-deck-slides">
+          <section class="sd-slide" id="demo-deck-fill-load" aria-labelledby="demo-deck-fill-load-h" tabindex="0" data-fill>
+            <h3 class="sd-title" id="demo-deck-fill-load-h">Load over three days</h3>
+            <div class="sd-slide-fill">
+              <div class="sd-heatmap auto-rows-fr [&>i]:aspect-auto" role="img" aria-label="Load in twelve two-hour steps over three days: highest in the afternoon of the first two days, low on the third" style="--cols: 12"><i style="--v: 0.1"></i><i style="--v: 0.1"></i><i style="--v: 0.2"></i><i style="--v: 0.4"></i><i style="--v: 0.6"></i><i style="--v: 0.8"></i><i style="--v: 0.9"></i><i style="--v: 1"></i><i style="--v: 0.8"></i><i style="--v: 0.5"></i><i style="--v: 0.3"></i><i style="--v: 0.2"></i><i style="--v: 0.1"></i><i style="--v: 0.2"></i><i style="--v: 0.2"></i><i style="--v: 0.5"></i><i style="--v: 0.7"></i><i style="--v: 0.9"></i><i style="--v: 1"></i><i style="--v: 0.9"></i><i style="--v: 0.7"></i><i style="--v: 0.4"></i><i style="--v: 0.2"></i><i style="--v: 0.1"></i><i style="--v: 0.1"></i><i style="--v: 0.1"></i><i style="--v: 0.1"></i><i style="--v: 0.2"></i><i style="--v: 0.3"></i><i style="--v: 0.4"></i><i style="--v: 0.4"></i><i style="--v: 0.5"></i><i style="--v: 0.4"></i><i style="--v: 0.3"></i><i style="--v: 0.2"></i><i style="--v: 0.1"></i></div>
+            </div>
+          </section>
+          <section class="sd-slide" id="demo-deck-fill-plan" aria-labelledby="demo-deck-fill-plan-h" tabindex="0">
+            <h3 class="sd-title" id="demo-deck-fill-plan-h">Plan for the afternoon peak</h3>
+            <p class="sd-lead">Add a second worker from noon to six.</p>
+            <p class="sd-lead">Move the nightly export to four in the morning.</p>
+          </section>
+        </div>
+        <footer class="sd-deck-bar">
+          <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" data-sd-deck-go="prev" aria-label="Previous slide"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <span class="sd-deck-count" data-sd-deck-count></span>
+          <div class="sd-progress" role="progressbar" aria-label="Slides"></div>
+          <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" data-sd-deck-go="next" aria-label="Next slide"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" data-sd-deck-full aria-label="Full screen" aria-pressed="false"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6"/></svg></button>
+        </footer>
+      </section>
+      <p class="demo-usage"><code>data-fill</code> on a slide &gt; <code>sd-slide-fill</code> takes the height left under the heading · <code>data-scale</code> on the deck grows type and space past 1280 by 720 · <code>data-enter</code> on the deck: a slide's blocks rise in after a key or a button · <code>sd-slide-backdrop</code> is a layer behind a slide · <kbd class="sd-kbd">F</kbd> toggles full screen</p>
+    </div>
 </body>
 </html>

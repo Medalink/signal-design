@@ -33,6 +33,37 @@ export default {
       "desc": "One slide. Its content is centered, held to <code>--deck-measure</code> and scrolls down when it is taller than the deck. It holds its positioned content, so a visually hidden label inside it does not widen the page."
     },
     {
+      "name": "data-fill, sd-slide-fill",
+      "type": "attribute, class",
+      "desc": "<code>data-fill</code> on a slide gives the height left under its heading to the block marked <code>sd-slide-fill</code>, at least 14rem. A chart in that block fills it."
+    },
+    {
+      "name": "sd-slide-backdrop",
+      "type": "class",
+      "desc": "A layer behind a slide's content, edge to edge: a canvas or a picture. It takes no clicks, so mark it <code>aria-hidden=\"true\"</code>. It covers the slide's first screen, so use it on a slide that fits the deck."
+    },
+    {
+      "name": "data-scale",
+      "type": "attribute",
+      "desc": "On the deck: type, space and the measure grow with the deck past 1280 by 720, by the smaller of the two ratios, so a slide fills a large screen. At that size and under they are as written. Charts on the slides scale their text too. From 48rem up it also sets <code>--deck-gutter</code>, so set a gutter of your own on <code>sd-deck-slides</code>. The deck becomes a size container: give it a width when its parent does not, and a <code>position: fixed</code> part inside it is placed against the deck."
+    },
+    {
+      "name": "--deck-scale",
+      "type": "token",
+      "def": "1",
+      "desc": "The ratio <code>data-scale</code> works out, for a length of your own: <code>calc(17rem * var(--deck-scale, 1))</code>."
+    },
+    {
+      "name": "data-enter",
+      "type": "attribute",
+      "desc": "On the deck: after a key or a button, the blocks of the slide that arrives rise in one after another. A swipe and reduced motion show the slide as it is."
+    },
+    {
+      "name": "data-arrived",
+      "type": "attribute",
+      "desc": "Written on the slide a key or a button cut to, in a deck with <code>data-enter</code>, and removed when another slide is in view. Key a style of your own on it."
+    },
+    {
       "name": "aria-current=\"true\"",
       "type": "ARIA",
       "desc": "Written on the slide in view."
@@ -84,7 +115,8 @@ export default {
     ["←", "Previous slide (the next one in a right-to-left deck)"],
     ["Page Down or Space", "Scrolls a slide taller than the deck, then the next slide"],
     ["Page Up or Shift Space", "Scrolls a slide taller than the deck back, then the previous slide"],
-    ["Home / End", "First and last slide"]
+    ["Home / End", "First and last slide"],
+    ["F", "Full screen on and off, in a deck with a <code>data-sd-deck-full</code> button. A held key does not repeat it."]
   ],
   a11y: [
     "Name the deck with <code>aria-label</code> and each slide with <code>aria-labelledby</code> pointing at its heading. The deck's name must differ from every slide's.",
@@ -95,15 +127,17 @@ export default {
     "The progress bar reads \"Slide 3 of 17\" (label <code>deck.slide</code>)."
   ],
   motion: [
-    "A key or a button cuts to the slide. A swipe scrolls and snaps as the browser does."
+    "A key or a button cuts to the slide. A swipe scrolls and snaps as the browser does.",
+    "With <code>data-enter</code>, the blocks of a slide a key or a button cut to rise in over <code>--sd-motion-enter</code>, each one <code>--sd-motion-press</code> after the one before. Reduced motion shows them at once."
   ],
   responsive: [
     "Under 48rem a slide starts at its top instead of centering, with 16px at its sides.",
-    "Printing puts each slide on a page of its own and drops the bar."
+    "Printing puts each slide on a page of its own and drops the bar.",
+    "<code>data-scale</code> only grows a deck: under 1280 by 720 the sizes are the ones you wrote, so nothing shrinks on a small screen."
   ],
   notes: [
     "Give every slide an <code>id</code>. A plain <code>&lt;a href=\"#id\"&gt;</code> then opens it, with no script.",
-    "A framework can render the slides: the script writes <code>aria-current</code> on the slide in view and nothing else on them."
+    "A framework can render the slides: the script writes <code>aria-current</code> on the slide in view, <code>data-arrived</code> in a deck with <code>data-enter</code>, and nothing else on them."
   ],
   related: [
     "layout",
