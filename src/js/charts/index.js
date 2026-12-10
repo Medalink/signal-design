@@ -26,7 +26,7 @@ import { SCALE_MODES, scaleBounds, smooth, envelope, bursts, significance, flowR
 import { createSymlogScale } from "./scales.js";
 import { timeAdapter, formatTime } from "./time.js";
 import { chartText, defaultLocale, rangeText } from "./locale.js";
-import { readTheme, rgba, mix, kindOf } from "./theme.js";
+import { readScale, readTheme, rgba, mix, kindOf } from "./theme.js";
 import * as plugins from "./plugins.js";
 import { createLayer, effectsLevel } from "./effects.js";
 import { createBasicChart } from "./basic.js";
@@ -278,7 +278,7 @@ export function createChart(canvas, options = {}) {
     const t = theme.colors;
     const size = opts.compact ? 11 : 13;
     const grid = { color: rgba(t.grid), drawTicks: false };
-    const ticks = { color: rgba(t.tick), font: { family: theme.font, size }, padding: 8 };
+    const ticks = { color: rgba(t.tick), font: { family: theme.font, size: theme.px(size) }, padding: 8 };
     const b = yBounds();
     const stacked = preset === "core";
     const primaryUnit = (opts.unit ?? PRESETS[preset].unit);
@@ -330,6 +330,7 @@ export function createChart(canvas, options = {}) {
   state.newestX = built.xMax;
   let defaultX = { min: built.xMin, max: built.xMax };
 
+  let themeQueued = 0;
   const chart = new Chart(canvas, {
     type: "line",
     data: { datasets: built.sets },
@@ -338,6 +339,7 @@ export function createChart(canvas, options = {}) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      onResize: () => readScale(frame) !== theme.scale && onTheme(),
       parsing: false,
       normalized: true,
       animation: false,
@@ -360,7 +362,7 @@ export function createChart(canvas, options = {}) {
       align: "end",
       labels: {
         color: rgba(t.tick),
-        font: { family: theme.font, size: 12 },
+        font: { family: theme.font, size: theme.px(12) },
         boxWidth: 14,
         boxHeight: 2,
         padding: 14,
@@ -410,8 +412,8 @@ export function createChart(canvas, options = {}) {
       cornerRadius: 0,
       caretSize: 0,
       padding: { top: 10, right: 12, bottom: 10, left: 12 },
-      titleFont: { family: theme.font, size: 13, weight: 600 },
-      bodyFont: { family: theme.font, size: 13 },
+      titleFont: { family: theme.font, size: theme.px(13), weight: 600 },
+      bodyFont: { family: theme.font, size: theme.px(13) },
       titleMarginBottom: 6,
       displayColors: true,
       boxWidth: 10,
@@ -476,15 +478,14 @@ export function createChart(canvas, options = {}) {
     if (hidden.size) chart.update("none");
   }
   // A theme change repaints a frame later; a chart destroyed in between cancels it.
-  let themeQueued = 0;
-  const onTheme = () => {
+  function onTheme() {
     cancelAnimationFrame(themeQueued);
     themeQueued = requestAnimationFrame(() => {
       theme = readTheme(frame);
       state.theme = theme;
       refresh();
     });
-  };
+  }
   document.addEventListener("sd:theme", onTheme);
   const scheme = matchMedia("(prefers-color-scheme: light)");
   scheme.addEventListener("change", onTheme);

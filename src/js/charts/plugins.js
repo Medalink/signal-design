@@ -10,7 +10,7 @@ import { chartText, defaultLocale } from "./locale.js";
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const color = (chart, name, alpha) => rgba(chart.$sd.theme.colors[name], alpha);
-const font = (chart, size, weight = 400) => `${weight} ${size}px ${chart.$sd.theme.font}`;
+const font = (chart, size, weight = 400) => `${weight} ${chart.$sd.theme.px(size)}px ${chart.$sd.theme.font}`;
 
 /** Newest drawn point of a dataset: { x, y, value } in pixels. */
 export function newestPoint(chart, index) {

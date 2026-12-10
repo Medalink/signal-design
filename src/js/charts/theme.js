@@ -32,6 +32,11 @@ export function mix(a, b, t) {
   return { r: a.r + (b.r - a.r) * t, g: a.g + (b.g - a.g) * t, b: a.b + (b.b - a.b) * t, a: a.a + (b.a - a.a) * t };
 }
 
+/** How far `el` enlarges chart text: `--sd-chart-text-scale`, never under 1. */
+export function readScale(el) {
+  return Math.max(1, parseFloat(getComputedStyle(el).getPropertyValue("--sd-chart-text-scale")) || 1);
+}
+
 /** Read every chart token under `el` (a probe resolves var() and color-mix()). */
 export function readTheme(el) {
   const probe = document.createElement("span");
@@ -54,7 +59,8 @@ export function readTheme(el) {
   const series = ["1", "2", "3", "4", "5", "6"].map((k) => colors[k]);
   const mono = style.getPropertyValue("--sd-chart-dashes").trim() === "on";
   const font = style.getPropertyValue("--sd-font-data").trim() || style.getPropertyValue("--sd-font-sans").trim() || "sans-serif";
-  return { colors, dashes, band, series, mono, font };
+  const scale = readScale(el);
+  return { colors, dashes, band, series, mono, font, scale, px: (size) => Math.round(size * scale) };
 }
 
 /** Which palette slot a series uses, from its label when not given. */

@@ -16,7 +16,7 @@ import { Chart } from "chart.js";
 import { formatValue } from "./format.js";
 import { formatTime } from "./time.js";
 import { chartText, defaultLocale } from "./locale.js";
-import { readTheme, rgba } from "./theme.js";
+import { readScale, readTheme, rgba } from "./theme.js";
 import { pointer, crosshair, cursorPositioner } from "./plugins.js";
 
 const DASHES = [[], [6, 3], [2, 3], [8, 3, 2, 3], [1, 2], [10, 4]];
@@ -44,7 +44,7 @@ const barLabels = {
     if (!st?.barLabels) return;
     const { ctx } = chart;
     ctx.save();
-    ctx.font = `400 12px ${st.theme.font}`;
+    ctx.font = `400 ${st.theme.px(12)}px ${st.theme.font}`;
     ctx.textBaseline = "middle";
     ctx.fillStyle = rgba(st.theme.colors.label);
     const horizontal = chart.options.indexAxis === "y";
@@ -71,7 +71,7 @@ const markers = {
     if (!st?.markers?.length) return;
     const { ctx, chartArea: a, scales } = chart;
     ctx.save();
-    ctx.font = `600 11px ${st.theme.font}`;
+    ctx.font = `600 ${st.theme.px(11)}px ${st.theme.font}`;
     ctx.textBaseline = "top";
     for (const m of st.markers) {
       const c = st.theme.colors[m.tone ?? "accent"] ?? st.theme.colors.accent;
@@ -153,7 +153,7 @@ export function createBasicChart(canvas, opts) {
   function scales() {
     const t = state.theme.colors;
     const grid = { color: rgba(t.grid), drawTicks: false };
-    const ticks = { color: rgba(t.tick), font: { family: state.theme.font, size: 12 }, padding: 8 };
+    const ticks = { color: rgba(t.tick), font: { family: state.theme.font, size: state.theme.px(12) }, padding: 8 };
     const valueTicks = { ...ticks, maxTicksLimit: 6, callback: (v) => formatValue(v, unit) };
     const stacked = !!opts.stacked;
     const horizontal = type === "hbar";
@@ -186,8 +186,8 @@ export function createBasicChart(canvas, opts) {
       cornerRadius: 0,
       caretSize: 0,
       padding: { top: 10, right: 12, bottom: 10, left: 12 },
-      titleFont: { family: state.theme.font, size: 13, weight: 600 },
-      bodyFont: { family: state.theme.font, size: 13 },
+      titleFont: { family: state.theme.font, size: state.theme.px(13), weight: 600 },
+      bodyFont: { family: state.theme.font, size: state.theme.px(13) },
       titleMarginBottom: 6,
       boxWidth: 10,
       boxHeight: 10,
@@ -209,7 +209,7 @@ export function createBasicChart(canvas, opts) {
         labelColor: (item) => ({ borderColor: rgba(item.dataset._color), backgroundColor: rgba(item.dataset._color), borderWidth: 0, borderRadius: 0 }),
       },
       footerColor: rgba(t["tooltip-title"]),
-      footerFont: { family: state.theme.font, size: 12, weight: 600 },
+      footerFont: { family: state.theme.font, size: state.theme.px(12), weight: 600 },
     };
   }
 
@@ -221,7 +221,7 @@ export function createBasicChart(canvas, opts) {
       align: "end",
       labels: {
         color: rgba(t.tick),
-        font: { family: state.theme.font, size: 12 },
+        font: { family: state.theme.font, size: state.theme.px(12) },
         boxWidth: type === "line" || type === "step" ? 14 : 10,
         boxHeight: type === "line" || type === "step" ? 2 : 10,
         padding: 14,
@@ -237,6 +237,7 @@ export function createBasicChart(canvas, opts) {
   const interaction =
     type === "scatter" ? { mode: "nearest", intersect: true } : type === "hbar" ? { mode: "index", intersect: false, axis: "y" } : { mode: "index", intersect: false, axis: "x" };
 
+  let themeQueued = 0;
   const chart = new Chart(canvas, {
     type: type === "area" || type === "step" ? "line" : type === "hbar" || type === "histogram" ? "bar" : type,
     data: { labels: opts.labels, datasets: datasets() },
@@ -247,25 +248,26 @@ export function createBasicChart(canvas, opts) {
       animation: false,
       indexAxis: type === "hbar" ? "y" : "x",
       interaction,
-      layout: { padding: { top: 4, right: type === "hbar" ? 72 : 8, bottom: 0, left: 0 } },
+      layout: { padding: { top: 4, right: type === "hbar" ? state.theme.px(72) : 8, bottom: 0, left: 0 } },
+      onResize: () => readScale(frame) !== state.theme.scale && refresh(),
       scales: scales(),
       plugins: { legend: legend(), tooltip: tooltip() },
     },
   });
 
   // A theme change repaints a frame later; a chart destroyed in between cancels it.
-  let themeQueued = 0;
-  const refresh = () => {
+  function refresh() {
     cancelAnimationFrame(themeQueued);
     themeQueued = requestAnimationFrame(() => {
       state.theme = readTheme(frame);
       chart.data.datasets = datasets();
       chart.options.scales = scales();
+      if (type === "hbar") chart.options.layout.padding.right = state.theme.px(72);
       chart.options.plugins.legend = legend();
       chart.options.plugins.tooltip = tooltip();
       chart.update("none");
     });
-  };
+  }
   document.addEventListener("sd:theme", refresh);
   const scheme = matchMedia("(prefers-color-scheme: light)");
   scheme.addEventListener("change", refresh);

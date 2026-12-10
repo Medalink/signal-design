@@ -29,6 +29,7 @@ export default {
     { name: "data-chart-theme", type: "attribute", def: "mono", desc: "<code>mono</code> is greys with a dash each; <code>spectrum</code> is the full palette. Set it on the chart or any element above." },
     { name: "--sd-chart-1 to --sd-chart-6", type: "token", desc: "Series colors, in order; a series may also take a <code>tone</code> or a <code>color</code>." },
     { name: "sd-chart, sd-chart-bar, sd-chart-plot", type: "class", desc: "The frame, its toolbar, and the plot box; <code>--h</code> sets the height, 320px by default." },
+    { name: "--sd-chart-text-scale", type: "token", def: "1", desc: "Multiplies the size of the text the canvas draws: ticks, legend, tooltip, marker and bar labels. Set it on the chart or anything above it; a value under 1 counts as 1. A deck with <code>data-scale</code> sets it for the charts on its slides." },
     { name: "sd-plot", type: "class", desc: "Styles an SVG line you draw with <code>.grid</code>, <code>.area</code>, <code>.line</code>, <code>.dot</code>, and <code>.cross</code>; <code>data-series</code> picks a series color." },
     { name: "sd-plot-readout, sd-plot-note, sd-plot-inline", type: "class", desc: "A hover readout, an empty note, and a 30px sparkline size." },
     { name: "sd-spark", type: "class", desc: "A sparkline drawn by <code>init()</code> from <code>data-values</code> and drawn again when it changes; <code>data-min</code> and <code>data-max</code> hold its scale open and <code>data-tone</code> colors it." },
