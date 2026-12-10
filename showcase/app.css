@@ -2066,11 +2066,17 @@
     font-weight: 600;
   }
   .demo-cutout-profile .sd-profile-head {
-    min-block-size: 48px;
-    padding-inline-start: 64px;
+    min-block-size: var(--cutout-reach-block);
+    padding-inline-start: var(--cutout-reach);
   }
-  .demo-cutout-dialog .sd-dialog-head {
-    padding-inline-start: 56px;
+  .demo-cutout-menu .sd-menu-label {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--cutout-reach-block);
+  padding-inline-end: var(--cutout-reach);
+}
+.demo-cutout-dialog .sd-dialog-head {
+    padding-inline-start: calc(var(--cutout-reach) + var(--sd-space-item));
   }
   .demo-cutout-card {
     display: grid;

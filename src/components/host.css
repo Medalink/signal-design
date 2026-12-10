@@ -21,7 +21,7 @@
     margin: 0;
     padding: 14px 16px;
     border: 0;
-    border-top: 2px solid transparent;
+    border-top: 2px solid var(--_host-edge, transparent);
     background: var(--sd-card);
     box-shadow: var(--sd-shadow-1);
     color: var(--sd-fg);
@@ -34,7 +34,7 @@
   }
   .sd-host[data-tone] {
     --host-tone: var(--tone);
-    border-top-color: var(--tone);
+    --_host-edge: var(--tone);
   }
   :where(.sd-host > :not([data-tone])),
   :where(.sd-breakout > :not([data-tone])) {
@@ -53,8 +53,8 @@
     outline-offset: 2px;
   }
   .sd-host:is([aria-expanded="true"], [aria-current]:not([aria-current="false"])) {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
-    border-top-color: var(--host-tone, var(--sd-fg));
+    background-color: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
+    --_host-edge: var(--host-tone, var(--sd-fg));
   }
   .sd-host-head {
     display: flex;
@@ -120,8 +120,8 @@
     outline-offset: 2px;
   }
   .sd-host:has(.sd-host-press[aria-expanded="true"]) {
-    background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
-    border-top-color: var(--host-tone, var(--sd-fg));
+    background-color: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-card));
+    --_host-edge: var(--host-tone, var(--sd-fg));
   }
   .sd-host:has(.sd-host-press) :is(.sd-check, .sd-btn, .sd-seg, select, a) {
     position: relative;

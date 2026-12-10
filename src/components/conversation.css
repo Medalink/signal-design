@@ -1692,7 +1692,7 @@
   }
   .sd-composer:has(textarea:focus),
   .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer:has(textarea:focus) {
-    background: color-mix(in srgb, var(--sd-fg) 4%, var(--sd-card));
+    background-color: color-mix(in srgb, var(--sd-fg) 4%, var(--sd-card));
   }
   .sd-composer-row {
     display: flex;

@@ -4,7 +4,7 @@
 <body>
     <div class="demo-block" id="effects-cutout-anatomy">
       <h2 class="sd-label">A cut around a check</h2>
-      <p class="demo-usage">The corner is cut away around the check with a gap all round it. Every length comes from the mark's size and the gap, so the cut scales with the mark. Pick a plan.</p>
+      <p class="demo-usage">The corner is cut away around the check with a gap all round it. Every length comes from the mark's size: the gap is a quarter of it, and the curves follow from the two, so the cut scales with the mark. Pick a plan.</p>
       <div class="sd-options demo-cutout-plans" role="radiogroup" aria-label="Plan">
         <label class="sd-option sd-cutout demo-cutout-plan" data-cutout="top-start round">
           <input type="radio" name="cut-plan" value="warranty" checked>
@@ -28,7 +28,7 @@
           <span class="sd-option-desc">The one-year warranty only</span>
         </label>
       </div>
-      <p class="demo-usage"><code>class="sd-cutout" data-cutout="top-start round"</code> on the part, <code>class="sd-cutout-mark"</code> on the mark inside it · <code>--cutout-size</code> and <code>--cutout-gap</code> set the cut</p>
+      <p class="demo-usage"><code>class="sd-cutout" data-cutout="top-start round"</code> on the part, <code>class="sd-cutout-mark"</code> on the mark inside it · <code>--cutout-size</code> sets the cut, and <code>--cutout-gap</code> replaces the quarter</p>
     </div>
 
     <div class="demo-block" id="effects-cutout-selection">
@@ -63,8 +63,8 @@
         <div class="demo-cutout-part">
           <p class="sd-label">Image attachment</p>
           <div class="flex gap-3">
-            <button class="sd-shot sd-cutout" type="button" data-cutout="top-start" data-demo-pick aria-pressed="true" style="width: 132px; --ratio: 1; --cutout-size: 20px; --cutout-inset: 8px"><img alt="Hills at dusk" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 320'%3E%3Crect width='480' height='320' fill='%230A0A0B'/%3E%3Crect x='24' y='24' width='432' height='272' fill='none' stroke='%232A2A2F'/%3E%3Cpath d='M24 260l130-110 90 70 70-50 142 90' fill='none' stroke='%232A2A2F'/%3E%3Ccircle cx='350' cy='96' r='24' fill='%2300D4FF' fill-opacity='.35'/%3E%3C/svg%3E"><span class="sd-cutout-mark sd-cutout-check" aria-hidden="true"></span></button>
-            <button class="sd-shot sd-cutout" type="button" data-cutout="top-start" data-demo-pick aria-pressed="false" style="width: 132px; --ratio: 1; --cutout-size: 20px; --cutout-inset: 8px"><img alt="Hills at noon" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 320'%3E%3Crect width='480' height='320' fill='%230A0A0B'/%3E%3Crect x='24' y='24' width='432' height='272' fill='none' stroke='%232A2A2F'/%3E%3Cpath d='M24 260l130-110 90 70 70-50 142 90' fill='none' stroke='%232A2A2F'/%3E%3Ccircle cx='350' cy='96' r='24' fill='%2300D4FF' fill-opacity='.35'/%3E%3C/svg%3E"><span class="sd-cutout-mark sd-cutout-check" aria-hidden="true"></span></button>
+            <button class="sd-shot sd-cutout" type="button" data-cutout="top-start" data-demo-pick aria-pressed="true" style="width: 132px; --ratio: 1; --cutout-size: 20px"><img alt="Hills at dusk" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 320'%3E%3Crect width='480' height='320' fill='%230A0A0B'/%3E%3Crect x='24' y='24' width='432' height='272' fill='none' stroke='%232A2A2F'/%3E%3Cpath d='M24 260l130-110 90 70 70-50 142 90' fill='none' stroke='%232A2A2F'/%3E%3Ccircle cx='350' cy='96' r='24' fill='%2300D4FF' fill-opacity='.35'/%3E%3C/svg%3E"><span class="sd-cutout-mark sd-cutout-check" aria-hidden="true"></span></button>
+            <button class="sd-shot sd-cutout" type="button" data-cutout="top-start" data-demo-pick aria-pressed="false" style="width: 132px; --ratio: 1; --cutout-size: 20px"><img alt="Hills at noon" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 320'%3E%3Crect width='480' height='320' fill='%230A0A0B'/%3E%3Crect x='24' y='24' width='432' height='272' fill='none' stroke='%232A2A2F'/%3E%3Cpath d='M24 260l130-110 90 70 70-50 142 90' fill='none' stroke='%232A2A2F'/%3E%3Ccircle cx='350' cy='96' r='24' fill='%2300D4FF' fill-opacity='.35'/%3E%3C/svg%3E"><span class="sd-cutout-mark sd-cutout-check" aria-hidden="true"></span></button>
           </div>
         </div>
         <div class="demo-cutout-part">
@@ -85,8 +85,8 @@
           <div class="sd-poll" data-tone="extra">
             <p class="sd-poll-q">Archive the inactive projects?</p>
             <div class="grid gap-2" role="group" aria-label="Your vote" data-demo-one>
-              <button class="sd-poll-option sd-cutout" type="button" data-cutout="top-end round" data-demo-pick aria-pressed="false" style="--cutout-size: 16px; --cutout-gap: 3px"><span>Archive</span><span>0</span><span class="sd-cutout-mark sd-cutout-check" aria-hidden="true"></span></button>
-              <button class="sd-poll-option sd-cutout" type="button" data-cutout="top-end round" data-demo-pick aria-pressed="true" style="--cutout-size: 16px; --cutout-gap: 3px"><span>Keep</span><span>1</span><span class="sd-cutout-mark sd-cutout-check" aria-hidden="true"></span></button>
+              <button class="sd-poll-option sd-cutout" type="button" data-cutout="top-end" data-demo-pick aria-pressed="false" style="--cutout-size: 16px"><span>Archive</span><span>0</span><span class="sd-cutout-mark sd-cutout-check" aria-hidden="true"></span></button>
+              <button class="sd-poll-option sd-cutout" type="button" data-cutout="top-end" data-demo-pick aria-pressed="true" style="--cutout-size: 16px"><span>Keep</span><span>1</span><span class="sd-cutout-mark sd-cutout-check" aria-hidden="true"></span></button>
             </div>
           </div>
         </div>
@@ -95,38 +95,38 @@
 
     <div class="demo-block" id="effects-cutout-counts">
       <h2 class="sd-label">Counts</h2>
-      <p class="demo-usage">A count set into the corner. A negative <code>--cutout-inset</code> lets it hang past the edge, and <code>--cutout-width</code> fits a wider number.</p>
+      <p class="demo-usage">A count set into the corner. <code>out</code> hangs it half past the edge, where a small control has no room to give, and the label keeps clear of the cut. <code>--cutout-width</code> fits a wider number.</p>
       <div class="demo-cutout-grid" id="cutout-counts">
         <div class="demo-cutout-part">
           <p class="sd-label">Rail tile</p>
           <div class="flex gap-3">
-            <a class="sd-rail-tile sd-cutout" href="#effects-cutout-counts" data-cutout="top-end" aria-label="OP 3 — Operations, unread" style="--cutout-size: 18px; --cutout-inset: -5px">OP <span class="sd-badge-count sd-cutout-mark">3</span></a>
-            <a class="sd-rail-tile sd-cutout" href="#effects-cutout-counts" data-cutout="top-end" aria-label="BC 1 — Book club, mention" style="--cutout-size: 18px; --cutout-inset: -5px">BC <span class="sd-badge-count sd-cutout-mark" data-tone="danger">1</span></a>
+            <a class="sd-rail-tile sd-cutout" href="#effects-cutout-counts" data-cutout="top-end out" aria-label="OP 3 — Operations, unread" style="--cutout-size: 18px">OP <span class="sd-badge-count sd-cutout-mark">3</span></a>
+            <a class="sd-rail-tile sd-cutout" href="#effects-cutout-counts" data-cutout="top-end out" aria-label="BC 1 — Book club, mention" style="--cutout-size: 18px">BC <span class="sd-badge-count sd-cutout-mark" data-tone="danger">1</span></a>
           </div>
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Button</p>
-          <div><button type="button" class="sd-btn sd-cutout" data-cutout="top-end" style="--cutout-size: 18px; --cutout-width: 24px; --cutout-inset: -6px">Inbox<span class="sd-badge-count sd-cutout-mark" aria-label="12 new">12</span></button></div>
+          <div><button type="button" class="sd-btn sd-cutout" data-cutout="top-end out" style="--cutout-size: 18px; --cutout-width: 24px">Inbox<span class="sd-badge-count sd-cutout-mark" aria-label="12 new">12</span></button></div>
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Primary button</p>
-          <div><button type="button" class="sd-btn sd-btn-primary sd-cutout" data-cutout="top-end" style="--cutout-size: 18px; --cutout-inset: -6px">Publish<span class="sd-badge-count sd-cutout-mark" data-tone="accent" aria-label="3 changes">3</span></button></div>
+          <div><button type="button" class="sd-btn sd-btn-primary sd-cutout" data-cutout="top-end out" style="--cutout-size: 18px">Publish<span class="sd-badge-count sd-cutout-mark" data-tone="accent" aria-label="3 changes">3</span></button></div>
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Icon button</p>
-          <div><button type="button" class="sd-btn sd-btn-icon sd-cutout" data-cutout="top-end" aria-label="Notifications, 4 new" style="--cutout-size: 18px; --cutout-inset: -6px"><svg class="sd-icon" data-icon="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M7 15.7L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 15.7Q17 17 15.7 17L8.3 17Q7 17 7 15.7Z" fill="currentColor" fill-opacity="0.16" stroke="none"/><path d="M7 17L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 17M4.5 17L19.5 17M10.5 17L10.5 18.36Q10.5 19.5 11.64 19.5L12.36 19.5Q13.5 19.5 13.5 18.36L13.5 17M12 4.5L12 6" vector-effect="non-scaling-stroke"/></svg><span class="sd-badge-count sd-cutout-mark" data-tone="danger" aria-hidden="true">4</span></button></div>
+          <div><button type="button" class="sd-btn sd-btn-icon sd-cutout" data-cutout="top-end out" aria-label="Notifications, 4 new" style="--cutout-size: 18px"><svg class="sd-icon" data-icon="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M7 15.7L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 15.7Q17 17 15.7 17L8.3 17Q7 17 7 15.7Z" fill="currentColor" fill-opacity="0.16" stroke="none"/><path d="M7 17L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 17M4.5 17L19.5 17M10.5 17L10.5 18.36Q10.5 19.5 11.64 19.5L12.36 19.5Q13.5 19.5 13.5 18.36L13.5 17M12 4.5L12 6" vector-effect="non-scaling-stroke"/></svg><span class="sd-badge-count sd-cutout-mark" data-tone="danger" aria-hidden="true">4</span></button></div>
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Chip</p>
-          <div><button type="button" class="sd-chip sd-cutout" data-cutout="top-end" aria-pressed="false" style="--cutout-size: 18px; --cutout-inset: -6px">changes requested<span class="sd-badge-count sd-cutout-mark" aria-hidden="true">2</span></button></div>
+          <div><button type="button" class="sd-chip sd-cutout" data-cutout="top-end out" aria-pressed="false" style="--cutout-size: 18px">changes requested<span class="sd-badge-count sd-cutout-mark" aria-hidden="true">2</span></button></div>
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Pill</p>
-          <div><button type="button" class="sd-pill sd-cutout" data-cutout="top-end" style="--cutout-size: 18px; --cutout-width: 24px; --cutout-inset: -6px">↑ new above <kbd>Shift+N</kbd><span class="sd-badge-count sd-cutout-mark" data-tone="accent" aria-label="21 new">21</span></button></div>
+          <div><button type="button" class="sd-pill sd-cutout" data-cutout="top-end out" style="--cutout-size: 18px; --cutout-width: 24px">↑ new above <kbd>Shift+N</kbd><span class="sd-badge-count sd-cutout-mark" data-tone="accent" aria-label="21 new">21</span></button></div>
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Segmented control</p>
-          <div><div class="sd-seg sd-cutout" role="radiogroup" aria-label="Queue" data-cutout="top-end" style="--cutout-size: 18px; --cutout-inset: -6px">
+          <div><div class="sd-seg sd-cutout" role="radiogroup" aria-label="Queue" data-cutout="top-end out" style="--cutout-size: 18px">
             <label><input type="radio" name="cut-queue" value="mine" checked> mine</label>
             <label><input type="radio" name="cut-queue" value="team"> team</label>
             <span class="sd-badge-count sd-cutout-mark" data-tone="pending" aria-label="5 waiting on the team">5</span>
@@ -134,7 +134,7 @@
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Avatar</p>
-          <div><span class="sd-avatar sd-avatar-xl sd-cutout" data-tone="extra" data-cutout="top-end" role="img" aria-label="Maya, 3 unread" style="--cutout-size: 18px; --cutout-inset: -6px">MA<span class="sd-badge-count sd-cutout-mark" data-tone="danger" aria-hidden="true">3</span></span></div>
+          <div><span class="sd-avatar sd-avatar-xl sd-cutout" data-tone="extra" data-cutout="top-end out" role="img" aria-label="Maya, 3 unread" style="--cutout-size: 18px">MA<span class="sd-badge-count sd-cutout-mark" data-tone="danger" aria-hidden="true">3</span></span></div>
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Panel</p>
@@ -157,7 +157,7 @@
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Composer</p>
-          <form class="sd-composer sd-cutout" data-cutout="top-end" style="--cutout-size: 18px; --cutout-inset: -6px" onsubmit="event.preventDefault()">
+          <form class="sd-composer sd-cutout" data-cutout="top-end out" style="--cutout-size: 18px" onsubmit="event.preventDefault()">
             <div class="sd-composer-row">
               <textarea rows="1" aria-label="Message" placeholder="Two files attached"></textarea>
             </div>
@@ -183,31 +183,31 @@
         <div class="demo-cutout-part">
           <p class="sd-label">Avatar presence</p>
           <div class="flex items-end gap-4">
-            <span class="sd-avatar sd-avatar-xl sd-cutout" data-tone="success" data-cutout="bottom-end" role="img" aria-label="Jane, online" style="--cutout-size: 10px; --cutout-gap: 3px; --cutout-radius: 0px; --cutout-inset: -2px">JD<span class="sd-dot sd-cutout-mark" data-tone="success"></span></span>
-            <span class="sd-avatar sd-avatar-lg sd-cutout" data-tone="warning" data-cutout="bottom-end" role="img" aria-label="Sam, away" style="--cutout-size: 8px; --cutout-gap: 3px; --cutout-radius: 0px; --cutout-inset: -2px">SK<span class="sd-dot sd-cutout-mark" data-tone="pending"></span></span>
-            <span class="sd-avatar sd-avatar-md sd-cutout" data-tone="accent" data-cutout="bottom-end" role="img" aria-label="Taylor, busy" style="--cutout-size: 8px; --cutout-gap: 2px; --cutout-radius: 0px; --cutout-inset: -2px">TP<span class="sd-dot sd-cutout-mark" data-tone="danger"></span></span>
+            <span class="sd-avatar sd-avatar-xl sd-cutout" data-tone="success" data-cutout="bottom-end out" role="img" aria-label="Jane, online" style="--cutout-size: 10px; --cutout-radius: 0px">JD<span class="sd-dot sd-cutout-mark" data-tone="success"></span></span>
+            <span class="sd-avatar sd-avatar-lg sd-cutout" data-tone="warning" data-cutout="bottom-end out" role="img" aria-label="Sam, away" style="--cutout-size: 8px; --cutout-radius: 0px">SK<span class="sd-dot sd-cutout-mark" data-tone="pending"></span></span>
+            <span class="sd-avatar sd-avatar-md sd-cutout" data-tone="accent" data-cutout="bottom-end out" role="img" aria-label="Taylor, busy" style="--cutout-size: 8px; --cutout-radius: 0px">TP<span class="sd-dot sd-cutout-mark" data-tone="danger"></span></span>
           </div>
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Banner</p>
-          <div class="sd-banner sd-cutout" data-tone="pending" role="status" data-cutout="top-end" style="--cutout-size: 22px; --cutout-width: 40px"><b>Update ready</b> Installs on restart. <div class="sd-banner-actions"><button type="button" class="sd-btn sd-btn-sm">Restart</button></div><span class="sd-badge sd-badge-solid sd-cutout-mark" data-tone="pending">v1.4</span></div>
+          <div class="sd-banner sd-cutout" data-tone="pending" role="status" data-cutout="top-end" style="--cutout-size: 22px; --cutout-width: 40px; padding-inline-end: var(--cutout-reach)"><b>Update ready</b> Installs on restart. <div class="sd-banner-actions"><button type="button" class="sd-btn sd-btn-sm">Restart</button></div><span class="sd-badge sd-badge-solid sd-cutout-mark" data-tone="pending">v1.4</span></div>
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Flow job</p>
-          <div class="sd-flow-jobs"><button class="sd-flow-job sd-cutout" type="button" data-status="running" data-cutout="top-end" style="--cutout-size: 8px; --cutout-gap: 3px; --cutout-radius: 0px; --cutout-inset: -2px"><i></i><b>build-web</b><span>1m 48s</span><span class="sd-dot sd-cutout-mark" data-tone="danger" role="img" aria-label="2 warnings"></span></button></div>
+          <div class="sd-flow-jobs"><button class="sd-flow-job sd-cutout" type="button" data-status="running" data-cutout="top-end out" style="--cutout-size: 8px; --cutout-radius: 0px"><i></i><b>build-web</b><span>1m 48s</span><span class="sd-dot sd-cutout-mark" data-tone="danger" role="img" aria-label="2 warnings"></span></button></div>
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Stat box</p>
-          <div class="sd-stat-box sd-cutout" data-tone="accent" data-cutout="top-end round" style="--cutout-size: 20px">
+          <div class="sd-stat-box sd-cutout" data-tone="accent" data-cutout="top-end round" style="--cutout-size: 28px">
             <span class="sd-stat-label">Indexing</span>
             <span class="sd-stat-value">2.1<small>GiB</small></span>
             <span class="sd-stat-sub">of 8.0 GiB read</span>
-            <span class="sd-arcs sd-cutout-mark" style="--sd-arcs-size: 20px" data-sd-arcs data-state="work" role="status" aria-label="Working"></span>
+            <span class="sd-arcs sd-cutout-mark" style="--sd-arcs-size: 28px" data-sd-arcs data-state="work" role="status" aria-label="Working"></span>
           </div>
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Note</p>
-          <div class="sd-note sd-cutout" data-tone="pending" data-cutout="top-end" style="--cutout-size: 8px; --cutout-gap: 3px; --cutout-radius: 0px">This item changed after you opened it. <button type="button" class="sd-btn sd-btn-sm" data-tone="pending">Reload</button><span class="sd-dot sd-cutout-mark" data-tone="pending" role="img" aria-label="Changed"></span></div>
+          <div class="sd-note sd-cutout" data-tone="pending" data-cutout="top-end" style="--cutout-size: 8px; --cutout-radius: 0px">This item changed after you opened it. <button type="button" class="sd-btn sd-btn-sm" data-tone="pending">Reload</button><span class="sd-dot sd-cutout-mark" data-tone="pending" role="img" aria-label="Changed"></span></div>
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Task list</p>
@@ -231,7 +231,7 @@
 
     <div class="demo-block" id="effects-cutout-people">
       <h2 class="sd-label">Pictures, people and actions</h2>
-      <p class="demo-usage">The mark can be a picture or a control. A picture that fills the part takes the cut too.</p>
+      <p class="demo-usage">The mark can be a picture or a control. A picture that fills the part takes the cut too, and <code>--cutout-reach</code> is how far the cut runs along the edge, for a title that has to start past it.</p>
       <div class="demo-cutout-grid" id="cutout-people">
         <div class="demo-cutout-part">
           <p class="sd-label">Link card</p>
@@ -265,14 +265,14 @@
         <div class="demo-cutout-part">
           <p class="sd-label">Code block</p>
           <div class="sd-code sd-cutout" data-cutout="top-end" style="--cutout-size: 28px; --cutout-radius: var(--sd-radius-control)">
-            <pre id="cut-code" tabindex="0"><code>pnpm add github:Medalink/signal-design</code></pre>
+            <pre id="cut-code" tabindex="0" style="padding-inline-end: var(--cutout-reach)"><code>pnpm build:css</code></pre>
             <button type="button" class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost sd-cutout-mark" data-sd-copy="#cut-code" aria-label="Copy"><svg class="sd-icon" data-icon="file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8L8 5.3Q8 4 9.3 4L18.7 4Q20 4 20 5.3L20 14.7Q20 16 18.7 16L16 16M5.3 8L14.7 8Q16 8 16 9.3L16 18.7Q16 20 14.7 20L5.3 20Q4 20 4 18.7L4 9.3Q4 8 5.3 8Z" vector-effect="non-scaling-stroke"/></svg></button>
           </div>
         </div>
         <div class="demo-cutout-part">
           <p class="sd-label">Dialog</p>
           <div><button type="button" class="sd-btn" data-sd-open="cut-dialog">Delete the project</button></div>
-          <dialog class="sd-dialog sd-dialog-sm sd-cutout demo-cutout-dialog" id="cut-dialog" aria-labelledby="cut-dialog-h" data-cutout="top-start" style="--cutout-size: 28px; --cutout-inset: 12px; --cutout-radius: var(--sd-radius-control)">
+          <dialog class="sd-dialog sd-dialog-sm sd-cutout demo-cutout-dialog" id="cut-dialog" aria-labelledby="cut-dialog-h" data-cutout="top-start" style="--cutout-size: 28px; --cutout-radius: var(--sd-radius-control)">
             <header class="sd-dialog-head sd-cutout-fill"><span id="cut-dialog-h">Delete the project?</span><button type="button" class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" data-sd-close aria-label="Close">×</button></header>
             <div class="sd-dialog-body"><p>Every board and file in it goes. This cannot be undone.</p></div>
             <footer class="sd-dialog-foot"><button type="button" class="sd-btn sd-btn-ghost" data-sd-close>Cancel</button><button type="button" class="sd-btn" data-tone="danger" data-sd-close>Delete</button></footer>
@@ -282,8 +282,9 @@
         <div class="demo-cutout-part">
           <p class="sd-label">Menu</p>
           <div><button type="button" class="sd-btn" popovertarget="cut-menu" aria-haspopup="menu" aria-expanded="false">Account</button></div>
-          <div popover id="cut-menu" class="sd-popover sd-cutout" data-cutout="top-end" style="--cutout-size: 24px; --cutout-radius: var(--sd-radius-control)">
+          <div popover id="cut-menu" class="sd-popover sd-cutout demo-cutout-menu" data-cutout="top-end" style="--cutout-size: 24px; --cutout-radius: var(--sd-radius-control)">
             <div class="sd-menu" role="menu" aria-label="Account">
+              <div class="sd-menu-label" role="presentation">Maya</div>
               <button type="button" role="menuitem">Profile</button>
               <button type="button" role="menuitem">Settings</button>
               <button type="button" role="menuitem">Sign out</button>

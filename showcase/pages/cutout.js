@@ -17,12 +17,17 @@ document.addEventListener("click", (event) => {
 
 const size = document.getElementById("cut-size");
 const gap = document.getElementById("cut-gap");
+let gapChosen = false;
 const resize = () => {
+  if (!gapChosen) gap.value = String(Math.max(3, Math.round(size.value / 4)));
   for (const tile of document.querySelectorAll(".demo-cutout-corner")) {
     tile.style.setProperty("--cutout-size", `${size.value}px`);
-    tile.style.setProperty("--cutout-gap", `${gap.value}px`);
+    if (gapChosen) tile.style.setProperty("--cutout-gap", `${gap.value}px`);
   }
 };
 size?.addEventListener("input", resize);
-gap?.addEventListener("input", resize);
+gap?.addEventListener("input", () => {
+  gapChosen = true;
+  resize();
+});
 if (size && gap) resize();
