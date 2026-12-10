@@ -1634,6 +1634,19 @@
    "html": "<p class=\"sd-token-strip\" id=\"demo-token-ids\"><span class=\"sd-token\" data-id=\"791\">The</span><span class=\"sd-token\" data-id=\"4059\"> sky</span><span class=\"sd-token\" data-id=\"374\"> is</span><span class=\"sd-token\" data-id=\"6437\" data-state=\"next\"> blue</span></p>"
   },
   {
+   "id": "token-strip-weights",
+   "section": "Data",
+   "title": "A weight on each token",
+   "classes": [
+    "sd-token",
+    "sd-token-strip"
+   ],
+   "attributes": [],
+   "usage": "data-state=\"weighted\" + --w from 0 to 1 fills a token by its weight · aria-current=\"true\" is the token the weights are read from",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<p class=\"sd-token-strip\" id=\"demo-token-weights\"><span class=\"sd-token\" data-state=\"weighted\" style=\"--w: 0.05\">The</span><span class=\"sd-token\" data-state=\"weighted\" style=\"--w: 0.45\"> robot</span><span class=\"sd-token\" data-state=\"weighted\" style=\"--w: 0.05\"> could</span><span class=\"sd-token\" data-state=\"weighted\" style=\"--w: 0.05\"> not</span><span class=\"sd-token\" data-state=\"weighted\" style=\"--w: 0.3\"> lift</span><span class=\"sd-token\" data-state=\"weighted\" style=\"--w: 0.05\"> the</span><span class=\"sd-token\" data-state=\"weighted\" style=\"--w: 1\"> box</span><span class=\"sd-token\" data-state=\"weighted\" style=\"--w: 0.1\"> because</span><span class=\"sd-token\" aria-current=\"true\"> it</span><span class=\"sd-token\" data-state=\"weighted\" style=\"--w: 0\"> was</span><span class=\"sd-token\" data-state=\"weighted\" style=\"--w: 0\"> heavy</span><span class=\"sd-token\" data-state=\"weighted\" style=\"--w: 0\">.</span></p>\n\n<p class=\"text-fg-muted\">\"it\" reads mostly from \"box\", then \"robot\" and \"lift\". It reads nothing written after it.</p>"
+  },
+  {
    "id": "charts-timeline",
    "section": "Data",
    "title": "Timeline",
@@ -3292,6 +3305,36 @@
    "usage": "sd-deck + data-sd-deck > sd-deck-slides > sd-slide, then sd-deck-bar · data-sd-deck-go=\"first|prev|next|last\" · data-sd-deck-count · data-sd-deck-full · data-sd-deck=\"page\" takes the keys from anywhere and keeps the slide's id in the address · --deck-h",
    "js": "JS: init() from signal-design/js wires data-sd-deck · data-sd-deck-go · data-sd-deck-count · data-sd-deck-full.",
    "html": "<section class=\"sd-deck\" id=\"demo-deck\" data-sd-deck=\"\" aria-label=\"Release review slides\" style=\"--deck-h: 26rem\">\n  <div class=\"sd-deck-slides\">\n    <section class=\"sd-slide\" id=\"demo-deck-review\" aria-labelledby=\"demo-deck-review-h\" tabindex=\"0\">\n      <h3 class=\"sd-display\" id=\"demo-deck-review-h\">Release 4.2 <em>review</em></h3>\n      <p class=\"sd-lead\">Three slides. The arrow keys, a swipe and the buttons below all move between them.</p>\n    </section>\n    <section class=\"sd-slide\" id=\"demo-deck-shipped\" aria-labelledby=\"demo-deck-shipped-h\" tabindex=\"0\">\n      <h3 class=\"sd-display\" id=\"demo-deck-shipped-h\">What shipped</h3>\n      <div class=\"grid gap-6 sm:grid-cols-3\">\n        <div class=\"sd-stat\"><span class=\"sd-stat-value\">14</span><span class=\"sd-stat-label\">Changes</span></div>\n        <div class=\"sd-stat\"><span class=\"sd-stat-value\">260<small>ms</small></span><span class=\"sd-stat-label\">Checkout p95</span><span class=\"sd-stat-delta\" data-tone=\"success\">−150ms</span></div>\n        <div class=\"sd-stat\"><span class=\"sd-stat-value\">0</span><span class=\"sd-stat-label\">Rollbacks</span></div>\n      </div>\n    </section>\n    <section class=\"sd-slide\" id=\"demo-deck-next\" aria-labelledby=\"demo-deck-next-h\" tabindex=\"0\">\n      <h3 class=\"sd-display\" id=\"demo-deck-next-h\">What is next</h3>\n      <ul class=\"grid gap-3\">\n        <li>Move the export job to the queue.</li>\n        <li>Retire the old settings page.</li>\n        <li>Measure search on the largest account.</li>\n      </ul>\n    </section>\n  </div>\n  <footer class=\"sd-deck-bar\">\n    <button class=\"sd-btn sd-btn-ghost sd-btn-icon\" type=\"button\" data-sd-deck-go=\"prev\" aria-label=\"Previous slide\"><svg class=\"sd-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M15 6l-6 6 6 6\"></path></svg></button>\n    <span class=\"sd-deck-count\" data-sd-deck-count=\"\"></span>\n    <div class=\"sd-progress\" role=\"progressbar\" aria-label=\"Slides\"></div>\n    <button class=\"sd-btn sd-btn-ghost sd-btn-icon\" type=\"button\" data-sd-deck-go=\"next\" aria-label=\"Next slide\"><svg class=\"sd-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"></path></svg></button>\n    <button class=\"sd-btn sd-btn-ghost sd-btn-icon\" type=\"button\" data-sd-deck-full=\"\" aria-label=\"Full screen\" aria-pressed=\"false\"><svg class=\"sd-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6\"></path></svg></button>\n  </footer>\n</section>"
+  },
+  {
+   "id": "deck-fill",
+   "section": "Presenting",
+   "title": "A block that fills the slide, on a deck that scales",
+   "classes": [
+    "sd-btn",
+    "sd-btn-ghost",
+    "sd-btn-icon",
+    "sd-deck",
+    "sd-deck-bar",
+    "sd-deck-count",
+    "sd-deck-slides",
+    "sd-heatmap",
+    "sd-icon",
+    "sd-lead",
+    "sd-progress",
+    "sd-slide",
+    "sd-slide-fill",
+    "sd-title"
+   ],
+   "attributes": [
+    "data-sd-deck",
+    "data-sd-deck-count",
+    "data-sd-deck-full",
+    "data-sd-deck-go"
+   ],
+   "usage": "data-fill on a slide > sd-slide-fill takes the height left under the heading · data-scale on the deck grows type and space past 1280 by 720 · data-enter on the deck: a slide's blocks rise in after a key or a button · sd-slide-backdrop is a layer behind a slide · F toggles full screen",
+   "js": "JS: init() from signal-design/js wires data-sd-deck · data-sd-deck-go · data-sd-deck-count · data-sd-deck-full.",
+   "html": "<section class=\"sd-deck\" id=\"demo-deck-fill\" data-sd-deck=\"\" data-scale=\"\" data-enter=\"\" aria-label=\"Capacity slides\" style=\"--deck-h: 30rem\">\n  <div class=\"sd-deck-slides\">\n    <section class=\"sd-slide\" id=\"demo-deck-fill-load\" aria-labelledby=\"demo-deck-fill-load-h\" tabindex=\"0\" data-fill=\"\">\n      <h3 class=\"sd-title\" id=\"demo-deck-fill-load-h\">Load over three days</h3>\n      <div class=\"sd-slide-fill\">\n        <div class=\"sd-heatmap auto-rows-fr [&amp;&gt;i]:aspect-auto\" role=\"img\" aria-label=\"Load in twelve two-hour steps over three days: highest in the afternoon of the first two days, low on the third\" style=\"--cols: 12\"><i style=\"--v: 0.1\"></i><i style=\"--v: 0.1\"></i><i style=\"--v: 0.2\"></i><i style=\"--v: 0.4\"></i><i style=\"--v: 0.6\"></i><i style=\"--v: 0.8\"></i><i style=\"--v: 0.9\"></i><i style=\"--v: 1\"></i><i style=\"--v: 0.8\"></i><i style=\"--v: 0.5\"></i><i style=\"--v: 0.3\"></i><i style=\"--v: 0.2\"></i><i style=\"--v: 0.1\"></i><i style=\"--v: 0.2\"></i><i style=\"--v: 0.2\"></i><i style=\"--v: 0.5\"></i><i style=\"--v: 0.7\"></i><i style=\"--v: 0.9\"></i><i style=\"--v: 1\"></i><i style=\"--v: 0.9\"></i><i style=\"--v: 0.7\"></i><i style=\"--v: 0.4\"></i><i style=\"--v: 0.2\"></i><i style=\"--v: 0.1\"></i><i style=\"--v: 0.1\"></i><i style=\"--v: 0.1\"></i><i style=\"--v: 0.1\"></i><i style=\"--v: 0.2\"></i><i style=\"--v: 0.3\"></i><i style=\"--v: 0.4\"></i><i style=\"--v: 0.4\"></i><i style=\"--v: 0.5\"></i><i style=\"--v: 0.4\"></i><i style=\"--v: 0.3\"></i><i style=\"--v: 0.2\"></i><i style=\"--v: 0.1\"></i></div>\n      </div>\n    </section>\n    <section class=\"sd-slide\" id=\"demo-deck-fill-plan\" aria-labelledby=\"demo-deck-fill-plan-h\" tabindex=\"0\">\n      <h3 class=\"sd-title\" id=\"demo-deck-fill-plan-h\">Plan for the afternoon peak</h3>\n      <p class=\"sd-lead\">Add a second worker from noon to six.</p>\n      <p class=\"sd-lead\">Move the nightly export to four in the morning.</p>\n    </section>\n  </div>\n  <footer class=\"sd-deck-bar\">\n    <button class=\"sd-btn sd-btn-ghost sd-btn-icon\" type=\"button\" data-sd-deck-go=\"prev\" aria-label=\"Previous slide\"><svg class=\"sd-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M15 6l-6 6 6 6\"></path></svg></button>\n    <span class=\"sd-deck-count\" data-sd-deck-count=\"\"></span>\n    <div class=\"sd-progress\" role=\"progressbar\" aria-label=\"Slides\"></div>\n    <button class=\"sd-btn sd-btn-ghost sd-btn-icon\" type=\"button\" data-sd-deck-go=\"next\" aria-label=\"Next slide\"><svg class=\"sd-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"></path></svg></button>\n    <button class=\"sd-btn sd-btn-ghost sd-btn-icon\" type=\"button\" data-sd-deck-full=\"\" aria-label=\"Full screen\" aria-pressed=\"false\"><svg class=\"sd-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6\"></path></svg></button>\n  </footer>\n</section>"
   },
   {
    "id": "effects-digital-rain",
