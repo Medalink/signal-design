@@ -10,6 +10,22 @@
    "description": "Hidden until mountLivingTable runs. Width separator supports pointer capture, arrow keys, Shift arrows, Home, End, and Escape to cancel a drag."
   },
   {
+   "name": "data-sd-deck",
+   "description": "On sd-deck: wires the slide deck. The value \"page\" takes the arrow keys, Page Up/Down, Space, Home and End from anywhere on the page and keeps the id of the slide in view in the address."
+  },
+  {
+   "name": "data-sd-deck-go",
+   "description": "A button that moves its deck: first, prev, next or last. Disabled at the end it points to. Outside the deck, aria-controls names the deck."
+  },
+  {
+   "name": "data-sd-deck-count",
+   "description": "Gets the text \"3 / 17\": the slide in view and how many there are."
+  },
+  {
+   "name": "data-sd-deck-full",
+   "description": "A button that shows its deck full screen; aria-pressed is written on it."
+  },
+  {
    "name": "data-sd-countdown",
    "description": "Countdown root mounted explicitly with mountCountdown(root), then set({ remainingMs, running }). Not mounted by init()."
   },

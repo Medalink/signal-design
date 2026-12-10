@@ -1608,6 +1608,32 @@
    "html": "<div class=\"grid gap-2\">\n  <div class=\"flex justify-between text-sm\"><span>Manuscript</span><span class=\"sd-subtle\">41,200 of 80,000 words</span></div>\n  <div class=\"sd-weighted\" id=\"demo-weighted\" role=\"img\" aria-label=\"Manuscript: 41,200 of 80,000 words drafted, chapter 4 in progress, 18,800 planned\">\n    <i data-state=\"drafted\" style=\"--weight: 12000\" title=\"Part one · 12,000 words\"></i><i data-state=\"drafted\" style=\"--weight: 18000\" title=\"Part two · 18,000 words\"></i><i data-state=\"current\" style=\"--weight: 11200\" title=\"Chapter 4 · 11,200 words so far\"></i><i data-state=\"planned\" style=\"--weight: 18800\" title=\"Part four · 18,800 words planned\"></i><i data-state=\"open\" style=\"--weight: 20000\" title=\"20,000 words to the goal\"></i>\n  </div>\n</div>"
   },
   {
+   "id": "token-strip-text",
+   "section": "Data",
+   "title": "Token strip",
+   "classes": [
+    "sd-token",
+    "sd-token-strip"
+   ],
+   "attributes": [],
+   "usage": "sd-token-strip > sd-token, one per token. A token keeps its own leading space. CSS only.",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<p class=\"sd-token-strip\" id=\"demo-token-strip\"><span class=\"sd-token\">The</span><span class=\"sd-token\"> model</span><span class=\"sd-token\"> reads</span><span class=\"sd-token\"> text</span><span class=\"sd-token\"> as</span><span class=\"sd-token\"> tok</span><span class=\"sd-token\">ens</span><span class=\"sd-token\">,</span><span class=\"sd-token\"> not</span><span class=\"sd-token\"> words</span><span class=\"sd-token\">.</span></p>"
+  },
+  {
+   "id": "token-strip-ids",
+   "section": "Data",
+   "title": "Token numbers and the next token",
+   "classes": [
+    "sd-token",
+    "sd-token-strip"
+   ],
+   "attributes": [],
+   "usage": "data-id prints the token's number under it · data-state=\"next\" is a token not written yet",
+   "js": "No JS needed: the HTML works with the CSS alone.",
+   "html": "<p class=\"sd-token-strip\" id=\"demo-token-ids\"><span class=\"sd-token\" data-id=\"791\">The</span><span class=\"sd-token\" data-id=\"4059\"> sky</span><span class=\"sd-token\" data-id=\"374\"> is</span><span class=\"sd-token\" data-id=\"6437\" data-state=\"next\"> blue</span></p>"
+  },
+  {
    "id": "charts-timeline",
    "section": "Data",
    "title": "Timeline",
@@ -3217,6 +3243,38 @@
    "usage": "A marker is a square in the page's side padding, level with the first line of its block. It carries what is attached to the block as a whole: comments and suggestions. sd-gutter-block · sd-gutter-marker with data-kind=\"comment | suggestion\" · aria-current · data-resolved · data-side=\"start\" on the block · aria-label names the marker",
    "js": "No JS needed: the HTML works with the CSS alone.",
    "html": "<div class=\"sd-manuscript\">\n  <article class=\"sd-manuscript-page\" data-face=\"reading\" style=\"--measure: 44rem\" tabindex=\"0\" aria-label=\"Gutter markers\">\n    <p class=\"sd-gutter-block\">The harbour woke before the town did, and the boats knocked against the quay in the half dark. <button type=\"button\" class=\"sd-gutter-marker\" data-kind=\"comment\" aria-current=\"true\" aria-label=\"2 comments, open\">2</button></p>\n    <p class=\"sd-gutter-block\">She had written the first line forty times and kept none of them. <button type=\"button\" class=\"sd-gutter-marker\" data-kind=\"suggestion\" aria-label=\"1 suggestion\">1</button></p>\n    <p class=\"sd-gutter-block\">By noon the fog had lifted from the water. <button type=\"button\" class=\"sd-gutter-marker\" data-kind=\"comment\" data-resolved=\"\" aria-label=\"1 comment, resolved\">1</button></p>\n    <p class=\"sd-gutter-block\" data-side=\"start\">A marker can sit in the leading margin instead. <button type=\"button\" class=\"sd-gutter-marker\" data-kind=\"comment\" aria-label=\"3 comments\">3</button></p>\n  </article>\n</div>"
+  },
+  {
+   "id": "deck-slides",
+   "section": "Presenting",
+   "title": "Slide deck",
+   "classes": [
+    "sd-btn",
+    "sd-btn-ghost",
+    "sd-btn-icon",
+    "sd-deck",
+    "sd-deck-bar",
+    "sd-deck-count",
+    "sd-deck-slides",
+    "sd-display",
+    "sd-icon",
+    "sd-lead",
+    "sd-progress",
+    "sd-slide",
+    "sd-stat",
+    "sd-stat-delta",
+    "sd-stat-label",
+    "sd-stat-value"
+   ],
+   "attributes": [
+    "data-sd-deck",
+    "data-sd-deck-count",
+    "data-sd-deck-full",
+    "data-sd-deck-go"
+   ],
+   "usage": "sd-deck + data-sd-deck > sd-deck-slides > sd-slide, then sd-deck-bar · data-sd-deck-go=\"first|prev|next|last\" · data-sd-deck-count · data-sd-deck-full · data-sd-deck=\"page\" takes the keys from anywhere and keeps the slide's id in the address · --deck-h",
+   "js": "JS: init() from signal-design/js wires data-sd-deck · data-sd-deck-go · data-sd-deck-count · data-sd-deck-full.",
+   "html": "<section class=\"sd-deck\" id=\"demo-deck\" data-sd-deck=\"\" aria-label=\"Release review slides\" style=\"--deck-h: 26rem\">\n  <div class=\"sd-deck-slides\" tabindex=\"0\" role=\"group\" aria-label=\"Slides\">\n    <section class=\"sd-slide\" id=\"demo-deck-review\" aria-labelledby=\"demo-deck-review-h\">\n      <h3 class=\"sd-display\" id=\"demo-deck-review-h\">Release 4.2 <em>review</em></h3>\n      <p class=\"sd-lead\">Three slides. The arrow keys, a swipe and the buttons below all move between them.</p>\n    </section>\n    <section class=\"sd-slide\" id=\"demo-deck-shipped\" aria-labelledby=\"demo-deck-shipped-h\">\n      <h3 class=\"sd-display\" id=\"demo-deck-shipped-h\">What shipped</h3>\n      <div class=\"grid gap-6 sm:grid-cols-3\">\n        <div class=\"sd-stat\"><span class=\"sd-stat-value\">14</span><span class=\"sd-stat-label\">Changes</span></div>\n        <div class=\"sd-stat\"><span class=\"sd-stat-value\">260<small>ms</small></span><span class=\"sd-stat-label\">Checkout p95</span><span class=\"sd-stat-delta\" data-tone=\"success\">−150ms</span></div>\n        <div class=\"sd-stat\"><span class=\"sd-stat-value\">0</span><span class=\"sd-stat-label\">Rollbacks</span></div>\n      </div>\n    </section>\n    <section class=\"sd-slide\" id=\"demo-deck-next\" aria-labelledby=\"demo-deck-next-h\">\n      <h3 class=\"sd-display\" id=\"demo-deck-next-h\">What is next</h3>\n      <ul class=\"grid gap-3\">\n        <li>Move the export job to the queue.</li>\n        <li>Retire the old settings page.</li>\n        <li>Measure search on the largest account.</li>\n      </ul>\n    </section>\n  </div>\n  <footer class=\"sd-deck-bar\">\n    <button class=\"sd-btn sd-btn-ghost sd-btn-icon\" type=\"button\" data-sd-deck-go=\"prev\" aria-label=\"Previous slide\"><svg class=\"sd-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M15 6l-6 6 6 6\"></path></svg></button>\n    <span class=\"sd-deck-count\" data-sd-deck-count=\"\"></span>\n    <div class=\"sd-progress\" role=\"progressbar\" aria-label=\"Slides\"></div>\n    <button class=\"sd-btn sd-btn-ghost sd-btn-icon\" type=\"button\" data-sd-deck-go=\"next\" aria-label=\"Next slide\"><svg class=\"sd-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"></path></svg></button>\n    <button class=\"sd-btn sd-btn-ghost sd-btn-icon\" type=\"button\" data-sd-deck-full=\"\" aria-label=\"Full screen\" aria-pressed=\"false\"><svg class=\"sd-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6\"></path></svg></button>\n  </footer>\n</section>"
   },
   {
    "id": "effects-digital-rain",
