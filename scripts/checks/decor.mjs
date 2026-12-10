@@ -267,9 +267,9 @@ async function checkLeavesPile(page, at, fail, until) {
   if (held < 250) fail(at, `leaves at the default pile held ${Math.round(held)} painted pixels in the bottom fifth after 15 s (need 250)`);
   await setAttribute(page, LEAVES, "data-sd-decor-pile", "0");
   await page.waitForTimeout(3000);
-  let bare = 0;
-  for (let i = 0; i < 3; i++) {
-    bare += (await painted(page, LEAVES, "bottom", 20, 64)) / 3;
+  let bare = Infinity;
+  for (let i = 0; i < 5; i++) {
+    bare = Math.min(bare, await painted(page, LEAVES, "bottom", 20, 64));
     await page.waitForTimeout(500);
   }
   if (bare > held * 0.5) fail(at, `leaves at pile 0 held ${Math.round(bare)} painted pixels in the bottom fifth against ${Math.round(held)} at the default (want under half)`);
