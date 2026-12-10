@@ -77,7 +77,8 @@ render it; feed levels through the `Decor` ref's `level()`.
    `sd-status`, the presence square, the `sd-typing` squares). No radius of
    your own (`rounded-[7px]`, `border-radius: 12px`), and no circle or stadium
    on anything else. The one cut into a part is `sd-cutout`, a corner cut away
-   around a mark, its curves set by the mark's size and the gap.
+   around a mark, its curves set by the mark's size and the gap; a cut
+   `sd-option` takes `--sd-radius-control` on its other corners.
 2. **Tone, depth and space, not lines.** Regions are told apart by background steps
    (`--sd-tone-0` chrome, `-1` side panels, `-2` content, `-3` raised;
    `--sd-field-fill` for a field, chip or plain button), not by borders. Sets
@@ -110,8 +111,9 @@ render it; feed levels through the `Decor` ref's `level()`.
    `accent`, `success`, `danger`, `warning`, `pending`, `extra` (`data-tone="danger"`,
    `text-danger`). Everything else, navigation included, is black, white and grey.
    Focus rings and current nav links and tabs (`aria-current`) are `fg`, not a
-   color. Three selection markers are `accent`: the ring around the current
-   `sd-rail-tile`, the edge and corner of a chosen `sd-option`, and the start
+   color. Four selection markers are `accent`: the ring around the current
+   `sd-rail-tile`, the edge and corner of a chosen `sd-option`, a
+   `sd-cutout-check` that is on, and the start
    edge of the command palette's active result. A resize grip
    (`sd-sidebar-resize`, `sd-resize-handle`) is a 3px `accent` line while it is
    dragged or focused: it shows the edge that moves, so it stands in for the
@@ -391,7 +393,7 @@ The table of Signal parts. `AGENTS.md` ("Building pages") points here; `llms-ful
 | Pointer prediction | `data-sd-predict` (a target: `sd:predict` with `via` `path`, `hover`, `touch` or `focus` and an `eta` in ms when the mouse slows toward it or rests on it, once per approach; `data-sd-predicted` on the current one, no style; `sd-rail-tile`, `sd-thread-chip`, `button.sd-shot`, `[data-sd-open]` and a row decorator (`[data-sd-decor]`, or a row holding a `canvas.sd-decor`) are targets without it; `data-sd-predict="off"` on a target or an ancestor opts out), `data-sd-prefetch` on a link (`<link rel="prefetch">` for the href or the value, same origin, not under Save-Data), `data-sd-prerender` (a speculation-rules prerender in Chromium, a prefetch elsewhere), `predict(el, fn)` (returns a disposer), `prefetch(url)`, `prerender(url)`, `initPredict()` on pages that skip `init()` |
 | Ornaments | `data-sd-ornaments="<placement> <style>"`: dust by default; a style word draws art instead: `contours` (fiction), `lattice` (research), `waveform` (blogs, notes), `dashed` (empty, planned), `book` (the hero), `stack` (manuscripts). Placements `tl tr bl br top bottom center`, `data-sd-ornaments-size`, `data-sd-ornaments-seed`. Faint, behind content |
 | Edge glow | `<span class="sd-glow" aria-hidden="true" data-sd-glow="<modes>">` as the last child of any part lights its edge (void elements: on the wrapper). Color: `--glow`, else the part's `data-tone`, else accent. Modes `hover` `follow` `keys` `press` `progress` `breathe`; `aria-busy="true"` on the part runs a light round the edge. `--glow-progress`, `--glow-reach`; `sd-glow-saturated` on the span draws the line in the pure color. `data-sd-glow-key="k"` flashes on a key; `initGlow()`, `flashGlow(part)`. Not `data-sd-edges` |
-| Cutout | `class="sd-cutout" data-cutout="<corner> [round] [out]"` on a part cuts its corner away around a child `<… class="sd-cutout-mark">` (a check, count, status dot, avatar or icon), with a gap all round. Corners `top-start` `top-end` `bottom-start` `bottom-end`. A square mark sits flush in the part's corner and the cut is concentric with it; `round` cuts half a circle around a round mark and curves back out to each edge; `out` hangs a square mark half past the edge, for a small control (a button, chip, pill or tile), whose label then keeps clear of the cut. Set `--cutout-size` and the rest follows: the gap is a quarter of it (3px at least) and the curves come from the two. `--cutout-gap`, `--cutout-width`/`--cutout-height`, `--cutout-inset`, `--cutout-radius` (the mark's corner), `--cutout-round` (the curve into the edge) and `--cutout-border` (the part's border width) replace one length each; they do not inherit, so set them on the part itself. Read `--cutout-reach` and `--cutout-reach-block` on the part or its children for how far the cut runs along each edge (`padding-inline-end: var(--cutout-reach)` on a title beside it). `sd-cutout-check` shows the part's own pressed, checked or selected state. The part paints as usual (its fill, border, corners and shadow) and the corner is clipped out of it, so a see-through mark shows the part's fill behind it, the shadow stops at the cut, and anything else of the part that reaches into the cut corner is clipped. A 1px border follows the cut on an option, button, chip, pill, note, callout and poll option |
+| Cutout | `class="sd-cutout" data-cutout="<corner> [round] [out]"` on a part cuts its corner away around a child `<… class="sd-cutout-mark">` (a check, count, status dot, avatar or icon), with a gap all round. Corners `top-start` `top-end` `bottom-start` `bottom-end`. A square mark sits flush in the part's corner and the cut is concentric with it; `round` cuts half a circle around a round mark and curves back out to each edge; `out` hangs a square mark half past the edge, for a small control (a button, chip, pill or tile), whose label then keeps clear of the cut. The mark is 1.5em, so the cut scales with the part's text; set `--cutout-size` for another size and the rest follows: the gap is a sixth of it (3px at least) and the curves come from the two. `--cutout-gap`, `--cutout-width`/`--cutout-height`, `--cutout-inset`, `--cutout-radius` (the mark's corner), `--cutout-round` (the curve into the edge) and `--cutout-border` (the part's border width) replace one length each; they do not inherit, so set them on the part itself. Read `--cutout-reach` and `--cutout-reach-block` on the part or its children for how far the cut runs along each edge (`padding-inline-end: var(--cutout-reach)` on a title beside it). `sd-cutout-check` shows the part's own pressed, checked or selected state, filled `accent` when it is on. The part paints as usual (its fill, border, corners and shadow) and the corner is clipped out of it, so a see-through mark shows the part's fill behind it, the shadow stops at the cut, and anything else of the part that reaches into the cut corner is clipped. A cut `sd-option` takes `--sd-radius-control` on its other corners, and its 2px `accent` edge follows the cut when it is chosen. A 1px border follows the cut on a button, chip, pill, note, callout and poll option |
 | React app | `signal-design/react`: `Button`, `Field` + `Input`, `Dialog`, `Menu`, `Tabs`, `ToastProvider`, `Table`, `AppShell` with `Rail`, `Sidebar` and `ShellMain`; editor parts `Toolbar`, `ToolbarButton`, `Manuscript`, `StatusSegment`, `Mark`, `Spoiler`, `ContentWarning`, `HoverCard`, `Tree`, `Combobox`, `CommandPalette`, `RadioGroup`, `SegmentedControl`, `MenuItemCheckbox`; props are the state (`open`/`onOpenChange`, `value`/`onValueChange`, `pressed`/`onPressedChange`); also `Icon`, `Art` (a pixel piece), `GutterBlock` (a margin marker for a block), `HoverCardHost` (a hover card for a trigger React does not render), `ResizablePanel`, `WeightedBar`, `Tree` row `actions` (keys, not buttons inside the treeitem), `Sheet side="bottom"` |
 | JS | `signal-design/dev` `mountInspector()` (opt-in dev panel: live theme and font switch, scans the page for the check rules and outlines offenders; not in `init()`) |
 <!-- /doc-table:agents -->
@@ -6581,7 +6583,7 @@ JS: init() from signal-design/js wires data-sd-glow.
 
 ## Effects / A cut around a check
 
-The corner is cut away around the check with a gap all round it. Every length comes from the mark's size: the gap is a quarter of it, and the curves follow from the two, so the cut scales with the mark. Pick a plan. class="sd-cutout" data-cutout="top-start round" on the part, class="sd-cutout-mark" on the mark inside it · --cutout-size sets the cut, and --cutout-gap replaces the quarter
+The corner is cut away around the check with a gap all round it. Every length comes from the mark's size, which is one and a half times the text: the gap is a sixth of it, and the curves follow from the two, so the cut scales with the text. Pick a plan. class="sd-cutout" data-cutout="top-start round" on the part, class="sd-cutout-mark" on the mark inside it · --cutout-size sets the cut, and --cutout-gap replaces the sixth
 
 Classes: sd-cutout, sd-cutout-check, sd-cutout-mark, sd-option, sd-option-desc, sd-option-title, sd-options
 
@@ -6925,7 +6927,7 @@ No JS needed: the HTML works with the CSS alone.
   </div>
   <div class="sd-field">
     <label class="sd-field-label" for="cut-gap">Gap</label>
-    <input id="cut-gap" type="range" min="0" max="12" value="4">
+    <input id="cut-gap" type="range" min="0" max="12" value="3">
   </div>
 </div>
 ```
