@@ -10,21 +10,47 @@
   <link rel="stylesheet" href="./app.css">
   <style>
     .has-vp-bar .sd-deck { --deck-h: calc(100dvh - var(--vp-bar-h)); }
-    .models-term { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 16px; align-content: start; }
-    .models-term > .sd-art { grid-row: span 2; }
-    .models-term > dd { grid-column: 2; margin: 0; }
+    .models-measure { max-inline-size: calc(46rem * var(--deck-scale, 1)); }
+    .models-term { display: grid; grid-template-columns: calc(48px * var(--deck-scale, 1)) minmax(0, 1fr); gap: 4px calc(16px * var(--deck-scale, 1)); align-content: start; }
+    .models-term > .sd-art { grid-row: span 2; zoom: var(--deck-scale, 1); }
+    .models-term > :is(dd, .sd-lead) { grid-column: 2; margin: 0; }
+    .models-rows { display: grid; gap: 4px; }
+    .models-rows > li { padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4); transition: background-color var(--sd-motion-fast) var(--ease-out); }
+    .models-rows > li[aria-current="true"] { background: var(--sd-current-fill); }
+    .models-rows > li:has(> .sd-decor) { background: none; }
+    .models-vector { display: grid; grid-template-columns: calc(5rem * var(--deck-scale, 1)) minmax(0, 1fr); align-items: center; gap: var(--sd-space-item); }
+    .models-net { grid-template-rows: minmax(0, 1fr) auto; min-block-size: 0; }
+    .models-net > svg { block-size: 100%; max-block-size: none; }
+    .sd-deck .sd-meter-row { grid-template-columns: calc(10rem * var(--deck-scale, 1)) minmax(3rem, 1fr) minmax(3.25rem, auto); }
+    .models-ring { --sd-arcs-size: calc(17rem * var(--deck-scale, 1)); }
+    .models-ring-md { --sd-arcs-size: calc(7rem * var(--deck-scale, 1)); }
+    .models-ring-sm { --sd-arcs-size: calc(4rem * var(--deck-scale, 1)); }
+    .sd-deck[data-paused] :is(.sd-arcs, .sd-arcs *, .sd-glow, .sd-glow *) { animation-play-state: paused; }
+    .models-rain { opacity: 0.5; mask-image: linear-gradient(to right, transparent 30%, black 90%); }
+    @media (forced-colors: active) {
+      .models-rows > li[aria-current="true"] { background: Highlight; color: HighlightText; }
+    }
   </style>
   <script type="module" src="./models.js"></script>
 </head>
 <body>
 <a class="sd-skip" href="#main">Skip to content</a>
 
-<main class="sd-deck" id="main" tabindex="-1" data-sd-deck="page" aria-label="How models work, slide deck">
+<main class="sd-deck" id="main" tabindex="-1" data-sd-deck="page" data-scale data-enter aria-label="How models work, slide deck">
   <div class="sd-deck-slides">
 
-    <section class="sd-slide" id="start" aria-labelledby="start-h" tabindex="0" data-sd-ornaments="br lattice" data-sd-ornaments-size="360">
-      <h1 class="sd-display sd-display-xl max-w-[52rem]" id="start-h">How language models work, <em>and how to run them on long jobs.</em></h1>
-      <p class="sd-meta"><span>18 slides</span><span>Every number here is an example, not a measurement</span></p>
+    <section class="sd-slide" id="start" aria-labelledby="start-h" tabindex="0">
+      <canvas class="sd-slide-backdrop sd-rain models-rain" id="start-rain" aria-hidden="true"></canvas>
+      <div class="grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-center">
+        <div class="grid gap-6">
+          <h1 class="sd-display sd-display-xl" id="start-h">How language models work, <em>and how to run them on long jobs.</em></h1>
+          <p class="sd-meta"><span>26 slides</span><span>Every number here is an example, not a measurement</span></p>
+        </div>
+        <div class="grid gap-4 justify-items-center">
+          <span class="sd-arcs models-ring" id="start-ring" data-sd-arcs data-state="think" data-lines="5" data-sweep="ride" role="img" aria-label="Rings that change shape with the kind of work a model is doing" style="--sd-arcs-sweep: var(--sd-accent), var(--sd-extra), var(--sd-success), var(--sd-accent)"></span>
+          <p class="sd-label" id="start-ring-label" aria-hidden="true">Thinking</p>
+        </div>
+      </div>
     </section>
 
     <section class="sd-slide" id="terms-model" aria-labelledby="terms-model-h" tabindex="0">
@@ -32,7 +58,7 @@
       <dl class="grid gap-x-12 gap-y-10 md:grid-cols-2">
         <div class="models-term"><span class="sd-art" data-sd-art="packet" aria-hidden="true"></span><dt class="sd-title">Token</dt><dd class="sd-lead">A piece of text, about three quarters of an English word. Models read and write tokens, not letters or words.</dd></div>
         <div class="models-term"><span class="sd-art" data-sd-art="chip" aria-hidden="true"></span><dt class="sd-title">Weights</dt><dd class="sd-lead">The numbers inside the model, billions of them. Training sets them. After that they do not change.</dd></div>
-        <div class="models-term"><span class="sd-art" data-sd-art="gear" aria-hidden="true"></span><dt class="sd-title">Training</dt><dd class="sd-lead">Showing the model a huge amount of text and adjusting the weights until it predicts the next token well, then more rounds that teach it to follow instructions. All of it happens before release.</dd></div>
+        <div class="models-term"><span class="sd-art" data-sd-art="gear" aria-hidden="true"></span><dt class="sd-title">Training</dt><dd class="sd-lead">Showing the model a huge amount of text and adjusting the weights until it predicts the next token well, then more rounds that teach it to follow instructions.</dd></div>
         <div class="models-term"><span class="sd-art" data-sd-art="terminal" aria-hidden="true"></span><dt class="sd-title">Inference</dt><dd class="sd-lead">Running the finished model. Tokens go in, one new token comes out, and that repeats.</dd></div>
       </dl>
     </section>
@@ -40,47 +66,107 @@
     <section class="sd-slide" id="terms-session" aria-labelledby="terms-session-h" tabindex="0">
       <h2 class="sd-display" id="terms-session-h">Terms: the session</h2>
       <dl class="grid gap-x-12 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
-        <div class="grid gap-1 content-start"><dt class="sd-title">Context window</dt><dd class="sd-lead">Everything the model can see for one reply: instructions, files, tool output and the conversation. Its size is fixed, in tokens.</dd></div>
-        <div class="grid gap-1 content-start"><dt class="sd-title">Prompt cache</dt><dd class="sd-lead">The provider keeps the start of a prompt it has already read. An unchanged start costs a fraction of the price on the next turn.</dd></div>
-        <div class="grid gap-1 content-start"><dt class="sd-title">Compaction</dt><dd class="sd-lead">Replacing a long history with a short summary so the work can go on. Detail is lost on purpose.</dd></div>
-        <div class="grid gap-1 content-start"><dt class="sd-title">Agent</dt><dd class="sd-lead">A model in a loop. It calls a tool, reads the result and picks the next step, until the task is done.</dd></div>
-        <div class="grid gap-1 content-start"><dt class="sd-title">Subagent</dt><dd class="sd-lead">A second agent with its own empty context and one task. It returns a short report.</dd></div>
-        <div class="grid gap-1 content-start"><dt class="sd-title">Slop</dt><dd class="sd-lead">Output that reads well and was never checked.</dd></div>
+        <div class="models-term"><span class="sd-art" data-sd-art="laptop" aria-hidden="true"></span><dt class="sd-title">Context window</dt><dd class="sd-lead">Everything the model can see for one reply: instructions, files, tool output and the conversation. Its size is fixed, in tokens.</dd></div>
+        <div class="models-term"><span class="sd-art" data-sd-art="database" aria-hidden="true"></span><dt class="sd-title">Prompt cache</dt><dd class="sd-lead">The provider keeps the start of a prompt it has already read. An unchanged start costs a fraction of the price on the next turn.</dd></div>
+        <div class="models-term"><span class="sd-art" data-sd-art="acorn" aria-hidden="true"></span><dt class="sd-title">Compaction</dt><dd class="sd-lead">Replacing a long history with a short summary so the work can go on. Detail is lost on purpose.</dd></div>
+        <div class="models-term"><span class="sd-art" data-sd-art="router" aria-hidden="true"></span><dt class="sd-title">Agent</dt><dd class="sd-lead">A model in a loop. It calls a tool, reads the result and picks the next step, until the task is done.</dd></div>
+        <div class="models-term"><span class="sd-art" data-sd-art="sprout" aria-hidden="true"></span><dt class="sd-title">Subagent</dt><dd class="sd-lead">A second agent with its own empty context and one task. It returns a short report.</dd></div>
+        <div class="models-term"><span class="sd-art" data-sd-art="cloud" aria-hidden="true"></span><dt class="sd-title">Slop</dt><dd class="sd-lead">Output that reads well and was never checked.</dd></div>
       </dl>
     </section>
 
     <section class="sd-slide" id="tokens" aria-labelledby="tokens-h" tabindex="0">
       <h2 class="sd-display" id="tokens-h">Text becomes tokens</h2>
-      <p class="sd-token-strip text-2xl" id="token-sentence"><span class="sd-token" data-id="791">The</span><span class="sd-token" data-id="2746"> model</span><span class="sd-token" data-id="16181"> reads</span><span class="sd-token" data-id="1495"> text</span><span class="sd-token" data-id="439"> as</span><span class="sd-token" data-id="9825"> tok</span><span class="sd-token" data-id="729">ens</span><span class="sd-token" data-id="11">,</span><span class="sd-token" data-id="539"> not</span><span class="sd-token" data-id="4339"> words</span><span class="sd-token" data-id="13">.</span></p>
+      <div class="sd-field models-measure">
+        <label class="sd-field-label" for="tokens-input">Type a sentence</label>
+        <input id="tokens-input" type="text" maxlength="90" autocomplete="off" value="Tokenizers cut long words into pieces.">
+      </div>
+      <p class="sd-token-strip text-2xl" id="tokens-strip" role="img" aria-label="The sentence above, cut into tokens"></p>
       <div class="grid gap-x-12 gap-y-8 lg:grid-cols-[auto_minmax(0,1fr)] items-start">
         <div class="grid grid-cols-3 gap-8">
-          <div class="sd-stat"><span class="sd-stat-value">42</span><span class="sd-stat-label">Characters</span></div>
-          <div class="sd-stat"><span class="sd-stat-value">8</span><span class="sd-stat-label">Words</span></div>
-          <div class="sd-stat"><span class="sd-stat-value">11</span><span class="sd-stat-label">Tokens</span></div>
+          <div class="sd-stat"><span class="sd-stat-value" id="tokens-chars">0</span><span class="sd-stat-label">Characters</span></div>
+          <div class="sd-stat"><span class="sd-stat-value" id="tokens-words">0</span><span class="sd-stat-label">Words</span></div>
+          <div class="sd-stat"><span class="sd-stat-value" id="tokens-count">0</span><span class="sd-stat-label">Tokens</span></div>
         </div>
         <ul class="grid gap-3 sd-lead">
           <li>Each token has a number. The model only ever sees the numbers.</li>
           <li>Price, speed and the size of the context window are all counted in tokens.</li>
-          <li>A 300-page novel is roughly 120,000 tokens.</li>
+          <li>This example cuts every word longer than five letters. A real tokenizer cuts by rules it learned from text.</li>
         </ul>
       </div>
     </section>
 
-    <section class="sd-slide" id="weights" aria-labelledby="weights-h" tabindex="0">
-      <h2 class="sd-display" id="weights-h">Weights are numbers that training fixed</h2>
+    <section class="sd-slide" id="embeddings" aria-labelledby="embeddings-h" tabindex="0">
+      <h2 class="sd-display" id="embeddings-h">Each token becomes a list of numbers</h2>
       <div class="grid gap-12 lg:grid-cols-2 items-center">
+        <div class="grid gap-4" id="embeddings-vectors"></div>
         <div class="grid gap-6">
-          <div class="sd-net" id="weights-net" role="img" aria-label="A small network: 4 inputs, two layers of 6 units and 3 outputs, joined by 78 weights. A heavier line is a larger weight and a dashed line a negative one.">
-            <div class="sd-net-ends"><span>Tokens in</span><span>Scores out</span></div>
-          </div>
-          <div class="sd-actions"><button class="sd-btn" type="button" id="weights-pass">Run a value through</button></div>
+          <div class="grid gap-2" id="embeddings-near"></div>
+          <ul class="grid gap-3 sd-lead">
+            <li>The first layer of weights turns each token into a few thousand numbers. This picture shows 16.</li>
+            <li>Tokens used in similar ways get similar numbers. Nobody wrote that rule. Training found it.</li>
+            <li>Everything after this step is arithmetic on these lists.</li>
+          </ul>
         </div>
-        <ul class="grid gap-4 sd-lead">
-          <li>Each line is one weight. This picture has 78. A real model has billions, and layers that let each token draw on the others, which this picture leaves out.</li>
-          <li>Together they hold what the model learned: language, facts, how code fits together.</li>
-          <li>They are the same for everyone who uses that model.</li>
-          <li>Nothing you type changes them during a chat. The model does not learn from your session.</li>
-        </ul>
+      </div>
+    </section>
+
+    <section class="sd-slide" id="attention" aria-labelledby="attention-h" tabindex="0">
+      <h2 class="sd-display" id="attention-h">Attention lets each token read the ones before it</h2>
+      <div class="grid gap-4">
+        <div class="sd-seg sd-seg-inline justify-self-start" id="attention-pick" role="group" aria-label="Token that is reading">
+          <button type="button" data-reader="it" aria-pressed="true">it</button>
+          <button type="button" data-reader="heavy" aria-pressed="false">heavy</button>
+          <button type="button" data-reader="lift" aria-pressed="false">lift</button>
+        </div>
+        <p class="sd-token-strip text-2xl" id="attention-strip" role="img"></p>
+        <p class="sd-lead" id="attention-says"></p>
+      </div>
+      <ul class="grid gap-x-10 gap-y-4 md:grid-cols-3 sd-lead">
+        <li>In every layer, each token takes in a mix of the tokens before it. A brighter token is read more.</li>
+        <li>The mix is worked out from the tokens themselves, by more weights. This is how "it" finds "box".</li>
+        <li>Attention is shared across the whole window. The more there is to read, the thinner it is spread.</li>
+      </ul>
+    </section>
+
+    <section class="sd-slide" id="weights" aria-labelledby="weights-h" tabindex="0" data-fill>
+      <h2 class="sd-display" id="weights-h">Weights are numbers that training fixed</h2>
+      <div class="sd-slide-fill grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch">
+        <div class="sd-net models-net" id="weights-net" role="img" aria-label="A small network: 6 inputs, three layers of 12 units and 5 outputs, joined by 420 weights. A heavier line is a larger weight and a dashed line a negative one.">
+          <div class="sd-net-ends"><span>Tokens in</span><span>Scores out</span></div>
+        </div>
+        <div class="grid gap-6 content-center">
+          <ul class="grid gap-4 sd-lead">
+            <li>Each line is one weight. This picture has 420. A real model has billions, and layers that let each token draw on the others, which this picture leaves out.</li>
+            <li>Together they hold what the model learned: language, facts, how code fits together.</li>
+            <li>They are the same for everyone who uses that model.</li>
+            <li>Nothing you type changes them during a chat. The model does not learn from your session.</li>
+          </ul>
+          <div class="sd-actions"><button class="sd-btn" type="button" id="weights-pass">Run a value through<span class="sd-glow" aria-hidden="true" data-sd-glow="hover press"></span></button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sd-slide" id="training" aria-labelledby="training-h" tabindex="0" data-fill>
+      <h2 class="sd-display" id="training-h">Training: guess, compare, adjust</h2>
+      <div class="sd-slide-fill grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch">
+        <figure class="sd-chart">
+          <div class="sd-chart-bar"><span class="sd-label sd-label-strong">How wrong the next-token guess is, by training step</span></div>
+          <div class="sd-chart-plot"><canvas id="chart-training" role="img" aria-label="Line chart: the error falls steeply at first and then flattens as training goes on"></canvas></div>
+        </figure>
+        <div class="grid gap-6 content-center">
+          <ol class="grid gap-4 sd-lead">
+            <li><b class="sd-title">Guess.</b> Hide the next token of real text and let the model predict it.</li>
+            <li><b class="sd-title">Compare.</b> Measure how far the guess was from the token that was there.</li>
+            <li><b class="sd-title">Adjust.</b> Move every weight a little in the direction that would have been less wrong.</li>
+          </ol>
+          <p class="sd-lead">Repeat over a large share of the public internet. Then the weights are frozen and released.</p>
+          <div class="flex items-center gap-4">
+            <span class="sd-arcs models-ring-sm" id="training-ring" data-sd-arcs data-state="progress" data-value="0" role="progressbar" aria-label="Training" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
+            <span class="sd-label sd-label-strong" id="training-readout">Training, 0%</span>
+            <button class="sd-btn sd-btn-sm" type="button" id="training-go">Train again<span class="sd-glow" aria-hidden="true" data-sd-glow="hover press"></span></button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -88,25 +174,75 @@
       <h2 class="sd-display" id="inference-h">One step: predict the next token</h2>
       <div class="grid gap-12 lg:grid-cols-2 items-center">
         <div class="grid gap-6">
-          <p class="sd-token-strip text-2xl" id="step-strip" aria-live="polite"></p>
-          <div class="sd-actions"><button class="sd-btn" type="button" id="step-go">Write the next token</button></div>
+          <p class="sd-token-strip text-2xl" id="step-strip" role="img"></p>
           <ul class="grid gap-3 sd-lead">
             <li>The weights turn the tokens so far into a score for every possible next token.</li>
             <li>One is picked and added to the end. Then the whole thing runs again.</li>
             <li>A one-page answer is several hundred of these steps.</li>
           </ul>
+          <div class="sd-actions"><button class="sd-btn" type="button" id="step-go">Write the next token<span class="sd-glow" aria-hidden="true" data-sd-glow="hover press"></span></button></div>
         </div>
-        <figure class="sd-chart" style="--h: 320px">
-          <div class="sd-chart-bar"><span class="sd-label sd-label-strong">Chance of each next token</span></div>
-          <div class="sd-chart-plot"><canvas id="chart-next" role="img" aria-label="Bar chart of the chance of each candidate for the next token"></canvas></div>
+        <div class="grid gap-3">
+          <p class="sd-label sd-label-strong">Chance of each next token</p>
+          <ul class="models-rows" id="step-rows"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sd-slide" id="temperature" aria-labelledby="temperature-h" tabindex="0" data-fill>
+      <h2 class="sd-display" id="temperature-h">Temperature sets how the token is picked</h2>
+      <div class="sd-slide-fill grid gap-12 lg:grid-cols-2 items-stretch">
+        <figure class="sd-chart">
+          <div class="sd-chart-bar"><span class="sd-label sd-label-strong">Chance of each token after "The sky is"</span></div>
+          <div class="sd-chart-plot"><canvas id="chart-temperature" role="img" aria-label="Bar chart of the chance of each next token at the chosen temperature"></canvas></div>
         </figure>
+        <div class="grid gap-6 content-center">
+          <div class="sd-field">
+            <label class="sd-field-label" for="temperature-input">Temperature <output id="temperature-out" for="temperature-input">1.0</output></label>
+            <input id="temperature-input" type="range" min="0.1" max="2" step="0.1" value="1">
+          </div>
+          <div class="grid gap-2">
+            <p class="sd-label sd-label-strong">Ten picks at this temperature</p>
+            <p class="sd-token-strip text-lg" id="temperature-picks" role="img"></p>
+          </div>
+          <ul class="grid gap-3 sd-lead">
+            <li>Low: the top token wins almost every time. The same prompt gives nearly the same answer.</li>
+            <li>High: unlikely tokens get picked too. More variety, more mistakes.</li>
+            <li>The scores come from the weights. Temperature only changes the pick.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sd-slide" id="making-up" aria-labelledby="making-up-h" tabindex="0">
+      <h2 class="sd-display" id="making-up-h">A likely answer is not a checked answer</h2>
+      <div class="grid gap-12 lg:grid-cols-2 items-start">
+        <div class="grid gap-6">
+          <div class="grid gap-2">
+            <p class="sd-title">The fact is in the window</p>
+            <div class="sd-meter-row text-lg"><span>Sounds sure</span><div class="sd-meter" role="img" aria-label="Sounds sure, 95 of 100" style="--value: 95"></div><b>95</b></div>
+            <div class="sd-meter-row text-lg" data-tone="success"><span>Is right</span><div class="sd-meter" role="img" aria-label="Is right, 96 of 100" data-tone="success" style="--value: 96"></div><b>96</b></div>
+          </div>
+          <div class="grid gap-2">
+            <p class="sd-title">The fact is nowhere it can see</p>
+            <div class="sd-meter-row text-lg"><span>Sounds sure</span><div class="sd-meter" role="img" aria-label="Sounds sure, 93 of 100" style="--value: 93"></div><b>93</b></div>
+            <div class="sd-meter-row text-lg" data-tone="danger"><span>Is right</span><div class="sd-meter" role="img" aria-label="Is right, 30 of 100" data-tone="danger" style="--value: 30"></div><b>30</b></div>
+          </div>
+        </div>
+        <div class="grid gap-4">
+          <ul class="grid gap-4 sd-lead">
+            <li>The model always writes a likely next token. Nothing in it checks a fact against a source.</li>
+            <li>When the fact is missing, the text still comes out fluent and sure. That is where made-up names, versions and file paths come from.</li>
+          </ul>
+          <div class="sd-callout" data-tone="success"><p class="sd-callout-title">What fixes it</p><p>Put the source in the window, or have the agent run the check and read the result.</p></div>
+        </div>
       </div>
     </section>
 
     <section class="sd-slide" id="two-memories" aria-labelledby="two-memories-h" tabindex="0">
       <h2 class="sd-display" id="two-memories-h">Weights and context hold different things</h2>
       <table class="sd-table text-lg" data-stack>
-        <thead><tr><td></td><th scope="col">Weights</th><th scope="col">Context window</th></tr></thead>
+        <thead><tr><th scope="col"><span class="sd-sr-only">Property</span></th><th scope="col">Weights</th><th scope="col">Context window</th></tr></thead>
         <tbody>
           <tr><th scope="row">Holds</th><td data-label="Weights">General knowledge up to a cutoff date</td><td data-label="Context window">This session and what you put in it</td></tr>
           <tr><th scope="row">Written</th><td data-label="Weights">In training, before release</td><td data-label="Context window">On every turn</td></tr>
@@ -115,13 +251,13 @@
           <tr><th scope="row">Knows about your project</th><td data-label="Weights">Only what was public before the cutoff</td><td data-label="Context window">Whatever you and its tools put there</td></tr>
         </tbody>
       </table>
-      <p class="sd-lead max-w-[46rem]">The model sees your work only through the context window. It is the part you control, so the rest of this deck is about what goes into it.</p>
+      <p class="sd-lead models-measure">The model sees your work only through the context window. It is the part you control, so the rest of this deck is about what goes into it.</p>
     </section>
 
     <section class="sd-slide" id="window" aria-labelledby="window-h" tabindex="0">
       <h2 class="sd-display" id="window-h">What fills a context window</h2>
       <div class="grid gap-12 lg:grid-cols-[auto_minmax(0,1fr)] items-center" data-chart-theme="spectrum">
-        <div class="sd-waffle" id="window-waffle" style="--w: 320px" role="img" aria-label="A 200,000 token window as 100 squares of 2,000 tokens: 6 system prompt and tools, 3 project instructions, 24 files read, 32 tool output, 15 conversation, 20 free."></div>
+        <div class="sd-waffle" id="window-waffle" style="--w: calc(22rem * var(--deck-scale, 1))" role="img" aria-label="A 200,000 token window as 100 squares of 2,000 tokens: 6 system prompt and tools, 3 project instructions, 24 files read, 32 tool output, 15 conversation, 20 free."></div>
         <div class="grid gap-6">
           <ul class="sd-key text-lg">
             <li><i data-s="1"></i>System prompt and tool definitions<b>12k</b></li>
@@ -136,14 +272,14 @@
       </div>
     </section>
 
-    <section class="sd-slide" id="growth" aria-labelledby="growth-h" tabindex="0">
+    <section class="sd-slide" id="growth" aria-labelledby="growth-h" tabindex="0" data-fill>
       <h2 class="sd-display" id="growth-h">The window fills as an agent works</h2>
-      <div class="grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-center">
-        <figure class="sd-chart" data-chart-theme="spectrum" style="--h: 360px">
+      <div class="sd-slide-fill grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch">
+        <figure class="sd-chart" data-chart-theme="spectrum">
           <div class="sd-chart-bar"><span class="sd-label sd-label-strong">Tokens in the window, by turn</span></div>
           <div class="sd-chart-plot"><canvas id="chart-growth" role="img" aria-label="Stacked area chart: the window grows from 20 thousand tokens at turn 1 to 186 thousand at turn 40, most of it tool output and files"></canvas></div>
         </figure>
-        <ul class="grid gap-4 sd-lead">
+        <ul class="grid gap-4 sd-lead content-center">
           <li>Every file read and every command's output stays in the window until the harness removes it.</li>
           <li>One long log can cost more than an hour of conversation.</li>
           <li>At the limit the session stops, or the harness compacts it.</li>
@@ -151,43 +287,53 @@
       </div>
     </section>
 
-    <section class="sd-slide" id="full" aria-labelledby="full-h" tabindex="0">
+    <section class="sd-slide" id="full" aria-labelledby="full-h" tabindex="0" data-fill>
       <h2 class="sd-display" id="full-h">A full window costs more and is often less accurate</h2>
-      <div class="grid gap-x-12 gap-y-8 lg:grid-cols-2">
-        <div class="grid gap-4 content-start">
-          <figure class="sd-chart" style="--h: 260px">
-            <div class="sd-chart-bar"><span class="sd-label sd-label-strong">Early instructions still followed</span></div>
+      <div class="sd-slide-fill grid gap-x-12 gap-y-8 lg:grid-cols-2 items-stretch">
+        <div class="grid gap-4 grid-rows-[minmax(0,1fr)_auto]">
+          <figure class="sd-chart">
+            <div class="sd-chart-bar"><span class="sd-label sd-label-strong">Early instructions still followed, example shape</span></div>
             <div class="sd-chart-plot"><canvas id="chart-quality" role="img" aria-label="Line chart: the share of early instructions still followed falls from 99 percent in an empty window to 55 percent in a full one"></canvas></div>
           </figure>
           <p class="sd-lead">The model spreads its attention over everything in the window. The more there is, the more often an early rule or a detail in the middle is missed. How much depends on the model and the task.</p>
         </div>
-        <div class="grid gap-4 content-start">
-          <figure class="sd-chart" style="--h: 260px">
+        <div class="grid gap-4 grid-rows-[minmax(0,1fr)_auto]">
+          <figure class="sd-chart">
             <div class="sd-chart-bar"><span class="sd-label sd-label-strong">Tokens read again on each turn</span></div>
             <div class="sd-chart-plot"><canvas id="chart-cost" role="img" aria-label="Bar chart: tokens read on each turn grow from 20 thousand at turn 1 to 186 thousand at turn 40"></canvas></div>
           </figure>
-          <p class="sd-lead">The model has no memory between turns. Each turn reads the whole window again, so turn 40 reads everything turns 1 to 39 left behind. The next slide shows how a cache lowers the price of that.</p>
+          <p class="sd-lead">The model has no memory between turns. Each turn reads the whole window again, so turn 40 reads everything turns 1 to 39 left behind. A cache lowers the price of that.</p>
         </div>
+      </div>
+    </section>
+
+    <section class="sd-slide" id="position" aria-labelledby="position-h" tabindex="0" data-fill>
+      <h2 class="sd-display" id="position-h">The start and the end of the window are read best</h2>
+      <div class="sd-slide-fill grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch">
+        <figure class="sd-chart">
+          <div class="sd-chart-bar"><span class="sd-label sd-label-strong">Chance a detail is used, by where it sits in a long window, example shape</span></div>
+          <div class="sd-chart-plot"><canvas id="chart-position" role="img" aria-label="Line chart shaped like a U: a detail at the start or the end of the window is used about 95 percent of the time, one in the middle about 60 percent"></canvas></div>
+        </figure>
+        <ul class="grid gap-4 sd-lead content-center">
+          <li>Rules go at the start. The question goes at the end, after the material it is about.</li>
+          <li>The middle of a long window is where a detail gets missed.</li>
+          <li>How deep the dip is differs by model and by task.</li>
+        </ul>
       </div>
     </section>
 
     <section class="sd-slide" id="cache" aria-labelledby="cache-h" tabindex="0">
       <h2 class="sd-display" id="cache-h">Keep the start of the prompt unchanged</h2>
       <div class="grid gap-12 lg:grid-cols-2 items-center">
-        <div class="grid gap-8">
+        <div class="grid gap-6">
           <div class="grid gap-2">
-            <div class="flex justify-between text-lg"><span>Start unchanged since last turn</span><span class="sd-subtle">92% read from the cache</span></div>
-            <div class="sd-weighted" style="--h: 28px" role="img" aria-label="Of 100 thousand tokens, 92 thousand match the last turn and come from the cache, 8 thousand are new">
-              <i data-state="drafted" style="--weight: 92" title="Same as last turn · 92k"></i><i data-state="current" style="--weight: 8" title="New this turn · 8k"></i>
-            </div>
-          </div>
-          <div class="grid gap-2">
-            <div class="flex justify-between text-lg"><span>One early line edited</span><span class="sd-subtle">2% read from the cache</span></div>
-            <div class="sd-weighted" style="--h: 28px" role="img" aria-label="Of 100 thousand tokens, 2 thousand before the edit come from the cache and 98 thousand are read at full price">
-              <i data-state="drafted" style="--weight: 2" title="Before the edit · 2k"></i><i data-state="current" style="--weight: 98" title="Read at full price · 98k"></i>
+            <div class="flex justify-between text-lg"><span id="cache-state">Start unchanged since last turn</span><span class="sd-subtle" id="cache-share">92% read from the cache</span></div>
+            <div class="sd-weighted" id="cache-bar" style="--h: calc(28px * var(--deck-scale, 1))" role="img" aria-label="Of 100 thousand tokens, 92 thousand come from the cache and 8 thousand are read at full price">
+              <i data-state="drafted" style="--weight: 92"></i><i data-state="current" style="--weight: 8"></i>
             </div>
           </div>
           <ul class="sd-key text-lg"><li><i data-s="2"></i>Read from the cache</li><li><i data-s="1"></i>Read at full price</li></ul>
+          <div class="sd-actions"><button class="sd-btn" type="button" id="cache-edit" aria-pressed="false">Edit one early line<span class="sd-glow" aria-hidden="true" data-sd-glow="hover press"></span></button></div>
         </div>
         <ul class="grid gap-4 sd-lead">
           <li>The cache matches from the first token forward. It stops at the first token that differs.</li>
@@ -202,15 +348,19 @@
       <h2 class="sd-display" id="compaction-h">Compaction trades detail for room</h2>
       <div class="grid gap-12 lg:grid-cols-2 items-start">
         <div class="grid gap-6">
-          <div class="grid gap-2">
-            <div class="flex justify-between text-lg"><span>Before</span><span class="sd-subtle">184k of 200k tokens</span></div>
-            <div class="sd-weighted" style="--h: 28px" role="img" aria-label="Before compaction: 184 thousand of 200 thousand tokens used"><i data-state="drafted" style="--weight: 184"></i><i data-state="open" style="--weight: 16"></i></div>
-          </div>
-          <div class="grid gap-2">
-            <div class="flex justify-between text-lg"><span>After</span><span class="sd-subtle">22k of 200k tokens</span></div>
-            <div class="sd-weighted" style="--h: 28px" role="img" aria-label="After compaction: 22 thousand of 200 thousand tokens used"><i data-state="drafted" style="--weight: 22"></i><i data-state="open" style="--weight: 178"></i></div>
+          <div class="sd-card gap-4 p-5" id="compaction-card" aria-busy="false" style="--glow: var(--sd-pending)">
+            <div class="flex items-center gap-4">
+              <span class="sd-arcs models-ring-sm" id="compaction-ring" data-sd-arcs data-state="wait" role="img" aria-label="Window nearly full"></span>
+              <div class="grid gap-1">
+                <span class="sd-title" id="compaction-state">Window nearly full</span>
+                <span class="sd-subtle" id="compaction-used">184k of 200k tokens</span>
+              </div>
+            </div>
+            <div class="sd-weighted" id="compaction-bar" style="--h: calc(28px * var(--deck-scale, 1))" role="img" aria-label="Tokens used in the window"><i data-state="drafted" style="--weight: 184"></i><i data-state="open" style="--weight: 16"></i></div>
+            <span class="sd-glow" aria-hidden="true" data-sd-glow="hover"></span>
           </div>
           <p class="sd-lead">The harness asks the model to summarize the session, then starts a new window holding only that summary and the newest messages. The work continues. The summary is all that is left of what came before.</p>
+          <div class="sd-actions"><button class="sd-btn" type="button" id="compaction-go">Compact again<span class="sd-glow" aria-hidden="true" data-sd-glow="hover press"></span></button></div>
         </div>
         <div class="grid gap-4">
           <div class="sd-callout" data-tone="success"><p class="sd-callout-title">Usually survives</p><p>The goal. Decisions made. Files changed. What is left to do.</p></div>
@@ -219,25 +369,50 @@
       </div>
     </section>
 
+    <section class="sd-slide" id="agent-loop" aria-labelledby="agent-loop-h" tabindex="0">
+      <h2 class="sd-display" id="agent-loop-h">An agent is a model in a loop</h2>
+      <div class="grid gap-12 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] items-center">
+        <span class="sd-arcs models-ring-md justify-self-center" id="loop-ring" data-sd-arcs data-state="think" data-lines="4" role="img" aria-label="Rings that follow the step the agent is on"></span>
+        <ol class="models-rows" id="loop-rows">
+          <li><b class="sd-title">Think</b><span class="sd-lead block">Read the whole window and pick the next step.</span></li>
+          <li><b class="sd-title">Call a tool</b><span class="sd-lead block">Search, open a file, run a command.</span></li>
+          <li><b class="sd-title">Read the result</b><span class="sd-lead block">The tool's output goes into the window.</span></li>
+          <li><b class="sd-title">Decide</b><span class="sd-lead block">Done, or go round again.</span></li>
+        </ol>
+        <div class="grid gap-6">
+          <div class="sd-stat-box" id="loop-window" style="--glow-progress: 0.12">
+            <span class="sd-stat-label">Context window</span>
+            <span class="sd-stat-value"><span id="loop-used">24</span><small>k of 200k</small></span>
+            <span class="sd-stat-sub" id="loop-pass">Pass 1</span>
+            <span class="sd-glow" aria-hidden="true" data-sd-glow="progress"></span>
+          </div>
+          <ul class="grid gap-3 sd-lead">
+            <li>Every pass adds to the window. Nothing in the loop takes anything out.</li>
+            <li>A long job is hundreds of passes, so the window fills many times over.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section class="sd-slide" id="rules" aria-labelledby="rules-h" tabindex="0">
       <h2 class="sd-display" id="rules-h">Five habits for long jobs</h2>
       <ul class="grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
-        <li class="models-term"><span class="sd-art" data-sd-art="database" aria-hidden="true"></span><b class="sd-title">Keep state in files</b><span class="sd-lead" style="grid-column: 2">Plans, notes, commits and checks survive a compaction. The chat does not.</span></li>
-        <li class="models-term"><span class="sd-art" data-sd-art="sprout" aria-hidden="true"></span><b class="sd-title">Give each task a fresh window</b><span class="sd-lead" style="grid-column: 2">A subagent reads forty files and hands back ten lines.</span></li>
-        <li class="models-term"><span class="sd-art" data-sd-art="signpost" aria-hidden="true"></span><b class="sd-title">Brief it like a colleague</b><span class="sd-lead" style="grid-column: 2">The goal, the paths, what is already ruled out, and what done looks like.</span></li>
-        <li class="models-term"><span class="sd-art" data-sd-art="terminal" aria-hidden="true"></span><b class="sd-title">Check the real thing</b><span class="sd-lead" style="grid-column: 2">Run the app and read the output. "It compiles" and "the model said so" are not checks.</span></li>
-        <li class="models-term"><span class="sd-art" data-sd-art="shield" aria-hidden="true"></span><b class="sd-title">Turn a correction into a check</b><span class="sd-lead" style="grid-column: 2">A lint, a type or a script catches it next time. A correction said once in the chat gets summarized away.</span></li>
+        <li class="models-term"><span class="sd-art" data-sd-art="database" aria-hidden="true"></span><b class="sd-title">Keep state in files</b><span class="sd-lead">Plans, notes, commits and checks survive a compaction. The chat does not.</span></li>
+        <li class="models-term"><span class="sd-art" data-sd-art="sprout" aria-hidden="true"></span><b class="sd-title">Give each task a fresh window</b><span class="sd-lead">A subagent reads forty files and hands back ten lines.</span></li>
+        <li class="models-term"><span class="sd-art" data-sd-art="signpost" aria-hidden="true"></span><b class="sd-title">Brief it like a colleague</b><span class="sd-lead">The goal, the paths, what is already ruled out, and what done looks like.</span></li>
+        <li class="models-term"><span class="sd-art" data-sd-art="terminal" aria-hidden="true"></span><b class="sd-title">Check the real thing</b><span class="sd-lead">Run the app and read the output. "It compiles" and "the model said so" are not checks.</span></li>
+        <li class="models-term"><span class="sd-art" data-sd-art="shield" aria-hidden="true"></span><b class="sd-title">Turn a correction into a check</b><span class="sd-lead">A lint, a type or a script catches it next time. A correction said once in the chat gets summarized away.</span></li>
       </ul>
     </section>
 
-    <section class="sd-slide" id="subagents" aria-labelledby="subagents-h" tabindex="0">
+    <section class="sd-slide" id="subagents" aria-labelledby="subagents-h" tabindex="0" data-fill>
       <h2 class="sd-display" id="subagents-h">Subagents keep the lead's window small</h2>
-      <div class="grid gap-12 lg:grid-cols-2 items-center">
-        <figure class="sd-chart" style="--h: 220px">
-          <div class="sd-chart-bar"><span class="sd-label sd-label-strong">Tokens added to the lead's window by one search of 40 files</span></div>
+      <div class="sd-slide-fill grid gap-12 lg:grid-cols-2 items-stretch">
+        <figure class="sd-chart">
+          <div class="sd-chart-bar"><span class="sd-label sd-label-strong">Tokens added to the lead's window by one search of 40 files, example</span></div>
           <div class="sd-chart-plot"><canvas id="chart-subagents" role="img" aria-label="Bar chart: the lead reading 40 files itself adds 120 thousand tokens to its window; a subagent's report adds 3 thousand"></canvas></div>
         </figure>
-        <ul class="grid gap-4 sd-lead">
+        <ul class="grid gap-4 sd-lead content-center">
           <li>The lead holds the goal and the decisions. Workers spend their own windows on reading and searching.</li>
           <li>A worker starts with only its brief and learns the rest by reading. Name the files and the finish line.</li>
           <li>You see only its summary, and a wrong finding sounds as sure as a right one. Review the diff, not the report.</li>
@@ -248,56 +423,40 @@
 
     <section class="sd-slide" id="pstack" aria-labelledby="pstack-h" tabindex="0">
       <h2 class="sd-display" id="pstack-h">How pstack runs one feature</h2>
-      <p class="sd-lead max-w-[46rem]">pstack is the set of written rules my agents follow on every job.</p>
-      <figure class="sd-flow" data-wrap aria-labelledby="pstack-flow-h">
-        <div class="sd-flow-head">
-          <span class="sd-label sd-label-strong" id="pstack-flow-h">Stages</span>
-          <div class="sd-flow-legend">
-            <span data-status="done"><i></i>Done</span>
-            <span data-status="running"><i></i>Running</span>
-            <span data-status="queued"><i></i>Queued</span>
-          </div>
-        </div>
-        <div class="sd-flow-board" tabindex="0" role="group" aria-label="Stages, scrolls sideways">
-          <div class="sd-flow-canvas">
-            <div class="sd-flow-stage" role="group" aria-labelledby="ps-restate" data-status="done">
-              <div class="sd-flow-stage-head" style="--value: 100"><i></i><b id="ps-restate">Restate</b></div>
-              <div class="sd-flow-jobs"><div class="sd-flow-job" data-status="done"><i></i><b>the goal, in the words it was asked in</b><span class="sd-sr-only">Done</span></div></div>
-            </div>
-            <div class="sd-flow-stage" role="group" aria-labelledby="ps-shape" data-status="done">
-              <div class="sd-flow-stage-head" style="--value: 100"><i></i><b id="ps-shape">Shape</b></div>
-              <div class="sd-flow-jobs"><div class="sd-flow-job" data-status="done"><i></i><b>trace the code</b><span class="sd-sr-only">Done</span></div><div class="sd-flow-job" data-status="done"><i></i><b>name the data shape</b><span class="sd-sr-only">Done</span></div></div>
-            </div>
-            <div class="sd-flow-stage" role="group" aria-labelledby="ps-build" data-status="running">
-              <div class="sd-flow-stage-head" style="--value: 50"><i></i><b id="ps-build">Build</b></div>
-              <div class="sd-flow-jobs"><div class="sd-flow-job" data-status="done"><i></i><b>worker, fresh window</b><span class="sd-sr-only">Done</span></div><div class="sd-flow-job" data-status="running" style="--value: 60"><i></i><b>worker, fresh window</b><span class="sd-sr-only">Running</span></div></div>
-            </div>
-            <div class="sd-flow-stage" role="group" aria-labelledby="ps-verify" data-status="queued">
-              <div class="sd-flow-stage-head"><i></i><b id="ps-verify">Verify</b></div>
-              <div class="sd-flow-jobs"><div class="sd-flow-job" data-status="queued"><i></i><b>the lead runs the real app</b></div><div class="sd-flow-job" data-status="queued"><i></i><b>another model reads the diff</b></div></div>
-            </div>
-            <div class="sd-flow-stage" role="group" aria-labelledby="ps-ship" data-status="queued">
-              <div class="sd-flow-stage-head"><i></i><b id="ps-ship">Ship</b></div>
-              <div class="sd-flow-jobs"><div class="sd-flow-job" data-status="queued"><i></i><b>checks, then main</b></div></div>
-            </div>
-          </div>
-        </div>
+      <p class="sd-lead models-measure">pstack is the set of written rules my agents follow on every job.</p>
+      <figure class="sd-machine" id="pstack-machine" data-chart-theme="spectrum" aria-labelledby="pstack-machine-h">
+        <div class="sd-machine-head"><span class="sd-label sd-label-strong" id="pstack-machine-h">Requests moving through the stages</span></div>
+        <div class="sd-machine-board"></div>
       </figure>
       <ul class="grid gap-x-10 gap-y-4 md:grid-cols-3 sd-lead">
         <li>The goal opens every brief and every report, so a summary or a handoff cannot drop it.</li>
-        <li>Small models search and read. Large models decide and review. Reading is bulk. Judgment is scarce.</li>
-        <li>The reviewer comes from another model family. Different weights tend to miss different things.</li>
+        <li>Workers build in fresh windows. The lead keeps the goal, runs the real app and decides.</li>
+        <li>A second model reads the diff. What fails goes back to build, not to main.</li>
       </ul>
     </section>
 
-    <section class="sd-slide" id="auto-compaction" aria-labelledby="auto-compaction-h" tabindex="0">
+    <section class="sd-slide" id="roles" aria-labelledby="roles-h" tabindex="0">
+      <h2 class="sd-display" id="roles-h">Match the model to the job</h2>
+      <table class="sd-table text-lg" data-stack>
+        <thead><tr><th scope="col">Job</th><th scope="col">Model</th><th scope="col">Why</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Search, read, summarize a file</th><td data-label="Model">Small and fast</td><td data-label="Why">Reading is bulk. Many can run at once.</td></tr>
+          <tr><th scope="row">Build one task from a clear brief</th><td data-label="Model">Mid-size</td><td data-label="Why">The thinking was done in the brief.</td></tr>
+          <tr><th scope="row">Plan, decide, settle a conflict</th><td data-label="Model">The largest</td><td data-label="Why">Judgment is scarce. Spend it where it changes the result.</td></tr>
+          <tr><th scope="row">Review the diff</th><td data-label="Model">A different model family</td><td data-label="Why">Different weights tend to miss different things.</td></tr>
+        </tbody>
+      </table>
+      <p class="sd-lead models-measure">A cheap model finds. A strong model verifies. The reviewer gets the code, not the conclusion.</p>
+    </section>
+
+    <section class="sd-slide" id="auto-compaction" aria-labelledby="auto-compaction-h" tabindex="0" data-fill>
       <h2 class="sd-display" id="auto-compaction-h">Auto compaction on a six hour job</h2>
-      <div class="grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-center">
-        <figure class="sd-chart" style="--h: 340px">
+      <div class="sd-slide-fill grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch">
+        <figure class="sd-chart">
           <div class="sd-chart-bar"><span class="sd-label sd-label-strong">Tokens in the lead's window</span></div>
           <div class="sd-chart-plot"><canvas id="chart-sawtooth" role="img" aria-label="Line chart over six hours: the window climbs to the compaction threshold of 170 thousand tokens three times and drops to about 25 thousand each time"></canvas></div>
         </figure>
-        <ul class="grid gap-4 sd-lead">
+        <ul class="grid gap-4 sd-lead content-center">
           <li>With a large window, the harness compacts at the threshold and the work keeps going. I do not stop it early.</li>
           <li>A model with a small window hands off to a fresh session at the end of a task, with a list of every request marked done or not done.</li>
           <li>Before either one, the state is on disk: the plan, the decisions, the commits. A summary can lose a sentence. It cannot lose a file.</li>
@@ -320,8 +479,11 @@
     </section>
 
     <section class="sd-slide" id="remember" aria-labelledby="remember-h" tabindex="0">
-      <h2 class="sd-display" id="remember-h">What to remember</h2>
-      <ol class="grid gap-x-12 gap-y-6 md:grid-cols-2 max-w-[64rem]">
+      <div class="flex items-center gap-6">
+        <span class="sd-mascot sd-mascot-lg" data-sd-mascot="iris" data-mood="happy" data-tone="success" role="img" aria-label="IRIS, happy"></span>
+        <h2 class="sd-display" id="remember-h">What to remember</h2>
+      </div>
+      <ol class="grid gap-x-12 gap-y-6 md:grid-cols-2">
         <li class="sd-title">Weights are fixed. The context window is the part you control.</li>
         <li class="sd-title">The model sees your project only through its window.</li>
         <li class="sd-title">A window with less in it is cheaper and usually more accurate.</li>
@@ -337,8 +499,9 @@
   <footer class="sd-deck-bar">
     <button class="sd-btn sd-btn-ghost sd-btn-sm" type="button" popovertarget="deck-outline" aria-haspopup="menu" aria-expanded="false" data-icon="menu">Slides</button>
     <span class="sd-deck-title sd-desktop-only" id="deck-here"></span>
-    <div class="sd-progress" role="progressbar" aria-label="Slides"></div>
+    <div class="sd-progress sd-desktop-only" role="progressbar" aria-label="Slides"></div>
     <span class="sd-deck-count" data-sd-deck-count></span>
+    <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" id="deck-pause" aria-label="Pause the animations" aria-pressed="false" data-icon="pause"></button>
     <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" data-sd-deck-go="prev" aria-label="Previous slide" data-icon="chevron-left"></button>
     <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" data-sd-deck-go="next" aria-label="Next slide" data-icon="chevron-right"></button>
     <button class="sd-btn sd-btn-ghost sd-btn-icon sd-desktop-only" type="button" data-sd-deck-full aria-label="Full screen" aria-pressed="false" data-icon="expand"></button>
