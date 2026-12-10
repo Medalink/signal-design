@@ -4,14 +4,16 @@
  * module reads it and writes aria-current on the slide in view, the count,
  * the progress bar, the ends of the previous and next buttons, and, for
  * data-sd-deck="page", the slide's id into the address. A slide with
- * tabindex="0" can be scrolled from the keyboard, and the focus moves with
- * the deck when it was inside the slide that left. A slide shows its focus
- * ring when Tab reached it, or when the focus came straight from a slide that
- * showed one. A slide that takes the focus any other way (a click, a link, a
- * script) gets data-focus="moved" until the focus leaves, and the CSS shows no
- * ring on it. In a deck with data-enter,
- * a key or a button also writes data-arrived on the slide it cuts to, which
- * the CSS animates in; the attribute is removed when another slide is in view.
+ * tabindex="0" can be scrolled from the keyboard, the focus moves with the
+ * deck when it was inside the slide that left, however the deck moved, and
+ * the deck moves to a slide that takes the focus out of view, as Tab does in
+ * Chromium. A slide shows its focus ring when Tab reached it, or when the
+ * focus came straight from a slide that showed one. A slide that takes the
+ * focus any other way (a click, a link, a script) gets data-focus="moved"
+ * until the focus leaves, and the CSS shows no ring on it. In a deck with
+ * data-enter, a key or a button also writes data-arrived on the slide it cuts
+ * to, which the CSS animates in; the attribute is removed when another slide
+ * is in view.
  *
  *   data-sd-deck-go="first|prev|next|last"  a button that moves the deck
  *   data-sd-deck-count                      text "3 / 17"
@@ -117,6 +119,8 @@ function sync(deck) {
   syncEnds(deck, slides, index);
 
   if (before === slide) return;
+  const focused = document.activeElement?.closest(".sd-slide");
+  if (focused && focused !== slide && stripOf(deck).contains(focused)) slide.focus({ preventScroll: true });
   for (const other of slides) if (other !== slide) attribute(other, "data-arrived", null);
   if (before && deck.dataset.sdDeck === "page" && slide.id && !slide.contains(addressTarget())) {
     history.replaceState(history.state, "", `#${encodeURIComponent(slide.id)}`);
@@ -137,10 +141,8 @@ export function goToSlide(deck, to) {
   const step = typeof to === "string" && Object.hasOwn(STEPS, to) ? STEPS[to] : null;
   const index = typeof to === "number" ? to : step ? step(at, slides.length) : slides.indexOf(typeof to === "string" ? document.getElementById(to) : to);
   if (!Number.isInteger(index) || index < 0 || index >= slides.length) return;
-  const focused = document.activeElement?.closest(".sd-slide");
   if (index !== at && strip.clientWidth && deck.hasAttribute("data-enter")) attribute(slides[index], "data-arrived", "");
   strip.scrollTo({ left: slides[index].offsetLeft - slides[0].offsetLeft, behavior: "instant" });
-  if (focused && focused !== slides[index] && strip.contains(focused)) slides[index].focus({ preventScroll: true });
   sync(deck);
 }
 
@@ -208,6 +210,16 @@ function onKeydown(event) {
   goToSlide(deck, mirrored ? MIRRORED[key.step] : key.step);
 }
 
+function followFocus(event) {
+  const target = event.target instanceof Element ? event.target : null;
+  if (!target || target.closest("dialog, [popover]")) return;
+  const slide = target.closest(".sd-slide");
+  const deck = slide?.parentElement?.matches("[data-sd-deck] > .sd-deck-slides") ? slide.parentElement.parentElement : null;
+  if (!deck) return;
+  const slides = slidesOf(deck);
+  if (slides[indexIn(deck, slides.length)] !== slide) goToSlide(deck, slide);
+}
+
 function onScroll(event) {
   const strip = event.target;
   if (strip instanceof Element && strip.matches("[data-sd-deck] > .sd-deck-slides")) sync(strip.parentElement);
@@ -263,6 +275,7 @@ export function initDeck() {
     document.addEventListener("focusin", onFocusIn);
     document.addEventListener("focusout", onFocusOut);
     document.addEventListener("keydown", onKeydown);
+    document.addEventListener("focusin", followFocus);
     document.addEventListener("scroll", onScroll, { passive: true, capture: true });
     document.addEventListener("fullscreenchange", () => everyDeck(syncFullButtons));
     addEventListener("resize", () => everyDeck(sync), { passive: true });
