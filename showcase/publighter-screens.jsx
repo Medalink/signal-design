@@ -74,7 +74,7 @@ export const FONT_SIZE_MIN = 14;
 export const FONT_SIZE_MAX = 32;
 export const FONT_SIZE_DEFAULT = 17;
 
-function ScreenFrame({ leading, title, summary, actions, children }) {
+export function ScreenFrame({ leading, title, summary, actions, wide, children }) {
   return (
     <>
       <header className="flex shrink-0 flex-wrap items-center gap-3 bg-tone-1 px-3 py-2 shadow-(--sd-edge-below)" data-landmark="document-app-bar">
@@ -86,13 +86,13 @@ function ScreenFrame({ leading, title, summary, actions, children }) {
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto p-6 max-md:p-4">
-        <div className="sd-regions w-full max-w-[64rem]">{children}</div>
+        <div className={`sd-regions w-full ${wide ? "" : "max-w-[64rem]"}`}>{children}</div>
       </div>
     </>
   );
 }
 
-function Region({ title, meta, children, className = "" }) {
+export function Region({ title, meta, children, className = "" }) {
   return (
     <section className={`sd-region ${className}`} aria-label={title}>
       <div className="sd-region-head">

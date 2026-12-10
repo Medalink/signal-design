@@ -21,6 +21,7 @@ import {
 } from "../src/react/index.js";
 import { Binder, Knowledge, SearchPanel } from "./publighter-binder.jsx";
 import { Workspace } from "./publighter-editor.jsx";
+import { ResearchScreen } from "./publighter-research.jsx";
 import { AccountScreen, AiScreen, FONT_SIZE_DEFAULT, PublishScreen, SourcesScreen, StudioScreen } from "./publighter-screens.jsx";
 import { BOOK, BOOK_TREE, COMMENTS, DEFAULT_COLOR_MAP, EXPORTS, RECORDS, SEARCH_INDEX, SOURCES, WORD_GOAL, addNode, filterTree, flattenTreeScenes, locateNode, moveNode, removeNode, stepNode, toneOf, updateNode } from "./publighter-data.js";
 
@@ -32,6 +33,7 @@ const SCREENS = [
   { id: "write", label: "Write", icon: "write" },
   { id: "publish", label: "Publish", icon: "publish" },
   { id: "sources", label: "Sources", icon: "bookmark" },
+  { id: "research", label: "Research", icon: "chart" },
   { id: "studio", label: "Studio", icon: "object" },
   { id: "ai", label: "AI", icon: "sparkle" },
   { id: "account", label: "Account", icon: "account" },
@@ -247,9 +249,10 @@ function SidebarResizer({ width, onWidth, onResizing }) {
 }
 
 function App() {
-  const [screen, setScreen] = useState("write");
+  const urlParams = useMemo(() => new URLSearchParams(location.search), []);
+  const [screen, setScreen] = useState(() => (SCREENS.some((item) => item.id === urlParams.get("screen")) ? urlParams.get("screen") : "write"));
   const [sidebarTab, setSidebarTab] = useState("binder");
-  const [selected, setSelected] = useState("sc-1-1");
+  const [selected, setSelected] = useState(() => urlParams.get("scene") ?? "sc-1-1");
   const [trashedIds, setTrashedIds] = useState([]);
   const [tree, setTree] = useState(BOOK_TREE);
   const [record, setRecord] = useState(null);
@@ -600,6 +603,11 @@ function App() {
               scenes={allScenes}
               onOpenScene={openScene}
             />
+          </ShellContent>
+        )}
+        {screen === "research" && (
+          <ShellContent className="flex flex-col overflow-hidden p-0">
+            <ResearchScreen leading={leading} params={urlParams} />
           </ShellContent>
         )}
         {screen === "studio" && (
