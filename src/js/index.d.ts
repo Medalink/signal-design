@@ -246,16 +246,21 @@ export function mountPie(root: HTMLElement, slices: PieSlice[]): PieMount;
 export interface NetOptions {
   /** The number of units in each layer, first to last. Two layers or more. */
   layers: number[];
-  /** Draws the weights when `weights` is not given; the same seed draws the same network. Default 1. */
+  /** Draws every weight that `weights` does not give; the same seed draws the same network. Default 1. */
   seed?: number;
-  /** `weights[layer][from][to]`, from -1 to 1: the line from unit `from` of a layer to unit `to` of the next. */
+  /** `weights[layer][from][to]`, from -1 to 1: the line from unit `from` of a layer to unit `to` of the next. A weight that is missing or not a number comes from `seed`. */
   weights?: number[][][];
 }
 export interface NetMount {
-  /** Light the layers first to last, one every `--sd-motion-move`. Resolves when the last is lit; they stay lit until `clear()` or the next pass. */
+  /**
+   * Light the layers first to last, one every `--sd-motion-move`. Resolves when the last is
+   * lit, or as soon as `clear()`, `set()`, `destroy()` or another `pass()` cuts it short. The
+   * layers stay lit until then.
+   */
   pass(): Promise<void>;
+  /** Put out every lit layer and stop a pass that is running. */
   clear(): void;
-  /** Draw again with some options replaced. */
+  /** Draw again with some options replaced. Nothing stays lit. */
   set(next: Partial<NetOptions>): void;
   destroy(): void;
 }

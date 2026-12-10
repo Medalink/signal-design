@@ -20,17 +20,17 @@ export default {
     {
       "name": "mountNet(root, { layers, seed, weights })",
       "type": "function",
-      "desc": "Draws the network. <code>layers</code> is the number of units in each layer. <code>weights[layer][from][to]</code>, from -1 to 1, sets the lines; without it they come from <code>seed</code> (default 1), and the same seed draws the same network. Returns <code>{ pass, clear, set, destroy }</code>. Not mounted by <code>init()</code>."
+      "desc": "Draws the network. <code>layers</code> is the number of units in each layer. <code>weights[layer][from][to]</code>, from -1 to 1, sets the lines; a weight that is missing or not a number comes from <code>seed</code> (default 1), and the same seed draws the same network. Returns <code>{ pass, clear, set, destroy }</code>. Not mounted by <code>init()</code>."
     },
     {
       "name": "pass()",
       "type": "function",
-      "desc": "Lights the layers first to last and returns a promise that resolves when the last one is lit. They stay lit until <code>clear()</code> or the next pass."
+      "desc": "Lights the layers first to last and returns a promise that resolves when the last one is lit, or as soon as <code>clear()</code>, <code>set()</code>, <code>destroy()</code> or another pass cuts it short. They stay lit until then."
     },
     {
       "name": "set(options)",
       "type": "function",
-      "desc": "Draws again with some options replaced."
+      "desc": "Draws again with some options replaced. Nothing stays lit."
     },
     {
       "name": "sd-net-ends",

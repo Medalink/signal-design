@@ -42,7 +42,8 @@ function draw({ layers, weights, seed = 1 }) {
     const group = shape("g", { class: "sd-net-weights", "data-layer": layer });
     for (let from = 0; from < layers[layer - 1]; from++) {
       for (let to = 0; to < layers[layer]; to++) {
-        const weight = Math.max(-1, Math.min(1, weights?.[layer - 1]?.[from]?.[to] ?? random() * 2 - 1));
+        const given = weights?.[layer - 1]?.[from]?.[to];
+        const weight = Math.max(-1, Math.min(1, Number.isFinite(given) ? given : random() * 2 - 1));
         const line = shape("line", { x1: x(layer - 1), y1: y(layer - 1, from), x2: x(layer), y2: y(layer, to) });
         line.style.setProperty("--w", Math.abs(weight).toFixed(3));
         if (weight < 0) line.setAttribute("data-sign", "negative");
@@ -63,18 +64,23 @@ function draw({ layers, weights, seed = 1 }) {
 
 /**
  * Draw a network into `root`. `layers` is the number of units in each layer.
- * `weights[layer][from][to]`, from -1 to 1, sets the lines; without it they
- * come from `seed`, so the same seed draws the same network.
+ * `weights[layer][from][to]`, from -1 to 1, sets the lines; a weight that is
+ * missing or not a number comes from `seed`, so the same seed draws the same
+ * network. `pass()` resolves when the last layer is lit, or as soon as
+ * `clear()`, `set()`, `destroy()` or another `pass()` cuts it short.
  */
 export function mountNet(root, options) {
   let current = { ...options };
   let svg = draw(current);
   let timer;
+  let settle = null;
   root.prepend(svg);
 
   const groupsAt = (layer) => svg.querySelectorAll(`g[data-layer="${layer}"]`);
   function clear() {
     clearTimeout(timer);
+    settle?.();
+    settle = null;
     for (const group of svg.querySelectorAll("g[data-lit]")) group.removeAttribute("data-lit");
   }
 
@@ -88,12 +94,16 @@ export function mountNet(root, options) {
       }
       const step = parseFloat(getComputedStyle(root).getPropertyValue("--sd-motion-move")) || 200;
       return new Promise((resolve) => {
+        settle = resolve;
         let layer = 0;
         const next = () => {
           light(layer);
           layer += 1;
           if (layer < current.layers.length) timer = setTimeout(next, step);
-          else resolve();
+          else {
+            settle = null;
+            resolve();
+          }
         };
         next();
       });
