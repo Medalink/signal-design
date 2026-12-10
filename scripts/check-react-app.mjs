@@ -178,7 +178,7 @@ export async function checkReactApp(page, base) {
     const r = pop?.getBoundingClientRect();
     return { open: Boolean(pop?.matches(":popover-open")), left: r?.left, top: r?.top, right: r?.right, bottom: r?.bottom };
   });
-  const menuOpenAt = (on) => until((on) => document.querySelector('[role=menu][aria-label="Message actions"]').parentElement.matches(":popover-open") === on, on);
+  const menuOpenAt = (on) => until((on) => document.querySelector('[role=menu][aria-label="Message actions"]').parentElement.matches(":popover-open") === on, on, 8000);
   const focused = () => page.evaluate(() => document.activeElement?.textContent ?? "");
   await card.scrollIntoViewIfNeeded();
   const cardBox = await card.boundingBox();

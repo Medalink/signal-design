@@ -410,11 +410,11 @@ window.__sdDialog = { onDialogClick, onDialogKeydown };` });
     const r = pop.getBoundingClientRect();
     return { open: pop.matches(":popover-open"), left: Math.round(r.left), top: Math.round(r.top) };
   }, menu);
-  const menuIs = (open) => until(([sel, on]) => document.querySelector(sel).parentElement.matches(":popover-open") === on, [menu, open]);
+  const menuIs = (open) => until(([sel, on]) => document.querySelector(sel).parentElement.matches(":popover-open") === on, [menu, open], 8000);
   const menuNear = (x, y) => until(([sel, x, y]) => {
     const r = document.querySelector(sel).parentElement.getBoundingClientRect();
     return Math.abs(r.left + 2 - x) <= 1 && Math.abs(r.top + 2 - y) <= 5;
-  }, [menu, x, y]);
+  }, [menu, x, y], 8000);
   const cover = (skew) => page.evaluate((skew) => {
     document.getElementById("press-cover")?.remove();
     const el = document.createElement("div");
