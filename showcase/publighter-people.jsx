@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "../src/js/index.js";
-import { Badge, Button, Icon, Segment, SegmentedControl, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../src/react/index.js";
+import { Badge, Button, DialogBody, DialogFooter, DialogHeader, Icon, Segment, SegmentedControl, Sheet, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../src/react/index.js";
 import { fmt, plural } from "./publighter-scope.jsx";
 import { LIBRARY_COUNTS, NAME_PAIRS, PROFILE, PROPOSALS } from "./publighter-research-extra.js";
 import { OTHER_TEXTS } from "./publighter-research-data.js";
@@ -129,7 +129,7 @@ function Holdings({ nameMode, onNameMode }) {
   };
   return (
     <div className="flex flex-col gap-8">
-      <section className="flex flex-col gap-4" aria-label="Library counts">
+      <section className="flex flex-col gap-4" aria-label="Proposals and counts">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="m-0 text-[1.125rem] font-semibold tracking-(--tracking-tight)">Proposals</h2>
           <Button size="sm" disabled={log.length === 0} onClick={undoLast}>
@@ -175,9 +175,33 @@ function Profile({ job, onJob }) {
     setAccepted((now) => [...now, id]);
     toast(label);
   };
+  const [reading, setReading] = useState(null);
   const running = job.state === "running";
   return (
     <div className="flex flex-col gap-8">
+      <Sheet open={Boolean(reading)} onOpenChange={(open) => !open && setReading(null)}>
+        <DialogHeader>{reading ? `${reading.verb} ${reading.person}` : "Passages"}</DialogHeader>
+        <DialogBody className="flex flex-col gap-4">
+          {reading && (
+            <>
+              <p className="m-0 text-base text-fg-muted">
+                {plural(reading.count, "passage")}. Showing {reading.passages.length} of {reading.count}.
+              </p>
+              <ul className="m-0 flex list-none flex-col gap-4 p-0">
+                {reading.passages.map((item) => (
+                  <li key={item.text} className="flex flex-col gap-1">
+                    <span className="text-base font-medium">{item.text}</span>
+                    <blockquote className="m-0 text-base">“{item.quote}”</blockquote>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </DialogBody>
+        <DialogFooter>
+          <Button onClick={() => setReading(null)}>Close</Button>
+        </DialogFooter>
+      </Sheet>
       <section className="flex flex-col gap-3" aria-label="Names and roles">
         <div className="flex flex-wrap items-baseline gap-3">
           <h2 className="m-0 text-[1.375rem] font-semibold tracking-(--tracking-tight)">{PROFILE.name}</h2>
@@ -226,7 +250,7 @@ function Profile({ job, onJob }) {
             {PROFILE.holdings.map(([title, kind, year, editions]) => (
               <TableRow key={title}>
                 <TableCell>{title}</TableCell>
-                <TableCell>{kind}</TableCell>
+                <TableCell>{kind.charAt(0).toUpperCase() + kind.slice(1)}</TableCell>
                 <TableCell numeric>{year}</TableCell>
                 <TableCell>{editions}</TableCell>
               </TableRow>
@@ -269,7 +293,7 @@ function Profile({ job, onJob }) {
               </div>
               <blockquote className="m-0 text-base">“{item.passage}”</blockquote>
               <div>
-                <Button size="sm" disabled={accepted.includes(item.term)} onClick={() => accept(item.term, `Added “${item.term}” to the story bible with its passage`)}>
+                <Button size="sm" disabled={accepted.includes(item.term)} onClick={() => accept(item.term, `Added “${item.term}” to the knowledge records with its passage`)}>
                   {accepted.includes(item.term) ? "Added" : "Add to the knowledge records"}
                 </Button>
               </div>
@@ -279,7 +303,7 @@ function Profile({ job, onJob }) {
       </section>
 
       <section className="flex flex-col gap-3" aria-label="Relations">
-        <h3 className="m-0 text-base font-semibold">Relations, with counts</h3>
+        <h3 className="m-0 text-base font-semibold">Relations</h3>
         <Table>
           <TableHead>
             <TableRow>
@@ -298,7 +322,7 @@ function Profile({ job, onJob }) {
                 <TableCell>{relation.person}</TableCell>
                 <TableCell numeric>{relation.count}</TableCell>
                 <TableCell>
-                  <Button size="sm" variant="ghost">
+                  <Button size="sm" variant="ghost" onClick={() => setReading(relation)}>
                     Read the passages
                   </Button>
                 </TableCell>
@@ -309,13 +333,13 @@ function Profile({ job, onJob }) {
       </section>
 
       <section className="flex flex-col gap-4" aria-label="Positions">
-        <h3 className="m-0 text-base font-semibold">Positions, with the year of each text that states them</h3>
+        <h3 className="m-0 text-base font-semibold">Positions</h3>
         <ul className="m-0 flex list-none flex-col gap-6 p-0">
           {PROFILE.positions.map((position) => (
             <li key={position.id} className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-base font-semibold">{position.claim}</span>
-                {position.changed && <Badge tone="warning">Changed between 1958 and 1971</Badge>}
+                {position.changed && <Badge tone="warning">Changed between {position.earlier.year} and {position.later.year}</Badge>}
               </div>
               <div className={`grid gap-4 ${position.later ? "md:grid-cols-2" : ""}`}>
                 <Passage {...position.earlier} />

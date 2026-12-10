@@ -24,13 +24,13 @@ const AXIS = [1950, 1960, 1970, 1980, 1990, 2000];
 
 export function subjectView(kind, result) {
   if (kind === "school") {
-    const rows = SCHOOL_SUBJECT.rows.map((row) => ({ ...row, person: personById(row.id), events: [] }));
+    const rows = SCHOOL_SUBJECT.rows.map((row) => ({ ...row, person: personById(row.id) }));
     const shown = rows.reduce((sum, row) => sum + row.total, 0);
     const left = SCHOOL_LEFT;
     const total = shown + left.unresolved + left.refOnly + left.kinds + left.self + left.nameCheck;
-    return { name: SCHOOL_SUBJECT.name, heldTexts: SCHOOL_SUBJECT.textsHeld, rows, result: { rows, shown, total, left, strictDropped: 2, knownNotHeld: left.knownNotHeld, textsInScope: Array(SCHOOL_SUBJECT.textsHeld).fill(0) } };
+    return { name: SCHOOL_SUBJECT.name, short: SCHOOL_SUBJECT.short, heldTexts: SCHOOL_SUBJECT.textsHeld, rows, result: { rows, shown, total, left, strictDropped: 2, knownNotHeld: left.knownNotHeld, textsInScope: Array(SCHOOL_SUBJECT.textsHeld).fill(0) } };
   }
-  return { name: SUBJECT.name, heldTexts: result.textsInScope.length, rows: result.rows, result };
+  return { name: SUBJECT.name, short: SUBJECT.short, heldTexts: result.textsInScope.length, rows: result.rows, result };
 }
 
 function RowCard({ row, heldTexts }) {
@@ -38,7 +38,6 @@ function RowCard({ row, heldTexts }) {
     <PreviewCard
       title={row.person.name}
       badge={`${fmt(row.total)} citations`}
-      badgeTone={undefined}
     >
       <CardRow label="In texts" value={`${row.textCount} of ${heldTexts}`} />
       <CardRow label="Cited between" value={`${row.first} and ${row.last}`} />
@@ -83,7 +82,7 @@ function ReachRow({ row, max, heldTexts, onOpen }) {
 
 function withFlags(rows, kind, textsInScope) {
   return rows.map((row) => {
-    if (kind === "school") return { ...row, textFlags: Array.from({ length: textsInScope.length }, (_, index) => (index * 7 + row.total) % textsInScope.length < row.textCount) };
+    if (kind === "school") return row;
     const ids = row.texts ? [...row.texts] : [];
     return { ...row, textFlags: textsInScope.map((text) => ids.includes(text.id)) };
   });
@@ -172,7 +171,6 @@ function Timeline({ rows, scope }) {
         </div>
       </div>
       <ul className="m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-1 p-0 text-sm text-fg-subtle" aria-label="Legend">
-        <li>Each square is one cited person in one year.</li>
         {[
           ["0", 0],
           ["1", 0.25],
@@ -207,7 +205,7 @@ function TimelineRow({ row, years }) {
   );
 }
 
-function Compare({ left, right, rightName }) {
+function Compare({ left, right, leftShort, rightShort }) {
   const rightById = new Map(right.map((row) => [row.id ?? row.person.id, row]));
   const leftById = new Map(left.map((row) => [row.person.id, row]));
   const onlyLeft = left.filter((row) => !rightById.has(row.person.id));
@@ -224,7 +222,7 @@ function Compare({ left, right, rightName }) {
   );
   return (
     <div className="grid gap-6 lg:grid-cols-3">
-      {column(`Cited only by ${SUBJECT.short}`, onlyLeft.length, onlyLeft.map((row) => (
+      {column(`Cited only by ${leftShort}`, onlyLeft.length, onlyLeft.map((row) => (
         <li key={row.person.id} className="flex items-baseline justify-between gap-3">
           <span className="text-base">{row.person.name}</span>
           <span className="text-base tabular-nums">{row.total}</span>
@@ -237,17 +235,17 @@ function Compare({ left, right, rightName }) {
           <li key={row.person.id} className="flex flex-col gap-1">
             <span className="text-base font-medium">{row.person.name}</span>
             <span className="flex items-center gap-2 text-sm tabular-nums text-fg-muted">
-              <span className="w-28 shrink-0 whitespace-nowrap">{SUBJECT.short} {row.total}</span>
+              <span className="w-36 shrink-0 whitespace-nowrap">{leftShort} {row.total}</span>
               <span className="block h-2 bg-fg" style={{ width: `${(row.total / peak) * 40}%` }} />
             </span>
             <span className="flex items-center gap-2 text-sm tabular-nums text-fg-muted">
-              <span className="w-28 shrink-0 whitespace-nowrap">{rightName.split(" ").at(-1)} {other.total}</span>
+              <span className="w-36 shrink-0 whitespace-nowrap">{rightShort} {other.total}</span>
               <span className="block h-2" style={{ width: `${(other.total / peak) * 40}%`, background: "color-mix(in srgb, var(--sd-fg) 45%, transparent)" }} />
             </span>
           </li>
         );
       }))}
-      {column(`Cited only by ${rightName.split(" ").at(-1)}`, onlyRight.length, onlyRight.map((row) => (
+      {column(`Cited only by ${rightShort}`, onlyRight.length, onlyRight.map((row) => (
         <li key={row.id} className="flex items-baseline justify-between gap-3">
           <span className="text-base">{personById(row.id).name}</span>
           <span className="text-base tabular-nums">{row.total}</span>
@@ -258,8 +256,8 @@ function Compare({ left, right, rightName }) {
 }
 
 const LAYOUTS = {
-  full: { width: 880, bar: 196, barWidth: 110, from: 360, to: 660, texts: 690, depth: 770, depthWidth: 100, name: 15, small: 13, ticks: [1950, 1960, 1970, 1980, 1990, 2000], legendStep: 130 },
-  compact: { width: 528, bar: 86, barWidth: 48, from: 178, to: 320, texts: 332, depth: 394, depthWidth: 130, name: 14, small: 13, ticks: [1960, 1980, 2000], legendStep: 118 },
+  full: { width: 880, bar: 196, barWidth: 110, from: 360, to: 660, texts: 690, depth: 770, depthWidth: 100, name: 15, small: 14, ticks: [1950, 1960, 1970, 1980, 1990, 2000], legendStep: 130 },
+  compact: { width: 528, bar: 86, barWidth: 48, from: 178, to: 320, texts: 332, depth: 394, depthWidth: 130, name: 14, small: 14, ticks: [1960, 1980, 2000], legendStep: 118 },
 };
 
 export function MapFigureSvg({ rows, heldTexts, title, scopeLine, id = "map-figure", compact = false, fluid = false }) {
@@ -316,24 +314,81 @@ export function MapFigureSvg({ rows, heldTexts, title, scopeLine, id = "map-figu
   );
 }
 
-function ExportDialog({ open, onClose, rows, heldTexts, scopeLine, name }) {
+function TimelineFigureSvg({ rows, scope, title, scopeLine, id = "timeline-export" }) {
+  const from = Math.min(scope.from, scope.to);
+  const to = Math.max(scope.from, scope.to);
+  const years = Array.from({ length: to - from + 1 }, (_, index) => from + index);
+  const cell = 14;
+  const left = 190;
+  const top = 64;
+  const rowH = 22;
+  const width = left + years.length * cell + 56;
+  const legendY = top + rows.length * rowH + 36;
+  const height = legendY + 56 + scopeLine.length * 18;
+  const text = { fill: "var(--sd-fg)", fontFamily: "var(--sd-font-sans)" };
+  const muted = { ...text, fill: "var(--sd-fg-muted)" };
+  const opacity = (n) => (n === 0 ? 0.06 : 0.2 + heat(n) * 0.8);
+  const legend = [
+    ["0", 0],
+    ["1", 1],
+    ["2 to 3", 2],
+    ["4 to 5", 4],
+    ["6 or more", 6],
+  ];
+  return (
+    <svg id={id} role="img" aria-label={title} viewBox={`0 0 ${width} ${height}`} width={width} height={height} style={{ display: "block", maxWidth: "none" }}>
+      <text x="0" y="24" style={{ ...text, fontSize: 18, fontWeight: 600 }}>{title}</text>
+      {years.filter((year) => year % 5 === 0).map((year) => (
+        <text key={year} x={left + (year - from) * cell + cell / 2} y={top - 12} textAnchor="middle" style={{ ...muted, fontSize: 14 }}>{year}</text>
+      ))}
+      {rows.map((row, index) => (
+        <g key={row.person.id}>
+          <text x="0" y={top + index * rowH + 15} style={{ ...text, fontSize: 14 }}>{row.person.short}</text>
+          {years.map((year) => (
+            <rect key={year} x={left + (year - from) * cell} y={top + index * rowH + 2} width={cell - 2} height={rowH - 4} fill="var(--sd-fg)" fillOpacity={opacity(row.perYear[year] ?? 0)} />
+          ))}
+          <text x={left + years.length * cell + 10} y={top + index * rowH + 15} style={{ ...text, fontSize: 14 }}>{row.total}</text>
+        </g>
+      ))}
+      <g transform={`translate(0 ${legendY})`}>
+        {legend.map(([label, n], i) => (
+          <g key={label} transform={`translate(${i * 110} 0)`}>
+            <rect width="14" height="14" fill="var(--sd-fg)" fillOpacity={opacity(n)} />
+            <text x="22" y="12" style={{ ...muted, fontSize: 14 }}>{label}</text>
+          </g>
+        ))}
+        {scopeLine.map((line, index) => (
+          <text key={line} x="0" y={44 + index * 18} style={{ ...text, fontSize: 14 }}>{line}</text>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+function ExportDialog({ open, onClose, view, rows, heldTexts, scope, scopeLine, name }) {
+  const timeline = view === "timeline";
+  const kind = timeline ? "timeline" : "map";
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()} className="w-[62rem] max-w-[calc(100vw-2rem)]!">
-      <DialogHeader>Export the citation map</DialogHeader>
+      <DialogHeader>{timeline ? "Export the timeline" : "Export the citation map"}</DialogHeader>
       <DialogBody className="flex flex-col gap-4">
         <div className="overflow-x-auto bg-tone-1 p-4">
-          <MapFigureSvg rows={rows} heldTexts={heldTexts} title={`Whom ${name} cites`} scopeLine={scopeLine} id="map-export" />
+          {timeline ? (
+            <TimelineFigureSvg rows={rows} scope={scope} title={`Citations per year, ${name}`} scopeLine={scopeLine} />
+          ) : (
+            <MapFigureSvg rows={rows} heldTexts={heldTexts} title={`Whom ${name} cites`} scopeLine={scopeLine} id="map-export" />
+          )}
         </div>
       </DialogBody>
       <DialogFooter>
         <Button variant="ghost" onClick={onClose}>
           Cancel
         </Button>
-        <Button onClick={() => (toast("Saved the map as SVG with its legend and scope line"), onClose())}>
+        <Button onClick={() => (toast(`Saved the ${kind} as SVG with its legend and scope line`), onClose())}>
           <Icon name="download" />
           Save SVG
         </Button>
-        <Button variant="primary" onClick={() => (toast("Saved the map as a 1760 by 900 pixel PNG"), onClose())}>
+        <Button variant="primary" onClick={() => (toast(`Saved the ${kind} as a PNG at twice its size, with its legend and scope line`), onClose())}>
           <Icon name="download" />
           Save PNG
         </Button>
@@ -343,20 +398,26 @@ function ExportDialog({ open, onClose, rows, heldTexts, scopeLine, name }) {
 }
 
 export const scopeLineOf = (result, scope, date = "9 Dec 2026") => [
-  `Scope: ${scope.position.length} positions, ${scope.kinds.length} text kinds, ${scope.from} to ${scope.to}, minimum ${scope.min}, top ${scope.top}.`,
+  `Scope: ${scope.position.length} positions, ${scope.naming.length} namings, ${scope.kinds.length} kinds, self-citations ${scope.self ? "shown" : "hidden"}.`,
+  `${scope.from} to ${scope.to}, minimum ${scope.min}, top ${scope.top}.`,
   `${fmt(result.shown)} of ${fmt(result.total)} citations shown. Drawn ${date}.`,
 ];
 
 export function CitationMapTab({ scope, onScope, harvest, onHarvest, result, onOpenReason, params }) {
   const [subject, setSubject] = useState(params.get("subject") ?? "person");
   const [view, setView] = useState(params.get("view") ?? "map");
-  const [against, setAgainst] = useState("person");
+  const [against, setAgainst] = useState("0");
   const [open, setOpen] = useState(null);
   const [exporting, setExporting] = useState(params.get("export") === "1");
   const current = useMemo(() => subjectView(subject, result), [subject, result]);
   const rows = useMemo(() => withFlags(current.rows, subject, current.result.textsInScope), [current, subject]);
-  const rightRows = against === "person" ? ASCHAUER_ROWS : SCHOOL_SUBJECT.rows;
-  const rightName = against === "person" ? ASCHAUER.name : SCHOOL_SUBJECT.name;
+  const aschauer = { name: ASCHAUER.name, short: ASCHAUER.short, rows: ASCHAUER_ROWS };
+  const others =
+    subject === "person"
+      ? [aschauer, { name: SCHOOL_SUBJECT.name, short: SCHOOL_SUBJECT.short, rows: SCHOOL_SUBJECT.rows }]
+      : [{ name: SUBJECT.name, short: SUBJECT.short, rows: result.rows }, aschauer];
+  const other = others[Number(against)] ?? others[0];
+  const comparing = view === "compare";
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
@@ -372,20 +433,26 @@ export function CitationMapTab({ scope, onScope, harvest, onHarvest, result, onO
           <Segment value="timeline">Timeline</Segment>
           <Segment value="compare">Comparison</Segment>
         </SegmentedControl>
-        <Button size="sm" className="ms-auto" onClick={() => setExporting(true)}>
-          <Icon name="download" />
-          Export
-        </Button>
+        <span className="ms-auto flex flex-wrap items-center gap-2">
+          <Button size="sm" disabled={comparing} onClick={() => toast("Inserted as Figure 1 in Afterword, frozen 9 Dec 2026 with its data")}>
+            <Icon name="plus" />
+            Insert into chapter
+          </Button>
+          <Button size="sm" disabled={comparing} onClick={() => setExporting(true)}>
+            <Icon name="download" />
+            Export
+          </Button>
+        </span>
       </div>
       <ScopeBar scope={scope} onScope={onScope} />
-      <LeftOutLine result={current.result} scope={scope} onOpen={onOpenReason} />
+      <LeftOutLine result={current.result} onOpen={(key) => onOpenReason(key, subject === "school")} />
       <HarvestLine harvest={harvest} onHarvest={onHarvest} />
       {view === "map" && (
         <section className="flex flex-col gap-4" aria-label="Citation map">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="m-0 text-[1.125rem] font-semibold tracking-(--tracking-tight)">Whom {current.name} cites</h2>
             <span className="text-sm text-fg-subtle">
-              {plural(rows.length, "person", "people")} · {plural(current.heldTexts, "text")} held
+              {plural(rows.length, "person", "people")} · {plural(current.heldTexts, "text")} {subject === "person" ? "in scope" : "held"}
             </span>
           </div>
           <ReachMap rows={rows} heldTexts={current.heldTexts} onOpen={setOpen} />
@@ -404,18 +471,21 @@ export function CitationMapTab({ scope, onScope, harvest, onHarvest, result, onO
         <section className="flex flex-col gap-4" aria-label="Comparison">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="m-0 text-[1.125rem] font-semibold tracking-(--tracking-tight)">
-              {SUBJECT.name} and {rightName}
+              {current.name} and {other.name}
             </h2>
             <SegmentedControl label="Compare with" inline wrap value={against} onValueChange={setAgainst} className="ms-auto">
-              <Segment value="person">{ASCHAUER.name}</Segment>
-              <Segment value="school">{SCHOOL_SUBJECT.name}</Segment>
+              {others.map((item, index) => (
+                <Segment key={item.name} value={String(index)}>
+                  {item.name}
+                </Segment>
+              ))}
             </SegmentedControl>
           </div>
-          <Compare left={withFlags(result.rows, "person", result.textsInScope)} right={rightRows} rightName={rightName} />
+          <Compare left={rows} right={other.rows} leftShort={current.short} rightShort={other.short} />
         </section>
       )}
-      <LedgerSheet row={open} onClose={() => setOpen(null)} />
-      <ExportDialog open={exporting} onClose={() => setExporting(false)} rows={rows} heldTexts={current.heldTexts} scopeLine={scopeLineOf(current.result, scope)} name={current.name} />
+      <LedgerSheet row={open} subject={current.name} onClose={() => setOpen(null)} />
+      <ExportDialog open={exporting && !comparing} onClose={() => setExporting(false)} view={view} rows={rows} heldTexts={current.heldTexts} scope={scope} scopeLine={scopeLineOf(current.result, scope)} name={current.name} />
     </div>
   );
 }

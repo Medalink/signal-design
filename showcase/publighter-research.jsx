@@ -18,6 +18,7 @@ import { PeopleTab } from "./publighter-people.jsx";
 import { ReadingTab } from "./publighter-reading.jsx";
 import { LibraryTab } from "./publighter-library.jsx";
 import { CitesBack, DepthBar, DepthKey, HarvestLine, LeftOutLine, LeftOutSheet, LedgerSheet, ScopeBar, fmt, plural } from "./publighter-scope.jsx";
+import { LIBRARY_COUNTS } from "./publighter-research-extra.js";
 import { DEFAULT_SCOPE, DEPTHS, SUBJECT, TEXTS, runLedger } from "./publighter-research-data.js";
 
 const TABS = [
@@ -28,13 +29,12 @@ const TABS = [
   ["reading", "Reading check"],
 ];
 
-
 function CitationsTab({ result, scope, onScope, harvest, onHarvest, onOpenReason }) {
   const [open, setOpen] = useState(null);
   return (
     <div className="flex flex-col gap-6">
       <ScopeBar scope={scope} onScope={onScope} />
-      <LeftOutLine result={result} scope={scope} onOpen={onOpenReason} />
+      <LeftOutLine result={result} onOpen={(key) => onOpenReason(key)} />
       <HarvestLine harvest={harvest} onHarvest={onHarvest} />
       <div className="flex flex-col gap-3">
         <DepthKey />
@@ -101,9 +101,9 @@ export function ResearchScreen({ leading, params }) {
   const [harvest, setHarvest] = useState({ state: params.get("harvest") === "stopped" ? "stopped" : "running", auto: true });
   const [reason, setReason] = useState(null);
   const result = useMemo(() => runLedger(scope, nameMode), [scope, nameMode]);
-  const shared = { scope, onScope: setScope, harvest, onHarvest: setHarvest, result, onOpenReason: setReason, nameMode, onNameMode: setNameMode, params };
+  const shared = { scope, onScope: setScope, harvest, onHarvest: setHarvest, result, onOpenReason: (key, school = false) => setReason({ key, school }), nameMode, onNameMode: setNameMode, params };
   return (
-    <ScreenFrame leading={leading} wide title="Research" summary={`${SUBJECT.name} · ${plural(TEXTS.length, "text")} held · ${plural(214, "person", "people")} in the library`}>
+    <ScreenFrame leading={leading} wide title="Research" summary={`${SUBJECT.name} · ${plural(TEXTS.length, "text")} held · ${plural(LIBRARY_COUNTS.people, "person", "people")} in the library`}>
       <Tabs value={tab} onValueChange={setTab} className="flex flex-col gap-6">
         <TabList label="Research views">
           {TABS.map(([id, label]) => (
@@ -118,7 +118,7 @@ export function ResearchScreen({ leading, params }) {
         <TabPanel value="people">{tab === "people" && <PeopleTab {...shared} />}</TabPanel>
         <TabPanel value="reading">{tab === "reading" && <ReadingTab params={params} />}</TabPanel>
       </Tabs>
-      <LeftOutSheet reason={reason} scope={scope} onClose={() => setReason(null)} />
+      <LeftOutSheet target={reason} scope={scope} result={result} onClose={() => setReason(null)} />
     </ScreenFrame>
   );
 }

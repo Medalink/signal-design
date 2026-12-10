@@ -21,6 +21,7 @@ import {
   Textarea,
 } from "../src/react/index.js";
 import { DEFAULT_COLOR_MAP, HISTORY, SOURCES, toneOf } from "./publighter-data.js";
+import { PackPanel } from "./publighter-pack.jsx";
 
 const CARD = "flex flex-col gap-2 p-3";
 
@@ -391,6 +392,7 @@ const TABS = [
   ["suggestions", "Suggestions"],
   ["ask", "Ask"],
   ["research", "Research"],
+  ["pack", "Source pack"],
   ["history", "History"],
 ];
 
@@ -483,6 +485,9 @@ export function Inspector({ tab, onTab, onCollapse, work }) {
         </TabPanel>
         <TabPanel value="research">
           <ResearchPanel sources={work.sources} onOpenSource={work.openSource} />
+        </TabPanel>
+        <TabPanel value="pack">
+          <PackPanel initialRebuild={work.initialRebuild} />
         </TabPanel>
         <TabPanel value="history">
           <HistoryPanel />

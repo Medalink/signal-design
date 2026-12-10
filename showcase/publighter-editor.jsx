@@ -26,6 +26,7 @@ import {
 } from "../src/react/index.js";
 import { COMMENTS, DEFAULT_COLOR_MAP, DESK_ORNAMENTS, OPENINGS, PAPER_STOCKS, SUGGESTIONS, breadcrumbLevels, flattenTreeScenes, hierarchyRoleOf, sceneMonogram, shortFolderName, toneOf } from "./publighter-data.js";
 import { Inspector } from "./publighter-inspector.jsx";
+import { AFTERWORD_ID, AfterwordBody } from "./publighter-figure.jsx";
 import { CableOverlay } from "./publighter-cables.jsx";
 import { CardRow, PreviewCard } from "./publighter-card.jsx";
 import { FlowingContours } from "./publighter-contours.jsx";
@@ -363,7 +364,7 @@ function DocumentHeader({ work, scene, tree, onSelectScene, onUpdateCheck, onOpe
                     <Button
                       size="sm"
                       variant="ghost"
-                      className={`min-w-6 max-w-full px-1.5 ${isLeaf ? "text-base font-semibold text-fg" : "text-sm font-medium text-fg-subtle"}`}
+                      className={`min-w-6 max-w-full px-1.5 max-md:min-w-11 ${isLeaf ? "text-base font-semibold text-fg" : "text-sm font-medium text-fg-subtle"}`}
                       aria-label={`Switch ${isLeaf ? "scene" : "folder"}: ${level.label}`}
                     >
                       <span data-tone={crumbTone} className={crumbTone ? "truncate text-(--tone)" : "truncate"}>
@@ -931,8 +932,8 @@ export function Workspace({
   const [direction, setDirection] = useState("");
   const [menu, setMenu] = useState({ open: false, anchor: undefined, text: "" });
   const [mode, setMode] = useState("editing");
-  const [tab, setTab] = useState("assist");
-  const [inspector, setInspector] = useState(() => matchMedia("(min-width: 75rem)").matches);
+  const [tab, setTab] = useState(() => new URLSearchParams(location.search).get("inspector") ?? "assist");
+  const [inspector, setInspector] = useState(() => new URLSearchParams(location.search).has("inspector") || matchMedia("(min-width: 75rem)").matches);
   const [threads, setThreads] = useState(INITIAL_THREADS);
   const [activeThread, setActiveThread] = useState(null);
   const [suggestion, setSuggestion] = useState({ ...SUGGESTIONS[0], state: "pending" });
@@ -1249,6 +1250,7 @@ export function Workspace({
     setFocus: onFocus,
     openAi: onOpenAi,
     onRecord,
+    initialRebuild: new URLSearchParams(location.search).get("rebuild") === "1",
   };
 
   return (
@@ -1296,6 +1298,8 @@ export function Workspace({
                     <li id="fn-1">{FOOTNOTE}</li>
                   </ol>
                 </>
+              ) : scene.id === AFTERWORD_ID ? (
+                <AfterwordBody initialRefreshed={new URLSearchParams(location.search).get("figure") === "refreshed"} />
               ) : (
                 <p>
                   <Found text={OPENINGS[scene.id]} query={find.query} at={{ n: 0 }} />

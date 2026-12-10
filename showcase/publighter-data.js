@@ -214,6 +214,7 @@ export const BOOK_TREE = folderNode("book", BOOK.title, [
     chapterNode("ch-5", "Chapter 5: Thaw"),
     chapterNode("ch-6", "Chapter 6: The long weekend at the bindery"),
   ]),
+  folderNode("part-3", "Afterword", [sceneNode("sc-af-1", "How the trade wrote itself down", 640)]),
 ]);
 
 /** Rebuilds the flat chapter list the app already holds as a book tree, so the binder shows either shape. */

@@ -56,13 +56,7 @@ export const TEXTS = [
 
 export const OTHER_TEXTS = [
   { id: "t15", year: 1998, kind: "article", title: "Presses of the valley towns", by: "Elena Marren" },
-  { id: "t16", year: 2001, kind: "article", title: "The binder's apprentice, revisited", by: "Elena Marren" },
-];
-
-export const SCHOOLS = [
-  { id: "s-craft", name: "Craft manual tradition" },
-  { id: "s-social", name: "Social history of the book" },
-  { id: "s-material", name: "Material texts" },
+  { id: "t16", year: 1998, kind: "article", title: "The binder's apprentice, revisited", by: "Elena Marren" },
 ];
 
 const CITED = [
@@ -141,11 +135,6 @@ export const DEFAULT_SCOPE = {
   top: 25,
 };
 
-export const NAME_MODES = [
-  ["strict", "Strict"],
-  ["loose", "Loose"],
-];
-
 const personOf = Object.fromEntries(CITED.map((person) => [person.id, person]));
 
 const emptyDepth = () => ({ central: 0, substantive: 0, supporting: 0, passing: 0 });
@@ -201,11 +190,11 @@ export function runLedger(scope, nameMode = "strict") {
   rows = rows.slice(0, scope.top);
   const shown = rows.reduce((sum, row) => sum + row.total, 0);
   const total = EVENTS.length + UNRESOLVED_TOTAL;
-  const textsInScope = TEXTS.filter((text) => scope.kinds.includes(text.kind) && text.year >= scope.from && text.year <= scope.to);
+  const heldInScope = nameMode === "loose" ? [...TEXTS, ...OTHER_TEXTS] : TEXTS;
+  const textsInScope = heldInScope.filter((text) => scope.kinds.includes(text.kind) && text.year >= scope.from && text.year <= scope.to);
   return { rows, shown, total, left, textsInScope, strictDropped: nameMode === "strict" ? OTHER_TEXTS.length : 0, knownNotHeld: KNOWN_NOT_HELD };
 }
 
-export const textsOf = (ids) => ids.map((id) => textById[id]);
 export const textOf = (id) => textById[id];
 
 export function citesBackOf(person) {
@@ -223,7 +212,7 @@ const SENTENCES = {
 
 export function ledgerEntries(row, limit = 8) {
   return row.events.slice(0, limit).map((event, index) => {
-    const text = textOf(event.textId);
+    const text = event.text ?? textOf(event.textId);
     return {
       id: event.id,
       text,
@@ -240,13 +229,13 @@ export const CATEGORY_LABEL = Object.fromEntries(DEPTHS);
 export const ASCHAUER = { id: "p-aschauer", name: "Ludwig Aschauer", short: "Aschauer", textsHeld: 9 };
 
 export const ASCHAUER_ROWS = [
-  { id: "p-moxon", total: 29, textCount: 6, first: 1934, last: 1963, depth: { central: 7, substantive: 10, supporting: 8, passing: 4 } },
-  { id: "p-lindner", total: 21, textCount: 5, first: 1934, last: 1961, depth: { central: 8, substantive: 7, supporting: 4, passing: 2 } },
-  { id: "p-blades", total: 22, textCount: 6, first: 1936, last: 1963, depth: { central: 3, substantive: 8, supporting: 7, passing: 4 } },
-  { id: "p-reed", total: 18, textCount: 5, first: 1936, last: 1960, depth: { central: 3, substantive: 6, supporting: 6, passing: 3 } },
-  { id: "p-kuhn", total: 12, textCount: 3, first: 1942, last: 1957, depth: { central: 4, substantive: 4, supporting: 3, passing: 1 } },
-  { id: "p-morris", total: 9, textCount: 4, first: 1934, last: 1959, depth: { central: 0, substantive: 2, supporting: 3, passing: 4 } },
-  { id: "p-brandl", total: 8, textCount: 2, first: 1948, last: 1955, depth: { central: 2, substantive: 3, supporting: 2, passing: 1 } },
+  { id: "p-moxon", total: 29, textCount: 6, first: 1950, last: 1963, depth: { central: 7, substantive: 10, supporting: 8, passing: 4 } },
+  { id: "p-blades", total: 22, textCount: 6, first: 1951, last: 1963, depth: { central: 3, substantive: 8, supporting: 7, passing: 4 } },
+  { id: "p-lindner", total: 21, textCount: 5, first: 1950, last: 1961, depth: { central: 8, substantive: 7, supporting: 4, passing: 2 } },
+  { id: "p-reed", total: 18, textCount: 5, first: 1951, last: 1960, depth: { central: 3, substantive: 6, supporting: 6, passing: 3 } },
+  { id: "p-kuhn", total: 12, textCount: 3, first: 1952, last: 1957, depth: { central: 4, substantive: 4, supporting: 3, passing: 1 } },
+  { id: "p-morris", total: 9, textCount: 4, first: 1950, last: 1959, depth: { central: 0, substantive: 2, supporting: 3, passing: 4 } },
+  { id: "p-brandl", total: 8, textCount: 2, first: 1950, last: 1955, depth: { central: 2, substantive: 3, supporting: 2, passing: 1 } },
   { id: "p-ellery", total: 6, textCount: 3, first: 1951, last: 1963, depth: { central: 1, substantive: 2, supporting: 2, passing: 1 } },
   { id: "p-voss", total: 3, textCount: 2, first: 1958, last: 1963, depth: { central: 0, substantive: 1, supporting: 1, passing: 1 } },
 ];
@@ -259,31 +248,65 @@ export const EXTRA_PEOPLE = {
 
 export const personById = (id) => EXTRA_PEOPLE[id] ?? personOf[id] ?? (id === SUBJECT.id ? { ...SUBJECT, school: "s-material" } : null);
 
+const SCHOOL_TEXTS = [
+  { title: "Aschauer, The Stationers' Ledger", year: 1952 },
+  { title: "Ellery, A Sewing Frame Handbook", year: 1961 },
+  { title: "Aschauer, Paper, Damp and Time", year: 1974 },
+  { title: "Roth, Binding Terms Reconsidered", year: 1983 },
+  { title: "Ellery, Notes on the Valley Presses", year: 1991 },
+  { title: "Roth, Paper and Damp", year: 1998 },
+];
+
+const spreadYears = (total, first, last) => {
+  const perYear = {};
+  for (let index = 0; index < total; index += 1) {
+    const year = first + Math.round((index * (last - first)) / Math.max(total - 1, 1));
+    perYear[year] = (perYear[year] ?? 0) + 1;
+  }
+  return perYear;
+};
+
+const POSITION_ORDER = ["footnote", "endnote", "text"];
+const DEPTH_ORDER = ["central", "substantive", "supporting", "passing"];
+
+const schoolEvents = (row) => {
+  const fitting = SCHOOL_TEXTS.filter((text) => text.year >= row.first && text.year <= row.last);
+  return Array.from({ length: Math.min(row.total, 8) }, (_, index) => ({
+    id: `s-${row.id}-${index}`,
+    text: fitting[index % fitting.length],
+    position: POSITION_ORDER[index % 3],
+    depth: DEPTH_ORDER[(index + row.total) % 4],
+  }));
+};
+
+const schoolRow = (row) => ({ ...row, perYear: spreadYears(row.total, row.first, row.last), events: schoolEvents(row) });
+
 export const SCHOOL_SUBJECT = {
   id: "s-material",
   name: "Material texts",
+  short: "Material texts",
   members: ["Ludwig Aschauer", "Ruth Ellery", "Anneliese Roth"],
   textsHeld: 21,
   rows: [
-    { id: "p-moxon", total: 74, textCount: 14, first: 1934, last: 1998, depth: { central: 17, substantive: 26, supporting: 20, passing: 11 } },
-    { id: "p-blades", total: 51, textCount: 12, first: 1934, last: 1998, depth: { central: 8, substantive: 17, supporting: 17, passing: 9 } },
-    { id: "p-lindner", total: 33, textCount: 8, first: 1934, last: 1991, depth: { central: 12, substantive: 11, supporting: 7, passing: 3 } },
-    { id: "p-reed", total: 31, textCount: 9, first: 1936, last: 1998, depth: { central: 5, substantive: 11, supporting: 10, passing: 5 } },
+    { id: "p-moxon", total: 74, textCount: 14, first: 1950, last: 1998, depth: { central: 17, substantive: 26, supporting: 20, passing: 11 } },
+    { id: "p-blades", total: 51, textCount: 12, first: 1951, last: 1998, depth: { central: 8, substantive: 17, supporting: 17, passing: 9 } },
+    { id: "p-lindner", total: 33, textCount: 8, first: 1952, last: 1991, depth: { central: 12, substantive: 11, supporting: 7, passing: 3 } },
+    { id: "p-reed", total: 31, textCount: 9, first: 1951, last: 1998, depth: { central: 5, substantive: 11, supporting: 10, passing: 5 } },
     { id: "p-voss", total: 22, textCount: 6, first: 1958, last: 1998, depth: { central: 4, substantive: 8, supporting: 7, passing: 3 } },
-    { id: "p-morris", total: 18, textCount: 7, first: 1934, last: 1998, depth: { central: 1, substantive: 4, supporting: 7, passing: 6 } },
+    { id: "p-morris", total: 18, textCount: 7, first: 1953, last: 1998, depth: { central: 1, substantive: 4, supporting: 7, passing: 6 } },
     { id: "p-brandt", total: 14, textCount: 5, first: 1971, last: 1998, depth: { central: 3, substantive: 5, supporting: 4, passing: 2 } },
-    { id: "p-kuhn", total: 12, textCount: 3, first: 1942, last: 1957, depth: { central: 4, substantive: 4, supporting: 3, passing: 1 } },
-  ],
+    { id: "p-kuhn", total: 12, textCount: 3, first: 1952, last: 1991, depth: { central: 4, substantive: 4, supporting: 3, passing: 1 } },
+  ].map(schoolRow),
 };
 
+export const SCHOOL_TITLES = SCHOOL_TEXTS;
+
 export const SUBJECTS = [
-  { id: "person", label: "Edith Marren", sub: "person, 14 texts held" },
-  { id: "school", label: "Material texts", sub: "school, 3 people, 21 texts held" },
+  { id: "person", label: "Edith Marren" },
+  { id: "school", label: "Material texts" },
 ];
 
-export const rowFromLedger = (row) => ({ id: row.person.id, total: row.total, textCount: row.textCount, first: row.first, last: row.last, depth: row.depth });
-
-export const SCHOOL_LEFT = { unresolved: 58, refOnly: 41, kinds: 11, self: 17, nameCheck: 17, narrowed: 0, knownNotHeld: 19 };
+export const SCHOOL_LEFT = { unresolved: 58, refOnly: 41, kinds: 11, self: 17, nameCheck: 11, narrowed: 0, knownNotHeld: 19 };
 
 export const RAW_REFERENCES = [
   "Anon., Notes on the guild, n.d.",
@@ -302,7 +325,7 @@ export const NOT_HELD_WORKS = [
   "Valley Press Annual, 1968",
   "Notes on the guild accounts",
   "A Binder's Manual, 1911",
-  "The Founder's Year",
+  "The Weald Binders' Roll",
   "Presses of the Weald",
   "Provincial Binding in Wales",
   "Cord and Cloth",
@@ -310,9 +333,3 @@ export const NOT_HELD_WORKS = [
   "Guild Rolls of Pell Street",
   "Letters from a Compositor",
 ];
-
-export const PERSON_NAME = (id) => personById(id)?.name ?? id;
-
-export function schoolRows() {
-  return SCHOOL_SUBJECT.rows;
-}

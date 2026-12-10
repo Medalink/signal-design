@@ -3,7 +3,6 @@ import { toast } from "../src/js/index.js";
 import { Badge, Button, Field, Icon, Input, Mark, Segment, SegmentedControl, Select, Switch, Textarea } from "../src/react/index.js";
 import { READING } from "./publighter-research-extra.js";
 
-const VERDICT_TONE = { faithful: "success", partly: "pending", misreads: "danger", notfound: undefined };
 const TARGETS = [
   ["claim", "Attribution and Claim"],
   ["note", "Note on the author's passage"],
@@ -21,30 +20,33 @@ function Marked({ text, mark }) {
   );
 }
 
-function Verdicts({ value, onChange }) {
+function Verdicts({ value, proposed, onChange }) {
   return (
-    <div className="flex flex-col gap-2" role="radiogroup" aria-label="Verdict">
-      <div className="flex flex-wrap gap-2">
-        {READING.verdicts.map((item) => (
-          <Button key={item.id} size="sm" role="radio" aria-checked={value === item.id} aria-pressed={value === item.id} tone={value === item.id ? VERDICT_TONE[item.id] : undefined} onClick={() => onChange(item.id)}>
-            {item.label}
-            {item.id === READING.proposed && <span className="text-fg-subtle"> · proposed</span>}
-          </Button>
-        ))}
-      </div>
-    </div>
+    <SegmentedControl label="Verdict" inline wrap value={value ?? ""} onValueChange={onChange}>
+      {READING.verdicts.map((item) => (
+        <Segment key={item.id} value={item.id}>
+          {item.label}
+          {item.id === proposed && <span className="text-fg-subtle"> · proposed</span>}
+        </Segment>
+      ))}
+    </SegmentedControl>
   );
 }
+
+const labelOf = (id) => READING.verdicts.find((item) => item.id === id)?.label ?? id;
+const capital = (word) => word.charAt(0).toUpperCase() + word.slice(1);
 
 export function ReadingTab({ params }) {
   const [input, setInput] = useState(params.get("input") ?? "text");
   const [solo, setSolo] = useState(params.get("solo") === "1");
   const [text, setText] = useState(READING.pasted);
-  const [verdict, setVerdict] = useState(READING.proposed);
+  const [picked, setPicked] = useState(null);
   const [target, setTarget] = useState("claim");
   const [claimVerdict, setClaimVerdict] = useState("refuted");
   const [done, setDone] = useState(false);
   const imageBlocked = solo && input === "image";
+  const proposed = solo ? null : READING.proposed;
+  const verdict = picked ?? proposed;
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-4" aria-label="The reading">
@@ -64,8 +66,7 @@ export function ReadingTab({ params }) {
           <div className="flex flex-col items-center gap-3 border border-dashed border-line-strong bg-tone-1 px-6 py-10 text-center" role="group" aria-label="Image drop zone">
             <Icon name="image" />
             <span className="text-base font-medium">{imageBlocked ? "Solo mode refuses images" : "Drop a photo or scan of the page"}</span>
-            <span className="text-sm text-fg-subtle">{imageBlocked ? "Switch Solo mode off to let the vision model read it, or paste the text instead." : "The configured vision model reads its text. You check the result before it is used."}</span>
-            <Button size="sm" disabled={imageBlocked}>
+            <Button size="sm" disabled={imageBlocked} onClick={() => (setInput("text"), toast("Read the page: 31 words. Check the text before you use it."))}>
               Choose an image
             </Button>
           </div>
@@ -108,10 +109,11 @@ export function ReadingTab({ params }) {
       <section className="flex flex-col gap-4" aria-label="Verdict">
         <div className="flex flex-wrap items-center gap-3">
           <h3 className="m-0 text-base font-semibold">Verdict</h3>
-          <Badge tone="pending">Candidate until you accept it</Badge>
+          <Badge tone="pending">{solo ? "Your own verdict" : "Candidate until you accept it"}</Badge>
         </div>
-        <Verdicts value={verdict} onChange={setVerdict} />
-        <p className="m-0 text-base">{READING.reason}</p>
+        <Verdicts value={verdict} proposed={proposed} onChange={setPicked} />
+        {!solo && verdict === READING.proposed && <p className="m-0 text-base">{READING.reason}</p>}
+        {!solo && verdict !== READING.proposed && <p className="m-0 text-base text-fg-muted">The model proposed {labelOf(READING.proposed).toLowerCase()}. You chose {labelOf(verdict).toLowerCase()}.</p>}
       </section>
 
       <section className="flex flex-col gap-4" aria-label="Accept">
@@ -127,12 +129,14 @@ export function ReadingTab({ params }) {
             <Field label="Project verdict on the reading">
               <Select value={claimVerdict} onChange={(event) => setClaimVerdict(event.target.value)}>
                 {READING.claimVerdicts.map((key) => (
-                  <option key={key}>{key}</option>
+                  <option key={key} value={key}>
+                    {capital(key)}
+                  </option>
                 ))}
               </Select>
             </Field>
           )}
-          <Button variant="primary" disabled={done} onClick={() => (setDone(true), toast(target === "claim" ? `Attributed to Voss as a Claim, verdict ${claimVerdict}, with both passages` : "Added a note on Ellery's passage"))}>
+          <Button variant="primary" disabled={done || verdict === null} onClick={() => (setDone(true), toast(target === "claim" ? `Attributed to Voss as a Claim, reading ${labelOf(verdict).toLowerCase()}, project verdict ${claimVerdict}, with both passages` : "Added a note on Ellery's passage"))}>
             {done ? "Accepted" : target === "claim" ? "Accept into a Claim" : "Accept as a note"}
           </Button>
         </div>

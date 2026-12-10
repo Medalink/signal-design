@@ -28,6 +28,9 @@ import {
   OTHER_TEXTS,
   POSITIONS,
   RAW_REFERENCES,
+  SCHOOL_LEFT,
+  SCHOOL_SUBJECT,
+  SCHOOL_TITLES,
   SUBJECT,
   TEXTS,
   TEXT_KINDS,
@@ -120,14 +123,14 @@ export function ScopeBar({ scope, onScope }) {
         </Field>
         <div className="flex items-end gap-2">
           <Field label="From year">
-            <Select value={scope.from} onChange={(event) => set({ from: Number(event.target.value) })}>
+            <Select value={scope.from} onChange={(event) => set({ from: Number(event.target.value), to: Math.max(scope.to, Number(event.target.value)) })}>
               {YEARS.map((year) => (
                 <option key={year}>{year}</option>
               ))}
             </Select>
           </Field>
           <Field label="To year">
-            <Select value={scope.to} onChange={(event) => set({ to: Number(event.target.value) })}>
+            <Select value={scope.to} onChange={(event) => set({ to: Number(event.target.value), from: Math.min(scope.from, Number(event.target.value)) })}>
               {YEARS.map((year) => (
                 <option key={year}>{year}</option>
               ))}
@@ -167,24 +170,38 @@ const REASONS = [
   ["narrowed", (n) => `${fmt(n)} outside the filters above`, "Outside the filters above"],
 ];
 
-function leftOutRows(reason, scope) {
+const schoolMembers = SCHOOL_SUBJECT.rows.map((row) => row.person?.name ?? personById(row.id).name);
+
+function schoolLeftRows(reason) {
+  const titled = (list, secondary) => list.map((text, index) => ({ primary: text.title, secondary: secondary(text, index) }));
+  if (reason === "unresolved") return RAW_REFERENCES.map((raw, index) => ({ primary: raw, secondary: `${SCHOOL_TITLES[index % SCHOOL_TITLES.length].title}, ${SCHOOL_TITLES[index % SCHOOL_TITLES.length].year}` }));
+  if (reason === "refOnly") return titled(SCHOOL_TITLES, (text, index) => `${text.year}, reference list names ${schoolMembers[index % schoolMembers.length]}`);
+  if (reason === "kinds") return titled(SCHOOL_TITLES.slice(0, 3), (text) => `${text.year}, magazine`);
+  if (reason === "self") return titled(SCHOOL_TITLES, (text) => `${text.year}, cites its own author`);
+  if (reason === "nameCheck") return titled(SCHOOL_TITLES.slice(3, 5), (text) => `${text.year}, by a namesake`);
+  if (reason === "knownNotHeld") return NOT_HELD_WORKS.map((title) => ({ primary: title, secondary: "Known from the external index, no edition held" }));
+  return [{ primary: "Years, naming, position, minimum and top", secondary: "Excluded by the scope above" }];
+}
+
+function leftOutRows(reason, scope, school) {
+  if (school) return schoolLeftRows(reason);
   if (reason === "unresolved") return RAW_REFERENCES.map((raw, index) => ({ primary: raw, secondary: `${TEXTS[index * 2 % TEXTS.length].title}, ${TEXTS[index * 2 % TEXTS.length].year}` }));
   if (reason === "refOnly") return EVENTS.filter((event) => event.position === "list").slice(0, 10).map((event) => ({ primary: personById(event.personId).name, secondary: `${textOf(event.textId).title}, ${textOf(event.textId).year}, reference list` }));
   if (reason === "kinds") return TEXTS.filter((text) => !scope.kinds.includes(text.kind)).map((text) => ({ primary: text.title, secondary: `${text.year}, ${text.kind}, ${EVENTS.filter((event) => event.textId === text.id && event.position !== "list" && event.personId !== SUBJECT.id).length} citations` }));
   if (reason === "self") return EVENTS.filter((event) => event.personId === SUBJECT.id).map((event) => ({ primary: textOf(event.textId).title, secondary: `${textOf(event.textId).year}, cites ${SUBJECT.name}` }));
   if (reason === "nameCheck") return OTHER_TEXTS.map((text) => ({ primary: text.title, secondary: `${text.year}, ${text.by}, ${EVENTS.filter((event) => event.textId === text.id).length} citations` }));
   if (reason === "knownNotHeld") return NOT_HELD_WORKS.map((title) => ({ primary: title, secondary: "Known from the external index, no edition held" }));
-  return [{ primary: "Years, naming, position, minimum and top", secondary: "Widen the filters above to bring these back" }];
+  return [{ primary: "Years, naming, position, minimum and top", secondary: "Excluded by the scope above" }];
 }
 
-export function LeftOutLine({ result, scope, onOpen }) {
+export function LeftOutLine({ result, onOpen }) {
   const counts = { ...result.left, knownNotHeld: result.knownNotHeld };
   const labelOf = {
     nameCheck: (n) => `${plural(result.strictDropped, "text")} dropped by the name check, ${plural(n, "citation")}`,
     knownNotHeld: (n) => `${plural(n, "work")} known but not held`,
   };
   return (
-    <p className="m-0 flex flex-wrap items-baseline gap-x-1 gap-y-1 text-base" aria-label="What this scope left out">
+    <div className="m-0 flex flex-wrap items-baseline gap-x-1 gap-y-1 text-base" role="group" aria-label="What this scope left out">
       <span className="font-medium">
         Shown {fmt(result.shown)} of {fmt(result.total)} citations.
       </span>
@@ -202,17 +219,22 @@ export function LeftOutLine({ result, scope, onOpen }) {
           </span>
         );
       })}
-    </p>
+    </div>
   );
 }
 
-export function LeftOutSheet({ reason, scope, onClose }) {
+export function LeftOutSheet({ target, scope, result, onClose }) {
+  const reason = target?.key ?? null;
+  const school = Boolean(target?.school);
   const spec = REASONS.find(([key]) => key === reason);
-  const rows = reason ? leftOutRows(reason, scope) : [];
+  const rows = reason ? leftOutRows(reason, scope, school) : [];
+  const counts = school ? SCHOOL_LEFT : { ...result.left, knownNotHeld: result.knownNotHeld };
+  const count = reason ? counts[reason] : 0;
   return (
     <Sheet open={Boolean(reason)} onOpenChange={(open) => !open && onClose()}>
       <DialogHeader>{spec ? spec[2] : "Left out"}</DialogHeader>
       <DialogBody className="flex flex-col gap-3">
+        {rows.length < count && <p className="m-0 text-base text-fg-muted">Showing {rows.length} of {fmt(count)}.</p>}
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {rows.map((row, index) => (
             <li key={`${row.primary}-${index}`} className="flex flex-col">
@@ -260,16 +282,16 @@ export function HarvestLine({ harvest, onHarvest }) {
   );
 }
 
-export function LedgerSheet({ row, onClose }) {
+export function LedgerSheet({ row, subject = SUBJECT.name, onClose }) {
   const entries = row ? ledgerEntries(row, 8) : [];
   return (
     <Sheet open={Boolean(row)} onOpenChange={(open) => !open && onClose()}>
-      <DialogHeader>{row ? `${row.person.name} cited by ${SUBJECT.name}` : "Ledger"}</DialogHeader>
+      <DialogHeader>{row ? `${row.person.name} cited by ${subject}` : "Ledger"}</DialogHeader>
       <DialogBody className="flex flex-col gap-4">
         {row && (
           <>
             <p className="m-0 text-base text-fg-muted">
-              {plural(row.total, "citation")} in {plural(row.textCount, "text")}, {row.first} to {row.last}. Showing {entries.length}.
+              {plural(row.total, "citation")} in {plural(row.textCount, "text")}, {row.first} to {row.last}. Showing {entries.length} of {fmt(row.total)}.
             </p>
             <ul className="m-0 flex list-none flex-col gap-4 p-0">
               {entries.map((entry) => (
@@ -296,7 +318,6 @@ export function LedgerSheet({ row, onClose }) {
     </Sheet>
   );
 }
-
 
 export function CitesBack({ person }) {
   const back = citesBackOf(person);

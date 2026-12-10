@@ -263,7 +263,16 @@ function Part({ part, work }) {
           label={`Footnote ${part.footnote}`}
           className="p-0!"
           content={
-            <PreviewCard tone={colorMap.chapter} kicker="Footnote" title={`Note ${part.footnote}`}>
+            <PreviewCard
+              tone={colorMap.chapter}
+              kicker="Footnote"
+              title={`Note ${part.footnote}`}
+              footer={
+                <Button size="sm" variant="ghost" onClick={() => (work.setInspector(true), work.setTab("pack"))}>
+                  Open source pack
+                </Button>
+              }
+            >
               <p className="m-0">{FOOTNOTE}</p>
             </PreviewCard>
           }
