@@ -28,6 +28,10 @@
     .models-ring-md { --sd-arcs-size: calc(7rem * var(--deck-scale, 1)); }
     .models-ring-sm { --sd-arcs-size: calc(4rem * var(--deck-scale, 1)); }
     .sd-deck[data-paused] :is(.sd-arcs, .sd-arcs *, .sd-glow, .sd-glow *) { animation-play-state: paused; }
+    #deck-outline { inline-size: 30rem; max-inline-size: calc(100vw - 32px); padding: 8px; }
+    #deck-outline[data-side="top"] { translate: 0 -8px; }
+    #deck-outline-list > a { align-items: baseline; padding: 10px 12px; }
+    #deck-outline-list > a > :first-child { flex: none; min-inline-size: 2ch; color: var(--sd-fg-subtle); font-family: var(--sd-font-data); font-variant-numeric: tabular-nums; text-align: end; }
     .models-rain { opacity: 0.5; mask-image: linear-gradient(to right, transparent 30%, black 90%); }
     @media (forced-colors: active) {
       .models-rows > li[aria-current="true"] { background: Highlight; color: HighlightText; }
@@ -144,7 +148,7 @@
             <li>They are the same for everyone who uses that model.</li>
             <li>Nothing you type changes them during a chat. The model does not learn from your session.</li>
           </ul>
-          <div class="sd-actions"><button class="sd-btn" type="button" id="weights-pass">Run a value through<span class="sd-glow" aria-hidden="true" data-sd-glow="hover press"></span></button></div>
+          <div class="sd-actions"><button class="sd-btn" type="button" id="weights-pass">Run a value through<span class="sd-glow" aria-hidden="true" data-sd-glow="hover press"></span></button><span class="sd-subtle" id="weights-readout" role="status"></span></div>
         </div>
       </div>
     </section>

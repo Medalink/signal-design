@@ -44,7 +44,7 @@ function mark(row, on, decor) {
 }
 
 const outline = $("deck-outline-list");
-outline.innerHTML = slides.map((slide, at) => `<a role="menuitem" href="#${slide.id}">${at + 1}. ${titleOf(slide)}</a>`).join("");
+outline.innerHTML = slides.map((slide, at) => `<a role="menuitem" href="#${slide.id}"><span>${at + 1}</span><span>${titleOf(slide)}</span></a>`).join("");
 const outlineLinks = [...outline.children];
 
 const rain = mountRain($("start-rain"), { playing: false, style: "squares" });
@@ -145,11 +145,29 @@ read("it");
 
 const net = mountNet($("weights-net"), { layers: [6, 12, 12, 12, 5], seed: 7 });
 let passes = 0;
+let passHeld = false;
+let runs = 0;
 const runPass = () => {
   const mine = ++passes;
   return net.pass().then(() => mine === passes);
 };
-$("weights-pass").addEventListener("click", runPass);
+const sayPass = (text) => ($("weights-readout").textContent = text);
+$("weights-pass").addEventListener("click", () => {
+  passHeld = true;
+  for (const stop of stops.splice(0)) stop();
+  const run = ++runs;
+  const mine = scene;
+  passes += 1;
+  net.clear();
+  sayPass(`Run ${run}: a value goes in on the left`);
+  after(450, () =>
+    runPass().then((latest) => {
+      if (!latest || mine !== scene) return;
+      sayPass(`Run ${run} done. The weights did not change.`);
+      if (!still()) after(2400, () => net.clear());
+    }),
+  );
+});
 
 const LOSS = Array.from({ length: 25 }, (_, at) => Number((0.6 + 5.4 * Math.exp(-at / 5)).toFixed(2)));
 const trainingChart = createChart($("chart-training"), {
@@ -523,6 +541,11 @@ const SCENES = {
     });
   },
   weights() {
+    if (passHeld) {
+      passes += 1;
+      net.clear();
+      return void sayPass("");
+    }
     if (paused) return;
     if (still()) return void runPass();
     const mine = scene;
