@@ -92,14 +92,19 @@ export function PopoverContent({ side = "bottom", align = "start", pad, initialF
         onBeforeToggle?.(event);
         shown.current = event.newState === "open";
         unreportedToggle.current = !event.defaultPrevented;
+        if (!shown.current && unreportedToggle.current) setOpen(false);
         // Hidden until placed, so it never flashes in the wrong spot.
         if (shown.current) event.currentTarget.style.visibility = "hidden";
         if (shown.current && !trigger.current) opener.current = event.currentTarget.ownerDocument.activeElement;
       },
       onToggle: (event) => {
         onToggle?.(event);
-        unreportedToggle.current = false;
         const open = event.newState === "open";
+        if (!open && isOpen) {
+          node.current.showPopover();
+          return;
+        }
+        unreportedToggle.current = false;
         if (open) {
           position();
           node.current.style.visibility = "";
