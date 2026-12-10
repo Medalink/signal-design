@@ -9,6 +9,7 @@
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { armTipClock } from "./tip-clock.mjs";
 
 const dialogSource = readFileSync(fileURLToPath(new URL("../src/js/dialog.js", import.meta.url)), "utf8");
 
@@ -231,9 +232,10 @@ window.__sdDialog = { onDialogClick, onDialogKeydown };` });
   await trigger("First").scrollIntoViewIfNeeded();
   await cold();
 
+  const coldShownAfter = await armTipClock(trigger("First"));
   await hoverOn(trigger("First"));
-  await pause(250);
-  expect((await tipsNow()).length === 0, "a hover from cold waits for the delay");
+  const coldWaited = await coldShownAfter(2500);
+  expect(coldWaited === null || coldWaited >= 300, `a hover from cold waits for the delay, its tip showed ${Math.round(coldWaited)}ms after the pointer arrived`);
   expect(await shows("First tip", 2500), "a hover from cold shows its tip once the delay is up");
 
   await hoverOn(trigger("Second"));
@@ -246,9 +248,10 @@ window.__sdDialog = { onDialogClick, onDialogKeydown };` });
   expect(await shows("First tip", 300), "a different trigger reached right after a tip closes shows at once");
   await away();
   await pause(50);
+  const firstShownAfter = await armTipClock(trigger("First"));
   await hoverOn(trigger("First"));
-  await pause(250);
-  expect((await tipsNow()).length === 0, "the trigger a tip just closed on waits its delay again");
+  const firstWaited = await firstShownAfter(2500);
+  expect(firstWaited === null || firstWaited >= 300, `the trigger a tip just closed on waits its delay again, its tip showed ${Math.round(firstWaited)}ms after the pointer arrived`);
 
   // An engine hiccup can deliver the pointerleave that starts this window's
   // 300 ms so late that the hover still lands inside it (seen once in a

@@ -6,6 +6,7 @@
  *   checkReactApp(page, base) -> { errors, passed }
  */
 import { fileURLToPath } from "node:url";
+import { armTipClock } from "./tip-clock.mjs";
 
 const apiPath = fileURLToPath(new URL("../src/js/index.js", import.meta.url)).replace(/\\/g, "/");
 
@@ -473,13 +474,13 @@ export async function checkReactApp(page, base) {
   expect(await until(() => document.querySelector("#react-tooltip [data-tip-open]").textContent === "delayed tip: hidden", null), "onOpenChange reports the tip closing");
   // A mouse press focuses the button while the delay the hover started is still running, and that wait decides.
   // WebKit does not focus a button on a press, so there this passes without the press ever focusing it.
-  await page.evaluate(() => (window.__tipsSeen = 0));
+  const pressShownAfter = await armTipClock(delayed);
   await delayed.hover();
   await page.mouse.down();
   await new Promise((resolve) => setTimeout(resolve, 300));
-  const shownByPress = await page.evaluate(() => window.__tipsSeen);
   await page.mouse.up();
-  expect(shownByPress === 0, `pressing the trigger inside the delay does not show the tooltip early, ${shownByPress} shown 300ms in`);
+  const pressWaited = await pressShownAfter(4000);
+  expect(pressWaited === null || pressWaited >= 300, `pressing the trigger inside the delay does not show the tooltip early, it showed ${Math.round(pressWaited)}ms after the pointer arrived`);
   expect(await until(() => document.querySelector("body > [role=tooltip]"), null, 4000), "a pressed trigger shows the tooltip once the delay is up");
   await page.mouse.move(2, 2);
   expect(await until(() => !document.querySelector("body > [role=tooltip]"), null), "leaving hides the tooltip of a pressed trigger");
@@ -494,11 +495,10 @@ export async function checkReactApp(page, base) {
 
   // A text input is focus-visible even after a click, so what skips the delay is no running wait, not the kind of focus.
   const handle = page.locator("#react-tooltip [data-delayed-input]");
-  await page.evaluate(() => (window.__tipsSeen = 0));
+  const clickShownAfter = await armTipClock(handle);
   await handle.click();
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  const shownByClick = await page.evaluate(() => window.__tipsSeen);
-  expect(shownByClick === 0, `clicking a text input inside the delay does not show its tooltip early, ${shownByClick} shown 300ms in`);
+  const clickWaited = await clickShownAfter(4000);
+  expect(clickWaited === null || clickWaited >= 300, `clicking a text input inside the delay does not show its tooltip early, it showed ${Math.round(clickWaited)}ms after the pointer arrived`);
   expect(await until(() => document.querySelector("body > [role=tooltip]")?.textContent === "Letters and digits only", null, 4000), "a clicked text input shows its tooltip once the delay is up");
   await page.mouse.move(2, 2);
   expect(await until(() => !document.querySelector("body > [role=tooltip]"), null), "leaving hides the tooltip of a clicked input");
