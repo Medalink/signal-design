@@ -51,6 +51,20 @@ export default async function checkDeck(page, where, fail) {
   await expect("ArrowLeft from a focused slide", { current: "demo-deck-shipped", inView: "demo-deck-shipped" });
   const focusedSlide = await page.evaluate(() => document.activeElement?.id);
   if (focusedSlide !== "demo-deck-shipped") fail(`${where} deck`, `the focus stayed on ${JSON.stringify(focusedSlide)} when its slide left`);
+  const ringOn = () =>
+    page.evaluate(() => {
+      const slide = document.activeElement;
+      return { id: slide.id, mark: slide.getAttribute("data-focus"), ring: getComputedStyle(slide).outlineStyle, marked: document.querySelectorAll("#demo-deck .sd-slide[data-focus]").length };
+    });
+  const moved = await ringOn();
+  if (moved.mark !== "moved" || moved.ring !== "none") fail(`${where} deck`, `a slide the deck moved the focus to shows a ring (data-focus ${JSON.stringify(moved.mark)}, outline ${moved.ring}): a slide shows a ring when Tab reached it or the focus came from a slide that showed one`);
+  await page.keyboard.press("Tab");
+  const tabbed = await ringOn();
+  if (tabbed.id !== "demo-deck-next" || tabbed.mark !== null || tabbed.ring === "none" || tabbed.marked !== 0) fail(`${where} deck`, `a slide reached with Tab needs its ring: focus on ${JSON.stringify(tabbed.id)}, data-focus ${JSON.stringify(tabbed.mark)}, outline ${tabbed.ring}, ${tabbed.marked} slides still marked`);
+  await page.keyboard.press("ArrowLeft");
+  await page.waitForFunction(() => document.activeElement?.id !== "demo-deck-next", null, { timeout: 2000 }).catch(() => {});
+  const carried = await ringOn();
+  if (carried.id === "demo-deck-next" || !carried.id.startsWith("demo-deck-") || carried.mark !== null || carried.ring === "none") fail(`${where} deck`, `the ring of a slide reached with Tab has to follow the deck's keys: focus on ${JSON.stringify(carried.id)}, data-focus ${JSON.stringify(carried.mark)}, outline ${carried.ring}`);
   await page.keyboard.press("End");
 
   const widened = await page.evaluate(() => {

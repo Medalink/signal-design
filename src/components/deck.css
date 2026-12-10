@@ -63,6 +63,9 @@
   .sd-slide:focus-visible {
     outline-offset: -2px;
   }
+  .sd-slide[data-focus="moved"]:focus-visible {
+    outline: none;
+  }
   .sd-slide {
     position: relative;
     flex: 0 0 100%;

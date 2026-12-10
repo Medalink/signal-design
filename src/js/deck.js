@@ -5,7 +5,11 @@
  * the progress bar, the ends of the previous and next buttons, and, for
  * data-sd-deck="page", the slide's id into the address. A slide with
  * tabindex="0" can be scrolled from the keyboard, and the focus moves with
- * the deck when it was inside the slide that left. In a deck with data-enter,
+ * the deck when it was inside the slide that left. A slide shows its focus
+ * ring when Tab reached it, or when the focus came straight from a slide that
+ * showed one. A slide that takes the focus any other way (a click, a link, a
+ * script) gets data-focus="moved" until the focus leaves, and the CSS shows no
+ * ring on it. In a deck with data-enter,
  * a key or a button also writes data-arrived on the slide it cuts to, which
  * the CSS animates in; the attribute is removed when another slide is in view.
  *
@@ -220,6 +224,29 @@ const everyDeck = (run) => document.querySelectorAll("[data-sd-deck]").forEach(r
 
 let started = false;
 
+const KEYS_THAT_MOVE_NO_FOCUS = new Set(["Shift", "Control", "Alt", "AltGraph", "Meta", "Process"]);
+let reachedWithTab = false;
+let ringLeftASlide = false;
+function noteKey(event) {
+  if (!KEYS_THAT_MOVE_NO_FOCUS.has(event.key)) reachedWithTab = event.key === "Tab";
+}
+function notePointer() {
+  reachedWithTab = false;
+  ringLeftASlide = false;
+}
+const slideOfADeck = (target) => (target instanceof Element && target.matches("[data-sd-deck] > .sd-deck-slides > .sd-slide") ? target : null);
+function onFocusIn(event) {
+  const slide = slideOfADeck(event.target);
+  if (slide && !reachedWithTab && !ringLeftASlide) attribute(slide, "data-focus", "moved");
+  ringLeftASlide = false;
+}
+function onFocusOut(event) {
+  const slide = slideOfADeck(event.target);
+  if (!slide) return;
+  ringLeftASlide = !slide.hasAttribute("data-focus");
+  attribute(slide, "data-focus", null);
+}
+
 /**
  * Bring every deck's count, bar and buttons in line with the slide in view,
  * and open the slide the address names, or the slide that holds the element
@@ -231,6 +258,10 @@ export function initDeck() {
   if (!started) {
     started = true;
     document.addEventListener("click", onClick);
+    document.addEventListener("keydown", noteKey, true);
+    document.addEventListener("pointerdown", notePointer, true);
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
     document.addEventListener("keydown", onKeydown);
     document.addEventListener("scroll", onScroll, { passive: true, capture: true });
     document.addEventListener("fullscreenchange", () => everyDeck(syncFullButtons));

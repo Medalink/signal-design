@@ -160,8 +160,9 @@ export interface DeckState {
  * view, and on a `data-sd-deck="page"` deck (one per page) open the slide the address names,
  * or the slide that holds the element it names. `init()` calls it; call it again after adding
  * a deck or slides. It writes `aria-current` on the slide in view, `data-arrived` on a slide a
- * key or a button cut to in a deck with `data-enter`, and nothing else on the slides, so a
- * framework can render them.
+ * key or a button cut to in a deck with `data-enter`, `data-focus="moved"` on a slide that took
+ * the focus without the Tab key and not straight from a slide that showed its ring, and nothing
+ * else on the slides, so a framework can render them.
  */
 export function initDeck(): void;
 /** Show a slide of `deck` (the `[data-sd-deck]` element). An unknown target does nothing. */
