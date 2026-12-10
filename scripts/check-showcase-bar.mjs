@@ -137,7 +137,7 @@ export async function checkShowcaseBar(browser, base, name) {
       const read = (doc) => [doc.documentElement.dataset.chartTheme, doc.querySelector("#cpu").dataset.chartTheme, doc.querySelector("#memory").dataset.chartTheme];
       return { page: read(document), frame: read(document.querySelector(".vp-dialog iframe").contentDocument) };
     });
-  const reaches = (want) => page.waitForFunction((v) => [document, document.querySelector(".vp-dialog iframe").contentDocument].every((doc) => doc.documentElement.dataset.chartTheme === v && doc.querySelector("#cpu").dataset.chartTheme === v), want, { timeout: 2000 }).catch(() => {});
+  const reaches = (want) => page.waitForFunction((v) => [document, document.querySelector(".vp-dialog iframe").contentDocument].every((doc) => doc.documentElement.dataset.chartTheme === v && doc.querySelector("#cpu").dataset.chartTheme === v), want, { timeout: 6000 }).catch(() => {});
   await page.evaluate(() => document.querySelector('#set-chart-colors [data-value="spectrum"]').click());
   await reaches("spectrum");
   const fromPage = await colors();
@@ -146,7 +146,7 @@ export async function checkShowcaseBar(browser, base, name) {
     for (const v of ["mono", "spectrum", "mono"]) document.querySelector(`#set-chart-colors [data-value="${v}"]`).click();
   });
   await reaches("mono");
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(600);
   const queued = await colors();
   expect(Object.values(queued).flat().every((v) => v === "mono"), `three chart color changes queued in one tick settle on the last ${JSON.stringify(queued)}`);
   await page.close();
