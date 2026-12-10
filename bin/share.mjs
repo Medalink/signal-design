@@ -19,8 +19,7 @@ export const IN_SLOT = "SIGNAL_DESIGN_IN_SLOT";
 export const GB = 2 ** 30;
 export const MB = 2 ** 20;
 
-/** Roster's `fleet` on the PATH, told apart from another tool of that name (Rancher's) by the queue it lists; null when there is none. */
-function fleetOnPath() {
+function rosterFleet() {
   for (const dir of (process.env.PATH ?? "").split(delimiter).filter(Boolean)) {
     const fleet = join(dir, "fleet");
     try {
@@ -39,11 +38,9 @@ function fleetOnPath() {
   return null;
 }
 
-/** `fleet slot -- …` or `fleet quiet -- …`, with or without the node that runs fleet.mjs in front, as ps prints it. */
-const SLOT_HOLDER = /^(?:\S*node\S*\s+)?\S*fleet(?:\.mjs)?\s+(?:slot|quiet)\s/;
+const HOLDS_MACHINE = /^(?:\S*node\S*\s+)?\S*fleet(?:\.mjs)?\s+(?:slot|quiet)\s/;
 
-/** Whether a process above this one already holds the machine: a `fleet slot` running its command (the lab ring's step, an agent's hand-run slot) or a `fleet quiet` window, whose frozen jobs would keep a new slot waiting until the window ends. */
-function underSlot() {
+function heldAbove() {
   const ps = spawnSync("ps", ["-A", "-o", "pid=,ppid=,args="], { encoding: "utf8" });
   if (ps.status !== 0) return false;
   const procs = new Map();
@@ -54,7 +51,7 @@ function underSlot() {
   for (let pid = process.ppid, hops = 0; pid > 1 && hops < 64; hops++) {
     const proc = procs.get(pid);
     if (!proc) return false;
-    if (SLOT_HOLDER.test(proc.args)) return true;
+    if (HOLDS_MACHINE.test(proc.args)) return true;
     pid = proc.ppid;
   }
   return false;
@@ -72,8 +69,8 @@ function underSlot() {
  */
 export async function takeTurn(name) {
   if (process.platform === "win32" || process.env[IN_SLOT] === "1") return;
-  const fleet = fleetOnPath();
-  if (!fleet || underSlot()) return;
+  const fleet = rosterFleet();
+  if (!fleet || heldAbove()) return;
   console.log(`${name}: joining this machine's build queue (fleet slot --list shows it); ${IN_SLOT}=1 runs without it`);
   const script = relative(process.cwd(), process.argv[1]);
   const child = spawn(fleet, ["slot", "--", "env", process.execPath, ...process.execArgv, script.startsWith("..") ? process.argv[1] : script, ...process.argv.slice(2)], {
@@ -91,7 +88,6 @@ export async function takeTurn(name) {
   process.exit(code);
 }
 
-/** Bytes the machine can hand out without swapping: MemAvailable on Linux, free plus inactive and purgeable pages on macOS. */
 function availableMemory() {
   if (process.platform === "linux") {
     try {
