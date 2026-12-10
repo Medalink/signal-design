@@ -22,6 +22,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 const VIEWS = {
+  flow: { title: "Flow", load: () => import("./control-plane/flow.js") },
   work: { title: "Work", module: work },
   flags: { title: "Flags", load: () => import("./control-plane/flags.js") },
   runners: { title: "Runners", load: () => import("./control-plane/runners.js") },
@@ -30,6 +31,7 @@ const VIEWS = {
   repos: { title: "Repos", load: () => import("./control-plane/repos.js") },
   scorecard: { title: "Scorecard", load: () => import("./control-plane/scorecard.js") },
   decisions: { title: "Decisions", load: () => import("./control-plane/decisions.js") },
+  network: { title: "Network", load: () => import("./control-plane/network.js") },
 };
 const host = $("[data-view]");
 let current = null;
@@ -94,7 +96,7 @@ let jump = null;
 
 async function route() {
   const [name, rest = ""] = location.hash.slice(1).split("/");
-  const key = VIEWS[name] ? name : "work";
+  const key = VIEWS[name] ? name : "flow";
   if (key !== current) {
     closeAll();
     VIEWS[current]?.module?.leave?.();

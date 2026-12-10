@@ -157,8 +157,8 @@ export function keepCard() {
   if (card) place(shown, card);
 }
 
-const TILES = [["work", "home", "Work"], ["flags", "flag", "Flags"], ["runners", "desktop", "Runners"], ["accounts", "account", "Accounts"], ["storage", "database", "Storage"], ["repos", "lock", "Repos"], ["scorecard", "chart", "Scorecard"], ["decisions", "history", "Decisions"]];
-export const PAGES = TILES.map(([id, icon, label], i) => ({ id, icon, label, key: String(i + 1) }));
+const TILES = [["flow", "sync", "Flow"], ["work", "home", "Work"], ["flags", "flag", "Flags"], ["runners", "desktop", "Runners"], ["accounts", "account", "Accounts"], ["storage", "database", "Storage"], ["repos", "lock", "Repos"], ["scorecard", "chart", "Scorecard"], ["decisions", "history", "Decisions"], ["network", "globe", "Network"]];
+export const PAGES = TILES.map(([id, icon, label], i) => ({ id, icon, label, key: String((i + 1) % 10) }));
 const counted = {};
 let seenDecisions = DECISIONS.length;
 let rose = [];
