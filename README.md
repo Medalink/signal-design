@@ -1410,12 +1410,16 @@ copyable example with its mounting code.
 
 Use one `thead` row of `th[scope="col"]` cells. The first column is the row title.
 Set `data-fold="1"` on headers that fold at 48rem, and `data-fold="2"` on those
-that fold at 32rem. Each `tbody[data-id]` has a stable, unique group id. Start it
-with `tr.sd-living-table-group > th[scope="rowgroup"][colspan]`, spanning all
+that fold at 32rem. Give each cell in those columns the same `data-fold`, and the
+table folds before it mounts. Its folded labels arrive with the mount; write
+`data-label` on those cells as well and nothing moves when the script runs.
+Each `tbody[data-id]` has a stable, unique group id. Start it with
+`tr.sd-living-table-group > th[scope="rowgroup"][colspan]`, spanning all
 columns, and a disabled button with `aria-expanded="true"`. Optional
 `.sd-living-table-count` text inside the button receives the row count.
 Item rows start with `th[scope="row"]` and have one cell per column.
-Unmounted content stays a static table with disabled disclosures and a hidden grip.
+Unmounted, the disclosures stay disabled and the grip stays hidden. Cells without
+`data-fold` leave an unmounted table static; the mount writes it on them.
 
 ```js
 import { mountLivingTable } from "signal-design/js";
@@ -1443,7 +1447,8 @@ cancels a drag. No height resize or persistence is included.
 `refresh()` reconciles added or removed rows and groups, their roles, counts,
 and visual metadata labels. Call it after moving a mounted table to another
 container to update width bounds and observe the current parent.
-Generated labels follow header text changes.
+Generated labels follow header text changes; the mount writes them, so before
+it a folded cell shows its value alone.
 Authored `data-label` values take precedence. Change the column schema only
 after disposal, then remount.
 Replacing header nodes with the same column count and fold settings is supported.
@@ -1454,9 +1459,11 @@ and observers. Later calls do nothing.
 `sd:living-table` bubbles on committed changes with `{ width, collapsed }`.
 `width` is the rendered CSS width; `collapsed` contains stable group ids.
 Mounting, unchanged calls, and intermediate drag positions emit no event.
-CSS container queries and subgrid handle layout, requiring Chromium 117+ or
-Safari 16+. Folded column headers retain their table associations. Visual field
-labels use CSS generated content with empty alternative text.
+CSS container queries and `:has()` handle layout, requiring Chromium 105+,
+Safari 16+ or Firefox 121+. The folded labels need `content` alternative text
+(Safari 17.4+, Firefox 128+); older engines show the value alone. Folded column
+headers retain their table associations. Visual field labels use CSS generated
+content with empty alternative text.
 
 ### State contract
 

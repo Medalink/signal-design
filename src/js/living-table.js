@@ -81,21 +81,6 @@ export function mountLivingTable(root) {
     owned.delete(el);
   }
 
-  function tier(folded) {
-    const main = folds.map((fold, index) => index).filter((index) => !folded(folds[index]));
-    const below = folds.map((fold, index) => index).filter((index) => folded(folds[index]));
-    const columns = Math.max(main.length, Math.min(2, below.length));
-    return {
-      tracks: Array.from({ length: columns }, (_, i) => `minmax(0, ${i === 0 && main.length > 1 ? 2.5 : 1}fr)`).join(" "),
-      positions: folds.map((fold, index) => {
-        const at = below.indexOf(index);
-        return at < 0 ? `1 / ${main.indexOf(index) + 1}${main.length === 1 ? " / auto / -1" : ""}` :
-          `${2 + Math.floor(at / columns)} / ${at % columns + 1}`;
-      }),
-    };
-  }
-  const tiers = { wide: tier(() => false), medium: tier((fold) => fold === 1), compact: tier((fold) => fold > 0) };
-
   function decorateCell(cell, index, role) {
     attr(cell, "role", role);
     attr(cell, "data-fold", folds[index] || null);
@@ -105,7 +90,6 @@ export function mountLivingTable(root) {
       attr(cell, "data-label", next);
       generatedLabels.set(cell, next);
     } else generatedLabels.delete(cell);
-    for (const [name, plan] of Object.entries(tiers)) style(cell, `--sd-living-${name}-area`, plan.positions[index]);
   }
 
   function applyGroup(group) {
@@ -258,7 +242,6 @@ export function mountLivingTable(root) {
   observer.observe(root);
   mounts.add(root);
   attr(root, "data-mounted", "");
-  for (const [name, plan] of Object.entries(tiers)) style(table, `--sd-living-${name}-tracks`, plan.tracks);
   attr(grip, "hidden", null);
   attr(grip, "role", "separator");
   attr(grip, "tabindex", "0");

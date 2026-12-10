@@ -138,7 +138,7 @@ export async function checkLivingTable(page, base, engine) {
       const r = livingCheck.root;
       return [getComputedStyle(r.querySelector("table")).display, r.querySelector("[data-sd-living-resize]").hidden,
         [...r.querySelectorAll(".sd-living-table-group button")].every((b) => b.disabled), [...r.querySelectorAll("tbody tr")].every((row) => !row.hidden)];
-    }), ["table", true, true, true]);
+    }), ["grid", true, true, true]);
   });
   await evaluate(() => {
     const c = livingCheck;
