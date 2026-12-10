@@ -60,6 +60,10 @@ async function settle(page, url) {
 const ATTRIBUTES = {
   "data-sd-living-table": "Grouped native table mounted explicitly with mountLivingTable(root), independent of init(). Metadata folds at container widths of 48rem and 32rem.",
   "data-sd-living-resize": "Hidden until mountLivingTable runs. Width separator supports pointer capture, arrow keys, Shift arrows, Home, End, and Escape to cancel a drag.",
+  "data-sd-deck": "On sd-deck: wires the slide deck. The value \"page\" takes the arrow keys, Page Up/Down, Space, Home and End from anywhere on the page and keeps the id of the slide in view in the address.",
+  "data-sd-deck-go": "A button that moves its deck: first, prev, next or last. Disabled at the end it points to. Outside the deck, aria-controls names the deck.",
+  "data-sd-deck-count": "Gets the text \"3 / 17\": the slide in view and how many there are.",
+  "data-sd-deck-full": "A button that shows its deck full screen; aria-pressed is written on it.",
   "data-sd-countdown": "Countdown root mounted explicitly with mountCountdown(root), then set({ remainingMs, running }). Not mounted by init().",
   "data-sd-json": "JSON viewer root mounted explicitly with mountJson(root, data, { expandDepth, copy, label }), then set(next), expandAll(), collapseAll(). Not mounted by init().",
   "data-sd-countdown-value": "Whole seconds remaining, written by mountCountdown. Progress uses an optional labeled role=progressbar child.",

@@ -123,6 +123,9 @@ const library = [
         { id: "manuscript", title: "Manuscript", summary: "The writing surface: one page at a reading measure, in the interface, reading or mono face.", find: "document page prose reading literata status bar" },
         { id: "marks", title: "Marks and gutters", summary: "Inline marks for comments, suggestions, mentions and matches, and markers in the margin.", find: "comment suggestion track changes highlight mention spellcheck" },
       ]),
+      group("Presenting", [
+        { id: "deck", title: "Slide deck", summary: "Slides that fill the deck one at a time, moved by the keys, a swipe, a button or a link.", find: "slideshow presentation slides carousel keynote talk" },
+      ]),
       group("Effects", [
         { id: "rain", title: "Rain", summary: "The digital rain backdrop, and a job that speeds it up." },
         { id: "ornaments", title: "Ornaments", summary: "Corner ornaments, border glow, art ornaments, and edge dust." },

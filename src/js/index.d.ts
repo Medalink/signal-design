@@ -59,6 +59,8 @@ export type LabelKey =
   | "countdown.running"
   | "countdown.paused"
   | "countdown.complete"
+  | "deck.count"
+  | "deck.slide"
   | "json.expand"
   | "json.collapse"
   | "json.copy"
@@ -139,6 +141,26 @@ export interface JsonMount {
  * text and never throw. Arrow keys move between nodes; the header expands, collapses and copies.
  */
 export function mountJson(root: HTMLElement, data: unknown, options?: JsonOptions): JsonMount;
+
+/* Slide deck */
+/** A place in a deck: a slide's index from 0, its element or id, or a step from the slide in view. */
+export type DeckTarget = number | string | Element | "first" | "prev" | "next" | "last";
+/** `detail` of `sd:deck`, fired on the deck when another slide comes into view. */
+export interface DeckState {
+  /** The slide in view, from 0. */
+  index: number;
+  count: number;
+  slide: HTMLElement;
+}
+/**
+ * Bring every `[data-sd-deck]`'s count, progress bar and buttons in line with the slide in
+ * view, and open the slide the address names on a `data-sd-deck="page"` deck. `init()` calls
+ * it; call it again after adding a deck or slides. It writes `aria-current` on the slide in
+ * view and nothing else on the slides, so a framework can render them.
+ */
+export function initDeck(): void;
+/** Show a slide of `deck` (the `[data-sd-deck]` element). An unknown target does nothing. */
+export function goToSlide(deck: Element, to: DeckTarget): void;
 
 /* Stream scenes */
 export type AlertKind = "follow" | "sub" | "raid" | "bits";
@@ -1008,6 +1030,7 @@ declare global {
   interface HTMLElementEventMap {
     "sd:living-table": CustomEvent<LivingTableState>;
     "sd:countdown": CustomEvent<CountdownState>;
+    "sd:deck": CustomEvent<DeckState>;
     "sd:feed": CustomEvent<FeedState>;
     "sd:machine": CustomEvent<MachineEvent>;
     "sd:globe-select": CustomEvent<{ id: string | null; point: GlobePoint | null }>;
@@ -1020,6 +1043,7 @@ declare global {
   interface DocumentEventMap {
     "sd:living-table": CustomEvent<LivingTableState>;
     "sd:countdown": CustomEvent<CountdownState>;
+    "sd:deck": CustomEvent<DeckState>;
 
     "sd:feed": CustomEvent<FeedState>;
     "sd:machine": CustomEvent<MachineEvent>;

@@ -2182,6 +2182,7 @@ setLabels({ "copy.done": "Kopiert", "tags.remove": "{value} entfernen" });
 | `arcs.<state>` | | `Loading`, `Thinking`, `Working`, `Searching`, `Writing`, `Working through steps`, `Running in parallel`, `Progress`, `Done` for `wait`, `think`, `work`, `search`, `write`, `step`, `parallel`, `progress`, `done` (the `Arcs` name when `label` is not given) |
 | `countdown.remaining` | `count`, `state` | `{count} second(s) remaining, {state}` |
 | `countdown.running`, `.paused`, `.complete` | | `running`, `paused`, `complete` |
+| `deck.count`, `deck.slide` | `at`, `count` | `{at} / {count}`, `Slide {at} of {count}` |
 | `stream.<kind>.label`, `.detail` | | `New follower`, `Welcome to the stream`, … for `follow`, `sub`, `raid`, `bits` |
 | `inputhint.text`, `.fix`, `.nbsp`, `.zero-width`, `.separator`, `.tab`, `.newline`, `.leading`, `.trailing` | `issues` | `Contains {issues}`, `Clean`, and each whitespace issue label |
 

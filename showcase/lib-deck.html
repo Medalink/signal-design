@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="deck-slides">
+      <h2 class="sd-label">Slide deck</h2>
+      <section class="sd-deck" id="demo-deck" data-sd-deck aria-label="Release review slides" style="--deck-h: 26rem">
+        <div class="sd-deck-slides" tabindex="0" role="group" aria-label="Slides">
+          <section class="sd-slide" id="demo-deck-review" aria-labelledby="demo-deck-review-h">
+            <h3 class="sd-display" id="demo-deck-review-h">Release 4.2 <em>review</em></h3>
+            <p class="sd-lead">Three slides. The arrow keys, a swipe and the buttons below all move between them.</p>
+          </section>
+          <section class="sd-slide" id="demo-deck-shipped" aria-labelledby="demo-deck-shipped-h">
+            <h3 class="sd-display" id="demo-deck-shipped-h">What shipped</h3>
+            <div class="grid gap-6 sm:grid-cols-3">
+              <div class="sd-stat"><span class="sd-stat-value">14</span><span class="sd-stat-label">Changes</span></div>
+              <div class="sd-stat"><span class="sd-stat-value">260<small>ms</small></span><span class="sd-stat-label">Checkout p95</span><span class="sd-stat-delta" data-tone="success">−150ms</span></div>
+              <div class="sd-stat"><span class="sd-stat-value">0</span><span class="sd-stat-label">Rollbacks</span></div>
+            </div>
+          </section>
+          <section class="sd-slide" id="demo-deck-next" aria-labelledby="demo-deck-next-h">
+            <h3 class="sd-display" id="demo-deck-next-h">What is next</h3>
+            <ul class="grid gap-3">
+              <li>Move the export job to the queue.</li>
+              <li>Retire the old settings page.</li>
+              <li>Measure search on the largest account.</li>
+            </ul>
+          </section>
+        </div>
+        <footer class="sd-deck-bar">
+          <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" data-sd-deck-go="prev" aria-label="Previous slide"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <span class="sd-deck-count" data-sd-deck-count></span>
+          <div class="sd-progress" role="progressbar" aria-label="Slides"></div>
+          <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" data-sd-deck-go="next" aria-label="Next slide"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" data-sd-deck-full aria-label="Full screen" aria-pressed="false"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6"/></svg></button>
+        </footer>
+      </section>
+      <p class="demo-usage"><code>sd-deck</code> + <code>data-sd-deck</code> &gt; <code>sd-deck-slides</code> &gt; <code>sd-slide</code>, then <code>sd-deck-bar</code> · <code>data-sd-deck-go="first|prev|next|last"</code> · <code>data-sd-deck-count</code> · <code>data-sd-deck-full</code> · <code>data-sd-deck="page"</code> takes the keys from anywhere and keeps the slide's id in the address · <code>--deck-h</code></p>
+    </div>
+</body>
+</html>

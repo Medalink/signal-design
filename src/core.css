@@ -51,6 +51,7 @@
 @import "./components/preview.css";
 @import "./components/table-stack.css";
 @import "./components/live.css";
+@import "./components/deck.css";
 
 @import "./components/globe.css";
 @import "./components/arcs.css";

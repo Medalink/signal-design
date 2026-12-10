@@ -29,6 +29,8 @@ export const DEFAULT_LABELS = Object.freeze({
   "countdown.running": "running",
   "countdown.paused": "paused",
   "countdown.complete": "complete",
+  "deck.count": "{at} / {count}",
+  "deck.slide": "Slide {at} of {count}",
   "json.expand": "Expand all",
   "json.collapse": "Collapse all",
   "json.copy": "Copy JSON",
