@@ -87,8 +87,7 @@ function h(tag, attrs, ...children) {
   return el;
 }
 
-/** Light markup as nodes: `\n` breaks, `*x*` is bold. Never parsed as HTML. */
-function rich(value) {
+function richTextNodes(value) {
   const frag = document.createDocumentFragment();
   value.split(/\n|\\n/).forEach((line, i) => {
     if (i) frag.append(document.createElement("br"));
@@ -134,9 +133,9 @@ function build(name, spec, given, has, camera) {
     return el;
   };
 
-  const kicker = (tone) => h("span", { class: "sd-scene-kicker", "data-tone": tone }, h("span", { class: "sd-live" }), rich(text("kicker")));
-  const title = (size) => h("p", { class: "sd-scene-title", "data-size": size, "data-font": "leon-sans" }, rich(text("title")));
-  const line = (tone) => h("p", { class: "sd-scene-line", "data-tone": tone }, rich(text("line")));
+  const kicker = (tone) => h("span", { class: "sd-scene-kicker", "data-tone": tone }, h("span", { class: "sd-live" }), richTextNodes(text("kicker")));
+  const title = (size) => h("p", { class: "sd-scene-title", "data-size": size, "data-font": "leon-sans" }, richTextNodes(text("title")));
+  const line = (tone) => h("p", { class: "sd-scene-line", "data-tone": tone }, richTextNodes(text("line")));
 
   const timerSeconds = () => {
     const seconds = Math.round(Number(text("timer")));
@@ -208,7 +207,7 @@ function build(name, spec, given, has, camera) {
   if (name === "brb") {
     return [
       ...backdrop("center"),
-      layer("title", h("div", { class: "sd-scene-copy", "data-align": "center" }, kicker(), title(), h("span", { class: "sd-scene-kicker" }, rich(text("away")), " ", h("span", { "data-sd-timer": "up" }, clock(0))))),
+      layer("title", h("div", { class: "sd-scene-copy", "data-align": "center" }, kicker(), title(), h("span", { class: "sd-scene-kicker" }, richTextNodes(text("away")), " ", h("span", { "data-sd-timer": "up" }, clock(0))))),
       h("div", { class: "sd-scene-bar" }, ...labels(), ...socials()),
       alertCard(),
     ];
