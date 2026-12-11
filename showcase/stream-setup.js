@@ -1,52 +1,14 @@
 import { mountBar, savedScrollbars } from "./viewport.js";
-import { init } from "../src/js/index.js";
+import { init, SCENE_TABLE, SCENE_FIELDS, SCENE_LAYERS } from "../src/js/index.js";
 
 mountBar();
 init({ scrollbars: savedScrollbars() });
 
 const $ = (sel) => document.querySelector(sel);
 
-const SCENES = { start: "Starting soon", game: "In game", brb: "Be right back", end: "Ending" };
-const LAYERS = ["bg", "title", "latest", "socials", "cam", "goal", "alerts", "credits", "stats"];
-const FIELDS = ["kicker", "title", "line", "away", "timer", "follow", "sub", "goal", "goallabel", "name"];
+const FIELDS = SCENE_FIELDS.filter((field) => field !== "socials");
 const base = new URL("stream.html", location.href);
-
-// What each scene in stream.html has today: its layers, and the default text
-// of every URL field it reads. A field absent from a scene never reaches that
-// scene's URL, and \\n in a placeholder is the break the URL syntax uses.
-const SCENE_TABLE = {
-  start: {
-    layers: ["bg", "title", "latest", "socials", "alerts"],
-    fields: {
-      kicker: "Stream starting",
-      title: "Starting\\nsoon",
-      timer: "300",
-      line: "Tonight: *ranked to Diamond*, then viewer games",
-      follow: "nightowl_42",
-      sub: "pixelmoth",
-      socials: "X:@medalink|YT:/medalink|DC:discord.gg/medalink",
-    },
-  },
-  game: {
-    layers: ["bg", "latest", "cam", "goal", "alerts"],
-    fields: { follow: "nightowl_42", sub: "pixelmoth", goal: "38/50", goallabel: "Sub goal", name: "Medalink" },
-  },
-  brb: {
-    layers: ["bg", "title", "latest", "socials", "alerts"],
-    fields: {
-      kicker: "Grabbing a drink",
-      title: "Be right back",
-      away: "Away",
-      follow: "nightowl_42",
-      sub: "pixelmoth",
-      socials: "X:@medalink|YT:/medalink|DC:discord.gg/medalink",
-    },
-  },
-  end: {
-    layers: ["bg", "title", "credits", "stats"],
-    fields: { kicker: "Stream ending", title: "Thanks for\\nhanging out", line: "Raiding *tidepool* next. Stick around." },
-  },
-};
+const known = (scene) => Object.hasOwn(SCENE_TABLE, scene);
 
 const sceneLayers = () => SCENE_TABLE[state.scene].layers;
 const sceneFields = () => Object.keys(SCENE_TABLE[state.scene].fields);
@@ -74,7 +36,7 @@ function urlFor(scene, layers) {
     if (value && fields.includes(key) && (scene === state.scene || !OWN_TEXT.includes(key))) url.searchParams.set(key, value);
   }
   if (fields.includes("socials")) url.searchParams.set("socials", state.socials.map(([label, value]) => `${label}:${value}`).join("|"));
-  if (layers.size !== SCENE_TABLE[scene].layers.length) url.searchParams.set("layer", LAYERS.filter((l) => layers.has(l)).join(","));
+  if (layers.size !== SCENE_TABLE[scene].layers.length) url.searchParams.set("layer", SCENE_LAYERS.filter((l) => layers.has(l)).join(","));
   return url;
 }
 
@@ -104,7 +66,7 @@ function restore() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const saved = JSON.parse(raw);
-    if (SCENE_TABLE[saved.scene]) state.scene = saved.scene;
+    if (known(saved.scene)) state.scene = saved.scene;
     if (saved.fields && typeof saved.fields === "object") {
       for (const field of FIELDS) if (typeof saved.fields[field] === "string") state.fields[field] = saved.fields[field];
     }
@@ -173,7 +135,7 @@ $("#load-btn").addEventListener("click", () => {
   }
   const q = url.searchParams;
   const scene = q.get("scene");
-  if (SCENES[scene]) state.scene = scene;
+  if (known(scene)) state.scene = scene;
   for (const field of FIELDS) state.fields[field] = q.get(field) ?? "";
   const socials = (q.get("socials") ?? "").split("|").filter(Boolean).map((pair) => {
     const at = pair.indexOf(":");

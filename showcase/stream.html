@@ -27,21 +27,11 @@
     .st-scene { outline: 1px solid var(--sd-line); }
     .st-fire { display: flex; flex-wrap: wrap; gap: 8px; }
     .st-game { inset: 0; display: grid; place-items: center; background: var(--sd-raised); color: var(--sd-fg-faint); font: calc(var(--sd-u) * 28) / 1 var(--sd-font-data); letter-spacing: 0.3em; }
-    /* The camera slot rains; an OBS camera source over the slot covers it, and hiding the camera shows it. */
-    .st-cam-feed { position: relative; overflow: hidden; }
-    .st-cam-rain { position: absolute; inset: 0; width: 100%; height: 100%; }
-    /* IRIS walks along the top of the camera frame; stream.js moves it with translate. */
-    .st-cam-mascot { position: absolute; left: calc(var(--sd-u) * 16); bottom: 100%; --sd-mascot-size: calc(var(--sd-u) * 72); }
-    .st-goal { left: calc(var(--sd-u) * 560); bottom: calc(var(--sd-u) * 40); width: calc(var(--sd-u) * 420); }
 
     /* As an OBS source: only the chosen scene, edge to edge. */
     [data-source] body { overflow: hidden; background: transparent; }
-    /* Layers: stream.js marks every layer the URL leaves out with data-off. */
-    [data-source] [data-layer][data-off] { display: none; }
     /* A layer subset paints over nothing: the page itself is clear. */
     html[data-layer-clear], html[data-layer-clear] body { background: transparent; }
-    /* The bar is chrome around its labels, not a layer: clear it with the scene. */
-    [data-source] .sd-scene[data-clear] .sd-scene-bar { background: transparent; border-top: 0; }
     [data-source] .st-chrome, [data-source] .sd-skip { display: none; }
     [data-source] .st-wrap { max-width: none; padding: 0; display: block; }
     [data-source] .st-block { display: none; }
@@ -51,10 +41,10 @@
     [data-source="game"] .st-game { display: none; }
     /* Game and camera come from OBS sources under this one. */
     html[data-source="game"], [data-source="game"] body { background: transparent; }
-    [data-source] .st-cam-feed { background: transparent; color: transparent; }
+    [data-source] .sd-cam-feed { background: transparent; color: transparent; }
     /* As an OBS source the camera sits under the page: the slot is clear and the rain falls over the camera. */
-    [data-source] .sd-cam:has(.st-cam-feed) { background: transparent; }
-    [data-source] .st-cam-rain { --sd-shell-bg: transparent; opacity: 0.7; }
+    [data-source] .sd-cam:has(.sd-cam-feed) { background: transparent; }
+    [data-source] .sd-cam-rain { --sd-shell-bg: transparent; opacity: 0.7; }
     /* ?native: OBS Text sources draw these strings. */
     [data-source] [data-native] { visibility: hidden; }
     /* A latest label waits for a real name. */
@@ -79,22 +69,7 @@
         <button class="sd-btn sd-btn-sm" data-fire="bits"><span class="sd-dot" data-tone="warning"></span>Bits</button>
       </div>
     </div>
-    <div class="sd-scene st-scene" data-scene="start" data-sd-check-ignore="type">
-      <canvas class="sd-rain sd-scene-layer" data-layer="bg" data-sd-rain="play" aria-hidden="true"></canvas>
-      <div class="sd-scene-fade" data-layer="bg"></div>
-      <div class="sd-scene-copy" data-layer="title">
-        <span class="sd-scene-kicker"><span class="sd-live"></span>Stream starting</span>
-        <p class="sd-scene-title" data-font="leon-sans">Starting<br>soon</p>
-        <span class="sd-scene-count"><small>Live in</small><span data-sd-timer="300">05:00</span></span>
-        <p class="sd-scene-line">Tonight: <b>ranked to Diamond</b>, then viewer games</p>
-      </div>
-      <div class="sd-scene-bar">
-        <span class="sd-scene-label" data-layer="latest" data-tone="extra"><span class="sd-scene-label-kind">Follow</span><span data-sd-latest="follow">nightowl_42</span></span>
-        <span class="sd-scene-label" data-layer="latest" data-tone="success"><span class="sd-scene-label-kind">Sub</span><span data-sd-latest="sub">pixelmoth</span></span>
-        <span class="sd-scene-bar-end" data-layer="socials"><span><b>X</b>@medalink</span><span><b>YT</b>/medalink</span><span><b>DC</b>discord.gg/medalink</span></span>
-      </div>
-      <div class="sd-stream-alert" data-layer="alerts" role="status" hidden><div class="sd-stream-alert-body"><span class="sd-stream-alert-kind"></span><span class="sd-stream-alert-name"></span><span class="sd-stream-alert-detail"></span></div></div>
-    </div>
+    <div class="sd-scene st-scene" data-scene="start"></div>
   </section>
 
   <section class="st-block" id="game" aria-labelledby="game-title">
@@ -107,23 +82,7 @@
         <button class="sd-btn sd-btn-sm" data-fire="bits"><span class="sd-dot" data-tone="warning"></span>Bits</button>
       </div>
     </div>
-    <div class="sd-scene st-scene" data-scene="game" data-clear data-sd-check-ignore="type">
-      <div class="st-game" data-layer="bg" aria-hidden="true">GAME CAPTURE</div>
-      <div class="sd-scene-labels">
-        <span class="sd-scene-label" data-layer="latest" data-tone="extra"><span class="sd-scene-label-kind">Follow</span><span data-sd-latest="follow">nightowl_42</span></span>
-        <span class="sd-scene-label" data-layer="latest" data-tone="success"><span class="sd-scene-label-kind">Sub</span><span data-sd-latest="sub">pixelmoth</span></span>
-      </div>
-      <div class="sd-cam" data-layer="cam">
-        <span class="sd-mascot st-cam-mascot" data-sd-mascot="iris" data-mood="calm" role="img" aria-label="IRIS, calm"></span>
-        <div class="sd-cam-feed st-cam-feed" aria-hidden="true"><canvas class="sd-rain st-cam-rain" data-sd-rain="play"></canvas></div>
-        <div class="sd-cam-tag"><span>Medalink</span><span><span class="sd-live"></span>Live</span></div>
-      </div>
-      <div class="sd-scene-goal st-goal" data-layer="goal" data-sd-goal="sub" data-value="38" data-max="50">
-        <div class="sd-scene-goal-head"><span>Sub goal</span><b data-sd-goal-value>38 / 50</b></div>
-        <div class="sd-cells" role="presentation"></div>
-      </div>
-      <div class="sd-stream-alert" data-layer="alerts" data-place="top" data-tone="accent" data-size="big" role="status"><div class="sd-stream-alert-body"><span class="sd-stream-alert-kind">Raid</span><span class="sd-stream-alert-name">tidepool</span><span class="sd-stream-alert-detail">Raiding with 42 viewers</span></div></div>
-    </div>
+    <div class="sd-scene st-scene" data-scene="game" data-clear></div>
   </section>
 
   <section class="st-block" id="brb" aria-labelledby="brb-title">
@@ -134,49 +93,14 @@
         <button class="sd-btn sd-btn-sm" data-fire="sub"><span class="sd-dot" data-tone="success"></span>Sub</button>
       </div>
     </div>
-    <div class="sd-scene st-scene" data-scene="brb" data-sd-check-ignore="type">
-      <canvas class="sd-rain sd-scene-layer" data-layer="bg" data-sd-rain="play" aria-hidden="true"></canvas>
-      <div class="sd-scene-fade" data-layer="bg" data-side="center"></div>
-      <div class="sd-scene-copy" data-layer="title" data-align="center" style="top: calc(var(--sd-u) * 340)">
-        <span class="sd-scene-kicker"><span class="sd-live"></span>Grabbing a drink</span>
-        <p class="sd-scene-title" data-font="leon-sans">Be right back</p>
-        <span class="sd-scene-kicker">Away <span data-sd-timer="up">00:00</span></span>
-      </div>
-      <div class="sd-scene-bar">
-        <span class="sd-scene-label" data-layer="latest" data-tone="extra"><span class="sd-scene-label-kind">Follow</span><span data-sd-latest="follow">nightowl_42</span></span>
-        <span class="sd-scene-label" data-layer="latest" data-tone="success"><span class="sd-scene-label-kind">Sub</span><span data-sd-latest="sub">pixelmoth</span></span>
-        <span class="sd-scene-bar-end" data-layer="socials"><span><b>X</b>@medalink</span><span><b>YT</b>/medalink</span><span><b>DC</b>discord.gg/medalink</span></span>
-      </div>
-      <div class="sd-stream-alert" data-layer="alerts" role="status" hidden><div class="sd-stream-alert-body"><span class="sd-stream-alert-kind"></span><span class="sd-stream-alert-name"></span><span class="sd-stream-alert-detail"></span></div></div>
-    </div>
+    <div class="sd-scene st-scene" data-scene="brb"></div>
   </section>
 
   <section class="st-block" id="end" aria-labelledby="end-title">
     <div class="st-head">
       <div><h2 id="end-title">Ending</h2></div>
     </div>
-    <div class="sd-scene st-scene" data-scene="end" data-sd-check-ignore="type">
-      <canvas class="sd-rain sd-scene-layer" data-layer="bg" data-sd-rain="play" aria-hidden="true"></canvas>
-      <div class="sd-scene-fade" data-layer="bg"></div>
-      <div class="sd-scene-copy" data-layer="title">
-        <span class="sd-scene-kicker" data-tone="danger"><span class="sd-live"></span>Stream ending</span>
-        <p class="sd-scene-title" data-size="md" data-font="leon-sans">Thanks for<br>hanging out</p>
-        <p class="sd-scene-line" data-tone="accent">Raiding <b>tidepool</b> next. Stick around.</p>
-      </div>
-      <div class="sd-credits" data-layer="credits">
-        <div class="sd-credits-roll">
-          <section data-tone="accent"><h3>Raiders</h3><span>tidepool</span><span>northdial</span></section>
-          <section data-tone="success"><h3>Subs</h3><span>pixelmoth</span><span>byteharbor</span><span>fernlight</span></section>
-          <section data-tone="warning"><h3>Bits</h3><span>quietkey</span><span>hexagram</span></section>
-          <section data-tone="extra"><h3>New followers</h3><span>nightowl_42</span><span>lumen_fox</span><span>graywave</span><span>kitebox</span><span>ostrander</span></section>
-          <section><h3>Thanks for watching</h3><span>See you next stream</span></section>
-        </div>
-      </div>
-      <div class="sd-scene-bar">
-        <span class="sd-scene-label" data-layer="stats" data-tone="extra"><span class="sd-scene-label-kind">Followers today</span><span>+24</span></span>
-        <span class="sd-scene-label" data-layer="stats" data-tone="success"><span class="sd-scene-label-kind">Subs today</span><span>+6</span></span>
-      </div>
-    </div>
+    <div class="sd-scene st-scene" data-scene="end"></div>
   </section>
 </main>
 </body>
