@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.5.69 (2026-12-11)
+
+### Fixed
+- A conversation feed no longer throws a `ResizeObserver` TypeError when text
+  is added straight under a `data-sd-follow` feed, such as when the showcase home switches
+  channels.
+
 ## 1.5.68 (2026-12-11)
 
 ### Changed
