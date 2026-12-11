@@ -66,6 +66,8 @@ async function auditOnce(browser, key, theme, width) {
   try {
     await page.addInitScript((t) => localStorage.setItem("sd-theme", t), theme);
     await page.goto(base + PAGES[key], { waitUntil: "load" });
+    const viewImportsLanded = page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => {});
+    await viewImportsLanded;
     await settle(page);
     // Render every section: content-visibility skips off-screen ones, which
     // makes axe think their controls are covered.
