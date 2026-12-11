@@ -54,6 +54,10 @@
    "description": "On a text element inside an .sd-scene-goal: mountStream writes \"value / max\" into it."
   },
   {
+   "name": "data-sd-slot",
+   "description": "On the sd-cam-feed that renderScene draws, clear with camera: \"hole\": names the area a native source covers. sceneSlots reads its rectangle in the scene's 1920x1080 units."
+  },
+  {
    "name": "data-sd-feed",
    "description": "Scrollable stable-ID rows controlled by an explicit mountFeed(root, options) call, not init()."
   },
