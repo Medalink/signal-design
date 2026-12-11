@@ -1,4 +1,4 @@
 order: 770
 row: Stream overlays (OBS)
 
-`sd-scene` (1920×1080 units in `--sd-u`; `data-full`, `data-clear`) with `sd-scene-copy`, `sd-scene-bar`, `sd-scene-label`, `sd-cam`, `sd-scene-goal`, `sd-credits`, `sd-stream-alert`; `mountStream(scene).alert({ kind, name })`
+`sd-scene` (1920×1080 units in `--sd-u`; `data-full`, `data-clear`) with `sd-scene-copy`, `sd-scene-bar`, `sd-scene-label`, `sd-cam`, `sd-scene-goal`, `sd-credits`, `sd-stream-alert`; `mountStream(scene).alert({ kind, name })`; `renderScene(root, { scene, fields, layers, camera })` draws `start`, `game`, `brb` or `end` by name from `SCENE_TABLE` (field text is text only, never markup), and `camera: "hole"` leaves a transparent `data-sd-slot="cam"` frame whose `sceneSlots(root).cam` rectangle is in 1920×1080 units

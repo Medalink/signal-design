@@ -36,7 +36,7 @@ export const ALERT_KINDS = {
 };
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const clock = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+export const clock = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
 function createBurst(scene) {
   const canvas = document.createElement("canvas");

@@ -193,6 +193,57 @@ export interface StreamMount {
 /** Alerts, latest-event labels, goals and timers for an `.sd-scene`. */
 export function mountStream(scene: HTMLElement, options?: { hold?: number; burst?: boolean }): StreamMount;
 
+export type SceneName = "start" | "game" | "brb" | "end";
+export type SceneLayer = "bg" | "title" | "latest" | "socials" | "cam" | "goal" | "alerts" | "credits" | "stats";
+export type SceneField = "kicker" | "title" | "line" | "away" | "timer" | "follow" | "sub" | "goal" | "goallabel" | "name" | "socials";
+/** What a scene draws: its layers and the default text of each field it reads. */
+export interface SceneSpec {
+  /** The scene's name for a person: "Starting soon". */
+  title: string;
+  /** Drawn over a native game capture, with no background of its own. */
+  clear: boolean;
+  layers: SceneLayer[];
+  fields: Partial<Record<SceneField, string>>;
+}
+export const SCENE_TABLE: Record<SceneName, SceneSpec>;
+export const SCENE_LAYERS: SceneLayer[];
+export const SCENE_FIELDS: SceneField[];
+/** Field text is user input and only ever becomes text: `\n` breaks a line and `*word*` is emphasis. */
+export type SceneFields = Partial<Record<Exclude<SceneField, "socials">, string>> & {
+  /** `label:value` pairs joined by `|`, or `[label, value]` pairs. Empty removes the socials. */
+  socials?: string | [label: string, value: string][];
+};
+export interface SceneRect {
+  /** In the scene's 1920x1080 units. */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+export interface SceneView {
+  /** The root, now the `.sd-scene`; pass it to `mountStream`. */
+  scene: HTMLElement;
+  /** Every `data-sd-slot` that is showing, by name. */
+  slots(): Record<string, SceneRect>;
+  dispose(): void;
+}
+/**
+ * Draw a named scene into `root`, which becomes the `.sd-scene`. Drawing again
+ * on the same root replaces the scene, so dispose the old `mountStream` first
+ * and mount the new one.
+ *
+ * `layers` defaults to the scene's own. A layer left out stays in the markup,
+ * hidden, so alerts still reach it. `camera: "hole"` leaves the `game` scene's
+ * camera frame empty and transparent for a native camera: no rain, no
+ * background, marked `data-sd-slot="cam"`.
+ */
+export function renderScene(
+  root: HTMLElement,
+  options: { scene: SceneName; fields?: SceneFields; layers?: Iterable<SceneLayer>; camera?: "frame" | "hole" },
+): SceneView;
+/** The rectangle of every `data-sd-slot` under a scene that is showing, in 1920x1080 units. */
+export function sceneSlots(root: HTMLElement): Record<string, SceneRect>;
+
 /* Live feeds */
 export interface FeedState {
   activeId: string | null;

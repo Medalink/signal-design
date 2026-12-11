@@ -41,6 +41,12 @@
   .sd-scene > * {
     position: absolute;
   }
+  .sd-scene [data-layer][data-off] {
+    display: none;
+  }
+  .sd-scene[data-clear] .sd-scene-bar {
+    background: transparent;
+  }
   .sd-scene-layer {
     inset: 0;
     width: 100%;
@@ -201,7 +207,24 @@
     box-shadow: var(--sd-lift);
   }
   .sd-cam-feed {
+    position: relative;
+    overflow: hidden;
     aspect-ratio: 16 / 9;
+  }
+  .sd-cam-rain {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .sd-cam-mascot {
+    position: absolute;
+    left: calc(var(--sd-u) * 16);
+    bottom: 100%;
+    --sd-mascot-size: calc(var(--sd-u) * 72);
+  }
+  .sd-cam[data-camera="hole"] {
+    background: transparent;
   }
   .sd-cam-tag {
     display: flex;
@@ -252,6 +275,14 @@
   .sd-scene-goal .sd-cells > i {
     width: auto;
     height: calc(var(--sd-u) * 14);
+  }
+  .sd-scene[data-scene="game"] > .sd-scene-goal {
+    left: calc(var(--sd-u) * 560);
+    bottom: calc(var(--sd-u) * 40);
+    width: calc(var(--sd-u) * 420);
+  }
+  .sd-scene[data-scene="brb"] > .sd-scene-copy {
+    top: calc(var(--sd-u) * 340);
   }
   @keyframes sd-cell-hit {
     from { background: var(--sd-flash); transform: scaleY(1.8); }

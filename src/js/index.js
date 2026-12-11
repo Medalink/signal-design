@@ -47,6 +47,7 @@ export { hotkeys, keyOf } from "./hotkeys.js";
 export { mountCountdown } from "./countdown.js";
 export { mountJson } from "./json.js";
 export { mountStream, ALERT_KINDS } from "./broadcast.js";
+export { renderScene, sceneSlots, SCENE_TABLE, SCENE_LAYERS, SCENE_FIELDS } from "./scenes.js";
 
 export { mountFeed } from "./feed.js";
 export { mountPie } from "./pie.js";

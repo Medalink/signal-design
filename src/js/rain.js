@@ -254,13 +254,15 @@ export const rain = {
 
 export function initRain(root = document) {
   const pref = preference();
+  const mounted = [];
   for (const canvas of root.querySelectorAll("canvas[data-sd-rain]")) {
     if ("rainMounted" in canvas.dataset) continue;
     canvas.dataset.rainMounted = "";
     const playing = pref === "on" || (pref !== "off" && canvas.dataset.sdRain === "play");
-    mountRain(canvas, { playing });
+    mounted.push(mountRain(canvas, { playing }));
   }
   syncToggles();
+  return mounted;
 }
 
 export function onRainClick(event) {

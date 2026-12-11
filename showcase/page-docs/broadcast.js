@@ -25,6 +25,9 @@ export default {
     { name: "data-sd-latest", type: "attribute", desc: "On a text element: <code>mountStream</code> writes the newest name of that alert kind into it." },
     { name: "data-sd-timer", type: "attribute", desc: "<code>300</code> counts down from 300 seconds as mm:ss; <code>up</code> counts up from 0." },
     { name: "mountStream(scene, options)", type: "function", desc: "Mounts alerts, latest labels, goals and timers on a scene. <code>stream.alert({ kind, name, detail?, tone?, size?, amount?, hold? })</code> queues an alert; <code>dispose()</code> stops it. <code>init()</code> does not call it." },
+    { name: "renderScene(root, { scene, fields, layers, camera })", type: "function", desc: "Draws <code>start</code>, <code>game</code>, <code>brb</code> or <code>end</code> into <code>root</code>, which becomes the scene. <code>fields</code> and <code>layers</code> default to <code>SCENE_TABLE[scene]</code>. Field text only becomes text nodes. <code>camera: \"hole\"</code> leaves the camera frame transparent. Returns <code>{ scene, slots(), dispose() }</code>." },
+    { name: "SCENE_TABLE", type: "constant", desc: "Each scene's layers and the default text of every field it reads. <code>SCENE_LAYERS</code> and <code>SCENE_FIELDS</code> list every name." },
+    { name: "data-sd-slot", type: "attribute", desc: "On the camera feed <code>renderScene</code> draws: the area a native source covers. <code>sceneSlots(root)</code> reads each slot's rectangle in 1920×1080 units." },
     { name: "sd:alert", type: "event", desc: "Dispatched on the scene when an alert shows, with its details." },
   ],
   a11y: [

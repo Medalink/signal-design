@@ -1047,6 +1047,47 @@ A stream scene loops (rain, credits, the live square), and
 `prefers-reduced-motion` stops it. See
 `showcase/stream.html`; `stream.html?scene=start` is the scene alone as a source.
 
+### Scenes by name
+
+An app draws the four scenes (`start`, `game`, `brb`, `end`) without the
+markup: `renderScene` builds one into a root, which becomes the `.sd-scene`.
+It needs the stylesheet and nothing else: it starts the rain and draws the
+mascot itself, with or without `init()`.
+
+```js
+import { renderScene, sceneSlots, mountStream, SCENE_TABLE } from "signal-design/js";
+
+const view = renderScene(document.getElementById("overlay"), {
+  scene: "game",                      // start | game | brb | end
+  fields: { name: "Medalink", goal: "12/50" },
+  layers: ["cam", "goal", "alerts"],  // default: the scene's own, SCENE_TABLE.game.layers
+  camera: "hole",                     // "frame" (default) rains in the camera frame
+});
+const stream = mountStream(view.scene);   // alerts, timers and goals, as before
+const { cam } = view.slots();             // { x, y, width, height } in 1920x1080 units
+```
+
+`SCENE_TABLE` lists each scene's layers and the fields it reads, with their
+default text. A scene reads only its own fields: `kicker`, `title`, `line`,
+`away`, `timer` (seconds), `follow`, `sub`, `goal` (`38/50`), `goallabel`,
+`name` and `socials` (`X:@medalink|YT:/medalink`, or `[label, value]` pairs).
+A field you leave out keeps its default; an empty one shows nothing.
+
+Field text is user input. It only ever becomes text nodes: `\n` (or a real
+newline) breaks a line, `*word*` is emphasis, and nothing else is parsed, so
+`<img src=x onerror=alert(1)>` shows as those characters. A scene name that is
+not in the table throws.
+
+A layer left out of `layers` stays in the markup, hidden, so `mountStream`
+still counts its alerts, goals and names; without `bg` the scene paints over
+nothing. `camera: "hole"` leaves the game scene's camera frame empty and
+transparent (no rain, no background) for a native camera under the page. The
+frame is marked `data-sd-slot="cam"`, and `view.slots()` (or
+`sceneSlots(root)`) reads its rectangle in the scene's own 1920×1080 units,
+whatever size the scene is drawn at, so the host can place its camera there.
+Drawing again on the same root replaces the scene: dispose the old
+`mountStream` and mount the new one.
+
 ## Ornaments
 
 ```html

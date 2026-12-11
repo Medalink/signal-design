@@ -72,6 +72,7 @@ const ATTRIBUTES = {
   "data-sd-timer": "On a text element inside an .sd-scene: mountStream counts it as mm:ss, down from the number of seconds, or up from 0 with \"up\".",
   "data-sd-goal": "On an .sd-scene-goal: the alert kind that lights one cell per event, with data-value of data-max cells. mountStream draws the cells.",
   "data-sd-goal-value": "On a text element inside an .sd-scene-goal: mountStream writes \"value / max\" into it.",
+  "data-sd-slot": "On the sd-cam-feed that renderScene draws, clear with camera: \"hole\": names the area a native source covers. sceneSlots reads its rectangle in the scene's 1920x1080 units.",
   "data-sd-feed": "Scrollable stable-ID rows controlled by an explicit mountFeed(root, options) call, not init().",
   "data-sd-open": "Opens the <dialog> with this id as a modal.",
   "data-sd-close": "Closes the nearest dialog; a value becomes its returnValue.",
