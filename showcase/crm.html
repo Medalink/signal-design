@@ -13,6 +13,8 @@
     .sd-shell { --shell-sidebar: 17rem; }
     .crm-crumbs { display: flex; align-items: center; gap: 8px; padding: 10px 0; }
     .crm-crumbs > .sd-breadcrumb { margin-inline-end: auto; }
+    [data-crm-follow] .sd-icon-tone { transition: fill-opacity var(--sd-motion-fast) var(--ease-out); }
+    [data-crm-follow][aria-pressed="true"] .sd-icon-tone { fill-opacity: 1; }
     .crm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
     .crm-head-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
     .crm-head-text { display: grid; gap: 2px; min-width: 0; }
@@ -173,7 +175,7 @@
           <li><a href="#">Customers</a></li>
           <li aria-current="page">Harborline</li>
         </ol>
-        <button class="sd-btn sd-btn-ghost sd-btn-icon" data-icon="bookmark" aria-label="Follow Harborline"></button>
+        <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" data-icon="bookmark" data-crm-follow aria-pressed="false" aria-label="Follow Harborline"></button>
         <button class="sd-btn sd-btn-ghost sd-btn-icon" data-sd-shell="aside" aria-label="Record details" data-icon="view"></button>
       </div>
 

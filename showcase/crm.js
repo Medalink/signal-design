@@ -1,5 +1,5 @@
 import { mountBar, savedScrollbars } from "./viewport.js";
-import { init } from "../src/js/index.js";
+import { init, toast } from "../src/js/index.js";
 import { icon } from "../src/js/icons.js";
 
 mountBar();
@@ -17,6 +17,13 @@ const showPanel = (index) => {
   });
 };
 tabs.forEach((tab, i) => tab.addEventListener("click", () => showPanel(i)));
+
+const follow = document.querySelector("[data-crm-follow]");
+follow.addEventListener("click", () => {
+  const on = follow.getAttribute("aria-pressed") !== "true";
+  follow.setAttribute("aria-pressed", String(on));
+  toast(on ? "Following Harborline" : "Stopped following Harborline");
+});
 
 const more = document.querySelector("[data-crm-more]");
 more.addEventListener("click", () => {
