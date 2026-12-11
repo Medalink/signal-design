@@ -35,6 +35,7 @@ export const ALERT_KINDS = {
   bits: { tone: "warning", label: text("bits", "label"), detail: text("bits", "detail") },
 };
 
+const GOAL_CELLS_MAX = 200;
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const clock = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
@@ -141,9 +142,11 @@ export function mountStream(scene, { hold = 4500, burst = true } = {}) {
     const cells = goal.querySelector(".sd-cells");
     const max = Number(goal.dataset.max) || 1;
     const value = Math.min(max, Number(goal.dataset.value) || 0);
-    if (cells.children.length !== max) cells.replaceChildren(...Array.from({ length: max }, () => document.createElement("i")));
+    const count = Math.min(GOAL_CELLS_MAX, Math.max(1, Math.floor(max)));
+    const lit = Math.round((value / max) * count);
+    if (cells.children.length !== count) cells.replaceChildren(...Array.from({ length: count }, () => document.createElement("i")));
     [...cells.children].forEach((cell, i) => {
-      const on = i < value;
+      const on = i < lit;
       if (hit && on && !cell.hasAttribute("data-on")) {
         cell.removeAttribute("data-hit");
         void cell.offsetWidth;
@@ -192,6 +195,7 @@ export function mountStream(scene, { hold = 4500, burst = true } = {}) {
       requestAnimationFrame(() => {
         const s = scene.getBoundingClientRect();
         const b = card.getBoundingClientRect();
+        if (!b.width || !b.height) return;
         const k = 1920 / (s.width || 1920);
         const color = getComputedStyle(card).getPropertyValue("--tone").trim();
         fx.fire((b.left - s.left + b.width / 2) * k, (b.top - s.top + b.height / 2) * k, color, card.dataset.size === "big" ? 90 : 46);

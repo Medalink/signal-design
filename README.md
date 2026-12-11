@@ -1052,7 +1052,9 @@ A stream scene loops (rain, credits, the live square), and
 An app draws the four scenes (`start`, `game`, `brb`, `end`) without the
 markup: `renderScene` builds one into a root, which becomes the `.sd-scene`.
 It needs the stylesheet and nothing else: it starts the rain and draws the
-mascot itself, with or without `init()`.
+mascot itself, with or without `init()`. Over a capture, set `html` and `body`
+to `background: transparent`, since the stylesheet paints them with
+`--sd-canvas`.
 
 ```js
 import { renderScene, sceneSlots, mountStream, SCENE_TABLE } from "signal-design/js";

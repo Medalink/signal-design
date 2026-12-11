@@ -257,8 +257,13 @@ export function renderScene(root, { scene, fields = {}, layers, camera = "frame"
     scene: root,
     slots: () => sceneSlots(root),
     dispose() {
+      if (rendered.get(root) !== view) return;
       for (const rain of rains) rain.destroy();
       root.replaceChildren();
+      root.classList.remove("sd-scene");
+      delete root.dataset.scene;
+      delete root.dataset.sdCheckIgnore;
+      root.removeAttribute("data-clear");
       rendered.delete(root);
     },
   };
