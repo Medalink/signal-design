@@ -387,7 +387,7 @@ function follow(feed) {
   for (const row of feed.children) sizes.observe(row);
   new MutationObserver((records) => {
     for (const record of records) {
-      for (const node of record.addedNodes) if (node.parentElement === feed) sizes.observe(node);
+      for (const node of record.addedNodes) if (node instanceof Element && node.parentElement === feed) sizes.observe(node);
     }
     settle();
   }).observe(feed, { childList: true, subtree: true });
