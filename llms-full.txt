@@ -608,12 +608,12 @@ preferences.addEventListener("close", () => {
 
 accent · success · danger · warning · pending · extra · apply with data-tone or text-danger, bg-success, border-warning · read the value from --sd-accent and its siblings, never from a hue name
 
-Classes: none
+Classes: sd-grid
 
 This example uses only HTML and CSS.
 
 ```html
-<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" data-swatches="roles">
+<div class="sd-grid" style="--min: 6.25rem" data-swatches="roles">
   <div class="swatch"><div class="swatch-chip" style="background:var(--sd-canvas)"></div><div><p class="text-sm">canvas</p><p class="text-2xs text-fg-subtle">bg-canvas</p><p class="text-2xs text-fg-faint" data-value="--sd-canvas"></p></div></div>
   <div class="swatch"><div class="swatch-chip" style="background:var(--sd-surface)"></div><div><p class="text-sm">surface</p><p class="text-2xs text-fg-subtle">bg-surface</p><p class="text-2xs text-fg-faint" data-value="--sd-surface"></p></div></div>
   <div class="swatch"><div class="swatch-chip" style="background:var(--sd-raised)"></div><div><p class="text-sm">raised</p><p class="text-2xs text-fg-subtle">bg-raised</p><p class="text-2xs text-fg-faint" data-value="--sd-raised"></p></div></div>
@@ -697,13 +697,13 @@ Call init() from signal-design/js for data-sd-check-ignore.
 
 ```html
 <div class="sd-table-wrap" data-sd-check-ignore="color">
-  <table class="sd-table">
+  <table class="sd-table" data-stack="">
     <thead><tr><th>Role</th><th>Ink (default)</th><th>Graphite (spec)</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Canvas</th><td><span class="inline-block size-3 align-middle mr-2 border border-line" style="background:#000000"></span>#000000</td><td><span class="inline-block size-3 align-middle mr-2 border border-line" style="background:#0F0F0F"></span>#0F0F0F</td></tr>
-      <tr><th scope="row">Surface / raised</th><td>#0A0A0A / #191A1D</td><td>#0A0A0A / #151515</td></tr>
-      <tr><th scope="row">Text</th><td>#F1F3F7 · #D4D4D4 · #A3A3A3 · #737373</td><td>#E5E5E5 · #A3A3A3 · #6B6B6B</td></tr>
-      <tr><th scope="row">Lines</th><td>white 8% / 16% (alpha)</td><td>#2E2E2E / #3D3D3D (solid)</td></tr>
+      <tr><th scope="row">Canvas</th><td data-label="Ink"><span><span class="inline-block size-3 align-middle mr-2 border border-line" style="background:#000000"></span>#000000</span></td><td data-label="Graphite"><span><span class="inline-block size-3 align-middle mr-2 border border-line" style="background:#0F0F0F"></span>#0F0F0F</span></td></tr>
+      <tr><th scope="row">Surface / raised</th><td data-label="Ink"><span>#0A0A0A / #191A1D</span></td><td data-label="Graphite"><span>#0A0A0A / #151515</span></td></tr>
+      <tr><th scope="row">Text</th><td data-label="Ink"><span>#F1F3F7 · #D4D4D4 · #A3A3A3 · #737373</span></td><td data-label="Graphite"><span>#E5E5E5 · #A3A3A3 · #6B6B6B</span></td></tr>
+      <tr><th scope="row">Lines</th><td data-label="Ink"><span>white 8% / 16% (alpha)</span></td><td data-label="Graphite"><span>#2E2E2E / #3D3D3D (solid)</span></td></tr>
     </tbody>
   </table>
 </div>
@@ -765,7 +765,7 @@ This example uses only HTML and CSS.
 
 ```html
 <div class="sd-table-wrap">
-  <table class="sd-table">
+  <table class="sd-table" data-stack="">
     <thead><tr><th>Token</th><th class="sd-num">Size</th><th>Use</th><th>Sample</th></tr></thead>
     <tbody>
     <tr><td><code>text-2xs</code></td><td class="sd-num" data-type-px="2xs">14px</td><td class="text-fg-subtle">labels, status lines</td><td class="whitespace-nowrap" style="font-size:var(--text-2xs);line-height:1.2">Signal</td></tr>
@@ -4094,7 +4094,7 @@ Classes: sd-chart, sd-chart-bar, sd-chart-plot, sd-label
 Run the example script after the HTML is in place.
 
 ```html
-<div class="grid gap-8 lg:grid-cols-2">
+<div class="grid gap-8 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
   <figure class="sd-chart" style="--h: 220px" id="demo-line"><div class="sd-chart-bar"><span class="sd-label">type "line"</span></div><div class="sd-chart-plot"><canvas role="img" aria-label="Line chart"></canvas></div></figure>
   <figure class="sd-chart" style="--h: 220px" id="demo-bar"><div class="sd-chart-bar"><span class="sd-label">type "bar" · stacked</span></div><div class="sd-chart-plot"><canvas role="img" aria-label="Stacked bar chart"></canvas></div></figure>
   <figure class="sd-chart" style="--h: 220px" id="demo-hbar"><div class="sd-chart-bar"><span class="sd-label">type "hbar"</span></div><div class="sd-chart-plot"><canvas role="img" aria-label="Ranking"></canvas></div></figure>
@@ -4123,7 +4123,7 @@ Classes: sd-heatmap, sd-heatmap-key, sd-key, sd-label, sd-meter, sd-subtle, sd-u
 Run the example script after the HTML is in place.
 
 ```html
-<div class="grid gap-8 lg:grid-cols-2">
+<div class="grid gap-8 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
   <div class="grid gap-3">
     <p class="sd-label">sd-heatmap</p>
     <div class="sd-heatmap" style="--cols: 24" id="demo-heat"></div>
@@ -4176,7 +4176,6 @@ Run the example script after the HTML is in place.
 // One <i> per unit of value per series; the CSS stacks each stack from the bottom.
 const el = document.getElementById("sales-bars");
 const unit = 5; // thousands per pixel
-const wide = 12; // squares per row, sized to the column's slot
 const labels = ["Q1", "Q2", "Q3", "Q4"];
 const values = [
   [110, 141, 108, 134], // new user, thousands
@@ -4185,14 +4184,25 @@ const values = [
 const rows = (s, k) => Array.from({ length: Math.max(1, Math.round(k / unit)) },
   () => `<span class="sd-pixelbars-row">${`<i data-s="${s}"></i>`.repeat(wide)}</span>`).join("");
 el.style.setProperty("--rows", 40);
-el.innerHTML = `
-  <div class="sd-pixelbars-y" aria-hidden="true">${[0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200].map((k) => `<span style="--at: ${k / unit}">${k}k</span>`).join("")}</div>
-  <div class="sd-pixelbars-cols">${labels.map((m, i) => `
-    <div class="sd-pixelbars-col" data-label="${m}">
-      <span class="sd-pixelbars-stack">${rows(1, values[1][i])}${rows(2, values[0][i])}</span>
-    </div>`).join("")}</div>
-  <div class="sd-pixelbars-x" aria-hidden="true">${labels.map((m) => `<span>${m}</span>`).join("")}</div>
-  <span class="sd-pixelbars-readout" hidden></span>`;
+const style = getComputedStyle(el);
+const pitch = parseFloat(style.getPropertyValue("--px")) + parseFloat(style.getPropertyValue("--gap"));
+const axisAndGap = 50;
+const slotInset = 24;
+let wide = 0;
+new ResizeObserver(([{ contentRect }]) => {
+  const slot = (contentRect.width - axisAndGap) / labels.length;
+  const count = Math.max(1, Math.floor((slot - slotInset) / pitch));
+  if (count === wide) return;
+  wide = count;
+  el.innerHTML = `
+    <div class="sd-pixelbars-y" aria-hidden="true">${[0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200].map((k) => `<span style="--at: ${k / unit}">${k}k</span>`).join("")}</div>
+    <div class="sd-pixelbars-cols">${labels.map((m, i) => `
+      <div class="sd-pixelbars-col" data-label="${m}">
+        <span class="sd-pixelbars-stack">${rows(1, values[1][i])}${rows(2, values[0][i])}</span>
+      </div>`).join("")}</div>
+    <div class="sd-pixelbars-x" aria-hidden="true">${labels.map((m) => `<span>${m}</span>`).join("")}</div>
+    <span class="sd-pixelbars-readout" hidden></span>`;
+}).observe(el);
 ```
 
 ## Data / Pie
@@ -4261,7 +4271,7 @@ Classes: sd-plot, sd-plot-note, sd-plot-readout
 This example uses only HTML and CSS.
 
 ```html
-<div class="grid gap-6 lg:grid-cols-2">
+<div class="grid gap-6 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
   <div class="sd-plot" data-series="down" style="--h: 120px">
     <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
       <path class="grid" d="M0 25H600M0 50H600M0 75H600"></path>
@@ -4286,7 +4296,7 @@ Classes: sd-bars, sd-code, sd-code-head, sd-diff, sd-spark, sd-stat, sd-stat-lab
 Run the example script after the HTML is in place.
 
 ```html
-<div class="grid gap-6 sm:grid-cols-3 items-end">
+<div class="grid gap-6 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] items-end">
   <div class="sd-stat"><span class="sd-stat-value">260<small>ms</small></span><span class="sd-stat-label">Checkout p95</span><span class="sd-spark" data-values="410 380 395 340 320 300 290 270 260"></span></div>
   <div class="sd-stat"><span class="sd-stat-value">1.2k</span><span class="sd-stat-label">Messages today</span><span class="sd-spark" data-tone="success" data-values="3 5 4 8 6 9 12 10 14"></span></div>
   <div class="sd-bars" style="--h: 110px"><span style="--v:40" data-label="M"></span><span style="--v:65" data-label="T"></span><span style="--v:30" data-label="W"></span><span style="--v:80" data-label="T"></span><span style="--v:55" data-label="F" data-current=""></span></div>
@@ -4333,7 +4343,7 @@ This example uses only HTML and CSS.
 <p class="sd-subtle text-sm">preset "core": bandwidth (Mbps) over path health (RTT ms with a jitter band). Raw 10s data with a min/max envelope and a trend line, maintenance and missing-data ranges, a warning threshold, surge and drop events, value tags, live edge, effects.</p>
 </figure>
 
-<div class="grid gap-10 lg:grid-cols-2">
+<div class="grid gap-10 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
 <figure class="sd-chart" data-chart-theme="mono" style="--h: 320px" id="bandwidth">
   <div class="sd-chart-bar"><div><span class="sd-label sd-label-strong">Internet uplink · 7 days</span></div></div>
   <div class="sd-chart-plot"><canvas aria-label="Internet bandwidth, last 7 days" role="img"></canvas></div>
@@ -4351,14 +4361,14 @@ This example uses only HTML and CSS.
 
 createChart(canvas, { type }) · markers · stacked · sd-heatmap · sd-waffle + sd-key · sd-uptime · sd-meter
 
-Classes: sd-chart, sd-chart-bar, sd-chart-plot, sd-faint, sd-heatmap, sd-heatmap-key, sd-key, sd-label, sd-label-strong, sd-meter, sd-muted, sd-subtle, sd-waffle
+Classes: sd-chart, sd-chart-bar, sd-chart-plot, sd-faint, sd-grid, sd-heatmap, sd-heatmap-key, sd-key, sd-label, sd-label-strong, sd-meter, sd-muted, sd-subtle, sd-waffle
 
 This example uses only HTML and CSS.
 
 ```html
 <p class="sd-muted max-w-[46rem]">The same tokens drive every chart type: <code>createChart(canvas, { type })</code> for line, area, step, bar, ranking bars, histogram, and scatter, and CSS-only squares for heatmaps, part-of-whole, uptime, and meters. Series take colors 1–6 in order; in mono, lines also take a dash each.</p>
 
-<div class="grid gap-x-10 gap-y-12 lg:grid-cols-2">
+<div class="sd-grid gap-x-10 gap-y-12" style="--min: 16rem">
   <figure class="sd-chart" data-chart-theme="mono" style="--h: 300px" id="g-percentiles">
     <div class="sd-chart-bar"><div><span class="sd-label sd-label-strong">Response time</span></div><span class="sd-subtle text-sm">type "line" · p50 / p95 / p99 · SLO marker</span></div>
     <div class="sd-chart-plot"><canvas role="img" aria-label="Response time"></canvas></div>
@@ -4435,7 +4445,7 @@ Run the example script after the HTML is in place.
 ```html
 <p class="sd-muted max-w-[46rem]">When your app already has the points and wants a small, static line, draw an SVG and let <code>sd-plot</code> style it. No Chart.js, no axes, no live engine. <code>data-series</code> picks the same color as the matching chart series.</p>
 
-<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+<div class="grid gap-6 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
   <div class="sd-card">
     <div class="sd-card-head"><span>Core ↓ · last 10 minutes</span><span class="sd-subtle">Hover for the value</span></div>
     <div class="sd-card-body">
@@ -4582,7 +4592,7 @@ Classes: sd-label, sd-label-strong, sd-meta, sd-status, sd-timeline, sd-timeline
 This example uses only HTML and CSS.
 
 ```html
-<div class="grid gap-10 xl:grid-cols-2">
+<div class="grid gap-10 grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))]">
   <figure class="sd-timeline" aria-labelledby="timeline-eras-h">
     <div class="sd-timeline-head">
       <span class="sd-label sd-label-strong" id="timeline-eras-h">Platform eras</span>
@@ -5004,11 +5014,11 @@ Call init() from signal-design/js for data-sd-tip.
 
 ## Data / Lanes of slots
 
-sd-heatgrid-lanes of sd-heatgrid-stage groups · a lane is a name with its load, a pool with one square per slot, and what waits outside the limit · a square that is a button is never under 22px, so with its 2px gap every press area is 24px · data-sd-check-ignore="target" on a pool or queue tells signal-design check that its squares keep that size on a phone
+sd-heatgrid-lanes of sd-heatgrid-stage groups · a lane is a name with its load, a pool with one square per slot, and what waits outside the limit · interactive squares have a 44px touch target. Pools wrap to fit narrower lanes.
 
 Classes: sd-heatgrid, sd-heatgrid-entry, sd-heatgrid-head, sd-heatgrid-key, sd-heatgrid-lane, sd-heatgrid-lane-name, sd-heatgrid-lanes, sd-heatgrid-load, sd-heatgrid-pool, sd-heatgrid-queue, sd-heatgrid-set, sd-heatgrid-sets, sd-heatgrid-stage, sd-heatgrid-unit, sd-heatgrid-wait, sd-label, sd-label-strong, sd-meter
 
-Call init() from signal-design/js for data-sd-check-ignore.
+This example uses only HTML and CSS.
 
 ```html
 <figure class="sd-heatgrid" data-chart-theme="spectrum" aria-labelledby="heatgrid-lanes-h">
@@ -5026,31 +5036,31 @@ Call init() from signal-design/js for data-sd-check-ignore.
     <div class="sd-heatgrid-stage" role="group" aria-label="AI"><span>AI</span><div>
       <div class="sd-heatgrid-lane" data-tone="warning">
         <button class="sd-heatgrid-lane-name" type="button" aria-expanded="false"><b>Lumen pool</b><span class="sd-heatgrid-load"><b>9</b> / 12</span></button>
-        <div class="sd-heatgrid-pool" data-sd-check-ignore="target" style="--cols: 6" role="group" aria-label="Lumen pool: 9 of 12 sessions in use">
+        <div class="sd-heatgrid-pool" style="--cols: 6" role="group" aria-label="Lumen pool: 9 of 12 sessions in use">
           <span class="sd-heatgrid-set"><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.9" aria-label="a01 capture pipeline: thinking, 4 min"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.6" aria-label="a02 encoder settings: thinking, 9 min"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.4" aria-label="a03 stage layout: thinking, 2 min"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 1" aria-label="a04 room picker: thinking, 6 min"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.7" aria-label="a05 audio mix: thinking, 11 min"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.5" aria-label="a06 frame pacing: thinking, 3 min"></button></span>
           <span class="sd-heatgrid-set"><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.8" aria-label="b01 lint rules: thinking, 5 min"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.3" aria-label="b02 lint rules: thinking, 1 min"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.6" aria-label="b03 lint rules: thinking, 8 min"></button></span>
           <i data-slot="free"></i><i data-slot="free"></i><i data-slot="free"></i>
         </div>
-        <div class="sd-heatgrid-wait"><span><span data-tone="warning">2 waiting</span></span><div class="sd-heatgrid-queue" data-sd-check-ignore="target"><button class="sd-heatgrid-unit" type="button" data-status="waiting" aria-label="a07 hotkeys: waits for a quota window"></button><button class="sd-heatgrid-unit" type="button" data-status="waiting" aria-label="a08 reconnect: waits for a quota window"></button></div></div>
+        <div class="sd-heatgrid-wait"><span><span data-tone="warning">2 waiting</span></span><div class="sd-heatgrid-queue"><button class="sd-heatgrid-unit" type="button" data-status="waiting" aria-label="a07 hotkeys: waits for a quota window"></button><button class="sd-heatgrid-unit" type="button" data-status="waiting" aria-label="a08 reconnect: waits for a quota window"></button></div></div>
       </div>
     </div></div>
     <div class="sd-heatgrid-stage" role="group" aria-label="Owned"><span>Owned</span><div>
       <div class="sd-heatgrid-lane" data-tone="danger">
         <button class="sd-heatgrid-lane-name" type="button" aria-expanded="false"><b>heron</b><span class="sd-heatgrid-load"><b>3</b> / 3</span></button>
-        <div class="sd-heatgrid-pool" data-sd-check-ignore="target" style="--cols: 3" role="group" aria-label="heron: 3 of 3 slots in use">
+        <div class="sd-heatgrid-pool" style="--cols: 3" role="group" aria-label="heron: 3 of 3 slots in use">
           <button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.4" aria-label="a09 clippy on heron, 2 min"></button><i></i><i></i>
         </div>
-        <div class="sd-heatgrid-wait"><span><span data-tone="warning">1 waiting</span><span data-tone="danger">1 failed</span></span><div class="sd-heatgrid-queue" data-sd-check-ignore="target"><button class="sd-heatgrid-unit" type="button" data-status="failed" aria-label="a10 failed at fmt on heron"></button><button class="sd-heatgrid-unit" type="button" data-status="waiting" aria-label="a11 waits for a slot on heron"></button></div></div>
+        <div class="sd-heatgrid-wait"><span><span data-tone="warning">1 waiting</span><span data-tone="danger">1 failed</span></span><div class="sd-heatgrid-queue"><button class="sd-heatgrid-unit" type="button" data-status="failed" aria-label="a10 failed at fmt on heron"></button><button class="sd-heatgrid-unit" type="button" data-status="waiting" aria-label="a11 waits for a slot on heron"></button></div></div>
       </div>
       <div class="sd-heatgrid-lane">
         <button class="sd-heatgrid-lane-name" type="button" aria-expanded="false"><b>wren</b><span class="sd-heatgrid-load"><b>0</b> / 2</span></button>
-        <div class="sd-heatgrid-pool" data-sd-check-ignore="target" style="--cols: 2" role="group" aria-label="wren: 0 of 2 slots in use, closed now"><i data-slot="closed"></i><i data-slot="closed"></i></div>
+        <div class="sd-heatgrid-pool" style="--cols: 2" role="group" aria-label="wren: 0 of 2 slots in use, closed now"><i data-slot="closed"></i><i data-slot="closed"></i></div>
       </div>
     </div></div>
     <div class="sd-heatgrid-stage" role="group" aria-label="Landing"><span>Landing</span><div>
       <div class="sd-heatgrid-lane">
         <button class="sd-heatgrid-lane-name" type="button" aria-expanded="false"><b>Lander</b><span class="sd-heatgrid-load"><b>2</b> / 4</span></button>
-        <div class="sd-heatgrid-pool" data-sd-check-ignore="target" style="--cols: 4" role="group" aria-label="Lander: 2 of 4 changes in check">
+        <div class="sd-heatgrid-pool" style="--cols: 4" role="group" aria-label="Lander: 2 of 4 changes in check">
           <button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.5" aria-label="change of a12: in batch 412"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--v: 0.5" aria-label="change of b04: compile check"></button><i data-slot="free"></i><i data-slot="free"></i>
         </div>
       </div>
@@ -5069,7 +5079,7 @@ data-layout="strips" on the figure turns each lane into one row · data-color="s
 
 Classes: sd-heatgrid, sd-heatgrid-head, sd-heatgrid-lane, sd-heatgrid-lane-name, sd-heatgrid-lanes, sd-heatgrid-load, sd-heatgrid-pool, sd-heatgrid-set, sd-heatgrid-stage, sd-heatgrid-unit, sd-label, sd-label-strong
 
-Call init() from signal-design/js for data-sd-check-ignore.
+This example uses only HTML and CSS.
 
 ```html
 <figure class="sd-heatgrid" data-chart-theme="spectrum" data-layout="strips" data-color="set" aria-labelledby="heatgrid-strips-h">
@@ -5078,7 +5088,7 @@ Call init() from signal-design/js for data-sd-check-ignore.
     <div class="sd-heatgrid-stage" role="group" aria-label="AI"><span>AI</span><div>
       <div class="sd-heatgrid-lane">
         <button class="sd-heatgrid-lane-name" type="button" aria-expanded="false"><b>Lumen pool</b><span class="sd-heatgrid-load"><b>5</b> / 8</span></button>
-        <div class="sd-heatgrid-pool" data-sd-check-ignore="target" style="--cols: 8" role="group" aria-label="Lumen pool: 5 of 8 sessions in use">
+        <div class="sd-heatgrid-pool" style="--cols: 8" role="group" aria-label="Lumen pool: 5 of 8 sessions in use">
           <span class="sd-heatgrid-set"><button class="sd-heatgrid-unit" type="button" data-status="running" style="--hue: var(--sd-chart-1); --v: 0.9" aria-label="a01: thinking. parley · video rooms rewrite"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--hue: var(--sd-chart-1); --v: 0.6" aria-label="a02: thinking. parley · video rooms rewrite"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--hue: var(--sd-chart-1); --v: 0.7" aria-label="a03: thinking. parley · video rooms rewrite"></button></span>
           <span class="sd-heatgrid-set"><button class="sd-heatgrid-unit" type="button" data-status="running" style="--hue: var(--sd-chart-2); --v: 0.8" aria-label="b01: thinking. courier · lint rules"></button><button class="sd-heatgrid-unit" type="button" data-status="running" style="--hue: var(--sd-chart-2); --v: 0.5" aria-label="b02: thinking. courier · lint rules"></button></span>
           <i data-slot="free"></i><i data-slot="free"></i><i data-slot="free"></i>
@@ -5088,7 +5098,7 @@ Call init() from signal-design/js for data-sd-check-ignore.
     <div class="sd-heatgrid-stage" role="group" aria-label="Owned"><span>Owned</span><div>
       <div class="sd-heatgrid-lane">
         <button class="sd-heatgrid-lane-name" type="button" aria-expanded="false"><b>heron</b><span class="sd-heatgrid-load"><b>2</b> / 3</span></button>
-        <div class="sd-heatgrid-pool" data-sd-check-ignore="target" style="--cols: 3" role="group" aria-label="heron: 2 of 3 slots in use">
+        <div class="sd-heatgrid-pool" style="--cols: 3" role="group" aria-label="heron: 2 of 3 slots in use">
           <span class="sd-heatgrid-set"><button class="sd-heatgrid-unit" type="button" data-status="running" style="--hue: var(--sd-chart-1); --v: 0.4" aria-label="a04: clippy on heron. parley · video rooms rewrite"></button></span>
           <span class="sd-heatgrid-set"><button class="sd-heatgrid-unit" type="button" data-status="failed" style="--hue: var(--sd-chart-2)" aria-label="b03: failed at fmt on heron. courier · lint rules"></button></span>
           <i data-slot="free"></i>
@@ -5237,20 +5247,22 @@ This example uses only HTML and CSS.
 
 sd-matrix: a rule table with one answer per cell · data-tone on a cell washes it in that tone · a cell without one is empty ground
 
-Classes: sd-matrix, sd-sr-only
+Classes: sd-matrix, sd-sr-only, sd-table-wrap
 
 This example uses only HTML and CSS.
 
 ```html
-<table class="sd-matrix">
-  <caption class="sd-sr-only">Where a repo's code may go, by class</caption>
-  <thead><tr><td></td><th scope="col">Home</th><th scope="col">Outside services the repo names</th><th scope="col">Any outside service</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">public</th><td data-tone="success">Source</td><td data-tone="success">Source</td><td data-tone="success">Source</td></tr>
-    <tr><th scope="row">private</th><td data-tone="success">Source</td><td data-tone="success">Source</td><td>Nothing</td></tr>
-    <tr><th scope="row">sealed</th><td data-tone="success">Source</td><td>Nothing</td><td>Nothing</td></tr>
-  </tbody>
-</table>
+<div class="sd-table-wrap">
+  <table class="sd-matrix">
+    <caption class="sd-sr-only">Where a repo's code may go, by class</caption>
+    <thead><tr><td></td><th scope="col">Home</th><th scope="col">Outside services the repo names</th><th scope="col">Any outside service</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">public</th><td data-tone="success">Source</td><td data-tone="success">Source</td><td data-tone="success">Source</td></tr>
+      <tr><th scope="row">private</th><td data-tone="success">Source</td><td data-tone="success">Source</td><td>Nothing</td></tr>
+      <tr><th scope="row">sealed</th><td data-tone="success">Source</td><td>Nothing</td><td>Nothing</td></tr>
+    </tbody>
+  </table>
+</div>
 ```
 
 ## Data / Status bar in cells
@@ -5264,8 +5276,8 @@ This example uses only HTML and CSS.
 ```html
 <footer class="sd-statusbar" data-cells="" aria-label="Fleet status">
   <a class="sd-statusbar-cell" href="#hosts-tiles"><span class="sd-spark" aria-hidden="true" data-tone="accent" data-values="4 6 5 9 14 12 8 7 10 13 12 11"></span><b>22 queued</b><span data-extra="">10 running</span></a>
-  <a class="sd-statusbar-cell" href="#hosts-tiles" data-hide="26"><span class="sd-bars" aria-hidden="true"><span style="--v: 47"></span><span style="--v: 91" data-tone="warning"></span><span style="--v: 18"></span><span style="--v: 35" data-tone="danger"></span></span><span data-tone="danger">finch 81°C</span></a>
-  <a class="sd-statusbar-cell" href="#hosts-changes" data-grow="" data-hide="26"><span class="sd-shares" role="img" aria-label="Last 24 hours: working 52%, resting 31%, held 17%"><i style="--v: 52%"></i><i style="--v: 31%" data-tone="success"></i><i style="--v: 17%" data-quiet=""></i></span><b>31% resting</b></a>
+  <a class="sd-statusbar-cell" href="#hosts-tiles" data-hide="44"><span class="sd-bars" aria-hidden="true"><span style="--v: 47"></span><span style="--v: 91" data-tone="warning"></span><span style="--v: 18"></span><span style="--v: 35" data-tone="danger"></span></span><span data-tone="danger">finch 81°C</span></a>
+  <a class="sd-statusbar-cell" href="#hosts-changes" data-grow="" data-hide="44"><span class="sd-shares" role="img" aria-label="Last 24 hours: working 52%, resting 31%, held 17%"><i style="--v: 52%"></i><i style="--v: 31%" data-tone="success"></i><i style="--v: 17%" data-quiet=""></i></span><b>31% resting</b></a>
   <div class="sd-statusbar-cell sd-statusbar-icons">
     <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" aria-label="3 wait on you"><span class="sd-statusbar-glyph" data-tone="pending"><svg class="sd-icon" data-icon="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M7 15.7L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 15.7Q17 17 15.7 17L8.3 17Q7 17 7 15.7Z" fill="currentColor" fill-opacity="0.16" stroke="none"></path><path d="M7 17L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 17M4.5 17L19.5 17M10.5 17L10.5 18.36Q10.5 19.5 11.64 19.5L12.36 19.5Q13.5 19.5 13.5 18.36L13.5 17M12 4.5L12 6" vector-effect="non-scaling-stroke"></path></svg></span></button>
     <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" aria-label="One batch failed"><span class="sd-statusbar-glyph" data-tone="warning" data-alert=""><svg class="sd-icon" data-icon="publish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15L12 4M8 8L11.08 4.92Q12 4 12.92 4.92L16 8M4 14L4 18.7Q4 20 5.3 20L18.7 20Q20 20 20 18.7L20 14" vector-effect="non-scaling-stroke"></path></svg></span></button>
@@ -5568,7 +5580,7 @@ Classes: sd-actions, sd-btn, sd-btn-sm, sd-globe, sd-label, sd-muted
 Call init() from signal-design/js for data-sd-globe · data-sd-globe-view · data-sd-globe-zoom. Run the example script after the HTML is in place.
 
 ```html
-<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
+<div class="grid items-start gap-6 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
   <figure class="m-0">
     <canvas class="sd-globe" id="globe-routes-canvas" data-sd-globe="" data-sd-globe-view="25,10,1" aria-label="Network routes globe"></canvas>
     <figcaption class="sd-actions">
@@ -6511,7 +6523,7 @@ Classes: sd-avatar, sd-avatar-sm, sd-avatar-stack, sd-btn, sd-btn-link, sd-btn-s
 This example uses only HTML and CSS.
 
 ```html
-<div class="grid gap-4 sm:grid-cols-2 items-start">
+<div class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] items-start">
   <div class="border border-line py-2" style="background: var(--sd-surface)">
   <article class="sd-message" style="--who: var(--sd-extra)">
     <time class="sd-message-time" datetime="12:25">12:25 PM</time>
@@ -6554,7 +6566,7 @@ Classes: sd-icon, sd-icon-tone, sd-message, sd-message-author, sd-message-body, 
 This example uses only HTML and CSS.
 
 ```html
-<div class="grid gap-4 sm:grid-cols-2 items-start">
+<div class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] items-start">
   <div class="border border-line py-2" style="background: var(--sd-surface)">
   <article class="sd-message" style="--who: var(--sd-extra)">
     <time class="sd-message-time" datetime="13:10">01:10 PM</time>
@@ -6665,14 +6677,14 @@ This example uses only HTML and CSS.
 
 ## App shell / The full shell
 
-You are in it: this page runs in the Signal App Shell (rail, sidebar panels, fading crumb and action bars with ladder bridges, the inset content box with ornaments and border glow, square rain, the Code views panel, status bar with FPS). shell.html shows it as a work queue.
+The container manager uses a rail and a live status bar. On phones, open the menu to switch between Containers and Stats.
 
 Classes: sd-btn, sd-btn-primary
 
 This example uses only HTML and CSS.
 
 ```html
-<div><a class="sd-btn sd-btn-primary" href="./shell.html">Open the Signal App Shell</a></div>
+<div><a class="sd-btn sd-btn-primary" href="./shell.html">Open app shell</a></div>
 ```
 
 ## App shell / Title bar and header bar
@@ -6746,7 +6758,7 @@ Call init() from signal-design/js for data-sd-tip.
       <button class="sd-rail-item" aria-label="Settings" data-sd-tip="Settings" data-sd-tip-side="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><rect x="14" y="5" width="4" height="4"></rect><rect x="6" y="15" width="4" height="4"></rect></svg></button>
     </div>
   </nav>
-  <div class="flex-1 p-6 sd-subtle text-sm" style="background: var(--sd-shell-bg)"><p>The rail scrolls when it fills; tiles keep a 48px square and a 12px gap, so a corner count never covers the tile above it or its ring.</p><p class="mt-4"><button class="sd-btn" type="button" data-rail-nudge="">New message in Operations</button></p></div>
+  <div class="min-w-0 flex-1 p-3 sm:p-6 sd-subtle text-sm" style="background: var(--sd-shell-bg)"><p>The rail scrolls when it fills; tiles keep a 48px square and a 12px gap, so a corner count never covers the tile above it or its ring.</p><p class="mt-4"><button class="sd-btn max-w-full whitespace-normal" type="button" data-rail-nudge="">New message in Operations</button></p></div>
 </div>
 ```
 
@@ -7213,7 +7225,7 @@ Classes: none
 Call init() from signal-design/js for data-sd-ornaments.
 
 ```html
-<div class="grid gap-4 sm:grid-cols-[6rem_18rem]">
+<div class="grid gap-4 grid-cols-[6rem_minmax(0,18rem)]">
   <div class="h-64 bg-surface border border-line-strong" data-sd-ornaments="bottom" data-sd-ornaments-size="200"></div>
   <div class="h-64 bg-surface border border-line-strong" data-sd-ornaments="bottom" data-sd-ornaments-size="200"></div>
 </div>
@@ -8552,7 +8564,7 @@ setTheme("paper");                        // ink | graphite | paper | auto</code
       </div>
 
 <div class="sd-table-wrap">
-  <table class="sd-table">
+  <table class="sd-table" data-stack="">
     <thead><tr><th>Attribute</th><th>Does</th></tr></thead>
     <tbody>
       <tr><td><code>data-sd-open="id"</code> · <code>data-sd-close</code></td><td>Opens a dialog as modal; closes the nearest dialog. Escape and a backdrop click close it unless <code>data-sd-static</code> (<code>data-sd-static="escape"</code> or <code>"backdrop"</code> switches off only that one).</td></tr>
@@ -8609,14 +8621,14 @@ Call init() from signal-design/js for data-sd-seg · data-sd-toggle · data-sd-r
 <div class="sd-expand" id="owned-details"><div><p class="sd-note">Shown because the page set <code>data-open</code> on this panel and <code>aria-expanded="true"</code> on its button.</p></div></div>
 
 <div class="sd-table-wrap">
-  <table class="sd-table">
+  <table class="sd-table" data-stack="">
     <thead><tr><th>Piece</th><th>Render</th><th>Leave out</th></tr></thead>
     <tbody>
-      <tr><td><code>sd-seg</code></td><td><code>aria-pressed</code></td><td><code>data-sd-seg</code></td></tr>
-      <tr><td><code>sd-expand</code></td><td><code>data-open</code>, <code>aria-expanded</code></td><td><code>data-sd-toggle</code></td></tr>
-      <tr><td><code>sd-reactions</code></td><td><code>aria-pressed</code>, the count</td><td><code>data-sd-reaction</code></td></tr>
-      <tr><td><code>sd-shell</code></td><td><code>data-sidebar</code>, <code>data-aside</code>, <code>data-drawer</code>, <code>--shell-sidebar</code></td><td><code>data-sd-shell</code>, <code>data-sd-section</code></td></tr>
-      <tr><td><code>dialog.sd-dialog</code></td><td><code>showModal()</code>, <code>close()</code></td><td><code>data-sd-open</code>, <code>data-sd-close</code></td></tr>
+      <tr><td><code>sd-seg</code></td><td data-label="Render"><span><code>aria-pressed</code></span></td><td data-label="Leave out"><span><code>data-sd-seg</code></span></td></tr>
+      <tr><td><code>sd-expand</code></td><td data-label="Render"><span><code>data-open</code>, <code>aria-expanded</code></span></td><td data-label="Leave out"><span><code>data-sd-toggle</code></span></td></tr>
+      <tr><td><code>sd-reactions</code></td><td data-label="Render"><span><code>aria-pressed</code>, the count</span></td><td data-label="Leave out"><span><code>data-sd-reaction</code></span></td></tr>
+      <tr><td><code>sd-shell</code></td><td data-label="Render"><span><code>data-sidebar</code>, <code>data-aside</code>, <code>data-drawer</code>, <code>--shell-sidebar</code></span></td><td data-label="Leave out"><span><code>data-sd-shell</code>, <code>data-sd-section</code></span></td></tr>
+      <tr><td><code>dialog.sd-dialog</code></td><td data-label="Render"><span><code>showModal()</code>, <code>close()</code></span></td><td data-label="Leave out"><span><code>data-sd-open</code>, <code>data-sd-close</code></span></td></tr>
     </tbody>
   </table>
 </div>
