@@ -37,6 +37,7 @@
 @import "./components/depth.css";
 @import "./components/radius.css";
 @import "./components/charts.css";
+@import "./components/sales-trend.css";
 @import "./components/timeline.css";
 @import "./components/schedule.css";
 @import "./components/flow.css";

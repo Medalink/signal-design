@@ -1,0 +1,4 @@
+order: 667
+row: Data
+
+`mountSalesTrend(root, options)` (stacked user and cost totals, filled revenue and ROI lines, and a data table for each range)

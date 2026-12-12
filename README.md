@@ -1835,17 +1835,59 @@ The parts a document editor is built from, in CSS and as React components:
 
 ## Charts
 
-Two ways to chart, with one set of colors:
+Choose a chart by the data you have.
 
 | Use | When |
 |---|---|
 | `sd-plot` | Your app has the points and wants a small static line or a sparkline. CSS only, no JS. |
+| `mountSalesTrend` | Compare users, revenue, costs and ROI by period. Included in `signal-design/js`. |
 | `createChart` | Time axes, units, several series, bands, tooltips, live data. Needs Chart.js. |
 
-Both read the `--sd-chart-*` tokens and follow `data-chart-theme` (`mono` or
+All three read the `--sd-chart-*` tokens and follow `data-chart-theme` (`mono` or
 `spectrum`), set on the element or any element above it, so a sparkline in a
 table matches the full chart above it. See `showcase/lib-charts.html`, and
 `showcase/charts.html` for charts in an app screen.
+
+### Sales trend
+
+[Sales trend](https://medalink.github.io/signal-design/lib-charts.html#charts-sales-trend)
+shows new and existing users as stacked columns with totals. Switch to
+Revenue to compare the filled line with the dashed cost line, Costs to see
+acquisition and operations, or ROI to see returns above and below break-even.
+Select a period to pin its breakdown. Open **View data** for full numbers.
+
+```html
+<figure class="sd-chart" id="sales" aria-label="Sales trend"></figure>
+```
+
+```js
+import { mountSalesTrend } from "signal-design/js";
+
+const sales = mountSalesTrend(document.querySelector("#sales"), {
+  locale: "en-US",
+  currency: "USD",
+  ranges: [
+    {
+      label: "Quarterly",
+      periods: [
+        { label: "Q1", newUsers: 110000, existingUsers: 36000, revenue: 420000, acquisitionCost: 140000, operatingCost: 210000 },
+        { label: "Q2", newUsers: 141000, existingUsers: 52000, revenue: 616000, acquisitionCost: 176000, operatingCost: 264000 },
+      ],
+    },
+  ],
+});
+```
+
+Supply full counts and nonnegative amounts in a single currency (USD by
+default). A second range adds a selector. Each range sums the supplied counts
+and amounts. Net return is revenue minus acquisition and operating costs.
+ROI divides net return by total costs, margin divides it by revenue, and cost
+per new user divides acquisition spending by new users. The chart calculates
+these ratios from the totals and shows a dash when the divisor is zero.
+
+Use the arrow keys, Home or End to inspect periods, Enter or Space to pin
+one, and Escape to clear the selection. Call `sales.destroy()` to remove
+the chart. It needs neither Chart.js nor `init()`.
 
 ### Small plots: `sd-plot`
 

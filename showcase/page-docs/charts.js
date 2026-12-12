@@ -1,6 +1,7 @@
 /** The doc sections of lib-charts.html: see page-docs/index.js. */
 export default {
   when: [
+    "Use <code>mountSalesTrend</code> to compare new and existing users, revenue, costs and return on investment across periods.",
     "A handful of points with no axes: <code>sd-plot</code> styles an SVG line you draw yourself, and <code>sd-spark</code> draws a sparkline from <code>data-values</code>.",
     "Bandwidth, latency, and other series over time: <code>createChart</code> adds time axes, units, bands, thresholds, and live appends on Chart.js.",
     "Counts of states over a grid or a whole split into parts: heatmaps, waffles, uptime strips, and meters are CSS only.",
@@ -14,10 +15,12 @@ export default {
   ],
   install: {
     cmd: "pnpm add chart.js@^4.5",
-    note: "Only <code>createChart</code> needs it; import from <code>signal-design/charts</code>. The CSS charts need no library.",
+    note: "Only <code>createChart</code> needs Chart.js. Import <code>mountSalesTrend</code> from <code>signal-design/js</code> and call it directly.",
   },
   usage: "&lt;figure class=\"sd-chart\" style=\"--h: 220px\" id=\"latency\"&gt;\n  &lt;div class=\"sd-chart-bar\"&gt;&lt;span class=\"sd-label\"&gt;Response time&lt;/span&gt;&lt;/div&gt;\n  &lt;div class=\"sd-chart-plot\"&gt;&lt;canvas role=\"img\" aria-label=\"Response time, p50 and p95\"&gt;&lt;/canvas&gt;&lt;/div&gt;\n&lt;/figure&gt;\n\nimport { createChart } from \"signal-design/charts\";\ncreateChart(document.querySelector(\"#latency canvas\"), {\n  type: \"line\",\n  labels: [\"Mon\", \"Tue\", \"Wed\"],\n  unit: \" ms\",\n  series: [{ label: \"p50\", data: [82, 80, 91] }, { label: \"p95\", data: [190, 210, 260] }],\n  markers: [{ axis: \"y\", value: 250, label: \"SLO\", tone: \"warning\" }],\n});\n\n&lt;div class=\"sd-uptime\"&gt;&lt;i data-state=\"ok\"&gt;&lt;/i&gt;&lt;i data-state=\"degraded\"&gt;&lt;/i&gt;&lt;i data-state=\"down\"&gt;&lt;/i&gt;&lt;/div&gt;",
   api: [
+    { name: "mountSalesTrend(root, options)", type: "function", desc: "Pass <code>ranges</code> with a label and an array of <code>periods</code> each. Set <code>locale</code> and <code>currency</code> for formatting. Currency defaults to USD. Call <code>destroy()</code> on the result to remove the chart." },
+    { name: "SalesPeriod", type: "type", desc: "Supply a <code>label</code>, <code>newUsers</code>, <code>existingUsers</code>, <code>revenue</code>, <code>acquisitionCost</code> and <code>operatingCost</code>. Use whole counts and amounts in the same currency. Range ROI uses total net return divided by total costs." },
     { name: "createChart(canvas, options)", type: "function", desc: "Draws a chart on Chart.js; with <code>type</code> it is a basic chart, with <code>preset</code> a time series." },
     { name: "createChart({ type })", type: "function", desc: "<code>line</code>, <code>area</code>, <code>step</code>, <code>bar</code>, <code>hbar</code>, <code>histogram</code>, or <code>scatter</code>, with <code>stacked</code> and <code>markers</code>." },
     { name: "createChart({ preset })", type: "function", desc: "<code>core</code>, <code>bandwidth</code>, or <code>latency</code>: the time series layouts, with <code>live</code> and <code>bucketSeconds</code>." },
@@ -40,7 +43,14 @@ export default {
     { name: "sd-meter", type: "class", desc: "A value bar from <code>--value</code> with <code>--target</code>, <code>--warn</code>, and <code>--crit</code> ticks, all from 0 to 100; <code>data-over</code> turns it critical." },
     { name: "sd-diff", type: "class", desc: "A diff in a <code>pre</code>; <code>data-line</code> on each <code>span</code> is <code>+</code>, <code>-</code>, or <code>@</code>." },
   ],
+  keyboard: [
+    ["Left / Right", "Move between periods in Sales trend."],
+    ["Home / End", "Move to the first or last period."],
+    ["Enter / Space", "Pin the focused period or return to the range totals."],
+    ["Escape", "Clear the pinned period."],
+  ],
   a11y: [
+    "In Sales trend, hover or focus a period to inspect it. Tap or click to pin it. View data lists the full amounts and how each ratio is calculated. A dash marks a ratio with a zero denominator.",
     "Give every chart canvas <code>role=\"img\"</code> and an <code>aria-label</code> that says what it shows; the canvas itself is not readable.",
     "An <code>sd-plot</code> SVG is <code>aria-hidden</code>: label its container, and put the numbers in text or the readout.",
     "Do not read a value from color alone: the mono theme tells series apart by grey and dash, tooltips and legends carry the numbers, and an uptime or meter state sits beside text such as \"97% · over\".",
@@ -54,6 +64,7 @@ export default {
     "The CSS charts (heatmap, waffle, uptime, meter) have no transitions: a hover draws a 1px outline at once.",
   ],
   responsive: [
+    "Sales trend stacks its controls and totals in narrow containers. Long series scroll within the plot so every period keeps its label.",
     "Charts fill their container: the plot is <code>--h</code> tall (320px by default) and the canvas follows its box.",
     "At 40rem and below, the plot is capped at 300px, and the scale buttons tighten so five fit on a 360px screen.",
     "At 40rem and below, <code>data-readout=\"stack\"</code> on an <code>sd-plot</code> puts the readout in a strip above the line instead of over it.",

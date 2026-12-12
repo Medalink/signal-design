@@ -1050,7 +1050,7 @@ async function checkPage(page, where, name, pageName, url, width, theme) {
     })();
     if (again.peak !== day.peak || again.summary.replace(/ at .*?(Average)/, "$1") !== day.summary.replace(/ at .*?(Average)/, "$1")) fail(where, "24h shows different numbers the second time");
     // Table: a header sorts from the keyboard.
-    await page.locator('#table th[data-sort="name"]').focus();
+    await page.locator('#table th[data-sort="name"] > button').focus();
     await page.keyboard.press("Enter");
     const names = await page.evaluate(() => [...document.querySelectorAll("#table tbody tr td:first-child")].map((td) => td.firstChild.textContent));
     if (names.join() !== [...names].sort().join()) fail(where, `table did not sort by name from the keyboard: ${names.join()}`);

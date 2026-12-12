@@ -64,6 +64,12 @@ export type LabelKey =
   | "json.expand"
   | "json.collapse"
   | "json.copy"
+  | "sales.users" | "sales.revenue" | "sales.costs" | "sales.roi"
+  | "sales.newUsers" | "sales.existingUsers" | "sales.acquisitionCost" | "sales.operatingCost"
+  | "sales.costPerUser" | "sales.net" | "sales.margin" | "sales.period"
+  | "sales.total" | "sales.metric" | "sales.range" | "sales.viewData"
+  | "sales.empty" | "sales.usersTitle" | "sales.revenueTitle" | "sales.costsTitle"
+  | "sales.roiTitle" | "sales.revenueFormula" | "sales.costsFormula" | "sales.roiFormula"
   | `stream.${AlertKind}.${"label" | "detail"}`;
 /** A string with `{name}` placeholders, or a function of the values (for plurals). */
 export type LabelValue = string | ((vars: Record<string, string | number>) => string);
@@ -294,6 +300,21 @@ export interface PieMount {
 }
 /** Draw a rounded-slice pie with a linked legend into `root`. Slices take the series slot of their place in the list. */
 export function mountPie(root: HTMLElement, slices: PieSlice[]): PieMount;
+
+export interface SalesPeriod {
+  label: string;
+  newUsers: number;
+  existingUsers: number;
+  revenue: number;
+  acquisitionCost: number;
+  operatingCost: number;
+}
+export interface SalesTrendOptions {
+  ranges: readonly { label: string; periods: readonly SalesPeriod[] }[];
+  currency?: string;
+  locale?: string;
+}
+export function mountSalesTrend(root: HTMLElement, options: SalesTrendOptions): { destroy(): void };
 
 /* Network of weights */
 export interface NetOptions {

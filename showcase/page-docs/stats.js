@@ -34,6 +34,10 @@ export default {
     "Rows and headers change tone in 120ms. Reversing the order turns the arrow in 200ms. The rows update immediately.",
     "Reduced motion shows the new order and arrow together.",
   ],
+  responsive: [
+    "Use a container grid to fit two stats per row on a phone and four when there is room. Keep the value, its label and its action together.",
+    "Keep wide tables in <code>sd-table-wrap</code> so columns scroll within the panel. For records that read well one at a time, use <code>data-stack</code> and give each cell a <code>data-label</code>.",
+  ],
   related: [
     "charts",
     "rows",

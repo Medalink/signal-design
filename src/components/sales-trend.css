@@ -1,0 +1,333 @@
+@layer components {
+  .sd-sales-trend {
+    --sales-secondary: color-mix(in srgb, var(--sd-fg) 50%, var(--sd-tone-1));
+    container: sales / inline-size;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sd-space-item);
+    font-variant-numeric: tabular-nums;
+  }
+  .sd-sales-trend:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *) {
+    --sales-secondary: var(--sd-chart-2);
+  }
+  .sd-sales-bar,
+  .sd-sales-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    min-width: 0;
+  }
+  .sd-sales-bar .sd-nav {
+    flex-wrap: wrap;
+    gap: 4px clamp(12px, 3cqi, 24px);
+    overflow: visible;
+  }
+  .sd-sales-bar .sd-nav > button {
+    min-inline-size: var(--sd-touch);
+    justify-content: center;
+    min-block-size: var(--sd-touch);
+  }
+  .sd-sales-view {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sd-sales-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 42%);
+    align-items: center;
+    gap: 12px;
+  }
+  .sd-sales-total {
+    justify-content: flex-start;
+    align-items: baseline;
+    gap: 2px 10px;
+    overflow-wrap: anywhere;
+    font-size: var(--text-2xs);
+    color: var(--sd-fg-muted);
+  }
+  .sd-sales-total b {
+    font-size: var(--text-3xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    line-height: var(--text-3xl--line-height);
+    color: var(--sd-fg);
+  }
+  .sd-sales-key {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    overflow-wrap: anywhere;
+    margin: 0;
+    font-size: var(--text-2xs);
+    color: var(--sd-fg-muted);
+  }
+  .sd-sales-key dt,
+  [data-metric="revenue"] .sd-sales-total span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .sd-sales-key dt::before,
+  [data-metric="revenue"] .sd-sales-total span::before {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    background: var(--sd-chart-1);
+  }
+  .sd-sales-key > div + div dt::before {
+    background: var(--sales-secondary);
+  }
+  .sd-sales-key dd {
+    margin: 2px 0 0;
+    margin-inline-start: 16px;
+    color: var(--sd-fg);
+    font-weight: 500;
+  }
+  [data-metric="revenue"] .sd-sales-total span::before,
+  [data-metric="revenue"] .sd-sales-key dt::before {
+    width: 14px;
+    height: 2px;
+  }
+  [data-metric="revenue"] .sd-sales-key dt::before {
+    background: none;
+    border-block-start: 2px dashed var(--sales-secondary);
+  }
+  [data-metric="revenue"] .sd-sales-key > div:first-child dd {
+    margin-inline-start: 21px;
+  }
+  [data-metric="roi"] .sd-sales-key dt::before,
+  [data-metric="revenue"] .sd-sales-key > div + div dt::before {
+    display: none;
+  }
+  [data-metric="roi"] .sd-sales-key dd,
+  [data-metric="revenue"] .sd-sales-key > div + div dd {
+    margin-inline-start: 0;
+  }
+  .sd-sales-scroll {
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  .sd-sales-plot {
+    --plot-height: calc(clamp(11rem, 34cqi, 16rem) + var(--sd-space-item) - var(--plot-foot));
+    --plot-head: 2rem;
+    --plot-foot: var(--sd-space-item);
+    position: relative;
+    display: grid;
+    grid-auto-columns: 1fr;
+    min-inline-size: max-content;
+    grid-auto-flow: column;
+    isolation: isolate;
+  }
+  .sd-sales-plot:has([data-below]) {
+    --plot-foot: 2rem;
+  }
+  .sd-sales-grid {
+    position: absolute;
+    inset: var(--plot-head) 0 auto;
+    height: var(--plot-height);
+    background-image: linear-gradient(to top, var(--sd-chart-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--sd-chart-grid) 1px, transparent 1px);
+    background-size: 100% 25%, 100% 100%;
+    pointer-events: none;
+  }
+  .sd-sales-grid svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .sd-sales-grid:dir(rtl) svg {
+    transform: scaleX(-1);
+  }
+  .sd-sales-grid polygon {
+    fill: color-mix(in srgb, var(--sd-chart-1) 12%, transparent);
+  }
+  .sd-sales-grid polyline {
+    fill: none;
+    stroke: var(--sd-chart-1);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .sd-sales-grid polyline[data-secondary] {
+    stroke: var(--sales-secondary);
+    stroke-dasharray: 5 4;
+  }
+  .sd-sales-zero {
+    position: absolute;
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transform: translateY(50%);
+    font-size: var(--text-3xs);
+    color: var(--sd-chart-tick);
+  }
+  .sd-sales-zero::after {
+    content: "";
+    flex: 1;
+    border-top: 1px dashed var(--sd-chart-tick);
+  }
+  .sd-sales-period {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-inline-size: 3rem;
+    padding: var(--plot-head) 0 4px;
+    background: none;
+    border: 0;
+    color: var(--sd-fg);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-2xs);
+  }
+  .sd-sales-period::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
+  }
+  .sd-sales-period[data-current]::before {
+    background: var(--sd-line-faint);
+  }
+  .sd-sales-period[aria-pressed="true"]::before {
+    background: var(--sd-control-selected);
+  }
+  .sd-sales-period:focus-visible {
+    outline-offset: -2px;
+  }
+  .sd-sales-track {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    width: 100%;
+    height: var(--plot-height);
+  }
+  .sd-sales-column {
+    position: absolute;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    width: 67%;
+  }
+  .sd-sales-column > i {
+    background: var(--sd-chart-1);
+  }
+  .sd-sales-column > i + i,
+  .sd-sales-point[data-secondary] {
+    background: var(--sales-secondary);
+  }
+  .sd-sales-point {
+    position: absolute;
+    height: 8px;
+    width: 8px;
+    background: var(--sd-chart-1);
+    transform: translateY(50%);
+  }
+  .sd-sales-value {
+    position: relative;
+    font-weight: 500;
+    margin-bottom: 8px;
+    white-space: nowrap;
+  }
+  .sd-sales-value[data-below] {
+    margin-bottom: -8px;
+    transform: translateY(100%);
+  }
+  .sd-sales-tick {
+    margin-top: var(--plot-foot);
+    color: var(--sd-fg-muted);
+    white-space: nowrap;
+  }
+  .sd-sales-value,
+  .sd-sales-tick {
+    padding-inline: 3px;
+  }
+  .sd-sales-period:is([aria-pressed="true"], [data-current]) .sd-sales-tick {
+    color: var(--sd-fg);
+  }
+  .sd-sales-data > summary {
+    width: fit-content;
+    min-height: var(--sd-touch);
+    padding-block: 8px;
+    color: var(--sd-fg-muted);
+    font-size: var(--text-2xs);
+    font-weight: 500;
+    cursor: pointer;
+    transition: color var(--sd-motion-fast) var(--ease-out);
+  }
+  .sd-sales-data[open] > summary {
+    color: var(--sd-fg);
+  }
+  .sd-sales-data p {
+    margin: 0 0 8px;
+  }
+  .sd-sales-data tbody tr:last-child :is(td, th) {
+    font-weight: 600;
+    color: var(--sd-fg);
+  }
+  @media (hover: hover) {
+    .sd-sales-data > summary:hover {
+      color: var(--sd-fg);
+    }
+  }
+  @container sales (max-width: 34rem) {
+    .sd-sales-bar .sd-nav,
+    .sd-sales-bar .sd-seg {
+      flex-basis: 100%;
+    }
+    .sd-sales-bar .sd-nav {
+      justify-content: space-between;
+      gap: 0 8px;
+    }
+    .sd-sales-summary {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sd-sales-data[open] > div {
+      padding-inline-start: 0;
+    }
+    @media (width > 40rem) {
+      .sd-sales-data :is(td, th) {
+        white-space: normal;
+        padding-inline: 4px;
+        overflow-wrap: normal;
+      }
+      .sd-sales-data td.sd-num {
+        white-space: nowrap;
+      }
+    }
+  }
+  @container sales (max-width: 23rem) or (34rem < width < 42rem) {
+    .sd-sales-total {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sd-sales-column, .sd-sales-grid svg {
+      transition: opacity var(--sd-motion-enter) var(--sd-ease-enter);
+      @starting-style {
+        opacity: 0.65;
+      }
+    }
+  }
+  @media (forced-colors: active) {
+    .sd-sales-trend {
+      --sd-chart-1: CanvasText;
+      --sales-secondary: Highlight;
+    }
+    .sd-sales-column, .sd-sales-point, .sd-sales-key dt::before, .sd-sales-grid svg {
+      forced-color-adjust: none;
+    }
+    .sd-sales-period[aria-pressed="true"] .sd-sales-tick {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

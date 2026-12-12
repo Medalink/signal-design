@@ -113,46 +113,37 @@ document.getElementById("demo-uptime").innerHTML = '<i data-state="ok"></i>'.rep
 
     <div class="demo-block" id="charts-sales-trend">
       <h2 class="sd-label">Sales trend</h2>
-      <figure class="sd-chart" id="demo-sales">
-        <ul class="sd-key"><li><i data-s="2"></i>New user</li><li><i data-s="1"></i>Existing user</li></ul>
-        <p class="m-0 font-mono text-sm text-fg-muted">Total users: <span id="sales-total" class="text-fg text-lg font-medium"></span></p>
-        <div class="sd-seg sd-seg-sm sd-seg-inline justify-self-start" id="sales-range" role="group" aria-label="Range">
-          <button type="button" data-range="quarterly" aria-pressed="true">quarterly</button>
-          <button type="button" data-range="yearly" aria-pressed="false">yearly</button>
-        </div>
-        <div class="sd-pixelbars" id="sales-bars" style="--col-gap: 14px; --gap: 1px"></div>
-      </figure>
-      <script type="text/plain" data-demo-js>// One <i> per unit of value per series; the CSS stacks each stack from the bottom.
-const el = document.getElementById("sales-bars");
-const unit = 5; // thousands per pixel
-const labels = ["Q1", "Q2", "Q3", "Q4"];
-const values = [
-  [110, 141, 108, 134], // new user, thousands
-  [36, 52, 36, 39], // existing user, thousands
-];
-const rows = (s, k) => Array.from({ length: Math.max(1, Math.round(k / unit)) },
-  () => `<span class="sd-pixelbars-row">${`<i data-s="${s}"></i>`.repeat(wide)}</span>`).join("");
-el.style.setProperty("--rows", 40);
-const style = getComputedStyle(el);
-const pitch = parseFloat(style.getPropertyValue("--px")) + parseFloat(style.getPropertyValue("--gap"));
-const axisAndGap = 50;
-const slotInset = 24;
-let wide = 0;
-new ResizeObserver(([{ contentRect }]) => {
-  const slot = (contentRect.width - axisAndGap) / labels.length;
-  const count = Math.max(1, Math.floor((slot - slotInset) / pitch));
-  if (count === wide) return;
-  wide = count;
-  el.innerHTML = `
-    <div class="sd-pixelbars-y" aria-hidden="true">${[0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200].map((k) => `<span style="--at: ${k / unit}">${k}k</span>`).join("")}</div>
-    <div class="sd-pixelbars-cols">${labels.map((m, i) => `
-      <div class="sd-pixelbars-col" data-label="${m}">
-        <span class="sd-pixelbars-stack">${rows(1, values[1][i])}${rows(2, values[0][i])}</span>
-      </div>`).join("")}</div>
-    <div class="sd-pixelbars-x" aria-hidden="true">${labels.map((m) => `<span>${m}</span>`).join("")}</div>
-    <span class="sd-pixelbars-readout" hidden></span>`;
-}).observe(el);</script>
-      <p class="demo-usage"><code>sd-pixelbars</code> + <code>-y|-cols|-col|-stack|-x|-readout</code> · <code>data-s</code> · <code>--rows|--px|--gap</code> · <code>--at</code> on a y tick · <code>data-current</code> on the hovered column and label. CSS only; the app emits the pixels and positions the readout.</p>
+      <figure class="sd-chart" id="demo-sales" aria-label="Sales trend"></figure>
+      <script type="application/json" id="sales-data">{
+  "locale": "en-US",
+  "currency": "USD",
+  "ranges": [
+    {
+      "label": "Quarterly",
+      "periods": [
+        {"label": "Q1", "newUsers": 110000, "existingUsers": 36000, "revenue": 420000, "acquisitionCost": 140000, "operatingCost": 210000},
+        {"label": "Q2", "newUsers": 141000, "existingUsers": 52000, "revenue": 616000, "acquisitionCost": 176000, "operatingCost": 264000},
+        {"label": "Q3", "newUsers": 108000, "existingUsers": 36000, "revenue": 405000, "acquisitionCost": 210000, "operatingCost": 240000},
+        {"label": "Q4", "newUsers": 134000, "existingUsers": 39000, "revenue": 693000, "acquisitionCost": 156000, "operatingCost": 264000}
+      ]
+    },
+    {
+      "label": "Yearly",
+      "periods": [
+        {"label": "2021", "newUsers": 42000, "existingUsers": 18000, "revenue": 180000, "acquisitionCost": 80000, "operatingCost": 120000},
+        {"label": "2022", "newUsers": 55000, "existingUsers": 24000, "revenue": 276000, "acquisitionCost": 95000, "operatingCost": 145000},
+        {"label": "2023", "newUsers": 61000, "existingUsers": 30000, "revenue": 360000, "acquisitionCost": 135000, "operatingCost": 165000},
+        {"label": "2024", "newUsers": 78000, "existingUsers": 38000, "revenue": 495000, "acquisitionCost": 140000, "operatingCost": 190000},
+        {"label": "2025", "newUsers": 96000, "existingUsers": 46000, "revenue": 560000, "acquisitionCost": 148000, "operatingCost": 252000}
+      ]
+    }
+  ]
+}</script>
+      <script type="text/plain" data-demo-js>import { mountSalesTrend } from "signal-design/js";
+
+const options = JSON.parse(document.getElementById("sales-data").textContent);
+const sales = mountSalesTrend(document.getElementById("demo-sales"), options);</script>
+      <p class="demo-usage">Sample amounts in US dollars. Select a period to keep its breakdown in view.</p>
     </div>
 
     <div class="demo-block" id="charts-pie">

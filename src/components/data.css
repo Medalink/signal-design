@@ -777,12 +777,18 @@
     text-align: inherit;
     outline-offset: -2px;
   }
+  @media (max-width: 40rem) {
+    .sd-table:where(:has(th[data-sort])) :where(th, td),
+    .sd-table th[data-sort] > button:only-child:not([class]) {
+      padding-inline: 6px;
+    }
+  }
   @media (hover: hover) {
     .sd-table :where(th)[data-sort]:hover {
       color: var(--sd-fg);
     }
   }
-  .sd-table th:is([aria-sort="ascending"], [aria-sort="descending"]):not(:has(> button:only-child:not([class])))::after,
+  .sd-table th:is([data-sort], [aria-sort="ascending"], [aria-sort="descending"]):not(:has(> button:only-child:not([class])))::after,
   .sd-table th[data-sort] > button:only-child:not([class])::after {
     content: "\2191" / "";
     display: inline-block;
@@ -790,6 +796,7 @@
     color: var(--sd-fg-subtle);
     transition: rotate var(--sd-motion-move) var(--sd-ease-move), opacity var(--sd-motion-fast) var(--ease-out);
   }
+  .sd-table th[data-sort]:not([aria-sort="ascending"], [aria-sort="descending"])::after,
   .sd-table th[data-sort]:not([aria-sort="ascending"], [aria-sort="descending"]) > button:only-child:not([class])::after {
     opacity: 0;
   }

@@ -169,7 +169,7 @@ const COLUMNS = [
 const table = $("table");
 
 function drawHead() {
-  table.innerHTML = `<thead><tr>${COLUMNS.map((c) => `<th data-sort="${c.key}" tabindex="0"${c.text ? "" : " data-num"}>${c.label}</th>`).join("")}</tr></thead><tbody></tbody>`;
+  table.innerHTML = `<thead><tr>${COLUMNS.map((c) => `<th scope="col" data-sort="${c.key}"${c.text ? "" : " data-num"}><button type="button">${c.label}</button></th>`).join("")}</tr></thead><tbody></tbody>`;
   sortRows();
 }
 
@@ -192,22 +192,26 @@ function sortRows() {
     .join("");
 }
 
+function revealHeading(th) {
+  if (th.cellIndex !== 0) th.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+}
+
+table.addEventListener("focusin", (event) => {
+  if (event.target.matches("th[data-sort] > button:focus-visible")) revealHeading(event.target.parentElement);
+});
+
 function pick(th) {
   const next = th.dataset.sort;
   const column = COLUMNS.find((c) => c.key === next);
   sort = sort.key === next ? { key: next, dir: -sort.dir } : { key: next, dir: column.text ? 1 : -1 };
   sortRows();
+  revealHeading(th);
 }
-table.addEventListener("click", (e) => {
-  const th = e.target.closest("th[data-sort]");
-  if (th) pick(th);
-});
-table.addEventListener("keydown", (e) => {
-  const th = e.target.closest("th[data-sort]");
-  if (th && (e.key === "Enter" || e.key === " ")) {
-    e.preventDefault();
-    pick(th);
-  }
+table.addEventListener("click", (event) => {
+  const button = event.target.closest("th[data-sort] > button");
+  if (!button) return;
+  button.focus({ preventScroll: true });
+  pick(button.parentElement);
 });
 
 function stats(points) {

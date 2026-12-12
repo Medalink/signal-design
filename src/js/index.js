@@ -50,6 +50,7 @@ export { renderScene, sceneSlots, SCENE_TABLE, SCENE_LAYERS, SCENE_FIELDS } from
 
 export { mountFeed } from "./feed.js";
 export { mountPie } from "./pie.js";
+export { mountSalesTrend } from "./sales-trend.js";
 export { mountNet } from "./net.js";
 export { mountLinkGraph } from "./linkgraph.js";
 export { mountMachine, defineKind, machineKinds } from "./machine.js";

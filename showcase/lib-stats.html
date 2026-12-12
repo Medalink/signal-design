@@ -4,39 +4,43 @@
 <body>
     <div class="demo-block" id="components-data">
       <h2 class="sd-label">Data</h2>
-      <div class="grid gap-6 sm:grid-cols-4">
-        <div class="sd-stat"><span class="sd-stat-value">32</span><span class="sd-stat-label">Open</span></div>
-        <div class="sd-stat"><span class="sd-stat-value">8<small>/32</small></span><span class="sd-stat-label">Done</span></div>
-        <div class="sd-stat"><span class="sd-stat-value">260<small>ms</small></span><span class="sd-stat-label">Checkout p95</span><span class="sd-stat-delta" data-tone="success">−150ms</span></div>
-        <div class="sd-stat"><span class="sd-stat-value">6</span><span class="sd-stat-label">High risk</span><span class="sd-stat-delta" data-tone="danger">+2 today</span></div>
-      </div>
-      <div class="grid gap-6 sm:grid-cols-4">
-        <div class="sd-stat-box" data-tone="success">
-          <span class="sd-stat-label">Running</span>
-          <span class="sd-stat-value">4<small>/ 9</small></span>
-          <span class="sd-stat-sub">containers with samples</span>
+      <div class="@container grid gap-3">
+        <div class="grid grid-cols-2 items-start gap-3 @xl:grid-cols-4 @xl:gap-6">
+          <div class="sd-stat"><span class="sd-stat-value">32</span><span class="sd-stat-label">Open</span></div>
+          <div class="sd-stat"><span class="sd-stat-value">8<small>/32</small></span><span class="sd-stat-label">Done</span></div>
+          <div class="sd-stat"><span class="sd-stat-value">260<small>ms</small></span><span class="sd-stat-label">Checkout p95</span><span class="sd-stat-delta" data-tone="success">−150ms</span></div>
+          <div class="sd-stat"><span class="sd-stat-value">6</span><span class="sd-stat-label">High risk</span><span class="sd-stat-delta" data-tone="danger">+2 today</span></div>
         </div>
-        <div class="sd-stat-box" data-tone="accent">
-          <span class="sd-stat-label">Memory</span>
-          <span class="sd-stat-value">2.1<small>GiB</small></span>
-          <span class="sd-stat-sub">of 8.0 GiB granted</span>
+        <div class="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
+          <div class="sd-stat-box" data-tone="success">
+            <span class="sd-stat-label">Running</span>
+            <span class="sd-stat-value">4<small>/ 9</small></span>
+            <span class="sd-stat-sub">containers with samples</span>
+          </div>
+          <div class="sd-stat-box" data-tone="accent">
+            <span class="sd-stat-label">Memory</span>
+            <span class="sd-stat-value">2.1<small>GiB</small></span>
+            <span class="sd-stat-sub">of 8.0 GiB granted</span>
+          </div>
+          <div class="sd-stat-box" data-tone="pending">
+            <span class="sd-stat-label">Orphaned</span>
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="sd-stat-value">1</span>
+              <button type="button" class="sd-btn sd-btn-sm">Reap</button>
+            </div>
+          </div>
+          <div class="sd-stat-box">
+            <span class="sd-stat-label">Windows</span>
+            <span class="sd-stat-value">31<small>%</small></span>
+            <span class="sd-stat-sub">CPU across 24 cores</span>
+          </div>
         </div>
-        <div class="sd-stat-box" data-tone="pending">
-          <span class="sd-stat-label">Orphaned</span>
-          <span class="sd-stat-value">1</span>
-          <span class="sd-stat-end"><button class="sd-btn sd-btn-sm">Reap</button></span>
+        <div class="grid grid-cols-2 gap-3 @xl:grid-cols-4">
+          <div class="sd-stat-box sd-stat-box-sm"><span class="sd-stat-label">Region</span><span class="sd-stat-value">us-east-1</span></div>
+          <div class="sd-stat-box sd-stat-box-sm"><span class="sd-stat-label">Uptime</span><span class="sd-stat-value">41 days</span></div>
+          <div class="sd-stat-box sd-stat-box-sm" data-tone="pending"><span class="sd-stat-label">Queue</span><span class="sd-stat-value">72 jobs</span></div>
+          <div class="sd-stat-box sd-stat-box-sm"><span class="sd-stat-label">Version</span><span class="sd-stat-value">1.4.2</span></div>
         </div>
-        <div class="sd-stat-box">
-          <span class="sd-stat-label">Windows</span>
-          <span class="sd-stat-value">31<small>%</small></span>
-          <span class="sd-stat-sub">CPU across 24 cores</span>
-        </div>
-      </div>
-      <div class="grid gap-3 sm:grid-cols-4">
-        <div class="sd-stat-box sd-stat-box-sm"><span class="sd-stat-label">Region</span><span class="sd-stat-value">us-east-1</span></div>
-        <div class="sd-stat-box sd-stat-box-sm"><span class="sd-stat-label">Uptime</span><span class="sd-stat-value">41 days</span></div>
-        <div class="sd-stat-box sd-stat-box-sm" data-tone="pending"><span class="sd-stat-label">Queue</span><span class="sd-stat-value">72 jobs</span></div>
-        <div class="sd-stat-box sd-stat-box-sm"><span class="sd-stat-label">Version</span><span class="sd-stat-value">1.4.2</span></div>
       </div>
       <div class="sd-card" data-tone="accent">
         <div class="sd-card-head">Total CPU<span class="sd-subtle">5 min buckets</span></div>

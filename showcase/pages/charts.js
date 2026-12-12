@@ -1,6 +1,6 @@
 import { mountLibrary } from "../library.js";
 import { lazyChart } from "../lazy.js";
-import { mountPie, mountLinkGraph } from "../../src/js/index.js";
+import { mountPie, mountLinkGraph, mountSalesTrend } from "../../src/js/index.js";
 
 mountLibrary();
 // After mountLibrary(), which snapshots each block's markup before these scripts fill it.
@@ -101,76 +101,7 @@ document.getElementById("demo-waffle").innerHTML =
   '<i data-s="1"></i>'.repeat(42) + '<i data-s="2"></i>'.repeat(31) + '<i data-s="3"></i>'.repeat(19) + "<i></i>".repeat(8);
 document.getElementById("demo-uptime").innerHTML = Array.from({ length: 60 }, (_, i) => `<i data-state="${i === 38 ? "down" : i === 37 ? "degraded" : "ok"}"></i>`).join("");
 
-{
-  const el = document.querySelector("#sales-bars");
-  const total = document.querySelector("#sales-total");
-  const seg = document.querySelector("#sales-range");
-  const Y_AXIS_AND_GAP_PX = 50;
-  const SLOT_INSET_PX = 24;
-  const ranges = {
-    quarterly: {
-      labels: ["Q1", "Q2", "Q3", "Q4"], kPerPx: 5, axisTopK: 200, tick: 20,
-      series: [["New user", 2, [110, 141, 108, 134]], ["Existing user", 1, [36, 52, 36, 39]]],
-    },
-    yearly: {
-      labels: ["2021", "2022", "2023", "2024", "2025"], kPerPx: 4, axisTopK: 160, tick: 20,
-      series: [["New user", 2, [42, 55, 61, 78, 96]], ["Existing user", 1, [18, 24, 30, 38, 46]]],
-    },
-  };
-  let current = "quarterly";
-  let pixelsPerRow = 0;
-  const render = (key) => {
-    if (!el.clientWidth) return;
-    const r = ranges[key];
-    const style = getComputedStyle(el);
-    const pitch = parseFloat(style.getPropertyValue("--px")) + parseFloat(style.getPropertyValue("--gap"));
-    const colsW = el.clientWidth - Y_AXIS_AND_GAP_PX;
-    const wide = Math.max(1, Math.floor((colsW / r.labels.length - SLOT_INSET_PX) / pitch));
-    if (key === current && wide === pixelsPerRow) return;
-    current = key;
-    pixelsPerRow = wide;
-    el.style.setProperty("--rows", r.axisTopK / r.kPerPx);
-    const ticks = [];
-    for (let k = 0; k <= r.axisTopK; k += r.tick) ticks.push(k);
-    el.innerHTML = `
-      <div class="sd-pixelbars-y" aria-hidden="true">${ticks.map((k) => `<span style="--at: ${k / r.kPerPx}">${k}k</span>`).join("")}</div>
-      <div class="sd-pixelbars-cols">${r.labels.map((m, i) => `
-        <div class="sd-pixelbars-col" data-label="${m}" data-index="${i}">
-          <span class="sd-pixelbars-stack">${[...r.series].reverse().map(([, s, vals]) => Array.from({ length: Math.max(1, Math.round(vals[i] / r.kPerPx)) }, () => `<span class="sd-pixelbars-row">${`<i data-s="${s}"></i>`.repeat(wide)}</span>`).join("")).join("")}</span>
-        </div>`).join("")}</div>
-      <div class="sd-pixelbars-x" aria-hidden="true">${r.labels.map((m) => `<span>${m}</span>`).join("")}</div>
-      <span class="sd-pixelbars-readout" hidden></span>`;
-    const readout = el.querySelector(".sd-pixelbars-readout");
-    const xLabels = [...el.querySelectorAll(".sd-pixelbars-x > span")];
-    total.textContent = Math.round(r.series.reduce((sum, [, , vals]) => sum + vals.reduce((a, v) => a + v, 0), 0) * 1000).toLocaleString("en-US");
-    for (const col of el.querySelectorAll(".sd-pixelbars-col")) {
-      col.addEventListener("pointerenter", () => {
-        const i = +col.dataset.index;
-        col.setAttribute("data-current", "");
-        xLabels[i]?.setAttribute("data-current", "");
-        readout.innerHTML = `<b>${col.dataset.label}</b>${r.series.map(([name, s, vals]) => `<span class="sd-pixelbars-readout-row"><i data-s="${s}"></i>${name}<b>${vals[i]}k</b></span>`).join("")}`;
-        readout.hidden = false;
-        const box = el.getBoundingClientRect();
-        const at = col.getBoundingClientRect();
-        const left = Math.min(Math.max(0, at.left - box.left + at.width / 2 - readout.offsetWidth / 2), box.width - readout.offsetWidth);
-        readout.style.left = `${left}px`;
-      });
-      col.addEventListener("pointerleave", () => {
-        col.removeAttribute("data-current");
-        for (const s of xLabels) s.removeAttribute("data-current");
-        readout.hidden = true;
-      });
-    }
-  };
-  seg.addEventListener("click", (event) => {
-    const btn = event.target.closest("[data-range]");
-    if (!btn || btn.getAttribute("aria-pressed") === "true") return;
-    for (const b of seg.querySelectorAll("[data-range]")) b.setAttribute("aria-pressed", String(b === btn));
-    render(btn.dataset.range);
-  });
-  new ResizeObserver(() => render(current)).observe(el);
-  render(current);
-}
+mountSalesTrend(document.getElementById("demo-sales"), JSON.parse(document.getElementById("sales-data").textContent));
 
 mountPie(document.querySelector("#traffic-pie"), [
   { label: "Direct", value: 56 },

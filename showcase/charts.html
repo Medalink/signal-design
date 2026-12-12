@@ -62,8 +62,8 @@
           </div>
         </header>
 
-        <section class="grid gap-3" aria-label="Peaks">
-          <div class="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))]">
+        <section class="@container grid gap-3" aria-label="Peaks">
+          <div class="grid grid-cols-2 gap-3 @xl:grid-cols-4 @max-sm:[&>.sd-stat-box]:px-2">
             <div class="sd-stat-box"><span class="sd-stat-label">Peak total CPU</span><span class="sd-stat-value" id="peak-cpu"></span><span class="sd-stat-sub" id="peak-cpu-note"></span></div>
             <div class="sd-stat-box" id="peak-memory-box"><span class="sd-stat-label">Peak total memory</span><span class="sd-stat-value" id="peak-memory"></span><span class="sd-stat-sub" id="peak-memory-note"></span></div>
             <div class="sd-stat-box"><span class="sd-stat-label">Average running</span><span class="sd-stat-value" id="running"></span><span class="sd-stat-sub">of 8 containers</span></div>
@@ -71,13 +71,13 @@
           </div>
         </section>
 
-        <section class="grid gap-3" aria-labelledby="windows-h">
+        <section class="@container grid gap-3" aria-labelledby="windows-h">
           <h2 class="sd-label" id="windows-h">Windows</h2>
-          <div class="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
+          <div class="grid gap-3 @md:grid-cols-2 @5xl:grid-cols-4">
             <div class="sd-stat-box sd-stat-box-sm"><span class="sd-stat-label">Peak CPU of Windows</span><span class="sd-stat-value" id="win-cpu"></span><span class="sd-stat-sub" id="win-cpu-note"></span></div>
             <div class="sd-stat-box sd-stat-box-sm"><span class="sd-stat-label">Peak memory of Windows</span><span class="sd-stat-value" id="win-memory"></span><span class="sd-stat-sub" id="win-memory-note"></span></div>
-            <div class="sd-stat-box sd-stat-box-sm"><span class="sd-stat-label">WSL size</span><span class="sd-stat-value">32 processors · 45.9 GiB</span><span class="sd-stat-sub">what containers see</span></div>
-            <div class="sd-stat-box sd-stat-box-sm"><span class="sd-stat-label">Windows size</span><span class="sd-stat-value">64 processors · 127.9 GiB</span><span class="sd-stat-sub">this PC</span></div>
+            <div class="sd-stat-box sd-stat-box-sm"><span class="sd-stat-label">WSL size</span><span class="sd-stat-value text-balance">32 processors · <span class="whitespace-nowrap">45.9 GiB</span></span><span class="sd-stat-sub">what containers see</span></div>
+            <div class="sd-stat-box sd-stat-box-sm"><span class="sd-stat-label">Windows size</span><span class="sd-stat-value text-balance">64 processors · <span class="whitespace-nowrap">127.9 GiB</span></span><span class="sd-stat-sub">this PC</span></div>
           </div>
         </section>
 
@@ -96,9 +96,9 @@
           </figure>
         </div>
 
-        <section class="grid gap-3" aria-labelledby="containers-h">
+        <section class="@container/watcher-table grid gap-3" aria-labelledby="containers-h">
           <div class="flex items-baseline gap-2"><h2 class="sd-label sd-label-strong" id="containers-h">Containers</h2><span class="sd-count" id="count"></span></div>
-          <div class="sd-table-wrap" role="region" aria-label="Containers table">
+          <div class="sd-table-wrap watcher-metrics" role="region" aria-label="Containers table">
             <table class="sd-table sd-table-compact" id="table"></table>
           </div>
           <p class="sd-subtle text-sm" id="table-note"></p>

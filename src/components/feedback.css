@@ -8,14 +8,18 @@
   /* Note: one line that needs attention. A tone gives it a colored edge; a
      note with no tone is a filled box with no line. */
   .sd-note {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    display: block;
+    overflow-wrap: anywhere;
     padding: 8px 12px;
     border: 1px solid transparent;
     background: var(--sd-card);
     color: var(--tone, var(--sd-fg-muted));
     font-size: var(--text-sm);
+  }
+  .sd-note:has(> :is(button, .sd-btn, .sd-icon, svg)) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
   .sd-note[data-tone] {
     border-color: color-mix(in srgb, var(--tone) calc(45% + var(--sd-outline-boost)), transparent);

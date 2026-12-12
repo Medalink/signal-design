@@ -3,6 +3,62 @@
 @import "../src/signal.css";
 @source "./";
 
+.watcher-metrics {
+  --name-width: min(7.5rem, 40cqi);
+  overflow-y: hidden;
+  scroll-padding-inline-start: var(--name-width);
+}
+@container watcher-table (width < 72rem) {
+  .watcher-metrics table {
+    width: max-content;
+    min-width: 100%;
+  }
+  .watcher-metrics :is(th > button, td) {
+    padding-inline: 8px;
+  }
+  .watcher-metrics :is(th, td) {
+    max-width: calc(100cqi - var(--name-width));
+    white-space: normal;
+  }
+  .watcher-metrics tr > :first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    width: var(--name-width);
+    min-width: var(--name-width);
+    max-width: var(--name-width);
+    background: var(--sd-container);
+    box-shadow: var(--sd-edge-right);
+  }
+  .watcher-metrics tr > :first-child:dir(rtl) {
+    box-shadow: var(--sd-edge-left);
+  }
+}
+@container watcher-table (width < 24rem) {
+  .watcher-metrics {
+    scroll-snap-type: inline mandatory;
+  }
+  .watcher-metrics th:not(:first-child) {
+    --column-width: calc((100cqi - var(--name-width)) / 2);
+    min-width: var(--column-width);
+    max-width: var(--column-width);
+  }
+  .watcher-metrics th:is([data-sort="memMax"], [data-sort="netIn"], [data-sort="diskRead"]) {
+    --column-width: calc(100cqi - var(--name-width));
+  }
+  .watcher-metrics th:not(:first-child, [data-sort="cpuMax"]) {
+    scroll-snap-align: none start;
+  }
+  .watcher-metrics th[data-sort="uptime"] {
+    scroll-margin-inline-end: var(--column-width);
+  }
+}
+@container watcher-table (width < 18.5rem) {
+  .watcher-metrics :is(th > button, td) {
+    padding-inline: 4px;
+  }
+}
+
 /* Showcase-only chrome. */
 @layer components {
   /* ---- Doc page chrome (layout.html): a uiarc-style docs page ----------- */
