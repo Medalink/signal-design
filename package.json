@@ -1,6 +1,6 @@
 {
   "name": "signal-design",
-  "version": "1.5.69",
+  "version": "1.5.70",
   "description": "Signal: a quiet, mono design library with soft depth and soft-cornered controls for Tailwind CSS v4. Works in web apps, Tauri and anything that renders HTML.",
   "license": "MIT",
   "type": "module",
