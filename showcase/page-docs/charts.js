@@ -49,7 +49,7 @@ export default {
   ],
   motion: [
     "The live layer of a core chart (packets on the bandwidth lines, a heartbeat on each series tip, pings on events) is off with prefers-reduced-motion.",
-    "That layer also pauses while the tab is hidden, the chart is off screen, or the pointer is over it, and steps down when the page runs slow; it fades out over 150ms on hover.",
+    "The effect pauses when the tab is hidden or the chart is off screen. Hover fades it out in 120ms. A slow frame rate reduces the effect.",
     "<code>setEffectsLevel(\"full\" | \"subtle\" | \"off\")</code> sets it by hand and remembers the choice.",
     "The CSS charts (heatmap, waffle, uptime, meter) have no transitions: a hover draws a 1px outline at once.",
   ],

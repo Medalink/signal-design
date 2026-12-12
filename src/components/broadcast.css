@@ -385,12 +385,11 @@
     to { transform: translateY(calc(var(--sd-u) * -20)); opacity: 0; }
   }
   .sd-stream-alert[data-state="in"] {
-    animation: sd-alert-in 220ms cubic-bezier(0.3, 1.4, 0.5, 1);
+    animation: sd-alert-in var(--sd-motion-enter) var(--sd-ease-enter);
   }
   .sd-stream-alert[data-state="out"] {
     animation: sd-alert-out var(--sd-motion-exit) var(--sd-ease-exit) forwards;
   }
-  /* The name shimmers once as the card lands, like a hover sweep. */
   .sd-stream-alert[data-state="in"] .sd-stream-alert-name {
     background-image: linear-gradient(90deg, currentColor 0 40%, var(--sd-flash) 50%, var(--sd-fg-subtle) 60% 100%);
     background-size: 300% 100%;
@@ -399,7 +398,7 @@
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    animation: sd-sweep 700ms linear 240ms both;
+    animation: sd-sweep var(--sd-motion-sweep) linear var(--sd-motion-enter) both;
   }
 
   /* Square particles from mountStream's burst. */
@@ -419,6 +418,8 @@
     .sd-stream-alert[data-state] {
       animation: none;
     }
+  }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
     .sd-stream-alert[data-state] .sd-stream-alert-name {
       animation: none;
       -webkit-text-fill-color: currentColor;

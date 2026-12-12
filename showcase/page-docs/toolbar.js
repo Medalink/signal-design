@@ -1,8 +1,8 @@
 /** The doc sections of lib-toolbar.html: see page-docs/index.js. */
 export default {
-  intro: "A row of toggle and action buttons for a document surface, with one tab stop.",
+  intro: "Group related editing commands in one tab stop. Arrow keys move between available actions.",
   when: [
-    "The actions of a document or editing surface: formatting toggles, block types, undo and redo.",
+    "Keep text styles, block types and undo within reach while editing.",
     "A row of related buttons that should take one tab stop, with arrows between them.",
   ],
   notWhen: [

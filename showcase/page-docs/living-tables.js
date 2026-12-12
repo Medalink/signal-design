@@ -42,9 +42,8 @@ export default {
     "Without mounting, the group buttons stay disabled and the grip stays hidden; with <code>data-fold</code> on its cells the table already folds, and without it the table stays static.",
   ],
   motion: [
-    "A group's chevron turns over 160ms and a row's hover fill changes over 160ms.",
-    "The grip's edge color changes over 160ms on hover, focus, and while dragging.",
-    "prefers-reduced-motion removes these transitions; state changes still show at once.",
+    "A group chevron turns in 200ms. Row fills and resize grips change color in 120ms.",
+    "Reduced motion updates the chevron, rows and grip immediately.",
   ],
   responsive: [
     "Folding follows the table's own container, not the viewport: at 48rem and below, columns marked <code>data-fold=\"1\"</code> fold beneath the title; at 32rem and below, <code>data-fold=\"2\"</code> columns fold too.",

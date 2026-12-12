@@ -35,9 +35,8 @@ export default {
     "The fps counter sets its own <code>aria-label</code> each time it updates.",
   ],
   motion: [
-    "Avatars, away and busy squares, and counts have no transitions.",
+    "Avatars and presence squares stay in place. A count changes tone over 120ms.",
     "The fps counter samples one second, then rests three seconds before the next sample; it does not run a loop while idle.",
-    "A count badge takes part in the hover shimmer of its parent control, which plays once per hover; prefers-reduced-motion stops it.",
   ],
   responsive: [
     "Avatar sizes are fixed pixels, not fluid; set <code>--sd-avatar-size</code> for another size.",

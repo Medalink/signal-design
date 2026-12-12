@@ -3,27 +3,90 @@
 <head></head>
 <body>
     <div class="demo-block" id="effects-hover-shimmer">
-      <h2 class="sd-label">Hover shimmer</h2>
-      <p class="demo-usage">A band of the text's own color, lighter on dark and darker on light, sweeps across interactive text from left to right, once per hover, in half a second. The text keeps its color before and after the band. It finishes even if the pointer only brushes past. <code>--sd-sweep-duration</code> sets the speed and <code>--sd-sweep-easing</code> the curve of its progress; <code>data-sd-sweep="progress"</code> lets the page set <code>--sd-sweep</code> itself. Off with reduced motion.</p>
-      <div class="sd-cluster" style="--gap: 20px">
-        <nav class="sd-nav" aria-label="Hover demo"><a href="#effects">Overview</a><a href="#effects">Activity</a><a href="#effects">Settings</a></nav>
-        <button class="sd-btn">Hover me</button>
-        <a href="#effects">A plain link</a>
-        <button class="sd-btn" style="--sd-sweep-duration: 400ms">Fast</button>
-        <button class="sd-btn" style="--sd-sweep-duration: 2.4s; --sd-sweep-easing: linear(0, 0.7 25%, 0.8 75%, 1)">Rush, linger, finish</button>
-        <span id="sweep-progress" data-sd-sweep="progress" style="--sd-sweep: 0">Uploading 0%</span>
+      <h2 class="sd-label">Hover and focus</h2>
+      <div class="sd-actions">
+        <button type="button" class="sd-btn" data-sd-toggle="export-details" aria-controls="export-details" aria-expanded="false">File details</button>
+        <button type="button" class="sd-btn" data-sd-copy="Review notes.pdf">Copy filename</button>
+        <a href="#effects-scrollbars">View activity</a>
       </div>
-      <input id="sweep-progress-input" type="range" min="0" max="100" value="0" aria-label="Sweep progress" class="max-w-narrow">
+      <div class="sd-expand" id="export-details"><div>
+        <dl class="sd-kv"><dt>File</dt><dd>Review notes.pdf</dd><dt>Size</dt><dd>284 KB</dd></dl>
+      </div></div>
+      <p class="demo-usage">Hover over a control to see its color change. Press <kbd>Tab</kbd> to move the focus outline between controls.</p>
+    </div>
+
+    <div class="demo-block" id="effects-progress">
+      <h2 class="sd-label">Progress label</h2>
+      <div class="sd-stack max-w-narrow">
+        <div class="sd-split">
+          <label for="sweep-progress-input" class="sd-title" id="sweep-progress" data-sd-sweep="progress" style="--sd-sweep: 0.5">Preparing review notes</label>
+          <span class="font-data" id="sweep-value" aria-hidden="true">50%</span>
+        </div>
+        <input id="sweep-progress-input" type="range" min="0" max="100" value="50" aria-valuetext="50%">
+        <div class="sd-actions">
+          <button type="button" class="sd-btn" id="sweep-replay">Replay</button>
+          <label class="sd-check"><input id="sweep-slow" type="checkbox" role="switch">Slow motion</label>
+        </div>
+      </div>
+      <p class="demo-usage">Drag the slider or use the arrow keys. Set <code>--sd-sweep</code> from 0 to 1 on a label with <code>data-sd-sweep="progress"</code>. Keep the number visible at every step.</p>
+      <script data-demo-js>
+      const slider = document.getElementById("sweep-progress-input");
+      const label = document.getElementById("sweep-progress");
+      const percent = document.getElementById("sweep-value");
+      const replay = document.getElementById("sweep-replay");
+      const slow = document.getElementById("sweep-slow");
+      const still = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
+      let frame;
+
+      function position(value) {
+        slider.value = value;
+        label.style.setProperty("--sd-sweep", value / 100);
+        percent.textContent = value + "%";
+        slider.setAttribute("aria-valuetext", percent.textContent);
+      }
+
+      slider.addEventListener("input", () => {
+        cancelAnimationFrame(frame);
+        position(slider.valueAsNumber);
+      });
+      replay.addEventListener("click", () => {
+        cancelAnimationFrame(frame);
+        const time = getComputedStyle(label).getPropertyValue("--sd-motion-sweep").trim();
+        const ms = parseFloat(time) * (time.endsWith("ms") ? 1 : 1000);
+        const duration = slow.checked ? ms * 4 : ms;
+        const start = performance.now();
+        function tick(now) {
+          const progress = Math.min(1, Math.max(0, now - start) / duration);
+          position(Math.round(progress * 100));
+          if (progress < 1) frame = requestAnimationFrame(tick);
+        }
+        if (still.matches || !(duration > 0)) position(100);
+        else tick(start);
+      });
+      function syncMotion() {
+        cancelAnimationFrame(frame);
+        replay.parentElement.hidden = still.matches;
+      }
+      still.addEventListener("change", syncMotion);
+      syncMotion();
+      </script>
     </div>
 
     <div class="demo-block" id="effects-scrollbars">
       <h2 class="sd-label">Scrollbars</h2>
-      <p class="demo-usage">Hidden until something scrolls, hidden again 2s after it stops. Only the thumb color changes, so nothing shifts. <code>init({ scrollbars: "always" })</code> keeps them.</p>
-      <div class="h-40 overflow-y-auto border border-line p-4 max-w-narrow" tabindex="0" aria-label="Scrollable demo">
-        <ol class="grid gap-2" style="list-style: decimal-leading-zero; padding-inline-start: 2.2em">
-          <li>Scroll this box.</li><li>The thumb appears.</li><li>Stop for 2 seconds.</li><li>It hides again.</li><li>Nothing moves.</li><li>Row six.</li><li>Row seven.</li><li>Row eight.</li><li>Row nine.</li><li>Row ten.</li><li>Row eleven.</li><li>Row twelve.</li>
-        </ol>
+      <div class="h-40 overflow-y-auto max-w-narrow" tabindex="0" role="region" aria-label="File activity">
+        <dl class="sd-kv font-data">
+          <dt>10:48</dt><dd>Review notes.pdf exported</dd>
+          <dt>10:42</dt><dd>Mira approved the changes</dd>
+          <dt>10:34</dt><dd>Updated keyboard shortcuts</dd>
+          <dt>10:15</dt><dd>Added the phone layout</dd>
+          <dt>10:08</dt><dd>Checked the Paper theme</dd>
+          <dt>09:56</dt><dd>Attached the first draft</dd>
+          <dt>09:40</dt><dd>Jon requested a review</dd>
+          <dt>09:12</dt><dd>Created review notes</dd>
+        </dl>
       </div>
+      <p class="demo-usage">Scroll the activity log. The thumb hides two seconds after scrolling stops. Use <code>init({ scrollbars: "always" })</code> to keep it visible.</p>
     </div>
 </body>
 </html>

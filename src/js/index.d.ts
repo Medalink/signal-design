@@ -1010,12 +1010,7 @@ export function syncRelativeTimes(root?: ParentNode, now?: TimeInput): number;
  */
 export function initRelativeTime(): void;
 
-/**
- * Let every hover shimmer play to the end, and anything with
- * `data-sd-sweep="hold"`: it sets `data-sd-sweeping` on pointerover and
- * clears it when the sweep ends. `init()` calls it; a framework app can call
- * it on its own, since it writes only that attribute.
- */
+/** @deprecated Hover uses CSS colors. Existing calls have no effect. */
 export function initSweep(): void;
 
 /**

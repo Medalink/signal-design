@@ -39,13 +39,13 @@ export default {
     "Options are <code>role=\"option\"</code> in a <code>role=\"listbox\"</code> with an <code>aria-label</code>; group headings use <code>role=\"presentation\"</code>.",
     "Focus moves into the input each time the palette opens, and the query is cleared.",
     "The active option carries <code>aria-selected=\"true\"</code> and a 2px accent edge, so it does not rely on color alone for position.",
-    "The React <code>CommandPalette</code> uses a text input with <code>role=\"combobox\"</code> and <code>aria-activedescendant</code> so that Escape always closes instead of first clearing a search input.",
+    "The search field keeps focus. Signal sets <code>aria-activedescendant</code> to the highlighted result and clears it when the list is empty.",
     "A key hint in a <code>kbd</code> is read with its label; keep it last in the button.",
   ],
   motion: [
-    "The dialog fades in and rises 8px over 160ms, and fades out the same way.",
-    "The active option has no transition: it follows the arrow keys at once.",
-    "prefers-reduced-motion cuts the dialog transition to near zero; the open state stays visible.",
+    "The dialog uses the layer entrance and exit transitions.",
+    "The active marker follows the arrow keys immediately as the row changes tone.",
+    "With reduced motion the dialog opens and closes immediately.",
   ],
   responsive: [
     "The panel is 520px wide, or the viewport minus 32px when narrower, and stays centered.",

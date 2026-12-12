@@ -28,8 +28,8 @@ export default {
     "An icon takes <code>currentColor</code>, so it keeps the text's contrast in every theme.",
   ],
   motion: [
-    "No transitions: an icon has no motion of its own.",
-    "An icon in a button or link moves with the control, which changes over 120ms.",
+    "Icons stay still beside text. Inside a button, an SVG can grow slightly on hover and draw in on press without moving the label.",
+    "Press takes 80ms. Release takes 120ms. Busy, disabled and reduced-motion states keep the icon still.",
   ],
   responsive: [
     "Icons are sized in <code>cap</code> units, so they scale with the text at any size, from the 14px label to the 38px display.",

@@ -25,8 +25,21 @@
  */
 import { getLabel } from "./labels.js";
 
+let serial = 0;
+
+function ensureId(element) {
+  if (!element.id) {
+    let id;
+    do {
+      id = `sd-listbox-${++serial}`;
+    } while (element.ownerDocument.getElementById(id));
+    element.id = id;
+  }
+  return element.id;
+}
+
 function options(list) {
-  return [...list.querySelectorAll('[role="option"]')];
+  return [...list.querySelectorAll('[role="option"]:not(.sd-listbox-empty)')];
 }
 
 function visibleOptions(list) {
@@ -37,6 +50,11 @@ function activate(list, option) {
   for (const o of options(list)) {
     o.removeAttribute("data-active");
     o.setAttribute("aria-selected", "false");
+  }
+  const input = list.closest("[data-sd-palette], [data-sd-combobox]")?.querySelector('input[role="combobox"]');
+  if (input) {
+    if (option) input.setAttribute("aria-activedescendant", ensureId(option));
+    else input.removeAttribute("aria-activedescendant");
   }
   if (!option) return;
   option.dataset.active = "";
@@ -66,8 +84,12 @@ export function filterList(list, query) {
   let empty = list.querySelector(".sd-listbox-empty");
   if (!shown) {
     if (!empty) {
-      empty = document.createElement("p");
+      empty = document.createElement("div");
       empty.className = "sd-menu-label sd-listbox-empty";
+      empty.setAttribute("role", "option");
+      empty.setAttribute("aria-disabled", "true");
+      empty.setAttribute("aria-selected", "false");
+      empty.setAttribute("aria-live", "polite");
       empty.textContent = list.dataset.sdEmpty || getLabel("list.empty");
       list.append(empty);
     }
@@ -190,6 +212,7 @@ function closeCombo(combo) {
   const list = document.getElementById(input.getAttribute("aria-controls"));
   list.hidden = true;
   input.setAttribute("aria-expanded", "false");
+  input.removeAttribute("aria-activedescendant");
 }
 
 function pickCombo(combo, option) {
@@ -208,6 +231,7 @@ function pickCombo(combo, option) {
 
 export function onListboxClick(event) {
   const option = event.target.closest('[role="option"]');
+  if (option?.getAttribute("aria-disabled") === "true") return;
   const combo = event.target.closest("[data-sd-combobox]");
   if (combo && option) {
     pickCombo(combo, option);
@@ -236,12 +260,23 @@ export function initPalettes(root = document) {
   for (const dialog of root.querySelectorAll("dialog[data-sd-palette]")) {
     if (dialog.dataset.sdPaletteReady !== undefined) continue;
     dialog.dataset.sdPaletteReady = "";
-    new MutationObserver(() => {
-      if (!dialog.open) return;
+    const sync = () => {
       const input = dialog.querySelector("input");
+      const list = dialog.querySelector('[role="listbox"]');
+      if (!input || !list) return;
+      input.setAttribute("role", "combobox");
+      input.setAttribute("aria-controls", ensureId(list));
+      input.setAttribute("aria-expanded", String(dialog.open));
+      input.setAttribute("aria-autocomplete", "list");
+      if (!dialog.open) {
+        input.removeAttribute("aria-activedescendant");
+        return;
+      }
       input.value = "";
-      filterList(dialog.querySelector('[role="listbox"]'), "");
+      filterList(list, "");
       input.focus();
-    }).observe(dialog, { attributes: true, attributeFilter: ["open"] });
+    };
+    new MutationObserver(sync).observe(dialog, { attributes: true, attributeFilter: ["open"] });
+    if (dialog.open) sync();
   }
 }

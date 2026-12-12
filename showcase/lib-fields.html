@@ -3,92 +3,206 @@
 <head></head>
 <body>
     <div class="demo-block" id="components-fields">
-      <h2 class="sd-label">Fields</h2>
-      <form class="sd-form max-w-narrow" onsubmit="return false" novalidate>
+      <h2 class="sd-label">Labels and validation</h2>
+      <form class="sd-form" id="contact" novalidate>
         <div class="sd-form-row">
           <div class="sd-field">
-            <label class="sd-field-label" for="f-name">Name</label>
-            <input id="f-name" required placeholder="Jane Doe" aria-describedby="f-name-hint f-name-error">
-            <p class="sd-field-hint" id="f-name-hint">Shown on your profile.</p>
-            <p class="sd-field-error" id="f-name-error">Name is required.</p>
+            <label class="sd-field-label" for="f-name">Display name</label>
+            <input id="f-name" required placeholder="Jane Lee" aria-describedby="f-name-message">
+            <div id="f-name-message">
+              <p class="sd-field-hint">Visible to your team.</p>
+              <p class="sd-field-error">Enter your display name.</p>
+            </div>
           </div>
-          <div class="sd-field" data-invalid>
+          <div class="sd-field">
             <label class="sd-field-label" for="f-mail">Email <span class="sd-field-aside">Optional</span></label>
-            <input id="f-mail" type="email" value="jane@acme" aria-invalid="true" aria-describedby="f-mail-error">
-            <p class="sd-field-error" id="f-mail-error">Enter an address like jane@acme.example.</p>
+            <input id="f-mail" type="email" value="jane@" aria-invalid="true" aria-describedby="f-mail-message">
+            <div id="f-mail-message">
+              <p class="sd-field-hint">Used for receipts.</p>
+              <p class="sd-field-error">Use a full address like jane@example.com.</p>
+            </div>
           </div>
         </div>
+        <div class="sd-actions">
+          <button class="sd-btn sd-btn-primary" type="submit">Check details</button>
+          <button class="sd-btn sd-btn-ghost" type="reset">Reset</button>
+          <output class="sd-muted"></output>
+        </div>
+      </form>
+      <p class="demo-usage">Keep the label visible. Point <code>aria-describedby</code> to the container so only the current hint or error is announced.</p>
+      <script data-demo-js>
+      const form = document.getElementById("contact");
+      const result = form.querySelector("output");
+      function validate(input) {
+        input.setAttribute("aria-invalid", String(!input.validity.valid));
+      }
+      form.addEventListener("input", (event) => {
+        result.value = "";
+        if (event.target.getAttribute("aria-invalid") === "true") validate(event.target);
+      });
+      form.addEventListener("focusout", (event) => {
+        if (event.target.matches("input")) validate(event.target);
+      });
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        form.querySelectorAll("input").forEach(validate);
+        const invalid = form.querySelector(":invalid");
+        if (invalid) invalid.focus();
+        else result.value = "Details are valid.";
+      });
+      form.addEventListener("reset", () => {
+        result.value = "";
+        form.querySelector("#f-name").removeAttribute("aria-invalid");
+        form.querySelector("#f-mail").setAttribute("aria-invalid", "true");
+      });
+      </script>
+      <script type="text/plain" data-demo-react>
+      import { Button, Field, Input } from "signal-design/react";
+      import { useState } from "react";
+
+      export default function ContactDetails() {
+        const [missing, setMissing] = useState(false);
+        const [invalid, setInvalid] = useState(true);
+        const [valid, setValid] = useState(false);
+
+        return (
+          <form className="sd-form" noValidate
+            onInput={() => setValid(false)}
+            onReset={() => {
+              setMissing(false);
+              setInvalid(true);
+              setValid(false);
+            }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              const form = event.currentTarget;
+              setValid(form.checkValidity());
+              const first = form.querySelector("input:invalid");
+              if (first instanceof HTMLInputElement) first.focus();
+            }}>
+            <div className="sd-form-row">
+              <Field label="Display name" hint="Visible to your team." required
+                error={missing && "Enter your display name."}>
+                <Input placeholder="Jane Lee"
+                  onInvalid={() => setMissing(true)}
+                  onBlur={event => setMissing(!event.currentTarget.validity.valid)}
+                  onChange={event => setMissing(!event.currentTarget.validity.valid)} />
+              </Field>
+              <Field label="Email" aside="Optional" hint="Used for receipts."
+                error={invalid && "Use a full address like jane@example.com."}>
+                <Input type="email" defaultValue="jane@"
+                  onChange={event => setInvalid(!event.currentTarget.validity.valid)} />
+              </Field>
+            </div>
+            <div className="sd-actions">
+              <Button variant="primary" type="submit">Check details</Button>
+              <Button variant="ghost" type="reset">Reset</Button>
+              <output>{valid && "Details are valid."}</output>
+            </div>
+          </form>
+        );
+      }
+      </script>
+    </div>
+
+    <div class="demo-block" id="fields-composite">
+      <h2 class="sd-label">Prefixes and actions</h2>
+      <form class="sd-form max-w-narrow" onsubmit="return false">
         <div class="sd-field">
           <label class="sd-field-label" for="f-url">Website</label>
           <div class="sd-input-group">
             <span class="sd-addon">https://</span>
-            <input id="f-url" placeholder="acme.example">
-            <button class="sd-btn" type="button">Test</button>
+            <input id="f-url" placeholder="example.com" autocapitalize="off" spellcheck="false">
+            <button class="sd-btn" type="reset">Clear</button>
           </div>
-        </div>
-        <div class="sd-field">
-          <span class="sd-field-label">Billing cycle</span>
-          <div class="sd-seg" role="radiogroup" aria-label="Billing cycle">
-            <label><input type="radio" name="cycle" value="monthly"> monthly</label>
-            <label><input type="radio" name="cycle" value="yearly" checked> yearly</label>
-            <label><input type="radio" name="cycle" value="custom"> custom</label>
-          </div>
-          <p class="sd-field-hint">Radios inside labels: no JS.</p>
-        </div>
-        <div class="sd-field">
-          <span class="sd-field-label">Notify me</span>
-          <div class="sd-seg" data-sd-seg aria-label="Notify me">
-            <button type="button" aria-pressed="true">important</button>
-            <button type="button" aria-pressed="false">all</button>
-            <button type="button" aria-pressed="false">off</button>
-          </div>
-          <p class="sd-field-hint">Buttons with <code>data-sd-seg</code>: fires <code>change</code>.</p>
-        </div>
-        <div class="sd-choices">
-          <label class="sd-check"><input type="checkbox" checked><span class="sd-check-text">Email me a weekly summary<span class="sd-check-desc">Sent every Monday morning.</span></span></label>
-          <label class="sd-check"><input type="checkbox" role="switch"><span class="sd-check-text">Push notifications<span class="sd-check-desc">Only for items marked high risk.</span></span></label>
-          <label class="sd-check"><input type="checkbox" disabled><span class="sd-check-text">Auto-approve routine items<span class="sd-check-desc">Not available on your plan.</span></span></label>
-        </div>
-        <div class="sd-field">
-          <span class="sd-field-label">Attachments</span>
-          <label class="sd-dropzone"><input type="file" multiple><span>Drop files here or <u>browse</u></span><span class="sd-subtle text-2xs" data-file-names>PNG · MP4 · up to 20 MB</span></label>
-        </div>
-        <div class="sd-form-row">
-          <div class="sd-field">
-            <label class="sd-field-label" for="f-small">Small</label>
-            <input id="f-small" class="sd-control-sm" placeholder="sd-control-sm">
-          </div>
-          <div class="sd-field">
-            <label class="sd-field-label" for="f-large">Large</label>
-            <input id="f-large" class="sd-control-lg" placeholder="sd-control-lg">
-          </div>
-        </div>
-        <div class="sd-actions sd-actions-end">
-          <button class="sd-btn sd-btn-ghost" type="reset">Cancel</button>
-          <button class="sd-btn sd-btn-primary" type="submit">Save</button>
         </div>
       </form>
-      <p class="demo-usage"><code>sd-form</code> > <code>sd-form-row</code> (side by side) > <code>sd-field</code> > <code>sd-field-label</code> + control + <code>sd-field-hint</code> + <code>sd-field-error</code> · <code>sd-field-aside</code> for "optional" · <code>data-invalid</code> or <code>aria-invalid="true"</code> shows the error and reddens the label · <code>sd-input-group</code> + <code>sd-addon</code> joins a prefix or button to an input · <code>sd-seg</code> with radios in labels is a segmented choice with no JS</p>
+      <p class="demo-usage">Group a fixed prefix and action with the input in <code>sd-input-group</code>. The editable value excludes the prefix.</p>
+    </div>
+
+    <div class="demo-block" id="fields-segments">
+      <h2 class="sd-label">Single choices</h2>
+      <div class="sd-form-row">
+        <div class="sd-field">
+          <span class="sd-field-label" id="cycle-label">Billing cycle</span>
+          <div class="sd-seg sd-seg-wrap" role="radiogroup" aria-labelledby="cycle-label">
+            <label><input type="radio" name="cycle" value="monthly"> Monthly</label>
+            <label><input type="radio" name="cycle" value="yearly" checked> Yearly</label>
+          </div>
+        </div>
+        <div class="sd-field">
+          <span class="sd-field-label" id="notify-label">Notifications</span>
+          <div class="sd-seg sd-seg-wrap" role="group" data-sd-seg aria-labelledby="notify-label">
+            <button type="button" aria-pressed="true">Mentions</button>
+            <button type="button" aria-pressed="false">All</button>
+            <button type="button" aria-pressed="false">Off</button>
+          </div>
+        </div>
+      </div>
+      <p class="demo-usage">Use native radios for a form value. Use <code>data-sd-seg</code> for a group of buttons that emits a <code>change</code> event.</p>
       <script type="text/plain" data-demo-react>
-      import { Checkbox, Field, Input, Segment, SegmentedControl, Switch } from "signal-design/react";
+      import { Segment, SegmentedControl } from "signal-design/react";
 
-      <Field label="Name" hint="Shown on your profile." required>
-        <Input placeholder="Jane Doe" />
-      </Field>
-
-      <Field label="Email" aside="Optional" error="Enter an address like jane@acme.example.">
-        <Input type="email" defaultValue="jane@acme" />
-      </Field>
-
-      <SegmentedControl label="Billing cycle" defaultValue="yearly">
-        <Segment value="monthly">monthly</Segment>
-        <Segment value="yearly">yearly</Segment>
-        <Segment value="custom">custom</Segment>
-      </SegmentedControl>
-
-      <Checkbox label="Email me a weekly summary" description="Sent every Monday morning." defaultChecked />
-      <Switch label="Push notifications" description="Only for items marked high risk." />
+      export default function BillingCycle() {
+        return (
+          <SegmentedControl label="Billing cycle" defaultValue="yearly">
+            <Segment value="monthly">Monthly</Segment>
+            <Segment value="yearly">Yearly</Segment>
+          </SegmentedControl>
+        );
+      }
       </script>
+    </div>
+
+    <div class="demo-block" id="fields-switches">
+      <h2 class="sd-label">Checkboxes and switches</h2>
+      <div class="sd-choices">
+        <label class="sd-check"><input type="checkbox" checked><span class="sd-check-text">Weekly summary<span class="sd-check-desc">Sent every Monday morning.</span></span></label>
+        <label class="sd-check"><input type="checkbox" role="switch"><span class="sd-check-text">Push notifications</span></label>
+        <label class="sd-check"><input type="checkbox" disabled><span class="sd-check-text">Automatic approval<span class="sd-check-desc">Unavailable on this plan.</span></span></label>
+      </div>
+      <p class="demo-usage">Use a checkbox for a choice in a form. A switch indicates that a setting takes effect immediately.</p>
+      <script type="text/plain" data-demo-react>
+      import { Checkbox, Switch } from "signal-design/react";
+
+      export default function Notifications() {
+        return (
+          <div className="sd-stack">
+            <Checkbox label="Weekly summary" description="Sent every Monday morning." defaultChecked />
+            <Switch label="Push notifications" />
+            <Checkbox label="Automatic approval" description="Unavailable on this plan." disabled />
+          </div>
+        );
+      }
+      </script>
+    </div>
+
+    <div class="demo-block" id="fields-files">
+      <h2 class="sd-label">Files</h2>
+      <div class="sd-field">
+        <label class="sd-field-label" for="f-files">Attachments</label>
+        <label class="sd-dropzone">
+          <input type="file" id="f-files" accept="image/png,video/mp4" multiple>
+          <span>Drop files here or <u>browse</u></span>
+          <span class="sd-subtle text-sm" data-file-names aria-live="polite">PNG or MP4</span>
+        </label>
+      </div>
+      <p class="demo-usage">A native file input keeps <code>sd-dropzone</code> usable with a keyboard and touch.</p>
+    </div>
+
+    <div class="demo-block" id="fields-sizes">
+      <h2 class="sd-label">Field sizes</h2>
+      <div class="sd-form-row">
+        <div class="sd-field">
+          <label class="sd-field-label" for="f-small">Small</label>
+          <input id="f-small" class="sd-control-sm" placeholder="Search projects">
+        </div>
+        <div class="sd-field">
+          <label class="sd-field-label" for="f-large">Large</label>
+          <input id="f-large" class="sd-control-lg" placeholder="Search projects">
+        </div>
+      </div>
+      <p class="demo-usage">Choose <code>sd-control-sm</code> for a compact toolbar or <code>sd-control-lg</code> for a prominent field.</p>
     </div>
 </body>
 </html>

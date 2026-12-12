@@ -22,26 +22,25 @@
           </tbody>
         </table>
       </div>
-      <p class="demo-usage"><code>text-3xs</code> … <code>text-5xl</code>, each with its line height built in (<code>--text-*</code>) · <code>text-base</code> (16px) for body, <code>text-sm</code> for meta, <code>text-2xs</code> uppercase for labels, <code>text-3xl</code> for display · nothing below <code>text-3xs</code> (12px)</p>
+      <p class="demo-usage"><code>text-3xs</code> … <code>text-5xl</code>, each with its line height built in (<code>--text-*</code>) · <code>text-base</code> (16px) for body, <code>text-sm</code> for meta, <code>text-2xs</code> in medium weight for labels, <code>text-3xl</code> for display · nothing below <code>text-3xs</code> (12px)</p>
     </div>
 
     <div class="demo-block" id="tokens-tracking-and-weight">
       <h2 class="sd-label">Tracking and weight</h2>
       <div class="grid gap-3">
-        <p class="text-3xl tracking-display">display −0.035em</p>
-        <p class="text-lg tracking-tight">tight −0.02em for row titles</p>
-        <p class="text-2xs tracking-caps text-fg-subtle">Caps 0.1em · status line</p>
-        <p class="text-2xs tracking-widest text-fg-subtle">Widest 0.12em · labels</p>
-        <p class="text-xs uppercase tracking-wordmark font-semibold">wordmark 0.28em</p>
+        <p class="text-3xl font-semibold tracking-display">Project activity</p>
+        <p class="text-lg font-semibold tracking-tight">Recent changes</p>
+        <p class="sd-label">Last deployed</p>
+        <p class="sd-wordmark">Signal</p>
         <p class="text-lg"><span class="font-normal">400 regular</span> · <span class="font-medium">500 medium</span> · <span class="font-semibold">600 semibold</span></p>
       </div>
-      <p class="demo-usage"><code>tracking-display</code> and <code>tracking-tight</code> for large text and row titles · <code>tracking-caps</code> on uppercase labels and status lines · <code>tracking-widest</code> for labels · <code>tracking-wordmark</code> for the wordmark only · weights are <code>font-normal</code> (400), <code>font-medium</code> (500) and <code>font-semibold</code> (600); <code>font-bold</code> also maps to 600</p>
+      <p class="demo-usage"><code>tracking-display</code> and <code>tracking-tight</code> for large text and row titles · <code>sd-label</code> for sentence-case labels · <code>tracking-wordmark</code> for the wordmark only · weights are <code>font-normal</code> (400), <code>font-medium</code> (500) and <code>font-semibold</code> (600); <code>font-bold</code> also maps to 600</p>
     </div>
 
     <div class="demo-block" id="tokens-fonts">
       <h2 class="sd-label">Fonts</h2>
-      <p class="demo-usage"><code>data-font</code> sets the text face of a subtree, or of the page on <code>&lt;html&gt;</code>. Code stays in Source Code Pro. Pick the page font under Settings in the bar above.</p>
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <p class="demo-usage"><code>data-font</code> sets the text face of a subtree, or of the page on <code>&lt;html&gt;</code>. Code stays in Source Code Pro. Choose a text face under Theme.</p>
+      <div class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))]">
         <div class="sd-card" data-font="geist"><div class="sd-card-body"><p class="sd-label">geist</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
         <div class="sd-card" data-font="system"><div class="sd-card-body"><p class="sd-label">system</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
         <div class="sd-card" data-font="leon-sans"><div class="sd-card-body"><p class="sd-label">leon-sans</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>

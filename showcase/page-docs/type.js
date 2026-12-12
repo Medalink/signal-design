@@ -15,8 +15,8 @@ export default {
   usage: "&lt;p class=\"sd-title\"&gt;Billing cycle&lt;/p&gt;\n&lt;p class=\"sd-lead\"&gt;You are billed at the start of each cycle.&lt;/p&gt;\n&lt;p class=\"sd-label\"&gt;Plan&lt;/p&gt;\n&lt;p class=\"text-sm text-fg-muted\"&gt;Approved 21 of 24 &lt;code&gt;sd-btn&lt;/code&gt;&lt;/p&gt;",
   api: [
     { name: "text-3xs ... text-5xl", type: "token", desc: "The scale, from 12px to 66px, each with its line height (<code>--text-*</code>). <code>text-base</code> is 16px body, <code>text-sm</code> is 15px meta." },
-    { name: "tracking-display, tracking-tight", type: "token", desc: "-0.02em for large text and -0.025em for row titles." },
-    { name: "tracking-caps, tracking-widest", type: "token", desc: "0.1em and 0.12em, for text you set in capitals yourself. Signal's own labels are sentence case with no tracking. <code>tracking-wordmark</code> (0.28em) is for the wordmark only." },
+    { name: "tracking-display, tracking-tight", type: "token", desc: "−0.035em for display text and −0.02em for titles." },
+    { name: "tracking-caps, tracking-widest", type: "token", desc: "Keep labels in sentence case with normal spacing. <code>tracking-wordmark</code> (0.28em) is for the wordmark only." },
     { name: "font-normal, font-semibold", type: "token", desc: "400 and 600; <code>font-medium</code> is 500. <code>font-bold</code> also maps to 600." },
     { name: "--sd-font-sans, --sd-font-data, --sd-font-mono, --sd-font-reading", type: "token", desc: "The text face, the data face for numbers, times and counts (it follows the text face; set tabular figures with it), Source Code Pro for code, and Literata for long prose. Utilities: <code>font-sans</code>, <code>font-data</code>, <code>font-mono</code>, <code>font-reading</code>." },
     { name: "sd-display, sd-display-xl", type: "class", desc: "A display line. <code>em</code> or <code>sd-quiet</code> inside it gives the quiet half." },
@@ -39,7 +39,7 @@ export default {
   motion: [
     "Type styles have no transitions of their own; <code>sd-wordmark</code> changes color over 120ms.",
     "<code>setFont()</code> waits for the face to load, up to 400ms, then switches, so text changes face once instead of passing through the fallback.",
-    "prefers-reduced-motion shortens every transition to 0.01ms.",
+    "Reduced motion changes the wordmark color immediately.",
   ],
   responsive: [
     "At 40rem and narrower <code>sd-display</code> drops to <code>text-2xl</code> (28px) and <code>sd-display-xl</code> to <code>text-4xl</code> (50px).",

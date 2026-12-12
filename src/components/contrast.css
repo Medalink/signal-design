@@ -14,6 +14,9 @@
  */
 @layer components {
   @media (forced-colors: active) {
+    .sd-progress:not([data-state="indeterminate"])::before {
+      background: CanvasText;
+    }
     /* A control whose whole box is the state. forced-color-adjust: none stops
        the system painting a Canvas plate behind the label, and it reaches the
        content too, so the content takes the same text color and no fill. */
@@ -21,7 +24,8 @@
       .sd-seg > :is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], label:has(:checked)),
       .sd-chip:is([aria-pressed="true"], [aria-checked="true"]),
       .sd-btn[aria-pressed="true"],
-      .sd-icon-btn[aria-pressed="true"],
+      .sd-btn-icon[aria-expanded="true"],
+      .sd-icon-btn:is([aria-pressed="true"], [aria-expanded="true"]),
       .sd-statusbar-seg[aria-pressed="true"],
       .sd-reactions > button[aria-pressed="true"],
       .sd-emoji-cats > button[aria-pressed="true"],
@@ -44,6 +48,7 @@
       background-color: Highlight;
       color: HighlightText;
       outline-color: CanvasText;
+      box-shadow: none;
       & * {
         background-color: transparent;
         color: HighlightText;
@@ -60,11 +65,8 @@
     .sd-tabs > :is(a, button) {
       border-block-end-color: Canvas;
     }
-    /* The composer's edge is its focus cue; a field's own edge gets the
-       system's focus color from the browser, the composer's does not. */
-    .sd-composer:has(textarea:focus),
-    .sd-shell[data-has-user] > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer:has(textarea:focus) {
-      border-block-end-color: Highlight;
+    .sd-composer:has(textarea:focus) {
+      outline-color: Highlight;
     }
     :is(input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"])), textarea, select):focus,
     .sd-tags:focus-within {

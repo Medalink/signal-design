@@ -28,8 +28,8 @@ export default {
     "Skeletons are decoration: aria-hidden, with the real wait described nearby.",
   ],
   motion: [
-    "An indeterminate progress bar loops; everything else runs once.",
-    "prefers-reduced-motion stops the loop and the skeleton shimmer; the state stays readable.",
+    "An indeterminate progress bar loops until progress becomes measurable. Reduced motion stops the loop.",
+    "Skeletons hold space for the content and stay still.",
   ],
   related: [
     "badges",

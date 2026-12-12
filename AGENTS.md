@@ -51,8 +51,7 @@ init(); // once, after the DOM exists; every listener is delegated, so later mar
 typed components that render the `sd-` classes with React as the only writer.
 They need no `init()`; do not call it on those pages. For auto-hiding
 scrollbars there, call `initScrollbars()` from `signal-design/js` instead, and
-`initKeyboard()` so a shell stays above the phone keyboard, `initSweep()` so
-hover shimmers play through to the end, `initPredict()` for `sd:predict`
+`initKeyboard()` so a shell stays above the phone keyboard, `initPredict()` for `sd:predict`
 and `data-sd-prefetch`, and `initGlow()` for the `follow`, `keys` and `press`
 modes of `sd-glow` (and `flashGlow()`). A `.sd-shell` rendered by hand
 rather than through `AppShell` needs `watchStructure(shell)` once. `<Decor>`
@@ -84,8 +83,9 @@ render it; feed levels through the `Decor` ref's `level()`.
    `--sd-field-fill` for a field, chip or plain button), not by borders. Sets
    of content are told apart by space: `--sd-space-region` (48px) between
    regions, `--sd-space-block` (24px) between a region's blocks and
-   `--sd-space-item` (12px) between items, so the gap between two groups is at
-   least twice the gap inside one. A tile or card (`sd-stat-box`, `sd-card`,
+   `--sd-space-item` (12px) between items. At 40rem and below the first
+   two gaps become 32px and 16px. Keep items closer to their own group
+   than to the next one. A tile or card (`sd-stat-box`, `sd-card`,
    `sd-panel`) holds one thing (a readout, a file, a poll, one section of a
    form), and its fill is what groups that thing's parts; do not put one inside
    another to group them. Content that needs no fill goes in a `sd-region` (a
@@ -93,8 +93,8 @@ render it; feed levels through the `Decor` ref's `level()`.
    sits above a region takes an elevation step, each a soft two-layer shadow
    tuned per theme, with no rim and no hairline: `--sd-shadow-1` a resting card (filled with `--sd-card`),
    `-2` a card under the pointer and the shell's content box, `-3` a menu,
-   popover, tooltip or toast, `-4` a dialog or sheet. A plain button, chip,
-   pill and flow job take `--sd-shadow-control`. Tailwind's `shadow-sm` to
+   popover, tooltip or toast, `-4` a dialog or sheet. Flow jobs use the card steps
+   over a dotted board. Plain buttons, chips and pills use `--sd-shadow-control`. Tailwind's `shadow-sm` to
    `shadow-2xl` resolve to these steps. Where a bar or panel meets what
    scrolls beside it, it takes an edge shadow
    (`--sd-edge-below`, `-above`, `-left`, `-right`). No shadow of your own, no
@@ -148,7 +148,7 @@ render it; feed levels through the `Decor` ref's `level()`.
    The one exception is prose to be read at length (a manuscript, an article):
    `font-reading` / `var(--sd-font-reading)`, Literata, with real italics and a
    semibold for strong text. Interface text never uses it.
-   Text has a floor. Navigation, buttons, fields and their labels are at least
+   Body copy starts at 16px. Navigation, buttons, fields and their labels are at least
    14px (`--text-2xs`), and a rail label is 15px (`--text-sm`). Nothing is under
    12px (`--text-3xs`), and 12 and 13px are only for dense data: a count, an axis
    tick, initials, a key hint, a timestamp. Never make text smaller to fit a
@@ -159,6 +159,17 @@ render it; feed levels through the `Decor` ref's `level()`.
    the side of what opened it (`--sd-motion-enter`, `--sd-ease-enter`) and leaves in 120ms,
    speeding up (`--sd-motion-exit`, `--sd-ease-exit`). What changes size or place takes 200ms
    (`--sd-motion-move`, `--sd-ease-move`). Nothing bounces. Write the tokens, not durations.
+   Hover changes text color or control fill. Keep letters opaque and still.
+   Reserve `data-sd-sweep="progress"` for a value the page supplies. Use
+   `--sd-control-hover`, `--sd-control-active` and `--sd-control-selected` for
+   neutral fills. Segments, toolbar choices and icon toggles use fill alone for
+   selection. Reserve the outline for keyboard focus. Keep the selected fill
+   when a neighbor is hovered. Pressed standalone text buttons and chips can use
+   `--sd-line-selected` for their border.
+   Animate the changing part, such as a checkmark, thumb or disclosure arrow.
+   Update the value and ARIA state immediately. A new action can interrupt
+   the previous transition. Keep keyboard focus visible throughout. With
+   reduced motion, settle any work in progress and show the final state.
    An edge glow flashes for 420ms (`--sd-motion-glow-flash`), runs its busy light
    once round in `--sd-motion-glow-orbit` and breathes over `--sd-motion-glow-breathe`.
    Loops are allowed, decoration included (the ornament sparkle, the `sd-typing` squares,
@@ -209,13 +220,24 @@ A face you leave out falls back to the system stack.
 
 ## Building pages
 
-Start from the closest pattern; copy its HTML from `ai/components.json` (search
-by `title` or `classes`) rather than inventing markup.
+Start with the decision the page supports. Show the object, its state and the
+next action together. Give the primary style to at most one action per view.
+A read-only view may need none. Move details behind a disclosure when the
+outcome is clear without them.
+
+Use the [visual catalog](https://medalink.github.io/signal-design/#home-components)
+to compare live parts. Find a pattern by `title` or `classes` in
+`ai/components.json` and start from its HTML.
 
 The table of parts, one row per need (app shell, buttons, forms, overlays, lists, chat, data, art, React), is in [`docs/building-pages.md`](docs/building-pages.md). Read it before choosing markup.
 
-Tone anything with `data-tone`. Mark the current location with `aria-current`.
+Mark status with words and a `data-tone` role. Mark the current location with `aria-current`.
 Use `sd-desktop-only` / `sd-phone-only` (split at 768px) for chrome that changes on phones.
+
+Check the same layout with long labels, no results, a pending action and a
+recoverable error. Keep the action in place as feedback appears. A toggle
+keeps its accessible name while `aria-pressed` changes. A busy button takes
+`aria-busy` and its handler guards against duplicate work.
 
 ## Accessibility (your part)
 

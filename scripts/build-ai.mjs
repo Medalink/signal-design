@@ -162,8 +162,7 @@ const ATTRIBUTES = {
   "data-sd-scrollbars": "Set by init() or initScrollbars() on <html>: auto hides scrollbars when idle, always keeps them.",
   "data-sd-scrolling": "Set by the JS on a scroller while it moves (scrollbar shows).",
   "data-sd-scrolling-page": "Set by the JS on <html> while anything scrolls (idle motion pauses).",
-  "data-sd-sweep": "Hover shimmer mode: hold gives any element the sweep (every sweep plays to the end by default), hover stops it when the pointer leaves, progress draws the band at the --sd-sweep (0 to 1) the page sets.",
-  "data-sd-sweeping": "Set by the JS while a held hover shimmer plays; cleared when the sweep ends.",
+  "data-sd-sweep": "Set progress on a label to show the value of --sd-sweep from 0 to 1.",
   "data-sd-predict": "Marks a prediction target: it gets data-sd-predicted and an sd:predict event when the mouse heads for it, hovers, touches or focuses it, once per approach. sd-rail-tile, sd-thread-chip, button.sd-shot, [data-sd-open] and a row decorator ([data-sd-decor] or a row holding a canvas.sd-decor) are targets without it; \"off\" on a target or an ancestor opts out.",
   "data-sd-prefetch": "A prediction target that also prefetches a same-origin URL (the value, else the href) with <link rel=prefetch> when predicted.",
   "data-sd-prerender": "A prediction target that prerenders a same-origin page (the value, else the href) with a speculation rule when predicted; prefetches it where speculation rules are missing.",
@@ -194,7 +193,7 @@ const ROLES = {
   backdrop: "Behind modal dialogs and drawers.",
   "shell-bg": "Behind the app shell's content box, where the rain shows.",
   container: "The app shell's main content box.",
-  flash: "Brightest ink: the hover shimmer's highlight.",
+  flash: "Highlight for a progress label or stream alert.",
 };
 
 const server = await createServer({ root: resolve(root, "showcase"), logLevel: "error", server: { port: 0, strictPort: false } });

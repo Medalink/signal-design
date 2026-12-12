@@ -2,54 +2,186 @@
 <html lang="en" data-theme="ink">
 <head></head>
 <body>
-    <div class="demo-block" id="components-buttons" data-sd-check-ignore="primary">
-      <h2 class="sd-label">Buttons</h2>
+    <div class="demo-block" id="components-buttons">
+      <h2 class="sd-label">Action priority</h2>
       <div class="sd-actions">
-        <button class="sd-btn sd-btn-primary">Approve <kbd>a</kbd></button>
-        <button class="sd-btn">Save for later <kbd>t</kbd></button>
-        <button class="sd-btn">Request changes <kbd>s</kbd></button>
-        <button class="sd-btn" data-tone="danger">Reject <kbd>x</kbd></button>
-        <button class="sd-btn sd-btn-ghost">Cancel</button>
-        <button class="sd-btn sd-btn-link">Reset to defaults</button>
+        <button type="button" class="sd-btn sd-btn-primary" data-sd-open="review">Review changes</button>
+        <button type="button" class="sd-btn" data-sd-copy="https://github.com/Medalink/signal-design">Copy link</button>
+        <button type="button" class="sd-btn sd-btn-ghost" data-sd-toggle="history" aria-expanded="false" aria-controls="history">History</button>
       </div>
+      <div class="sd-expand" id="history"><div>
+        <p>Jane updated the button labels. Alex added the keyboard shortcuts.</p>
+      </div></div>
+      <dialog class="sd-dialog sd-dialog-sm" id="review" aria-labelledby="review-title">
+        <header class="sd-dialog-head"><span id="review-title">Review changes</span></header>
+        <div class="sd-dialog-body">The main action now has a text label. You can also reach it by keyboard.</div>
+        <footer class="sd-dialog-foot"><button class="sd-btn sd-btn-primary" data-sd-close>Done</button></footer>
+      </dialog>
+      <p class="demo-usage">Reserve <code>sd-btn-primary</code> for the next step. Use a plain button for another action and <code>sd-btn-ghost</code> for an optional one.</p>
+      <script type="text/plain" data-demo-react>
+      import { Button } from "signal-design/react";
+      import { Dialog, DialogBody, DialogHeader } from "signal-design/react";
+      import { useId, useState } from "react";
+
+      export default function ReviewActions() {
+        const id = useId();
+        const [expanded, setExpanded] = useState(false);
+        const [notice, setNotice] = useState("");
+
+        async function copyLink() {
+          try {
+            await navigator.clipboard.writeText(location.href);
+            setNotice("Link copied");
+          } catch {
+            setNotice("Could not copy the link");
+          }
+        }
+
+        return (
+          <>
+            <div className="sd-actions">
+              <Dialog size="sm" trigger={<Button variant="primary">Review changes</Button>}>
+                <DialogHeader>Review changes</DialogHeader>
+                <DialogBody>The main action now has a text label.</DialogBody>
+              </Dialog>
+              <Button onClick={copyLink}>Copy link</Button>
+              <Button variant="ghost" aria-controls={id} aria-expanded={expanded}
+                onClick={() => setExpanded(!expanded)}>
+                History
+              </Button>
+              <output>{notice}</output>
+            </div>
+            <p id={id} hidden={!expanded}>Jane updated the button labels.</p>
+          </>
+        );
+      }
+      </script>
+    </div>
+
+    <div class="demo-block" id="buttons-states">
+      <h2 class="sd-label">Pressed, busy and disabled</h2>
+      <div class="sd-actions">
+        <button type="button" class="sd-btn" id="pin" aria-pressed="true">Pin</button>
+        <button type="button" class="sd-btn" id="sync">Sync</button>
+        <button type="button" class="sd-btn" aria-busy="true" aria-disabled="true">Exporting</button>
+        <button type="button" class="sd-btn" disabled>Archive</button>
+      </div>
+      <p class="demo-usage">Keep the label stable when <code>aria-pressed</code> changes. Set <code>aria-busy</code> during a request and guard against repeated clicks.</p>
+      <script data-demo-js>
+      const pin = document.getElementById("pin");
+      pin.addEventListener("click", () => {
+        pin.setAttribute("aria-pressed", String(pin.getAttribute("aria-pressed") !== "true"));
+      });
+
+      const sync = document.getElementById("sync");
+      sync.addEventListener("click", () => {
+        if (sync.getAttribute("aria-busy") === "true") return;
+        sync.setAttribute("aria-busy", "true");
+        setTimeout(() => sync.removeAttribute("aria-busy"), 1600);
+      });
+      </script>
+      <script type="text/plain" data-demo-react>
+      import { Button } from "signal-design/react";
+      import { useEffect, useState } from "react";
+
+      export default function ProjectActions() {
+        const [pinned, setPinned] = useState(true);
+        const [syncing, setSyncing] = useState(false);
+
+        useEffect(() => {
+          if (!syncing) return;
+          const timer = setTimeout(() => setSyncing(false), 1600);
+          return () => clearTimeout(timer);
+        }, [syncing]);
+
+        return (
+          <div className="sd-actions">
+            <Button aria-pressed={pinned} onClick={() => setPinned(!pinned)}>Pin</Button>
+            <Button busy={syncing} aria-disabled={syncing}
+              onClick={() => setSyncing(true)}>Sync</Button>
+            <Button busy aria-disabled="true">Exporting</Button>
+            <Button disabled>Archive</Button>
+          </div>
+        );
+      }
+      </script>
+    </div>
+
+    <div class="demo-block" id="buttons-groups">
+      <h2 class="sd-label">Joined actions and shortcuts</h2>
+      <div class="sd-actions">
+        <div class="sd-btn-group" role="group" aria-label="Calendar view" data-sd-seg>
+          <button type="button" class="sd-btn sd-btn-sm" aria-pressed="false">Day</button>
+          <button type="button" class="sd-btn sd-btn-sm" aria-pressed="true">Week</button>
+          <button type="button" class="sd-btn sd-btn-sm" aria-pressed="false">Month</button>
+        </div>
+        <button type="button" class="sd-btn sd-btn-sm sd-btn-icon" aria-label="Calendar settings" data-sd-tip="Calendar settings" popovertarget="calendar-settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h7m4 0h5M4 17h4m4 0h8M11 5h4v4h-4zM8 15h4v4H8z"/></svg>
+        </button>
+        <div class="sd-popover sd-popover-pad" id="calendar-settings" popover>
+          <label class="sd-check"><input type="checkbox" checked> Show weekends</label>
+        </div>
+        <button type="button" class="sd-btn sd-btn-link" data-sd-toggle="keys" aria-controls="keys" aria-expanded="false">Keyboard shortcuts</button>
+      </div>
+      <div class="sd-expand" id="keys"><div>
+        <p><kbd class="sd-kbd">Tab</kbd> moves between actions. <kbd class="sd-kbd">Space</kbd> activates one.</p>
+      </div></div>
+      <p class="demo-usage">Name the <code>sd-btn-group</code> and give each <code>sd-btn-icon</code> an accessible label.</p>
+    </div>
+
+    <div class="demo-block" id="buttons-tones" data-sd-check-ignore="primary">
+      <h2 class="sd-label">Status and confirmation</h2>
       <div class="sd-actions">
         <button class="sd-btn" data-tone="success">Approve</button>
-        <button class="sd-btn" data-tone="accent">Select</button>
-        <button class="sd-btn" data-tone="warning">Costly</button>
-        <button class="sd-btn" data-tone="pending">Pending</button>
-        <button class="sd-btn sd-btn-primary" data-tone="success">Solid success</button>
-        <button class="sd-btn sd-btn-primary" data-tone="danger">Solid danger</button>
+        <button class="sd-btn" data-tone="warning">Review cost</button>
+        <button class="sd-btn" data-tone="pending">Check status</button>
+        <button class="sd-btn" data-tone="danger">Delete project</button>
       </div>
+      <div class="sd-actions">
+        <button class="sd-btn sd-btn-primary" data-tone="success">Confirm approval</button>
+        <button class="sd-btn sd-btn-primary" data-tone="danger">Confirm deletion</button>
+      </div>
+      <p class="demo-usage">Use <code>data-tone</code> when the action has a consequence. Name that consequence in the label.</p>
+      <script type="text/plain" data-demo-react>
+      import { Button } from "signal-design/react";
+
+      export default function StatusActions() {
+        return (
+          <div className="sd-actions">
+            <Button tone="success">Approve</Button>
+            <Button tone="warning">Review cost</Button>
+            <Button tone="pending">Check status</Button>
+            <Button tone="danger">Delete project</Button>
+          </div>
+        );
+      }
+      </script>
+    </div>
+
+    <div class="demo-block" id="buttons-sizes">
+      <h2 class="sd-label">Sizes and full width</h2>
       <div class="sd-actions">
         <button class="sd-btn sd-btn-sm">Small</button>
         <button class="sd-btn">Default</button>
         <button class="sd-btn sd-btn-lg">Large</button>
-        <button class="sd-btn sd-btn-icon" aria-label="Settings" data-sd-tip="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16"/><path d="M4 9h16M9 4v16"/></svg></button>
-        <button class="sd-btn" disabled>Disabled</button>
-        <button class="sd-btn" aria-busy="true">Merging</button>
-        <div class="sd-btn-group" role="group" aria-label="View">
-          <button class="sd-btn sd-btn-sm">Day</button><button class="sd-btn sd-btn-sm">Week</button><button class="sd-btn sd-btn-sm">Month</button>
-        </div>
       </div>
-      <div class="grid gap-3 max-w-[22rem]">
-        <button class="sd-btn sd-btn-primary sd-btn-block">Continue</button>
-        <p class="text-sm sd-subtle">Press <span class="sd-kbd">Ctrl</span> <span class="sd-kbd">Enter</span> to send · <span class="sd-chip"><span class="sd-chip-key">a</span> approve</span></p>
+      <div class="max-w-[22rem]">
+        <button class="sd-btn sd-btn-block">Continue</button>
       </div>
-      <p class="demo-usage"><code>sd-btn</code> · <code>sd-btn-primary</code> · <code>sd-btn-ghost</code> · <code>sd-btn-link</code> · <code>sd-btn-sm|lg|icon|block</code> · <code>data-tone</code> · <code>aria-busy</code> · <code>sd-kbd</code> (a <code>kbd</code> look for any element) · <code>sd-chip-key</code></p>
+      <p class="demo-usage">Use <code>sd-btn-sm</code> in a toolbar, <code>sd-btn-lg</code> for a larger target and <code>sd-btn-block</code> across a form.</p>
       <script type="text/plain" data-demo-react>
       import { Button } from "signal-design/react";
 
-      <Button variant="primary">Approve</Button>
-      <Button>Save for later</Button>
-      <Button tone="danger">Reject</Button>
-      <Button tone="success">Approve</Button>
-      <Button variant="ghost">Cancel</Button>
-      <Button variant="link">Reset to defaults</Button>
-      <Button size="sm">Small</Button>
-      <Button size="lg">Large</Button>
-      <Button busy>Merging</Button>
-      <Button disabled>Disabled</Button>
-      <Button variant="primary" block>Continue</Button>
+      export default function ButtonSizes() {
+        return (
+          <div className="sd-actions">
+            <Button size="sm">Small</Button>
+            <Button>Default</Button>
+            <Button size="lg">Large</Button>
+            <Button block>Continue</Button>
+          </div>
+        );
+      }
       </script>
     </div>
 </body>

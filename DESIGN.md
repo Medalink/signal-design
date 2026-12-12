@@ -10,19 +10,19 @@ colors:
   line-strong: "#333333"
   line-control: "#676767"
   fg: "#fafafa"
-  fg-muted: "#a3a3a3"
-  fg-subtle: "#949494"
-  fg-faint: "#828282"
+  fg-muted: "#b8b8b8"
+  fg-subtle: "#aaaaaa"
+  fg-faint: "#9a9a9a"
   primary: "#fafafa"
   on-primary: "#050506"
   accent: "#00d4ff"
   success: "#00ff88"
-  danger: "#ff3366"
+  danger: "#ff4775"
   warning: "#ff6a00"
   pending: "#ffb800"
-  extra: "#8855ff"
-  accent-deep: "#00718f"
-  success-deep: "#00804a"
+  extra: "#9d73ff"
+  accent-deep: "#006c89"
+  success-deep: "#007342"
   danger-deep: "#c8003a"
   warning-deep: "#ad3f00"
   pending-deep: "#7a5c00"
@@ -31,38 +31,43 @@ typography:
   display-xl:
     fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "4.125rem"
-    fontWeight: 400
+    fontWeight: 600
     lineHeight: 1.04
-    letterSpacing: "-0.02em"
+    letterSpacing: "-0.035em"
   display:
     fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "2.375rem"
-    fontWeight: 400
+    fontWeight: 600
     lineHeight: 1.18
-    letterSpacing: "-0.02em"
+    letterSpacing: "-0.035em"
   title:
     fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "1.4375rem"
-    fontWeight: 400
+    fontWeight: 600
     lineHeight: 1.3
-    letterSpacing: "-0.025em"
+    letterSpacing: "-0.02em"
   lead:
     fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "1.1875rem"
     fontWeight: 400
     lineHeight: 1.55
-    letterSpacing: "-0.025em"
+    letterSpacing: "-0.02em"
   body:
     fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
+  control:
+    fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 500
+    lineHeight: 1.375
   label:
     fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "0.875rem"
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: 1.4
-    letterSpacing: "0.12em"
+    letterSpacing: "0em"
   wordmark:
     fontFamily: "Geist, \"Geist Fallback\", -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI Variable Signal\", \"Segoe UI\", system-ui, sans-serif"
     fontSize: "0.90625rem"
@@ -86,26 +91,30 @@ rounded:
   round: "999px"
 spacing:
   unit: "4px"
+  item: "12px"
+  block: "24px"
+  region: "48px"
   page-top: "56px"
   page-x: "24px"
   page-x-phone: "16px"
   panel: "22px"
 components:
   button:
-    backgroundColor: "transparent"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.fg}"
-    typography: "{typography.body}"
+    typography: "{typography.control}"
     rounded: "{rounded.control}"
     padding: "7px 16px"
-    height: "34px"
+    height: "38px"
   button-hover:
     backgroundColor: "{colors.raised}"
   button-primary:
+    typography: "{typography.control}"
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
     rounded: "{rounded.control}"
     padding: "7px 16px"
-    height: "34px"
+    height: "38px"
   button-ghost:
     backgroundColor: "transparent"
     textColor: "{colors.fg}"
@@ -117,7 +126,7 @@ components:
     padding: "0"
   button-sm:
     padding: "3px 10px"
-    height: "26px"
+    height: "30px"
   input:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.fg}"
@@ -147,89 +156,83 @@ components:
     padding: "{spacing.panel}"
     width: "560px"
   card:
-    backgroundColor: "{colors.canvas}"
+    backgroundColor: "{colors.raised}"
     rounded: "{rounded.none}"
   item-current:
     backgroundColor: "{colors.raised}"
     textColor: "{colors.fg}"
 ---
 
-# Design System: Signal
+# Signal design principles
 
-## Overview
+## Designing a view
 
-**Creative North Star: "The Instrument Panel"**
+Start with the decision someone needs to make. In a deployment list, show the service, its state and the next action together. Put the commit, actor and timing in the expanded row. A reader should be able to spot the failed service without opening every row.
 
-Signal is the black face of a lab instrument. At rest it is greys on near-black: quiet labels, numbers in a monospaced face, panels that sit a step above the surface behind them. Nothing is lit until something reads out. When a check passes, a job fails, a cost lands or a value is selected, one small mark lights in the one color that means that thing, and goes dark again when the state ends. The panel is the same on every app it is fitted to; Whisper, Publighter and Watcher differ in what they measure, not in how the readouts look.
+| Decision | Use | Check |
+|---|---|---|
+| Which action matters most? | A primary button when there is a clear next step. Use plain or ghost buttons for alternatives. | A read-only view can have no primary action. |
+| Which parts belong together? | Put the label beside its value. Use the item, block and region spacing tokens. | A heading and its content stay closer together than adjacent groups. |
+| What changed? | Put the state on the affected part. Pair a colored mark with a word or a distinct shape. | Turn off color and motion. Current, waiting, failed and complete should still be distinguishable. |
+| What can move on a small screen? | Wrap actions, stack columns and put secondary detail behind a disclosure. | Long names, translated labels, focus rings and the next action remain reachable. |
 
-Parts are quiet, and they have a place in depth. A region is a tone with square edges; a card rests one step above it on a soft shadow; a menu floats above that; a dialog above everything. A control a person presses or types into, a text label and an icon part have a soft corner from a three-step radius scale; what holds content is square. Sets of content are set apart by space: the gap between two groups is at least twice the gap inside one. A tile or card holds one thing, and its fill groups that thing's parts. State changes the tone, the text or the step (a background steps from canvas to raised, a label brightens, a card that can be pressed rises under the pointer), never the shape. Density is that of a working tool: 34px controls, 16px body, sentence-case labels, content in a 720px column or a full app shell.
-
-The system rejects the default look of neighboring kits: pill buttons, a radius picked per part, hand-written drop shadows, glass, a glow of your own and decorative color are all forbidden (the one glow is `sd-glow`, a part's edge lit in a signal color), and the `signal-design check` command fails a page that uses them. Depth comes only from the elevation scale and corners only from the radius scale.
-
-**Key Characteristics:**
-- Radius has roles: mark 2px, control 4px, round for a radio. Cards, menus, dialogs, regions, tables and small marks stay square.
-- Space groups content: 48px between regions, 24px between blocks, 12px between items. A tile or card holds one thing; cards do not nest.
-- Soft depth: tonal steps for regions, a four-step elevation scale for what sits above them. Lines only where they mean something.
-- Monochrome by default; six signal colors, each with one meaning.
-- One text face in three weights (400 text, 500 labels and controls, 600 headings); numbers, times and counts in the same face with tabular figures; Source Code Pro for code only; Literata only for long-form prose.
-- Transitions of 80–200ms, each in a motion role (press, state, enter, exit, move); loops are allowed (the ornament sparkle, the typing squares, the rain while work runs).
-- Four themes from one set of role tokens: ink (default), graphite, paper, auto.
+Apply the same hierarchy to the empty view, work in progress, errors and results. Keep the action in place as feedback appears. Use the element's native state or its ARIA attribute to drive the visual change, with a single writer for that state.
 
 ## Colors
 
-Near-black greys carry everything; six saturated signals are reserved for meaning and appear only as small marks. The frontmatter holds the ink theme (the default); every role switches per theme at runtime through `--sd-*` variables.
+The frontmatter describes ink. In the app, each role follows the theme through a `--sd-*` variable.
 
-### Primary
-- **Instrument White** (`--sd-primary`): the primary button's fill, the one filled control per view. It is the text color, not a hue: on ink it is near-white, on paper near-black.
+### Status and selection
 
-### Signals
-Each signal is a role, set through `data-tone` or a `--sd-*` token, and appears as a dot, an edge, a hairline border, a word or an 8% wash. Never as a large fill.
-- **Selection Cyan** (`--sd-accent`): selected, active, now: text marks and highlights, a resize grip while dragged or focused, the timeline's "now" line, an Active badge, the ring around the current rail tile, the edge and corner of a chosen option card, the start edge of the command palette's active result. Focus rings and current nav links and tabs are Text, not cyan.
-- **Pass Green** (`--sd-success`): approved, passing, your position.
-- **Risk Pink** (`--sd-danger`): irreversible, high risk, reject, invalid fields.
-- **Cost Orange** (`--sd-warning`): costly. A deep orange, warmer than the amber.
-- **Pending Amber** (`--sd-pending`): unproven, waiting, low confidence. A gold, and told from orange by shape too: its dot and status square are ringed with a centre pip, its badge edge is dashed.
-- **Presence Violet** (`--sd-extra`): people and presence; the fallback name color in conversations.
+| Role | What it communicates | Examples |
+|---|---|---|
+| `--sd-accent` | A specific selection or position | Chosen option, current rail tile, active command result, timeline marker |
+| `--sd-success` | A completed or healthy state | Passed check, approved change |
+| `--sd-danger` | A failure or irreversible action | Invalid field, delete confirmation |
+| `--sd-warning` | An action that needs attention | Added cost, reduced capacity |
+| `--sd-pending` | A result still to come | Waiting for review, check in progress |
+| `--sd-extra` | People and presence | Fallback for a name without its own `--who` color |
 
-The `-deep` variants are the same hues dark enough to read on paper; the paper theme maps each role to its deep value.
+Use the role name in `data-tone`. Pair the tone with a readable label. Pending also has a distinctive shape, with a dashed badge edge or a ringed status square.
 
-### Neutral
-- **Canvas Black** (`--sd-canvas`): the page.
-- **Surface** (`--sd-surface`): one step up: rail, sidebar, cards, field fills, the shell's content box.
-- **Raised** (`--sd-raised`): hover rows, the current item, raised controls.
-- **Overlay** (`--sd-overlay`): popovers, menus, dialogs, tooltips.
-- **Hairline** (`--sd-line`): default borders and dividers.
-- **Strong Hairline** (`--sd-line-strong`): control borders and dividers that must read.
-- **Control Edge** (`--sd-line-control`): a field's edge, held at 3:1 against every surface (WCAG 1.4.11).
-- **Text** (`--sd-fg`): main text, focus rings, the current item's edge.
-- **Muted Text** (`--sd-fg-muted`): descriptions, leads, subtitles.
-- **Subtle Text** (`--sd-fg-subtle`): labels and meta.
-- **Faint Text** (`--sd-fg-faint`): the quietest readable text (still 4.5:1): hints, timestamps, the quiet half of a display line.
+### Neutral surfaces and text
+
+| Use | Token |
+|---|---|
+| Page background | `--sd-canvas` |
+| A side panel or raised surface | `--sd-surface`, `--sd-raised` |
+| Cards, fields and floating layers | `--sd-card`, `--sd-field-fill`, `--sd-overlay` |
+| Primary action and its label | `--sd-primary`, `--sd-on-primary` |
+| Main text, focus and current navigation | `--sd-fg` |
+| Descriptions, metadata and quieter text | `--sd-fg-muted`, `--sd-fg-subtle`, `--sd-fg-faint` |
+| Field edge with 3:1 contrast against its surroundings | `--sd-line-control` |
+| Selected segment or icon toggle | `--sd-control-selected` |
+| Border on a pressed standalone text button or chip | `--sd-line-selected` |
+| A line that conveys structure, such as a table header rule | `--sd-line`, `--sd-line-strong` |
 
 ### Themes
 
-Ink is the frontmatter. The other themes move these roles:
+Graphite lightens the dark surfaces. Paper uses darker signals on light surfaces.
 
 | Role | graphite | paper |
 |---|---|---|
 | canvas | #151515 | #ffffff |
-| surface | #1a1a1a | #f6f6f7 |
-| raised | #242424 | #eeeef0 |
+| surface | #1a1a1a | #f4f4f6 |
+| raised | #242424 | #e9e9ed |
 | fg | #f5f5f5 | #050506 |
-| fg-muted | #adadad | #2e2e33 |
-| fg-faint | #8b8b8b | #6a6a72 |
+| fg-muted | #c2c2c2 | #2e2e33 |
+| fg-faint | #a3a3a3 | #5a5a64 |
 | danger | #ff4775 | the `-deep` value |
 
 On paper every signal takes its `-deep` value. The full per-theme set is in `ai/tokens.json`.
 
 `auto` follows the OS: ink, or paper when it asks for light. Any element may carry `data-theme` to theme a subtree. Charts add `data-chart-theme="mono"` (greys, default) or `"spectrum"`.
 
-### Named Rules
-**The Lit Readout Rule.** Color appears only when it means something: status, risk, selection. Navigation, headings, icons and current links stay grey; the selection markers under Selection Cyan are the only current-item color. If a colored mark could be removed without losing information, it should not be there.
+### Color in use
 
-**The Tokens Not Values Rule.** Code reads `--sd-*` variables or the Tailwind utilities on them (`bg-canvas`, `text-fg-muted`, `border-line`). The hex values here are a reference; hard-coding one breaks every other theme.
+Navigation, headings, focus rings and current links use neutral foreground colors. Keep status color close to its meaning, in a mark, word, edge or light wash. A toned primary button can carry the meaning of the action itself, such as Delete. A solid badge can identify a state. Page regions stay neutral.
 
-**The Small Mark Rule.** A signal is a dot, a 1–3px edge, a hairline border at 40–45% mix, a word, or a wash at 8%. Only two small parts are filled solid: a toned primary button (the view's one action, when that action is the status, such as Approve or Delete) and a solid badge. A signal never fills a panel, a header or a region.
+Use `--sd-*` variables or their Tailwind utilities in the app. The hex values here describe roles in one theme.
 
 ## Typography
 
@@ -244,28 +247,26 @@ On paper every signal takes its `-deep` value. The full per-theme set is in `ai/
 A font picker (`data-font`) can swap the text face for the system UI face (SF Pro, Segoe UI), Leon Sans or Source Code Pro; numbers and charts follow the text face, code and the rain stay mono, and Literata is unaffected.
 
 ### Hierarchy
-- **Display XL** (400, 4.125rem, 1.04): hero lines on landing surfaces; 3.125rem on phones.
-- **Display** (400, 2.375rem, 1.18, -0.02em): the page's display line, often two-tone: the second clause in faint text ("32 open. 8 done."); 1.75rem on phones.
-- **Title** (400, 1.4375rem, 1.3, -0.025em): page titles.
-- **Panel title** (400, 1.1875rem, 1.4, -0.025em, text color): a panel's or a row's title, in sentence case.
-- **Lead** (400, 1.1875rem, 1.55, muted): the sentence under a title.
-- **Body** (400, 1rem, 1.5): all running text and controls.
-- **Label** (500, 0.875rem, sentence case, subtle): section heads, field labels, badges, status lines.
-- **Wordmark** (500, 0.90625rem, 0.28em, uppercase): the product name.
-- **Data** (the text face, 400, 0.75rem, tabular figures): chart labels, counts, times, initials. Nothing is set smaller than 0.75rem.
 
-### Named Rules
-**The Three Weights Rule.** Only 400, 500 and 600 exist; `font-semibold` and `font-bold` resolve to 600. Regular is text, medium is labels, controls and strong text, semibold is headings and titles. Never reach for 700.
+| Role | Weight | Size and leading | Tracking |
+|---|---|---|---|
+| Display XL, `sd-display sd-display-xl` | 600 | 66px / 1.04, 50px on phones | `--tracking-display` |
+| Display, `sd-display` | 600 | 38px / 1.18, 28px on phones | `--tracking-display` |
+| Title, `sd-title` | 600 | 23px / 1.3 | `--tracking-tight` |
+| Lead, `sd-lead` | 400 | 19px / 1.55 | `--tracking-tight` |
+| Body | 400 | 16px / 1.5 | Normal |
+| Label, `sd-label` | 500 | 14px | Normal, sentence case |
+| Wordmark, `sd-wordmark` | 500 | 14.5px | `--tracking-wordmark`, capitals |
 
-**The Names Not Families Rule.** Set families through `font-sans`, `font-data`, `font-mono`, `font-reading` or their variables, never by name, so the font picker works.
+Display tracking is −0.035em and tight tracking is −0.02em. Use the tokens so the samples and the product stay in sync. Navigation, controls and field labels start at 14px. The 12px step is reserved for dense data such as chart ticks, counts, initials and timestamps. Keep body copy at 16px or larger. A line that does not fit calls for more room or a new row.
 
-**The Reading Room Rule.** Literata is for a manuscript or an article, with real italics and a semibold for strong text. Interface text never uses it.
+`font-sans` follows the text picker. Use `font-data` with tabular figures for comparable values, `font-mono` for code and `font-reading` for long passages in Literata. Regular text is 400, controls and labels are 500, headings are 600. Both `font-bold` and `font-semibold` resolve to 600.
 
 ## Layout
 
 Two spatial models. A reading page is one centered column: 720px (`sd-page`), 1024px wide (`sd-page-wide`), with 56px above and 24px gutters (28px and 16px on phones). An app uses the Signal App Shell: a rail of places (96px, or 72px for tile rails), a resizable sidebar (288px), the main area (header or bar, content, optional dock for a composer), an optional aside (288px) and a status bar. Settings sit in panels capped at 560px, 1024px, or fluid.
 
-Spacing runs on Tailwind's 4px unit. Controls are 34px tall (26px small); panels pad 22px; stacked panels sit 16px apart. The split between desktop and phone chrome is 768px (`sd-desktop-only`, `sd-phone-only`). Pages must not scroll horizontally at 1280, 768 or 375px.
+The item, block and region gaps are 12px, 24px and 48px. At 40rem and below, the block and region gaps become 16px and 32px. The desktop and phone chrome switch at 768px (`sd-desktop-only`, `sd-phone-only`). Keep the document within the viewport at 1280, 768 and 375px. Give a wide table or code sample its own keyboard-accessible scroller.
 
 ## Elevation & Depth
 
@@ -278,72 +279,123 @@ Regions are tonal: canvas, then surface, then the tone ladder (`--sd-tone-0` chr
 | 3 | `--sd-shadow-3` | A menu, popover, tooltip, toast, hovercard. `--sd-lift` is the older name. |
 | 4 | `--sd-shadow-4` | A dialog, the command panel, a sheet. |
 
-A plain button, chip, pill and flow job take `--sd-shadow-control`: a slight 1px drop. Where a bar or panel meets what scrolls beside it, it takes an edge shadow (`--sd-edge-below`, `-above`, `-left`, `-right`): a short soft falloff with no hard line. Tailwind's `shadow-sm` to `shadow-2xl` resolve to the four steps; its inset-shadow, drop-shadow and text-shadow utilities stay cleared.
+Plain buttons, chips and pills use `--sd-shadow-control`. Flow jobs use `--sd-shadow-1` over the dotted board and `--sd-shadow-2` on hover. Where a bar or panel meets what scrolls beside it, it takes an edge shadow (`--sd-edge-below`, `-above`, `-left`, `-right`): a short soft falloff with no hard line. Tailwind's `shadow-sm` to `shadow-2xl` resolve to the four steps; its inset-shadow, drop-shadow and text-shadow utilities stay cleared.
 
-### Named Rules
-**The Scale Only Rule.** Every shadow is a token from the scale. A hand-written `box-shadow`, a colored shadow, a glow of your own, glass and backdrop blur are forbidden. `sd-glow` lights a part's 1px edge and draws its own halo; it is the only glow. A higher step means closer to the reader and nothing else: do not raise a part to make it look important.
+Every shadow is a token from the scale. A hand-written `box-shadow`, a colored shadow, a glow of your own, glass and backdrop blur are forbidden. `sd-glow` lights a part's 1px edge and draws its own halo; it is the only glow. A higher step means closer to the reader and nothing else: do not raise a part to make it look important.
 
 ## Shapes
 
-Corners come from the radius scale (2px, 4px and round) and belong to controls, text labels and icon parts; cards, menus, dialogs, regions, tables and rows are square, and the away and busy squares and status marks are 6px squares. Lines are rare and 1px where they appear (a field's bottom edge, a badge, a toned button); emphasis moves to a 2–3px edge on one side (the current rail item's 3px fg bar, a selected message's start edge, a toned card's top edge). Forms are rectangles and lines; no circles and no notches. The parts named for round shapes (the counter pill, chips, avatars) are squares with the control corner.
+Corners come from the radius scale (2px, 4px and round) and belong to controls, text labels and icon parts; cards, menus, dialogs, regions, tables and rows are square, and the away and busy squares and status marks are 6px squares. Lines are rare and 1px where they appear (a field's bottom edge, a badge, a toned button); emphasis moves to a 2–3px edge on one side (the current rail item's 3px fg bar, a selected message's start edge, a toned card's top edge). Only radios take the round step. Use `sd-cutout` for the corner around a status mark. The parts named for round shapes (the counter pill, chips, avatars) are squares with the control corner.
+
+### Interaction states
+
+| State | What the user sees |
+|---|---|
+| Hover | The control under the pointer takes `--sd-control-hover`. A text link changes color. Letters stay still and opaque. |
+| Press | The fill reaches `--sd-control-active`. Buttons move down 1px when motion is enabled. |
+| Selected | A segment, toolbar choice or icon toggle uses fill alone. Keep `--sd-control-selected` after release and when the pointer moves. A pressed chip or standalone text button keeps its border. |
+| Keyboard focus | A neutral outline follows the focused control independently of selection. Leave room for it inside scrolling lists. |
+| Busy or disabled | Keep the label and busy indicator legible as the pointer moves across the control. |
+
+Use these fills for neutral controls. Keep the primary action and status colors
+distinct. Hover only the part that acts. In a card containing separate actions,
+hovering one button should leave the other controls and the title alone.
+
+Try three adjacent choices. Select the middle one, move keyboard focus to
+the last and hover the first. You should be able to point to all three states
+at once in Ink, Graphite and Paper. In forced colors the system highlight
+marks the selection and the outline follows focus.
+
+Check each label against the fill beneath it at rest, on hover and
+after the pointer leaves. Keep text at 4.5:1 throughout. Include a badge
+inside a link and a selected action inside a hovered row.
+
+### Motion timing
+
+| Interaction | Token | Timing | Behavior |
+|---|---|---|---|
+| Press | `--sd-motion-press` | 80ms | Respond on press, even if the action runs on release. |
+| Hover or selection | `--sd-motion-fast` | 120ms | Change the fill and label together using `--ease-out`. |
+| Open a layer | `--sd-motion-enter` | 180ms | Start near the trigger and slow into place with `--sd-ease-enter`. |
+| Close a layer | `--sd-motion-exit` | 120ms | Accelerate toward the trigger with `--sd-ease-exit`. |
+| Move or resize | `--sd-motion-move` | 200ms | Move related parts together using `--sd-ease-move`. |
+| Highlight a signal edge | `--sd-motion-glow-flash` | 420ms | Flash once when an event arrives. |
+
+Move the part that changed. A check grows inside its box. A switch thumb
+travels across the track. Sorting turns the arrow and keeps the heading in
+place. The rows update as soon as the person chooses a column.
+
+Keep the target, label and keyboard focus steady when an icon responds.
+If Sync becomes busy, keep the button in place while its busy marks appear.
+A second action can interrupt the first. Try reversing a switch halfway
+through its travel and changing tabs with the arrow keys held down.
+
+With reduced motion, show the final state straight away. Switching that
+preference on during a transition should settle the control, including a
+chart or panel it changes. The [motion example](showcase/lib-layout.html)
+lets you compare selection, travel and timing at a quarter of normal speed.
 
 ## Components
 
 ### Buttons
-Quiet fills that brighten under the pointer.
-- **Shape:** the control radius (4px), no visible border on a plain button.
-- **Default:** `--sd-field-fill` (the text color at 4% over whatever it sits on) with `--sd-shadow-control`, fg text, 34px tall, 7px 16px padding, 0.02em tracking.
-- **Hover / Focus:** the fill gains 6% of the text color over 120ms; the label shimmers once. Focus is a 1px fg outline 2px out. Pressed drops 1px.
-- **Primary:** filled with Instrument White, on-primary text, weight 500, no border; hover dims to 88% opacity. One per view.
-- **Ghost / Link:** ghost drops the border; link is subtle text with a hairline underline 3px below, brightening to fg on hover.
-- **Toned:** `data-tone` colors the text and a 40% hairline; hover adds an 8% wash and strengthens the hairline to 70%. A toned primary button fills solid with the tone and sets canvas-colored text.
-- **Disabled / Busy:** disabled takes the label in `--sd-fg-faint` (4.5:1 or better in every theme) on a near-empty fill, with no tone or primary fill; busy dims to 70% and says so in words.
+
+Start with `sd-btn`. It uses the control radius, `--sd-field-fill`, `--sd-shadow-control` and a medium label with normal tracking. Its 22px line, 7px vertical padding and 1px edge give a 38px button with a single line of text. Touch targets grow to 44px.
+
+| Situation | Treatment |
+|---|---|
+| One clear next step | Use `sd-btn-primary` once. The label stays at full contrast while the fill changes on hover. |
+| Several comparable actions | Give them the same weight. Use `sd-actions` so the row can wrap. |
+| Optional action in a toolbar | Use `sd-btn-ghost`. For a text action, use `sd-btn-link`. |
+| An action with a consequence | Name the consequence in the label. A `data-tone` role can reinforce it. |
+| A toggle stays selected | Keep the name stable. Set `aria-pressed` for the persistent state. |
+| Work in progress | Set `aria-busy`. Three marks fit inside the button without moving the text or its neighbors. Guard against repeat submissions. |
+| Action unavailable | Use `disabled`. A faint label on a quiet fill stays readable. |
 
 ### Chips and Badges
-- **Chip:** a token with the control radius on `--sd-field-fill` with `--sd-shadow-control`, 28px tall, 3px 10px padding, fg text at 0.9375rem; a button chip shimmers on hover.
+- **Chip:** a token with the control radius on `--sd-field-fill` with `--sd-shadow-control`, 28px tall, 3px 10px padding, fg text at 0.9375rem; an interactive chip changes fill on hover and keeps its edge when selected.
 - **Pill:** a counter with the control radius ("↑ 21 new above"): `--sd-field-fill` with `--sd-shadow-control`, muted text in medium weight, tabular numbers.
 - **Badge:** sentence-case label in medium weight, 2px 7px padding, a fill of its tone at 14% (the field fill by default), text in the tone mixed 20% toward the text color so it keeps 4.5:1, no border (pending keeps a dashed edge). The solid badge fills with the tone, with canvas-colored medium text.
 - **Status:** a 6px square dot in the tone, then a word in muted text with tabular numbers.
 
 ### Cards / Containers
 - **Corner Style:** square. A card, panel, menu, popover, dialog, sheet and toast have no radius.
-- **Background:** `--sd-card` for cards and panels: the raised tone on dark themes, white on paper.
+- **Background:** `--sd-card` for cards and panels: the raised tone on dark themes, tone 1 on paper.
 - **Shadow Strategy:** the first elevation step at rest; the second under the pointer when the card can be pressed (see Elevation & Depth).
 - **Border:** none. Header, body and footer are set apart by type and spacing. A toned card colors only its top edge.
 - **Internal Padding:** 22px for panels.
 
 ### Inputs / Fields
 - **Style:** surface fill, 1px control-edge border (3:1), the control radius (4px), 34px tall, 6px 10px padding. Inputs are styled unclassed.
-- **Focus:** the fill steps up (fg at 10% over the field fill) and the bottom edge stays; no glow. A `select` focused from the keyboard also takes the 1px fg outline, since it has no caret. An invalid field keeps its danger ring.
+- **Focus:** the fill steps up (fg at 10% over the field fill) and the bottom edge stays; no glow. Text fields and selects take a 1px fg outline on focus. An invalid field keeps its danger ring.
 - **Error / Disabled:** invalid fields take a Risk Pink border (`:user-invalid` or `aria-invalid`).
 - **Field:** a label above, the control, a faint hint below.
 
 ### Navigation
-- **Style:** grey. Slim nav is sentence-case words in subtle text; tabs are subtle text on a hairline, with a 1px fg line under the selected one; sidebar links and list items take a raised fill and a 2px fg start edge when current.
+- **Style:** grey. Slim nav is sentence-case words in subtle text; tabs use a foreground line under the selected one; sidebar links and list items take a raised fill and a 2px fg start edge when current.
 - **States:** hover and current brighten to fg; navigation text is never colored. Current is marked with `aria-current`, `aria-selected` or `aria-pressed`, and the CSS keys on those attributes.
 - **Mobile:** the slim nav strip scrolls; the shell collapses its sidebar and swaps chrome at 768px.
 
 ### Display Line
-The page's voice: one display-size sentence in two tones, the second clause faint. "32 open. 8 done." It replaces a heading plus a subtitle.
+Use a display line for a short title or a pair of related readings. In “32 open. 8 done.” the second reading takes the quieter foreground.
 
 ### Digital Rain
 A canvas backdrop of falling mono glyphs behind the app shell. It is still until work runs (`rain.busy(true)`) and stops when the work ends; reduced motion keeps it still.
 
 ### Ornaments
-Faint, still line art behind content (`data-sd-ornaments`): dust by default, or contours, lattice, waveform, dashed, book or stack by subject. They never move and never compete with text.
+Keep `data-sd-ornaments` behind content. Choose dust, contours, lattice, waveform, dashed, book or stack to suit the subject. Use `data-sd-ornaments-still` for a static drawing.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** read every color from a `--sd-*` role or its Tailwind utility, so all four themes work.
 - **Do** take every corner from the radius scale, keep containers, regions and small marks square, and keep a line 1px where one is needed.
-- **Do** set groups apart with space, at least twice the gap between groups as inside one; a tile or card holds one thing.
+- **Do** separate groups with the spacing tokens. A tile or card holds one thing.
 - **Do** write labels in sentence case, and set headings in semibold with tight tracking.
 - **Do** separate regions by tone (canvas, surface, the tone ladder) and what sits above them by an elevation step.
 - **Do** color only status, risk and selection, through `data-tone` and the six roles, as small marks.
-- **Do** use one primary button per view.
+- **Do** reserve the primary style for at most one action per view.
 - **Do** style state through ARIA and `data-*` attributes (`aria-current`, `aria-pressed`, `data-open`, `data-tone`), and let one writer own each state.
-- **Do** give every transition a motion role and only on state change: `--sd-motion-press` (80ms), `--sd-motion-fast` (120ms on `--ease-out`), `--sd-motion-enter` with `--sd-ease-enter` (180ms), `--sd-motion-exit` with `--sd-ease-exit` (120ms), `--sd-motion-move` with `--sd-ease-move` (200ms).
+- **Do** use the [motion timing](#motion-timing) for each interaction and keep the result readable with motion off.
 - **Do** set numbers in the data face (`font-data`) with tabular figures, and code in Source Code Pro (`font-mono`).
 - **Do** copy markup from `ai/components.json` and run `signal-design check --a11y` on the result.
 

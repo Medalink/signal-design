@@ -4,15 +4,11 @@
  * markup is cut out of the page's own block in ai/components.json (`pick`),
  * so it stays in step with the library; the rest is written here from the
  * same classes. Runs in Node, at page-render time, and returns HTML strings.
- *
- * A specimen shares the home page with 43 others, so every id it holds is
- * prefixed with its page (`ns`), links inside it go to its page, and none of
- * it carries a primary button (the home page has one) or a hotkey (Ctrl K is
- * the topbar's).
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { icon } from "../src/js/icons.js";
+import { DEPLOY_QUEUE, messageHtml } from "./home-data.js";
 
 const blocks = JSON.parse(readFileSync(resolve(import.meta.dirname, "../ai/components.json"), "utf8"));
 const list = Array.isArray(blocks) ? blocks : blocks.components;
@@ -38,7 +34,7 @@ function element(html, open) {
 }
 const pick = (id, open) => element(block(id), open);
 
-const REFS = /(?<![\w-])(id|for|aria-controls|aria-labelledby|aria-describedby|popovertarget|data-sd-open)="([^"]+)"/g;
+const REFS = /(?<![\w-])(id|for|aria-controls|aria-labelledby|aria-describedby|popovertarget|data-sd-open|data-sd-toggle|data-sd-suggest)="([^"]+)"/g;
 /** Give every id a specimen holds, and every reference to one, its page's prefix; point anchors at the page. */
 function ns(html, id) {
   return html
@@ -47,7 +43,6 @@ function ns(html, id) {
     .replace(/ data-sd-key="[^"]*"/g, "")
     .replace(/href="#[^"]*"/g, `href="./lib-${id}.html"`);
 }
-
 
 /**
  * The roster page's board, cut to fit a tile: four drivers, only the blocks long enough to
@@ -64,44 +59,81 @@ function shortSchedule(figure) {
     else search = next + row.length;
   }
   return out
+    .replace(/<figcaption\b.*?<\/figcaption>/s, "")
     .replace(/<span class="sd-schedule-block"[^>]*--from: ([\d.]+); --to: ([\d.]+)[^>]*>[\s\S]*?<\/span><\/span>/g, (block, from, to) =>
-      to - from < 3 ? "" : block.replace(/(<span class="sd-schedule-label">)([^<]*)/, (_, open, text) => open + text.split(/ [·→]/)[0]),
+      to - from < 3 ? "" : block.replace(/(SHP-)(\d+)([^<]*)/, '<span class="wall-shipment-prefix">$1</span>$2<span class="wall-shipment-detail">$3</span>'),
     );
+}
+
+const traffic = [
+  ["24h", "14,208", [14, 17, 13, 21, 19, 26, 23, 35, 34, 50, 39, 42, 29, 41, 33, 47, 52, 45, 62, 57, 78, 70, 74, 88]],
+  ["7d", "86,410", [15, 22, 21, 28, 37, 32, 34, 49, 26, 32, 29, 20, 27, 46, 42, 54, 50, 73, 53, 51, 58, 49, 60, 73, 72, 82, 68, 87]],
+  ["30d", "312,084", [47, 51, 31, 57, 53, 62, 38, 28, 36, 54, 61, 78, 60, 72, 69, 86, 83, 76, 44, 46, 37, 40, 51, 61, 64, 58, 78, 76, 81, 86]],
+];
+
+function requests() {
+  const count = Math.max(...traffic.map(([, , values]) => values.length));
+  const series = traffic.map(([period, total, values]) => {
+    const points = Array.from({ length: count }, (_, i) => {
+      const j = Math.round(i * (values.length - 1) / (count - 1));
+      return `${Math.round(400 * j / (values.length - 1))},${100 - values[j]}`;
+    });
+    return { period, total, curve: "M" + points.join("L"), end: 100 - values.at(-1) };
+  });
+  const first = series[0];
+  return `<div class="wall-traffic">
+    <div class="sd-seg sd-seg-sm sd-seg-inline" role="radiogroup" aria-label="Request history">
+      ${series.map(({ period, total, curve, end }, i) => `<label><input type="radio" name="period" value="${period}" data-total="${total}" data-curve="${curve}" data-end="${end}"${i ? "" : " checked"}>${period}</label>`).join("")}
+    </div>
+    <div class="sd-stat" role="status"><span class="sd-stat-value">${first.total}</span><span class="sd-stat-label">Requests</span></div>
+    <div class="sd-plot" data-series="down" role="img" aria-label="Requests over ${first.period}, trending up" style="--h: 7rem">
+      <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="grid" d="M0 25H400M0 50H400M0 75H400"/>
+        <path class="area" d="${first.curve}L400,100H0Z"/>
+        <path class="line" d="${first.curve}"/>
+        <circle class="dot" cx="400" cy="${first.end}" r="2.5"/>
+      </svg>
+    </div>
+  </div>`;
 }
 
 const SPECIMENS = {
   /* ---- Foundations ---- */
-  rules: () => `<ul class="sd-checks">
-  <li data-tone="success">Radius by role, containers square</li>
-  <li data-tone="success">Tone separates regions, not lines</li>
-  <li data-tone="success">Color marks status and selection</li>
-  <li data-tone="success">Tokens, never hex values</li>
-  <li data-tone="success">Weights 400 and 500 only</li>
-  <li data-tone="pending">Motion runs 120 to 200 ms</li>
-</ul>`,
+  rules: () => `<section class="sd-region" aria-labelledby="update">
+  <div class="sd-region-head">
+    <h4 class="sd-region-title" id="update">Homepage update</h4>
+    <span class="sd-badge" data-tone="pending">In review</span>
+  </div>
+  <div class="sd-actions">
+    <button type="button" class="sd-btn sd-btn-primary" data-sd-toggle="files" aria-controls="files" aria-expanded="false">Review files</button>
+    <button type="button" class="sd-btn" data-sd-copy="Homepage update · In review">Copy summary</button>
+  </div>
+  <div class="sd-expand" id="files"><div><dl class="sd-kv"><dt>index.html</dt><dd>Navigation labels</dd><dt>app.css</dt><dd>Focus styles</dd></dl></div></div>
+</section>`,
 
   color: () => `<div class="wall-swatches">
-  ${["accent", "success", "danger", "warning", "pending", "extra"].map((tone) => `<span class="wall-swatch"><i style="background: var(--sd-${tone})"></i>${tone}</span>`).join("")}
+  ${["accent", "success", "danger", "warning", "pending", "extra"].map((tone) => `<button type="button" class="wall-swatch" aria-label="Copy ${tone} token" data-sd-tip="Copy --sd-${tone}" data-sd-copy="var(--sd-${tone})"><i style="background: var(--sd-${tone})"></i>${tone}</button>`).join("")}
 </div>
-<span class="sd-seg sd-seg-sm" role="group" aria-label="Theme">${["ink", "graphite", "paper"].map((t) => `<button type="button" data-sd-theme="${t}" aria-pressed="false">${t}</button>`).join("")}</span>`,
+<div class="sd-seg sd-seg-sm" role="group" aria-label="Theme">${["ink", "graphite", "paper"].map((t) => `<button type="button" data-sd-theme="${t}" aria-pressed="false">${t[0].toUpperCase() + t.slice(1)}</button>`).join("")}</div>`,
 
   type: () => `<div class="wall-type">
-  <span style="font-size: var(--text-3xl); line-height: 1.1">Aa</span>
-  <span style="font-size: var(--text-xl)">Page title</span>
-  <span style="font-size: var(--text-base)">Body text at 16px</span>
-  <span class="sd-muted" style="font-size: var(--text-sm)">Meta and hints at 15px</span>
-  <code style="font-size: var(--text-sm)">font-mono · Source Code Pro</code>
+  <span class="sd-display">Aa Bb 09</span>
+  <span class="sd-title">Section title</span>
+  <span>Body text and <code>inline code</code></span>
+</div>
+<div class="sd-seg sd-seg-sm" role="group" aria-label="Text face">
+  <button type="button" data-sd-font="geist">Geist</button>
+  <button type="button" data-sd-font="system">System</button>
+  <button type="button" data-sd-font="leon-sans">Leon Sans</button>
 </div>`,
 
-  layout: () => `<dl class="sd-kv">
-  <dt>Base unit</dt><dd>4px</dd>
-  <dt>Column</dt><dd>720px <code>max-w-column</code></dd>
-  <dt>Narrow</dt><dd>560px <code>max-w-narrow</code></dd>
-  <dt>Wide</dt><dd>1024px <code>max-w-wide</code></dd>
-  <dt>Motion</dt><dd>120 to 200ms</dd>
+  layout: () => `<dl class="wall-measures">
+  ${["narrow", "column", "wide"].map((name) => `<div style="--measure: var(--container-${name})"><dt>${name[0].toUpperCase() + name.slice(1)}</dt><dd><code>max-w-${name}</code></dd></div>`).join("")}
 </dl>`,
 
-  icons: () => `<div class="wall-icons">${["search", "check", "bell", "calendar", "chart", "bookmark", "bolt", "book"].map((name) => `<span class="sd-icon-text" style="font-size: var(--text-sm)">${icon(name)}${name}</span>`).join("")}</div>`,
+  icons: () => `<div class="wall-icons">${["search", "check", "bell", "calendar", "chart", "bookmark", "bolt", "book"].map((name) =>
+    `<button type="button" class="sd-btn sd-btn-ghost" aria-label="Copy ${name} icon name" data-sd-tip="Copy icon name" data-sd-copy="${name}">${icon(name)}${name}</button>`,
+  ).join("")}</div>`,
 
   elements: () => `<div class="grid gap-3">
   <label>Name <input value="Jane Doe"></label>
@@ -110,32 +142,58 @@ const SPECIMENS = {
 </div>`,
 
   /* ---- Forms ---- */
-  buttons: () => `<div class="sd-actions">
-  <button class="sd-btn">Save for later</button>
-  <button class="sd-btn" data-tone="danger">Reject</button>
-  <button class="sd-btn sd-btn-ghost">Cancel</button>
-  <button class="sd-btn" aria-busy="true">Syncing</button>
-  <button class="sd-btn sd-btn-link" data-sd-toast="Reset to defaults">Reset</button>
-</div>`,
+  buttons: () => `<div class="wall-actions">
+    <div class="sd-actions">
+      <button type="button" class="sd-btn sd-btn-primary" data-sd-open="create">${icon("plus")} New project</button>
+      <button type="button" class="sd-btn" data-wall-save aria-pressed="false">${icon("bookmark")} Save</button>
+    </div>
+    <div class="sd-actions">
+      <button type="button" class="sd-btn sd-btn-ghost" data-wall-sync>${icon("sync")} Sync</button>
+      <button type="button" class="sd-btn" data-tone="danger" data-sd-open="discard">${icon("delete")} Discard</button>
+      <button type="button" class="sd-btn sd-btn-icon" aria-label="Project settings" data-sd-tip="Project settings" data-sd-open="settings">${icon("settings")}</button>
+    </div>
+    <dialog class="sd-dialog sd-dialog-sm" id="create" aria-labelledby="create-title">
+      <form method="dialog" class="sd-dialog-body sd-form">
+        <h4 class="sd-title" id="create-title">New project</h4>
+        <div class="sd-field"><label class="sd-field-label" for="project-name">Name</label><input id="project-name" required maxlength="60" pattern=".*\\S.*" value="Signal" autofocus></div>
+        <div class="sd-actions"><button class="sd-btn sd-btn-primary" value="create">Create</button><button class="sd-btn sd-btn-ghost" formnovalidate>Cancel</button></div>
+      </form>
+    </dialog>
+    <dialog class="sd-dialog sd-dialog-sm" id="discard" aria-labelledby="discard-title">
+      <form method="dialog" class="sd-dialog-body sd-form">
+        <h4 class="sd-title" id="discard-title">Discard changes?</h4>
+        <div class="sd-actions"><button class="sd-btn" autofocus>Keep editing</button><button class="sd-btn" value="discard" data-tone="danger">Discard</button></div>
+      </form>
+    </dialog>
+    <dialog class="sd-dialog sd-dialog-sm" id="settings" aria-labelledby="settings-title">
+      <form method="dialog" class="sd-dialog-body sd-form">
+        <h4 class="sd-title" id="settings-title">Project settings</h4>
+        <label class="sd-check"><input type="checkbox" role="switch" checked>Save new projects</label>
+        <div class="sd-actions"><button class="sd-btn">Done</button></div>
+      </form>
+    </dialog>
+  </div>`,
 
   fields: () => `<form class="sd-form" onsubmit="return false" novalidate>
   <div class="sd-field">
-    <label class="sd-field-label" for="name">Name</label>
-    <input id="name" placeholder="Jane Doe" aria-describedby="name-hint">
-    <p class="sd-field-hint" id="name-hint">Shown on your profile.</p>
+    <label class="sd-field-label" for="name">Display name</label>
+    <input id="name" value="Jane Lee">
   </div>
-  <div class="sd-field" data-invalid>
+  <div class="sd-field">
     <label class="sd-field-label" for="mail">Email</label>
-    <input id="mail" type="email" value="jane@acme" aria-invalid="true" aria-describedby="mail-error">
-    <p class="sd-field-error" id="mail-error">Enter an address like jane@acme.example.</p>
+    <input id="mail" type="email" value="jane@" aria-invalid="true" aria-describedby="mail-message">
+    <div id="mail-message">
+      <p class="sd-field-hint">Used for receipts.</p>
+      <p class="sd-field-error">Enter an address like jane@example.com.</p>
+    </div>
   </div>
-  <label class="sd-switch-row"><input type="checkbox" role="switch" checked> Notify me</label>
+  <label class="sd-check"><input type="checkbox" role="switch" checked> Weekly summary</label>
 </form>`,
 
   choices: () => `<div class="grid gap-3">
-  <div class="sd-options" role="radiogroup" aria-label="Theme">
-    <label class="sd-option"><input type="radio" name="theme" checked><span class="sd-option-title">Ink</span><span class="sd-option-desc">Near-black. The default.</span></label>
-    <label class="sd-option"><input type="radio" name="theme"><span class="sd-option-title">Paper</span><span class="sd-option-desc">White, for daylight.</span></label>
+  <div class="sd-options" role="radiogroup" aria-label="Plan">
+    <label class="sd-option"><input type="radio" name="plan" checked><span class="sd-option-title">Personal</span><span class="sd-option-desc">One workspace</span></label>
+    <label class="sd-option"><input type="radio" name="plan"><span class="sd-option-title">Team</span><span class="sd-option-desc">Shared workspaces</span></label>
   </div>
   <div class="sd-seg" role="radiogroup" aria-label="Billing cycle">
     <label><input type="radio" name="cycle" checked> Monthly</label><label><input type="radio" name="cycle"> Yearly</label>
@@ -148,18 +206,17 @@ const SPECIMENS = {
 </div>`,
 
   /* ---- Navigation ---- */
-  "nav-bars": () => pick("components-navigation", /<div>\s*<div class="sd-tabs" role="tablist"/),
+  "nav-bars": () => element(readFileSync(resolve(import.meta.dirname, "lib-nav-bars.html"), "utf8"), /<div id="project-tabs">/),
 
   menus: () => `<div class="sd-actions">
-  <button class="sd-btn" popovertarget="menu" aria-haspopup="menu" aria-expanded="false">Save for later</button>
+  <button class="sd-btn" popovertarget="menu" aria-haspopup="menu" aria-expanded="false">Open docs</button>
   <button class="sd-btn" popovertarget="info" aria-expanded="false">Popover panel</button>
 </div>
 <div popover id="menu" class="sd-popover">
-  <div class="sd-menu" role="menu" aria-label="Remind me">
-    <div class="sd-menu-label" role="presentation">Remind me</div>
-    <button role="menuitem"><kbd>1</kbd> later today</button>
-    <button role="menuitem"><kbd>2</kbd> tomorrow 09:00</button>
-    <button role="menuitem"><kbd>3</kbd> Monday</button>
+  <div class="sd-menu" role="menu" aria-label="Documentation">
+    <a role="menuitem" href="./lib-setup.html">${icon("book")} Setup</a>
+    <a role="menuitem" href="./lib-menus.html">${icon("list-bullet")} Menus</a>
+    <a role="menuitem" href="./lib-feedback.html">${icon("bell")} Feedback</a>
   </div>
 </div>
 <div popover id="info" class="sd-popover sd-popover-pad"><p class="sd-muted">A popover holds a small panel of facts next to its trigger.</p></div>`,
@@ -187,7 +244,7 @@ const SPECIMENS = {
     <a role="option" href="./shell.html">App shell <span class="sd-menu-hint">page</span></a>
     <div class="sd-menu-label" role="presentation">Actions</div>
     <button type="button" role="option" data-sd-theme-cycle>Next theme <span class="sd-menu-hint">Shift T</span></button>
-    <button type="button" role="option" data-sd-toast="Copied link">Copy link</button>
+    <button type="button" role="option" data-sd-copy="pnpm add github:Medalink/signal-design">Copy install command</button>
   </div>
   <p class="sd-command-foot">↑↓ move · ↵ open · Esc close</p>
 </dialog>`,
@@ -204,16 +261,12 @@ const SPECIMENS = {
 </ul>`,
 
   /* ---- Status ---- */
-  badges: () => `<div class="grid gap-3">
-  <div class="sd-cluster">
-    <span class="sd-badge" data-tone="danger">Risk</span><span class="sd-badge" data-tone="warning">Costly</span><span class="sd-badge" data-tone="success">Passed</span><span class="sd-badge" data-tone="pending">Waiting</span><span class="sd-badge">Plain</span>
-  </div>
-  <div class="sd-cluster" style="--gap: 18px">
-    <span class="sd-cluster" style="--gap: 6px"><span class="sd-dot" data-tone="danger"></span> irreversible</span>
-    <span class="sd-cluster" style="--gap: 6px"><span class="sd-dot" data-tone="pending" data-shape="dashed"></span> unproven</span>
-    <span class="sd-cluster" style="--gap: 6px"><span class="sd-dot" data-shape="hollow"></span> routine</span>
-  </div>
-</div>`,
+  badges: () => `<div class="wall-badges">
+    <div><span>Component build</span><span class="sd-badge" data-tone="success">Passed</span></div>
+    <div><span>Design review</span><span class="sd-badge" data-tone="pending">Waiting</span></div>
+    <div><span>Link check</span><span class="sd-badge" data-tone="danger">Failed</span></div>
+    <div><span>Publish</span><span class="sd-badge">Skipped</span></div>
+  </div>`,
 
   avatars: () => `<div class="sd-cluster" style="--gap: 16px">
   <span class="sd-avatar sd-avatar-sm" data-tone="success">JD</span>
@@ -253,13 +306,13 @@ const SPECIMENS = {
 
   /* ---- Data ---- */
   stats: () => `<div class="grid gap-4">
-  <div class="grid gap-4 grid-cols-3">
+  <div class="grid items-start gap-4" style="grid-template-columns: repeat(3, 1fr)">
     <div class="sd-stat"><span class="sd-stat-value">32</span><span class="sd-stat-label">Open</span></div>
     <div class="sd-stat"><span class="sd-stat-value">260<small>ms</small></span><span class="sd-stat-label">Checkout p95</span><span class="sd-stat-delta" data-tone="success">−150ms</span></div>
     <div class="sd-stat"><span class="sd-stat-value">6</span><span class="sd-stat-label">High risk</span><span class="sd-stat-delta" data-tone="danger">+2 today</span></div>
   </div>
-  <div class="sd-table-wrap"><table class="sd-table sd-table-compact">
-    <thead><tr><th data-sort="text">Service</th><th data-sort="number" class="sd-num">P95 ms</th></tr></thead>
+  <div class="sd-table-wrap"><table class="sd-table sd-table-compact" aria-label="Service latency">
+    <thead><tr><th scope="col" data-sort><button type="button">Service</button></th><th scope="col" data-sort class="sd-num"><button type="button">P95 ms</button></th></tr></thead>
     <tbody><tr><td>checkout</td><td class="sd-num">260</td></tr><tr><td>search</td><td class="sd-num">118</td></tr><tr><td>billing</td><td class="sd-num">410</td></tr></tbody>
   </table></div>
 </div>`,
@@ -289,14 +342,14 @@ const SPECIMENS = {
 </div>`;
   },
 
-  charts: () => pick("charts-small-plots", /<div class="sd-plot" data-series="down"/),
+  charts: requests,
 
   timeline: () => element(block("charts-timeline"), /<figure class="sd-timeline"/),
-  schedule: () => shortSchedule(element(block("charts-schedule"), /<figure class="sd-schedule"/)),
+  schedule: () => shortSchedule(element(readFileSync(resolve(import.meta.dirname, "lib-schedule.html"), "utf8"), /<figure class="sd-schedule"/)),
   flow: () => element(block("charts-flow"), /<figure class="sd-flow"/),
 
   heatgrid: () => `<figure class="sd-heatgrid" data-chart-theme="spectrum" aria-label="Where every agent is now">
-  <div class="sd-heatgrid-lanes" style="--fit: 9; --fit-gaps: 48px">
+  <div class="sd-heatgrid-lanes" style="--fit: 9; --fit-gaps: 34px">
     <div class="sd-heatgrid-stage" role="group" aria-label="AI"><span>AI</span><div>
       <div class="sd-heatgrid-lane" data-tone="warning">
         <span class="sd-heatgrid-lane-name"><b>Pool</b><span class="sd-heatgrid-load"><b>5</b> / 6</span></span>
@@ -319,39 +372,55 @@ const SPECIMENS = {
   hosts: () => `<div class="sd-hosts" style="--min: 11rem">
   <div class="sd-host">
     <span class="sd-host-head"><span class="sd-dot" data-tone="success"></span><b class="sd-host-name">kestrel</b><span class="sd-host-role">builder</span></span>
-    <span class="sd-host-line"><span class="sd-badge">open</span><span>2 of 3 slots</span><span class="sd-host-heat">68°C</span></span>
+    <span class="sd-host-line"><span class="sd-badge">open</span><span>2/3 slots</span><span class="sd-host-heat">68°C</span></span>
     <span class="sd-host-load" style="--v: 47%"></span>
   </div>
   <div class="sd-host" data-tone="warning" data-alert>
     <span class="sd-host-head"><span class="sd-dot"></span><b class="sd-host-name">heron</b><span class="sd-host-role">builder</span></span>
-    <span class="sd-host-line"><span class="sd-badge">open</span><span>3 of 3 slots</span><span class="sd-host-heat" data-tone="warning">93°C</span></span>
-    <span class="sd-host-note">CPU at 93°C of a 95°C limit</span>
+    <span class="sd-host-line"><span class="sd-badge">open</span><span>3/3 slots</span><span class="sd-host-heat" data-tone="warning">93°C</span></span>
+    <span class="sd-host-note">CPU limit 95°C</span>
     <span class="sd-host-load" style="--v: 91%"></span>
   </div>
 </div>`,
 
   machine: () => `<figure class="sd-machine" id="board" aria-labelledby="board-h">
-  <div class="sd-machine-head"><span class="sd-label sd-label-strong" id="board-h">Deploy queue</span><span class="sd-machine-clock">sped up<i></i></span></div>
-  <div class="sd-machine-board"></div>
+  <div class="sd-machine-head"><span class="sd-label sd-label-strong" id="board-h">Deploy queue</span><div class="sd-actions"><span class="sd-machine-clock">sped up<i></i></span><button class="sd-btn sd-btn-ghost sd-btn-sm" type="button" data-machine-toggle>Pause</button></div></div>
+  <div class="sd-machine-board" style="--board-w: ${DEPLOY_QUEUE.size[0] * DEPLOY_QUEUE.cell}; --board-h: ${DEPLOY_QUEUE.size[1] * DEPLOY_QUEUE.cell}"></div>
 </figure>`,
 
-  globe: () => `<div style="max-width: 220px"><canvas class="sd-globe" data-sd-globe data-sd-globe-view="25,10,1" aria-label="World land globe"></canvas></div>`,
+  globe: () => `<div style="width: min(100%, 208px); margin-inline: auto"><canvas class="sd-globe" data-sd-globe="spin" data-sd-globe-view="28,-30,1" aria-label="World land globe"></canvas></div>`,
 
   /* ---- Conversation ---- */
   messages: () => `<div class="wall-feed">
-  <article class="sd-message" style="--who: var(--sd-extra)"><time class="sd-message-time" datetime="09:42">09:42</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Alex</b><span class="sd-message-tag">Lead</span>Names take the person's color and the text follows on the same line.</div><div class="sd-reactions"><button data-sd-reaction aria-pressed="true"><span>👍</span><b>3</b></button><button data-sd-reaction aria-pressed="false"><span>👀</span><b>1</b></button></div></div></article>
-  <article class="sd-message" data-grouped style="--who: var(--sd-extra)"><div class="sd-message-body"><div class="sd-message-text">A second message from the same author groups under the first.</div></div></article>
-  <article class="sd-message" data-own style="--who: var(--sd-success)"><time class="sd-message-time" datetime="09:44">09:44</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">You</b>Your messages carry the <code>own</code> marker.</div></div></article>
+  <article class="sd-message" style="--who: var(--sd-extra)"><time class="sd-message-time" datetime="09:42">09:42</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Alex</b><span class="sd-message-tag">Lead</span>The new icon set is ready.</div><div class="sd-reactions"><button data-sd-reaction aria-pressed="true"><span>👍</span><b>3</b></button><button data-sd-reaction aria-pressed="false"><span>👀</span><b>1</b></button></div></div></article>
+  <article class="sd-message" data-grouped style="--who: var(--sd-extra)"><div class="sd-message-body"><div class="sd-message-text">I added a dark version too.</div></div></article>
+  <article class="sd-message" data-own style="--who: var(--sd-success)"><time class="sd-message-time" datetime="09:44">09:44</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">You</b>I’ll try it in the sidebar.</div></div></article>
 </div>`,
 
   feed: () => `<div class="wall-feed">
   <div class="sd-divider sd-feed-day">Today</div>
-  <article class="sd-message" style="--who: var(--sd-warning)"><time class="sd-message-time" datetime="16:02">16:02</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Sam</b>The day line sticks to the top of the scroller.</div></div></article>
+  <article class="sd-message" style="--who: var(--sd-warning)"><time class="sd-message-time" datetime="16:02">16:02</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Sam</b>Can someone check the new menu?</div></div></article>
   <div class="sd-event"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h8M7 5l3 3-3 3M10.5 2.5h3v11h-3"/></svg><span><b>Mina</b> joined<time>16:05</time></span></div>
-  <article class="sd-message" style="--who: var(--sd-accent)"><time class="sd-message-time" datetime="16:09">16:09</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Mina</b>Scroll up to reveal a jump-to-latest bar.</div></div></article>
+  <article class="sd-message" style="--who: var(--sd-accent)"><time class="sd-message-time" datetime="16:09">16:09</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Mina</b>I’ll check it on my phone.</div></div></article>
 </div>`,
 
-  composer: () => `<div class="sd-shell-dock wall-dock">${element(block("conversation-composer"), /<form class="sd-composer"/).replace(" · A message opens with its author in their name color.", " · On it.")}</div>`,
+  composer: () => `<div class="wall-feed" role="log" aria-label="Conversation" tabindex="0">
+  ${messageHtml({ from: "Maya", time: "10:14", text: "Which icon should we use for the new menu?" })}
+</div>
+<div class="sd-shell-dock wall-dock">
+  <form class="sd-composer" aria-label="Reply to Maya">
+    <div class="sd-composer-row">
+      <textarea rows="1" data-sd-autogrow data-sd-enter-submit data-sd-suggest="mentions" placeholder="Reply to Maya, @ to mention" aria-label="Message"></textarea>
+      <button class="sd-btn sd-btn-primary sd-btn-icon sd-composer-send" aria-label="Send reply">${icon("send")}</button>
+    </div>
+    <div class="sd-suggest" id="mentions" hidden>
+      <div class="sd-menu" role="listbox" aria-label="Mention">
+        <button type="button" role="option" data-value="Maya"><span class="sd-avatar sd-avatar-sm" data-tone="extra">MA</span> Maya</button>
+        <button type="button" role="option" data-value="Jonas"><span class="sd-avatar sd-avatar-sm" data-tone="accent">JO</span> Jonas</button>
+      </div>
+    </div>
+  </form>
+</div>`,
 
   people: () => `<div class="wall-list">
   <div class="sd-item-group">Online <span>2</span></div>
@@ -361,7 +430,7 @@ const SPECIMENS = {
 
   attachments: () => `<div class="grid gap-3">
   <div class="sd-banner" data-tone="pending" role="status"><b>Update ready</b> Version 1.4 installs on restart.</div>
-  <div class="sd-file"><span class="sd-file-type">PDF</span><span class="sd-file-body"><span class="sd-file-name">onboarding.pdf</span><span class="sd-file-meta">2.4 MB</span></span><button class="sd-btn sd-btn-sm">Open</button></div>
+  <div class="sd-file"><span class="sd-file-type">HTML</span><span class="sd-file-body"><span class="sd-file-name">lib-setup.html</span><span class="sd-file-meta">Installation guide</span></span><a class="sd-btn sd-btn-sm" href="./lib-setup.html">Open</a></div>
   <div class="sd-file"><span class="sd-file-type">ZIP</span><span class="sd-file-body"><span class="sd-file-name">assets.zip</span><span class="sd-file-meta">Uploading · 64%</span></span><div class="sd-progress" style="--value: 64"></div></div>
 </div>`,
 
@@ -374,16 +443,17 @@ const SPECIMENS = {
 
   toolbar: () => `<div class="sd-toolbar" role="toolbar" aria-label="Formatting" aria-orientation="horizontal">
   <div class="sd-toolbar-group" role="group" aria-label="Text">
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="true" aria-label="Bold">B</button>
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Italic">I</button>
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Underline">U</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="true" data-mark="strong" aria-label="Bold" tabindex="0">B</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" data-mark="em" aria-label="Italic" tabindex="-1">I</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" data-mark="u" aria-label="Underline" tabindex="-1">U</button>
   </div>
   <span class="sd-toolbar-sep" role="separator" aria-orientation="vertical"></span>
   <div class="sd-toolbar-group" role="group" aria-label="History">
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-label="Undo">↶</button>
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-label="Redo" disabled>↷</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" data-undo disabled aria-label="Undo" tabindex="-1">↶</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" data-redo aria-label="Redo" disabled tabindex="-1">↷</button>
   </div>
-</div>`,
+</div>
+<div class="sd-manuscript sd-reading"><p><strong>We reached the lighthouse just before dawn.</strong></p></div>`,
 
   manuscript: () => `<div class="sd-manuscript" style="padding: 12px">
   <article class="sd-manuscript-page" data-face="reading" style="min-height: 0; padding: 20px" tabindex="0" aria-label="Chapter one">
@@ -399,7 +469,7 @@ const SPECIMENS = {
 
   ornaments: () => `<div class="wall-ornament" data-sd-ornaments="tr lattice" data-sd-ornaments-seed="4"><p class="sd-muted">Faint art in a corner, behind the content.</p></div>`,
 
-  glow: () => `<div class="demo-glow-row" data-tone="extra">
+  glow: () => `<div class="demo-glow-row" data-tone="extra" data-sd-seg role="group" aria-label="Icon">
   <button type="button" class="demo-glow-tile" aria-pressed="true" aria-label="Bolt">${icon("bolt")}<span class="sd-glow" aria-hidden="true" data-sd-glow="press"></span></button>
   <button type="button" class="demo-glow-tile" aria-pressed="false" aria-label="Sparkle">${icon("sparkle")}<span class="sd-glow" aria-hidden="true" data-sd-glow="follow press"></span></button>
   <button type="button" class="demo-glow-tile" aria-pressed="false" aria-label="Key">${icon("key")}<span class="sd-glow" aria-hidden="true" data-sd-glow="follow press"></span></button>
@@ -410,9 +480,16 @@ const SPECIMENS = {
   <label class="sd-option sd-cutout" data-cutout="top-start round" style="--cutout-size: 22px; min-block-size: 7rem; justify-content: end"><input type="radio" name="cutout-plan" value="none"><span class="sd-cutout-mark sd-cutout-check" aria-hidden="true"></span><span class="sd-option-title">No cover</span><span class="sd-option-desc">One year only</span></label>
 </div>`,
 
-  surfaces: () => `<div class="sd-cluster" style="--gap: 12px">
-  <nav class="sd-nav" aria-label="Hover demo"><a href="#">Overview</a><a href="#">Activity</a><a href="#">Settings</a></nav>
-  <button class="sd-btn">Hover me</button>
+  surfaces: () => `<div class="sd-stack">
+  <nav class="sd-nav" aria-label="Interaction examples">
+    <a href="./lib-surfaces.html#effects-hover-shimmer">Hover and focus</a>
+    <a href="./lib-surfaces.html#effects-progress">Progress</a>
+    <a href="./lib-surfaces.html#effects-scrollbars">Scrollbars</a>
+  </nav>
+  <div class="sd-actions">
+    <button type="button" class="sd-btn" data-sd-copy="Review notes.pdf">Copy filename</button>
+    <button type="button" class="sd-btn" disabled>Download</button>
+  </div>
 </div>`,
 
   art: () => `<div class="wall-art">
@@ -474,8 +551,8 @@ init();</code></pre>
 </div>`,
 
   regions: () => `<div class="sd-regions">
-  <section class="sd-region" aria-labelledby="regions-a"><div class="sd-region-head"><h6 class="sd-region-title" id="regions-a">Totals</h6><span class="sd-region-meta">Today</span></div><p class="sd-muted">Content sits straight on the page.</p></section>
-  <section class="sd-region" aria-labelledby="regions-b"><div class="sd-region-head"><h6 class="sd-region-title" id="regions-b">Containers</h6></div><p class="sd-muted">Space sets regions apart.</p></section>
+  <section class="sd-region" aria-labelledby="regions-a"><div class="sd-region-head"><h4 class="sd-region-title" id="regions-a">Totals</h4><span class="sd-region-meta">Today</span></div><p class="sd-muted">Content sits straight on the page.</p></section>
+  <section class="sd-region" aria-labelledby="regions-b"><div class="sd-region-head"><h4 class="sd-region-title" id="regions-b">Containers</h4></div><p class="sd-muted">Space sets regions apart.</p></section>
 </div>`,
 
   "input-hint": () => `<div class="sd-field">
@@ -517,8 +594,8 @@ init();</code></pre>
 
   deck: () => `<section class="sd-deck" data-sd-deck aria-label="Release review slides" style="--deck-h: 11rem">
   <div class="sd-deck-slides">
-    <section class="sd-slide" id="one" aria-labelledby="one-h" tabindex="0"><h6 class="sd-title" id="one-h">Release 4.2</h6><p class="sd-muted">14 changes, no rollbacks.</p></section>
-    <section class="sd-slide" id="two" aria-labelledby="two-h" tabindex="0"><h6 class="sd-title" id="two-h">What is next</h6><p class="sd-muted">Move the export job to the queue.</p></section>
+    <section class="sd-slide" id="one" aria-labelledby="one-h" tabindex="0"><h4 class="sd-title" id="one-h">Release 4.2</h4><p class="sd-muted">14 changes, no rollbacks.</p></section>
+    <section class="sd-slide" id="two" aria-labelledby="two-h" tabindex="0"><h4 class="sd-title" id="two-h">What is next</h4><p class="sd-muted">Move the export job to the queue.</p></section>
   </div>
   <footer class="sd-deck-bar">
     <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" data-sd-deck-go="prev" aria-label="Previous slide">${icon("chevron-left")}</button>
@@ -529,32 +606,50 @@ init();</code></pre>
 </section>`,
 
   checklist: () => `<section class="sd-checklist" aria-labelledby="checks-h">
-  <h6 class="sd-checklist-head" id="checks-h">Release checks</h6>
+  <h4 class="sd-checklist-head" id="checks-h">Release checks</h4>
   <ul><li data-status="done"><i></i><b>Build</b><span>41s</span></li><li data-status="running" style="--value: 60"><i></i><b>Tests</b><span>60%</span></li><li data-status="queued"><i></i><b>Deploy</b><span>Queued</span></li></ul>
 </section>`,
 
   spoilers: () => `<p>The ending: <span class="sd-spoiler" data-sd-spoiler role="button" tabindex="0" aria-roledescription="spoiler" aria-expanded="false" aria-label="Spoiler"><span>the butler did it</span></span></p>`,
 
-  threads: () => `<div class="wall-feed"><article class="sd-message" style="--who: var(--sd-extra)"><time class="sd-message-time" datetime="10:40">10:40</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Alex</b>Cabin trip next month. Who's in?</div><button class="sd-thread-chip" aria-expanded="false"><span class="sd-avatar-stack" aria-hidden="true"><span class="sd-avatar" data-tone="accent">M</span><span class="sd-avatar" data-tone="success">L</span></span><b>4 replies</b><time datetime="12:41">12:41</time></button></div></article></div>`,
+  threads: () => `<div class="wall-feed">
+  <article class="sd-message" style="--who: var(--sd-extra)">
+    <time class="sd-message-time" datetime="10:40">10:40</time>
+    <div class="sd-message-body">
+      <div class="sd-message-text"><b class="sd-message-author">Alex</b>Cabin trip next month. Who’s in?</div>
+      <button type="button" class="sd-thread-chip" data-sd-toggle="replies" aria-expanded="false" aria-controls="replies">
+        <span class="sd-avatar-stack" aria-hidden="true"><span class="sd-avatar" data-tone="extra">M</span><span class="sd-avatar" data-tone="warning">L</span></span>
+        <b>2 replies</b><time datetime="12:41">12:41</time>
+      </button>
+    </div>
+  </article>
+  <div class="sd-expand" id="replies"><div>
+    ${messageHtml({ from: "Maya", time: "11:12", text: "I can drive." })}
+    ${messageHtml({ from: "Lena", time: "12:41", text: "Count me in." })}
+  </div></div>
+</div>`,
 
   catchup: () => `<section class="sd-catchup" aria-label="While you were away">
-  <header class="sd-catchup-head"><h6 class="sd-catchup-title">While you were away</h6></header>
+  <header class="sd-catchup-head"><h4 class="sd-catchup-title">While you were away</h4></header>
   <ul class="sd-catchup-list"><li><span class="sd-catchup-mark" aria-hidden="true">@</span><span class="sd-catchup-text">Maya mentioned you</span></li><li><span class="sd-catchup-mark" aria-hidden="true">🌮</span><span class="sd-catchup-text">Brunch got 9 reactions</span></li></ul>
 </section>`,
 
-  "emoji-picker": () => `<div class="sd-emoji-picker" style="position: static; width: 100%; height: auto; padding: 8px" role="group" aria-label="Emoji">
-  <div class="sd-emoji-grid" style="grid-template-columns: repeat(auto-fill, minmax(36px, 1fr))"><button type="button" aria-label="thumbs up" aria-pressed="true">👍</button><button type="button" aria-label="party">🎉</button><button type="button" aria-label="taco">🌮</button><button type="button" aria-label="eyes">👀</button><button type="button" aria-label="fire">🔥</button><button type="button" aria-label="raised hands">🙌</button><button type="button" aria-label="laughing">😂</button><button type="button" aria-label="rocket">🚀</button></div>
+  "emoji-picker": () => `<div class="sd-emoji-picker" style="position: static; width: 100%; height: auto; padding: 8px">
+  <div class="sd-emoji-grid" role="group" aria-label="Choose a reaction" data-sd-seg>
+    ${[["👍", "Thumbs up"], ["🎉", "Party"], ["🌮", "Taco"], ["👀", "Eyes"], ["🔥", "Fire"], ["🙌", "Raised hands"], ["😂", "Laughing"], ["🚀", "Rocket"]].map(([emoji, label], i) =>
+      `<button type="button" aria-label="${label}" aria-pressed="${!i}"><span aria-hidden="true">${emoji}</span></button>`,
+    ).join("")}
+  </div>
 </div>`,
 
   activity: () => `<div class="wall-list">
-  <a class="sd-item" href="#" data-unread><span class="sd-item-mark" aria-hidden="true">@</span><span class="sd-item-body"><span class="sd-item-title"><b class="sd-message-author" style="--who: var(--sd-extra)">Maya</b> mentioned you</span><span class="sd-item-sub">Weekend Crew › #plans</span></span><span class="sd-item-end"><time>09:12</time></span></a>
-  <a class="sd-item" href="#"><span class="sd-item-mark" aria-hidden="true">↩</span><span class="sd-item-body"><span class="sd-item-title"><b class="sd-message-author" style="--who: var(--sd-warning)">Sam</b> replied</span><span class="sd-item-sub">Town Council › #notes</span></span><span class="sd-item-end"><time>Yesterday</time></span></a>
+  <a class="sd-item" href="./lib-messages.html" data-unread><span class="sd-item-mark" aria-hidden="true">@</span><span class="sd-item-body"><span class="sd-item-title"><b class="sd-message-author" style="--who: var(--sd-extra)">Maya</b> mentioned you</span><span class="sd-item-sub">Weekend Crew › #plans</span></span><span class="sd-item-end"><time>09:12</time></span></a>
+  <a class="sd-item" href="./lib-threads.html"><span class="sd-item-mark" aria-hidden="true">↩</span><span class="sd-item-body"><span class="sd-item-title"><b class="sd-message-author" style="--who: var(--sd-warning)">Sam</b> replied</span><span class="sd-item-sub">Town Council › #notes</span></span><span class="sd-item-end"><time>Yesterday</time></span></a>
 </div>`,
 
-  voice: () => `<div class="sd-voice" role="group" aria-label="Voice message, 0:24">
-  <button type="button" class="sd-btn sd-btn-icon sd-voice-play" aria-label="Play">${icon("play")}</button>
-  <div class="sd-voice-wave" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"><i style="--h: 0.3; --at: 0.0"></i><i style="--h: 0.6; --at: 0.1"></i><i style="--h: 0.9; --at: 0.2"></i><i style="--h: 0.5; --at: 0.3"></i><i style="--h: 0.8; --at: 0.4"></i><i style="--h: 0.4; --at: 0.5"></i><i style="--h: 0.7; --at: 0.6"></i><i style="--h: 0.35; --at: 0.7"></i><i style="--h: 0.6; --at: 0.8"></i><i style="--h: 0.25; --at: 0.9"></i></div>
-  <span class="sd-voice-time">0:24</span>
+  voice: () => `<div class="sd-stack">
+  <span class="sd-muted">Silent playback preview</span>
+  ${pick("conversation-voice-notes", /<div class="sd-voice"/)}
 </div>`,
 
   "content-warning": () => `<div class="sd-cw" style="width: 100%">
@@ -562,26 +657,27 @@ init();</code></pre>
   <div class="sd-cw-cover"><span class="sd-badge" id="warn">Sensitive</span><button type="button" class="sd-btn sd-btn-sm sd-cw-toggle" data-sd-cw aria-expanded="false" aria-controls="media" aria-describedby="warn"><span class="sd-cw-show">Show</span><span class="sd-cw-hide">Hide</span></button></div>
 </div>`,
 
-  polls: () => `<div class="sd-poll">
+  polls: () => `<div class="sd-poll" data-sd-poll>
   <div class="sd-poll-head"><span class="sd-badge" data-tone="pending">Open</span><time>Closes Fri</time></div>
-  <p>Where should we eat?</p>
-  <div class="sd-actions"><button class="sd-btn sd-btn-sm" type="button">Thai</button><button class="sd-btn sd-btn-sm" type="button">Pizza</button></div>
+  <p class="sd-poll-q">Where should we eat?</p>
+  <button class="sd-poll-option" type="button" value="thai" aria-pressed="false"><span>Thai</span><span>3</span></button>
+  <button class="sd-poll-option" type="button" value="pizza" aria-pressed="false"><span>Pizza</span><span>2</span></button>
 </div>`,
 
   "event-card": () => `<div class="sd-event-card">
-  <div class="sd-event-card-head"><h6 class="sd-event-card-title">Brunch</h6></div>
+  <div class="sd-event-card-head"><h4 class="sd-event-card-title">Brunch</h4></div>
   <p class="sd-event-card-line">Sat 10:00 · Harbour Cafe</p>
-  <div class="sd-event-card-rsvp"><button class="sd-btn sd-btn-sm" type="button" aria-pressed="true">Going</button><button class="sd-btn sd-btn-sm" type="button" aria-pressed="false">Maybe</button></div>
+  <div class="sd-event-card-rsvp" role="group" aria-label="RSVP" data-sd-seg><button class="sd-btn sd-btn-sm" type="button" aria-pressed="true">Going</button><button class="sd-btn sd-btn-sm" type="button" aria-pressed="false">Maybe</button></div>
 </div>`,
 
   tasklist: () => `<section class="sd-tasklist" aria-labelledby="tasks-h">
-  <header class="sd-tasklist-head"><span class="sd-tasklist-label" id="tasks-h">Packing</span><span class="sd-tasklist-count">1 of 3</span></header>
+  <header class="sd-tasklist-head"><span class="sd-tasklist-label" id="tasks-h">Packing</span><span class="sd-tasklist-count" role="status">1 of 3</span></header>
   <div class="sd-progress" data-tone="success" style="--value: 33"></div>
-  <ul class="sd-tasklist-items"><li><label><input type="checkbox" checked> Tent</label></li><li><label><input type="checkbox"> Stove</label></li><li><label><input type="checkbox"> Water</label></li></ul>
+  <ul class="sd-tasklist-items"><li><label><input type="checkbox" checked><span>Tent</span></label></li><li><label><input type="checkbox"><span>Stove</span></label></li><li><label><input type="checkbox"><span>Water</span></label></li></ul>
 </section>`,
 
   ack: () => `<div class="sd-ack">
-  <button class="sd-btn sd-btn-sm" type="button">Got it</button>
+  <button class="sd-btn sd-btn-sm" type="button" aria-pressed="false">Got it</button>
   <span class="sd-cells sd-ack-cells" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i></i><i></i></span>
   <span class="sd-ack-count">3 of 5</span>
 </div>`,
@@ -589,15 +685,14 @@ init();</code></pre>
   "link-cards": () => `<a class="sd-link-card" href="./lib-link-cards.html"><span class="sd-link-card-site">signal-design</span><span class="sd-link-card-title">Signal design library</span><span class="sd-link-card-desc">Quiet, monochrome parts for apps.</span></a>`,
 
   welcome: () => `<section class="sd-welcome" aria-labelledby="welcome-name">
-  <header class="sd-welcome-head"><span class="sd-rail-tile" role="img" aria-label="Weekend Crew">WC</span><div><h6 class="sd-welcome-name" id="welcome-name">Weekend Crew</h6><p class="sd-welcome-count">12 members</p></div></header>
+  <header class="sd-welcome-head"><span class="sd-rail-tile" role="img" aria-label="Weekend Crew">WC</span><div><h4 class="sd-welcome-name" id="welcome-name">Weekend Crew</h4><p class="sd-welcome-count">12 members</p></div></header>
   <ol class="sd-welcome-rules"><li>Be kind.</li><li>Stay on topic.</li></ol>
 </section>`,
 
   "dev-inspector": () => `<div class="grid gap-3"><p class="sd-muted">Outlines what breaks a rule, in place.</p><p class="sd-meta"><kbd>Alt Shift I</kbd> toggles it</p></div>`,
 };
 
-/** Columns a tile takes at four across; the rest take one. Parts that draw on a wide axis take the row. */
-export const WIDTH = { timeline: 2, schedule: 4, flow: 4, heatgrid: 2, hosts: 2, machine: 2, messages: 2, composer: 2, layout: 2, stats: 2, broadcast: 2 };
+export const WIDTH = { "living-tables": 2, timeline: 2, schedule: 3, flow: 3, machine: 2, composer: 2, stats: 2, broadcast: 2 };
 
 export const specimen = (page) => {
   const make = SPECIMENS[page.id];

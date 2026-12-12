@@ -176,7 +176,7 @@
     white-space: nowrap;
   }
   @media (hover: hover) {
-    .sd-rail-item:hover {
+    .sd-rail-item:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
       background: var(--sd-raised);
       color: var(--sd-fg);
     }
@@ -643,6 +643,7 @@
     color: var(--sd-fg-subtle);
     font-size: var(--text-sm);
     font-weight: 500;
+    transition: color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-sidebar-group > summary::before {
     content: "";
@@ -701,7 +702,7 @@
     margin-inline-start: auto;
   }
   @media (hover: hover) {
-    .sd-sidebar-link:hover {
+    .sd-sidebar-link:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
       background: var(--sd-raised);
       color: var(--sd-fg);
     }
@@ -1717,18 +1718,24 @@
     background: none;
     color: var(--sd-fg-subtle);
     cursor: pointer;
-    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
+    transition:
+      background-color var(--sd-motion-fast) var(--ease-out),
+      color var(--sd-motion-fast) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .sd-icon-btn:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+      background: var(--sd-control-hover);
+      color: var(--sd-fg);
+    }
+  }
+  .sd-icon-btn:active:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+    background: var(--sd-control-active);
+    transition-duration: var(--sd-motion-press);
   }
   .sd-icon-btn[aria-expanded="true"],
   .sd-icon-btn[aria-pressed="true"] {
-    background: var(--sd-raised);
+    background: var(--sd-control-selected);
     color: var(--sd-fg);
-  }
-  @media (hover: hover) {
-    .sd-icon-btn:hover {
-      background: var(--sd-raised);
-      color: var(--sd-fg);
-    }
   }
   .sd-icon-btn > svg {
     width: 20px;

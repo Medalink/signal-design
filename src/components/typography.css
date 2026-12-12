@@ -64,7 +64,6 @@
     text-wrap: pretty;
   }
 
-  /* Uppercase label: section heads, field labels, captions. */
   .sd-label {
     display: block;
     font-size: var(--text-2xs);

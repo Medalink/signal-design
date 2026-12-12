@@ -11,6 +11,7 @@ import { mountBar, savedScrollbars } from "./viewport.js";
 import { init, filterList } from "../src/js/index.js";
 
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const searchQuery = (value) => value.trim().toLowerCase().replace(/^\.(?=sd-)/, "").replace(/^\[(data-sd-[\w-]+)\]$/, "$1");
 const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Strip the source indentation so the snippet starts at column 0. */
@@ -22,7 +23,9 @@ function dedent(html) {
 }
 
 /** What init() wires in this block, so a copied snippet works. */
-function jsNote(html) {
+function jsNote(html, hasScript) {
+  if (/class="sd-voice"/.test(html)) return "Use your audio player to update the waveform, elapsed time, playback speed and play button.";
+  if (/role="toolbar"/.test(html)) return "Your editor handles commands, history and arrow keys." + (html.includes("data-sd-copy") ? " Call <code>init()</code> for the copy button." : "");
   if (/data-sd-living-table/.test(html)) return 'JS: Call <code>mountLivingTable(root)</code> from <code>signal-design/js</code>; <code>init()</code> does not mount it. Call <code>dispose()</code> on teardown.';
   if (/data-sd-countdown/.test(html)) return 'JS: Call <code>mountCountdown(root)</code> from <code>signal-design/js</code>, then <code>set({ remainingMs, running })</code>; <code>init()</code> does not mount it.';
 
@@ -35,12 +38,40 @@ function jsNote(html) {
   if (/popovertarget/.test(html)) extras.push("popovertarget (placement, menu keys)");
   if (/role="tab"/.test(html)) extras.push('role="tab"');
   const all = [...attrs, ...extras];
-  return all.length
-    ? `JS: <code>init()</code> from <code>signal-design/js</code> wires ${all.map((a) => `<code>${a}</code>`).join(" · ")}.`
-    : "No JS needed: the HTML works with the CSS alone.";
+  if (!all.length && !hasScript) return "This example uses only HTML and CSS.";
+  const init = all.length ? `Call <code>init()</code> from <code>signal-design/js</code> for ${all.map((a) => `<code>${a}</code>`).join(" · ")}. ` : "";
+  return init + (hasScript ? "Run the example script after the HTML is in place." : "");
 }
 
 /* ---- Preview / code: snapshot every block before any script touches it -- */
+
+function codeSample(index, html, js, react) {
+  const id = `code-${index}`;
+  const samples = [
+    { id, label: "HTML", text: html },
+    { id: `${id}-js`, label: "JS", text: js },
+    { id: `${id}-react`, label: "React", text: react },
+  ].filter((sample) => sample.text);
+  const multiple = samples.length > 1;
+  const tabs = multiple ? `<div class="doc-tabs" role="tablist" aria-label="Code language">${samples.map((sample, i) =>
+    `<button type="button" role="tab" id="${sample.id}-tab" aria-controls="${sample.id}-panel" aria-selected="${!i}">${sample.label}</button>`,
+  ).join("")}</div>` : "";
+  const note = jsNote(html, !!js);
+  const panels = samples.map(({ id, label, text }, i) => {
+    const panel = multiple ? ` role="tabpanel" id="${id}-panel" aria-labelledby="${id}-tab"` : "";
+    const help = label === "React" ? "React manages these controls. Leave out <code>init()</code> on this page." : note;
+    return `<div${panel}${i ? " hidden" : ""}>
+      <div class="sd-code">
+        <div class="sd-code-head"><span${multiple ? ' class="sd-sr-only"' : ""}>${label}</span>
+          <button type="button" class="sd-btn sd-btn-sm sd-btn-ghost" data-sd-copy="#${id}" aria-label="Copy ${label}">Copy</button>
+        </div>
+        <pre tabindex="0" id="${id}" aria-label="${label}"><code>${esc(text)}</code></pre>
+      </div>
+      <p class="demo-usage">${help}</p>
+    </div>`;
+  });
+  return `<div class="demo-source">${tabs}${panels.join("")}</div>`;
+}
 
 function decorateBlocks(blocks) {
   const snapshots = new Map();
@@ -57,45 +88,65 @@ function decorateBlocks(blocks) {
     const head = document.createElement("div");
     head.className = "demo-head";
     title.replaceWith(head);
-    head.append(title);
+    const anchor = document.createElement("a");
+    anchor.href = `#${block.id}`;
+    anchor.append(...title.childNodes);
+    title.append(anchor);
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "sd-icon-btn doc-icon-btn";
+    copy.dataset.sdCopy = `#code-${n} > code`;
+    copy.dataset.sdTip = "Copy HTML";
+    copy.setAttribute("aria-label", `Copy HTML for ${title.textContent}`);
+    copy.innerHTML = '<svg aria-hidden="true"><use href="#i-copy"/></svg>';
+    head.append(title, copy);
 
     const code = document.createElement("div");
     code.className = "demo-code";
     const html = snapshots.get(block);
-    const js = block.querySelector(":scope > script[data-demo-js]")?.textContent.trim();
+    const source = block.querySelector(":scope > script[data-demo-js]");
+    const js = source && dedent(source.textContent).trim();
     const react = block.querySelector(":scope > script[data-demo-react]")?.textContent;
-    const codeBlock = (label, id, text) =>
-      `<div class="sd-code"><div class="sd-code-head">${label} <button class="sd-btn sd-btn-sm sd-btn-ghost" data-sd-copy="#${id}">Copy</button></div><pre id="${id}"><code>${esc(text)}</code></pre></div>`;
-    code.innerHTML =
-      codeBlock("HTML", `code-${n}`, html) +
-      (js ? codeBlock("JS", `code-${n}-js`, js) : "") +
-      (react ? codeBlock("React", `code-${n}-react`, dedent(react).trim()) : "") +
-      `<p class="demo-usage">${jsNote(snapshots.get(block))} CSS: <code>@import "signal-design"</code> after Tailwind, or link <code>dist/signal.css</code>.</p>`;
+    code.innerHTML = codeSample(n, html, js, react && dedent(react).trim());
     head.after(code);
   });
 
-  function setView(block, view) {
-    block.dataset.view = view;
-  }
-  // One control flips every block: the toolbar's Preview / Code pair. The
-  // seg's own wiring keeps its aria-pressed current.
-  document.addEventListener("click", (event) => {
-    const all = event.target.closest("[data-code-all]");
-    if (all) for (const block of blocks) setView(block, all.dataset.codeAll);
+  const preview = document.querySelector(".doc-preview");
+  if (!preview) return;
+  const bar = preview.querySelector(".doc-preview-bar");
+  const canvas = preview.querySelector(".doc-canvas");
+  const fullscreen = bar.querySelector("[data-doc-fullscreen]");
+
+  bar.addEventListener("sd:tab", ({ target }) => {
+    const view = target.dataset.codeAll;
+    if (!view || view === (blocks[0]?.dataset.view ?? "preview")) return;
+    const toolbar = bar.getBoundingClientRect();
+    const scrolled = canvas.scrollTop > 0 || canvas.getBoundingClientRect().top < toolbar.bottom;
+    const readingLine = toolbar.bottom + toolbar.height;
+    const current = scrolled && blocks.find((block) => block.getBoundingClientRect().bottom >= readingLine);
+    for (const block of blocks) block.dataset.view = view;
+    if (current) current.scrollIntoView({ block: "start" });
   });
 
-  // The preview bar's tools: full or phone width for the canvas, and the
-  // canvas full screen.
-  const canvas = document.querySelector(".doc-canvas");
-  document.addEventListener("click", (event) => {
-    const width = event.target.closest("[data-doc-width]");
-    if (width && canvas) {
-      canvas.dataset.width = width.dataset.docWidth;
-      for (const b of document.querySelectorAll("[data-doc-width]")) b.setAttribute("aria-pressed", String(b === width));
-    } else if (event.target.closest("[data-doc-fullscreen]") && canvas) {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else canvas.requestFullscreen?.();
+  for (const button of bar.querySelectorAll("[data-doc-width]")) {
+    button.addEventListener("click", () => {
+      canvas.dataset.width = button.dataset.docWidth;
+      for (const other of bar.querySelectorAll("[data-doc-width]")) other.setAttribute("aria-pressed", String(button === other));
+    });
+  }
+  fullscreen.hidden = !document.fullscreenEnabled;
+  fullscreen.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement === preview) await document.exitFullscreen();
+      else await preview.requestFullscreen();
+    } catch {
+      fullscreen.hidden = true;
     }
+  });
+  preview.addEventListener("fullscreenchange", () => {
+    const active = document.fullscreenElement === preview;
+    fullscreen.setAttribute("aria-pressed", String(active));
+    fullscreen.setAttribute("aria-label", active ? "Exit full screen" : "Full screen");
   });
 }
 
@@ -113,33 +164,56 @@ function wireSidebar() {
   const empty = document.createElement("p");
   empty.className = "doc-nav-empty";
   empty.hidden = true;
+  empty.setAttribute("role", "status");
   empty.textContent = "No pages match.";
   nav.append(empty);
+  const terms = new Map();
+  for (const page of document.querySelectorAll("#nav-palette a[data-keywords]")) {
+    const [group, demos, api, mentioned, , uses] = page.dataset.keywords.toLowerCase().split(" | ");
+    terms.set(page.href, {
+      primary: [page.textContent.toLowerCase(), group, demos, api].join(" "),
+      related: [mentioned, uses].join(" "),
+    });
+  }
+  const expanded = new Map();
   const runFilter = () => {
-    const q = filter.value.trim().toLowerCase();
+    const q = searchQuery(filter.value);
+    const fallback = /^(?:data-)?sd-/.test(q) && ![...terms.values()].some(({ primary }) => primary.includes(q));
+    if (q && !expanded.size) {
+      for (const node of nav.querySelectorAll("details")) expanded.set(node, node.open);
+    } else if (!q) {
+      for (const [node, open] of expanded) node.open = open;
+      expanded.clear();
+    }
+    let any = false;
     for (const section of nav.querySelectorAll(".doc-nav-section")) {
       if (section.dataset.tierHidden === "true") {
         section.hidden = true;
         continue;
       }
-      let sectionAny = false;
+      let total = 0;
       for (const group of section.querySelectorAll(".doc-nav-group")) {
-        let groupAny = false;
+        let count = 0;
         for (const link of group.querySelectorAll(".doc-nav-link")) {
-          const hit = !q || link.textContent.toLowerCase().includes(q);
+          const page = terms.get(link.href);
+          const hit = !q || (page?.primary ?? link.textContent.toLowerCase()).includes(q) || (fallback && page?.related.includes(q));
           link.hidden = !hit;
-          groupAny ||= hit;
+          if (hit) count++;
         }
-        group.hidden = !groupAny;
+        group.hidden = !count;
+        group.querySelector(".sd-count").textContent = count;
         // A search opens every group it matches inside, so a hit is never
         // folded away; clearing it leaves the tree as the reader left it.
-        if (q && groupAny) group.open = true;
-        sectionAny ||= groupAny;
+        if (q && count) group.open = true;
+        total += count;
       }
-      section.hidden = !sectionAny;
-      if (q && sectionAny) section.open = true;
+      section.hidden = !total;
+      section.querySelector(".doc-nav-total").textContent = total;
+      if (total) any = true;
+      if (q && total) section.open = true;
     }
-    empty.hidden = !!nav.querySelector(".doc-nav-link:not([hidden])");
+    empty.hidden = any;
+    nav.scrollTop = 0;
   };
   filter.addEventListener("input", runFilter);
 
@@ -185,15 +259,21 @@ function wireSidebar() {
   // The phone drawer: the topbar button and the sidebar's close button toggle
   // it, the scrim click and Esc close it, and the article is inert while it
   // is open. A resize up to desktop closes it.
-  const main = document.getElementById("main");
-  const toggles = [...document.querySelectorAll("[data-doc-nav]")];
+  const desktop = matchMedia("(min-width: 64rem)");
+  const toggle = document.querySelector(".doc-topbar [data-doc-nav]");
+  const outside = document.querySelectorAll(".sd-skip, .doc-topbar, #main");
   const isOpen = () => document.body.dataset.docNav === "open";
   const open = (on) => {
+    const restore = isOpen() && !desktop.matches;
     if (on) document.body.dataset.docNav = "open";
     else delete document.body.dataset.docNav;
-    for (const b of toggles) b.setAttribute("aria-expanded", String(on));
-    if (main) main.inert = on;
+    toggle.setAttribute("aria-expanded", String(on));
+    sidebar.inert = !desktop.matches && !on;
+    for (const element of outside) element.inert = on;
+    if (on) filter.focus({ preventScroll: true });
+    else if (restore) toggle.focus({ preventScroll: true });
   };
+  open(false);
   document.addEventListener("click", (event) => {
     if (event.target.closest("[data-doc-nav]")) open(!isOpen());
     else if (event.target.closest("[data-doc-nav-close]")) open(false);
@@ -201,7 +281,7 @@ function wireSidebar() {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && isOpen()) open(false);
   });
-  matchMedia("(min-width: 64rem)").addEventListener("change", (m) => m.matches && isOpen() && open(false));
+  desktop.addEventListener("change", () => open(false));
 
   // The current page's link starts in view inside the sidebar.
   nav.querySelector('.doc-nav-link[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
@@ -226,12 +306,14 @@ function wireScrollspy() {
       else a.removeAttribute("aria-current");
     }
   };
-  const top = 104;
+  const bar = document.querySelector(".doc-topbar");
+  const tools = document.querySelector(".doc-preview-bar");
   let ticking = false;
   let pinned = null;
   const mark = () => {
     ticking = false;
     if (pinned) return setCurrent(pinned);
+    const top = bar.offsetHeight + (tools?.offsetHeight ?? 0) + 32;
     const span = innerHeight - top;
     const maxScroll = document.documentElement.scrollHeight - innerHeight;
     const from = Math.max(0, maxScroll - span);
@@ -258,17 +340,6 @@ function wireScrollspy() {
 
 /* ---- Page palette: best match first --------------------------------------- */
 
-/**
- * The topbar palette lists pages in sidebar order and Enter opens the first
- * match. A page's data-keywords reads "section and group | block titles |
- * named parts | summary | parts it uses" (layout-plugin.js), so a query ranks
- * by the first place it lands: the page title, the start of a title word,
- * inside the title, its section or group (Forms lists every Forms page), a
- * block title, a part the page documents, its summary, then a part it only
- * uses.
- * While a query is typed the matches run as one list in that order; the group
- * labels come back with an empty query.
- */
 function wirePalette() {
   const palette = document.getElementById("nav-palette");
   const list = palette?.querySelector('[role="listbox"]');
@@ -276,19 +347,28 @@ function wirePalette() {
   if (!list || !input) return;
   const original = [...list.children];
   const labels = original.filter((el) => el.matches(".sd-menu-label"));
-  const options = original.filter((el) => el.matches('[role="option"]'));
-  const rank = (option, q) => {
+  const options = original.filter((el) => el.matches('[role="option"]')).map((option) => {
     const title = option.firstChild.textContent.trim().toLowerCase();
+    const terms = (option.dataset.keywords ?? "").toLowerCase().split(" | ");
+    const api = terms[2]?.split(/[\s,]+/) ?? [];
+    return { option, title, terms, api };
+  });
+  const rank = ({ title, terms, api }, q) => {
     if (title === q) return 0;
     if (title.split(/[^a-z0-9-]+/).some((word) => word.startsWith(q))) return 1;
     if (title.includes(q)) return 2;
-    const at = (option.dataset.keywords ?? "").toLowerCase().split(" | ").findIndex((part) => part.includes(q));
-    return at < 0 ? 8 : at + 3;
+    if (api.includes(q)) return 3;
+    const at = terms.findIndex((part) => part.includes(q));
+    return at < 0 ? Infinity : at + 4;
   };
   const arrange = () => {
-    const q = input.value.trim().toLowerCase();
-    list.prepend(...(q ? options.map((option, i) => ({ option, i, r: rank(option, q) })).sort((a, b) => a.r - b.r || a.i - b.i).map(({ option }) => option) : original));
-    filterList(list, input.value);
+    const q = searchQuery(input.value);
+    const ordered = q ? options
+      .map((item) => ({ option: item.option, rank: rank(item, q), position: item.api.indexOf(q) }))
+      .sort((a, b) => a.rank - b.rank || a.position - b.position)
+      .map(({ option }) => option) : original;
+    list.prepend(...ordered);
+    filterList(list, q);
     if (q) for (const label of labels) label.hidden = true;
   };
   document.addEventListener("input", (event) => event.target === input && arrange());

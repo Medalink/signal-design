@@ -94,7 +94,7 @@
     line-height: 1.5;
     background: conic-gradient(at 2px 2px, transparent 75%, var(--machine-dots) 0) calc(var(--cell) / 2 - 1px)
       calc(var(--cell) / 2 - 1px) / var(--cell) var(--cell);
-    animation: sd-machine-in 200ms var(--ease-out);
+    animation: sd-machine-in var(--sd-motion-enter) var(--sd-ease-enter);
   }
   @keyframes sd-machine-in {
     from {
@@ -122,7 +122,7 @@
     fill: none;
     stroke: var(--status, var(--sd-fg-muted));
     stroke-width: 1.5;
-    transition: opacity 200ms var(--ease-out);
+    transition: opacity var(--sd-motion-fast) var(--ease-out);
   }
 
   /* Status, one role per word, as in a flow. */
@@ -143,27 +143,22 @@
 
   .sd-machine-node {
     position: absolute;
-    background: var(--sd-tone-3);
-    transition: background-color 200ms var(--ease-out);
+    --node-fill: var(--sd-tone-3);
+    background: var(--node-fill);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-machine-node[data-busy] {
-    background: color-mix(in srgb, var(--sd-fg) 4%, var(--sd-tone-3));
+    --node-fill: color-mix(in srgb, var(--sd-fg) 4%, var(--sd-tone-3));
   }
   .sd-machine-node:is([data-bare], [data-kind="line"], [data-kind="source"]) {
-    background: none;
+    --node-fill: transparent;
   }
   .sd-machine-node[role="button"] {
     cursor: pointer;
   }
   @media (hover: hover) {
-    .sd-machine-node[role="button"]:hover:not([data-bare], [data-kind="line"], [data-kind="source"]) {
-      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-tone-3));
-    }
-  }
-  /* A pressable source or line draws no box, so the tint is the only cue. */
-  @media (hover: hover) {
-    .sd-machine-node[role="button"]:is([data-bare], [data-kind="line"], [data-kind="source"]):hover {
-      background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
+    .sd-machine-node[role="button"]:hover:where(:not([aria-disabled="true"])) {
+      background-color: color-mix(in srgb, var(--sd-fg) 6%, var(--node-fill));
     }
   }
   .sd-machine-node[aria-pressed="true"] {
@@ -194,7 +189,7 @@
     --tone: var(--sd-extra);
   }
   .sd-machine-node[data-tone]:not([data-bare], [data-kind="line"], [data-kind="source"]) {
-    background: color-mix(in srgb, var(--tone) 14%, var(--sd-tone-3));
+    --node-fill: color-mix(in srgb, var(--tone) 14%, var(--sd-tone-3));
   }
   .sd-machine-node[data-tone] .sd-machine-rule {
     background: color-mix(in srgb, var(--tone) 55%, transparent);
@@ -205,9 +200,11 @@
 
   /* Frozen (set(id, { frozen })): paused, so dashed like anything planned and not running, and muted. */
   .sd-machine-node[data-frozen]:not([data-bare], [data-kind="line"], [data-kind="source"]) {
+    --node-fill: var(--sd-tone-2);
+  }
+  .sd-machine-node[data-frozen]:not([data-bare], [data-kind="line"], [data-kind="source"]) > .sd-machine-body {
     outline: 1px dashed var(--sd-line-control);
     outline-offset: -1px;
-    background: var(--sd-tone-2);
   }
   .sd-machine-node[data-frozen] .sd-machine-label b {
     color: var(--sd-fg-muted);
@@ -306,7 +303,7 @@
   }
   .sd-machine-node[data-status] .sd-machine-note {
     color: var(--status);
-    transition: color 200ms var(--ease-out);
+    transition: color var(--sd-motion-fast) var(--ease-out);
   }
 
   /* ---- Slots: a square well and a trace around it that fills as the hold runs. */
@@ -315,7 +312,7 @@
     width: 22px;
     height: 22px;
     background: var(--sd-field-fill);
-    transition: background-color 200ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-machine-slot > svg {
     position: absolute;
@@ -350,7 +347,9 @@
     height: 6px;
     translate: -50% 0;
     background: var(--sd-line-control);
-    transition: translate 180ms var(--ease-out), background-color 180ms var(--ease-out);
+    transition:
+      translate var(--sd-motion-move) var(--sd-ease-move),
+      background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-machine-plate[data-side="top"] {
     top: 12px;
@@ -369,7 +368,7 @@
   }
   .sd-machine-node[data-stamp] .sd-machine-plate {
     background: var(--sd-fg);
-    transition-duration: 120ms;
+    transition-duration: var(--sd-motion-fast);
   }
   .sd-machine-node[data-stamp] .sd-machine-plate[data-side="top"] {
     translate: -50% 14px;
@@ -385,7 +384,7 @@
     right: 16px;
     height: 2px;
     background: var(--sd-field-fill);
-    transition: background-color 200ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-machine-track[data-result] {
     background: var(--flash);
@@ -418,7 +417,10 @@
     font-size: var(--text-3xs);
     white-space: nowrap;
     background: var(--sd-field-fill);
-    transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), outline-color 200ms var(--ease-out);
+    transition:
+      background-color var(--sd-motion-fast) var(--ease-out),
+      color var(--sd-motion-fast) var(--ease-out),
+      outline-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-machine-check[data-status="queued"],
   .sd-machine-chain > span:not([data-status]) {
@@ -453,7 +455,7 @@
     height: 2px;
     margin-top: -1px;
     background: var(--sd-line-strong);
-    transition: background-color 200ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-machine-node[data-status] .sd-machine-rule {
     background: color-mix(in srgb, var(--status) 55%, transparent);
@@ -473,8 +475,13 @@
     background: var(--sd-tone-1);
     outline: 1.5px solid var(--sd-fg-subtle);
     outline-offset: -1.5px;
-    transition: translate 200ms var(--ease-out), scale 200ms var(--ease-out), opacity 200ms var(--ease-out),
-      background-color 200ms var(--ease-out), outline-color 200ms var(--ease-out), outline-offset 200ms var(--ease-out);
+    transition:
+      translate var(--sd-motion-move) var(--sd-ease-move),
+      scale var(--sd-motion-move) var(--sd-ease-move),
+      opacity var(--sd-motion-fast) var(--ease-out),
+      background-color var(--sd-motion-fast) var(--ease-out),
+      outline-color var(--sd-motion-fast) var(--ease-out),
+      outline-offset var(--sd-motion-move) var(--sd-ease-move);
   }
   .sd-machine-dot[data-status] {
     background: var(--status);
@@ -523,7 +530,7 @@
       linear-gradient(var(--sd-line-control) 0 0) 6px 6px / 18px 1px no-repeat,
       linear-gradient(var(--sd-line-control) 0 0) 6px 10px / 24px 1px no-repeat,
       var(--sd-tone-3);
-    transition: background-color 200ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-machine-chip::after {
     content: "";
@@ -558,16 +565,16 @@
     font-family: var(--sd-font-data);
     font-variant-numeric: tabular-nums;
     background: var(--sd-field-fill);
-    transition: background-color 200ms var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-machine-tag > b {
     font-weight: 500;
   }
   .sd-machine-tag[data-flip="0"] > b {
-    animation: sd-machine-flip-a 200ms var(--ease-out);
+    animation: sd-machine-flip-a var(--sd-motion-move) var(--sd-ease-move);
   }
   .sd-machine-tag[data-flip="1"] > b {
-    animation: sd-machine-flip-b 200ms var(--ease-out);
+    animation: sd-machine-flip-b var(--sd-motion-move) var(--sd-ease-move);
   }
   @keyframes sd-machine-flip-a {
     from {
@@ -599,7 +606,10 @@
     margin: -5px;
     background: var(--sd-fg-muted);
     will-change: transform;
-    transition: opacity 200ms var(--ease-out), scale 200ms var(--ease-out), background-color 200ms var(--ease-out);
+    transition:
+      opacity var(--sd-motion-fast) var(--ease-out),
+      scale var(--sd-motion-move) var(--sd-ease-move),
+      background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-machine-token[data-kind="change"] {
     width: 14px;
@@ -701,10 +711,10 @@
     line-height: 1;
   }
   .sd-machine-token[data-pop="0"] {
-    animation: sd-machine-pop-a 200ms var(--ease-out);
+    animation: sd-machine-pop-a var(--sd-motion-move) var(--sd-ease-move);
   }
   .sd-machine-token[data-pop="1"] {
-    animation: sd-machine-pop-b 200ms var(--ease-out);
+    animation: sd-machine-pop-b var(--sd-motion-move) var(--sd-ease-move);
   }
   @keyframes sd-machine-pop-a {
     50% {

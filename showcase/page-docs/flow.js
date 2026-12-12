@@ -36,9 +36,9 @@ export default {
   ],
   motion: [
     "A running mark turns 90 degrees over 1.4s and repeats; every running stage, job, legend item, and check turns.",
-    "Stage backgrounds, job fills, and job edges change over 160ms on hover and state changes.",
+    "Stage and job fills and job edges respond in 120ms.",
     "The board's right edge fades while more stages run past it, and the fade follows the scroll position, ending at the last stage; it needs scroll-driven animation support.",
-    "prefers-reduced-motion stops the turning mark and cuts the transitions to near zero; the status still shows by shape and color.",
+    "Reduced motion stops the running mark. Shape and color still identify the state.",
   ],
   responsive: [
     "The board scrolls sideways when the stages do not fit; each stage is at least <code>--stage-w</code> wide and shares the extra space.",

@@ -67,17 +67,17 @@
   button:is(.sd-mascot, .sd-iris),
   a:is(.sd-mascot, .sd-iris) {
     cursor: pointer;
-    transition: opacity 120ms var(--ease-out);
+    transition: opacity var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    button:is(.sd-mascot, .sd-iris):hover,
-    a:is(.sd-mascot, .sd-iris):hover {
+    button:is(.sd-mascot, .sd-iris):hover:where(:not(:disabled, [aria-disabled="true"])),
+    a:is(.sd-mascot, .sd-iris):hover:where(:not([aria-disabled="true"])) {
       opacity: 0.88;
     }
   }
   button:is(.sd-mascot, .sd-iris):focus-visible,
   a:is(.sd-mascot, .sd-iris):focus-visible {
-    outline: 1px solid var(--sd-focus, var(--sd-accent));
+    outline: 1px solid var(--sd-fg);
     outline-offset: 4px;
   }
 

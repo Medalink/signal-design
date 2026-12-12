@@ -38,6 +38,7 @@ export default {
   ],
   a11y: [
     "Label every combobox, tags field, and number input with visible text; the demos use <code>sd-field-label</code> and <code>for</code>.",
+    "Keep focus in the combobox. Arrow keys move the highlight and Signal updates <code>aria-activedescendant</code> to name the active option.",
     "Give the step buttons in <code>sd-number</code> an <code>aria-label</code>, since their text is a sign.",
     "A tag's remove button is labeled \"Remove &lt;value&gt;\" by default; <code>setLabels({ \"tags.remove\": ... })</code> translates it.",
     "The combobox keeps a real text input and a hidden input for the value, and a tags field keeps a hidden input per tag, so forms submit as they always did.",
@@ -45,8 +46,8 @@ export default {
     "Shortcuts stay out of text fields: <code>data-sd-key</code> ignores typing there, except combinations with Ctrl or Cmd.",
   ],
   motion: [
-    "No transitions: the combobox list, tags, number stepper, and steps change state at once.",
-    "Nothing here loops, so prefers-reduced-motion changes nothing.",
+    "The combobox list moves 4px into place in 180ms. A new tag settles into its slot in 120ms.",
+    "A number button responds in 80ms. Step labels and markers change together in 120ms. Reduced motion shows each result immediately.",
   ],
   responsive: [
     "The combobox list is as wide as its field and scrolls at 16rem tall.",

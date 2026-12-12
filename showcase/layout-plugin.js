@@ -10,7 +10,7 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, resolve } from "node:path";
-import { HOME, SECTIONS, byFile, byId, keyOf, neighbors } from "./pages.js";
+import { HOME, SECTIONS, byFile, byId, catalogGroup, keyOf, neighbors } from "./pages.js";
 import { homeContent } from "./home-markup.js";
 import { docOf } from "./page-docs/index.js";
 
@@ -46,8 +46,6 @@ export const ICONS = [
 ].join("\n");
 
 const current = (on) => (on ? ' aria-current="page"' : "");
-/** Where a section's first page is, for the topbar breadcrumb and the landing anchors. */
-const landing = (section) => (section.groups[0].pages[0].id ? section.groups[0].pages[0].file : `${HOME.file}#home-${section.id}`);
 
 /** The module a page loads: the overview's, the page's own `pages/<id>.js`, or the shared mount. */
 export const scriptOf = (page) => (page === HOME ? "pages/home.js" : existsSync(resolve(dir, `pages/${page.id}.js`)) ? `pages/${page.id}.js` : "mount.js");
@@ -103,17 +101,26 @@ const topbarArea = (page) =>
   page === HOME ? null : page.id === "rules" ? "docs" : page.id === "setup" ? "setup" : page.section.id === "examples" ? "examples" : "components";
 
 function topbar({ menu, area, ownPalette }) {
-  const links = TOPBAR_LINKS.map(([key, href, label]) => `    <a href="${href}"${key === area ? ' aria-current="true"' : ""}>${label}</a>`).join("\n");
+  const links = (mobile = false) => TOPBAR_LINKS.map(([key, href, label]) => {
+    const target = menu ? href : href.replace("./index.html#", "#");
+    return `    <a href="${target}"${mobile ? ' role="menuitem"' : ""}${key === area ? ' aria-current="true"' : ""}>${label}</a>`;
+  }).join("\n");
+  const trigger = menu ? 'data-doc-nav aria-controls="doc-sidebar"' : 'popovertarget="home-nav" aria-haspopup="menu"';
   return `<header class="doc-topbar">
-  ${menu ? `<button class="doc-menu-btn" data-doc-nav aria-controls="doc-sidebar" aria-expanded="false" aria-label="Open navigation"><svg><use href="#i-menu"/></svg></button>
-  ` : ""}<a href="./index.html" class="sd-wordmark" aria-label="Signal home"><svg class="sd-mark" style="width:22px;height:22px"><use href="#i-mark"/></svg> Signal</a>
+  <button class="sd-icon-btn doc-menu-btn" type="button" ${trigger} aria-expanded="false" aria-label="Open navigation"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+  ${menu ? "" : `<div class="sd-popover" id="home-nav" popover>
+    <div class="sd-menu" role="menu" aria-label="Library">
+${links(true)}
+    </div>
+  </div>`}
+  <a href="./index.html" class="sd-wordmark" aria-label="Signal home"><svg class="sd-mark" style="width:22px;height:22px"><use href="#i-mark"/></svg> Signal</a>
   <nav class="doc-topbar-nav" aria-label="Library">
-${links}
+${links()}
   </nav>
   <div class="doc-topbar-end">
     <button class="doc-topbar-search" type="button" data-sd-open="nav-palette"${ownPalette ? "" : ' data-sd-key="mod+k" aria-keyshortcuts="Control+K"'} aria-label="Search, Ctrl K"><svg aria-hidden="true"><use href="#i-search"/></svg><span>Search</span> <kbd class="sd-kbd">Ctrl K</kbd></button>
     <button class="doc-topbar-appearance" type="button" popovertarget="doc-appearance" aria-label="Theme and font"><svg aria-hidden="true"><use href="#i-theme"/></svg><span>Theme</span></button>
-    <a class="doc-topbar-btn" href="https://github.com/Medalink/signal-design" target="_blank" rel="noreferrer" aria-label="Signal design on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg></a>
+    <a class="sd-icon-btn doc-topbar-btn" href="https://github.com/Medalink/signal-design" target="_blank" rel="noreferrer" aria-label="Signal design on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg></a>
   </div>
   <div id="doc-appearance" class="sd-popover sd-popover-pad settings-panel" popover data-sd-align="end" aria-label="Theme and font"></div>
 </header>`;
@@ -124,17 +131,8 @@ const inAttribute = (text) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;"
 const PART = /\b(?:data-sd-[a-z0-9-]+|sd-[a-z0-9-]+)\b/g;
 const searchCache = new Map();
 
-/**
- * What a reader might type for a page besides its title, strongest first, as
- * "block titles and find words | parts its usage notes and API table name |
- * summary | every part its markup uses". palette() puts the page's section
- * and group in front ("Components Forms | …"). The palette matches the whole string
- * and library.js ranks a hit by the first place it lands, so `sd-btn` opens
- * Buttons, which documents it, before a page that only uses it. Example pages
- * and the overview have a summary only.
- */
 function searchTerms(page) {
-  if (!page.id) return ["", "", page.summary, ""].join(" | ");
+  if (!page.id) return ["", "", "", page.summary, ""].join(" | ");
   const file = resolve(dir, page.file);
   const mtime = statSync(file).mtimeMs;
   const cached = searchCache.get(page);
@@ -145,10 +143,11 @@ function searchTerms(page) {
   const usage = [...html.matchAll(/<p class="demo-usage">([\s\S]*?)<\/p>/g)].map((m) => plain(m[1]));
   const named = usage.flatMap((text) => text.match(/\b(?:data-sd-[a-z0-9-]+|sd-[a-z0-9-]+|[a-z][A-Za-z0-9]*\(\))/g) ?? []);
   const unique = (items) => [...new Set(items.filter(Boolean))];
-  const first = unique([...blocks, ...(d.examples ?? []).map((e) => e.title), ...(page.find ? [page.find] : [])]);
-  const second = unique([...named, ...(d.api ?? []).map((row) => row.name)]);
-  const uses = unique(html.match(PART) ?? []).filter((name) => !second.includes(name));
-  const terms = [first.join(" "), second.join(" "), page.summary, uses.join(" ")].join(" | ");
+  const demos = unique([...blocks, ...(d.examples ?? []).map((e) => e.title), page.find]);
+  const api = unique((d.api ?? []).map((row) => row.name));
+  const mentioned = unique(named).filter((name) => !api.includes(name));
+  const uses = unique(html.match(PART) ?? []).filter((name) => !api.includes(name) && !mentioned.includes(name));
+  const terms = [demos.join(" "), api.join(" "), mentioned.join(" "), page.summary, uses.join(" ")].join(" | ");
   searchCache.set(page, { mtime, terms });
   return terms;
 }
@@ -180,7 +179,7 @@ const asideFor = (page) => {
 ${links}
     </ul>
     <div class="doc-toc-foot">
-      <a class="doc-toc-link" href="https://github.com/Medalink/signal-design/blob/main/llms-full.txt" target="_blank" rel="noreferrer"><svg aria-hidden="true"><use href="#i-markdown"/></svg>View as Markdown</a>
+      <a class="doc-toc-link" href="https://github.com/Medalink/signal-design/blob/main/llms-full.txt" target="_blank" rel="noreferrer"><svg aria-hidden="true"><use href="#i-markdown"/></svg>Full reference</a>
       <button class="doc-toc-link" type="button" data-doc-top>Back to top <svg aria-hidden="true"><use href="#i-up"/></svg></button>
     </div>
   </aside>`;
@@ -189,16 +188,19 @@ ${links}
 /** The slug decorateBlocks computes for a block title. */
 const slugToc = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-/**
- * What "On this page" lists: a page with a doc object lists its doc sections;
- * any other page lists its demo blocks, by their authored id or the id the
- * block flip derives from the h2.
- */
 function pageSections(page) {
   const d = docOf(page);
+  const html = readFileSync(resolve(dir, page.file), "utf8");
+  const out = [["preview", "Preview"]];
+  const demos = [...html.matchAll(/<div class="demo-block"([^>]*)>\s*<h2 class="sd-label">([^<]+)<\/h2>/g)];
+  if (demos.length > 1 || !d) {
+    for (const [, attrs, label] of demos) {
+      const id = attrs.match(/\bid="([^"]+)"/)?.[1] ?? `${page.id}-${slugToc(plain(label))}`;
+      out.push([id, label.trim(), true]);
+    }
+  }
+  for (const [id, title] of splitIntro(html, d)?.sections ?? []) out.push([id, title]);
   if (d) {
-    const out = [["preview", "Preview"]];
-    for (const [id, title] of splitIntro(readFileSync(resolve(dir, page.file), "utf8"), d)?.sections ?? []) out.push([id, title]);
     if (d.when?.length) out.push(["when", "When to use"]);
     if (d.notWhen?.length) out.push(["not-when", "When not to use"]);
     if (d.install) out.push(["install", "Installation"]);
@@ -214,15 +216,7 @@ function pageSections(page) {
     if (d.responsive?.length) out.push(["responsive", "Responsive behavior"]);
     if (d.notes?.length) out.push(["notes", "Notes for AI"]);
     if (d.related?.length) out.push(["related", "Related"]);
-    return out;
   }
-  const html = readFileSync(resolve(dir, page.file), "utf8");
-  const out = [["preview", "Preview"]];
-  for (const [, attrs, h2] of html.matchAll(/<div class="demo-block"([^>]*)>(?:\s*<h2 class="sd-label">([^<]*)<\/h2>)?/g)) {
-    const id = attrs.match(/id="([^"]+)"/)?.[1] ?? (h2 ? slugToc(h2) : null);
-    if (id) out.push([id, h2?.trim() || id]);
-  }
-  for (const [id, title] of splitIntro(html)?.sections ?? []) out.push([id, title]);
   return out;
 }
 
@@ -394,10 +388,10 @@ const previewShell = (blocks) => `  <div class="doc-preview">
       </div>
       <div class="doc-preview-tools">
         <div class="doc-width" role="group" aria-label="Preview width">
-          <button type="button" class="doc-tool" data-doc-width="full" aria-pressed="true" aria-label="Full width"><svg aria-hidden="true"><use href="#i-monitor"/></svg></button>
-          <button type="button" class="doc-tool" data-doc-width="phone" aria-pressed="false" aria-label="Phone width"><svg aria-hidden="true"><use href="#i-phone"/></svg></button>
+          <button type="button" class="sd-icon-btn doc-tool" data-doc-width="full" aria-pressed="true" aria-label="Full width" data-sd-tip="Full width"><svg aria-hidden="true"><use href="#i-monitor"/></svg></button>
+          <button type="button" class="sd-icon-btn doc-tool" data-doc-width="phone" aria-pressed="false" aria-label="Phone width" data-sd-tip="Phone width"><svg aria-hidden="true"><use href="#i-phone"/></svg></button>
         </div>
-        <button type="button" class="doc-tool" data-doc-fullscreen aria-label="Full screen"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+        <button type="button" class="sd-icon-btn doc-tool" data-doc-fullscreen aria-label="Full screen" aria-pressed="false"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
       </div>
     </div>
     <div class="doc-canvas" id="preview">
@@ -410,21 +404,26 @@ function libraryContent(page, body) {
   const pageDoc = docOf(page);
   const split = splitIntro(body, pageDoc);
   const intro = pageDoc?.intro ?? split?.lead;
-  const copyPage = pageDoc?.usage
+  const copy = pageDoc?.usage
     ? `
         <div class="doc-copy-page">
-          <button type="button" data-sd-copy="#doc-usage"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copy page</button>
+          <button type="button" data-sd-copy="#doc-usage" aria-label="Copy example"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy<span> example</span></span></button>
           <button type="button" popovertarget="doc-copy-menu" aria-haspopup="menu" aria-expanded="false" aria-label="More copy options"><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
         </div>
         <div popover id="doc-copy-menu" class="sd-popover">
           <div class="sd-menu" role="menu" aria-label="Copy options">
             <button role="menuitem" data-sd-copy="#doc-header-cmd">Copy install command</button>
-            <a role="menuitem" href="https://github.com/Medalink/signal-design/blob/main/llms-full.txt" target="_blank" rel="noreferrer">View as Markdown</a>
+            <a role="menuitem" href="https://github.com/Medalink/signal-design/blob/main/llms-full.txt" target="_blank" rel="noreferrer">Full reference</a>
             <a role="menuitem" href="https://github.com/Medalink/signal-design/blob/main/ai/components.json" target="_blank" rel="noreferrer">Open components.json</a>
           </div>
         </div>`
-    : "";
-  const title = `<div class="demo-title"><h1 id="${page.id}-h" class="doc-h1">${page.title}</h1>${intro ? `\n      <p class="doc-lead">${intro}</p>` : ""}\n      <div class="doc-header-row">\n        <div class="doc-install-pill"><code id="doc-header-cmd">pnpm add github:Medalink/signal-design</code><button class="doc-icon-btn" type="button" data-sd-copy="#doc-header-cmd" aria-label="Copy install command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>${copyPage}\n      </div></div>`;
+    : `<button class="sd-btn sd-btn-sm" type="button" data-sd-copy="#doc-header-cmd">Copy install command</button>`;
+  const title = `<div class="demo-title">
+      <div class="doc-header-row">
+        <h1 id="${page.id}-h" class="doc-h1">${page.title}</h1>
+        <code hidden id="doc-header-cmd">pnpm add github:Medalink/signal-design</code>${copy}
+      </div>${intro ? `\n      <p class="doc-lead">${intro}</p>` : ""}
+    </div>`;
   let header;
   let blocks = body;
   if (blocks.startsWith('<header class="demo-intro">')) {
@@ -464,11 +463,12 @@ export function renderPage(page, html) {
     ? libraryContent(page, body)
     : body.replace("<!--@home-->", homeContent());
   const title = library ? `${page.title} · Signal design library` : "Signal design library";
+  const group = library && catalogGroup(page);
   const fill = {
     icons: ICONS,
     crumbs: library
       ? [
-          `<li><a href="./${landing(page.section)}">${page.section.title}</a></li>`,
+          `<li><a href="./${HOME.file}?group=${encodeURIComponent(group)}#home-components">${group}</a></li>`,
           `<li><span aria-current="page">${page.title}</span></li>`,
         ].join("\n          ")
       : `<li><span aria-current="page">Overview</span></li>`,
@@ -531,9 +531,12 @@ export function barBeforePaint() {
     transformIndexHtml: {
       order: "post",
       handler(html, ctx) {
+        const navigationStyle = "<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>";
+        html = html.replace("<head>", `<head>\n  ${navigationStyle}`);
         const name = basename(ctx.filename, ".html");
-        if (!entryOf(name)) return html;
-        return html.replace(new RegExp(`<script type="module"([^>]*src="[^"]*/${name}(?:-[\\w-]+)?\\.jsx?(?:\\?[^"]*)?")`), '<script type="module" blocking="render"$1');
+        if (name !== "index" && !entryOf(name)) return html;
+        const entry = name === "index" ? "(?:pages/home|index)" : name;
+        return html.replace(new RegExp(`<script type="module"([^>]*src="[^"]*/${entry}(?:-[\\w-]+)?\\.jsx?(?:\\?[^"]*)?")`), '<script type="module" blocking="render"$1');
       },
     },
   };

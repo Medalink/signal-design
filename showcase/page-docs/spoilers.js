@@ -43,7 +43,7 @@ export default {
     "Plain inline content only."
   ],
   motion: [
-    "The cover fades in 120ms."
+    "The cover changes shade in 120ms on hover. Only activation reveals the text."
   ],
   related: [
     "messages",

@@ -856,6 +856,8 @@
     overflow-wrap: anywhere;
     cursor: pointer;
     isolation: isolate;
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out),
+      border-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-poll-option::before {
     content: "";
@@ -875,7 +877,7 @@
     font-variant-numeric: tabular-nums;
   }
   @media (hover: hover) {
-    .sd-poll-option:where(:not(:disabled)):hover {
+    .sd-poll-option:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
       background: color-mix(in srgb, var(--sd-fg) 10%, var(--sd-card));
       color: var(--sd-fg);
     }
@@ -1013,7 +1015,8 @@
     margin-block: auto;
   }
   .sd-event-card-rsvp > .sd-btn[aria-pressed="true"] {
-    --btn-fg: var(--sd-success);
+    --btn-fg: color-mix(in oklab, var(--sd-success) 88%, var(--sd-fg));
+    --btn-bg: var(--sd-field-fill);
     --btn-border: var(--sd-success);
   }
   .sd-event-card-add {
@@ -1109,6 +1112,8 @@
   .sd-tasklist-items label > span {
     padding-block: calc((var(--row) - 1lh) / 2);
     overflow-wrap: anywhere;
+    text-decoration-color: transparent;
+    transition: color var(--sd-motion-fast) var(--ease-out), text-decoration-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-tasklist-items > li:has(:checked) label > span {
     color: var(--sd-fg-subtle);
@@ -1178,6 +1183,7 @@
     height: 10px;
     background: transparent;
     border: 1px solid var(--sd-pending);
+    transition: background-color var(--sd-motion-fast) var(--ease-out), border-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-ack-cells > i[data-on] {
     background: var(--sd-success);

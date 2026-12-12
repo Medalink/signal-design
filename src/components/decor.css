@@ -55,19 +55,5 @@
     [role="treeitem"][aria-selected="true"] > .sd-tree-row:has(> .sd-decor) {
       background: none;
     }
-    :has(> .sd-decor):has(> .sd-decor):is([data-sd-sweeping]):is([data-sd-sweeping]) {
-      background-image: none !important;
-      -webkit-background-clip: border-box !important;
-      background-clip: border-box !important;
-      -webkit-text-fill-color: currentColor;
-    }
-    @media (hover: hover) {
-      :has(> .sd-decor):has(> .sd-decor):hover:hover {
-        background-image: none !important;
-        -webkit-background-clip: border-box !important;
-        background-clip: border-box !important;
-        -webkit-text-fill-color: currentColor;
-      }
-    }
   }
 }

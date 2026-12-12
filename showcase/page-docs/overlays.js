@@ -43,10 +43,8 @@ export default {
     "Leave the backdrop and Escape on unless the user must answer: <code>data-sd-static</code> is for that case.",
   ],
   motion: [
-    "A dialog fades in and rises 8px over 160ms; closing reverses it.",
-    "A sheet fades in and slides 24px from its edge over 160ms.",
-    "A popover opens in 120ms with a 4px move, and a tooltip fades in over 120ms.",
-    "prefers-reduced-motion shortens the transitions to 0.01ms; the overlay still appears and closes.",
+    "A dialog rises 8px as it opens. A sheet moves 24px from its edge. Popovers and tooltips grow from their anchor.",
+    "Each layer enters in 180ms and leaves in 120ms. With reduced motion it opens and closes immediately.",
   ],
   responsive: [
     "A dialog is never wider than the viewport minus 32px and scrolls when taller than the viewport minus 64px.",

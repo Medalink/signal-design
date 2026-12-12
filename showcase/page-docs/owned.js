@@ -18,7 +18,7 @@ export default {
     { name: "aria-pressed", type: "ARIA", desc: "The state of a segmented button or a reaction." },
     { name: "aria-expanded", type: "ARIA", desc: "The state of the button that opens an sd-expand panel." },
     { name: "data-open", type: "attribute", desc: "Shows an sd-expand panel; the CSS keys on it." },
-    { name: "initScrollbars(), initKeyboard(), initSweep(), initPredict()", type: "function", desc: "The parts of init() that write only their own attributes, safe beside a framework." },
+    { name: "initScrollbars(), initKeyboard(), initPredict()", type: "function", desc: "The parts of init() that write only their own attributes, safe beside a framework." },
   ],
   a11y: [
     "The ARIA state is the accessible state, so render it from your component state on every change. Do not let two writers set it.",
@@ -31,7 +31,7 @@ export default {
   notes: [
     "One writer per state: if a framework renders a piece's state, do not also give it the <code>data-sd-*</code> attribute. Two writers drift apart.",
     "On pages with React, use <code>signal-design/react</code> components, which render the <code>sd-</code> classes and need no <code>init()</code>.",
-    "For auto-hiding scrollbars call <code>initScrollbars()</code>; for a shell above the phone keyboard call <code>initKeyboard()</code>; for hover shimmers to finish call <code>initSweep()</code>; for <code>sd:predict</code> call <code>initPredict()</code>.",
+    "For auto-hiding scrollbars call <code>initScrollbars()</code>; for a shell above the phone keyboard call <code>initKeyboard()</code>; for <code>sd:predict</code> call <code>initPredict()</code>.",
   ],
   related: [
     "setup",

@@ -1,4 +1,10 @@
 @layer components {
+  .sd-note,
+  .sd-callout-title,
+  .sd-checks > li {
+    transition: color var(--sd-motion-fast) var(--ease-out), border-color var(--sd-motion-fast) var(--ease-out);
+  }
+
   /* Note: one line that needs attention. A tone gives it a colored edge; a
      note with no tone is a filled box with no line. */
   .sd-note {

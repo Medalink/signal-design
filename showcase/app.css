@@ -22,6 +22,129 @@
     /* Running prose stops here: about 75 characters in the body face. */
     --doc-measure: 46.75em;
   }
+  .doc-topbar-nav a,
+  .doc-nav summary,
+  .doc-nav-link,
+  .doc-pager-link,
+  .doc-release,
+  .doc-toc a,
+  .doc-toc-link,
+  .doc-search,
+  .doc-tabs [role="tab"],
+  .doc-pm-tabs [role="tab"],
+  .doc-topbar-search,
+  .doc-topbar-appearance,
+  .doc-copy-page > button,
+  .doc-code-copy,
+  .home-install-copy,
+  .wall-swatch,
+  .wall-tile-title a {
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
+  }
+  .doc-topbar-nav a,
+  .doc-topbar-search,
+  .doc-topbar-appearance,
+  .doc-tabs [role="tab"],
+  .doc-copy-page > button,
+  .doc-code-copy {
+    font-weight: var(--font-weight-medium);
+  }
+  .doc-topbar-search,
+  .doc-topbar-appearance,
+  .doc-code-copy {
+    border-radius: var(--sd-radius-control);
+  }
+  @media (hover: hover) {
+    .doc-topbar-search:hover,
+    .doc-topbar-appearance:hover,
+    .doc-copy-page > button:hover,
+    .doc-release:hover,
+    .doc-pager-link:hover,
+    .doc-search:hover,
+    .home-install-copy:hover {
+      background-color: var(--sd-control-hover);
+      color: var(--sd-fg);
+    }
+    .doc-code-copy:hover,
+    .doc-pm-tabs [role="tab"]:hover,
+    .doc-nav summary:hover,
+    .doc-nav-link:hover,
+    .doc-toc a:hover {
+      background-color: var(--sd-field-fill);
+      color: var(--sd-fg);
+    }
+  }
+  .doc-topbar-search:active,
+  .doc-topbar-appearance:active,
+  .doc-copy-page > button:active,
+  .doc-code-copy:active,
+  .doc-pager-link:active,
+  .doc-release:active,
+  .home-install-copy:active {
+    background-color: var(--sd-control-active);
+    transition-duration: var(--sd-motion-press);
+  }
+  .doc-topbar:has(> #doc-appearance:popover-open) .doc-topbar-appearance,
+  .doc-menu-btn[aria-expanded="true"],
+  .doc-copy-page > button[aria-expanded="true"] {
+    background-color: var(--sd-control-selected);
+    color: var(--sd-fg);
+  }
+  .doc-topbar :focus-visible,
+  .doc-nav :focus-visible,
+  .doc-tiers :focus-visible,
+  .doc-toc-rail :focus-visible,
+  .doc-preview-bar :focus-visible,
+  .doc-tabs [role="tab"]:focus-visible,
+  .wall-groups button:focus-visible,
+  .wall-tile-title a:focus-visible {
+    outline-width: 2px;
+  }
+  .doc-topbar > .sd-wordmark:focus-visible,
+  .doc-topbar-nav a:focus-visible,
+  .doc-nav :focus-visible,
+  .doc-toc a:focus-visible {
+    outline-offset: -2px;
+  }
+  .doc-topbar-nav a::after,
+  .doc-tabs [role="tab"]::after,
+  .wall-groups button::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: currentColor;
+    scale: 0 1;
+    transition: scale var(--sd-motion-fast) var(--ease-out);
+  }
+  .doc-topbar-nav a[aria-current="true"]::after,
+  .doc-tabs [role="tab"][aria-selected="true"]::after,
+  .wall-groups button[aria-pressed="true"]::after {
+    scale: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.doc-topbar-search, .doc-topbar-appearance, .doc-code-copy, .doc-copy-page > button, .home-install-copy) > svg,
+    .wall-swatch i {
+      transition: scale var(--sd-motion-fast) var(--ease-out);
+    }
+    :is(.doc-topbar-search, .doc-topbar-appearance, .doc-code-copy, .doc-copy-page > button, .home-install-copy):active > svg,
+    .wall-swatch:active i {
+      scale: 0.94;
+      transition-duration: var(--sd-motion-press);
+    }
+    .home-intro-act .sd-btn-primary > svg {
+      scale: none;
+      transition: translate var(--sd-motion-fast) var(--ease-out);
+    }
+    .home-intro-act .sd-btn-primary:focus-visible > svg {
+      translate: 3px;
+    }
+    @media (hover: hover) {
+      .home-intro-act .sd-btn-primary:hover > svg {
+        translate: 3px;
+      }
+    }
+  }
   /* The topbar is the only bar on a library page and on the overview: the
      showcase bar (viewport.js) mounts on example pages only. Anything
      scrolled into view lands below the sticky topbar, not under it. */
@@ -67,8 +190,6 @@
     align-items: center;
     gap: 2px;
     margin-inline-start: 16px;
-  }
-  .doc-topbar-nav {
     align-self: stretch;
   }
   .doc-topbar-nav a {
@@ -89,16 +210,6 @@
       color: var(--sd-fg);
     }
   }
-  .doc-topbar-nav a[aria-current="true"] {
-    font-weight: 500;
-  }
-  .doc-topbar-nav a[aria-current="true"]::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 2px;
-    background: var(--sd-fg);
-  }
   .doc-topbar-appearance {
     display: inline-flex;
     align-items: center;
@@ -109,11 +220,6 @@
     font-size: var(--text-sm);
     background: var(--sd-field-fill);
     border: 0;
-  }
-  @media (hover: hover) {
-    .doc-topbar-appearance:hover {
-      background: var(--sd-tone-3);
-    }
   }
   .doc-topbar-appearance svg {
     width: 15px;
@@ -147,30 +253,14 @@
     line-height: 20px;
     color: var(--sd-fg-subtle);
   }
-  @media (hover: hover) {
-    .doc-topbar-search:hover {
-      color: var(--sd-fg);
-      background: var(--sd-tone-3);
-    }
-  }
   .doc-topbar-search svg {
     width: 14px;
     height: 14px;
   }
   .doc-topbar-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     color: var(--sd-fg-muted);
-    background: none;
-    border: 0;
-  }
-  @media (hover: hover) {
-    .doc-topbar-btn:hover {
-      color: var(--sd-fg);
-    }
   }
   .doc-topbar-btn svg {
     width: 16px;
@@ -199,8 +289,6 @@
   .doc-sidebar-close {
     display: none;
   }
-  /* Search row: a 14px icon, a borderless 13px input, the shortcut at the
-     end. The wrap takes the focus ring. */
   .doc-search-row {
     flex: none;
   }
@@ -208,11 +296,16 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    height: 38px;
+    height: 40px;
     padding: 0 8px 0 12px;
+    border-radius: var(--sd-radius-control);
     border-block-end: 1px solid var(--sd-field-edge, var(--sd-line-control));
     background: var(--sd-field-fill);
     cursor: text;
+  }
+  .doc-search .sd-field-label {
+    margin: 0;
+    font-size: var(--text-sm);
   }
   .doc-search svg {
     width: 16px;
@@ -221,6 +314,7 @@
     color: var(--sd-fg-subtle);
   }
   .doc-search:focus-within {
+    background-color: var(--sd-control-active);
     outline: 1px solid var(--sd-fg);
     outline-offset: -1px;
   }
@@ -243,31 +337,12 @@
   /* Tier filter: All / Components / Examples as one segmented strip on the
      field fill; the chosen one is raised. */
   .doc-tiers {
-    display: flex;
     flex: none;
     gap: 2px;
     margin: 8px 0 24px;
-    padding: 3px;
-    background: var(--sd-field-fill);
   }
   .doc-tiers [role="radio"] {
-    flex: 1;
-    height: 30px;
-    padding: 0 6px;
-    color: var(--sd-fg-muted);
-    font-size: var(--text-sm);
-    background: none;
-    border: 0;
-  }
-  @media (hover: hover) {
-    .doc-tiers [role="radio"]:hover {
-      color: var(--sd-fg);
-    }
-  }
-  .doc-tiers [role="radio"][aria-checked="true"] {
-    background: var(--sd-tone-3);
-    color: var(--sd-fg);
-    font-weight: 500;
+    padding-inline: 6px;
   }
   /* Nav: a tree of folding sections (icon, title, page total, chevron) and
      groups (chevron, title, count) over 30px page links on a guide line. The
@@ -313,7 +388,7 @@
     width: 12px;
     height: 12px;
     color: var(--sd-fg-subtle);
-    transition: rotate 160ms var(--ease-out);
+    transition: rotate var(--sd-motion-move) var(--sd-ease-move);
   }
   details:not([open]) > summary > .doc-chevron {
     rotate: -90deg;
@@ -328,12 +403,6 @@
     color: var(--sd-fg);
     font-size: var(--text-md);
     font-weight: 500;
-  }
-  @media (hover: hover) {
-    .doc-nav-heading:hover,
-    .doc-nav-sub:hover {
-      background: var(--sd-field-fill);
-    }
   }
   .doc-nav-icon {
     flex: none;
@@ -375,17 +444,11 @@
     position: relative;
     display: flex;
     align-items: center;
-    height: 34px;
-    padding: 0 10px;
+    min-height: 34px;
+    padding: 4px 10px;
     color: var(--sd-fg-muted);
     font-size: var(--text-sm);
     text-decoration: none;
-  }
-  @media (hover: hover) {
-    .doc-nav-link:hover {
-      color: var(--sd-fg);
-      background: var(--sd-field-fill);
-    }
   }
   .doc-nav-link::before {
     content: "";
@@ -393,11 +456,12 @@
     inset: 5px auto 5px -7px;
     width: 2px;
     background: transparent;
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .doc-nav-link[aria-current="page"] {
     color: var(--sd-fg);
-    font-weight: 500;
-    background: var(--sd-field-fill);
+    font-weight: var(--font-weight-medium);
+    background: var(--sd-current-fill);
   }
   .doc-nav-link[aria-current="page"]::before {
     background: var(--sd-fg);
@@ -416,11 +480,6 @@
     font-weight: 500;
     text-decoration: none;
     background: var(--sd-field-fill);
-  }
-  @media (hover: hover) {
-    .doc-release:hover {
-      background: var(--sd-tone-3);
-    }
   }
   .doc-release-ver {
     margin-inline-start: auto;
@@ -454,7 +513,7 @@
   .doc-main {
     flex: 1;
     min-width: 0;
-    padding: 36px clamp(24px, 3.5vw, 64px) 64px;
+    padding: var(--sd-space-block) clamp(24px, 3.5vw, 64px) 64px;
   }
   /* The article takes what the window leaves between the sidebar and the
      rail, up to --doc-article-max; past that the pair centers in the room. */
@@ -469,7 +528,7 @@
     min-width: 0;
   }
   .doc-crumbs {
-    margin: 0 0 20px;
+    margin: 0 0 var(--sd-space-item);
   }
   /* Plain muted text, not the chip crumbs an app shell uses. */
   .doc-crumbs .sd-breadcrumb {
@@ -482,12 +541,9 @@
     border: 0;
     background: none;
   }
-  /* A crumb link is a 24px target; the negative margin keeps the line. */
   .doc-crumbs .sd-breadcrumb > li > a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 24px;
-    margin-block: -2px;
+    min-block-size: var(--sd-hit);
+    margin-block: -8px calc(-1 * var(--sd-space-item));
   }
   @media (hover: hover) {
     .doc-crumbs .sd-breadcrumb > li > a:hover {
@@ -503,7 +559,7 @@
     margin: 0;
     color: var(--sd-fg);
     font-size: var(--text-3xl);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.15;
     letter-spacing: var(--tracking-display);
   }
@@ -514,53 +570,29 @@
     font-size: var(--text-md);
     line-height: 1.55;
   }
-  /* The header row: the install pill left, the copy-page action right. */
   .doc-header-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-block-start: 16px;
-  }
-  .doc-install-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-width: 0;
-    padding: 4px 4px 4px 12px;
-    background: var(--sd-field-fill);
-  }
-  .doc-install-pill code {
-    font-family: var(--sd-font-mono);
-    font-size: var(--text-sm);
-    overflow-wrap: anywhere;
   }
   .doc-icon-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     flex: none;
     width: 30px;
     height: 30px;
     color: var(--sd-fg-muted);
-    background: none;
-    border: 0;
-  }
-  @media (hover: hover) {
-    .doc-icon-btn:hover {
-      color: var(--sd-fg);
-    }
   }
   .doc-icon-btn svg {
     width: 16px;
     height: 16px;
   }
-  /* Copy page: a split button on the field fill, the chevron opening the
-     copy menu. */
   .doc-copy-page {
     display: inline-flex;
+    flex: 1 0 calc(2 * var(--sd-hit) + 1px);
+    justify-content: flex-end;
     gap: 1px;
+    container: copy-actions / inline-size;
   }
   .doc-copy-page > button {
     display: inline-flex;
@@ -573,19 +605,33 @@
     background: var(--sd-field-fill);
     border: 0;
   }
+  .doc-copy-page > button:first-child {
+    border-radius: var(--sd-radius-control) 0 0 var(--sd-radius-control);
+  }
   .doc-copy-page > button + button {
+    border-radius: 0 var(--sd-radius-control) var(--sd-radius-control) 0;
     width: 38px;
     justify-content: center;
     padding: 0;
   }
-  @media (hover: hover) {
-    .doc-copy-page > button:hover {
-      background: var(--sd-tone-3);
-    }
-  }
   .doc-copy-page svg {
     width: 16px;
     height: 16px;
+  }
+  @container copy-actions (max-width: 14rem) {
+    .doc-copy-page > button > span > span {
+      display: none;
+    }
+  }
+  @container copy-actions (max-width: 9rem) {
+    .doc-copy-page > button:first-child {
+      width: var(--sd-hit);
+      justify-content: center;
+      padding: 0;
+    }
+    .doc-copy-page > button > span {
+      display: none;
+    }
   }
   /* Pager: field-fill cards, next on the right like uiarc's. */
   .doc-pager-link {
@@ -597,12 +643,6 @@
     font-size: var(--text-base);
     text-decoration: none;
     background: var(--sd-field-fill);
-  }
-  @media (hover: hover) {
-    .doc-pager-link:hover {
-      color: var(--sd-fg);
-      background: var(--sd-tone-3);
-    }
   }
   .doc-pager-link .doc-pager-title {
     color: var(--sd-fg);
@@ -707,11 +747,10 @@
     }
     .settings-panel .sd-seg > button,
     .settings-panel .sd-btn {
-      min-height: 40px;
+      min-height: var(--sd-touch);
     }
-    .doc-search-row {
-      order: 2;
-      margin: 8px 0 14px;
+    .doc-crumbs {
+      display: none;
     }
     .doc-body {
       padding-inline-start: 0;
@@ -726,25 +765,24 @@
       bottom: 0;
       left: 0;
       z-index: 30;
-      width: min(20rem, 84vw);
+      width: min(21rem, 96vw);
       height: auto;
       padding: 16px;
       background: var(--sd-canvas);
       translate: -100% 0;
-      transition: translate 160ms var(--ease-out);
+      transition: translate var(--sd-motion-exit) var(--sd-ease-exit);
       box-shadow: none;
     }
     body[data-doc-nav="open"] .doc-sidebar {
       translate: 0 0;
-      box-shadow: var(--sd-lift);
+      transition: translate var(--sd-motion-enter) var(--sd-ease-enter);
+      box-shadow: var(--sd-shadow-4);
     }
   }
 
   .demo-section {
     padding-block: 0 24px;
   }
-  /* The top of a library page: its breadcrumb over title, lead and the
-     install row. Tone and spacing separate it from what follows; no rule. */
   .demo-intro {
     display: grid;
     gap: 20px;
@@ -752,7 +790,8 @@
   }
   .demo-title {
     display: grid;
-    gap: 8px;
+    gap: var(--sd-space-item);
+    min-width: 0;
   }
   /* The pages either side of this one, across groups. Quiet text, not cards. */
   .demo-pager {
@@ -763,98 +802,157 @@
   }
   /* ---- The overview ------------------------------------------------------ */
   html[data-page="index"] {
-    scroll-padding-top: calc(var(--doc-topbar-h) + 16px);
+    --home-width: 90rem;
+    --doc-gutter: clamp(16px, 5vw, 80px);
+    scroll-padding-top: var(--doc-topbar-h);
   }
-  /* The first screen: a short intro over one live composition that fills the rest of the window. */
-  .home-top {
-    display: flex;
-    flex-direction: column;
-    height: max(calc(100svh - var(--doc-topbar-h)), 44rem);
+  html[data-page="index"] .doc-topbar {
+    padding-inline: max(var(--doc-gutter), (100% - var(--home-width)) / 2);
+  }
+  .home-inner,
+  .home-intro {
+    max-width: min(var(--home-width), 100% - 2 * var(--doc-gutter));
+    margin-inline: auto;
   }
   .home-intro {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    justify-content: space-between;
-    gap: 12px 32px;
-    padding: 14px var(--doc-gutter) 12px;
+    gap: var(--sd-space-block);
+    padding-block: clamp(24px, 2vw, 36px) var(--sd-space-item);
   }
   .home-intro-copy {
     display: grid;
-    gap: 2px;
     min-width: 0;
-    max-width: 56rem;
+    gap: var(--sd-space-item);
   }
-  .home-intro h1 {
+  .home-intro :is(h1, p) {
     margin: 0;
-    font-size: var(--text-xl);
-    font-weight: 500;
-    letter-spacing: var(--tracking-display);
   }
-  .home-intro p {
-    margin: 0;
-    color: var(--sd-fg-muted);
-    font-size: var(--text-base);
+  .home-wave {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 720 / 218;
+    max-height: 12rem;
+    color: var(--sd-fg);
+  }
+  .home-wave > :is(canvas, svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mask-image: linear-gradient(to right, transparent, black 30% 70%, transparent);
+  }
+  .home-wave > button {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    color: var(--sd-fg-subtle);
+  }
+  .home-wave > [hidden] {
+    display: none;
   }
   .home-intro-act {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-  .home-install {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-width: 0;
-    padding: 2px 2px 2px 12px;
-    background: var(--sd-field-fill);
-  }
-  .home-install code {
-    font-family: var(--sd-font-mono);
-    font-size: var(--text-sm);
-    overflow-wrap: anywhere;
+    gap: var(--sd-space-item);
+    margin-top: var(--sd-space-item);
   }
   .home-install-copy {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    color: var(--sd-fg-muted);
-    background: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sd-space-item);
+    min-height: 38px;
+    padding: 0 12px;
     border: 0;
+    background: var(--sd-field-fill);
+    border-radius: var(--sd-radius-control);
+    color: var(--sd-fg-muted);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
   }
-  @media (hover: hover) {
-    .home-install-copy:hover {
-      color: var(--sd-fg);
+  .home-install-copy code {
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font-size: var(--text-sm);
+  }
+  .home-install-copy span,
+  .home-intro .home-examples-link {
+    display: none;
+  }
+  @media (max-width: 67rem) {
+    .home-install-copy code {
+      display: none;
+    }
+    .home-install-copy {
+      gap: 8px;
+    }
+    .home-install-copy span {
+      display: inline;
     }
   }
-  .home-install-copy svg {
-    width: 16px;
-    height: 16px;
+  @media (max-width: 63.99rem) {
+    .home-intro .home-examples-link {
+      display: inline-flex;
+    }
   }
-  @media (pointer: coarse) {
-    .home-cell-head a,
-    .home-preview-text h3 a {
-      min-block-size: var(--sd-touch);
+  @media (max-width: 47.99rem) {
+    .home-intro {
+      padding-block-start: 0;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      position: relative;
+    }
+    .home-wave {
+      grid-area: 1 / 1;
+      width: 100%;
+      max-height: 6.5rem;
+      margin-bottom: var(--sd-space-item);
+    }
+    .home-intro-copy {
+      grid-area: 2 / 1;
+    }
+    .home-intro-act {
+      gap: 8px;
+      margin-top: 4px;
+    }
+  }
+  @media (max-width: 29rem) {
+    .home-install-copy span {
+      display: none;
     }
     .home-install-copy {
       width: var(--sd-touch);
-      height: var(--sd-touch);
+    }
+  }
+  @media (max-width: 23rem) {
+    .home-intro-act .sd-btn {
+      padding-inline: 12px;
+    }
+    .home-intro-act .sd-btn-primary svg {
+      display: none;
+    }
+  }
+  @media (pointer: coarse) {
+    .home-cell-head a,
+    .home-install-copy {
+      min-block-size: var(--sd-touch);
     }
   }
 
-  /* The composition is a real app shell sized to what is left of the window. */
-  /* The shell inside lifts its rail (z 30) and status bar (z 40) for the
-     app it frames; isolated, they stay under the page's sticky topbar when
-     the stage scrolls beneath it. */
+  .home-section {
+    border: 0;
+    scroll-margin-block-start: 0;
+  }
   .home-stage {
     display: flex;
-    flex: 1 1 0;
     flex-direction: column;
-    min-height: 0;
+    height: clamp(44rem, 78svh, 58rem);
+    margin-block-end: var(--sd-space-region);
     isolation: isolate;
   }
   .home-shell {
@@ -1053,7 +1151,7 @@
     gap: 4px 12px;
   }
   /* Short windows give up the second uptime row before they crop anything else. */
-  @media (max-height: 56rem) and (min-width: 64rem) {
+  @media (max-height: 56rem) and (min-width: 78rem) {
     .home-uptime > :nth-child(2) {
       display: none;
     }
@@ -1070,12 +1168,9 @@
     }
   }
   /* Tablets: the rail stays, the sidebar gives way to a channel switch in the thread. */
-  @media (max-width: 63.99rem) {
-    .home-top {
-      height: auto;
-    }
+  @media (max-width: 77.99rem) {
     .home-stage {
-      flex: none;
+      height: auto;
     }
     .home-shell {
       grid-template-columns: var(--shell-rail) minmax(0, 1fr);
@@ -1107,23 +1202,12 @@
     .home-channels {
       display: inline-flex;
     }
-    .home-stats .sd-cluster {
+    .home-stats .sd-cluster,
+    .home-shell .home-theme {
       display: none;
     }
   }
-  /* Phones: one column of the same parts, no rail, no frame chrome. The page list comes before the
-     eleven previews so it stays a short scroll from the top. */
   @media (max-width: 47.99rem) {
-    html[data-page="index"] #main {
-      display: flex;
-      flex-direction: column;
-    }
-    html[data-page="index"] .home-top {
-      order: -2;
-    }
-    html[data-page="index"] .home-components {
-      order: -1;
-    }
     .home-shell {
       display: block;
     }
@@ -1142,9 +1226,6 @@
     .home-cell {
       flex: none;
     }
-    .home-search span {
-      display: none;
-    }
     .home-stat-row {
       gap: 8px;
     }
@@ -1161,19 +1242,14 @@
   }
 
   /* Sections under the first screen. */
-  .home-section {
-    border: 0;
-  }
   .home-inner {
-    max-width: 100rem;
-    margin-inline: auto;
-    padding: 56px var(--doc-gutter) 0;
+    padding-block-start: var(--sd-space-region);
   }
   .home-h {
     margin: 0 0 20px;
     font-size: var(--text-xl);
-    font-weight: 500;
-    letter-spacing: var(--tracking-display);
+    font-weight: 600;
+    letter-spacing: var(--tracking-tight);
   }
   /* Example apps: each frame is the app at desktop size, scaled to its card (pages/home.js sets --scale). */
   .home-previews {
@@ -1187,27 +1263,16 @@
     gap: 10px;
     align-content: start;
   }
-  /* The machine on the first screen animates every frame, and each frame re-layers the whole page,
-     the eleven example apps and the wall included. Off-screen cards and tiles skip paint, and their
-     frames stop rendering, until they near the viewport. A preview skips only its frame, whose
-     height comes from its aspect ratio, so a card is the same height rendered or skipped and a jump
-     to #home-components does not land short when the cards above it render. A tile's guess is the
-     measured median; only the height is remembered, as for .doc-section. A tile's menus are
-     popovers in the top layer, so the containment does not clip them. */
   .home-frame {
     content-visibility: auto;
-  }
-  .wall-tile {
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto 280px;
-  }
-  .home-frame {
     --fw: 1440;
     --fh: 900;
     position: relative;
     aspect-ratio: var(--fw) / var(--fh);
     overflow: clip;
     background: var(--sd-tone-2);
+    box-shadow: var(--sd-shadow-1);
+    transition: box-shadow var(--sd-motion-fast) var(--ease-out);
   }
   .home-frame iframe {
     position: absolute;
@@ -1220,7 +1285,7 @@
     transform: scale(var(--scale, 0.4));
     transform-origin: 0 0;
     background: var(--sd-canvas);
-    transition: opacity 160ms var(--ease-out);
+    transition: opacity var(--sd-motion-enter) var(--sd-ease-enter);
   }
   .home-frame[aria-busy="true"] iframe {
     opacity: 0;
@@ -1240,18 +1305,28 @@
     align-items: center;
     min-block-size: 28px;
   }
+  @media (pointer: coarse) {
+    .home-preview-text h3 a {
+      min-block-size: var(--sd-touch);
+      min-inline-size: var(--sd-touch);
+    }
+  }
   .home-preview-text h3 a::after {
     content: "";
     position: absolute;
     inset: 0;
   }
   @media (hover: hover) {
+    .home-preview:has(a:hover) .home-frame {
+      box-shadow: var(--sd-shadow-2);
+    }
     .home-preview-text h3 a:hover {
       text-decoration: underline;
       text-underline-offset: 3px;
     }
   }
   .home-preview:has(a:focus-visible) .home-frame {
+    box-shadow: var(--sd-shadow-2);
     outline: 2px solid var(--sd-fg);
     outline-offset: 2px;
   }
@@ -1269,119 +1344,335 @@
       --fh: 520;
     }
   }
-  /* The wall: a part per library section, a group per sidebar group, a tile per page. From 48rem up; a phone gets the index. */
-  .home-wall {
+  .home-components .home-inner {
+    padding-block-start: 0;
+  }
+  .wall-bar {
+    position: sticky;
+    inset-block-start: var(--doc-topbar-h);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sd-space-block);
+    padding-block: 12px;
+    background: var(--sd-canvas);
+  }
+  .wall-groups {
+    gap: clamp(16px, 1.8vw, 32px);
+  }
+  .sd-nav.wall-groups button[aria-pressed] {
+    text-decoration: none;
+    position: relative;
+    min-height: var(--sd-touch);
+    font-size: var(--text-base);
+  }
+  .wall-select {
     display: none;
   }
-  .home-index {
-    display: block;
+  .wall-view > label {
+    flex: none;
+    padding: 0;
+    width: 38px;
   }
-  @media (min-width: 48rem) {
-    .home-wall {
-      display: block;
-    }
-    .home-index {
-      display: none;
-    }
-  }
-  .wall-part {
-    padding-block: 28px 0;
-  }
-  .wall-part-h {
-    margin: 0;
-    font-size: var(--text-lg);
-    font-weight: 500;
-    line-height: 1.25;
-  }
-  .wall-group {
-    padding-block: 20px 0;
-  }
-  .wall-group-h {
-    margin: 0 0 10px;
-    color: var(--sd-fg-muted);
-    font-size: var(--text-base);
-    font-weight: 400;
-    line-height: 1.3;
+  .wall-view .sd-icon {
+    width: 18px;
+    height: 18px;
   }
   .wall-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    --columns: 3;
+    --gap: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+    padding-block-start: 4px;
   }
-  /* Each tile carries how many columns it spans at 2, 3 and 4 (home-wall.js), so every row ends flush. */
+  .wall-tile :focus-visible {
+    scroll-margin-block-start: 5rem;
+  }
   .wall-tile {
-    grid-column: span var(--s2);
+    --unit: calc((100% + var(--gap)) / var(--columns));
+    isolation: isolate;
+    flex: 1 1 calc(var(--unit) * min(var(--columns), var(--span)) - var(--gap));
     display: grid;
     grid-template-rows: auto 1fr;
-    gap: 8px;
+    gap: var(--sd-space-item);
+    padding: 10px var(--sd-space-block) var(--sd-space-block);
     min-width: 0;
-    padding: 4px 16px 16px;
-    background: var(--sd-tone-3);
+    background: var(--sd-card);
+    box-shadow: var(--sd-shadow-1);
+    scroll-margin-top: 5rem;
+    transition: box-shadow var(--sd-motion-fast) var(--ease-out);
   }
-  @media (min-width: 52rem) {
-    .wall-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .wall-tile {
-      grid-column: span var(--s3);
-    }
-  }
-  @media (min-width: 72rem) {
-    .wall-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .wall-tile {
-      grid-column: span var(--s4);
-    }
+  .wall-tile[hidden] {
+    display: none;
   }
   .wall-tile-title {
     margin: 0;
-    font-size: var(--text-base);
-    font-weight: 500;
+    font-size: var(--text-md);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
   }
   .wall-tile-title a {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    gap: var(--sd-space-item);
     min-height: var(--sd-touch);
+    margin-inline: calc(-1 * var(--sd-space-item));
+    padding-inline: var(--sd-space-item);
     color: var(--sd-fg);
     text-decoration: none;
   }
+  .wall-tile-title .sd-icon {
+    margin-inline-start: auto;
+    flex: none;
+    width: 19px;
+    height: 19px;
+    color: var(--sd-fg-subtle);
+    transition: translate var(--sd-motion-move) var(--sd-ease-move), color var(--sd-motion-fast) var(--ease-out);
+  }
+  .wall-tile:has(> .wall-tile-title a:focus-visible) {
+    box-shadow: var(--sd-shadow-2);
+  }
+  .wall-tile-title a:focus-visible {
+    --arrow-step: 3px;
+    background-color: var(--sd-field-fill);
+  }
+  .wall-tile-title a:focus-visible .sd-icon {
+    color: var(--sd-fg);
+  }
   @media (hover: hover) {
-    .wall-tile-title a:hover .wall-arrow {
-      transform: translateX(3px);
+    .wall-tile:has(> .wall-tile-title a:hover) {
+      box-shadow: var(--sd-shadow-2);
+    }
+    .wall-tile-title a:hover {
+      --arrow-step: 3px;
+      background-color: var(--sd-field-fill);
+    }
+    .wall-tile-title a:hover .sd-icon {
+      color: var(--sd-fg);
     }
   }
-  .wall-arrow {
-    width: 16px;
-    height: 16px;
-    flex: none;
-    transition: transform 150ms;
-    color: var(--sd-fg-muted);
+  @media (prefers-reduced-motion: no-preference) {
+    .wall-tile-title .sd-icon {
+      translate: var(--arrow-step, 0);
+    }
   }
   .wall-tile-body {
     display: grid;
-    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: safe center;
+    gap: var(--sd-space-item);
+    min-block-size: 11rem;
     min-width: 0;
+    padding: 4px;
+    margin: -4px;
     overflow-x: auto;
     overflow-y: hidden;
   }
-  .wall-swatches,
-  .wall-icons {
+  .wall-category {
+    display: none;
+  }
+  .home-wall[data-view="list"] .wall-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: 4px var(--sd-space-block);
+  }
+  .home-wall[data-view="list"] .wall-tile:not([hidden]) {
+    display: block;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+  }
+  .home-wall[data-view="list"] .wall-tile-body {
+    display: none;
+  }
+  .home-wall[data-view="list"][data-group="All"] .wall-category {
+    display: block;
+    margin-inline-start: auto;
+    font-size: var(--text-2xs);
+    font-weight: 400;
+    color: var(--sd-fg-muted);
+    letter-spacing: normal;
+  }
+  .home-wall[data-view="list"] .wall-tile-title a {
+    min-height: 3.25rem;
+    margin-inline: 0;
+    padding-inline: var(--sd-space-item);
+    background: var(--sd-surface);
+  }
+  .home-wall[data-view="list"] .wall-tile-title a:focus-visible {
+    background: var(--sd-control-hover);
+  }
+  @media (hover: hover) {
+    .home-wall[data-view="list"] .wall-tile-title a:hover {
+      background: var(--sd-control-hover);
+    }
+  }
+  .home-wall[data-view="list"][data-group="All"] .wall-tile-title .sd-icon {
+    margin-inline-start: 0;
+  }
+  @media (max-width: 74rem) {
+    .wall-grid {
+      --columns: 2;
+    }
+    .wall-groups {
+      display: none;
+    }
+    .wall-select {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .wall-select .sd-field-label {
+      margin: 0;
+    }
+    .wall-select select {
+      min-width: 0;
+      width: 10rem;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .wall-grid {
+      --columns: 1;
+      --gap: var(--sd-space-item);
+    }
+    .wall-tile {
+      padding-inline: 18px;
+    }
+    .wall-bar {
+      gap: var(--sd-space-item);
+    }
+  }
+  @media (pointer: coarse) {
+    .wall-tile-title > a:only-child::after {
+      content: none;
+    }
+    .wall-view > label {
+      width: var(--sd-touch);
+    }
+  }
+  .wall-shipment-detail {
+    display: none;
+  }
+  @container (max-width: 24rem) {
+    .wall-shipment-prefix {
+      display: none;
+    }
+  }
+  .sd-schedule-block:focus :is(.wall-shipment-prefix, .wall-shipment-detail) {
+    display: inline;
+  }
+  @media (hover: hover) {
+    .sd-schedule-block:hover :is(.wall-shipment-prefix, .wall-shipment-detail) {
+      display: inline;
+    }
+  }
+  .wall-traffic {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 16px;
+    gap: var(--sd-space-item);
+    align-items: start;
+  }
+  .wall-traffic .sd-stat {
+    order: -1;
+    margin-inline-end: auto;
+  }
+  .wall-traffic .sd-stat-value {
+    font-size: var(--text-3xl);
+    font-weight: var(--font-weight-semibold);
+  }
+  .wall-traffic .sd-plot {
+    flex: 1 0 calc(100% - 6px);
+    margin-inline: 3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (d: path("M0 0")) {
+      .wall-traffic :is(.line, .area) {
+        transition: d var(--sd-motion-move) var(--sd-ease-move);
+      }
+      .wall-traffic .dot {
+        transition: cy var(--sd-motion-move) var(--sd-ease-move);
+      }
+    }
+  }
+  .wall-tile-body .sd-voice {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .wall-actions {
+    display: grid;
+    justify-content: center;
+    gap: 16px;
+  }
+  .wall-actions .sd-actions {
+    justify-content: center;
+  }
+  .wall-badges {
+    display: grid;
+    gap: 16px;
+  }
+  .wall-badges > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sd-space-item);
+  }
+  .wall-swatches,
+  .wall-icons,
+  .wall-measures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sd-space-item);
   }
   .wall-swatch {
     display: grid;
     gap: 4px;
+    padding: 0;
+    text-align: start;
     font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    background: none;
+    color: var(--sd-fg-muted);
   }
   .wall-swatch i {
     display: block;
-    width: 56px;
     height: 28px;
+  }
+  @media (hover: hover) {
+    .wall-swatch:hover {
+      color: var(--sd-fg);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+  .wall-icons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .wall-icons .sd-btn {
+    justify-content: start;
+    padding-inline: 6px;
+    font-size: var(--text-sm);
+  }
+  .wall-measures {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sd-space-block);
+  }
+  .wall-measures > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    align-items: baseline;
+  }
+  .wall-measures > div::after {
+    content: "";
+    grid-column: 1 / -1;
+    width: min(100%, var(--measure) / 4);
+    height: 6px;
+    background: var(--sd-fg-muted);
   }
   .wall-type {
     display: grid;
@@ -1449,63 +1740,8 @@
   .wall-dock {
     max-width: none;
   }
-  /* The index: every page under the group the docs sidebar files it in. */
-  .home-index-section {
-    display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
-    gap: 8px 24px;
-    padding-block: 20px 0;
-  }
-  .home-index-section > h3 {
-    margin: 0;
-    font-size: var(--text-md);
-    font-weight: 500;
-  }
-  .home-index-groups {
-    display: grid;
-    gap: 20px 24px;
-    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-  }
-  .home-index-group h4 {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0 0 4px;
-    color: var(--sd-fg-subtle);
-    font-size: var(--text-sm);
-    font-weight: 400;
-  }
-  .home-index-group ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .home-index-group a {
-    display: flex;
-    align-items: center;
-    min-block-size: 28px;
-    color: var(--sd-fg-muted);
-    font-size: var(--text-base);
-  }
-  @media (hover: hover) {
-    .home-index-group a:hover {
-      color: var(--sd-fg);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-  }
-  @media (pointer: coarse) {
-    .home-index-group a {
-      min-block-size: var(--sd-touch);
-    }
-  }
-  @media (max-width: 47.99rem) {
-    .home-index-section {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .home-index-groups {
-      grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-    }
+  .wall-tile .sd-emoji-grid {
+    grid-template-columns: repeat(4, minmax(var(--sd-hit), 1fr));
   }
   .home-agents {
     display: grid;
@@ -1548,9 +1784,9 @@
   .doc-section > .sd-title {
     margin: 0 0 16px;
     font-size: var(--text-xl);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.3;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--tracking-tight);
   }
   /* A reference table (the setup attributes, an API table) names a part in
      code in its first cell. Its code stays whole (data-sd-open="id" never
@@ -1600,12 +1836,6 @@
     background: none;
     border: 0;
   }
-  @media (hover: hover) {
-    .doc-code-copy:hover {
-      color: var(--sd-fg);
-      background: var(--sd-field-fill);
-    }
-  }
   .doc-code-copy svg {
     width: 15px;
     height: 15px;
@@ -1623,14 +1853,9 @@
     background: none;
     border: 0;
   }
-  @media (hover: hover) {
-    .doc-pm-tabs [role="tab"]:hover {
-      color: var(--sd-fg);
-    }
-  }
   .doc-pm-tabs [role="tab"][aria-selected="true"] {
     color: var(--sd-fg);
-    background: var(--sd-field-fill);
+    background: var(--sd-control-selected);
   }
   .doc-code-panel {
     position: relative;
@@ -1681,11 +1906,11 @@
      muted title, then 13px links with a marker bar on the section in view. */
   .doc-toc-rail {
     position: sticky;
-    top: 100px;
+    top: calc(var(--doc-topbar-h) + var(--sd-space-block));
     display: grid;
     gap: 12px;
     align-self: start;
-    max-height: calc(100vh - 116px);
+    max-height: calc(100dvh - var(--doc-topbar-h) - var(--sd-space-region));
     overflow-y: auto;
     padding-top: 6px;
   }
@@ -1708,17 +1933,13 @@
     font-size: var(--text-sm);
     text-decoration: none;
   }
-  @media (hover: hover) {
-    .doc-toc a:hover {
-      color: var(--sd-fg);
-    }
-  }
   .doc-toc a::before {
     content: "";
     position: absolute;
     inset: 5px auto 5px 0;
     width: 2px;
     background: transparent;
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .doc-toc a[aria-current="location"] {
     color: var(--sd-fg);
@@ -1774,10 +1995,19 @@
     margin-block-start: 8px;
   }
   .doc-preview-bar {
+    position: sticky;
+    inset-block-start: var(--doc-topbar-h);
+    z-index: 10;
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 0 0 12px;
+    gap: var(--sd-space-item);
+    padding-block: 8px;
+    background: var(--sd-canvas);
+  }
+  .doc-canvas,
+  .doc-canvas .demo-block,
+  .doc-canvas :focus-visible {
+    scroll-margin-block-start: 3rem;
   }
   .doc-tabs {
     display: flex;
@@ -1807,14 +2037,9 @@
   }
   .doc-tabs [role="tab"][aria-selected="true"] {
     color: var(--sd-fg);
-    font-weight: 500;
   }
-  .doc-tabs [role="tab"][aria-selected="true"]::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 -2px;
-    height: 2px;
-    background: var(--sd-fg);
+  .doc-tabs [role="tab"]::after {
+    bottom: -2px;
   }
   .doc-preview-tools {
     display: flex;
@@ -1826,28 +2051,16 @@
     display: flex;
     gap: 1px;
     padding: 2px;
+    border-radius: var(--sd-radius-control);
     background: var(--sd-field-fill);
   }
   .doc-tool {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 28px;
+    width: 34px;
+    height: 32px;
     color: var(--sd-fg-muted);
-    background: none;
-    border: 0;
   }
-  .doc-tool[aria-pressed="true"] {
-    color: var(--sd-fg);
-  }
-  @media (hover: hover) {
-    .doc-tool:hover {
-      color: var(--sd-fg);
-    }
-  }
-  .doc-tool[aria-pressed="true"] {
-    background: var(--sd-tone-3);
+  .doc-width .doc-tool {
+    border-radius: var(--sd-radius-mark);
   }
   .doc-tool svg {
     width: 14px;
@@ -1858,9 +2071,16 @@
     width: min(100%, 390px);
     justify-self: center;
   }
-  .doc-canvas:fullscreen {
-    overflow: auto;
+  .doc-preview:fullscreen {
+    grid-template-rows: auto minmax(0, 1fr);
+    padding-inline: var(--sd-space-item);
     background: var(--sd-canvas);
+  }
+  .doc-preview:fullscreen .doc-preview-bar {
+    position: static;
+  }
+  .doc-tool[hidden] {
+    display: none;
   }
   @media (max-width: 40rem) {
     .doc-width {
@@ -1869,11 +2089,11 @@
   }
   .doc-canvas {
     display: grid;
-    gap: 14px;
-    align-content: safe center;
-    min-height: 520px;
-    padding: clamp(12px, 2.5vw, 40px);
-    background: var(--sd-field-fill);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sd-space-region);
+    align-content: start;
+    padding: clamp(16px, 2vw, 32px);
+    background: var(--sd-tone-1);
     /* Wide demos scroll here, like the old shell's content box did, so the
        document itself never overflows. */
     overflow-x: auto;
@@ -1914,9 +2134,8 @@
   }
   .demo-block {
     display: grid;
-    gap: 14px;
-    padding-block: 28px;
-    border-block-start: 1px solid var(--sd-line);
+    gap: var(--sd-space-item);
+    min-width: 0;
   }
   .demo-block > * {
     min-width: 0;
@@ -1945,16 +2164,6 @@
     outline: 1px dashed var(--sd-fg-muted);
     outline-offset: 4px;
   }
-  /* Off-screen blocks and doc sections skip style, layout and paint until
-     they near the viewport; auto keeps each one's last measured height so
-     scrolling and anchors don't jump. Only the height is remembered: a
-     one-value contain-intrinsic-size also sets the width, and a skipped
-     block would then widen the canvas column to 480px on a phone. */
-  .demo-block:not(:first-child),
-  .doc-section {
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto 480px;
-  }
   /* A grid wrapper inside a demo (React's Demo uses `grid gap-4`) sizes its
      auto track to the min-content of nowrap rows like `sd-tabs`; let items
      shrink so the tabs row scrolls instead of pushing the page wide. */
@@ -1963,9 +2172,6 @@
   }
   .demo-block label.grid {
     align-content: start;
-  }
-  .demo-block:first-of-type {
-    border-block-start: 0;
   }
   .demo-usage {
     max-width: var(--doc-measure);
@@ -1981,9 +2187,6 @@
     gap: 16px;
     padding: 32px;
     background: var(--sd-tone-1);
-  }
-  .demo-block:has(.sd-glow) {
-    content-visibility: visible;
   }
   .demo-glow-row {
     display: flex;
@@ -2128,7 +2331,31 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 28px;
+    min-height: 34px;
+  }
+  .demo-head h2,
+  .demo-block > h2.sd-label {
+    margin: 0;
+    color: var(--sd-fg);
+    font-size: var(--text-md);
+    font-weight: 600;
+    letter-spacing: var(--tracking-tight);
+  }
+  .demo-head a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    color: inherit;
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .demo-head a:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+  .demo-block[data-view="code"] .demo-head .doc-icon-btn {
+    visibility: hidden;
   }
   .demo-block[data-view="code"] > :not(.demo-head, .demo-code, script) {
     display: none !important;
@@ -2141,9 +2368,52 @@
     gap: 12px;
     min-width: 0;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .demo-source pre {
+      transition: translate var(--sd-motion-enter) var(--sd-ease-enter);
+      @starting-style {
+        translate: 0 4px;
+      }
+    }
+  }
+  .demo-source {
+    position: relative;
+    min-inline-size: 0;
+  }
+  .demo-source .demo-usage {
+    margin-block-start: var(--sd-space-item);
+  }
+  .demo-source .doc-tabs {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--sd-space-item);
+    gap: var(--sd-space-item);
+    min-block-size: var(--sd-hit);
+  }
+  .demo-source .doc-tabs [role="tab"] {
+    min-inline-size: var(--sd-touch);
+    justify-content: center;
+  }
+  .demo-source .sd-code-head {
+    min-block-size: var(--sd-hit);
+  }
   .demo-code pre {
-    max-height: 32rem;
+    max-height: min(32rem, 60dvh);
+    color: var(--sd-fg);
     overflow: auto;
+    background: var(--sd-code-bg);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+  }
+  .demo-code pre code {
+    color: inherit;
+    white-space: inherit;
+  }
+  .demo-usage code {
+    display: inline-block;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
   }
   .swatch {
     display: grid;
@@ -2153,7 +2423,12 @@
   .swatch [data-value] {
     min-height: 1lh;
   }
+  [data-machine-toggle],
+  #home-flow-toggle {
+    min-width: 4.25rem;
+  }
   .sd-machine-board:empty {
+    width: 100%;
     aspect-ratio: var(--board-w) / var(--board-h);
     min-height: calc(var(--board-h) * 0.5px);
     max-height: calc(var(--board-h) * 1px);
@@ -2238,7 +2513,10 @@
   /* The appearance panel: the doc topbar's Theme popover and the example bar's settings. */
   .settings-panel {
     gap: 14px;
-    width: min(18rem, calc(100vw - 32px));
+    width: 24rem;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - var(--doc-topbar-h) - 16px);
+    container-type: inline-size;
   }
   .settings-panel:popover-open {
     display: grid;
@@ -2249,9 +2527,8 @@
   .settings-panel .sd-seg > button {
     flex: 1;
   }
-  /* Theme previews: a swatch in each theme's own canvas with two lines of
-     its text, the name under it. */
-  .settings-panel .set-themes {
+  .settings-panel .set-themes,
+  .settings-panel .set-fonts {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -2294,6 +2571,23 @@
   .settings-panel .set-fonts > button > span {
     font-size: var(--text-sm);
     letter-spacing: 0;
+  }
+  @container (max-width: 21rem) {
+    .settings-panel .set-themes,
+    .settings-panel .set-fonts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .settings-panel .set-themes > button {
+      grid-template-columns: minmax(0, 1fr) max(8ch, 4rem);
+      align-items: center;
+      gap: 8px;
+      padding-inline: 8px;
+      text-align: start;
+    }
+    .settings-panel .sd-seg > button {
+      min-width: 0;
+      white-space: normal;
+    }
   }
   /* The width switch needs a window wider than the frames it opens. */
   @media (max-width: 63.99rem) {
@@ -2378,9 +2672,6 @@
    one fades in, over the canvas, with the topbar and sidebar held still. A
    plain cross-fade shows both articles at once halfway through, and the old
    one reads as a ghost behind the new. */
-@view-transition {
-  navigation: auto;
-}
 .doc-topbar {
   view-transition-name: doc-topbar;
 }
@@ -2391,14 +2682,14 @@
   background: var(--sd-canvas);
 }
 ::view-transition-group(*) {
-  animation-duration: 160ms;
-  animation-timing-function: var(--ease-out);
+  animation-duration: var(--sd-motion-move);
+  animation-timing-function: var(--sd-ease-move);
 }
 ::view-transition-old(root) {
-  animation: sd-page-out 70ms var(--ease-out) both;
+  animation: sd-page-out var(--sd-motion-press) var(--sd-ease-exit) both;
 }
 ::view-transition-new(root) {
-  animation: sd-page-in 130ms var(--ease-out) 70ms both;
+  animation: sd-page-in var(--sd-motion-fast) var(--sd-ease-enter) var(--sd-motion-press) both;
 }
 @keyframes sd-page-out {
   to {
@@ -2410,13 +2701,12 @@
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
-}
 
 @media (pointer: coarse) {
+  .doc-tiers [role="radio"],
+  .doc-search,
+  .doc-tabs [role="tab"],
+  .demo-head a,
   .doc-icon-btn,
   .doc-tool {
     min-width: var(--sd-hit);
@@ -2430,10 +2720,10 @@
     min-width: var(--sd-hit);
     min-height: var(--sd-hit);
   }
-  :is(.home-cell, .home-inner) a {
+  :is(.home-cell, .home-agents, .home-foot) a {
     position: relative;
   }
-  :is(.home-cell, .home-inner) a::after {
+  :is(.home-cell, .home-agents, .home-foot) a::after {
     content: "";
     position: absolute;
     inset: calc((var(--sd-hit) - 1lh) / -2) -6px;
@@ -2585,6 +2875,25 @@ html[data-page="publighter"] .sd-slogan-fade {
   color: transparent;
 }
 @media (forced-colors: active) {
+  .doc-topbar-nav a[aria-current="true"],
+  .doc-nav-link[aria-current="page"],
+  .doc-toc a[aria-current="location"],
+  .doc-tabs [aria-selected="true"],
+  .doc-pm-tabs [aria-selected="true"],
+  .doc-tiers [aria-checked="true"],
+  .doc-tool[aria-pressed="true"] {
+    transition: none;
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+    outline-color: CanvasText;
+  }
+  .doc-topbar-nav a[aria-current]::after,
+  .doc-nav-link[aria-current]::before,
+  .doc-toc a[aria-current]::before,
+  .doc-tabs [aria-selected="true"]::after {
+    background-color: currentColor;
+  }
   html[data-page="publighter"] .sd-brand-spectrum,
   html[data-page="publighter"] .sd-slogan-fade {
     background-image: none;

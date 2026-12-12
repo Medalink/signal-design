@@ -210,10 +210,7 @@ function showPlaying() {
   toggle.dataset.icon = machine.playing ? "pause" : "play";
   toggle.innerHTML = `${icon(toggle.dataset.icon)}<span>${machine.playing ? "Pause" : "Play"}</span>`;
 }
-$("toggle").addEventListener("click", () => {
-  machine.toggle();
-  showPlaying();
-});
+$("toggle").addEventListener("click", () => machine.toggle());
 $("speed").addEventListener("click", (e) => {
   const button = e.target.closest("[data-speed]");
   if (!button) return;
@@ -224,7 +221,6 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== " " || e.target.closest("input, textarea, button, select, [role='button'], [contenteditable]")) return;
   e.preventDefault();
   machine.toggle();
-  showPlaying();
 });
 
 /* ---- Events: the log, the counts, the status -------------------------------- */
@@ -233,6 +229,7 @@ const WORDS = { emit: "wrote", fold: "folded", land: "landed" };
 
 figure.addEventListener("sd:machine", ({ detail }) => {
   events[detail.type] = (events[detail.type] ?? 0) + 1;
+  if (detail.type === "state") return showPlaying();
   if (detail.type === "select") {
     if (detail.node) setAside($("shell"), true);
     return renderInspector();

@@ -260,9 +260,12 @@
     display: block;
     border: 1px solid var(--sd-line-control);
     border-radius: var(--sd-radius-mark);
-    background: transparent center / 83.333% 83.333% no-repeat;
+    background: var(--sd-icon-check) center / 0 0 no-repeat;
     pointer-events: none;
-    transition: background-color var(--sd-motion-fast) var(--ease-out), border-color var(--sd-motion-fast) var(--ease-out);
+    transition:
+      background-color var(--sd-motion-fast) var(--ease-out),
+      border-color var(--sd-motion-fast) var(--ease-out),
+      background-size var(--sd-motion-fast) var(--ease-out);
   }
   [data-cutout~="round"] > .sd-cutout-check {
     border-radius: var(--sd-radius-round);
@@ -270,7 +273,7 @@
   .sd-cutout:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], :has(> input:checked)) > .sd-cutout-check {
     border-color: var(--sd-accent);
     background-color: var(--sd-accent);
-    background-image: var(--sd-icon-check);
+    background-size: 83.333% 83.333%;
   }
 
   @media (forced-colors: active) {

@@ -90,6 +90,7 @@
   --sd-motion-enter: 180ms;
   --sd-motion-exit: 120ms;
   --sd-motion-move: 200ms;
+  --sd-motion-sweep: 420ms;
   --sd-motion-glow-flash: 420ms;
   --sd-motion-glow-orbit: 2.4s;
   --sd-motion-glow-breathe: 3.6s;
@@ -180,6 +181,7 @@
   --color-tone-3: var(--sd-tone-3); /* raised on content: fields, cards */
   --color-line: var(--sd-line); /* hairlines */
   --color-line-strong: var(--sd-line-strong); /* strong hairlines */
+  --color-line-selected: var(--sd-line-selected);
   --color-line-control: var(--sd-line-control); /* the edge of a field: 3:1 */
   --color-fg: var(--sd-fg); /* primary text */
   --color-fg-muted: var(--sd-fg-muted); /* secondary text */
@@ -206,6 +208,14 @@
   --sd-radius-mark: 2px;
   --sd-radius-control: 4px;
   --sd-radius-round: 999px;
+}
+
+:root,
+[data-theme] {
+  --sd-control-hover: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+  --sd-control-active: color-mix(in srgb, var(--sd-fg) 10%, var(--sd-field-fill));
+  --sd-control-selected: color-mix(in srgb, var(--sd-fg) 14%, var(--sd-field-fill));
+  --sd-line-selected: var(--sd-fg-faint);
 }
 
 /*
@@ -278,7 +288,7 @@
   --sd-field-fill: color-mix(in srgb, var(--sd-fg) 4%, transparent);
   /* The hairline around that fill: none on dark themes, where the fill already reads. */
   --sd-fill-edge: transparent;
-  --sd-flash: #ffffff; /* hover shimmer: the brightest ink */
+  --sd-flash: #ffffff;
   --sd-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23050506' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --sd-icon-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='4' y='7' width='8' height='2' fill='%23050506'/%3E%3C/svg%3E");
   --sd-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%239A9AA2' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");

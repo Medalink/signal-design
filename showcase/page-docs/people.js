@@ -35,8 +35,7 @@ export default {
     "In a roster, <code>aria-expanded</code> on the head's button is the group's state; the app toggles it.",
   ],
   motion: [
-    "Row hover fills fade over 120ms.",
-    "<code>prefers-reduced-motion</code> cuts those transitions to 0.01ms.",
+    "A row changes fill on hover in 120ms. With reduced motion the fill changes immediately.",
   ],
   responsive: [
     "A long title ends in an ellipsis so the trailing time column holds.",

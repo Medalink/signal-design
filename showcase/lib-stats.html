@@ -67,8 +67,16 @@
         </span>
       </div>
       <div class="sd-table-wrap">
-        <table class="sd-table sd-table-hover">
-          <thead><tr><th data-sort aria-sort="descending">Team</th><th data-sort>Project</th><th class="sd-num" data-sort>Items</th><th class="sd-num">Done</th><th>Status</th></tr></thead>
+        <table class="sd-table sd-table-hover" id="project-stats" aria-label="Projects by team">
+          <thead>
+            <tr>
+              <th scope="col" data-sort><button type="button">Team</button></th>
+              <th scope="col" data-sort><button type="button">Project</button></th>
+              <th scope="col" data-sort class="sd-num"><button type="button">Items</button></th>
+              <th scope="col" data-sort class="sd-num"><button type="button">Done</button></th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
           <tbody>
             <tr><td>Platform</td><td>Website</td><td class="sd-num">12</td><td class="sd-num">9</td><td><span class="sd-status" data-tone="success">live</span></td></tr>
             <tr aria-selected="true"><td>Sales</td><td>Billing</td><td class="sd-num">4</td><td class="sd-num">1</td><td><span class="sd-badge" data-tone="danger">Risk</span></td></tr>
@@ -88,7 +96,8 @@
 @import "signal-design";</code></pre>
         </div>
       </div>
-      <p class="demo-usage"><code>sd-stat</code> · <code>sd-stat-box</code> + <code>data-tone</code> (a square by the label) + <code>-sm</code> · <code>sd-stat-sub</code> · <code>sd-table</code> + <code>-hover|-compact</code> · <code>th[data-sort]</code> + <code>aria-sort</code> · <code>sd-plot</code> + <code>-inline</code> · <code>sd-num</code> · <code>sd-kv</code> · <code>sd-code</code> + <code>data-sd-copy</code> · <code>sd-shot</code></p>
+      <p class="demo-usage">Select a column heading to sort the projects. Select it again to reverse the order. The arrow follows <code>aria-sort</code> on the active header.</p>
+      <script type="text/plain" data-demo-js></script>
     </div>
 
     <div class="demo-block" id="components-assets-card">

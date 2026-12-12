@@ -25,7 +25,7 @@ export default {
   ],
   motion: [
     "A bar fades in 120ms when the level crosses it, and holds still otherwise.",
-    "prefers-reduced-motion cuts the fade to near zero; the lit bars still follow the value.",
+    "With reduced motion the lit bars follow the value immediately.",
   ],
   responsive: [
     "The meter is inline and sized by bars, not by its container: 3px bars, a 2px gap, and a height from <code>--h</code> or the text's cap height.",

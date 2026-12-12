@@ -163,7 +163,8 @@ export function mountMachine(root, spec, options = {}) {
   let t = 0;
   let speed = options.speed ?? 1;
   let playing = options.autoplay ?? !reduced.matches;
-  let visible = true;
+  let pausedByUser = false;
+  let visible = false;
   let frame = 0;
   let last = 0;
   let ids = 0;
@@ -741,6 +742,7 @@ export function mountMachine(root, spec, options = {}) {
     if (!canvas) return;
     const W = canvas.offsetWidth;
     const H = canvas.offsetHeight;
+    if (!W || !H) return;
     const room = board.clientWidth;
     // Pressable things on a touch screen keep their size so a finger lands on
     // them: the board scrolls instead of shrinking them. Linked tokens count:
@@ -801,6 +803,13 @@ export function mountMachine(root, spec, options = {}) {
     }
     for (const tok of [...moving]) step(tok);
     if (hand) hand.style.setProperty("--turn", `${((t / (s.clock?.period ?? 60)) % 1).toFixed(4)}turn`);
+  }
+
+  function setPlaying(value) {
+    playing = value;
+    figure.dataset.playing = String(value);
+    loop();
+    emit("state", { playing, speed });
   }
 
   function loop() {
@@ -908,13 +917,16 @@ export function mountMachine(root, spec, options = {}) {
     sizing = requestAnimationFrame(resize);
   });
   sizes.observe(board);
-  const seen = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  const seen = new IntersectionObserver((entries) => {
+    visible = entries.at(-1).isIntersecting;
     loop();
   });
   seen.observe(board);
-  const onVisibility = () => loop();
-  document.addEventListener("visibilitychange", onVisibility);
+  const onMotion = () => {
+    if (options.autoplay == null && !pausedByUser) setPlaying(!reduced.matches);
+  };
+  reduced.addEventListener("change", onMotion);
+  document.addEventListener("visibilitychange", loop);
 
   build(spec);
   figure.dataset.playing = String(playing);
@@ -942,16 +954,12 @@ export function mountMachine(root, spec, options = {}) {
       return selected;
     },
     play() {
-      playing = true;
-      figure.dataset.playing = "true";
-      loop();
-      emit("state", { playing, speed });
+      pausedByUser = false;
+      setPlaying(true);
     },
     pause() {
-      playing = false;
-      figure.dataset.playing = "false";
-      loop();
-      emit("state", { playing, speed });
+      pausedByUser = true;
+      setPlaying(false);
     },
     toggle() {
       if (playing) this.pause();
@@ -1155,7 +1163,8 @@ export function mountMachine(root, spec, options = {}) {
       frame = 0;
       sizes.disconnect();
       seen.disconnect();
-      document.removeEventListener("visibilitychange", onVisibility);
+      reduced.removeEventListener("change", onMotion);
+      document.removeEventListener("visibilitychange", loop);
       board.removeEventListener("click", onClick);
       board.removeEventListener("sd:predict", onPredict);
       board.removeEventListener("keydown", onKey);

@@ -337,6 +337,11 @@
   .sd-spoiler[aria-expanded="false"] {
     background: var(--sd-line-strong);
   }
+  @media (hover: hover) and (forced-colors: none) {
+    .sd-spoiler[aria-expanded="false"]:hover {
+      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-line-strong));
+    }
+  }
   .sd-spoiler[aria-expanded="false"] > * {
     visibility: hidden;
   }
@@ -457,6 +462,9 @@
   .sd-message-body > .sd-ack {
     margin-top: 3px;
   }
+  :where(.sd-message-body) :where(.sd-link-card, .sd-poll, .sd-event-card, .sd-tasklist, .sd-voice, .sd-cw-cover) {
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
+  }
   .sd-message-body > .sd-file,
   .sd-message-body > .sd-link-card,
   .sd-message-body > .sd-poll,
@@ -543,6 +551,7 @@
     font-size: var(--text-2xs);
     text-align: start;
     cursor: pointer;
+    transition: color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-message-ref > b {
     flex: 0 0 auto; /* the name keeps its width; the quote truncates */
@@ -776,9 +785,6 @@
     color: var(--sd-fg-muted);
     font-size: 14px;
   }
-  /* background-color, not the shorthand: the hover shimmer paints the label
-     through a background-image clipped to the glyphs, which `background:`
-     would wipe and leave the label invisible on hover (motion.css). */
   .sd-message-menu .sd-menu [role="menuitem"]:is(:focus-visible) {
     background-color: var(--sd-raised);
     color: var(--sd-fg);
@@ -919,7 +925,6 @@
   }
   .sd-emoji-cats > button[data-group] > img {
     opacity: 0.6;
-    transition: opacity var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
     .sd-emoji-cats > button:hover {
@@ -933,7 +938,7 @@
     }
   }
   .sd-emoji-cats > button[aria-pressed="true"] {
-    background-color: color-mix(in srgb, var(--sd-fg) 14%, transparent);
+    background-color: var(--sd-control-selected);
     color: var(--sd-fg);
     filter: none;
     opacity: 1;
@@ -980,6 +985,10 @@
     font-size: 22px;
     line-height: 1;
     cursor: pointer;
+    transition:
+      background-color var(--sd-motion-fast) var(--ease-out),
+      border-color var(--sd-motion-fast) var(--ease-out),
+      color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-emoji-grid > button > img {
     width: 1.2em;
@@ -987,13 +996,13 @@
     object-fit: contain;
   }
   .sd-emoji-grid > button:is(:focus-visible) {
-    background-color: color-mix(in srgb, var(--sd-fg) 8%, transparent);
-    outline: none;
+    background-color: var(--sd-control-hover);
+    outline: 2px solid var(--sd-fg);
+    outline-offset: -2px;
   }
   @media (hover: hover) {
-    .sd-emoji-grid > button:hover {
-      background-color: color-mix(in srgb, var(--sd-fg) 8%, transparent);
-      outline: none;
+    .sd-emoji-grid > button:hover:where(:not(:disabled, [aria-disabled="true"])) {
+      background-color: var(--sd-control-hover);
     }
   }
   .sd-emoji-grid > button[aria-current="true"] {
@@ -1021,8 +1030,23 @@
     height: 14px;
   }
   .sd-emoji-grid > button[aria-pressed="true"] {
-    outline: 1px solid var(--sd-line-strong);
-    outline-offset: -1px;
+    background-color: var(--sd-control-selected);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sd-emoji-grid > button > :is(img, svg, span),
+    .sd-emoji-cats > button > img,
+    .sd-reactions > button > :is(img, span) {
+      transition: scale var(--sd-motion-fast) var(--ease-out), opacity var(--sd-motion-fast) var(--ease-out);
+    }
+    @media (hover: hover) {
+      :is(.sd-emoji-grid, .sd-emoji-cats, .sd-reactions) > button:hover:enabled:where(:not([aria-disabled="true"], [aria-busy="true"])) > :is(img, span) {
+        scale: 1.08;
+      }
+    }
+    :is(.sd-emoji-grid, .sd-emoji-cats, .sd-reactions) > button:active:enabled:where(:not([aria-disabled="true"], [aria-busy="true"])) > :is(img, svg, span) {
+      scale: 0.9;
+      transition-duration: var(--sd-motion-press);
+    }
   }
   .sd-emoji-empty {
     padding: 24px 4px;
@@ -1281,7 +1305,7 @@
     font-size: 19px;
     line-height: 1;
     cursor: pointer;
-    transition: background-color var(--sd-motion-fast) var(--ease-out);
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-reactions > button > b {
     font-size: 12px;
@@ -1427,9 +1451,12 @@
     padding: 0;
   }
   @media (hover: hover) {
-    .sd-voice-play:hover {
-      opacity: 0.88;
+    .sd-voice-play:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+      --btn-bg: color-mix(in srgb, var(--sd-primary) 90%, var(--sd-on-primary));
     }
+  }
+  .sd-btn.sd-voice-play:active:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+    --btn-bg: color-mix(in srgb, var(--sd-primary) 84%, var(--sd-on-primary));
   }
   .sd-voice-play .sd-icon {
     inline-size: 14px;
@@ -1689,10 +1716,17 @@
     padding: 8px;
     border-block-end: 1px solid var(--sd-field-edge, var(--sd-line-control));
     background: var(--sd-card);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
-  .sd-composer:has(textarea:focus),
-  .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer:has(textarea:focus) {
+  @media (hover: hover) {
+    .sd-composer:has(textarea:read-write:hover:not(:focus)) {
+      background: color-mix(in srgb, var(--sd-fg) 2%, var(--sd-card));
+    }
+  }
+  .sd-composer:has(textarea:focus) {
     background: color-mix(in srgb, var(--sd-fg) 4%, var(--sd-card));
+    outline: 1px solid var(--sd-fg);
+    outline-offset: -1px;
   }
   .sd-composer-row {
     display: flex;
@@ -1706,7 +1740,6 @@
   }
   .sd-composer-row > .sd-btn-ghost.sd-btn-icon {
     color: var(--sd-fg-subtle);
-    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-composer-add[aria-expanded="true"] {
     background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
@@ -1720,7 +1753,6 @@
   }
   .sd-composer-row > .sd-composer-send {
     margin-inline-start: 6px;
-    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out), border-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-composer:not([data-recording]):has(textarea:placeholder-shown) .sd-composer-send {
     border-color: transparent;
@@ -1882,9 +1914,6 @@
   /* In a joined main the dock is part of the surface: the composer is its
      own tone-3 box and the typing line sits over it, unboxed, its squares
      still on the + icon's left edge. */
-  .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer {
-    background: var(--sd-card);
-  }
   .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer-status {
     padding-inline-start: 17px;
   }
@@ -1930,9 +1959,6 @@
      active state take the current fill (the library's selected-row fill), and
      keyboard focus adds an fg ring inside the row, so it differs from hover
      and from the active row. */
-  /* background-color, not the shorthand: the hover shimmer paints the row
-     through a background-image clipped to the glyphs, which `background:`
-     would wipe and leave the row invisible on hover (motion.css). */
   .sd-suggest .sd-menu [role="option"]:is(:focus-visible, [data-active]) {
     background-color: var(--sd-current-fill);
   }
@@ -2210,6 +2236,7 @@
     font-size: var(--text-2xs);
     text-align: start;
     cursor: pointer;
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-roster-more > span {
     color: var(--sd-fg-faint);

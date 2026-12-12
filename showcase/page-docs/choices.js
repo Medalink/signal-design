@@ -33,12 +33,12 @@ export default {
     "The chosen state is carried by <code>:checked</code>, <code>aria-pressed</code>, or <code>aria-checked</code>, so a screen reader hears what the style shows.",
     "A selected option is marked by a 2px accent edge and a corner square, and its fill steps up, so it does not rely on color alone; the description keeps 4.5:1 on that fill.",
     "A preview is decoration: set <code>aria-hidden=\"true\"</code> on it and put the meaning in the title and description.",
-    "Keyboard focus draws a 1px foreground outline on a radio card and on a radio segment.",
+    "The selected segment keeps its fill as the 2px outline follows keyboard focus. Option cards use a 1px focus outline.",
   ],
   motion: [
-    "Option borders, fills, and the selected edge change over 120ms.",
-    "Segment fills and colors change over 120ms.",
-    "prefers-reduced-motion shortens the transitions to 0.01ms; the selected state stays visible.",
+    "The selected corner of an option card grows into place as its edge and fill change over 120ms.",
+    "Segments show selection with fill alone. The change takes 120ms, a press takes 80ms and keyboard focus appears immediately.",
+    "Reduced motion keeps the final state and skips the transitions.",
   ],
   responsive: [
     "<code>sd-options</code> uses <code>auto-fill</code> columns of <code>min(100%, var(--min))</code>, so cards stack to one column in a narrow container.",

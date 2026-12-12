@@ -2,88 +2,141 @@
 <html lang="en" data-theme="ink">
 <head></head>
 <body>
-  <header class="demo-intro">
-    <p class="sd-lead max-w-[42rem]">The rules every Signal component follows.</p>
-    <p class="sd-muted max-w-[42rem]">Components for what plain elements cannot do: buttons, fields, rows, navigation, feedback, and overlays. Tone and state come from attributes, so your CSS, your code, and a screen reader agree on what is true.</p>
-    <p class="sd-muted max-w-[42rem]">Classes start with <code>sd-</code>. Color comes from <code>data-tone</code>: accent, success, danger, warning, pending, extra, neutral. State comes from ARIA and <code>data-*</code>, so the JS never needs your Tailwind build to contain a class.</p>
-    <div class="demo-intro-cols">
-      <div>
-        <p class="sd-label">Principles</p>
-        <ul>
-          <li><b class="text-fg font-semibold">Tone is data.</b> <code>data-tone</code> takes accent, success, danger, warning, pending, extra, or neutral. A component never takes a color class.</li>
-          <li><b class="text-fg font-semibold">State is ARIA.</b> <code>aria-pressed</code>, <code>aria-expanded</code>, <code>aria-current</code>, and <code>aria-selected</code> drive the styling. Set them from your own code and the component follows.</li>
-          <li><b class="text-fg font-semibold">One writer per state.</b> Where React, Vue, or Svelte renders a piece's state, leave out its <code>data-sd-*</code> behavior attribute and render the attributes yourself. The <a href="./lib-owned.html">Framework state</a> page has an example.</li>
-          <li><b class="text-fg font-semibold">Minimal by default.</b> A row shows its outcome and expands for detail. A view has one primary button.</li>
-          <li><b class="text-fg font-semibold">Square, grey, layered.</b> Regions are told apart by background tone and what sits above them by a soft shadow, not by borders. Navigation stays grey, and color marks status.</li>
-        </ul>
-      </div>
-      <div class="grid content-start gap-8">
-        <div>
-          <p class="sd-label">Use it for</p>
-          <ul>
-            <li>Status with <code>sd-badge</code>, <code>sd-status</code>, <code>sd-dot</code>, and <code>sd-count</code>, each of which takes a tone.</li>
-            <li>Lists of work: rows, tables, key-value lists, and living tables.</li>
-            <li>Overlays: dialogs, sheets, popovers, menus, and tooltips, wired by <code>init()</code>.</li>
-          </ul>
-        </div>
-        <div>
-          <p class="sd-label">Leave it out when</p>
-          <ul>
-            <li>Coloring navigation, headings, or icons. Color is for status.</li>
-            <li>Your own sidebar layout around an app. Use the App Shell, <code>sd-shell</code>.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </header>
-
     <div class="demo-block" id="tokens-hard-rules">
-      <h2 class="sd-label">Hard rules</h2>
-      <ul class="grid gap-y-8" style="list-style: none; padding: 0">
-        <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-          <p class="text-fg-muted">Radius has roles. Controls, text labels and icon parts are rounded on a three-step scale; containers, menus and page regions stay square.</p>
-          <div class="sd-cluster">
-            <button class="sd-btn">Button</button>
-            <span class="sd-avatar" role="img" aria-label="Avatar">AL</span>
-            <label class="sd-check"><input type="checkbox" checked><span class="sd-check-text">Checkbox</span></label>
+      <h2 class="sd-label">Action priority</h2>
+      <section class="sd-region" aria-labelledby="review-name">
+        <div class="sd-region-head">
+          <h3 class="sd-region-title" id="review-name">Homepage update</h3>
+          <span class="sd-badge" data-tone="pending">In review</span>
+        </div>
+        <div class="sd-actions">
+          <button type="button" class="sd-btn sd-btn-primary" data-sd-toggle="review-files" aria-expanded="false" aria-controls="review-files">Review files</button>
+          <button type="button" class="sd-btn" data-sd-copy="Homepage update · In review">Copy summary</button>
+        </div>
+        <div class="sd-expand" id="review-files"><div>
+          <dl class="sd-kv">
+            <dt>index.html</dt><dd>Navigation labels</dd>
+            <dt>app.css</dt><dd>Focus styles</dd>
+          </dl>
+        </div></div>
+      </section>
+      <p class="demo-usage">Keep the subject, outcome and next action together. Reserve <code>sd-btn-primary</code> for one clear next step. A read-only view can omit it.</p>
+    </div>
+
+    <div class="demo-block" id="principles">
+      <h2 class="sd-label">Spacing and grouping</h2>
+      <div class="sd-regions">
+        <section class="sd-region" aria-labelledby="report-heading">
+          <div class="sd-region-head">
+            <h3 class="sd-region-title" id="report-heading">Reports</h3>
           </div>
-        </li>
-        <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-          <p class="text-fg-muted">Soft depth from four elevation tokens. No glass, grain, shadow written by hand, or glow of your own (the edge glow is the one glow).</p>
-          <div class="sd-cluster">
-            <span class="bg-canvas p-3 text-sm">Canvas</span>
-            <span class="bg-surface p-3 text-sm">Surface</span>
-            <span class="bg-raised p-3 text-sm">Raised</span>
+          <div class="sd-choices">
+            <label class="sd-check"><input type="checkbox" checked> Weekly summary</label>
+            <label class="sd-check"><input type="checkbox"> Monthly breakdown</label>
           </div>
-        </li>
-        <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-          <p class="text-fg-muted">Color is for important things: risk, status, success, and selection. Everything else is black, white, and grey, navigation included.</p>
-          <div class="sd-cluster">
-            <nav class="sd-nav" aria-label="Grey navigation"><a href="#tokens-hard-rules" aria-current="page">Projects</a><a href="#tokens-hard-rules">History</a></nav>
-            <span class="sd-badge" data-tone="danger">Risk</span>
+        </section>
+        <section class="sd-region" aria-labelledby="delivery-heading">
+          <div class="sd-region-head">
+            <h3 class="sd-region-title" id="delivery-heading">Delivery</h3>
+          </div>
+          <div class="sd-seg sd-seg-inline" role="radiogroup" aria-labelledby="delivery-heading">
+            <label><input type="radio" name="delivery" value="mail" checked> Email</label>
+            <label><input type="radio" name="delivery" value="inbox"> Inbox</label>
+          </div>
+        </section>
+      </div>
+      <p class="demo-usage">Keep related items close. The 48px gap between regions contracts to 32px on phones. Use <code>sd-region</code> for a heading and its content.</p>
+    </div>
+
+    <div class="demo-block" id="rules-status">
+      <h2 class="sd-label">Status across themes</h2>
+      <div class="sd-form-row">
+        <section class="bg-canvas text-fg p-5 grid gap-3" data-theme="ink" aria-labelledby="ink-name">
+          <h3 class="sd-title" id="ink-name">Ink</h3>
+          <div class="grid grid-cols-2 justify-items-start gap-3">
             <span class="sd-badge" data-tone="success">Passed</span>
+            <span class="sd-badge" data-tone="warning">Over budget</span>
+            <span class="sd-badge" data-tone="pending">Waiting</span>
+            <span class="sd-badge" data-tone="danger">Failed</span>
           </div>
-        </li>
-        <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-          <p class="text-fg-muted">Transitions run 80–200ms, each in a motion role: a press answers first and a layer leaves faster than it arrives. Hover shimmers play once. Loops run only while work runs or when turned on, and stop under reduced motion.</p>
-          <div class="sd-cluster">
-            <button class="sd-btn">Hover me</button>
-            <span class="sd-typing"><i><b></b></i><span>Working</span></span>
+        </section>
+        <section class="bg-canvas text-fg p-5 grid gap-3" data-theme="paper" aria-labelledby="paper-name">
+          <h3 class="sd-title" id="paper-name">Paper</h3>
+          <div class="grid grid-cols-2 justify-items-start gap-3">
+            <span class="sd-badge" data-tone="success">Passed</span>
+            <span class="sd-badge" data-tone="warning">Over budget</span>
+            <span class="sd-badge" data-tone="pending">Waiting</span>
+            <span class="sd-badge" data-tone="danger">Failed</span>
           </div>
-        </li>
-        <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-          <p class="text-fg-muted">Minimal by default, detail on expand.</p>
-          <details>
-            <summary>web-1 · running</summary>
-            <p>Image, ports, and the last restart.</p>
-          </details>
-        </li>
-        <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-          <p class="text-fg-muted">Geist Sans for text in regular and medium; Source Code Pro for code. The font picker swaps the text face.</p>
-          <p>Regular <span class="font-medium">Medium</span> <code>mono</code></p>
-        </li>
-      </ul>
-      <p class="demo-usage">Radius by role, tone instead of lines, color only for status and selection, 80–200ms transitions in motion roles, tokens instead of hex values, and one text face in regular and medium. AGENTS.md has the full list, and <code>npx signal-design check</code> tests a page against it.</p>
+        </section>
+      </div>
+      <p class="demo-usage">Use a word for the outcome and a <code>data-tone</code> role for color. Waiting has a dashed edge, so it stays distinct from a warning in greyscale.</p>
+    </div>
+
+    <div class="demo-block" id="rules-depth">
+      <h2 class="sd-label">Corners and depth</h2>
+      <article class="sd-card grid gap-3 p-5 max-w-narrow" aria-labelledby="report-name">
+        <h3 class="sd-title" id="report-name">Traffic report</h3>
+        <div class="sd-actions">
+          <span class="sd-badge">CSV</span>
+          <span class="font-data">2,416 rows</span>
+          <button type="button" class="sd-btn" popovertarget="report-info">File details</button>
+        </div>
+        <div id="report-info" class="sd-popover sd-popover-pad w-64" popover>
+          <dl class="sd-kv">
+            <dt>File</dt><dd>traffic.csv</dd>
+            <dt>Size</dt><dd>148 KB</dd>
+          </dl>
+        </div>
+      </article>
+      <p class="demo-usage">Give controls a 4px corner and small labels a 2px corner. Keep cards and layers square. Opening a popover raises it above the card with the third shadow step.</p>
+    </div>
+
+    <div class="demo-block" id="rules-type">
+      <h2 class="sd-label">Type and numbers</h2>
+      <div class="grid gap-3 max-w-narrow">
+        <h3 class="sd-title">Requests this week</h3>
+        <p>Thursday was the busiest day.</p>
+        <dl class="sd-kv">
+          <dt>Wednesday</dt><dd class="font-data">12,672</dd>
+          <dt>Thursday</dt><dd class="font-data">19,304</dd>
+          <dt>Friday</dt><dd class="font-data">11,108</dd>
+        </dl>
+      </div>
+      <p class="demo-usage">Use regular (400) for body text, medium (500) for labels and semibold (600) for headings. Set comparable numbers in <code>font-data</code> so their digits align.</p>
+    </div>
+
+    <div class="demo-block" id="rules-state">
+      <h2 class="sd-label">Keyboard and motion</h2>
+      <div class="sd-actions">
+        <button type="button" class="sd-btn" data-sd-open="preferences">Edit preferences</button>
+        <span role="status" id="review-status">Review notifications on</span>
+      </div>
+      <dialog class="sd-dialog sd-dialog-sm" id="preferences" aria-labelledby="preferences-title">
+        <header class="sd-dialog-head"><span id="preferences-title">Preferences</span></header>
+        <div class="sd-dialog-body">
+          <label class="sd-check"><input id="review-notifications" type="checkbox" role="switch" checked> Notify me about reviews</label>
+        </div>
+        <footer class="sd-dialog-foot">
+          <button type="button" class="sd-btn sd-btn-ghost" data-sd-close>Cancel</button>
+          <button type="button" class="sd-btn sd-btn-primary" data-sd-close="save">Save</button>
+        </footer>
+      </dialog>
+      <p class="demo-usage">Save the setting or press <kbd>Esc</kbd> to discard the change. Focus returns to Edit preferences. <a href="./lib-layout.html#tokens-spacing-layout-motion">Compare motion timings</a> or <a href="./lib-surfaces.html#effects-hover-shimmer">compare hover and focus</a>.</p>
+      <script data-demo-js>
+      const preferences = document.getElementById("preferences");
+      const notifications = document.getElementById("review-notifications");
+      const summary = document.getElementById("review-status");
+      preferences.addEventListener("close", () => {
+        if (preferences.returnValue === "save") {
+          notifications.defaultChecked = notifications.checked;
+          summary.textContent = notifications.checked ? "Review notifications on" : "Review notifications off";
+        } else {
+          notifications.checked = notifications.defaultChecked;
+        }
+        preferences.returnValue = "";
+      });
+      </script>
     </div>
 </body>
 </html>

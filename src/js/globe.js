@@ -131,7 +131,7 @@ function colorParts(color) {
   sampler ??= document.createElement("canvas");
   sampler.width = 1;
   sampler.height = 1;
-  const ctx = sampler.getContext("2d");
+  const ctx = sampler.getContext("2d", { willReadFrequently: true });
   ctx.clearRect(0, 0, 1, 1);
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, 1, 1);

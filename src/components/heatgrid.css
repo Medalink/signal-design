@@ -268,8 +268,14 @@
     font-size: var(--text-sm);
     font-weight: 600;
   }
+  .sd-heatgrid-col,
+  .sd-heatgrid-name,
+  .sd-heatgrid-cell,
+  .sd-heatgrid-end {
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
+  }
   @media (hover: hover) {
-    .sd-heatgrid-row:hover > :is(.sd-heatgrid-cell, .sd-heatgrid-name, .sd-heatgrid-end) {
+    .sd-heatgrid-row:hover > :is(.sd-heatgrid-cell, .sd-heatgrid-name, .sd-heatgrid-end):where(:not([aria-expanded="true"])) {
       background: color-mix(in srgb, var(--sd-fg) 4%, transparent);
     }
     :is(.sd-heatgrid-col, .sd-heatgrid-name):hover > b {
@@ -361,11 +367,8 @@
     align-items: flex-start;
     gap: 20px 22px;
   }
-  @container (min-width: 60rem) {
-    .sd-heatgrid-lanes[style*="--fit"] {
-      --unit: clamp(var(--unit-min, 16px), calc((100cqi - var(--fit-gaps, 12rem)) / var(--fit) - 2px), 44px);
-      justify-content: space-between;
-    }
+  .sd-heatgrid-lanes[style*="--fit"] {
+    --unit: clamp(var(--unit-min, 16px), calc((100cqi - var(--fit-gaps, 12rem)) / var(--fit) - 2px), 44px);
   }
   @container (min-width: 100rem) {
     .sd-heatgrid-lanes[style*="--fit-wide"] {
@@ -408,6 +411,8 @@
     font: inherit;
     text-align: start;
     text-decoration: none;
+  }
+  :is(a[href], button).sd-heatgrid-lane-name {
     cursor: pointer;
   }
   .sd-heatgrid-lane-name > b {
@@ -422,7 +427,7 @@
     text-underline-offset: 3px;
   }
   @media (hover: hover) {
-    .sd-heatgrid-lane-name:hover > b {
+    :is(a[href], button).sd-heatgrid-lane-name:hover > b {
       text-decoration: underline;
       text-underline-offset: 3px;
     }
@@ -551,6 +556,7 @@
     font-size: var(--text-2xs);
     text-align: start;
     cursor: pointer;
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-heatgrid-entry > i {
     grid-area: 1 / 1;

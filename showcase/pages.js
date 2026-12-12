@@ -33,7 +33,7 @@ const library = [
         { id: "rules", title: "Rules", summary: "The hard rules and the principles every component follows." },
         { id: "color", title: "Color", summary: "Semantic roles, signals, greys, and themes, read live from the current theme." },
         { id: "type", title: "Type", summary: "The type scale, tracking, weights, fonts, and text styles." },
-        { id: "layout", title: "Layout", summary: "Spacing, motion, panel widths, page layout, and visibility helpers." },
+        { id: "layout", title: "Layout", summary: "Compare motion timings and entrance animations. Choose spacing, page widths and responsive layouts." },
         { id: "regions", title: "Regions", summary: "Titled sections that set content apart with space instead of boxes.", find: "section group space whitespace" },
         { id: "icons", title: "Icons", summary: "Square-stroke icons sized to the text beside them, and the icon set." },
       ]),
@@ -133,7 +133,7 @@ const library = [
         { id: "ornaments", title: "Ornaments", summary: "Corner ornaments, border glow, art ornaments, and edge dust." },
         { id: "glow", title: "Edge glow", summary: "A part's edge lit in a signal color or your own, with the light following the pointer, keys, loading and progress.", find: "border glow neon light halo outline highlight" },
         { id: "cutout", title: "Cutout", summary: "A part's corner cut away around its check, count, status or avatar, with a gap that follows the mark.", find: "notch cut corner clip-path badge presence check inverted radius" },
-        { id: "surfaces", title: "Shimmer and scrollbars", summary: "The hover shimmer and the scrollbar styles." },
+        { id: "surfaces", title: "Hover and scrollbars", summary: "Compare hover and keyboard focus, adjust a progress label and try auto-hiding scrollbars." },
         { id: "art", title: "Art", summary: "Pixel pieces in the theme's ink, mascots, scenes, and circuit ornaments, drawn from attributes." },
         { id: "ascii", title: "ASCII", summary: "Animated art drawn in greys, still until the work behind it is running." },
         { id: "broadcast", title: "Stream overlays", summary: "Scenes, alerts, latest-event labels, a webcam frame, a goal and credits for OBS browser sources.", find: "twitch obs broadcast scene live alert webcam" },
@@ -161,6 +161,11 @@ const library = [
 export const LIBRARY = library.flatMap((section) =>
   section.groups.flatMap((g) => g.pages.map((page) => Object.assign(page, { section, group: g, file: `lib-${page.id}.html` }))),
 );
+
+export function catalogGroup(page) {
+  if (page.section.id === "components" || ["Conversation", "Effects"].includes(page.group.title)) return page.group.title;
+  return page.section.title;
+}
 
 /** The example apps: whole pages built only from library parts, with no library chrome. */
 const examples = {

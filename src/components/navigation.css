@@ -1,6 +1,5 @@
 @layer components {
   /*
-   * Slim nav: uppercase words, the current one in fg.
    * Current = aria-current="page" | aria-selected="true" | aria-pressed="true".
    */
   .sd-nav {
@@ -40,10 +39,13 @@
   .sd-nav :where(a):is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"]),
   .sd-nav :where(button):is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"]) {
     color: var(--sd-fg);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
   }
   @media (hover: hover) {
-    .sd-nav :where(a):hover,
-    .sd-nav :where(button):hover {
+    .sd-nav :where(a):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])),
+    .sd-nav :where(button):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
       color: var(--sd-fg);
     }
   }
@@ -61,6 +63,7 @@
   }
   .sd-tabs > :where(button),
   .sd-tabs > :where(a) {
+    position: relative;
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
@@ -78,18 +81,30 @@
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: color var(--sd-motion-fast) var(--ease-out), border-color var(--sd-motion-fast) var(--ease-out);
+    transition: color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .sd-tabs > :where(button):hover,
-    .sd-tabs > :where(a):hover {
+    .sd-tabs > :where(button):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])),
+    .sd-tabs > :where(a):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
       color: var(--sd-fg);
     }
   }
   .sd-tabs > :where(button):is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
   .sd-tabs > :where(a):is([aria-selected="true"], [aria-current]:not([aria-current="false"])) {
     color: var(--sd-fg);
-    border-block-end-color: var(--sd-fg);
+    --_tab-line: 1;
+  }
+  @media (forced-colors: none) {
+    .sd-tabs > :where(button, a)::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: -1px;
+      block-size: 1px;
+      background: var(--sd-fg);
+      scale: var(--_tab-line, 0) 1;
+      transition: scale var(--sd-motion-fast) var(--ease-out);
+    }
   }
   .sd-tabs > :where(button):disabled {
     color: var(--sd-fg-faint);
@@ -106,10 +121,16 @@
   .sd-tabpanel[hidden] {
     display: none;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .sd-tabpanel:not(.sd-update-panel) {
+      transition: translate var(--sd-motion-enter) var(--sd-ease-enter);
+      @starting-style {
+        translate: 0 3px;
+      }
+    }
+  }
 
   /*
-   * Breadcrumb: padded crumbs split by chevrons; the current page is an
-   * accent chip. A crumb can lead with an icon; a first crumb can be home.
    *   <ol class="sd-breadcrumb">
    *     <li><a href="/" aria-label="Home"><svg>…</svg></a></li>
    *     <li><span><svg>…</svg> Projects</span></li>
@@ -166,8 +187,8 @@
     transition: color var(--sd-motion-fast) var(--ease-out), background-color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .sd-breadcrumb > li > :where(a):hover,
-    .sd-breadcrumb > li > :where(button):hover {
+    .sd-breadcrumb > li > :where(a):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])),
+    .sd-breadcrumb > li > :where(button):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
       background: var(--sd-raised);
       color: var(--sd-fg);
     }
@@ -229,17 +250,23 @@
     font-variant-numeric: tabular-nums;
     text-decoration: none;
     cursor: pointer;
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out),
+      border-color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .sd-pagination :where(a):hover,
-    .sd-pagination :where(button):hover {
-      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+    .sd-pagination :where(a, button):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+      background: var(--sd-control-hover);
       color: var(--sd-fg);
     }
   }
-  .sd-pagination [aria-current] {
-    border-color: var(--sd-line-control);
-    background: color-mix(in srgb, var(--sd-fg) 14%, var(--sd-field-fill));
+  .sd-pagination :is(button:disabled, [aria-disabled="true"]) {
+    color: var(--sd-fg-faint);
+    opacity: 1;
+    cursor: not-allowed;
+  }
+  .sd-pagination [aria-current]:not([aria-current="false"]) {
+    border-color: var(--sd-line-selected);
+    background: var(--sd-control-selected);
     color: var(--sd-fg);
   }
   .sd-pagination span {
@@ -280,6 +307,7 @@
     text-decoration: none;
     cursor: pointer;
     outline: none;
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-menu :where([role="menuitem"]):is(:focus, [data-active]),
   .sd-menu :where([role="menuitemradio"]):is(:focus, [data-active]),
@@ -289,13 +317,17 @@
     background: color-mix(in srgb, var(--sd-fg) 10%, transparent);
   }
   @media (hover: hover) {
-    .sd-menu :where([role="menuitem"]):hover,
-    .sd-menu :where([role="menuitemradio"]):hover,
-    .sd-menu :where([role="menuitemcheckbox"]):hover,
-    .sd-menu :where([role="option"]):hover,
-    .sd-menu :where(.sd-menu-item):hover {
+    .sd-menu :where([role="menuitem"]):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])),
+    .sd-menu :where([role="menuitemradio"]):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])),
+    .sd-menu :where([role="menuitemcheckbox"]):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])),
+    .sd-menu :where([role="option"]):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])),
+    .sd-menu :where(.sd-menu-item):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
       background: color-mix(in srgb, var(--sd-fg) 10%, transparent);
     }
+  }
+  .sd-menu :where([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], .sd-menu-item):focus-visible {
+    outline: 1px solid var(--sd-fg);
+    outline-offset: -1px;
   }
   .sd-menu :is([aria-checked="true"], [aria-selected="true"]) {
     background: color-mix(in srgb, var(--sd-fg) 8%, transparent);
@@ -305,7 +337,7 @@
     background: color-mix(in srgb, var(--sd-fg) 14%, transparent);
   }
   @media (hover: hover) {
-    .sd-menu :is([aria-checked="true"], [aria-selected="true"]):hover {
+    .sd-menu :is([aria-checked="true"], [aria-selected="true"]):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
       background: color-mix(in srgb, var(--sd-fg) 14%, transparent);
     }
   }
@@ -355,6 +387,23 @@
   }
   .sd-menu :where([role="menuitem"][popovertarget][aria-expanded="true"]) {
     background-color: color-mix(in srgb, var(--sd-fg) 6%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sd-menu :where([role="menuitem"][popovertarget])::after {
+      transition: translate var(--sd-motion-fast) var(--ease-out);
+    }
+    .sd-menu :where([role="menuitem"][popovertarget][aria-expanded="true"])::after {
+      translate: 2px;
+    }
+    .sd-menu :where([role="menuitem"][popovertarget][aria-expanded="true"]):dir(rtl)::after {
+      translate: -2px;
+    }
+    .sd-menu :is([data-chosen], [role="menuitemradio"][aria-checked="true"], [role="menuitemcheckbox"][aria-checked="true"])::after {
+      transition: scale var(--sd-motion-fast) var(--ease-out);
+      @starting-style {
+        scale: 0.55;
+      }
+    }
   }
   .sd-menu-tiles {
     display: grid;
@@ -454,10 +503,12 @@
     text-align: start;
     text-decoration: none;
     cursor: pointer;
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out),
+      border-color var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .sd-sidenav :where(a):hover,
-    .sd-sidenav :where(button):hover {
+    .sd-sidenav :where(a):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])),
+    .sd-sidenav :where(button):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
       color: var(--sd-fg);
       background: color-mix(in srgb, var(--sd-fg) 6%, transparent);
     }

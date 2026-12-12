@@ -53,7 +53,6 @@ export default {
     "Leaves that land stay: the next one lands on top of them and rolls off a steep slope, so the bottom edge fills up like a heap, up to a third of the row's height and no higher than the strip under the text when the text is <code>around</code>. Past the pile's capacity the oldest leaf fades over 0.8s, scaled by tempo, and the leaves above it settle. A resize or a change of kind clears the pile.",
     "Confetti pieces have velocity. They are pulled toward their drift and pushed off the text box by a force that is zero at the edge of its field, rises toward the box and runs along the box's sides, so a piece curves round the word and dims as it nears the box instead of being cut off at it.",
     "The kinds are tuned on the dark themes. On a light theme, where the foreground is dark, every particle is drawn at twice the strength so the row still reads as selected.",
-    "While a row is hovered or sweeping, the library paints its text through a clipped background. The decorator cancels that clip on a host that holds a canvas, so the text stays above or below the particles as the text mode says.",
   ],
   related: [
     "decor-voice",

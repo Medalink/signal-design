@@ -133,3 +133,21 @@ export function plotSvg(values, key) {
 export const UPTIME_CELLS = 48;
 export const uptimeHtml = (states) => states.map((s) => `<i data-state="${s}"></i>`).join("");
 export const uptimeStates = (down) => Array.from({ length: UPTIME_CELLS }, (_, i) => (i === down ? "degraded" : "ok"));
+
+export const DEPLOY_QUEUE = {
+  seed: 7,
+  cell: 20,
+  size: [40, 12],
+  clock: { period: 40 },
+  nodes: [
+    { id: "writers", kind: "source", at: [1, 2], size: [5, 8], agents: 3, every: [5, 9], to: "build", label: "writers", labelSide: "top-start" },
+    { id: "build", kind: "box", at: [10, 3], size: [6, 6], capacity: 2, hold: [2, 4], label: "build", meta: "2 at a time", out: { pass: { to: "deploy", weight: 9 }, fail: { to: "writers", weight: 1, status: "failed" } } },
+    { id: "deploy", kind: "press", at: [19, 3], size: [6, 6], hold: [0.6, 1.2], label: "deploy", meta: "one at a time", note: "{done} deployed", out: "prod" },
+    { id: "prod", kind: "line", at: [28, 5], size: [11, 2], label: "prod", labelSide: "top-start", note: "waiting", notes: { done: "healthy", failed: "failing" } },
+  ],
+  wires: [
+    { from: "writers", to: "build" },
+    { from: "build", to: "deploy" },
+    { from: "deploy", to: "prod" },
+  ],
+};

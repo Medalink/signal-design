@@ -1,14 +1,7 @@
-/**
- * The overview's markup, built at serve and build time from the page registry:
- * the intro, the live composition, the example previews, the index of every
- * page and the files for AI agents. Every part is real Signal markup (copied
- * from ai/components.json); pages/home.js makes it work. Nothing here is a
- * picture of a component.
- */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { icon } from "../src/js/icons.js";
-import { EXAMPLES, LIBRARY, SECTIONS, byId } from "./pages.js";
+import { EXAMPLES, byId } from "./pages.js";
 import { themeSeg } from "./settings.js";
 import { CHANNELS, SPACES, UPTIME_CELLS, feedHtml, history, plotSvg, uptimeHtml, uptimeStates } from "./home-data.js";
 import { homeWall } from "./home-wall.js";
@@ -18,24 +11,45 @@ const REPO = "https://github.com/Medalink/signal-design";
 const INSTALL = "pnpm add github:Medalink/signal-design";
 
 /** A link to a library page by id; a typo fails the build instead of shipping a dead link. */
-const doc = (id, label = byId(id)?.title) => {
+const doc = (id, label, className) => {
   const page = byId(id);
   if (!page) throw new Error(`home: no library page "${id}"`);
-  return `<a href="./${page.file}">${label}</a>`;
+  return `<a href="./${page.file}"${className ? ` class="${className}"` : ""}>${label ?? page.title}</a>`;
 };
 const ic = icon;
 
-/** The intro: one literal heading, one sentence of facts, the install command and the one primary button. */
+function signalWave() {
+  const lines = Array.from({ length: 34 }, (_, i) => {
+    const depth = i / 33;
+    const points = Array.from({ length: 61 }, (_, j) => {
+      const x = j / 60;
+      const position = x - 0.11 * depth;
+      const peak = (center, width) => Math.exp(-(((position - center) / width) ** 2));
+      const shape = peak(0.27, 0.095) * 37 - peak(0.39, 0.099) * 30 + peak(0.53, 0.09) * 86 - peak(0.65, 0.081) * 32 + peak(0.77, 0.067) * 38;
+      const y = 104 + depth * 74 - shape * (0.76 + 0.35 * Math.cos(depth * 5 + x * 7)) - x * 20;
+      return `${12 * j},${Math.round(y * 10) / 10}`;
+    });
+    return `<polyline points="${points.join(" ")}" opacity="${(0.22 + 0.78 * Math.sin(Math.PI * depth)).toFixed(2)}"/>`;
+  });
+  return `<div class="home-wave">
+    <svg viewBox="0 0 720 218" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 4" aria-hidden="true">${lines.join("")}</svg>
+    <canvas width="1440" height="436" aria-hidden="true" hidden></canvas>
+    <button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" type="button" aria-label="Pause wave" hidden>${ic("pause")}</button>
+  </div>`;
+}
+
 export function homeIntro() {
   return `  <header class="home-intro">
     <div class="home-intro-copy">
-      <h1 id="home-h">Signal Design</h1>
-      <p>Monochrome-first UI components with soft depth driven by ARIA and data attributes. Built for Tailwind v4, plain HTML, and Tauri.</p>
+      <h1 class="sd-display sd-display-xl" id="home-h">Signal Design</h1>
+      <p class="sd-lead">Interface components for HTML, React, and Tauri.</p>
+      <div class="home-intro-act">
+        <a class="sd-btn sd-btn-primary" href="./lib-setup.html">Get started ${ic("arrow-right")}</a>
+        <a class="home-examples-link sd-btn" href="#home-examples">Examples</a>
+        <button class="home-install-copy" type="button" data-sd-copy="#home-install-cmd" aria-label="Copy install command, ${INSTALL}"><code id="home-install-cmd">${INSTALL}</code>${ic("copy")}<span>Copy install</span></button>
+      </div>
     </div>
-    <div class="home-intro-act">
-      <div class="home-install"><code id="home-install-cmd">${INSTALL}</code><button class="home-install-copy" type="button" data-sd-copy="#home-install-cmd" aria-label="Copy install command"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
-      <a class="sd-btn sd-btn-primary" href="./lib-setup.html">Get started</a>
-    </div>
+    ${signalWave()}
   </header>`;
 }
 
@@ -95,7 +109,7 @@ ${sidebar()}
           <div class="home-grid">
             <section class="home-cell home-thread" aria-labelledby="home-thread-h">
               ${head("home-thread-h", doc("messages"), `<span class="home-sub">${doc("composer")}</span>`)}
-              <div class="sd-seg sd-seg-sm home-channels" data-sd-seg aria-label="Channel">${CHANNELS.map((c, i) => `<button type="button" data-channel="${c.id}" aria-pressed="${i === 0}">${c.id}</button>`).join("")}</div>
+              <div class="sd-seg sd-seg-sm home-channels" role="group" aria-label="Channel">${CHANNELS.map((c, i) => `<button type="button" data-channel="${c.id}" aria-pressed="${i === 0}">${c.id}</button>`).join("")}</div>
               <div class="home-feed" id="home-feed" role="log" aria-label="Messages" tabindex="0" data-sd-follow style="--sd-feed-bg: var(--sd-tone-3)">
 ${feedHtml(ch)}
               </div>
@@ -197,7 +211,7 @@ ${feedHtml(ch)}
       </div>
       <footer class="sd-statusbar sd-shell-status">
         <span class="sd-statusbar-seg"><span class="sd-dot" data-tone="success" aria-hidden="true"></span> Live</span>
-        <span class="sd-statusbar-seg home-status-doc">Frame: ${doc("sidebar", "Sidebar")} · ${doc("rail", "Rail")}</span>
+        <span class="sd-statusbar-end">${doc("sidebar", "Sidebar", "sd-statusbar-seg")}${doc("rail", "Rail", "sd-statusbar-seg")}</span>
       </footer>
     </div>
   </div>`;
@@ -212,6 +226,7 @@ export function homePreviews() {
   return `  <section class="home-section" id="home-examples" aria-labelledby="home-examples-h">
     <div class="home-inner">
       <h2 id="home-examples-h" class="home-h">Example apps</h2>
+      ${homeStage()}
       <div class="home-previews">
 ${EXAMPLES.map(card).join("\n")}
       </div>
@@ -219,34 +234,11 @@ ${EXAMPLES.map(card).join("\n")}
   </section>`;
 }
 
-/** Every library page as a link, grouped the way the docs sidebar groups them. Phones get this list in place of the wall. */
-function homeIndex() {
-  const group = (g) => `        <div class="home-index-group">
-          <h4>${g.title} <span class="sd-count">${g.pages.length}</span></h4>
-          <ul>${g.pages.map((p) => `<li><a href="./${p.file}">${p.title}</a></li>`).join("")}</ul>
-        </div>`;
-  const section = (s) => `      <section class="home-index-section" aria-labelledby="home-index-${s.id}-h">
-        <h3 id="home-index-${s.id}-h">${s.title}</h3>
-        <div class="home-index-groups">
-${s.groups.map(group).join("\n")}
-        </div>
-      </section>`;
-  return `    <div class="home-index">
-${SECTIONS.map(section).join("\n")}
-    </div>`;
-}
-
-/**
- * Every library page: a wall of live parts from 48rem up, the plain link index
- * below it (a phone scrolls 15,000px to get through the wall). One section
- * holds both so #home-components is a single anchor at every width.
- */
 export function homeComponents() {
   return `  <section class="home-section home-components" id="home-components" aria-labelledby="home-components-h">
     <div class="home-inner">
-      <h2 id="home-components-h" class="home-h">Components &amp; foundations</h2>
+      <h2 id="home-components-h" class="sd-sr-only">Component catalog</h2>
 ${homeWall()}
-${homeIndex()}
     </div>
   </section>`;
 }
@@ -267,16 +259,12 @@ export function homeAgents() {
   </section>`;
 }
 
-/** Everything under the topbar. The first screen is the intro over the composition; the rest scrolls. */
 export function homeContent() {
-  return `  <div class="home-top">
-${homeIntro()}
-${homeStage()}
-  </div>
-
-${homePreviews()}
+  return `${homeIntro()}
 
 ${homeComponents()}
+
+${homePreviews()}
 
 ${homeAgents()}`;
 }

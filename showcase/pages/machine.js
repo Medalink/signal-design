@@ -1,4 +1,5 @@
 import { mountMachine } from "../../src/js/machine.js";
+import { mountMachineDemo } from "../machine-demo.js";
 import { mountLibrary } from "../library.js";
 
 mountLibrary();
@@ -150,16 +151,7 @@ const hand = {
 
 for (const [id, spec] of [["machine-deploy", deploy], ["machine-fold", rings]]) {
   const figure = document.getElementById(id);
-  const machine = mountMachine(figure, spec);
-  const toggle = figure.querySelector("[data-machine-toggle]");
-  const label = () => {
-    if (toggle) toggle.textContent = machine.playing ? "Pause" : "Play";
-  };
-  label();
-  toggle?.addEventListener("click", () => {
-    machine.toggle();
-    label();
-  });
+  const machine = mountMachineDemo(figure, spec);
   for (const button of figure.querySelectorAll("[data-speed]")) {
     button.addEventListener("click", () => {
       machine.speed = Number(button.dataset.speed);

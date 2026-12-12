@@ -43,10 +43,10 @@ export default {
     "Give <code>sd-receipts</code> an <code>aria-label</code> such as \"Seen by 2\".",
   ],
   motion: [
-    "A new message (<code>data-new</code>) rises in 200ms; a jumped-to message (<code>data-flash</code>) fades its highlight over 1200ms; a removed one (<code>data-leaving</code>) folds in 180ms.",
-    "Reaction chips press in 160ms; the action bar fades and moves 2px in 120ms; hover fills change in 120ms.",
+    "A new message (<code>data-new</code>) rises into place in 180ms. The highlight on a jumped-to message (<code>data-flash</code>) fades over 1200ms. A removed message (<code>data-leaving</code>) folds in 120ms.",
+    "A new reaction and its count arrive together in 180ms. Hover changes the action bar’s opacity in 120ms as it moves 2px in 200ms.",
     "<code>sd-typing</code> steps through its squares every 900ms in a loop.",
-    "<code>prefers-reduced-motion</code> cuts transitions and animations to 0.01ms and runs loops once, so the typing indicator stops.",
+    "Reduced motion keeps the typing squares still and shows changes immediately.",
   ],
   responsive: [
     "The body is <code>minmax(0, 1fr)</code>, so a long name cannot widen the row past its container. In <code>sd-message-head</code> and <code>sd-message-ref</code> a name ends in an ellipsis (60% and 40% of the row at most), also when it is a <code>button</code> or <code>a</code>; an inline <code>sd-message-author</code> wraps with the text.",

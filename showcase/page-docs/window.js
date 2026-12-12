@@ -37,8 +37,7 @@ export default {
     "Keep one <code>h1</code> per page and the skip link at the start, as for any page.",
   ],
   motion: [
-    "Window buttons and icon buttons in the bar change color in 120ms.",
-    "<code>prefers-reduced-motion</code> cuts those transitions to 0.01ms.",
+    "Window controls and icon buttons change color in 120ms. A pressed icon responds in 80ms. Reduced motion keeps the icon still.",
   ],
   responsive: [
     "A double click on an empty part of the title bar maximizes the window; clicks on buttons, links and inputs do not.",

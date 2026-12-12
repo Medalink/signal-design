@@ -28,10 +28,9 @@ because it was built from Signal's parts, and passes `signal-design check`.
 
 ## Positioning
 
-The aesthetic is the point: quiet and monochrome with soft depth and soft-cornered controls, color reserved
-for meaning (status and selection). Neighboring kits (shadcn, Radix Themes,
-Tailwind UI) are pill-shaped and colorful by default, with shadows and radii written by hand; Signal is the
-opposite by rule, and the rules are enforced, not suggested.
+Signal uses neutral surfaces, soft depth and small control corners. A person should be able to identify the current location, the outcome and the next action without relying on color. Color marks status and selection. Spacing groups related information.
+
+A component is easiest to judge in use. The catalog shows the real part, the reference supplies its markup and the example apps show how it behaves alongside other parts. Keep the same names and states in all three.
 
 ## Operating Context
 
@@ -39,9 +38,10 @@ opposite by rule, and the rules are enforced, not suggested.
   WebKitGTK); `examples/tauri/` is the reference desktop app.
 - Installed from GitHub (`github:Medalink/signal-design`, pinned by tag), not
   npm. Releases bump minor, not major, unless the owner asks.
-- The showcase (`pnpm dev`, `showcase/`) is the catalog: one library page per
-  component type, filed by `showcase/pages.js`, plus example apps (shell, chat,
-  charts, form, landing, stream, React editor).
+- The showcase (`pnpm dev`, `showcase/`) opens on a visual catalog. Use its
+  group filter to compare similar components and its alphabetical list to
+  find a known name. The reference and example apps share one page registry
+  in `showcase/pages.js`.
 - Agents work from `AGENTS.md` (the contract), `llms-full.txt`,
   `ai/components.json`, `ai/tokens.json`, a Cursor rule, a Claude Code plugin
   skill and VS Code completion data. These are generated from the showcase by
@@ -53,8 +53,7 @@ opposite by rule, and the rules are enforced, not suggested.
   `--a11y`; each finding names its rule, and `--skip` or
   `data-sd-check-ignore` sets one aside), `scripts/check.mjs` behavior checks
   in Chromium and WebKit, and `scripts/score.mjs` (`docs/scorecard.md`).
-- Parallel pull requests, usually one component each; `CONTRIBUTING.md` sets
-  the rules that keep them from conflicting.
+- See `CONTRIBUTING.md` for the source files behind each generated reference.
 
 ## Capabilities and Constraints
 

@@ -35,10 +35,10 @@
           <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" data-sd-deck-full aria-label="Full screen" aria-pressed="false"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6"/></svg></button>
         </footer>
       </section>
-      <p class="demo-usage"><code>sd-deck</code> + <code>data-sd-deck</code> &gt; <code>sd-deck-slides</code> &gt; <code>sd-slide</code>, then <code>sd-deck-bar</code> · <code>data-sd-deck-go="first|prev|next|last"</code> · <code>data-sd-deck-count</code> · <code>data-sd-deck-full</code> · <code>data-sd-deck="page"</code> takes the keys from anywhere and keeps the slide's id in the address · <code>--deck-h</code></p>
+      <p class="demo-usage">With focus in the deck, press <kbd class="sd-kbd">F</kbd> to toggle full screen. The button stays filled while <code>aria-pressed</code> is true.</p>
     </div>
     <div class="demo-block" id="deck-fill">
-      <h2 class="sd-label">A block that fills the slide, on a deck that scales</h2>
+      <h2 class="sd-label">Slide sizing and motion</h2>
       <section class="sd-deck" id="demo-deck-fill" data-sd-deck data-scale data-enter aria-label="Capacity slides" style="--deck-h: 30rem">
         <div class="sd-deck-slides">
           <section class="sd-slide" id="demo-deck-fill-load" aria-labelledby="demo-deck-fill-load-h" tabindex="0" data-fill>
@@ -61,7 +61,7 @@
           <button class="sd-btn sd-btn-ghost sd-btn-icon" type="button" data-sd-deck-full aria-label="Full screen" aria-pressed="false"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6"/></svg></button>
         </footer>
       </section>
-      <p class="demo-usage"><code>data-fill</code> on a slide &gt; <code>sd-slide-fill</code> takes the height left under the heading · <code>data-scale</code> on the deck grows type and space past 1280 by 720 · <code>data-enter</code> on the deck: a slide's blocks rise in after a key or a button · <code>sd-slide-backdrop</code> is a layer behind a slide · <kbd class="sd-kbd">F</kbd> toggles full screen</p>
+      <p class="demo-usage">On a slide with <code>data-fill</code>, <code>sd-slide-fill</code> uses the space below the heading. Add <code>data-scale</code> to the deck to enlarge text and spacing on larger screens. Use the arrow keys to replay the <code>data-enter</code> animation.</p>
     </div>
 </body>
 </html>

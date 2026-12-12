@@ -1,8 +1,6 @@
 /** The overview's live composition and previews. pages/home.js loads it once it knows the visit is not an old link. */
-import { mountLibrary } from "../library.js";
 import { getTheme, toast } from "../../src/js/index.js";
-import { mountMachine } from "../../src/js/machine.js";
-import { mountWall } from "./home-wall.js";
+import { mountMachineDemo } from "../machine-demo.js";
 import { CHANNELS, ME, POINTS, UPTIME_CELLS, feedHtml, history, messageHtml, plotSvg, uptimeHtml, uptimeStates } from "../home-data.js";
 
 const $ = (id) => document.getElementById(id);
@@ -242,26 +240,8 @@ function mountFlow() {
   const figure = $("home-machine");
   // A card has about 26 cells of room at 1280 and more on a wide screen: size the cell to what it has.
   const room = figure.clientWidth;
-  const machine = mountMachine(figure, { ...DEPLOY, cell: Math.min(20, Math.max(11, Math.floor(room / DEPLOY.size[0]))) });
-  const toggle = $("home-flow-toggle");
-  let paused = false;
-  let visible = true;
-  const apply = () => {
-    const play = !paused && visible && !document.hidden && !reduced.matches;
-    if (play !== machine.playing) machine.toggle();
-    toggle.textContent = paused || reduced.matches ? "Play" : "Pause";
-  };
-  toggle.addEventListener("click", () => {
-    paused = reduced.matches ? false : !paused;
-    if (reduced.matches) machine.toggle();
-    apply();
-  });
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    apply();
-  }).observe(figure);
-  document.addEventListener("visibilitychange", apply);
-  apply();
+  const cell = Math.min(20, Math.max(11, Math.floor(room / DEPLOY.size[0])));
+  mountMachineDemo(figure, { ...DEPLOY, cell }, $("home-flow-toggle"));
 }
 
 /* ---- Previews: frames scaled to their card, in the page's theme ------------ */
@@ -301,14 +281,10 @@ function mountPreviews() {
 
 /** The package marks its JS as side-effect free, so the overview calls this export instead of importing the module for its effects. */
 export function mountHome() {
-  mountLibrary();
-  // A sidebar folded on another page stays open here: it is how the channels are chosen.
-  $("home-shell").removeAttribute("data-sidebar");
   const thread = mountThread();
   mountMetrics();
   mountSettings(thread);
   mountRoster();
   mountFlow();
   mountPreviews();
-  mountWall();
 }

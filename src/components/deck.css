@@ -172,7 +172,7 @@
   }
   .sd-deck-bar > .sd-progress {
     flex: 1;
-    min-inline-size: 6rem;
+    min-inline-size: 0;
   }
   .sd-deck-title {
     min-inline-size: 0;

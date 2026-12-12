@@ -38,8 +38,8 @@ export default {
     "Disabled items keep role=\"menuitem\" with aria-disabled, so they stay findable.",
   ],
   motion: [
-    "The panel opens in about 150ms with a small move and fade.",
-    "prefers-reduced-motion removes the move; the panel still appears and closes.",
+    "Menus open in 180ms and close in 120ms. The submenu arrow moves 2px toward the open panel.",
+    "Keyboard focus follows the active item immediately. Reduced motion keeps the arrow still.",
   ],
   related: [
     "overlays",

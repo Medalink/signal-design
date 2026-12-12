@@ -42,10 +42,10 @@ export default {
     "The indeterminate checkbox is a property, not an attribute: set <code>input.indeterminate = true</code> from script.",
   ],
   motion: [
-    "A dialog fades in and rises 8px over 160ms.",
-    "Links change color over 120ms; fields, checkboxes, and radios change border and fill over 120ms.",
-    "A switch moves its thumb over 160ms, and a progress bar changes width over 200ms.",
-    "prefers-reduced-motion shortens every transition to 0.01ms.",
+    "Dialogs rise 8px in 180ms and close in 120ms.",
+    "Checkbox marks grow inside the box over 120ms. A radio changes its center over the same interval.",
+    "A switch thumb travels in 200ms. A slider thumb grows on press and follows the pointer directly.",
+    "Reduced motion leaves the final values, selection and focus visible.",
   ],
   responsive: [
     "Media scales to its container; width and height attributes keep the layout from shifting.",

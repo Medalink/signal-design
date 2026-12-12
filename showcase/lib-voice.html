@@ -3,14 +3,14 @@
 <head></head>
 <body>
     <div class="demo-block" id="conversation-voice-notes">
-      <h2 class="sd-label">Voice notes</h2>
-      <div class="border border-line py-3" style="--sd-feed-bg: var(--sd-surface); background: var(--sd-surface); max-width: 36rem">
+      <h2 class="sd-label">Playback controls</h2>
+      <div class="py-3" style="--sd-feed-bg: var(--sd-surface); background: var(--sd-surface); max-width: 36rem">
         <article class="sd-message" style="--who: var(--sd-accent)">
           <time class="sd-message-time" datetime="20:42">8:42 PM</time>
           <div class="sd-message-body">
             <div class="sd-message-text"><b class="sd-message-author">Maya</b></div>
-            <div class="sd-voice" role="group" aria-label="Voice message from Maya" data-playing>
-                <button type="button" class="sd-btn sd-btn-icon sd-voice-play" aria-label="Pause"><svg class="sd-icon" data-icon="pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5L9 19M15 5L15 19" vector-effect="non-scaling-stroke"/></svg></button>
+            <div class="sd-voice" role="group" aria-label="Voice message from Maya">
+                <button type="button" class="sd-btn sd-btn-icon sd-voice-play" aria-label="Play"><svg class="sd-icon" data-icon="play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M8 6.3L8 17.7Q8 19 9.12 18.34L18.88 12.66Q20 12 18.88 11.34L9.12 5.66Q8 5 8 6.3Z" fill="currentColor" fill-opacity="0.16" stroke="none"/><path d="M8 6.3L8 17.7Q8 19 9.12 18.34L18.88 12.66Q20 12 18.88 11.34L9.12 5.66Q8 5 8 6.3Z" vector-effect="non-scaling-stroke"/></svg></button>
                 <div class="sd-voice-wave" role="slider" tabindex="0" dir="ltr" aria-label="Seek" aria-valuemin="0" aria-valuemax="23" aria-valuenow="8" aria-valuetext="0:08 / 0:23" style="--progress: 0.3478"><i style="--h: 0.54; --at: 0.016"></i><i style="--h: 0.75; --at: 0.047"></i><i style="--h: 0.91; --at: 0.078"></i><i style="--h: 0.76; --at: 0.109"></i><i style="--h: 0.46; --at: 0.141"></i><i style="--h: 0.43; --at: 0.172"></i><i style="--h: 0.38; --at: 0.203"></i><i style="--h: 0.46; --at: 0.234"></i><i style="--h: 0.41; --at: 0.266"></i><i style="--h: 0.84; --at: 0.297"></i><i style="--h: 0.54; --at: 0.328"></i><i style="--h: 0.82; --at: 0.359"></i><i style="--h: 0.59; --at: 0.391"></i><i style="--h: 0.5; --at: 0.422"></i><i style="--h: 0.29; --at: 0.453"></i><i style="--h: 0.56; --at: 0.484"></i><i style="--h: 0.43; --at: 0.516"></i><i style="--h: 0.6; --at: 0.547"></i><i style="--h: 0.6; --at: 0.578"></i><i style="--h: 0.6; --at: 0.609"></i><i style="--h: 0.67; --at: 0.641"></i><i style="--h: 0.4; --at: 0.672"></i><i style="--h: 0.31; --at: 0.703"></i><i style="--h: 0.34; --at: 0.734"></i><i style="--h: 0.45; --at: 0.766"></i><i style="--h: 0.68; --at: 0.797"></i><i style="--h: 0.86; --at: 0.828"></i><i style="--h: 0.95; --at: 0.859"></i><i style="--h: 0.87; --at: 0.891"></i><i style="--h: 0.78; --at: 0.922"></i><i style="--h: 0.29; --at: 0.953"></i><i style="--h: 0.26; --at: 0.984"></i></div>
                 <time class="sd-voice-time" datetime="PT8S">0:08</time>
                 <button type="button" class="sd-voice-speed" aria-label="Playback speed 1.5×">1.5×</button>
@@ -30,7 +30,48 @@
           </div>
         </article>
       </div>
-      <p class="demo-usage"><code>sd-voice</code> (<code>role="group"</code>; <code>data-playing</code> while it plays) in an <code>sd-message-body</code> · <code>sd-voice-play</code> (a square filled button; <code>aria-label</code> flips Play and Pause) · <code>sd-voice-wave</code> (<code>role="slider"</code>, <code>tabindex="0"</code>, <code>aria-valuenow</code> in seconds; one <code>&lt;i&gt;</code> per bar with <code>--h</code> the 0 to 1 peak and <code>--at</code> its place in the note; <code>--progress</code> 0 to 1 lights the bars up to it) · <code>sd-voice-time</code> (mono; elapsed once started, else the length) · <code>sd-voice-speed</code> (1×, 1.5×, 2×) · the app owns the audio and writes the state; React: <code>VoiceNote</code> (<code>peaks</code>, <code>duration</code>, <code>position</code>, <code>playing</code>, <code>speed</code>, <code>onPlayingChange</code>, <code>onSeek</code>, <code>onSpeedChange</code>)</p>
+      <p class="demo-usage">These previews are silent. Click or drag the waveform to seek. In an app, read the elapsed time and speed from the audio player.</p>
+      <script type="text/plain" data-demo-react>
+      import { VoiceNote } from "signal-design/react";
+      import { useRef, useState } from "react";
+
+      type Recording = { src: string; peaks: number[]; duration: number };
+
+      export default function RecordingPlayer({ src, peaks, duration }: Recording) {
+        const audio = useRef<HTMLAudioElement>(null);
+        const [playing, setPlaying] = useState(false);
+        const [position, setPosition] = useState(0);
+        const [speed, setSpeed] = useState<1 | 1.5 | 2>(1);
+        const [error, setError] = useState("");
+
+        return (
+          <>
+            <audio ref={audio} src={src} preload="metadata"
+              onPlay={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
+              onTimeUpdate={event => setPosition(event.currentTarget.currentTime)}
+              onError={() => setError("Could not load the recording.")} />
+            <VoiceNote label="Voice message" peaks={peaks} duration={duration}
+              position={position} playing={playing} speed={speed}
+              onPlayingChange={on => {
+                const player = audio.current;
+                if (!player) return;
+                setError("");
+                if (on) player.play().catch(() => setError("Could not play the recording."));
+                else player.pause();
+              }}
+              onSeek={seconds => {
+                if (audio.current) audio.current.currentTime = seconds;
+              }}
+              onSpeedChange={rate => {
+                if (audio.current) audio.current.playbackRate = rate;
+                setSpeed(rate);
+              }} />
+            <output>{error}</output>
+          </>
+        );
+      }
+      </script>
     </div>
 </body>
 </html>

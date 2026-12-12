@@ -21,7 +21,6 @@ import { initFps } from "./fps.js";
 import { initOrnaments } from "./ornaments.js";
 import { initArt, onMascotClick } from "./art.js";
 import { initScrollbars } from "./scrollbars.js";
-import { initSweep } from "./sweep.js";
 import { initPredict } from "./predict.js";
 import { initGlow } from "./glow.js";
 import { initScrollTabs } from "./scrolltabs.js";
@@ -98,7 +97,6 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   if (font) restoreFont(document.documentElement.dataset.font);
   initScrollbars(scrollbars);
   initKeyboard();
-  initSweep();
   initPredict();
   initGlow();
   initTabs();

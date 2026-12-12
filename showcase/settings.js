@@ -27,12 +27,12 @@ const swatch = (t) =>
     ? `<span class="set-swatch" aria-hidden="true"><span data-theme="ink"><i></i></span><span data-theme="paper"><i></i></span></span>`
     : `<span class="set-swatch" aria-hidden="true"><span data-theme="${t}"><i></i></span></span>`;
 const themePicker = () =>
-  `<span class="sd-seg sd-seg-sm set-themes" role="group" aria-label="Theme">${THEMES.map((t) => `<button type="button" data-sd-theme="${t}" aria-pressed="false">${swatch(t)}<span>${t}</span></button>`).join("")}</span>`;
+  `<span class="sd-seg sd-seg-sm set-themes" role="group" aria-label="Theme">${THEMES.map((t) => `<button type="button" data-sd-theme="${t}" aria-pressed="false">${swatch(t)}<span>${t[0].toUpperCase() + t.slice(1)}</span></button>`).join("")}</span>`;
 
 /** Each font option is set in its own face, so the choice shows what it does. */
-const FONT_CHOICES = [["geist", "geist"], ["system", "system"], ["leon-sans", "leon sans"], ["source-code-pro", "mono"]];
+const FONT_CHOICES = [["geist", "Geist"], ["system", "System"], ["leon-sans", "Leon Sans"], ["source-code-pro", "Mono"]];
 const fontPicker = () =>
-  `<div class="sd-seg sd-seg-sm set-fonts" role="group" aria-labelledby="set-font-label">${FONT_CHOICES.map(([f, text]) => `<button type="button" data-sd-font="${f}" aria-pressed="false"${f === "source-code-pro" ? ' aria-label="Source Code Pro"' : ""}><span data-font="${f}">${text}</span></button>`).join("")}</div>`;
+  `<div class="sd-seg sd-seg-sm set-fonts" role="group" aria-labelledby="set-font-label">${FONT_CHOICES.map(([f, text]) => `<button type="button" data-sd-font="${f}" aria-pressed="false"${f === "source-code-pro" ? ' aria-label="Mono (Source Code Pro)"' : ""}><span data-font="${f}">${text}</span></button>`).join("")}</div>`;
 
 /** The settings fields, theme first. */
 export function settingsHtml() {
@@ -40,8 +40,8 @@ export function settingsHtml() {
     `<div class="sd-field"><span class="sd-field-label">Theme</span>${themePicker()}</div>` +
     // init() restores the remembered font and keeps these buttons' aria-pressed in sync.
     `<div class="sd-field"><span class="sd-field-label" id="set-font-label">Text font</span>${fontPicker()}</div>` +
-    (hasCharts() ? seg("set-chart-colors", "Chart colors", [["mono", "mono"], ["spectrum", "spectrum"]], " data-chart-colors") : "") +
-    seg("set-scrollbars", "Scrollbars", [["auto", "hide when idle"], ["always", "always"]]) +
+    (hasCharts() ? seg("set-chart-colors", "Chart colors", [["mono", "Mono"], ["spectrum", "Spectrum"]], " data-chart-colors") : "") +
+    seg("set-scrollbars", "Scrollbars", [["auto", "Auto-hide"], ["always", "Always show"]]) +
     (hasRain() ? `<div class="sd-field"><span class="sd-field-label">Backdrop</span><button class="sd-btn sd-btn-sm" data-sd-rain-toggle aria-pressed="false">Digital rain</button></div>` : "")
   );
 }

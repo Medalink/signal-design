@@ -40,8 +40,8 @@ export default {
     "Wrap the rail in a <code>nav</code> with an <code>aria-label</code>.",
   ],
   motion: [
-    "Tile hover and selected colors change in 120ms; the edge bar grows in 160ms.",
-    "<code>prefers-reduced-motion</code> cuts both to 0.01ms.",
+    "Tile fills change in 120ms and the current item’s edge marker grows in 200ms.",
+    "Reduced motion shows the selection immediately.",
   ],
   responsive: [
     "Tiles keep a 48px square and an 8px gap, so a corner count never covers the tile above it; the list scrolls when it fills.",

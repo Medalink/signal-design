@@ -40,8 +40,8 @@ export default {
     "Give the body <code>nav</code> an <code>aria-label</code>; if the title is a heading, use an <code>h2</code>.",
   ],
   motion: [
-    "The handle's line changes color and width in 120ms. While focused or dragged it is a 3px accent line.",
-    "<code>prefers-reduced-motion</code> cuts these transitions to 0.01ms.",
+    "The resize handle changes color in 120ms and grows to a 3px accent line in 200ms when focused or dragged.",
+    "Reduced motion skips both transitions. The edge stays under the pointer as you drag.",
   ],
   responsive: [
     "The handle is hidden below 48rem, and while the sidebar peeks over the page or sits in the phone drawer: those keep their width.",

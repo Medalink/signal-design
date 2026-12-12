@@ -1,20 +1,12 @@
 # Signal
 
-A quiet, mono design library with soft depth and soft-cornered controls for Tailwind CSS v4. It works in web apps,
-Tauri apps and plain HTML.
+Signal is a monochrome UI library for HTML, React and Tauri. Use it with Tailwind CSS v4 or link the prebuilt stylesheet. Its optional JavaScript adds keyboard and pointer behavior.
 
-- **Two faces, three weights, and one face to read.** Geist Sans (bundled, OFL) in regular for text, medium for labels and controls and semibold for headings; numbers, charts and times in the same face with tabular figures; Source Code Pro (bundled, OFL) for code. A font picker swaps the text face for the system UI font (SF Pro, Segoe UI), Leon Sans or Source Code Pro. Literata (bundled, OFL) is for prose read at length, such as a manuscript, and never for interface text.
-- **Radius has roles.** Buttons, pills, text fields, text labels and icon parts are rounded a little, on a three-step scale (2px, 4px and round); cards, menus, dialogs, regions, tables and small marks stay square.
-- **Space groups content.** Groups sit 48px apart; a tile or card holds one thing, and cards do not nest.
-- **Labels read as written.** Sentence case in medium weight, headings in semibold; only a wordmark is in capitals.
-- **Soft depth.** Regions differ by tone; cards, menus and dialogs sit above them on a four-step elevation scale (`--sd-shadow-1` to `-4`). No glass, no shadow written by hand, and no glow of your own: the one glow is `sd-glow`, a part's edge lit in a signal color.
-- **Color is for important things:** risk, status, success and selection. Everything else, navigation included, is black, white and grey; focus rings and current nav links are too. The current rail tile, a chosen option card and the command palette's active result take an accent marker.
-- **Motion:** every transition takes a role (`--sd-motion-press` 80ms, `-fast` 120ms, `-enter` 180ms, `-exit` 120ms, `-move` 200ms), so a layer leaves faster than it arrives and a press answers first; plus a one-pass hover shimmer whose speed and curve you set per element. Loops are allowed: the ornament sparkle, and the rain while work runs. `prefers-reduced-motion` turns motion off.
+[Browse components](https://medalink.github.io/signal-design/#home-components) · [Try example apps](https://medalink.github.io/signal-design/#home-examples) · [Design principles](DESIGN.md) · [Choose a pattern](docs/building-pages.md)
 
 ## Install
 
-From GitHub (this package is not on npm). Pin a tag or commit for
-reproducible builds:
+Install from GitHub. Pin a tag or commit for a reproducible build.
 
 ```bash
 pnpm add github:Medalink/signal-design            # or npm install github:Medalink/signal-design
@@ -1268,35 +1260,37 @@ nothing else. Call it again to change the mode, as in `initScrollbars("always")`
 It does nothing without a `document`, and `signal-design/js` imports in Node, so a
 client entry that server rendering also evaluates does not throw.
 
-## Hover shimmer
+## Motion
 
-Hovering a link, a nav item, a tab or a non-primary button sweeps a band across
-its text once, from left to right. The band is the text's own color pushed toward
-`--sd-flash` (lighter on dark themes, darker on light) with the same color dimmed
-on each side of it, so a toned button sweeps in its tone with nothing to set. The
-text before and after the band keeps its color: nothing changes until the band
-arrives, and nothing is left dim when it has gone. The band's place is a progress
-value, `--sd-sweep`, from 0 (the band just before the first letter) to 1 (just
-past the last). Two custom properties tune it on any element or on an ancestor:
+Checkmarks, switch thumbs, tab markers and disclosure arrows respond to
+native state and ARIA changes in CSS. Apply the new state immediately.
+Repeated input redirects the transition. With reduced motion the control
+goes straight to its final state, even if the preference changes mid-transition.
 
-- `--sd-sweep-duration`: how long one sweep takes. 500ms by default, 700ms on links.
-- `--sd-sweep-easing`: progress over time, any CSS timing function. A
-  `linear()` list is a series of progress points, so
-  `linear(0, 0.7 30%, 1)` runs the first 70% of the sweep in 30% of the time
-  and then slows.
+Try the [motion timing example](https://medalink.github.io/signal-design/lib-layout.html#tokens-spacing-layout-motion).
+Switch weeks to see the selected fill change in 120ms and the bars move in
+200ms. Slow motion runs just that example at a quarter of normal speed.
+
+## Hover and focus
+
+Hover changes the fill of a neutral control in 120ms. A press responds in
+80ms. Segmented controls and icon toggles show selection with fill alone.
+The fill stays on the selected choice as the outline follows keyboard focus.
+Use `--sd-control-hover`, `--sd-control-active` and `--sd-control-selected`
+for these fills. Grouped toolbar choices use the same fill. Pressed
+standalone text buttons and chips use `--sd-line-selected` for their border.
+
+Links change color on hover. Text stays still and fully opaque, even when the
+pointer moves across several controls. CSS handles hover and focus.
+`initSweep()` remains available for older callers and does nothing.
+
+A progress label can follow a value you supply. Keep the percentage visible
+so reduced motion and forced colors convey the same information.
 
 ```html
-<nav class="sd-nav" style="--sd-sweep-duration: 600ms">…</nav>
-<a href="/docs" style="--sd-sweep-easing: linear(0, 0.2 50%, 1)">Docs</a>
+<span data-sd-sweep="progress" style="--sd-sweep: 0.6">Preparing report</span>
+<span>60%</span>
 ```
-
-Every sweep plays to the end once the pointer touches its element, even if it
-leaves at once. The JS sets `data-sd-sweeping` on whatever started a sweep and
-clears it when the sweep ends. `data-sd-sweep="hold"` gives any element the
-sweep, `data-sd-sweep="hover"` makes one stop when the pointer leaves, and `data-sd-sweep="progress"` turns off the
-hover animation and draws the band where the page sets `--sd-sweep`, with the text
-ahead of it dimmed, so your own time series drives it. Pages that skip `init()` call `initSweep()` from
-`signal-design/js`. Reduced motion and forced colors show no sweep.
 
 ## Pointer prediction
 
@@ -1793,8 +1787,7 @@ once at startup (`initScrollbars("always")` keeps them visible): it sets
 `initKeyboard()` too: while the on-screen keyboard is up it sets
 `data-sd-keyboard`, `--sd-view-height` and `--sd-view-top` on `<html>`, and
 `sd-shell` fits the screen above the keyboard instead of sliding its header
-off the top. Call `initSweep()` so hover shimmers play
-through; it writes only `data-sd-sweeping`. Call `initPredict()` for
+off the top. Call `initPredict()` for
 `sd:predict` and `data-sd-prefetch`; it writes only `data-sd-predicted` and
 prefetch links. Call `initGlow()` for the `follow`, `keys` and `press` modes of
 `sd-glow`; it writes only custom properties and an animation on the glow span.
@@ -2250,23 +2243,13 @@ bundled `dist/signal.js` too.
 (`sd-tile[data-muted]`). Set `--sd-tile-muted-label: "Stumm"` on the tile or any
 ancestor to replace it.
 
-## Page concepts
+## Using the showcase
 
-The showcase is built only from library parts. `index.html` is the overview,
-with a card for every other page. The library reference is one page per
-component type (`lib-buttons.html`, `lib-fields.html`, `lib-charts.html`),
-filed the way an app files its pages: the rail holds the sections
-(Foundations, Components, Patterns, Scripting, Examples), and each section's
-sidebar lists its pages under folding groups (Forms, Navigation, Status, Data
-and so on). Each page is an app in
-the Signal App Shell and shows its blocks with a Preview / Code flip
-(copyable HTML, the JS it needs, and a JS snippet where one applies). Example apps use those parts together in real app screens: a container
-dashboard (`shell.html`), a group chat (`chat.html`), AI settings (`form.html`),
-a download page (`landing.html`), usage stats (`charts.html`), and two built from
-the React components (`react.html`, `react-shell.html`). A bar at the top
-of every page links back to the overview and holds the theme, width and
-settings controls; example apps carry a grey Mock marker in it.
-`showcase/pages.js` lists every page.
+Run `pnpm dev` and open [the local catalog](http://localhost:5178/). Choose a group to compare live components. Switch to the alphabetical list to find a name. A link to a filtered view preserves the group and layout.
+
+Open a component to try it, follow a demo heading to its permanent link or copy its HTML. **Code** shows the source, including JavaScript and React examples where available. The sidebar accepts a page name or class such as `sd-btn`. **Ctrl K** searches the whole library.
+
+[Example apps](https://medalink.github.io/signal-design/#home-examples) show the components together in a dashboard, group chat, settings form, editor and other working screens. Each example uses local sample data. The [page registry](showcase/pages.js) lists the demos and apps.
 
 ## Accessibility
 

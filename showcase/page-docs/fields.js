@@ -1,10 +1,10 @@
 /** The doc sections of lib-fields.html: see page-docs/index.js. */
 export default {
-  intro: "One field is a label, a control, and its hint or error, read in that order by assistive tech and styled by the library.",
+  intro: "Keep the label in sight. Show how to correct a mistake where it happened.",
   when: [
-    "Any form: settings, creation dialogs, filters, and importers.",
-    "A value needs a format: the hint states it, the error restates it after a failed blur.",
-    "Files must come from the user: the dropzone labels a real file input.",
+    "Use a field for a name, an address or a value someone can edit.",
+    "When a specific format is required, show a valid example in the hint.",
+    "A file dropzone wraps a native file input for keyboard and touch access.",
   ],
   notWhen: [
     "A choice between options shown all at once: option cards and radios do that (see Choices).",
@@ -12,7 +12,7 @@ export default {
   ],
   usage: "&lt;div class=\"sd-field\"&gt;\n  &lt;label class=\"sd-field-label\" for=\"name\"&gt;Name&lt;/label&gt;\n  &lt;input id=\"name\" aria-describedby=\"name-hint\"&gt;\n  &lt;p class=\"sd-field-hint\" id=\"name-hint\"&gt;Shown on your profile.&lt;/p&gt;\n&lt;/div&gt;",
   api: [
-    { name: "sd-form", type: "class", desc: "The form grid; sd-form-row puts fields side by side." },
+    { name: "sd-form", type: "class", desc: "The form grid. sd-form-row places fields side by side when space permits." },
     { name: "sd-field", type: "class", desc: "One field: label, control, hint, and error in a column." },
     { name: "sd-field-label", type: "class", desc: "The visible label. Point its for at the control." },
     { name: "sd-field-hint, sd-field-error", type: "class", desc: "Helper text under the control; the error shows when the field is invalid." },
@@ -27,13 +27,13 @@ export default {
     ["Enter", "Submits the form, unless it moves to the next line in a textarea."],
   ],
   a11y: [
-    "Every field is named by visible text: a placeholder is a hint, not a label.",
-    "Point aria-describedby at the hint and error so they are read with the field.",
-    "Mark invalid fields with aria-invalid as well as data-invalid, so the state is announced.",
+    "Connect a visible label to each control with a matching for and id. A placeholder disappears when someone types.",
+    "Use one container for the hint and error. Point aria-describedby at that container so the hidden message stays silent.",
+    "Set aria-invalid when a value fails validation. Clear the state as soon as the value is valid.",
   ],
   motion: [
-    "Focus and invalid states change without animation.",
-    "The dropzone drag state is a background change, safe under prefers-reduced-motion.",
+    "The keyboard focus ring appears immediately. The label, fill and border change over 120ms.",
+    "During editing, a hint or error moves 2px into place. A switch thumb travels in 200ms. Reduced motion shows the final state immediately.",
   ],
   related: [
     "choices",

@@ -3,75 +3,165 @@
 <head></head>
 <body>
     <div class="demo-block" id="components-navigation">
-      <h2 class="sd-label">Navigation</h2>
-      <nav class="sd-nav" aria-label="Filters">
-        <a href="#components" aria-current="page">All</a>
-        <a href="#components">High risk</a>
-        <a href="#components">Changes requested</a>
-        <a href="#components">History</a>
-        <a href="#components">Saved <span class="sd-count">3</span></a>
-        <a href="#components">Settings</a>
+      <h2 class="sd-label">Project tabs</h2>
+      <div id="project-tabs">
+        <div class="sd-tabs" role="tablist" aria-label="Project">
+          <button type="button" role="tab" aria-selected="true" aria-controls="tab-proof" id="t-proof">Overview</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="tab-checks" id="t-checks">Checks <span class="sd-count">3</span></button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="tab-diff" id="t-diff">Activity</button>
+        </div>
+        <div class="sd-tabpanel" role="tabpanel" id="tab-proof" aria-labelledby="t-proof" tabindex="0">
+          <dl class="sd-kv sd-kv-plain">
+            <dt>Project</dt><dd>Team invitations</dd>
+            <dt>Owner</dt><dd>Alex Chen</dd>
+            <dt>Status</dt><dd><span class="sd-badge" data-tone="pending">In review</span></dd>
+          </dl>
+        </div>
+        <div class="sd-tabpanel" role="tabpanel" id="tab-checks" aria-labelledby="t-checks" tabindex="0" hidden>
+          <ul class="sd-checks">
+            <li data-tone="success">Build passed</li>
+            <li data-tone="success">Keyboard checks passed</li>
+            <li data-tone="pending">Waiting for design review</li>
+          </ul>
+        </div>
+        <div class="sd-tabpanel" role="tabpanel" id="tab-diff" aria-labelledby="t-diff" tabindex="0" hidden>
+          <dl class="sd-kv sd-kv-plain">
+            <dt>10:24</dt><dd>Alex requested a review</dd>
+            <dt>10:18</dt><dd>Jane updated the invitation email</dd>
+          </dl>
+        </div>
+      </div>
+      <p class="demo-usage">Use tabs for views of one object. Focus a tab and press the arrow keys to switch panels.</p>
+      <script type="text/plain" data-demo-react>
+      import { Tab, TabList, TabPanel, Tabs } from "signal-design/react";
+
+      export default function ProjectTabs() {
+        return (
+          <Tabs defaultValue="overview">
+            <TabList label="Project">
+              <Tab value="overview">Overview</Tab>
+              <Tab value="checks">Checks</Tab>
+              <Tab value="activity">Activity</Tab>
+            </TabList>
+            <TabPanel value="overview" tabIndex={0}>Team invitations · In review</TabPanel>
+            <TabPanel value="checks" tabIndex={0}>Waiting for design review.</TabPanel>
+            <TabPanel value="activity" tabIndex={0}>Alex requested a review.</TabPanel>
+          </Tabs>
+        );
+      }
+      </script>
+    </div>
+
+    <div class="demo-block" id="navigation-links">
+      <h2 class="sd-label">Page links and breadcrumbs</h2>
+      <nav class="sd-nav" aria-label="Related components">
+        <a href="./lib-nav-bars.html" aria-current="page">Bars and tabs</a>
+        <a href="./lib-menus.html">Menus</a>
+        <a href="./lib-overlays.html">Overlays</a>
+        <a href="./lib-tree.html">Tree</a>
       </nav>
-      <div>
-        <div class="sd-tabs" role="tablist" aria-label="Item detail">
-          <button role="tab" aria-selected="true" aria-controls="tab-proof" id="t-proof">Overview</button>
-          <button role="tab" aria-controls="tab-checks" id="t-checks">Checks <span class="sd-count" data-tone="success">4</span></button>
-          <button role="tab" aria-controls="tab-diff" id="t-diff">Activity</button>
-        </div>
-        <div class="sd-tabpanel" role="tabpanel" id="tab-proof" aria-labelledby="t-proof"><p class="sd-muted">Summary, owner, and due date go here. Arrow keys move between tabs.</p></div>
-        <div class="sd-tabpanel" role="tabpanel" id="tab-checks" aria-labelledby="t-checks" hidden>
-          <ul class="sd-checks"><li data-tone="success">checks passed · 214 tests</li><li data-tone="success">reviewed by Alex</li><li data-tone="pending">monitoring for 7 days</li><li data-tone="danger">lint · 2 warnings</li></ul>
-        </div>
-        <div class="sd-tabpanel" role="tabpanel" id="tab-diff" aria-labelledby="t-diff" hidden><p class="sd-muted">ACME-421 · updated 2 min ago</p></div>
-      </div>
-      <div class="grid gap-6 sm:grid-cols-2 items-start">
+      <nav aria-label="Component path">
         <ol class="sd-breadcrumb">
-          <li><a href="#components">Projects</a></li>
-          <li><a href="#components">Website</a></li>
-          <li><span aria-current="page">#21</span></li>
+          <li><a href="./index.html#home-components">Components</a></li>
+          <li><a href="./index.html?group=Navigation#home-components">Navigation</a></li>
+          <li><span aria-current="page">Bars and tabs</span></li>
         </ol>
-        <ul class="sd-pagination" aria-label="Pages">
-          <li><a href="#components" aria-label="Previous">‹</a></li>
-          <li><a href="#components">1</a></li>
-          <li><a href="#components" aria-current="page">2</a></li>
-          <li><a href="#components">3</a></li>
-          <li><span>…</span></li>
-          <li><a href="#components">12</a></li>
-          <li><a href="#components" aria-label="Next">›</a></li>
+      </nav>
+      <p class="demo-usage">Use links for destinations people can bookmark. Mark the current page in each set with <code>aria-current="page"</code>.</p>
+    </div>
+
+    <div class="demo-block" id="navigation-pages">
+      <h2 class="sd-label">Pagination</h2>
+      <div role="status" id="revision">Revision 2 of 3 · Jane added an expiry date.</div>
+      <nav aria-label="Invitation revisions">
+        <ul class="sd-pagination" id="revisions">
+          <li><button type="button" aria-label="Previous revision" value="previous">‹</button></li>
+          <li><button type="button" aria-label="Revision 1" value="1">1</button></li>
+          <li><button type="button" aria-label="Revision 2" value="2" aria-current="page">2</button></li>
+          <li><button type="button" aria-label="Revision 3" value="3">3</button></li>
+          <li><button type="button" aria-label="Next revision" value="next">›</button></li>
         </ul>
+      </nav>
+      <p class="demo-usage">Keep focus on the control that changed the page. Announce the new position and content together.</p>
+      <script data-demo-js>
+      const revisions = document.getElementById("revisions");
+      const revision = document.getElementById("revision");
+      const summaries = [
+        "Alex drafted the invitation.",
+        "Jane added an expiry date.",
+        "Alex added a link to join the team.",
+      ];
+      const previous = revisions.querySelector('[value="previous"]');
+      const next = revisions.querySelector('[value="next"]');
+      revisions.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        const current = revisions.querySelector("[aria-current]");
+        const page = button === previous ? Number(current.value) - 1
+          : button === next ? Number(current.value) + 1 : Number(button.value);
+        if (page < 1 || page > summaries.length || page === Number(current.value)) return;
+
+        current.removeAttribute("aria-current");
+        revisions.querySelector('[value="' + page + '"]').setAttribute("aria-current", "page");
+        previous.setAttribute("aria-disabled", String(page === 1));
+        next.setAttribute("aria-disabled", String(page === summaries.length));
+        revision.textContent = "Revision " + page + " of " + summaries.length + " · " + summaries[page - 1];
+      });
+      </script>
+    </div>
+
+    <div class="demo-block" id="navigation-bars">
+      <h2 class="sd-label">Top bar and side navigation</h2>
+      <div class="sd-topbar">
+        <span class="sd-wordmark">Signal</span>
+        <nav class="sd-nav" aria-label="Site sections">
+          <a href="./index.html#home-components">Components</a>
+          <a href="./index.html#home-examples">Examples</a>
+        </nav>
+        <div class="sd-topbar-end"><a class="sd-btn sd-btn-sm" href="./lib-setup.html">Get started</a></div>
       </div>
-      <div class="grid gap-4">
-        <div class="sd-topbar border border-line">
-          <span class="sd-wordmark">ACME</span>
-          <nav class="sd-nav" aria-label="Demo top"><a href="#components" aria-current="page">Projects</a><a href="#components">History</a></nav>
-          <div class="sd-topbar-end"><button class="sd-btn sd-btn-sm">Search <kbd>Ctrl K</kbd></button><span class="sd-avatar" data-tone="success">JD</span></div>
+      <nav aria-label="Component topics" class="bg-surface py-2 max-w-xs">
+        <div class="sd-sidenav-group">Navigation</div>
+        <ul class="sd-sidenav">
+          <li><a href="./lib-nav-bars.html" aria-current="page">Bars and tabs</a></li>
+          <li><a href="./lib-command.html">Command palette</a></li>
+          <li><a href="./lib-tree.html">Tree</a></li>
+        </ul>
+        <div class="sd-sidenav-group">Forms</div>
+        <ul class="sd-sidenav">
+          <li><a href="./lib-buttons.html">Buttons</a></li>
+          <li><a href="./lib-fields.html">Fields</a></li>
+        </ul>
+      </nav>
+      <p class="demo-usage">Keep site destinations in the top bar. Group the pages of the current section in the sidebar.</p>
+    </div>
+
+    <div class="demo-block" id="navigation-status">
+      <h2 class="sd-label">Status bars</h2>
+      <div class="sd-statusbar">
+        <span>Team invitations</span><span class="sd-statusbar-end"><span class="sd-statusbar-value">3</span> online</span>
+      </div>
+      <div class="sd-statusbar" role="group" aria-label="Project notifications">
+        <div class="sd-statusbar-rail" style="--shell-rail: var(--sd-hit)">
+          <a class="sd-statusbar-seg" href="./lib-activity.html" aria-label="Activity inbox"><svg class="sd-icon" data-icon="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M7 15.7L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 15.7Q17 17 15.7 17L8.3 17Q7 17 7 15.7Z" fill="currentColor" fill-opacity="0.16" stroke="none"/><path d="M7 17L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 17M4.5 17L19.5 17M10.5 17L10.5 18.36Q10.5 19.5 11.64 19.5L12.36 19.5Q13.5 19.5 13.5 18.36L13.5 17M12 4.5L12 6" vector-effect="non-scaling-stroke"/></svg></a>
         </div>
-        <div class="grid gap-6 sm:grid-cols-[15rem_1fr] items-start">
-          <nav aria-label="App" class="border border-line py-2">
-            <div class="sd-sidenav-group">Projects</div>
-            <ul class="sd-sidenav">
-              <li><a href="#components" aria-current="page">All items <span class="sd-count">108</span></a></li>
-              <li><a href="#components">High risk <span class="sd-count" data-tone="danger">6</span></a></li>
-              <li><a href="#components">Saved <span class="sd-count">3</span></a></li>
-            </ul>
-            <div class="sd-sidenav-group">Online now</div>
-            <ul class="sd-sidenav">
-              <li><a href="#components"><span class="sd-avatar sd-avatar-sm" data-tone="success">JD</span> You <span class="sd-count">#21</span></a></li>
-              <li><a href="#components"><span class="sd-avatar sd-avatar-sm" data-tone="extra">AL</span> Alex <span class="sd-count">#23</span></a></li>
-            </ul>
-          </nav>
-          <div class="sd-statusbar border border-line">
-            <span><kbd>N</kbd> next</span><span><kbd>j</kbd><kbd>k</kbd> move</span><span><kbd>a</kbd> approve</span><span><kbd>↵</kbd> details</span>
-            <span class="sd-statusbar-end">v1.0 · 3 online</span>
-          </div>
-          <div class="sd-statusbar border border-line" aria-label="Bar with compartments" role="group">
-            <div class="sd-statusbar-rail"><button class="sd-statusbar-seg" type="button" aria-label="Notifications"><i data-ic="bell"></i></button></div>
-            <div class="sd-statusbar-start"><span class="sd-statusbar-seg sd-status" data-tone="success">All clear</span><button class="sd-statusbar-seg" type="button" aria-pressed="false">Pause updates</button></div>
-            <div class="sd-statusbar-end"><span class="sd-statusbar-seg">CPU <span class="sd-statusbar-value">1.7%</span></span><span class="sd-statusbar-seg">v2.3.2</span></div>
-          </div>
+        <div class="sd-statusbar-start">
+          <button class="sd-statusbar-seg" type="button" aria-pressed="false" id="mute-alerts">Mute</button>
+          <span class="sd-statusbar-seg sd-status" data-tone="success" role="status" id="alert-state">Alerts on</span>
         </div>
       </div>
-      <p class="demo-usage"><code>sd-nav</code> · <code>sd-tabs</code> + <code>sd-tabpanel</code> · <code>sd-breadcrumb</code> · <code>sd-pagination</code> · <code>sd-sidenav</code> · <code>sd-topbar</code> · <code>sd-statusbar</code></p>
+      <p class="demo-usage">Put the control next to the state it changes. Keep the toggle name stable so its pressed state is clear.</p>
+      <script data-demo-js>
+      const mute = document.getElementById("mute-alerts");
+      const alerts = document.getElementById("alert-state");
+      mute.addEventListener("click", () => {
+        const muted = mute.getAttribute("aria-pressed") !== "true";
+        mute.setAttribute("aria-pressed", String(muted));
+        alerts.textContent = muted ? "Alerts off" : "Alerts on";
+        if (muted) alerts.removeAttribute("data-tone");
+        else alerts.dataset.tone = "success";
+      });
+      </script>
     </div>
 </body>
 </html>

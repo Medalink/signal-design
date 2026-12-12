@@ -28,8 +28,8 @@ export default {
     "Give banners <code>role=\"status\"</code> for updates or <code>role=\"alert\"</code> for errors.",
   ],
   motion: [
-    "Hover and focus changes on file and image rows run 120ms; an <code>sd-shot</code> fill runs 120ms.",
-    "<code>prefers-reduced-motion</code> cuts transitions to 0.01ms.",
+    "File and image fills respond in 120ms. Keyboard focus appears immediately.",
+    "Reduced motion keeps hover and focus visible without a transition.",
   ],
   responsive: [
     "Banners and file rows fill the message body; set a width and <code>--ratio</code> on an <code>sd-shot</code> to keep its shape.",

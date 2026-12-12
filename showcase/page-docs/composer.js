@@ -43,9 +43,10 @@ export default {
     "Leave \"Send when ... is online\" out of the send menu when the recipient's presence is off.",
   ],
   motion: [
-    "Buttons in the row change color in 120ms; the typing line fades up in 160ms.",
+    "The focus ring appears immediately. The composer fill and button colors change in 120ms.",
+    "The typing line rises into place in 180ms.",
     "The typing squares loop every 900ms and the recording dot blinks every 1.2s.",
-    "<code>prefers-reduced-motion</code> cuts transitions to 0.01ms and runs each loop once, so the typing squares and the blink stop.",
+    "Reduced motion keeps the typing squares and recording dot still.",
   ],
   responsive: [
     "The hint row (<code>sd-composer-hint</code>) hides at 40rem and narrower, since phones have no Shift+Enter to explain.",

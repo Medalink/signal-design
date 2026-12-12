@@ -17,9 +17,13 @@ export default {
     { name: "sd-stat-delta", type: "class", desc: "The change since before, taking a tone." },
     { name: "sd-stat-box", type: "class", desc: "The boxed stat, with -sm, sd-stat-sub, and sd-stat-end." },
     { name: "sd-table", type: "class", desc: "The table, in an sd-table-wrap; -hover and -compact vary it." },
-    { name: "th[data-sort]", type: "attribute", desc: "A sortable header; the JS sets aria-sort." },
+    { name: "th[data-sort]", type: "attribute", desc: "Put a button inside the column header. Your handler sorts the rows and sets <code>aria-sort</code> on that header." },
     { name: "sd-num", type: "class", desc: "Tabular numbers on numeric cells, so digits line up." },
     { name: "sd-kv", type: "class", desc: "A key-value list; sd-kv-plain is sentence case and truncates long keys." },
+  ],
+  keyboard: [
+    ["Tab", "Move between sortable column headings."],
+    ["Enter / Space", "Sort by the focused column or reverse its order."],
   ],
   a11y: [
     "Mark the sorting column with aria-sort; the JS keeps it current as the order changes.",
@@ -27,8 +31,8 @@ export default {
     "Units belong in the value text, so 260 ms is read as one figure.",
   ],
   motion: [
-    "Hover states on rows and headers run 120-200ms.",
-    "prefers-reduced-motion keeps the hover change without the transition.",
+    "Rows and headers change tone in 120ms. Reversing the order turns the arrow in 200ms. The rows update immediately.",
+    "Reduced motion shows the new order and arrow together.",
   ],
   related: [
     "charts",

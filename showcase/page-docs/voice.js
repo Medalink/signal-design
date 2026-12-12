@@ -1,6 +1,6 @@
 /** The doc sections of lib-voice.html: see page-docs/index.js. */
 export default {
-  intro: "A recorded message in a conversation, with a waveform you can scrub, a play button and a speed.",
+  intro: "Play, seek and change speed without leaving a conversation.",
   when: [
     "Playing a voice message inside a message body.",
     "Any short audio the app plays for the reader."
@@ -29,7 +29,7 @@ export default {
     {
       "name": "sd-voice-time, sd-voice-speed",
       "type": "class",
-      "desc": "Elapsed time in mono, and the speed button (1×, 1.5×, 2×)."
+      "desc": "Elapsed time in tabular figures and the playback speed button (1×, 1.5×, 2×)."
     },
     {
       "name": "VoiceNote",
@@ -43,12 +43,16 @@ export default {
       "Plays or pauses from the play button."
     ],
     [
-      "Left, Right",
-      "Seek on the waveform."
+      "Left, Right, Up, Down",
+      "Seek by one second."
+    ],
+    [
+      "Home, End",
+      "Jump to the start or end of the note."
     ]
   ],
   a11y: [
-    "The app owns the audio and writes the state; <code>aria-valuenow</code> is in seconds."
+    "Use elapsed seconds for <code>aria-valuenow</code> and include elapsed and total time in <code>aria-valuetext</code>."
   ],
   related: [
     "composer",

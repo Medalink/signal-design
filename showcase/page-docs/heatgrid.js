@@ -23,7 +23,7 @@ export default {
     { name: "data-status", type: "attribute", desc: "<code>running</code>, <code>waiting</code>, <code>failed</code>, <code>queued</code> or <code>done</code> on a square or a key entry. Waiting and queued squares are hollow." },
     { name: "--v", type: "token", def: "1", desc: "0 to 1 on a square: its brightness, so the busiest items are the brightest." },
     { name: "--cols, --cols-wide", type: "token", desc: "On a pool: how many squares wide it is, and how many in a container of 100rem or more." },
-    { name: "--fit, --fit-wide, --fit-gaps", type: "token", desc: "On the lanes: the <code>--cols</code> of every pool added up, and the room the gaps between lanes take. With them the squares size themselves so the lanes fill the width." },
+    { name: "--fit, --fit-wide, --fit-gaps", type: "token", desc: "On the lanes: the <code>--cols</code> of every pool added up, and the room the gaps between lanes take. The squares grow to 44px. Extra space stays after the group." },
     { name: "sd-heatgrid-set", type: "class", desc: "Wraps the squares of one group (a run, a project) so they stay together." },
     { name: "sd-heatgrid-sets, sd-heatgrid-entry", type: "class", desc: "The groups as a list of buttons: a swatch <code>i</code>, a name, counts and an <code>sd-meter</code>." },
     { name: "data-layout", type: "attribute", def: "blocks", desc: "<code>strips</code> on the figure turns each lane into one row." },

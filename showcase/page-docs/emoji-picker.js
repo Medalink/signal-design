@@ -42,7 +42,7 @@ export default {
     "<code>aria-current=\"true\"</code> marks the emoji the footer names."
   ],
   motion: [
-    "The popover arrives in 180ms from its trigger."
+    "The popover opens in 180ms. An emoji image responds to hover in 120ms and to press in 80ms. Its cell stays in place.",
   ],
   related: [
     "composer",

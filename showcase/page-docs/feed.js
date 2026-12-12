@@ -29,9 +29,9 @@ export default {
     "Name an icon in an event's time column with the text beside it, or mark it <code>aria-hidden</code>.",
   ],
   motion: [
-    "The jump button appears with a 140ms rise when it gets <code>data-new</code>; a new day line or event fades up in 160ms.",
+    "A new jump button, date or event rises into place in 180ms.",
     "Jumping down runs 200ms with an ease-out curve and stops the moment the reader scrolls, touches or presses a key.",
-    "<code>prefers-reduced-motion</code> makes the jump land at once and cuts the CSS animations to 0.01ms.",
+    "Reduced motion jumps straight to the most recent message.",
   ],
   responsive: [
     "The bar shows when the reader is more than 120px, or a fifth of the scroller's height if larger, above the bottom; within 8px counts as at the bottom.",

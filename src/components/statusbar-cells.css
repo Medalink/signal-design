@@ -41,7 +41,7 @@
     background: var(--sd-tone-1);
     color: inherit;
     text-decoration: none;
-    transition: background var(--sd-motion-fast, 120ms) var(--sd-ease-enter, ease);
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-statusbar[data-cells] > .sd-statusbar-cell[data-grow] {
     flex: 1 1 0;
@@ -52,7 +52,7 @@
     cursor: pointer;
   }
   @media (hover: hover) {
-    .sd-statusbar[data-cells] > :is(a, button).sd-statusbar-cell:hover {
+    .sd-statusbar[data-cells] > :is(a, button).sd-statusbar-cell:hover:where(:not(:disabled, [aria-disabled="true"])) {
       background: var(--sd-tone-2);
     }
   }
@@ -114,7 +114,7 @@
     flex: none;
     width: 5px;
     background: var(--tone, var(--sd-fg-faint));
-    transition: height var(--sd-motion-enter, 240ms) var(--sd-ease-enter, ease);
+    transition: height var(--sd-motion-move) var(--sd-ease-move);
   }
 
   /** Shares: one bar divided into shares.
@@ -132,7 +132,7 @@
     width: var(--v, 0%);
     height: 100%;
     background: var(--sd-fg);
-    transition: width var(--sd-motion-enter, 240ms) var(--sd-ease-enter, ease);
+    transition: width var(--sd-motion-move) var(--sd-ease-move);
   }
   .sd-shares > i[data-tone] {
     background: var(--tone);

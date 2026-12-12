@@ -1,9 +1,4 @@
 @layer components {
-  /*
-   * Buttons. The default is a --sd-tone-3 fill (one notch up on a raised
-   * box) and lifts on hover. One solid button per view: sd-btn-primary
-   * (solid fg, e.g. Approve). Meaning comes from data-tone.
-   */
   .sd-btn {
     --btn-fg: var(--sd-fg);
     --btn-bg: var(--sd-field-fill);
@@ -22,7 +17,8 @@
     font: inherit;
     font-size: var(--text-base);
     line-height: 22px;
-    letter-spacing: 0.02em;
+    font-weight: var(--font-weight-medium);
+    letter-spacing: normal;
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
@@ -31,21 +27,17 @@
       background-color var(--sd-motion-fast) var(--ease-out),
       border-color var(--sd-motion-fast) var(--ease-out),
       color var(--sd-motion-fast) var(--ease-out),
-      opacity var(--sd-motion-fast) var(--ease-out),
       transform var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .sd-btn:hover {
-      --btn-bg: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+    .sd-btn:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+      --btn-bg: var(--sd-control-hover);
     }
   }
-  .sd-btn:active {
-    transform: translateY(1px);
+  .sd-btn:active:not(.sd-btn-primary, .sd-btn-ghost, .sd-btn-link, [data-tone], :disabled, [aria-disabled="true"], [aria-busy="true"]) {
+    --btn-bg: var(--sd-control-active);
   }
-  .sd-btn:active:not(.sd-btn-primary, .sd-btn-ghost, .sd-btn-link, [data-tone], :disabled, [aria-disabled="true"]) {
-    --btn-bg: color-mix(in srgb, var(--sd-fg) 10%, var(--sd-field-fill));
-  }
-  .sd-btn-ghost:active:not([data-tone], :disabled, [aria-disabled="true"]) {
+  .sd-btn-ghost:active:not([data-tone], :disabled, [aria-disabled="true"], [aria-busy="true"]) {
     --btn-bg: color-mix(in srgb, var(--sd-fg) 10%, transparent);
   }
 
@@ -54,13 +46,10 @@
     --btn-bg: var(--sd-primary);
     --btn-border: transparent;
     --btn-shadow: none;
-    font-weight: var(--font-weight-medium);
   }
   @media (hover: hover) {
-    .sd-btn-primary:hover {
-      --btn-bg: var(--sd-primary);
-      --btn-border: transparent;
-      opacity: 0.88;
+    .sd-btn-primary:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+      --btn-bg: color-mix(in srgb, var(--sd-primary) 90%, var(--sd-on-primary));
     }
   }
 
@@ -72,7 +61,8 @@
     --btn-border: color-mix(in srgb, var(--tone) calc(40% + var(--sd-outline-boost)), transparent);
   }
   @media (hover: hover) {
-    .sd-btn[data-tone]:hover {
+    .sd-btn[data-tone]:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+      --btn-fg: color-mix(in oklab, var(--tone) 88%, var(--sd-fg));
       --btn-bg: color-mix(in srgb, var(--tone) 8%, transparent);
       --btn-border: color-mix(in srgb, var(--tone) calc(70% + var(--sd-outline-boost)), transparent);
     }
@@ -83,8 +73,9 @@
     --btn-border: transparent;
   }
   @media (hover: hover) {
-    .sd-btn-primary[data-tone]:hover {
-      --btn-bg: var(--tone);
+    .sd-btn-primary[data-tone]:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+      --btn-fg: var(--sd-canvas);
+      --btn-bg: color-mix(in srgb, var(--tone) 86%, var(--sd-fg));
       --btn-border: transparent;
     }
   }
@@ -95,13 +86,16 @@
     --btn-shadow: none;
   }
   @media (hover: hover) {
-    .sd-btn-ghost:hover {
+    .sd-btn-ghost:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
       --btn-bg: color-mix(in srgb, var(--sd-fg) 6%, transparent);
       --btn-border: transparent;
     }
   }
 
   /* Text-only action, e.g. "Reset to defaults". */
+  .sd-btn-link:where(:not(.sd-btn)) {
+    transition: color var(--sd-motion-fast) var(--ease-out);
+  }
   .sd-btn-link {
     --btn-bg: transparent;
     --btn-border: transparent;
@@ -114,7 +108,7 @@
     text-underline-offset: 3px;
   }
   @media (hover: hover) {
-    .sd-btn-link:hover {
+    .sd-btn-link:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
       --btn-bg: transparent;
       --btn-border: transparent;
       color: var(--sd-fg);
@@ -154,6 +148,22 @@
     max-width: none;
     flex-shrink: 0;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.sd-btn, .sd-icon-btn, .sd-seg > :is(button, label), .sd-message-actions > button, .sd-file-dl, .sd-reactions-add):where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-sd-shell="sidebar"], :has(> input:disabled))) {
+      & > svg {
+        transition: scale var(--sd-motion-fast) var(--ease-out);
+      }
+      @media (hover: hover) {
+        &:hover > svg {
+          scale: 1.08;
+        }
+      }
+      &:active > svg {
+        scale: 0.92;
+        transition-duration: var(--sd-motion-press);
+      }
+    }
+  }
 
   /* Disabled: the label in --sd-fg-faint (4.5:1 on every surface in every
      theme) on a half-strength field fill, with no tone, primary fill or
@@ -175,18 +185,26 @@
   .sd-btn-link[aria-disabled="true"] {
     --btn-bg: transparent;
   }
-  /* Busy is a state, not an animation: dim it and say so. */
+  .sd-btn[aria-pressed="true"]:where(:not(.sd-btn-icon, .sd-toolbar-btn, .sd-btn-group > *, :disabled, [aria-disabled="true"])) {
+    --btn-border: var(--sd-line-selected);
+    &:where(.sd-btn-primary, .sd-btn-link, [data-tone]) {
+      --btn-border: currentColor;
+    }
+  }
+  .sd-btn:is([aria-pressed="true"], :where(.sd-btn-icon)[aria-expanded="true"]):where(:not(.sd-btn-primary, .sd-btn-link, [data-tone], :disabled, [aria-disabled="true"])) {
+    --btn-bg: var(--sd-control-selected);
+  }
   .sd-btn[aria-busy="true"] {
-    opacity: 0.7;
     cursor: progress;
+    background-image: repeating-linear-gradient(to right, currentColor 0 3px, transparent 3px 6px);
+    background-size: 15px 3px;
+    background-repeat: no-repeat;
+    background-position: center bottom 1px;
   }
-  /* Busy and disabled: disabled already steps the label back; a further
-     fade would take it under 4.5:1. */
-  .sd-btn[aria-busy="true"]:is(:disabled, [aria-disabled="true"]) {
-    opacity: 1;
-  }
-  .sd-btn[aria-busy="true"]::after {
-    content: "\2026";
+  @media (forced-colors: active) {
+    .sd-btn[aria-busy="true"] {
+      border-block-end-style: dashed;
+    }
   }
 
   /* The kbd hint inside a button takes the button's color. */
@@ -206,7 +224,7 @@
     z-index: 1;
   }
   @media (hover: hover) {
-    .sd-btn-group > .sd-btn:hover {
+    .sd-btn-group > .sd-btn:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
       position: relative;
       z-index: 1;
     }
@@ -252,11 +270,14 @@
       color var(--sd-motion-fast) var(--ease-out),
       transform var(--sd-motion-fast) var(--ease-out);
   }
-  .sd-chip:is(button, a, [role="button"], [aria-pressed], [aria-checked]):active:not(:disabled, [aria-disabled="true"]),
-  .sd-pill:is(button, a, [role="button"]):active:not(:disabled, [aria-disabled="true"]),
-  .sd-seg > button:active:not(:disabled, [aria-disabled="true"]),
-  .sd-seg > label:active:not(:has(:disabled)) {
-    transform: translateY(1px);
+  @media (prefers-reduced-motion: no-preference) {
+    .sd-btn:active:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])),
+    .sd-chip:is(button, a, [role="button"], [aria-pressed], [aria-checked]):active:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])),
+    .sd-pill:is(button, a, [role="button"]):active:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])),
+    .sd-seg > button:active:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])),
+    .sd-seg > label:active:not(:has(:disabled), [aria-disabled="true"]) {
+      transform: translateY(1px);
+    }
   }
   .sd-row:is(a, button, [role="button"]):active:not(:disabled, [aria-disabled="true"]) {
     background: color-mix(in srgb, var(--sd-fg) 6%, transparent);

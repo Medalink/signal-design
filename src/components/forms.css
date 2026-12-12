@@ -1,14 +1,4 @@
 @layer components {
-  /*
-   * Field: label, control, hint, error. The error shows itself when the
-   * control is invalid after the user touched it, no JS needed.
-   *   <div class="sd-field">
-   *     <label class="sd-field-label" for="x">Name</label>
-   *     <input id="x" required aria-describedby="x-hint x-error">
-   *     <p class="sd-field-hint" id="x-hint">Shown on receipts.</p>
-   *     <p class="sd-field-error" id="x-error">Name is required.</p>
-   *   </div>
-   */
   .sd-field {
     display: grid;
     align-content: start;
@@ -23,6 +13,7 @@
     font-size: var(--text-2xs);
     font-weight: 500;
     color: var(--sd-fg-muted);
+    transition: color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-field-label small,
   .sd-field-label .sd-field-aside {
@@ -57,6 +48,17 @@
   .sd-field:has([aria-invalid="true"]) .sd-field-hint,
   .sd-field[data-invalid] .sd-field-hint {
     display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sd-field:focus-within :is(.sd-field-error, .sd-field-hint) {
+      transition: translate var(--sd-motion-fast) var(--ease-out);
+      @starting-style {
+        translate: 0 -2px;
+      }
+    }
+  }
+  .sd-field:focus-within .sd-field-label {
+    color: var(--sd-fg);
   }
   .sd-field:has(:user-invalid) .sd-field-label,
   .sd-field:has([aria-invalid="true"]) .sd-field-label,
@@ -177,11 +179,12 @@
     cursor: pointer;
   }
   .sd-check > input {
-    margin-top: 2px;
+    font: inherit;
+    margin-top: calc((1lh - 16px) / 2);
   }
   /* The switch box is taller than its track; the track stays on the first line. */
   .sd-check > input[role="switch"] {
-    margin-top: calc(-1 * var(--sw-pad));
+    margin-top: calc((1lh - 18px) / 2 - var(--sw-pad));
   }
   /* A control with no text beside it (a table cell, a toolbar): only the
      control is the target. React's Checkbox and Switch add it when they have
@@ -203,6 +206,12 @@
     margin-top: 0;
   }
   .sd-check-bare > input[role="switch"] {
+    margin-top: 0;
+  }
+  :is(.sd-actions, .sd-cluster, .sd-split) > .sd-check:not(:has(.sd-check-desc)) {
+    align-items: center;
+  }
+  :is(.sd-actions, .sd-cluster, .sd-split) > .sd-check:not(:has(.sd-check-desc)) > input {
     margin-top: 0;
   }
   /* Disabled: the text drops to --sd-fg-faint (4.5:1) and the box keeps the
@@ -258,15 +267,18 @@
     color: var(--sd-fg-muted);
     font: inherit;
     font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out),
+    transition:
+      background-color var(--sd-motion-fast) var(--ease-out),
+      color var(--sd-motion-fast) var(--ease-out),
       transform var(--sd-motion-fast) var(--ease-out);
   }
   @media (hover: hover) {
-    .sd-seg > :where(button):hover,
-    .sd-seg > :where(label):hover {
-      background: color-mix(in srgb, var(--sd-fg) 6%, var(--seg-fill));
+    .sd-seg > :where(button):hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])),
+    .sd-seg > :where(label):hover:where(:not(:has(> input:disabled), [aria-disabled="true"])) {
+      background: var(--sd-control-hover);
       color: var(--sd-fg);
     }
   }
@@ -277,30 +289,32 @@
     height: 100%;
     opacity: 0;
     cursor: pointer;
+    transition: none;
   }
   .sd-seg > [aria-pressed="true"],
   .sd-seg > [aria-checked="true"],
   .sd-seg > [aria-selected="true"],
   .sd-seg > label:has(:checked) {
-    background: color-mix(in srgb, var(--sd-fg) 14%, var(--seg-fill));
+    background: var(--sd-control-selected);
     color: var(--sd-fg);
-    box-shadow: var(--sd-shadow-control);
   }
-  /* Disabled: the label drops to --sd-fg-faint (4.5:1) instead of fading.
-     A pressed item drops its fill, which faint text cannot read on, and
-     keeps its edge. */
-  .sd-seg > :is(button:disabled, label:has(> input:disabled)) {
-    background: transparent;
+  .sd-seg > :is(button:disabled, [aria-disabled="true"], label:has(> input:disabled)) {
     color: var(--sd-fg-faint);
     opacity: 1;
     pointer-events: none;
   }
-  .sd-seg > :is(button:disabled, label:has(> input:disabled)):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], :has(:checked)) {
-    box-shadow: inset 0 0 0 1px var(--sd-line-strong);
+  .sd-seg > :is(button:disabled, [aria-disabled="true"], label:has(> input:disabled)):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], :has(:checked)) {
+    color: var(--sd-fg-muted);
   }
-  .sd-seg > label:has(:focus-visible) {
-    outline: 1px solid var(--sd-fg);
-    outline-offset: -1px;
+  .sd-seg > button:focus-visible,
+  .sd-seg > label:has(> input:focus-visible) {
+    outline: 2px solid var(--sd-fg);
+    outline-offset: 0;
+  }
+  @supports (-webkit-hyphens: none) {
+    .sd-seg > label:focus-within {
+      outline: 2px solid var(--sd-fg);
+    }
   }
   /* Wrapping: in a container too narrow for one row the items flow onto more
      rows, each row filling the width. */
@@ -350,7 +364,7 @@
   }
   @media (hover: hover) {
     .sd-option:hover {
-      background: color-mix(in srgb, var(--sd-fg) 6%, var(--sd-field-fill));
+      background: var(--sd-control-hover);
     }
   }
   .sd-option > input {
@@ -361,6 +375,7 @@
     margin: 0;
     opacity: 0;
     cursor: pointer;
+    transition: none;
   }
   .sd-option-preview {
     display: block;
@@ -376,6 +391,7 @@
   }
   .sd-option-desc {
     color: var(--sd-fg-subtle);
+    transition: color var(--sd-motion-fast) var(--ease-out);
   }
   /* The selected fill is a step darker than the card; muted keeps 4.5:1 on it. */
   .sd-option:is([aria-pressed="true"], [aria-checked="true"], :has(> input:checked)) .sd-option-desc {
@@ -401,17 +417,24 @@
     height: 10px;
     background: var(--sd-accent);
     opacity: 0;
-    transition: opacity var(--sd-motion-fast) var(--ease-out);
+    transition: opacity var(--sd-motion-fast) var(--ease-out), scale var(--sd-motion-fast) var(--ease-out);
+  }
+  .sd-option:not(.sd-cutout)::after {
+    transform-origin: top right;
+    scale: 0;
   }
   .sd-option:is([aria-pressed="true"], [aria-checked="true"], :has(> input:checked)) {
     border-color: var(--sd-accent);
-    background: color-mix(in srgb, var(--sd-fg) 10%, var(--sd-field-fill));
+    background: var(--sd-control-active);
   }
   .sd-option:is([aria-pressed="true"], [aria-checked="true"], :has(> input:checked))::before,
   .sd-option:is([aria-pressed="true"], [aria-checked="true"], :has(> input:checked))::after {
     opacity: 1;
   }
-  .sd-option:has(> input:focus-visible) {
+  .sd-option:not(.sd-cutout):is([aria-pressed="true"], [aria-checked="true"], :has(> input:checked))::after {
+    scale: 1;
+  }
+  .sd-option:has(> input:focus) {
     outline: 1px solid var(--sd-fg);
     outline-offset: 2px;
   }
@@ -445,7 +468,10 @@
     font-size: var(--text-sm);
     text-align: center;
     cursor: pointer;
-    transition: border-color var(--sd-motion-fast) var(--ease-out), background-color var(--sd-motion-fast) var(--ease-out);
+    transition:
+      border-color var(--sd-motion-fast) var(--ease-out),
+      background-color var(--sd-motion-fast) var(--ease-out),
+      color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-dropzone[data-dragging] {
     border-color: var(--sd-fg-subtle);

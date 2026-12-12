@@ -36,9 +36,8 @@ export default {
     "Done rows step back by a lighter title color, not opacity, so they stay readable.",
   ],
   motion: [
-    "A row's opacity fades in 160ms and its background in 140ms.",
-    "An <code>sd-expand</code> opens and closes by animating its height over 200ms.",
-    "prefers-reduced-motion cuts these transitions to near zero; rows still open and close.",
+    "The current row’s edge grows into place in 120ms. Hover and completion change the row’s fill and text color in the same time.",
+    "An <code>sd-expand</code> opens and closes over 200ms. Reduced motion shows or hides the details immediately.",
   ],
   responsive: [
     "Under 48rem a row title wraps to two lines before it is cut; above that it truncates to one line.",

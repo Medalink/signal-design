@@ -60,7 +60,16 @@ export function Options({ base, matches, active, chosen, emptyText, busy, busyTe
     const option = item.href !== undefined ? h("a", { ...props, href: item.href }, content) : h("button", { ...props, type: "button" }, content);
     return heading ? [heading, option] : [option];
   });
-  if (!matches.length) rows.push(h("p", { key: "empty", className: "sd-menu-label", role: "presentation" }, busy ? busyText : emptyText));
+  if (!matches.length) {
+    rows.push(h("div", {
+      key: "empty",
+      className: "sd-menu-label sd-listbox-empty",
+      role: "option",
+      "aria-disabled": true,
+      "aria-selected": false,
+      "aria-live": "polite",
+    }, busy ? busyText : emptyText));
+  }
   return h(Fragment, null, rows);
 }
 

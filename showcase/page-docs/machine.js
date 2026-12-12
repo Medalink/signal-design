@@ -43,9 +43,9 @@ export default {
   ],
   motion: [
     "Tokens travel at <code>spec.travel</code> px per machine second (default 300); the whole clock scales with <code>machine.speed</code>.",
-    "Node, check and chain color changes run 200ms; a token moving between slots runs 180ms; flips and pops run 200ms.",
+    "Node, check and chain colors change in 120ms. Movement, flips and changes in scale take 200ms.",
     "The loop sleeps while the machine is off screen or the tab is hidden.",
-    "With <code>prefers-reduced-motion</code> the machine does not autoplay until <code>machine.play()</code>, and tokens jump to their place instead of gliding; the base layer also cuts CSS transitions and animations to 0.01ms.",
+    "By default, turning on reduced motion pauses the machine. Play then advances tokens without gliding. A manual pause lasts until you press Play.",
   ],
   responsive: [
     "The canvas scales down to fit the figure's width, to 0.5 at most by default (<code>minScale</code>), then the board scrolls. It never scales below 24 divided by the closest pitch between two linked tokens, so their hit areas stay 24px apart on screen.",

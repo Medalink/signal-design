@@ -42,6 +42,7 @@
     letter-spacing: var(--tracking-tight);
     text-overflow: ellipsis;
     white-space: nowrap;
+    transition: color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-row[data-wrap] .sd-row-title {
     display: flex;
@@ -67,6 +68,13 @@
     inset: 18px auto 16px -12px;
     width: 1px;
     background: var(--sd-fg);
+    transition: scale var(--sd-motion-fast) var(--ease-out);
+    @starting-style {
+      scale: 1 0;
+    }
+  }
+  .sd-row .sd-marker {
+    transition: opacity var(--sd-motion-fast) var(--ease-out);
   }
   /* Done rows step back by color, not opacity, so they stay readable on
      light surfaces: the title drops to subtle, the rest keeps its grey. */
@@ -392,6 +400,7 @@
     padding: 0 8px 0 0;
     list-style: none;
     cursor: pointer;
+    transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
   .sd-json-node > summary::-webkit-details-marker {
     display: none;
@@ -407,13 +416,13 @@
     background: none;
     border-inline-start: 6px solid var(--sd-fg-faint);
     border-block: 4px solid transparent;
+    transition: rotate var(--sd-motion-move) var(--sd-ease-move);
   }
   .sd-json-node[open] > summary::before {
-    border-inline-start: 4px solid transparent;
-    border-inline-end: 4px solid transparent;
-    border-block-start: 6px solid var(--sd-fg-faint);
-    border-block-end: 0;
-    margin-inline-end: 4px;
+    rotate: 90deg;
+  }
+  .sd-json-node[open] > summary:dir(rtl)::before {
+    rotate: -90deg;
   }
   .sd-json-node[open] > summary > .sd-json-count {
     display: none;
@@ -726,18 +735,40 @@
   .sd-table :where(th)[data-sort]:not(.sd-num, [data-num]) {
     text-align: inherit;
   }
+  .sd-table th[data-sort]:has(> button:only-child:not([class])) {
+    padding: 0;
+  }
+  .sd-table th[data-sort] > button:only-child:not([class]) {
+    display: block;
+    width: 100%;
+    min-height: var(--sd-touch);
+    padding: 8px 12px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    outline-offset: -2px;
+  }
   @media (hover: hover) {
     .sd-table :where(th)[data-sort]:hover {
       color: var(--sd-fg);
     }
   }
-  .sd-table :where(th)[aria-sort="ascending"]::after {
-    content: " \2191";
+  .sd-table th:is([aria-sort="ascending"], [aria-sort="descending"]):not(:has(> button:only-child:not([class])))::after,
+  .sd-table th[data-sort] > button:only-child:not([class])::after {
+    content: "\2191" / "";
+    display: inline-block;
+    margin-inline-start: 0.25em;
     color: var(--sd-fg-subtle);
+    transition: rotate var(--sd-motion-move) var(--sd-ease-move), opacity var(--sd-motion-fast) var(--ease-out);
   }
-  .sd-table :where(th)[aria-sort="descending"]::after {
-    content: " \2193";
-    color: var(--sd-fg-subtle);
+  .sd-table th[data-sort]:not([aria-sort="ascending"], [aria-sort="descending"]) > button:only-child:not([class])::after {
+    opacity: 0;
+  }
+  .sd-table th[aria-sort="descending"]::after,
+  .sd-table th[aria-sort="descending"] > button:only-child:not([class])::after {
+    rotate: 180deg;
   }
 
   /*

@@ -36,8 +36,8 @@ export default {
     "A burst of square particles is skipped under <code>prefers-reduced-motion</code>, and the alert card cuts in and out.",
   ],
   motion: [
-    "A scene may loop: the <code>sd-live</code> blink, the credits roll, and the alert entrance. That is the one exception to Signal's state-change-only motion rule.",
-    "An alert card enters in 220ms, shimmers its name once, and leaves over <code>--sd-motion-exit</code>.",
+    "The live indicator blinks and credits roll while the scene is visible.",
+    "An alert enters in 180ms, sweeps once across the name in 420ms and exits in 120ms. It uses <code>--sd-motion-enter</code>, <code>--sd-motion-sweep</code> and <code>--sd-motion-exit</code>.",
     "<code>prefers-reduced-motion</code> stops every loop and the burst.",
   ],
   responsive: [

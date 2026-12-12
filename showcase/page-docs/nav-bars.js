@@ -1,20 +1,17 @@
 /** The doc sections of lib-nav-bars.html: see page-docs/index.js. */
 export default {
+  intro: "Links open pages. Tabs switch between views of the same project.",
   when: [
-    "A strip of sections or filters on one page: <code>sd-nav</code>, with the current one in the foreground color.",
-    "Panels that share one view: <code>sd-tabs</code> over <code>sd-tabpanel</code>, with arrow-key movement.",
-    "Where you are in a hierarchy: <code>sd-breadcrumb</code>. On phones only the current crumb stays.",
-    "A long result set: <code>sd-pagination</code> with the current page marked.",
-    "Navigation beside content in an app: <code>sd-sidenav</code> with groups and counts.",
-    "A bar across the top with a wordmark, navigation, and actions: <code>sd-topbar</code>. Key hints along the bottom: <code>sd-statusbar</code>.",
+    "Choose <code>sd-nav</code> for peer pages. Use <code>sd-sidenav</code> when the links need groups or counts.",
+    "Use <code>sd-tabs</code> when each panel describes the same subject and can appear immediately.",
+    "Use a breadcrumb for the path to the current page and pagination for a sequence people revisit by number.",
+    "Put site navigation in <code>sd-topbar</code> and persistent state in <code>sd-statusbar</code>.",
   ],
   notWhen: [
-    "A whole app frame with a rail, a resizable sidebar, and a title bar: use the App Shell (see Window and bars and Sidebar).",
-    "A list of commands that opens from a button: a menu does that (see Menus).",
-    "Progress through a multi-step task: <code>sd-steps</code> does that (see Combobox and tags).",
-    "A single choice that changes a setting rather than a view: a segmented control does that (see Choices).",
+    "For a single setting such as the sort order, use a segmented control. Use a menu for a list of actions.",
+    "For a task with a required order, show progress with <code>sd-steps</code>.",
   ],
-  usage: "&lt;nav class=\"sd-nav\" aria-label=\"Filters\"&gt;\n  &lt;a href=\"/all\" aria-current=\"page\"&gt;All&lt;/a&gt;\n  &lt;a href=\"/risk\"&gt;High risk&lt;/a&gt;\n&lt;/nav&gt;\n&lt;div class=\"sd-tabs\" role=\"tablist\" aria-label=\"Item detail\"&gt;\n  &lt;button role=\"tab\" id=\"t-overview\" aria-selected=\"true\" aria-controls=\"p-overview\"&gt;Overview&lt;/button&gt;\n  &lt;button role=\"tab\" id=\"t-checks\" aria-controls=\"p-checks\"&gt;Checks&lt;/button&gt;\n&lt;/div&gt;\n&lt;div class=\"sd-tabpanel\" role=\"tabpanel\" id=\"p-overview\" aria-labelledby=\"t-overview\"&gt;Summary.&lt;/div&gt;\n&lt;div class=\"sd-tabpanel\" role=\"tabpanel\" id=\"p-checks\" aria-labelledby=\"t-checks\" hidden&gt;Checks.&lt;/div&gt;",
+  usage: "&lt;nav class=\"sd-nav\" aria-label=\"Projects\"&gt;\n  &lt;a href=\"/projects\" aria-current=\"page\"&gt;Projects&lt;/a&gt;\n  &lt;a href=\"/history\"&gt;History&lt;/a&gt;\n&lt;/nav&gt;\n\n&lt;div class=\"sd-tabs\" role=\"tablist\" aria-label=\"Project\"&gt;\n  &lt;button type=\"button\" role=\"tab\" id=\"overview\" aria-selected=\"true\" aria-controls=\"summary\"&gt;Overview&lt;/button&gt;\n  &lt;button type=\"button\" role=\"tab\" id=\"activity\" aria-selected=\"false\" aria-controls=\"updates\"&gt;Activity&lt;/button&gt;\n&lt;/div&gt;\n&lt;div class=\"sd-tabpanel\" role=\"tabpanel\" id=\"summary\" aria-labelledby=\"overview\" tabindex=\"0\"&gt;Team invitations&lt;/div&gt;\n&lt;div class=\"sd-tabpanel\" role=\"tabpanel\" id=\"updates\" aria-labelledby=\"activity\" tabindex=\"0\" hidden&gt;Alex requested a review.&lt;/div&gt;",
   api: [
     { name: "sd-nav", type: "class", desc: "A slim strip of links or buttons. Current is <code>aria-current</code>, <code>aria-selected=\"true\"</code>, or <code>aria-pressed=\"true\"</code>." },
     { name: "sd-tabs, sd-tabpanel", type: "class", desc: "A tab list and its panels. A panel with <code>hidden</code> is not shown." },
@@ -23,7 +20,7 @@ export default {
     { name: "sd:tab", type: "event", desc: "Fires on the tab that was selected, with <code>detail.tab</code>." },
     { name: "selectTab(tab)", type: "function", desc: "Selects a tab from code, updating <code>aria-selected</code>, <code>tabindex</code>, and the panels." },
     { name: "sd-breadcrumb", type: "class", desc: "An ordered list of crumbs. The current one carries <code>aria-current=\"page\"</code>." },
-    { name: "sd-pagination", type: "class", desc: "Square page cells. The current page is <code>aria-current</code>; a <code>span</code> cell is a gap." },
+    { name: "sd-pagination", type: "class", desc: "Square cells for links or buttons. The current page uses <code>aria-current</code>; a <code>span</code> cell is a gap." },
     { name: "sd-sidenav", type: "class", desc: "A list of links for a side panel. <code>sd-sidenav-group</code> is a heading between lists." },
     { name: "sd-count", type: "class", desc: "A small number in a link; <code>data-tone</code> colors it." },
     { name: "sd-topbar", type: "class", desc: "A bar at least 56px tall: <code>sd-wordmark</code>, an <code>sd-nav</code>, and <code>sd-topbar-end</code> for actions." },
@@ -40,17 +37,16 @@ export default {
   ],
   a11y: [
     "Give every <code>nav</code>, tablist, and pagination list an <code>aria-label</code> that says what it navigates.",
-    "Mark the current location with <code>aria-current</code>, not with a class. It reads as foreground, not as a color.",
-    "Connect each tab to its panel: <code>aria-controls</code> on the tab, <code>aria-labelledby</code> on the panel.",
+    "Use <code>aria-current</code> for a location and <code>aria-selected</code> for a tab. Give each tab and panel a unique ID.",
+    "Point <code>aria-controls</code> at the panel and <code>aria-labelledby</code> back at its tab. If a panel starts with plain text, <code>tabindex=\"0\"</code> lets keyboard users reach it.",
     "Label icon-only pagination cells, such as Previous and Next, with <code>aria-label</code>.",
     "On phones the breadcrumb hides its other crumbs for screen readers too, so no hidden link takes focus.",
     "<code>init()</code> sets <code>tabindex</code> on every tablist on load, so the first tab or the selected one is in the tab order.",
   ],
   motion: [
-    "Nav links change color over 120ms. Tabs change color and border color over 120ms. Breadcrumb links change color and fill over 120ms.",
-    "A hover shimmer sweeps the label once on nav, tab, breadcrumb, sidenav, and pagination links.",
-    "The sidenav, pagination, top bar, and status bar have no transitions.",
-    "prefers-reduced-motion turns off the shimmer and shortens the transitions to 0.01ms.",
+    "The tab marker grows under the selected label in 120ms. The new panel moves 3px into place in 180ms. Focus follows the selected tab immediately.",
+    "A link changes color on hover. The current page keeps its marker when the pointer moves to a neighboring link.",
+    "With reduced motion, the new panel and its marker appear immediately.",
   ],
   responsive: [
     "<code>sd-nav</code> and <code>sd-tabs</code> scroll sideways when they do not fit, with the scrollbar hidden.",
@@ -60,10 +56,9 @@ export default {
     "<code>sd-statusbar</code> wraps hints that do not fit, and scrolls sideways when one still overflows.",
   ],
   notes: [
-    "Use <code>sd-nav</code> for places, <code>sd-tabs</code> for panels, and <code>sd-breadcrumb</code> for the path; do not color them.",
-    "Mark the current item with <code>aria-current=\"page\"</code> on a link, or <code>aria-selected=\"true\"</code> on a tab.",
+    "If a page has its own URL, use a link so people can open it in a new tab. For an in-place update, use a button and announce the new content.",
     "Where a framework renders the tab state, use its <code>Tabs</code>, <code>TabList</code>, <code>Tab</code>, and <code>TabPanel</code> instead of the attribute-driven tabs.",
-    "A bar is chrome: it takes the darkest tone and an edge shadow, not a border.",
+    "Separate a bar from scrolling content with its background and edge shadow. Keep the outer edges square.",
   ],
   related: [
     "window",

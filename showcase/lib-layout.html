@@ -3,82 +3,250 @@
 <head></head>
 <body>
     <div class="demo-block" id="tokens-spacing-layout-motion">
-      <h2 class="sd-label">Spacing, layout, motion</h2>
-      <div class="sd-grid" style="--min: 17rem; --gap: 24px">
-        <dl class="sd-kv">
-          <dt>Base unit</dt><dd>4px (Tailwind <code>--spacing</code>)</dd>
-          <dt>Column</dt><dd>720px <code>max-w-column</code></dd>
-          <dt>Narrow</dt><dd>560px <code>max-w-narrow</code></dd>
-          <dt>Wide</dt><dd>1024px <code>max-w-wide</code></dd>
-        </dl>
-        <dl class="sd-kv">
-          <dt>Press</dt><dd>80ms</dd>
-          <dt>Fast</dt><dd>120ms hover, color</dd>
-          <dt>Enter</dt><dd>180ms, slowing down</dd>
-          <dt>Exit</dt><dd>120ms, speeding up</dd>
-          <dt>Move</dt><dd>200ms size, place</dd>
-        </dl>
-        <div class="grid gap-3 content-start">
-          <button type="button" class="sd-btn" data-demo="motion">Replay slide-in</button>
-          <div class="sd-row" data-demo-row style="min-height: 0; padding-block: 10px">
-            <span class="sd-dot" data-tone="success"></span>
-            <div class="sd-row-body"><p class="sd-row-title text-md">New item arrives in 180ms</p></div>
+      <h2 class="sd-label">Motion timing</h2>
+      <div class="grid max-w-wide" style="grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); column-gap: var(--sd-space-region); row-gap: var(--sd-space-block)">
+        <div class="sd-stack" id="motion-sample">
+          <div class="sd-split">
+            <span class="sd-field-label" id="motion-period">Requests</span>
+            <div class="sd-seg sd-seg-inline sd-seg-sm" role="radiogroup" aria-labelledby="motion-period">
+              <label><input type="radio" name="week" value="This week" checked>This week</label>
+              <label><input type="radio" name="week" value="Last week">Last week</label>
+            </div>
+          </div>
+          <div class="sd-bars" role="img" aria-label="Requests by day" style="--h: 7rem">
+            <span data-label="Mon" style="--v: 41"></span>
+            <span data-label="Tue" style="--v: 62"></span>
+            <span data-label="Wed" style="--v: 54"></span>
+            <span data-label="Thu" style="--v: 92" data-current></span>
+            <span data-label="Fri" style="--v: 73"></span>
+            <span data-label="Sat" style="--v: 34"></span>
+            <span data-label="Sun" style="--v: 22"></span>
+          </div>
+          <div class="sd-cluster">
+            <label class="sd-check"><input id="motion-days" type="checkbox" checked>Show days</label>
+            <label class="sd-check"><input id="motion-peak" type="checkbox" role="switch" checked>Highlight peak</label>
           </div>
         </div>
+        <dl id="motion-times" class="grid gap-x-4 gap-y-3 m-0" style="grid-template-columns: max-content minmax(0, 1fr)">
+          <dt>Press</dt>
+          <dd class="grid items-center gap-3 m-0" style="grid-template-columns: minmax(0, 1fr) 4rem" data-duration="--sd-motion-press" data-easing="--ease-out">
+            <span class="sd-progress origin-left" style="--value: 100" aria-hidden="true"></span><span class="font-data text-end"></span>
+          </dd>
+          <dt>Hover</dt>
+          <dd class="grid items-center gap-3 m-0" style="grid-template-columns: minmax(0, 1fr) 4rem" data-duration="--sd-motion-fast" data-easing="--ease-out">
+            <span class="sd-progress origin-left" style="--value: 100" aria-hidden="true"></span><span class="font-data text-end"></span>
+          </dd>
+          <dt>Enter</dt>
+          <dd class="grid items-center gap-3 m-0" style="grid-template-columns: minmax(0, 1fr) 4rem" data-duration="--sd-motion-enter" data-easing="--sd-ease-enter">
+            <span class="sd-progress origin-left" style="--value: 100" aria-hidden="true"></span><span class="font-data text-end"></span>
+          </dd>
+          <dt>Exit</dt>
+          <dd class="grid items-center gap-3 m-0" style="grid-template-columns: minmax(0, 1fr) 4rem" data-duration="--sd-motion-exit" data-easing="--sd-ease-exit">
+            <span class="sd-progress origin-left" style="--value: 100" aria-hidden="true"></span><span class="font-data text-end"></span>
+          </dd>
+          <dt>Move</dt>
+          <dd class="grid items-center gap-3 m-0" style="grid-template-columns: minmax(0, 1fr) 4rem" data-duration="--sd-motion-move" data-easing="--sd-ease-move">
+            <span class="sd-progress origin-left" style="--value: 100" aria-hidden="true"></span><span class="font-data text-end"></span>
+          </dd>
+          <dt>Glow flash</dt>
+          <dd class="grid items-center gap-3 m-0" style="grid-template-columns: minmax(0, 1fr) 4rem" data-duration="--sd-motion-glow-flash">
+            <span class="sd-progress origin-left" style="--value: 100" aria-hidden="true"></span><span class="font-data text-end"></span>
+          </dd>
+        </dl>
       </div>
-      <p class="demo-usage">4px base unit (<code>--spacing</code>) · <code>max-w-column</code> (720px), <code>max-w-narrow</code> (560px), <code>max-w-wide</code> (1024px) · transitions in motion roles: <code>--sd-motion-press</code> 80ms, <code>--sd-motion-fast</code> 120ms (hover, color), <code>--sd-motion-enter</code> 180ms, <code>--sd-motion-exit</code> 120ms, <code>--sd-motion-move</code> 200ms (size, place) · <code>animate-slide-in</code>, <code>animate-fade-in</code>, <code>animate-rise-in</code> for entrances</p>
+      <div class="sd-actions" id="motion-controls">
+        <button type="button" class="sd-btn" id="motion-play">Replay timings</button>
+        <label class="sd-check"><input id="motion-slow" type="checkbox" role="switch">Slow motion</label>
+      </div>
+      <p class="demo-usage">Switch weeks to compare daily requests. <span class="motion-reduce:hidden">Slow motion plays the chart, controls and timings at a quarter of their normal speed.</span></p>
+      <script data-demo-js>
+      const sample = document.getElementById("motion-sample");
+      const chart = sample.querySelector(".sd-bars");
+      const columns = [...chart.children];
+      const days = columns.map((column) => column.dataset.label);
+      const weeks = {
+        "This week": columns.map((column) => Number(column.style.getPropertyValue("--v"))),
+        "Last week": [62, 38, 84, 56, 42, 25, 47],
+      };
+      function showWeek() {
+        const week = sample.querySelector('input[name="week"]:checked').value;
+        const values = weeks[week];
+        const peak = Math.max(...values);
+        const showDays = document.getElementById("motion-days").checked;
+        const highlight = document.getElementById("motion-peak").checked;
+        columns.forEach((column, i) => {
+          column.style.setProperty("--v", values[i]);
+          column.toggleAttribute("data-current", highlight && values[i] === peak);
+          if (showDays) column.dataset.label = days[i];
+          else delete column.dataset.label;
+        });
+        chart.setAttribute("aria-label", week + " in requests. " + days.map((day, i) => day + " " + values[i]).join(", "));
+      }
+      sample.addEventListener("change", showWeek);
+      showWeek();
+
+      const times = document.getElementById("motion-times");
+      const settings = getComputedStyle(times);
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      const slow = document.getElementById("motion-slow");
+      const bars = Array.from(times.querySelectorAll("[data-duration]"), (row) => {
+        const time = settings.getPropertyValue(row.dataset.duration).trim();
+        const duration = parseFloat(time) * (time.endsWith("ms") ? 1 : 1000);
+        const easing = row.dataset.easing ? settings.getPropertyValue(row.dataset.easing) : "linear";
+        row.lastElementChild.textContent = duration + "ms";
+        return { bar: row.firstElementChild, token: row.dataset.duration, duration, easing };
+      });
+      const longest = Math.max(...bars.map(({ duration }) => duration));
+      for (const { bar, duration } of bars) bar.style.width = (duration / longest) * 100 + "%";
+
+      function syncSpeed() {
+        for (const { bar, token, duration } of bars) {
+          for (const animation of bar.getAnimations()) animation.cancel();
+          if (slow.checked && !reduced.matches) sample.style.setProperty(token, duration * 4 + "ms");
+          else sample.style.removeProperty(token);
+        }
+        document.getElementById("motion-controls").hidden = reduced.matches;
+      }
+      reduced.addEventListener("change", syncSpeed);
+      slow.addEventListener("change", syncSpeed);
+      syncSpeed();
+      document.getElementById("motion-play").addEventListener("click", () => {
+        if (reduced.matches) return;
+        const multiplier = slow.checked ? 4 : 1;
+        for (const { bar, duration, easing } of bars) {
+          for (const animation of bar.getAnimations()) animation.cancel();
+          bar.animate([{ scale: "0 1" }, { scale: "1 1" }], { duration: duration * multiplier, easing });
+        }
+      });
+      </script>
+    </div>
+
+    <div class="demo-block" id="layout-entrances">
+      <h2 class="sd-label">Entrance animations</h2>
+      <div class="sd-actions">
+        <div class="sd-seg sd-seg-inline sd-seg-wrap" role="radiogroup" aria-label="Entrance" id="motion-kind">
+          <label><input type="radio" name="entrance" value="slide-in" checked>Slide</label>
+          <label><input type="radio" name="entrance" value="fade-in">Fade</label>
+          <label><input type="radio" name="entrance" value="rise-in">Rise</label>
+        </div>
+        <button type="button" class="sd-btn" data-demo="motion">Replay</button>
+      </div>
+      <div class="overflow-clip">
+        <div class="sd-row" data-demo-row data-wrap>
+          <span class="sd-dot" data-tone="success"></span>
+          <div class="sd-row-body"><div class="sd-split">
+            <p class="sd-row-title text-md">Report ready</p>
+            <code id="entrance-class">animate-slide-in</code>
+          </div></div>
+        </div>
+      </div>
+      <p class="demo-usage">Use a slide for a row entering from the top, a fade for content appearing in place and a rise for a layer opening above the page.</p>
+      <script data-demo-js>
+      const kind = document.getElementById("motion-kind");
+      const row = document.querySelector("[data-demo-row]");
+      const play = document.querySelector('[data-demo="motion"]');
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      function showEntrance() {
+        const name = "animate-" + kind.querySelector(":checked").value;
+        document.getElementById("entrance-class").textContent = name;
+        if (still.matches) return;
+        row.style.animation = "var(--" + name + ") both";
+        for (const animation of row.getAnimations()) {
+          animation.currentTime = 0;
+          animation.play();
+        }
+      }
+      kind.addEventListener("change", showEntrance);
+      play.addEventListener("click", showEntrance);
+      function syncEntrance() {
+        row.style.animation = "none";
+        play.hidden = still.matches;
+      }
+      still.addEventListener("change", syncEntrance);
+      syncEntrance();
+      </script>
+    </div>
+
+    <div class="demo-block" id="layout-spacing">
+      <h2 class="sd-label">Spacing and width</h2>
+      <dl class="sd-kv max-w-narrow">
+        <dt>Base unit</dt><dd>4px <code>--spacing</code></dd>
+        <dt>Narrow</dt><dd>560px <code>max-w-narrow</code></dd>
+        <dt>Column</dt><dd>720px <code>max-w-column</code></dd>
+        <dt>Wide</dt><dd>1024px <code>max-w-wide</code></dd>
+      </dl>
+      <div class="sd-stack">
+        <div class="sd-page sd-split bg-surface py-4"><span>Reading column</span><code>sd-page</code></div>
+        <div class="sd-page sd-page-wide sd-split bg-surface py-4"><span>Dashboard</span><code>sd-page-wide</code></div>
+      </div>
+      <p class="demo-usage">Use full screen to compare the two widths. Both columns center themselves and shrink to fit their parent.</p>
     </div>
 
     <div class="demo-block" id="components-layout">
-      <h2 class="sd-label">Layout</h2>
-      <div class="grid gap-4 sm:grid-cols-3">
-        <article class="sd-card">
-          <header class="sd-card-head">Card <span class="sd-badge">3</span></header>
-          <div class="sd-card-body sd-muted">Header, body, and footer split by hairlines.</div>
-          <footer class="sd-card-foot"><button class="sd-btn sd-btn-sm">Open</button></footer>
-        </article>
-        <article class="sd-card" data-tone="danger">
-          <header class="sd-card-head">Toned card</header>
-          <div class="sd-card-body sd-muted"><code>data-tone</code> colors the top edge.</div>
-        </article>
-        <a class="sd-card" href="#components">
-          <div class="sd-card-body"><p class="sd-label">Link card</p><p class="mt-2">The whole card is a link.</p></div>
-        </a>
-      </div>
-      <div class="sd-card" data-sd-ornaments data-sd-ornaments-size="220" style="background-color: var(--sd-container)">
-        <div class="sd-card-body grid place-items-center text-center" style="min-height: 260px">
-          <div><p class="sd-label">Ornaments</p><p class="mt-2 sd-muted max-w-[28rem]">Dust in the bottom-right corner: filled squares, outlines, and dots, fading as they spread. <code>data-sd-ornaments</code></p></div>
+      <h2 class="sd-label">Cards</h2>
+      <div class="@container">
+        <div class="grid gap-4 @xl:grid-cols-3">
+          <article class="sd-card">
+            <header class="sd-card-head"><span>Review notes</span><span class="sd-badge">PDF</span></header>
+            <div class="sd-card-body">3 pages · 284 KB</div>
+            <footer class="sd-card-foot">
+              <button type="button" id="layout-details" class="sd-btn sd-btn-sm" data-sd-toggle="file-details" aria-controls="file-details" aria-expanded="false">File details</button>
+            </footer>
+            <div class="sd-expand" id="file-details"><div>
+              <p class="px-4 pb-4 sd-muted">Mira updated the file at 10:42.</p>
+            </div></div>
+          </article>
+          <article class="sd-card" data-tone="danger">
+            <header class="sd-card-head">Upload failed</header>
+            <div class="sd-card-body">Report.pdf exceeds the 10 MB limit.</div>
+          </article>
+          <a class="sd-card" href="./lib-attachments.html#conversation-file-preview" data-sd-ornaments data-sd-ornaments-size="112">
+            <div class="sd-card-head"><span>File previews</span><span aria-hidden="true">→</span></div>
+            <div class="sd-card-body">Inspect a text file or log before opening it.</div>
+          </a>
         </div>
       </div>
+      <p class="demo-usage">Use a button for an action inside a card. Make the whole card a link when it has one destination. Pair a <code>data-tone</code> edge with a status in words.</p>
+    </div>
+
+    <div class="demo-block" id="layout-helpers">
+      <h2 class="sd-label">Stacks, rows and grids</h2>
+      <div class="sd-stack">
+        <div class="sd-split">
+          <h3 class="sd-label">Reviewers <span class="sd-count">3</span></h3>
+          <button type="button" class="sd-btn sd-btn-sm" data-sd-toggle="reviewer-roles" aria-expanded="true" aria-controls="reviewer-roles">Review assignments</button>
+        </div>
+        <div class="sd-expand" id="reviewer-roles" data-open><div>
+          <div class="sd-grid" style="--min: 11rem">
+            <div class="sd-stack" style="--gap: var(--sd-space-item)">
+              <span>Mira Chen</span>
+              <div class="sd-cluster"><span class="sd-chip">Design</span><span class="sd-chip">Copy</span></div>
+            </div>
+            <div class="sd-stack" style="--gap: var(--sd-space-item)">
+              <span>Alex Lee</span>
+              <div class="sd-cluster"><span class="sd-chip">Keyboard</span><span class="sd-chip">Touch</span></div>
+            </div>
+            <div class="sd-stack" style="--gap: var(--sd-space-item)">
+              <span>Jon Park</span>
+              <div class="sd-cluster"><span class="sd-chip">Contrast</span><span class="sd-chip">Motion</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <p class="demo-usage"><code>sd-split</code> puts the action opposite the heading. In <code>sd-grid</code>, each <code>sd-stack</code> keeps a name above its <code>sd-cluster</code> of topics. Set <code>--min</code> for the columns and <code>--gap</code> for the space between items.</p>
+    </div>
+
+    <div class="demo-block" id="layout-settings">
+      <h2 class="sd-label">Settings panel</h2>
       <section class="sd-panel">
-        <h3 class="sd-panel-title">Billing cycle</h3>
-        <p class="sd-panel-desc">You are billed at the start of each cycle.</p>
-        <div class="sd-seg" data-sd-seg><button type="button" aria-pressed="false">monthly</button><button type="button" aria-pressed="true">yearly</button><button type="button" aria-pressed="false">custom</button></div>
+        <h3 class="sd-panel-title" id="billing-cycle">Billing cycle</h3>
+        <p class="sd-panel-desc">You pay at the start of each cycle.</p>
+        <div class="sd-seg sd-seg-wrap" role="radiogroup" aria-labelledby="billing-cycle">
+          <label><input type="radio" name="billing" value="monthly">Monthly</label>
+          <label><input type="radio" name="billing" value="yearly" checked>Yearly</label>
+        </div>
       </section>
-      <div class="grid gap-2">
-        <div class="border border-dashed border-line"><div class="sd-page border-x border-line" style="padding-block: 14px"><span class="sd-subtle text-sm">sd-page: the 720px reading column, centered</span></div></div>
-        <div class="border border-dashed border-line"><div class="sd-page sd-page-wide border-x border-line" style="padding-block: 14px"><span class="sd-subtle text-sm">sd-page sd-page-wide: 1024px for dashboards</span></div></div>
-      </div>
-      <div class="sd-divider">Or</div>
-      <div class="grid gap-6 md:grid-cols-2">
-        <div class="grid gap-2 content-start">
-          <p class="sd-label">sd-stack</p>
-          <div class="sd-stack" style="--gap: 8px; align-items: flex-start"><span class="sd-chip">first</span><span class="sd-chip">second</span><span class="sd-chip">third</span></div>
-        </div>
-        <div class="grid gap-2 content-start">
-          <p class="sd-label">sd-cluster</p>
-          <div class="sd-cluster" style="--gap: 8px"><span class="sd-chip">billing</span><span class="sd-chip">risk</span><span class="sd-chip">platform</span><span class="sd-chip">design</span><span class="sd-chip">support</span></div>
-        </div>
-        <div class="grid gap-2 md:col-span-2">
-          <p class="sd-label">sd-split</p>
-          <div class="sd-split border border-line p-3"><span>12 items selected</span><span class="sd-cluster" style="--gap: 8px"><button class="sd-btn sd-btn-sm sd-btn-ghost">Clear</button><button class="sd-btn sd-btn-sm sd-btn-primary">Approve all</button></span></div>
-        </div>
-        <div class="grid gap-2 md:col-span-2">
-          <p class="sd-label">sd-grid <span class="sd-faint">--min: 10rem</span></p>
-          <div class="sd-grid" style="--min: 10rem; --gap: 8px"><div class="border border-line p-3 sd-muted">one</div><div class="border border-line p-3 sd-muted">two</div><div class="border border-line p-3 sd-muted">three</div><div class="border border-line p-3 sd-muted">four</div><div class="border border-line p-3 sd-muted">five</div></div>
-        </div>
-      </div>
-      <p class="demo-usage"><code>sd-page</code> (720px column) · <code>sd-header</code> · <code>sd-panel</code> · <code>sd-card</code> · <code>sd-divider</code> (with a word; empty, it is a plain rule) · <code>sd-stack</code> / <code>sd-cluster</code> / <code>sd-split</code> / <code>sd-grid</code> (with <code>--gap</code> and <code>--min</code>) for apps without Tailwind</p>
+      <p class="demo-usage">Keep a setting and its choices in one <code>sd-panel</code>. Use the title to label the radio group.</p>
     </div>
 
     <div class="demo-block" id="components-panel-widths">
@@ -93,7 +261,7 @@
       </section>
       <section class="sd-panel sd-panel-fluid">
         <h3 class="sd-panel-title">Fluid</h3>
-        <p class="sd-panel-desc">No cap: it fills its parent, so a page in an app shell needs no <code>max-w-none</code>.</p>
+        <p class="sd-panel-desc">Fills the available space inside an app shell.</p>
       </section>
       <p class="demo-usage"><code>sd-panel</code> (560px) · <code>sd-panel-wide</code> (1024px) · <code>sd-panel-fluid</code> (no cap)</p>
     </div>
@@ -101,11 +269,14 @@
     <div class="demo-block" id="components-visibility-helpers">
       <h2 class="sd-label">Visibility helpers</h2>
       <div class="sd-cluster">
-        <span class="sd-badge sd-desktop-only">Shown above 48rem</span>
+        <span class="sd-badge sd-desktop-only">Shown at 48rem and wider</span>
         <span class="sd-badge sd-phone-only">Shown on phones</span>
-        <button class="sd-btn sd-btn-icon" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="11" height="11"/><path d="M15 15l5.5 5.5"/></svg><span class="sd-sr-only">Search the library</span></button>
+        <a class="sd-btn sd-btn-sm" href="#components-layout">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 11l7-7 7 7M12 4v16"/></svg>
+          <span>Cards<span class="sd-sr-only"> in the Layout guide</span></span>
+        </a>
       </div>
-      <p class="demo-usage"><code>sd-desktop-only</code> · <code>sd-phone-only</code> · <code>sd-sr-only</code> (read by screen readers, not shown). Resize the window to see the first two swap.</p>
+      <p class="demo-usage">Resize the window to switch between <code>sd-desktop-only</code> and <code>sd-phone-only</code>. The Cards link uses <code>sd-sr-only</code> to add context for screen readers.</p>
     </div>
 </body>
 </html>

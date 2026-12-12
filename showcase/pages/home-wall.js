@@ -4,20 +4,132 @@
  * tile scrolls near the screen and stop when it leaves. Chart.js never loads
  * here: the plot tile is Signal's SVG plot, not a chart.
  */
-import { decorLevel, hotkeys, mountCountdown, mountFeed, mountJson, mountNet } from "../../src/js/index.js";
+import { decorLevel, hotkeys, mountCountdown, mountFeed, mountJson, mountNet, toast } from "../../src/js/index.js";
+import { mountVoicePreview } from "../voice-preview.js";
+import { mountTableSort } from "../sort-demo.js";
+import { mountToolbar } from "../toolbar-demo.js";
+import { DEPLOY_QUEUE, ME, messageHtml } from "../home-data.js";
 import { markScrollers } from "./home-scrollers.js";
 
-/** Run `start` when `el` comes near the screen; it may return a stop function, called when the part leaves. */
-function whenVisible(el, start, { margin = "200px 0px" } = {}) {
+function whenVisible(el, start) {
   if (!el) return;
-  let stop = null;
-  new IntersectionObserver(
-    ([entry]) => {
-      if (entry.isIntersecting) stop = start() ?? null;
-      else if (stop) (stop(), (stop = null));
-    },
-    { rootMargin: margin },
-  ).observe(el);
+  let session;
+  new IntersectionObserver((entries) => {
+    if (!entries.at(-1).isIntersecting) {
+      session?.abort();
+      session = null;
+    } else if (!session) {
+      session = new AbortController();
+      start(session.signal);
+    }
+  }, { rootMargin: "200px 0px" }).observe(el);
+}
+
+function mountSamples() {
+  const traffic = document.querySelector(".wall-traffic");
+  const updatePeriod = () => {
+    const selected = traffic.querySelector(":checked");
+    const { total, curve, end } = selected.dataset;
+    traffic.querySelector(".sd-stat-value").textContent = total;
+    const plot = traffic.querySelector(".sd-plot");
+    plot.setAttribute("aria-label", `Requests over ${selected.value}, trending up`);
+    plot.querySelector(".line").setAttribute("d", curve);
+    plot.querySelector(".area").setAttribute("d", curve + "L400,100H0Z");
+    plot.querySelector(".dot").setAttribute("cy", end);
+  };
+  updatePeriod();
+  traffic.addEventListener("change", updatePeriod);
+
+  const email = document.querySelector('.wall-tile[data-page="fields"] input[type="email"]');
+  email.addEventListener("input", () => email.setAttribute("aria-invalid", String(!email.validity.valid)));
+
+  const list = document.querySelector(".wall-tile .sd-tasklist");
+  const updateTasks = () => {
+    const total = list.querySelectorAll("input").length;
+    const done = list.querySelectorAll("input:checked").length;
+    list.querySelector(".sd-tasklist-count").textContent = `${done} of ${total}`;
+    list.querySelector(".sd-progress").style.setProperty("--value", 100 * done / total);
+  };
+  updateTasks();
+  list.addEventListener("change", updateTasks);
+
+  const ack = document.querySelector(".wall-tile .sd-ack");
+  const confirm = ack.querySelector("button");
+  confirm.addEventListener("click", () => {
+    const on = confirm.getAttribute("aria-pressed") !== "true";
+    confirm.setAttribute("aria-pressed", String(on));
+    ack.querySelector("i:nth-child(4)").toggleAttribute("data-on", on);
+    ack.querySelector(".sd-ack-count").textContent = on ? "4 of 5" : "3 of 5";
+  });
+
+  const poll = document.querySelector(".wall-tile [data-sd-poll]");
+  const options = [...poll.querySelectorAll(".sd-poll-option")];
+  const counts = options.map((option) => Number(option.lastElementChild.textContent));
+  const updateVotes = () => {
+    const votes = options.map((option, i) => counts[i] + Number(option.getAttribute("aria-pressed") === "true"));
+    const total = votes.reduce((sum, n) => sum + n, 0);
+    options.forEach((option, i) => {
+      option.lastElementChild.textContent = votes[i];
+      option.style.setProperty("--share", 100 * votes[i] / total);
+    });
+  };
+  updateVotes();
+  poll.addEventListener("change", updateVotes);
+}
+
+function mountConversation() {
+  const composer = document.querySelector(".wall-dock .sd-composer");
+  const feed = composer.closest(".wall-tile-body").querySelector(".wall-feed");
+  const input = composer.querySelector("textarea");
+  composer.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    const time = new Date().toTimeString().slice(0, 5);
+    feed.insertAdjacentHTML("beforeend", messageHtml({ from: ME, time, text }));
+    feed.scrollTop = feed.scrollHeight;
+    input.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus();
+  });
+
+  const people = document.querySelector('.wall-tile[data-page="people"] .wall-list');
+  people.addEventListener("click", (event) => {
+    const person = event.target.closest(".sd-item");
+    if (!person) return;
+    people.querySelector("[aria-current]")?.removeAttribute("aria-current");
+    person.setAttribute("aria-current", "true");
+    person.removeAttribute("data-unread");
+    person.querySelector(".sd-badge-count")?.remove();
+  });
+}
+
+function mountProject() {
+  const actions = document.querySelector(".wall-actions");
+  const name = actions.querySelector('input[required]');
+  const autosave = actions.querySelector('input[type="checkbox"]');
+  const save = actions.querySelector("[data-wall-save]");
+  const sync = actions.querySelector("[data-wall-sync]");
+  const saved = (on) => save.setAttribute("aria-pressed", String(on));
+  save.addEventListener("click", () => saved(save.getAttribute("aria-pressed") !== "true"));
+  actions.addEventListener("submit", (event) => {
+    if (event.submitter?.value === "create") {
+      saved(autosave.checked);
+      toast(`Created ${name.value.trim()}`, { tone: "success" });
+    } else if (event.submitter?.value === "discard") {
+      name.form.reset();
+      saved(false);
+      toast("Changes discarded");
+    }
+  });
+  sync.addEventListener("click", () => {
+    if (sync.getAttribute("aria-busy") === "true") return;
+    sync.setAttribute("aria-busy", "true");
+    setTimeout(() => {
+      sync.removeAttribute("aria-busy");
+      toast("Sync complete", { tone: "success" });
+    }, 1600);
+  });
 }
 
 function mountLevel() {
@@ -108,56 +220,40 @@ function mountFeedTile() {
 
 function mountMachineTile() {
   const figure = document.querySelector('.wall-tile[data-page="machine"] .sd-machine');
-  whenVisible(figure, () => {
-    let machine;
-    import("../../src/js/machine.js").then(({ mountMachine }) => {
-      machine = mountMachine(figure, {
-        seed: 7,
-        size: [40, 12],
-        clock: { period: 40 },
-        nodes: [
-          { id: "writers", kind: "source", at: [1, 2], size: [5, 8], agents: 3, every: [5, 9], to: "build", label: "writers", labelSide: "top-start" },
-          { id: "build", kind: "box", at: [10, 3], size: [6, 6], capacity: 2, hold: [2, 4], label: "build", meta: "2 at a time", out: { pass: { to: "deploy", weight: 9 }, fail: { to: "writers", weight: 1, status: "failed" } } },
-          { id: "deploy", kind: "press", at: [19, 3], size: [6, 6], hold: [0.6, 1.2], label: "deploy", meta: "one at a time", note: "{done} deployed", out: "prod" },
-          { id: "prod", kind: "line", at: [28, 5], size: [11, 2], label: "prod", labelSide: "top-start", note: "waiting", notes: { done: "healthy", failed: "failing" } },
-        ],
-        wires: [
-          { from: "writers", to: "build" },
-          { from: "build", to: "deploy" },
-          { from: "deploy", to: "prod" },
-        ],
-      });
-    });
-    return () => machine?.destroy?.();
-  });
+  const observer = new IntersectionObserver(async (entries) => {
+    if (!entries.at(-1).isIntersecting) return;
+    observer.disconnect();
+    const { mountMachineDemo } = await import("../machine-demo.js");
+    mountMachineDemo(figure, DEPLOY_QUEUE);
+  }, { rootMargin: "200px 0px" });
+  observer.observe(figure);
 }
 
 function mountAsciiTile() {
   const el = document.querySelector("[data-wall-ascii]");
-  whenVisible(el, () => {
-    let art;
-    Promise.all([import("../../src/js/ascii/index.js"), import("ascii-magic-art/pieces/spinning-torus.js")]).then(([{ mountAscii }, piece]) => {
-      art = mountAscii(el, piece, { at: Number(el.dataset.at) });
-    });
-    return () => art?.destroy?.();
+  whenVisible(el, async (signal) => {
+    const [{ mountAscii }, piece] = await Promise.all([import("../../src/js/ascii/index.js"), import("ascii-magic-art/pieces/spinning-torus.js")]);
+    if (signal.aborted) return;
+    const art = mountAscii(el, piece, { at: Number(el.dataset.at) });
+    signal.addEventListener("abort", () => art.destroy());
   });
 }
 
 function mountLivingTableTile() {
   const root = document.querySelector(".wall-tile [data-sd-living-table]");
-  whenVisible(root, () => {
-    let table;
-    import("../../src/js/living-table.js").then(({ mountLivingTable }) => {
-      table = mountLivingTable(root);
-      requestAnimationFrame(markScrollers);
-    });
-    return () => table?.dispose?.();
+  whenVisible(root, async (signal) => {
+    const { mountLivingTable } = await import("../../src/js/living-table.js");
+    if (signal.aborted) return;
+    const table = mountLivingTable(root);
+    signal.addEventListener("abort", () => table.dispose());
+    requestAnimationFrame(markScrollers);
   });
 }
 
 function mountVoiceTile() {
   const rows = [...document.querySelectorAll('.wall-tile[data-page="decor-voice"] [data-sd-decor]')];
-  whenVisible(rows[0], () => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  whenVisible(rows[0], (signal) => {
     const turn = 3.2;
     const start = performance.now();
     let frame = 0;
@@ -171,13 +267,24 @@ function mountVoiceTile() {
       if (phase > 1.4 && phase < 1.65) speak(rows[(who + 1) % rows.length], 0.2 + 0.4 * syllable);
       frame = requestAnimationFrame(feed);
     };
-    frame = requestAnimationFrame(feed);
-    return () => cancelAnimationFrame(frame);
+    const play = () => {
+      cancelAnimationFrame(frame);
+      if (!reduced.matches) frame = requestAnimationFrame(feed);
+    };
+    reduced.addEventListener("change", play, { signal });
+    signal.addEventListener("abort", () => cancelAnimationFrame(frame));
+    play();
   });
 }
 
 /** The package marks its JS as side-effect free, so the home page calls this export instead of importing the module for its effects. */
 export function mountWall() {
+  mountSamples();
+  mountProject();
+  mountConversation();
+  mountVoicePreview(document.querySelector('.wall-tile[data-page="voice"] .sd-voice'));
+  mountToolbar(document.querySelector('.wall-tile[data-page="toolbar"] .sd-toolbar'));
+  mountTableSort(document.querySelector('.wall-tile[data-page="stats"] .sd-table'));
   mountLevel();
   mountJsonTile();
   mountNetTile();
