@@ -23,15 +23,15 @@ function facts() {
 const cell = (attrs, card, align, inner) => `<a class="sd-statusbar-cell" ${attrs} data-card="${card}" data-card-align="${align}" aria-describedby="${card}">${inner}</a>`;
 const glyph = (name, t) => `<span class="sd-statusbar-glyph"${tone(t)}${t === "danger" || t === "warning" ? " data-alert" : ""}>${ic(name)}</span>`;
 const iconLink = (name, href, card, label, t, jump) =>
-  `<a class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" href="${href}"${jump ? ` data-jump="${jump}"` : ""} data-card="${card}" data-card-align="end" aria-label="${esc(label)}">${glyph(name, t)}</a>`;
+  `<a class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" href="${href}"${jump ? ` data-jump="${jump}"` : " data-extra"} data-card="${card}" data-card-align="end" aria-label="${esc(label)}">${glyph(name, t)}</a>`;
 
 export function bar(playing = true) {
   const f = facts();
   const { share } = PULSE;
   return `${cell('href="#work" data-jump="stage:queued"', "cp-card-queue", "start", `<span class="sd-spark" aria-hidden="true" data-drawn data-tone="accent" data-values="${PULSE.queue.join(" ")}"></span><b>${QUEUE_TOTAL} queued</b><span data-extra>${f.running} running</span>`)}
   ${cell('href="#runners" data-hide="44"', "cp-card-machines", "start", `<span class="sd-bars" aria-hidden="true">${MACHINES.map((m) => `<span style="--v: ${Math.max(18, m.cpu)}"${tone(loud(m.tone))}></span>`).join("")}</span>${f.hot ? `<span${tone(f.hot.tone)}>${f.hot.id} ${f.hot.temp}°C</span>` : `<span>${MACHINES.length} machines</span>`}`)}
-  ${cell('href="#scorecard" data-grow data-hide="26"', "cp-card-rest", "center", `<span class="sd-shares" role="img" aria-label="Last 24 hours: working ${share.working}%, resting ${share.resting}%, held for you ${share.held}%"><i style="--v: ${share.working}%"></i><i style="--v: ${share.resting}%" data-tone="success"></i><i style="--v: ${share.held}%" data-quiet></i></span><b>${share.resting}% resting</b>`)}
-  <a class="sd-statusbar-cell cp-classkey" href="#repos" data-hide="64" ><span class="sd-sr-only">A repo's name has the color of its class: </span>${classed("private")}${classed("sealed")}<span class="sd-sr-only">. Open the repos</span></a>
+  ${cell('href="#scorecard" data-grow data-hide="60"', "cp-card-rest", "center", `<span class="sd-shares" role="img" aria-label="Last 24 hours: working ${share.working}%, resting ${share.resting}%, held for you ${share.held}%"><i style="--v: ${share.working}%"></i><i style="--v: ${share.resting}%" data-tone="success"></i><i style="--v: ${share.held}%" data-quiet></i></span><b>${share.resting}% resting</b>`)}
+  <a class="sd-statusbar-cell cp-classkey" href="#repos" data-hide="60"><span class="sd-sr-only">A repo's name has the color of its class: </span>${classed("private")}${classed("sealed")}<span class="sd-sr-only">. Open the repos</span></a>
   <div class="sd-statusbar-cell sd-statusbar-icons">
     <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" data-sd-shell="aside" aria-controls="cp-needs" data-card="cp-card-needs" data-card-align="end" aria-label="${NEEDS.length} wait on you. Show them">${glyph("bell", NEEDS.length ? "pending" : null)}</button>
     ${iconLink("publish", "#work", "cp-card-lander", f.failed ? `Lander: batch ${f.failed.id} failed` : "Lander is running", f.failed ? "warning" : f.live ? "accent" : null, "stage:lander")}

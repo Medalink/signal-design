@@ -64,7 +64,7 @@ core.append({ "Core ↓": [{ x: Date.now(), y: 4200 }] });</script>
 
     <div class="demo-block" id="charts-chart-types">
       <h2 class="sd-label">Chart types</h2>
-      <div class="grid gap-8 lg:grid-cols-2">
+      <div class="grid gap-8 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
         <figure class="sd-chart" style="--h: 220px" id="demo-line"><div class="sd-chart-bar"><span class="sd-label">type "line"</span></div><div class="sd-chart-plot"><canvas role="img" aria-label="Line chart"></canvas></div></figure>
         <figure class="sd-chart" style="--h: 220px" id="demo-bar"><div class="sd-chart-bar"><span class="sd-label">type "bar" · stacked</span></div><div class="sd-chart-plot"><canvas role="img" aria-label="Stacked bar chart"></canvas></div></figure>
         <figure class="sd-chart" style="--h: 220px" id="demo-hbar"><div class="sd-chart-bar"><span class="sd-label">type "hbar"</span></div><div class="sd-chart-plot"><canvas role="img" aria-label="Ranking"></canvas></div></figure>
@@ -84,7 +84,7 @@ createChart(canvas, {
 
     <div class="demo-block" id="charts-square-charts">
       <h2 class="sd-label">Square charts</h2>
-      <div class="grid gap-8 lg:grid-cols-2">
+      <div class="grid gap-8 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
         <div class="grid gap-3">
           <p class="sd-label">sd-heatmap</p>
           <div class="sd-heatmap" style="--cols: 24" id="demo-heat"></div>
@@ -125,7 +125,6 @@ document.getElementById("demo-uptime").innerHTML = '<i data-state="ok"></i>'.rep
       <script type="text/plain" data-demo-js>// One <i> per unit of value per series; the CSS stacks each stack from the bottom.
 const el = document.getElementById("sales-bars");
 const unit = 5; // thousands per pixel
-const wide = 12; // squares per row, sized to the column's slot
 const labels = ["Q1", "Q2", "Q3", "Q4"];
 const values = [
   [110, 141, 108, 134], // new user, thousands
@@ -134,14 +133,25 @@ const values = [
 const rows = (s, k) => Array.from({ length: Math.max(1, Math.round(k / unit)) },
   () => `<span class="sd-pixelbars-row">${`<i data-s="${s}"></i>`.repeat(wide)}</span>`).join("");
 el.style.setProperty("--rows", 40);
-el.innerHTML = `
-  <div class="sd-pixelbars-y" aria-hidden="true">${[0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200].map((k) => `<span style="--at: ${k / unit}">${k}k</span>`).join("")}</div>
-  <div class="sd-pixelbars-cols">${labels.map((m, i) => `
-    <div class="sd-pixelbars-col" data-label="${m}">
-      <span class="sd-pixelbars-stack">${rows(1, values[1][i])}${rows(2, values[0][i])}</span>
-    </div>`).join("")}</div>
-  <div class="sd-pixelbars-x" aria-hidden="true">${labels.map((m) => `<span>${m}</span>`).join("")}</div>
-  <span class="sd-pixelbars-readout" hidden></span>`;</script>
+const style = getComputedStyle(el);
+const pitch = parseFloat(style.getPropertyValue("--px")) + parseFloat(style.getPropertyValue("--gap"));
+const axisAndGap = 50;
+const slotInset = 24;
+let wide = 0;
+new ResizeObserver(([{ contentRect }]) => {
+  const slot = (contentRect.width - axisAndGap) / labels.length;
+  const count = Math.max(1, Math.floor((slot - slotInset) / pitch));
+  if (count === wide) return;
+  wide = count;
+  el.innerHTML = `
+    <div class="sd-pixelbars-y" aria-hidden="true">${[0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200].map((k) => `<span style="--at: ${k / unit}">${k}k</span>`).join("")}</div>
+    <div class="sd-pixelbars-cols">${labels.map((m, i) => `
+      <div class="sd-pixelbars-col" data-label="${m}">
+        <span class="sd-pixelbars-stack">${rows(1, values[1][i])}${rows(2, values[0][i])}</span>
+      </div>`).join("")}</div>
+    <div class="sd-pixelbars-x" aria-hidden="true">${labels.map((m) => `<span>${m}</span>`).join("")}</div>
+    <span class="sd-pixelbars-readout" hidden></span>`;
+}).observe(el);</script>
       <p class="demo-usage"><code>sd-pixelbars</code> + <code>-y|-cols|-col|-stack|-x|-readout</code> · <code>data-s</code> · <code>--rows|--px|--gap</code> · <code>--at</code> on a y tick · <code>data-current</code> on the hovered column and label. CSS only; the app emits the pixels and positions the readout.</p>
     </div>
 
@@ -186,7 +196,7 @@ mountLinkGraph(document.getElementById("demo-linkgraph"), {
 
     <div class="demo-block" id="charts-small-plots">
       <h2 class="sd-label">Small plots</h2>
-      <div class="grid gap-6 lg:grid-cols-2">
+      <div class="grid gap-6 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
         <div class="sd-plot" data-series="down" style="--h: 120px">
           <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
             <path class="grid" d="M0 25H600M0 50H600M0 75H600" />
@@ -205,7 +215,7 @@ mountLinkGraph(document.getElementById("demo-linkgraph"), {
 
     <div class="demo-block" id="inputs-more-charts-and-diffs">
       <h2 class="sd-label">Charts and diffs</h2>
-      <div class="grid gap-6 sm:grid-cols-3 items-end">
+      <div class="grid gap-6 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] items-end">
         <div class="sd-stat"><span class="sd-stat-value">260<small>ms</small></span><span class="sd-stat-label">Checkout p95</span><span class="sd-spark" data-values="410 380 395 340 320 300 290 270 260"></span></div>
         <div class="sd-stat"><span class="sd-stat-value">1.2k</span><span class="sd-stat-label">Messages today</span><span class="sd-spark" data-tone="success" data-values="3 5 4 8 6 9 12 10 14"></span></div>
         <div class="sd-bars" style="--h: 110px"><span style="--v:40" data-label="M"></span><span style="--v:65" data-label="T"></span><span style="--v:30" data-label="W"></span><span style="--v:80" data-label="T"></span><span style="--v:55" data-label="F" data-current></span></div>
@@ -240,7 +250,7 @@ init(); // draws every .sd-spark[data-values] that is on the page when it runs</
       <div class="sd-chart-plot"><canvas aria-label="Core bandwidth and round-trip time, last hour" role="img"></canvas></div>
       <p class="sd-subtle text-sm">preset "core": bandwidth (Mbps) over path health (RTT ms with a jitter band). Raw 10s data with a min/max envelope and a trend line, maintenance and missing-data ranges, a warning threshold, surge and drop events, value tags, live edge, effects.</p>
       </figure>
-      <div class="grid gap-10 lg:grid-cols-2">
+      <div class="grid gap-10 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
       <figure class="sd-chart" data-chart-theme="mono" style="--h: 320px" id="bandwidth">
         <div class="sd-chart-bar"><div><span class="sd-label sd-label-strong">Internet uplink · 7 days</span></div></div>
         <div class="sd-chart-plot"><canvas aria-label="Internet bandwidth, last 7 days" role="img"></canvas></div>
@@ -258,7 +268,7 @@ init(); // draws every .sd-spark[data-values] that is on the page when it runs</
     <div class="demo-block" id="charts-gallery">
       <h2 class="sd-label">Gallery</h2>
       <p class="sd-muted max-w-[46rem]">The same tokens drive every chart type: <code>createChart(canvas, { type })</code> for line, area, step, bar, ranking bars, histogram, and scatter, and CSS-only squares for heatmaps, part-of-whole, uptime, and meters. Series take colors 1–6 in order; in mono, lines also take a dash each.</p>
-      <div class="grid gap-x-10 gap-y-12 lg:grid-cols-2">
+      <div class="sd-grid gap-x-10 gap-y-12" style="--min: 16rem">
         <figure class="sd-chart" data-chart-theme="mono" style="--h: 300px" id="g-percentiles">
           <div class="sd-chart-bar"><div><span class="sd-label sd-label-strong">Response time</span></div><span class="sd-subtle text-sm">type "line" · p50 / p95 / p99 · SLO marker</span></div>
           <div class="sd-chart-plot"><canvas role="img" aria-label="Response time"></canvas></div>
@@ -328,7 +338,7 @@ init(); // draws every .sd-spark[data-values] that is on the page when it runs</
     <div class="demo-block" id="charts-plots-from-data">
       <h2 class="sd-label">Plots from your own points</h2>
       <p class="sd-muted max-w-[46rem]">When your app already has the points and wants a small, static line, draw an SVG and let <code>sd-plot</code> style it. No Chart.js, no axes, no live engine. <code>data-series</code> picks the same color as the matching chart series.</p>
-      <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div class="grid gap-6 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
         <div class="sd-card">
           <div class="sd-card-head"><span>Core ↓ · last 10 minutes</span><span class="sd-subtle">Hover for the value</span></div>
           <div class="sd-card-body">

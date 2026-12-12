@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { mountBar } from "./viewport.js";
-import { cycleTheme, hotkeys, initScrollbars, toast } from "../src/js/index.js";
+import { cycleTheme, hotkeys, initKeyboard, initScrollbars, toast } from "../src/js/index.js";
 import {
   AppShell,
   Button,
@@ -27,6 +27,7 @@ import { BOOK, BOOK_TREE, COMMENTS, DEFAULT_COLOR_MAP, EXPORTS, RECORDS, SEARCH_
 
 mountBar();
 initScrollbars();
+initKeyboard();
 hotkeys({ "shift+t": cycleTheme });
 
 const SCREENS = [
@@ -428,11 +429,11 @@ function App() {
           <div className="relative flex min-w-0 flex-1 items-center gap-3 overflow-hidden bg-tone-1 px-3.5">
             <MastheadOrnament tone={colorMap.book} />
             <PublighterMark sparkTone={colorMap.book} />
-            <SidebarTitle className="relative z-10 flex flex-col leading-tight">
+            <SidebarTitle className="@container relative z-10 flex flex-col leading-tight">
               <span className="sd-brand-spectrum w-fit text-[1.1875rem] font-semibold tracking-tight">
                 Publighter
               </span>
-              <span className="sd-slogan-fade w-fit truncate text-3xs font-medium tracking-normal">
+              <span className="sd-slogan-fade w-fit truncate text-3xs font-medium tracking-normal @max-[10rem]:hidden">
                 publishing made lighter
               </span>
             </SidebarTitle>
@@ -443,87 +444,89 @@ function App() {
             </ShellToggle>
           </div>
         </SidebarHead>
-        <nav aria-label="Screens" className="shrink-0 bg-tone-0 py-2">
-          {SCREENS.map((item) => (
-            <SidebarLink
-              key={item.id}
-              href="#"
-              current={screen === item.id}
-              onClick={(event) => {
-                event.preventDefault();
-                goScreen(item.id);
-              }}
-            >
-              <Icon name={item.icon} />
-              <span>{item.label}</span>
-            </SidebarLink>
-          ))}
-        </nav>
-        <div className="flex min-h-0 flex-1 flex-col bg-tone-1 shadow-(--sd-edge-above)">
-          <div role="tablist" aria-label="Sidebar view" className="flex h-[3.125rem] shrink-0 items-stretch gap-1 bg-tone-0 p-1 pb-0.5">
-            {SIDEBAR_TABS.map((tab, index) => {
-              const active = sidebarTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  ref={(node) => {
-                    tabRefs.current[tab.id] = node;
-                  }}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  aria-keyshortcuts={tab.shortcut}
-                  tabIndex={active ? 0 : -1}
-                  className={`relative flex h-full min-w-0 flex-1 items-center justify-center gap-1.5 px-2 text-sm transition-colors ${
-                    active
-                      ? "bg-raised font-semibold text-fg after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-fg after:content-['']"
-                      : "bg-tone-1 font-medium text-fg-muted hover:bg-tone-2 hover:text-fg"
-                  }`}
-                  onClick={() => setSidebarTab(tab.id)}
-                  onKeyDown={(event) => onTabKeyDown(event, index)}
-                >
-                  <span className="truncate">{tab.label}</span>
-                </button>
-              );
-            })}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+          <nav aria-label="Screens" className="shrink-0 bg-tone-0 py-2">
+            {SCREENS.map((item) => (
+              <SidebarLink
+                key={item.id}
+                href="#"
+                current={screen === item.id}
+                onClick={(event) => {
+                  event.preventDefault();
+                  goScreen(item.id);
+                }}
+              >
+                <Icon name={item.icon} />
+                <span>{item.label}</span>
+              </SidebarLink>
+            ))}
+          </nav>
+          <div className="flex min-h-[26rem] flex-1 flex-col bg-tone-1 shadow-(--sd-edge-above)">
+            <div role="tablist" aria-label="Sidebar view" className="flex h-[3.125rem] shrink-0 items-stretch gap-1 overflow-x-auto bg-tone-0 p-1 pb-0.5">
+              {SIDEBAR_TABS.map((tab, index) => {
+                const active = sidebarTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    ref={(node) => {
+                      tabRefs.current[tab.id] = node;
+                    }}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-keyshortcuts={tab.shortcut}
+                    tabIndex={active ? 0 : -1}
+                    className={`relative flex h-full min-w-max flex-auto items-center justify-center gap-1.5 px-2 text-sm transition-colors ${
+                      active
+                        ? "bg-raised font-semibold text-fg after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-fg after:content-['']"
+                        : "bg-tone-1 font-medium text-fg-muted hover:bg-tone-2 hover:text-fg"
+                    }`}
+                    onClick={() => setSidebarTab(tab.id)}
+                    onKeyDown={(event) => onTabKeyDown(event, index)}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+            {sidebarTab === "binder" && (
+              <div className={PANEL}>
+                <Binder
+                  tree={liveTree}
+                  goal={wordGoal}
+                  trashed={trashed}
+                  selected={selected}
+                  noAi={noAi}
+                  aiConnected={aiConfig.connected}
+                  colorMap={colorMap}
+                  filterRef={filterInputRef}
+                  onToggleNoAi={toggleNoAi}
+                  onSelect={(id) => (setSelected(id), goScreen("write"))}
+                  onTrash={trash}
+                  onRestore={restore}
+                  onDeleteForever={deleteForever}
+                  onRename={renameNode}
+                  onStatus={setStatus}
+                  onToggleNote={toggleNote}
+                  onMove={move}
+                  onStep={step}
+                  onCreate={create}
+                  onReadFolder={(id) => toast(`Reading “${locateNode(tree, id)?.node.title}” as one manuscript`)}
+                  onShareFolder={(id) => toast(`Sharing “${locateNode(tree, id)?.node.title}” with other writers`)}
+                />
+              </div>
+            )}
+            {sidebarTab === "knowledge" && (
+              <div className={PANEL}>
+                <Knowledge records={records} current={record} colorMap={colorMap} onSelectRecord={setRecord} />
+              </div>
+            )}
+            {sidebarTab === "search" && (
+              <div className={PANEL}>
+                <SearchPanel index={SEARCH_INDEX} query={searchQuery} onQueryChange={setSearchQuery} inputRef={searchInputRef} />
+              </div>
+            )}
           </div>
-          {sidebarTab === "binder" && (
-            <div className={PANEL}>
-              <Binder
-                tree={liveTree}
-                goal={wordGoal}
-                trashed={trashed}
-                selected={selected}
-                noAi={noAi}
-                aiConnected={aiConfig.connected}
-                colorMap={colorMap}
-                filterRef={filterInputRef}
-                onToggleNoAi={toggleNoAi}
-                onSelect={(id) => (setSelected(id), goScreen("write"))}
-                onTrash={trash}
-                onRestore={restore}
-                onDeleteForever={deleteForever}
-                onRename={renameNode}
-                onStatus={setStatus}
-                onToggleNote={toggleNote}
-                onMove={move}
-                onStep={step}
-                onCreate={create}
-                onReadFolder={(id) => toast(`Reading “${locateNode(tree, id)?.node.title}” as one manuscript`)}
-                onShareFolder={(id) => toast(`Sharing “${locateNode(tree, id)?.node.title}” with other writers`)}
-              />
-            </div>
-          )}
-          {sidebarTab === "knowledge" && (
-            <div className={PANEL}>
-              <Knowledge records={records} current={record} colorMap={colorMap} onSelectRecord={setRecord} />
-            </div>
-          )}
-          {sidebarTab === "search" && (
-            <div className={PANEL}>
-              <SearchPanel index={SEARCH_INDEX} query={searchQuery} onQueryChange={setSearchQuery} inputRef={searchInputRef} />
-            </div>
-          )}
         </div>
         <SidebarResizer width={sidebarWidth} onWidth={setSidebarWidth} onResizing={setSidebarResizing} />
       </Sidebar>

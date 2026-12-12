@@ -30,6 +30,9 @@
  * itself.
  */
 
+export const PHONE = "(max-width: 47.99rem)";
+export const CURRENT_DRAWER_ITEM = ':is(.sd-rail-item, .sd-rail-tile, .sd-sidebar-link)[aria-current]:not([aria-current="false"])';
+
 /** Write a data attribute only when it changes, so a sync never recalculates style. */
 function flag(el, name, on) {
   const had = el.hasAttribute(`data-${name}`);

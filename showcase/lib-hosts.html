@@ -74,15 +74,17 @@
 
     <div class="demo-block" id="hosts-matrix">
       <h2 class="sd-label">Rule matrix</h2>
-      <table class="sd-matrix">
-        <caption class="sd-sr-only">Where a repo's code may go, by class</caption>
-        <thead><tr><td></td><th scope="col">Home</th><th scope="col">Outside services the repo names</th><th scope="col">Any outside service</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">public</th><td data-tone="success">Source</td><td data-tone="success">Source</td><td data-tone="success">Source</td></tr>
-          <tr><th scope="row">private</th><td data-tone="success">Source</td><td data-tone="success">Source</td><td>Nothing</td></tr>
-          <tr><th scope="row">sealed</th><td data-tone="success">Source</td><td>Nothing</td><td>Nothing</td></tr>
-        </tbody>
-      </table>
+      <div class="sd-table-wrap">
+        <table class="sd-matrix">
+          <caption class="sd-sr-only">Where a repo's code may go, by class</caption>
+          <thead><tr><td></td><th scope="col">Home</th><th scope="col">Outside services the repo names</th><th scope="col">Any outside service</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">public</th><td data-tone="success">Source</td><td data-tone="success">Source</td><td data-tone="success">Source</td></tr>
+            <tr><th scope="row">private</th><td data-tone="success">Source</td><td data-tone="success">Source</td><td>Nothing</td></tr>
+            <tr><th scope="row">sealed</th><td data-tone="success">Source</td><td>Nothing</td><td>Nothing</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p class="demo-usage"><code>sd-matrix</code>: a rule table with one answer per cell · <code>data-tone</code> on a cell washes it in that tone · a cell without one is empty ground</p>
     </div>
 
@@ -90,8 +92,8 @@
       <h2 class="sd-label">Status bar in cells</h2>
       <footer class="sd-statusbar" data-cells aria-label="Fleet status">
         <a class="sd-statusbar-cell" href="#hosts-tiles"><span class="sd-spark" aria-hidden="true" data-tone="accent" data-values="4 6 5 9 14 12 8 7 10 13 12 11"></span><b>22 queued</b><span data-extra>10 running</span></a>
-        <a class="sd-statusbar-cell" href="#hosts-tiles" data-hide="26"><span class="sd-bars" aria-hidden="true"><span style="--v: 47"></span><span style="--v: 91" data-tone="warning"></span><span style="--v: 18"></span><span style="--v: 35" data-tone="danger"></span></span><span data-tone="danger">finch 81°C</span></a>
-        <a class="sd-statusbar-cell" href="#hosts-changes" data-grow data-hide="26"><span class="sd-shares" role="img" aria-label="Last 24 hours: working 52%, resting 31%, held 17%"><i style="--v: 52%"></i><i style="--v: 31%" data-tone="success"></i><i style="--v: 17%" data-quiet></i></span><b>31% resting</b></a>
+        <a class="sd-statusbar-cell" href="#hosts-tiles" data-hide="44"><span class="sd-bars" aria-hidden="true"><span style="--v: 47"></span><span style="--v: 91" data-tone="warning"></span><span style="--v: 18"></span><span style="--v: 35" data-tone="danger"></span></span><span data-tone="danger">finch 81°C</span></a>
+        <a class="sd-statusbar-cell" href="#hosts-changes" data-grow data-hide="44"><span class="sd-shares" role="img" aria-label="Last 24 hours: working 52%, resting 31%, held 17%"><i style="--v: 52%"></i><i style="--v: 31%" data-tone="success"></i><i style="--v: 17%" data-quiet></i></span><b>31% resting</b></a>
         <div class="sd-statusbar-cell sd-statusbar-icons">
           <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" aria-label="3 wait on you"><span class="sd-statusbar-glyph" data-tone="pending"><svg class="sd-icon" data-icon="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M7 15.7L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 15.7Q17 17 15.7 17L8.3 17Q7 17 7 15.7Z" fill="currentColor" fill-opacity="0.16" stroke="none"/><path d="M7 17L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 17M4.5 17L19.5 17M10.5 17L10.5 18.36Q10.5 19.5 11.64 19.5L12.36 19.5Q13.5 19.5 13.5 18.36L13.5 17M12 4.5L12 6" vector-effect="non-scaling-stroke"/></svg></span></button>
           <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" aria-label="One batch failed"><span class="sd-statusbar-glyph" data-tone="warning" data-alert><svg class="sd-icon" data-icon="publish" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15L12 4M8 8L11.08 4.92Q12 4 12.92 4.92L16 8M4 14L4 18.7Q4 20 5.3 20L18.7 20Q20 20 20 18.7L20 14" vector-effect="non-scaling-stroke"/></svg></span></button>

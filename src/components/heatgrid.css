@@ -52,7 +52,7 @@
  * --tracks replaces the equal columns ("2fr 1fr 1fr"), --name-w and
  * --end-w size the first and last column, --unit sizes a square. A square
  * that is a button or a link is never under 22px (--unit-min), so with the
- * 2px gap every press area is 24px, on a touch screen too. data-beat on
+ * 2px gap every press area is at least 24px. Touch lanes use 44px. data-beat on
  * a square flashes it once (it just did something). A head, a row name or a
  * square can be a button; aria-expanded="true" marks the one that is open.
  * In a container narrower than 60rem the grid stacks: column heads become a
@@ -439,12 +439,22 @@
   }
   .sd-heatgrid-pool {
     display: grid;
-    grid-template-columns: repeat(var(--cols, 4), var(--unit));
+    --pool-cols: var(--cols, 4);
+    grid-template-columns: repeat(var(--pool-cols), var(--unit));
     gap: 2px;
   }
   @container (min-width: 100rem) {
     .sd-heatgrid-pool {
-      grid-template-columns: repeat(var(--cols-wide, var(--cols, 4)), var(--unit));
+      --pool-cols: var(--cols-wide, var(--cols, 4));
+    }
+  }
+  @media (pointer: coarse) {
+    .sd-heatgrid-lanes:has(:is(button, a).sd-heatgrid-unit) {
+      --unit-min: var(--sd-hit, 44px);
+    }
+    .sd-heatgrid:not([data-layout="strips"]) .sd-heatgrid-lanes:has(:is(button, a).sd-heatgrid-unit) .sd-heatgrid-pool {
+      inline-size: min(100cqi, calc(var(--pool-cols) * (var(--unit) + 2px) - 2px));
+      grid-template-columns: repeat(auto-fit, var(--unit));
     }
   }
   .sd-heatgrid-queue {
@@ -535,6 +545,22 @@
     grid-template-columns: auto auto;
     align-items: center;
     gap: 8px;
+  }
+
+  @container (max-width: 48rem) {
+    .sd-heatgrid[data-layout="strips"] :is(.sd-heatgrid-stage, .sd-heatgrid-lane, .sd-heatgrid-wait) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sd-heatgrid[data-layout="strips"] .sd-heatgrid-lane-name {
+      max-inline-size: 100%;
+    }
+    .sd-heatgrid[data-layout="strips"] .sd-heatgrid-set {
+      display: contents;
+    }
+    .sd-heatgrid[data-layout="strips"] .sd-heatgrid-lane-name > b {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 
   .sd-heatgrid-sets {

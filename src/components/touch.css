@@ -38,6 +38,9 @@
     ):not(:where(.sd-mark, .sd-gutter-marker, .sd-schedule-block, .sd-heatgrid-unit, .sd-sidebar-resize, .sd-resize-handle, .sd-skip, .sd-window-controls > button, [role="switch"])) {
       min-height: var(--sd-touch);
     }
+    :is(input, select, textarea).sd-control-sm {
+      font-size: var(--text-base);
+    }
     input[type="checkbox"][role="switch"] {
       --sw-pad: calc((var(--sd-hit) - 18px) / 2);
     }
@@ -154,6 +157,9 @@
       content: "";
       position: absolute;
       inset: calc((var(--sd-hit) - 1lh) / -2) -8px;
+    }
+    .sd-manuscript:has(.sd-gutter-marker) {
+      padding-inline: clamp(14px, 3vw, 32px);
     }
     .sd-gutter-marker {
       overflow: visible;

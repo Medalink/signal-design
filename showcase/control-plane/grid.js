@@ -130,8 +130,8 @@ function lane(p) {
   const out = [waiting ? `<span data-tone="warning">${waiting} waiting</span>` : "", doing(here, "failed") ? `<span data-tone="danger">${doing(here, "failed")} failed</span>` : "", idle ? `<span>${idle} idle</span>` : ""].filter(Boolean).join("");
   return `<div class="sd-heatgrid-lane" data-lane="${p.id}"${tone(t)}>
     ${p.href ? `<a ${attrs} href="${p.href}">${name}</a>` : `<button ${attrs} type="button"${expanded(p.opens)}>${name}</button>`}
-    <div class="sd-heatgrid-pool" data-sd-check-ignore="target" style="--cols: ${cols}; --cols-wide: ${wide}" role="group" aria-label="${esc(`${p.name}: ${f.used} of ${f.max} ${p.unit} in use`)}">${filled}${jobs.map(jobUnit).join("")}${`<i title="In use by other work"></i>`.repeat(held)}${`<i data-slot="free"></i>`.repeat(free)}${`<i data-slot="closed"></i>`.repeat(closed)}</div>
-    ${outside.length ? `<div class="sd-heatgrid-wait"><span>${out}</span><div class="sd-heatgrid-queue" data-sd-check-ignore="target">${sets(outside, unit)}</div></div>` : ""}
+    <div class="sd-heatgrid-pool" style="--cols: ${cols}; --cols-wide: ${wide}" role="group" aria-label="${esc(`${p.name}: ${f.used} of ${f.max} ${p.unit} in use`)}">${filled}${jobs.map(jobUnit).join("")}${`<i title="In use by other work"></i>`.repeat(held)}${`<i data-slot="free"></i>`.repeat(free)}${`<i data-slot="closed"></i>`.repeat(closed)}</div>
+    ${outside.length ? `<div class="sd-heatgrid-wait"><span>${out}</span><div class="sd-heatgrid-queue">${sets(outside, unit)}</div></div>` : ""}
   </div>`;
 }
 

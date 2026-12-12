@@ -78,9 +78,6 @@ export const chain = (own, ours) => (event) => {
   if (!event.defaultPrevented) ours(event);
 };
 
-/** True on phones, where the sidebar lives in a drawer. Read at event time, never during render. */
-export const onPhone = () => matchMedia("(max-width: 47.99rem)").matches;
-
 /** Show a manual popover. Showing one that is open already does nothing, and neither does a missing Popover API. */
 export const showManual = (node) => node?.showPopover?.();
 

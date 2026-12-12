@@ -118,15 +118,20 @@ document.getElementById("demo-uptime").innerHTML = Array.from({ length: 60 }, (_
     },
   };
   let current = "quarterly";
+  let pixelsPerRow = 0;
   const render = (key) => {
+    if (!el.clientWidth) return;
     const r = ranges[key];
+    const style = getComputedStyle(el);
+    const pitch = parseFloat(style.getPropertyValue("--px")) + parseFloat(style.getPropertyValue("--gap"));
+    const colsW = el.clientWidth - Y_AXIS_AND_GAP_PX;
+    const wide = Math.max(1, Math.floor((colsW / r.labels.length - SLOT_INSET_PX) / pitch));
+    if (key === current && wide === pixelsPerRow) return;
+    current = key;
+    pixelsPerRow = wide;
     el.style.setProperty("--rows", r.axisTopK / r.kPerPx);
     const ticks = [];
     for (let k = 0; k <= r.axisTopK; k += r.tick) ticks.push(k);
-    const pitch = parseFloat(getComputedStyle(el).getPropertyValue("--px"))
-      + parseFloat(getComputedStyle(el).getPropertyValue("--gap"));
-    const colsW = el.clientWidth - Y_AXIS_AND_GAP_PX;
-    const wide = Math.max(1, Math.floor((colsW / r.labels.length - SLOT_INSET_PX) / pitch));
     el.innerHTML = `
       <div class="sd-pixelbars-y" aria-hidden="true">${ticks.map((k) => `<span style="--at: ${k / r.kPerPx}">${k}k</span>`).join("")}</div>
       <div class="sd-pixelbars-cols">${r.labels.map((m, i) => `
@@ -161,14 +166,9 @@ document.getElementById("demo-uptime").innerHTML = Array.from({ length: 60 }, (_
     const btn = event.target.closest("[data-range]");
     if (!btn || btn.getAttribute("aria-pressed") === "true") return;
     for (const b of seg.querySelectorAll("[data-range]")) b.setAttribute("aria-pressed", String(b === btn));
-    current = btn.dataset.range;
-    render(current);
+    render(btn.dataset.range);
   });
-  let resizeTimer = 0;
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => render(current), 150);
-  });
+  new ResizeObserver(() => render(current)).observe(el);
   render(current);
 }
 

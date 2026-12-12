@@ -53,7 +53,7 @@ const LINE_PX = 16;
 const WHEEL_SPEED = 0.0018;
 const PINCH_WHEEL_SPEED = 0.01;
 const WORDS_PER_SECOND = 3.5;
-const NARROW = matchMedia("(max-width: 47.99rem)");
+const COMPACT = matchMedia("(max-width: 47.99rem), (pointer: coarse) and (max-height: 32rem)");
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
 
 const byId = new Map(ITEMS.map((n) => [n.id, n]));
@@ -345,7 +345,7 @@ function centerOn(id, zoom = Math.max(state.cam.k, 0.75)) {
 }
 
 function openingZoom() {
-  if (NARROW.matches) return 0.55;
+  if (COMPACT.matches) return 0.55;
   return clamp(Math.min(viewport.clientWidth / 1600, viewport.clientHeight / 1000));
 }
 

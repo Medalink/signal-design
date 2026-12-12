@@ -16,6 +16,14 @@
     border-spacing: 4px;
     table-layout: fixed;
   }
+  .sd-table-wrap > .sd-matrix {
+    table-layout: auto;
+  }
+  @media (max-width: 40rem) {
+    .sd-table-wrap > .sd-matrix :is(td, th) {
+      padding-inline: 4px;
+    }
+  }
   .sd-matrix th {
     padding: 6px 10px;
     color: var(--sd-fg-subtle);

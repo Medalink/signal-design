@@ -157,7 +157,10 @@ function palette() {
   const option = (p, hint = "", where = "") => `      <a role="option" href="./${p.file}" data-keywords="${inAttribute(`${where} | ${searchTerms(p)}`)}">${p.title}${hint && ` <span class="sd-menu-hint">${hint}</span>`}</a>`;
   const label = (text) => `    <div class="sd-menu-label" role="presentation">${text}</div>`;
   return `<dialog class="sd-command" id="nav-palette" aria-label="Go to a page" data-sd-palette>
-  <input type="search" placeholder="Go to a page" aria-label="Go to a page">
+  <div class="flex items-center gap-2">
+    <input class="min-w-0 flex-1" type="search" placeholder="Go to a page" aria-label="Go to a page">
+    <button class="sd-btn sd-btn-ghost sd-btn-sm doc-search-close" type="button" data-sd-close aria-label="Close search">Close</button>
+  </div>
   <div class="sd-menu" role="listbox" aria-label="Pages">
 ${option(HOME, "overview")}
 ${SECTIONS.flatMap((s) => s.groups.map((g) => [label(g.title), ...g.pages.map((p) => option(p, "", `${s.title} ${g.title}`))].join("\n"))).join("\n")}
@@ -229,10 +232,10 @@ ${inner}
 const docBullets = (items) => `    <ul class="doc-list">\n${items.map((t) => `      <li>${t}</li>`).join("\n")}\n    </ul>`;
 
 const docApi = (rows) => `    <div class="sd-table-wrap">
-      <table class="sd-table sd-table-compact">
+      <table class="sd-table sd-table-compact" data-stack>
         <thead><tr><th>Member</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
-${rows.map((r) => `          <tr><td><code>${r.name}</code></td><td>${r.type}</td><td>${r.def ?? "—"}</td><td>${r.desc}</td></tr>`).join("\n")}
+${rows.map((r) => `          <tr><td><code>${r.name}</code></td><td>${r.type}</td>${r.def == null ? "<td>—</td>" : `<td data-label="Default">${r.def}</td>`}<td>${r.desc}</td></tr>`).join("\n")}
         </tbody>
       </table>
     </div>`;
@@ -417,8 +420,15 @@ function libraryContent(page, body) {
             <a role="menuitem" href="https://github.com/Medalink/signal-design/blob/main/ai/components.json" target="_blank" rel="noreferrer">Open components.json</a>
           </div>
         </div>`
-    : `<button class="sd-btn sd-btn-sm" type="button" data-sd-copy="#doc-header-cmd">Copy install command</button>`;
+    : `<button class="sd-btn sd-btn-sm" type="button" data-sd-copy="#doc-header-cmd" aria-label="Copy install command"><span>Copy install<span class="max-sm:hidden"> command</span></span></button>`;
+  const group = catalogGroup(page);
   const title = `<div class="demo-title">
+      <nav class="doc-crumbs" aria-label="Breadcrumb">
+        <ol class="sd-breadcrumb">
+          <li class="max-md:flex"><a href="./${HOME.file}?group=${encodeURIComponent(group)}#home-components"><svg class="sd-phone-only rotate-90" aria-hidden="true"><use href="#i-chevron"/></svg>${group}</a></li>
+          <li class="sd-desktop-only"><span aria-current="page">${page.title}</span></li>
+        </ol>
+      </nav>
       <h1 id="${page.id}-h" class="doc-h1">${page.title}</h1>
       <code hidden id="doc-header-cmd">pnpm add github:Medalink/signal-design</code>${copy}
     </div>${intro ? `\n    <p class="doc-lead">${intro}</p>` : ""}`;
@@ -461,15 +471,8 @@ export function renderPage(page, html) {
     ? libraryContent(page, body)
     : body.replace("<!--@home-->", homeContent());
   const title = library ? `${page.title} · Signal design library` : "Signal design library";
-  const group = library && catalogGroup(page);
   const fill = {
     icons: ICONS,
-    crumbs: library
-      ? [
-          `<li class="max-md:flex"><a href="./${HOME.file}?group=${encodeURIComponent(group)}#home-components"><svg class="sd-phone-only rotate-90" aria-hidden="true"><use href="#i-chevron"/></svg>${group}</a></li>`,
-          `<li class="sd-desktop-only"><span aria-current="page">${page.title}</span></li>`,
-        ].join("\n          ")
-      : `<li><span aria-current="page">Overview</span></li>`,
     sidebar: docNav(page),
     release: releaseCard(),
     topbar: topbar({

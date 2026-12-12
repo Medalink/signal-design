@@ -213,7 +213,9 @@ function wireSidebar() {
       if (q && total) section.open = true;
     }
     empty.hidden = any;
+    nav.toggleAttribute("data-filtered", !!q);
     nav.scrollTop = 0;
+    nav.parentElement.scrollTop = 0;
   };
   filter.addEventListener("input", runFilter);
 
@@ -261,23 +263,24 @@ function wireSidebar() {
   // is open. A resize up to desktop closes it.
   const desktop = matchMedia("(min-width: 64rem)");
   const toggle = document.querySelector(".doc-topbar [data-doc-nav]");
+  const close = sidebar.querySelector(".doc-sidebar-close");
   const outside = document.querySelectorAll(".sd-skip, .doc-topbar, #main");
   const isOpen = () => document.body.dataset.docNav === "open";
-  const open = (on) => {
+  const open = (on, fromTouch = false) => {
     const restore = isOpen() && !desktop.matches;
     if (on) document.body.dataset.docNav = "open";
     else delete document.body.dataset.docNav;
     toggle.setAttribute("aria-expanded", String(on));
     sidebar.inert = !desktop.matches && !on;
     for (const element of outside) element.inert = on;
-    if (on) filter.focus({ preventScroll: true });
+    if (on) (fromTouch ? close : filter).focus({ preventScroll: true });
     else if (restore) toggle.focus({ preventScroll: true });
   };
   open(false);
-  document.addEventListener("click", (event) => {
-    if (event.target.closest("[data-doc-nav]")) open(!isOpen());
-    else if (event.target.closest("[data-doc-nav-close]")) open(false);
-  });
+  toggle.addEventListener("click", (event) => open(true, event.detail > 0 && matchMedia("(pointer: coarse)").matches));
+  for (const control of document.querySelectorAll("[data-doc-nav-close]")) {
+    control.addEventListener("click", () => open(false));
+  }
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && isOpen()) open(false);
   });

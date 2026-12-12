@@ -57,7 +57,7 @@ const aiSeg = (id, value) =>
 function rules() {
   const matrix = `<table class="sd-matrix"><thead><tr><td></td>${RULES.lanes.map((k) => `<th scope="col">${k}</th>`).join("")}</tr></thead>
     <tbody>${RULES.rows.map((r) => `<tr><th scope="row">${classed(r.cls)}</th>${r.cells.map((c) => `<td${tone(CELL_TONE[c])}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-  return `<div class="cp-repos-rules">${matrix}${facts([
+  return `<div class="cp-repos-rules"><div class="sd-table-wrap">${matrix}</div>${facts([
     ["Home", "heron, kestrel, wren and the two Embers"],
     ["Named by a repo", REPOS.filter((r) => r.names?.length).map((r) => `${repoName(r.id)} names ${esc(list(r.names))}`).join(". ") || "No repo names a service"],
     ["Outside services", esc(LANES.filter((l) => l.kind === "rented" || l.kind === "hosted").map((l) => l.name).join(", "))],

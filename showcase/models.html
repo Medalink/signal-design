@@ -23,7 +23,8 @@
     .models-vector { display: grid; grid-template-columns: calc(5rem * var(--deck-scale, 1)) minmax(0, 1fr); align-items: center; gap: var(--sd-space-item); }
     .models-net { grid-template-rows: minmax(0, 1fr) auto; min-block-size: 0; }
     .models-net > svg { block-size: 100%; max-block-size: none; }
-    .sd-deck .sd-meter-row { grid-template-columns: calc(10rem * var(--deck-scale, 1)) minmax(3rem, 1fr) minmax(3.25rem, auto); }
+    .sd-deck .sd-meter-row { grid-template-columns: min(47%, calc(10rem * var(--deck-scale, 1))) minmax(3rem, 1fr) minmax(3.25rem, auto); }
+    .sd-deck .sd-table[data-stack] th { white-space: normal; }
     .models-ring { --sd-arcs-size: calc(17rem * var(--deck-scale, 1)); }
     .models-ring-md { --sd-arcs-size: calc(7rem * var(--deck-scale, 1)); }
     .models-ring-sm { --sd-arcs-size: calc(4rem * var(--deck-scale, 1)); }
@@ -179,7 +180,7 @@
 
     <section class="sd-slide" id="inference" aria-labelledby="inference-h" tabindex="0">
       <h2 class="sd-display" id="inference-h">One step: predict the next token</h2>
-      <div class="grid gap-12 lg:grid-cols-2 items-center">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-2 items-center">
         <div class="grid gap-6">
           <p class="sd-token-strip text-2xl" id="step-strip" role="img"></p>
           <ul class="grid gap-3 sd-lead">
@@ -263,7 +264,7 @@
 
     <section class="sd-slide" id="window" aria-labelledby="window-h" tabindex="0">
       <h2 class="sd-display" id="window-h">What fills a context window</h2>
-      <div class="grid gap-12 lg:grid-cols-[auto_minmax(0,1fr)] items-center" data-chart-theme="spectrum">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-[auto_minmax(0,1fr)] items-center" data-chart-theme="spectrum">
         <div class="sd-waffle" id="window-waffle" style="--w: calc(22rem * var(--deck-scale, 1))" role="img" aria-label="A 200,000 token window as 100 squares of 2,000 tokens: 6 system prompt and tools, 3 project instructions, 24 files read, 32 tool output, 15 conversation, 20 free."></div>
         <div class="grid gap-6">
           <ul class="sd-key text-lg">

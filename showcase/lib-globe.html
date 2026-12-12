@@ -48,7 +48,7 @@
     <div class="demo-block" id="globe-routes">
       <h2 class="sd-label">Points and routes</h2>
       <p class="demo-usage">Twelve cities and fourteen routes, one of each route state. Click a city on the globe or in the list. Three cities carry a status tone: Cairo is degraded, San Francisco is down, Nairobi is healthy. Active routes carry a square pulse; a pending route is dashed; a cut one is dashed in the danger tone.</p>
-      <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
+      <div class="grid items-start gap-6 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
         <figure class="m-0">
           <canvas class="sd-globe" id="globe-routes-canvas" data-sd-globe data-sd-globe-view="25,10,1" aria-label="Network routes globe"></canvas>
           <figcaption class="sd-actions">

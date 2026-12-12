@@ -42,12 +42,12 @@ export default {
   responsive: [
     "A double click on an empty part of the title bar maximizes the window; clicks on buttons, links and inputs do not.",
     "On macOS the bar keeps room (78px) for the native traffic lights and hides the custom buttons.",
-    "In the shell, the sidebar moves into a drawer and the bars change below 48rem; <code>sd-desktop-only</code> and <code>sd-phone-only</code> split chrome at 768px.",
+    "Below 48rem the sidebar moves into a drawer. It closes when the window widens to 48rem. Use <code>sd-phone-only</code> and <code>sd-desktop-only</code> for controls that change at this width.",
   ],
   notes: [
     "Copy the whole frame from <code>showcase/chat.html</code> in the repo; the package does not ship <code>showcase/</code>.",
     "Tauri's window API is used when <code>window.__TAURI__</code> is present (<code>app.withGlobalTauri</code>); the title bar then tracks maximized state.",
-    "<code>shell.html</code> shows the full shell as a work queue.",
+    "<code>shell.html</code> shows the full shell in a container manager.",
   ],
   related: [
     "rail",

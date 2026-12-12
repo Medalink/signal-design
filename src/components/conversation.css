@@ -1440,6 +1440,21 @@
     padding: 5px 10px 5px 5px;
     background: var(--sd-card);
   }
+  .sd-message:has(> .sd-message-body > .sd-voice) {
+    container: voice-message / inline-size;
+  }
+  @container voice-message (max-width: 20rem) {
+    .sd-message-body:has(> .sd-voice) {
+      display: contents;
+    }
+    .sd-message-body > :not(.sd-voice) {
+      grid-column: 2;
+    }
+    .sd-message-body > .sd-voice {
+      grid-column: 1 / -1;
+      gap: 6px;
+    }
+  }
   .sd-voice-play {
     --btn-fg: var(--sd-on-primary);
     --btn-bg: var(--sd-primary);

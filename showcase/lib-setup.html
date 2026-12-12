@@ -48,7 +48,7 @@ const off = hotkeys({ j: next, k: prev, "shift+n": newest, "mod+k": search });
 setTheme("paper");                        // ink | graphite | paper | auto</code></pre>
       </div>
       <div class="sd-table-wrap">
-        <table class="sd-table">
+        <table class="sd-table" data-stack>
           <thead><tr><th>Attribute</th><th>Does</th></tr></thead>
           <tbody>
             <tr><td><code>data-sd-open="id"</code> · <code>data-sd-close</code></td><td>Opens a dialog as modal; closes the nearest dialog. Escape and a backdrop click close it unless <code>data-sd-static</code> (<code>data-sd-static="escape"</code> or <code>"backdrop"</code> switches off only that one).</td></tr>

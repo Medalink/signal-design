@@ -126,6 +126,17 @@
   .sd-rail-list::-webkit-scrollbar {
     display: none;
   }
+  @media (max-height: 32rem) {
+    .sd-shell > .sd-rail {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+    .sd-shell > .sd-rail .sd-rail-list {
+      flex: 1 0 auto;
+      overflow: visible;
+    }
+  }
   .sd-rail-sep {
     flex-shrink: 0;
     height: 1px;
@@ -144,6 +155,7 @@
   .sd-rail-item {
     position: relative;
     display: flex;
+    flex-shrink: 0;
     flex-direction: column;
     align-items: center;
     gap: 4px;
@@ -1305,7 +1317,7 @@
     .sd-shell-topbar {
       display: flex;
     }
-    .sd-rail,
+    .sd-shell .sd-rail,
     .sd-shell .sd-sidebar,
     .sd-shell-aside {
       display: none;
@@ -1372,6 +1384,28 @@
       display: none;
     }
   }
+  @media (max-width: 63.99rem) {
+    .sd-shell > .sd-rail {
+      --rail-inset: 3px;
+    }
+    .sd-shell > .sd-rail .sd-rail-item {
+      padding-inline: 0;
+    }
+  }
+  @media (max-width: 23.99rem) {
+    .sd-shell:where([data-drawer][data-has-sidebar]) {
+      --shell-rail: 5rem;
+    }
+    .sd-shell[data-drawer] .sd-sidebar-link {
+      gap: 6px;
+      padding-inline: 8px;
+      overflow-wrap: anywhere;
+    }
+    .sd-shell[data-drawer] .sd-sidebar-sub {
+      padding-inline-start: 2.5rem;
+    }
+  }
+
   /* data-phone-nav="bottom": on phones a shell with no sidebar keeps its rail
      as a tab bar under the page, in thumb reach, instead of behind the
      top bar's menu button. The rail's home link and separator drop out; its
@@ -1564,6 +1598,16 @@
   @container (max-width: 32rem) {
     .sd-titlebar-metric {
       display: none;
+    }
+  }
+  @container (max-width: 24rem) {
+    .sd-titlebar:not([data-platform="mac"]):has(.sd-window-controls) > .sd-titlebar-brand {
+      display: none;
+    }
+    .sd-titlebar-end:has(.sd-window-controls) {
+      grid-column: 1 / -1;
+      justify-self: end;
+      width: max-content;
     }
   }
   .sd-titlebar-metric b {

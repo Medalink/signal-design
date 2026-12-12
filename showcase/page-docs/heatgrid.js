@@ -10,7 +10,7 @@ export default {
     "Stages and jobs with edges between them: a flow shows the order (see Flow).",
     "A handful of machines with their readings: host tiles carry text (see Hosts and breakouts).",
   ],
-  usage: "&lt;figure class=\"sd-heatgrid\" data-chart-theme=\"spectrum\" aria-labelledby=\"hg-h\"&gt;\n  &lt;div class=\"sd-heatgrid-head\"&gt;&lt;span class=\"sd-label sd-label-strong\" id=\"hg-h\"&gt;Where every agent is now&lt;/span&gt;&lt;/div&gt;\n  &lt;div class=\"sd-heatgrid-lanes\" style=\"--fit: 3; --fit-gaps: 24px\"&gt;\n    &lt;div class=\"sd-heatgrid-stage\" role=\"group\" aria-label=\"Owned\"&gt;&lt;span&gt;Owned&lt;/span&gt;&lt;div&gt;\n      &lt;div class=\"sd-heatgrid-lane\"&gt;\n        &lt;button class=\"sd-heatgrid-lane-name\" type=\"button\"&gt;&lt;b&gt;heron&lt;/b&gt;&lt;span class=\"sd-heatgrid-load\"&gt;&lt;b&gt;2&lt;/b&gt; / 3&lt;/span&gt;&lt;/button&gt;\n        &lt;div class=\"sd-heatgrid-pool\" data-sd-check-ignore=\"target\" style=\"--cols: 3\" role=\"group\" aria-label=\"heron: 2 of 3 slots in use\"&gt;\n          &lt;button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 0.8\" aria-label=\"a14: clippy, 4 min\"&gt;&lt;/button&gt;\n          &lt;i&gt;&lt;/i&gt;\n          &lt;i data-slot=\"free\"&gt;&lt;/i&gt;\n        &lt;/div&gt;\n      &lt;/div&gt;\n    &lt;/div&gt;&lt;/div&gt;\n  &lt;/div&gt;\n&lt;/figure&gt;",
+  usage: "&lt;figure class=\"sd-heatgrid\" data-chart-theme=\"spectrum\" aria-labelledby=\"hg-h\"&gt;\n  &lt;div class=\"sd-heatgrid-head\"&gt;&lt;span class=\"sd-label sd-label-strong\" id=\"hg-h\"&gt;Where every agent is now&lt;/span&gt;&lt;/div&gt;\n  &lt;div class=\"sd-heatgrid-lanes\" style=\"--fit: 3; --fit-gaps: 24px\"&gt;\n    &lt;div class=\"sd-heatgrid-stage\" role=\"group\" aria-label=\"Owned\"&gt;&lt;span&gt;Owned&lt;/span&gt;&lt;div&gt;\n      &lt;div class=\"sd-heatgrid-lane\"&gt;\n        &lt;button class=\"sd-heatgrid-lane-name\" type=\"button\"&gt;&lt;b&gt;heron&lt;/b&gt;&lt;span class=\"sd-heatgrid-load\"&gt;&lt;b&gt;2&lt;/b&gt; / 3&lt;/span&gt;&lt;/button&gt;\n        &lt;div class=\"sd-heatgrid-pool\" style=\"--cols: 3\" role=\"group\" aria-label=\"heron: 2 of 3 slots in use\"&gt;\n          &lt;button class=\"sd-heatgrid-unit\" type=\"button\" data-status=\"running\" style=\"--v: 0.8\" aria-label=\"a14: clippy, 4 min\"&gt;&lt;/button&gt;\n          &lt;i&gt;&lt;/i&gt;\n          &lt;i data-slot=\"free\"&gt;&lt;/i&gt;\n        &lt;/div&gt;\n      &lt;/div&gt;\n    &lt;/div&gt;&lt;/div&gt;\n  &lt;/div&gt;\n&lt;/figure&gt;",
   api: [
     { name: "sd-heatgrid", type: "class", desc: "The figure. CSS only; it is its own size container." },
     { name: "sd-heatgrid-head, sd-heatgrid-key", type: "class", desc: "A title row and a key whose spans take <code>data-status</code> and hold sample squares in <code>i</code>." },
@@ -36,8 +36,7 @@ export default {
     "A square carries no text: give each one an <code>aria-label</code> that says what it is and what it is doing.",
     "Name each pool with <code>role=\"group\"</code> and an <code>aria-label</code> that states load and limit in words.",
     "Status is color and shape together: waiting and queued squares are hollow, free slots are outlined and closed slots are hatched.",
-    "A square that is a button is never under 22px, and with the 2px gap every press area is 24px. It keeps that size on a touch screen, because its size is the data: give every item a second way in, such as its group in the list.",
-    "Put <code>data-sd-check-ignore=\"target\"</code> on a pool or queue of button squares, so <code>signal-design check</code> does not ask a square for 44px on a phone.",
+    "Interactive squares in lanes use a 44px touch target. With a mouse the 22px square and its gap give a 24px target. Give each item a second way in, such as its group in the list.",
     "<code>sd-heatgrid-sets</code> is a group of buttons: give it <code>role=\"group\"</code> and an <code>aria-label</code>.",
   ],
   motion: [
@@ -45,7 +44,7 @@ export default {
     "prefers-reduced-motion stops the flash of <code>data-beat</code>.",
   ],
   responsive: [
-    "With <code>--fit</code> the squares grow with the container, up to 44px, and the lanes fill one line when they fit. A square is never under 16px, or 22px when it is a button, and lanes that do not fit wrap.",
+    "With <code>--fit</code> the squares grow with the container, up to 44px, and the lanes fill one line when they fit. A square is never under 16px, or 22px for a button with a mouse. Touch controls use 44px. Lanes and pools wrap when space runs out.",
     "Under 60rem the lanes wrap and the rows by columns layout stacks into a list: each row lists only its filled cells, with <code>data-label</code> as the column name.",
   ],
   notes: [

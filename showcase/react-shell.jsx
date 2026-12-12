@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { mountBar } from "./viewport.js";
-import { cycleTheme, hotkeys } from "../src/js/index.js";
+import { cycleTheme, hotkeys, initKeyboard } from "../src/js/index.js";
 import {
   AppShell,
   Avatar,
@@ -47,6 +47,7 @@ import {
 } from "../src/react/index.js";
 
 mountBar();
+initKeyboard();
 hotkeys({ "shift+t": cycleTheme });
 
 const icons = {
@@ -182,7 +183,7 @@ function Shell() {
       </Sidebar>
 
       <ShellMain id="main" tabIndex={-1}>
-        <ShellHeader>
+        <ShellHeader className="@container">
           <div className="sd-shell-crumbs">
             <ShellToggle target="sidebar" className="sd-btn sd-btn-icon sd-btn-sm sd-shell-pin">
               <Icon name="collapse" />
@@ -210,7 +211,7 @@ function Shell() {
             </Menu>
             <ShellToggle target="aside" className="sd-btn sd-btn-sm" aria-controls="detail-panel" aria-label="Details">
               <Icon name="panel" />
-              <span className="sd-desktop-only">Details</span>
+              <span className="sd-desktop-only @max-[27rem]:hidden">Details</span>
             </ShellToggle>
           </div>
         </ShellHeader>

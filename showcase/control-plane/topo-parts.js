@@ -94,7 +94,7 @@ export const panelHtml = ({ title, sub, body, t, clear }) => `<section class="sd
     <div class="sd-topo-panel-head"><h2 class="sd-label sd-label-strong" id="sd-topo-pick-h">${esc(title)}</h2>${clear ? `<button class="sd-btn sd-btn-ghost sd-btn-sm" type="button" data-pick="${esc(clear)}">${ic("close")}Clear</button>` : ""}</div>
     ${sub ? `<p class="sd-topo-panel-sub">${esc(sub)}</p>` : ""}${body}
   </section>`;
-export const lensSeg = (lenses, lens) => `<div class="sd-seg sd-seg-inline" role="group" aria-label="Lens">${lenses.map(([id, label, tip]) => `<button type="button" data-lens-set="${id}" aria-pressed="${lens === id}" data-sd-tip="${esc(tip)}" data-sd-tip-side="bottom">${label}</button>`).join("")}</div>`;
+export const lensSeg = (lenses, lens) => `<div class="sd-seg sd-seg-inline sd-seg-wrap max-w-full max-sm:[&>button]:px-2" role="group" aria-label="Lens">${lenses.map(([id, label, tip]) => `<button type="button" data-lens-set="${id}" aria-pressed="${lens === id}" data-sd-tip="${esc(tip)}" data-sd-tip-side="bottom">${label}</button>`).join("")}</div>`;
 
 /**
  * The wiring every board shares: a press on a lens button or on anything with data-pick tells the view, which

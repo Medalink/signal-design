@@ -211,6 +211,19 @@
     background: var(--sd-overlay);
     box-shadow: var(--sd-shadow-4);
   }
+  .sd-command[open]:has(> [role="listbox"]) {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(var(--sd-view-height, 100dvh) - 16px);
+    bottom: calc(100dvh - var(--sd-view-height, 100dvh));
+  }
+  .sd-command > [role="listbox"] {
+    min-height: 0;
+    overscroll-behavior: contain;
+  }
+  .sd-command > :not([role="listbox"]) {
+    flex: none;
+  }
   .sd-command-head {
     margin-block-end: 12px;
     overflow: hidden;

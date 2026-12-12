@@ -15,33 +15,30 @@
 
 <div class="doc-body">
   <aside class="doc-sidebar" id="doc-sidebar" aria-label="Library navigation">
-    <button class="sd-btn sd-btn-ghost sd-btn-icon doc-sidebar-close" data-doc-nav aria-label="Close navigation"><svg><use href="#i-close"/></svg></button>
     <div class="doc-search-row">
       <label class="doc-search">
         <svg aria-hidden="true"><use href="#i-search"/></svg>
         <span class="sd-field-label">Filter</span>
         <input id="doc-filter" type="search" placeholder="Page or class" autocomplete="off">
       </label>
+      <button class="sd-btn sd-btn-ghost sd-btn-icon doc-sidebar-close" data-doc-nav-close aria-label="Close navigation"><svg><use href="#i-close"/></svg></button>
     </div>
-    <div class="sd-seg doc-tiers" role="radiogroup" aria-label="Show">
-      <button type="button" role="radio" aria-checked="true" data-tier="all">All</button>
-      <button type="button" role="radio" aria-checked="false" data-tier="components">Components</button>
-      <button type="button" role="radio" aria-checked="false" data-tier="examples">Examples</button>
-    </div>
-    <nav class="doc-nav" id="doc-nav" aria-label="Library pages">
+    <div class="doc-pages">
+      <div class="sd-seg doc-tiers" role="radiogroup" aria-label="Show">
+        <button type="button" role="radio" aria-checked="true" data-tier="all">All</button>
+        <button type="button" role="radio" aria-checked="false" data-tier="components">Components</button>
+        <button type="button" role="radio" aria-checked="false" data-tier="examples">Examples</button>
+      </div>
+      <nav class="doc-nav" id="doc-nav" aria-label="Library pages">
 {{sidebar}}
-    </nav>
-    {{release}}
+      </nav>
+      {{release}}
+    </div>
   </aside>
 
   <main class="doc-main" id="main" tabindex="-1">
     <div class="doc-grid">
       <article class="doc-article">
-        <nav class="doc-crumbs" aria-label="Breadcrumb">
-          <ol class="sd-breadcrumb">
-          {{crumbs}}
-          </ol>
-        </nav>
 {{content}}
       </article>
 {{aside}}

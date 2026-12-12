@@ -372,6 +372,7 @@ is a link home, or a `<div>` that holds the rail's first `sd-rail-tile`.
 On phones the top bar can end with `sd-shell-topbar-end` (a status or actions,
 after `sd-shell-topbar-label`). Mark the header's `sd-shell-header-end`
 `sd-desktop-only` and the header drops out on phones, with its gap.
+On short screens the whole rail scrolls so the tools leave room for the links.
 
 For a shell with no sidebar, `data-phone-nav="bottom"` on `sd-shell` keeps the
 rail on phones as a tab bar under the page, in thumb reach, and hides the top
@@ -382,7 +383,7 @@ bar's menu button.
 | `data-sd-shell="sidebar"` | Pin or collapse the sidebar; the choice is remembered. |
 | `data-sd-section="name"` on a rail item | Shows that section's sidebar panel. With the sidebar collapsed it peeks over the page; Escape or a click outside closes it. |
 | `data-sd-shell="aside"` | Opens or closes the right panel. |
-| `data-sd-shell="drawer"` | Opens the phone drawer and makes the page inert behind it. |
+| `data-sd-shell="drawer"` | Opens the phone drawer and makes the page inert behind it. At 48rem and wider the drawer closes and the page becomes interactive again. |
 | `data-sd-shell="resize"` on a `.sd-sidebar-resize` | Drag, arrow keys (16px, Shift 64px), Home and End resize the sidebar between `aria-valuemin` and `aria-valuemax`; Escape cancels a drag. The width is remembered per sidebar `id`. |
 
 The page sits inset in two lighter boxes (`--sd-container`), a header bar and
@@ -1763,6 +1764,8 @@ What they take over from `init()`:
 - **AppShell** renders `data-sidebar`, `data-aside`, `data-drawer` and
   `data-peek`, makes the page `inert` behind the drawer, closes the peek, the
   drawer and a floating right panel on Escape, and moves focus into the drawer.
+  When the window widens past the phone layout, it closes the drawer. If you
+  control `drawer`, update it in `onDrawerChange`.
 
 What stays yours: remembering the sidebar choice (`sidebar` is a plain prop, so
 use your own storage), collapsing the sidebar on tablets, resizing it (the

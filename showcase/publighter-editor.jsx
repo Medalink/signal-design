@@ -344,8 +344,8 @@ function DocumentHeader({ work, scene, tree, onSelectScene, onUpdateCheck, onOpe
   return (
     <header className="flex min-h-12 shrink-0 items-center gap-3 bg-tone-1 px-3 py-2 shadow-(--sd-edge-below)" data-landmark="document-app-bar">
       {leading}
-      <nav aria-label="Document location" className="flex min-w-0 flex-1 items-center gap-1">
-        <span className="sd-badge me-1 shrink-0 font-data tabular-nums text-3xs">
+      <nav aria-label="Document location" className="@container flex min-w-0 flex-1 items-center gap-1">
+        <span className="sd-badge me-1 shrink-0 font-data tabular-nums text-3xs @max-[10rem]:hidden">
           {sceneMonogram(scene)}
         </span>
         {levels.length > 0 ? (
@@ -353,9 +353,9 @@ function DocumentHeader({ work, scene, tree, onSelectScene, onUpdateCheck, onOpe
             const isLeaf = level.kind === "scene";
             const crumbTone = toneOf(colorMap[level.role]);
             return (
-              <span key={level.id} className={`inline-flex min-w-0 items-center gap-1 ${isLeaf ? "min-w-0 shrink" : "hidden shrink-0 md:inline-flex"}`}>
+              <span key={level.id} className={`min-w-0 items-center gap-1 ${isLeaf ? "inline-flex" : "hidden shrink-0 @xs:inline-flex"}`}>
                 {index > 0 && (
-                  <span aria-hidden="true" className={`text-fg-faint ${isLeaf ? "hidden md:inline" : ""}`}>
+                  <span aria-hidden="true" className={`text-fg-faint ${isLeaf ? "hidden @xs:inline" : ""}`}>
                     /
                   </span>
                 )}
@@ -394,7 +394,7 @@ function DocumentHeader({ work, scene, tree, onSelectScene, onUpdateCheck, onOpe
           })
         ) : (
           <>
-            <div className="hidden min-w-0 shrink items-center gap-2 md:flex">
+            <div className="hidden min-w-0 shrink items-center gap-2 @xs:flex">
               {fallbackCrumbs.map((part, index) => (
                 <span key={`${part}-${index}`} className="inline-flex min-w-0 items-center gap-2">
                   {index > 0 && (
@@ -620,11 +620,11 @@ function StatusBar({ work, scene, tree, words, manuscriptWords, goal, onOpenAi }
   const remaining = Math.max(0, goal - manuscriptWords);
   const readMins = Math.max(1, Math.round(words / 220));
   const sessionPoints = [180, 420, 310, 690, 540, 820, words];
-  const cell = "flex h-full min-w-0 items-center gap-2.5 bg-tone-1 px-3";
+  const cell = "h-full shrink-0 items-center gap-2.5 bg-tone-1 px-3";
 
   return (
     <footer
-      className="flex h-[3.25rem] shrink-0 items-stretch gap-1 bg-tone-0 p-1 text-2xs text-fg-muted shadow-(--sd-edge-above) tabular-nums"
+      className="@container flex h-[3.25rem] shrink-0 items-stretch gap-1 overflow-x-auto bg-tone-0 p-1 text-2xs text-fg-muted shadow-(--sd-edge-above) tabular-nums"
       aria-label="Editor status"
       data-landmark="status-bar"
     >
@@ -650,7 +650,7 @@ function StatusBar({ work, scene, tree, words, manuscriptWords, goal, onOpenAi }
           </PreviewCard>
         }
       >
-        <div tabIndex={0} className={cell}>
+        <div tabIndex={0} className={`${cell} flex @max-[28rem]:[&>svg]:hidden`}>
           <Sparkline points={sessionPoints} tone={outlineTone ?? "accent"} />
           <span className="font-medium text-fg">{format(words)}w</span>
         </div>
@@ -698,7 +698,7 @@ function StatusBar({ work, scene, tree, words, manuscriptWords, goal, onOpenAi }
             </PreviewCard>
           }
         >
-          <div tabIndex={0} className={`${cell} hidden min-[48rem]:flex`}>
+          <div tabIndex={0} className={`${cell} hidden @3xl:flex`}>
             <span className="flex h-5 items-end gap-[2px] border-b border-line-strong pb-[2px]" aria-hidden="true">
               {chapters.map((item) => {
                 const height = Math.max(18, Math.round((item.words / maxChapterWords) * 100));
@@ -768,7 +768,7 @@ function StatusBar({ work, scene, tree, words, manuscriptWords, goal, onOpenAi }
           aria-valuemin={0}
           aria-valuemax={goal}
           aria-valuenow={manuscriptWords}
-          className={`${cell} hidden flex-1 sm:flex`}
+          className={`${cell} hidden flex-1 @xl:flex`}
         >
           <span className="flex h-1.5 min-w-12 flex-1 overflow-hidden bg-tone-2">
             {stats.done.words > 0 && (
@@ -785,7 +785,7 @@ function StatusBar({ work, scene, tree, words, manuscriptWords, goal, onOpenAi }
         </div>
       </HoverCard>
 
-      <div className={`${cell} ms-auto gap-0.5 px-1.5`}>
+      <div className="ms-auto flex h-full shrink-0 items-center gap-0.5 bg-tone-1 px-1.5">
         {work.mode === "suggesting" && (
           <StatusIcon
             label="Suggesting mode"

@@ -16,10 +16,9 @@
  * Fires "sd:shell" on the shell with detail { sidebar, aside, drawer, section, width }.
  */
 import { getLabel } from "./labels.js";
-import { watchStructure } from "./shell-structure.js";
+import { CURRENT_DRAWER_ITEM, PHONE, watchStructure } from "./shell-structure.js";
 
 const KEY = "sd-shell-sidebar";
-const phone = () => matchMedia("(max-width: 47.99rem)").matches;
 // Tablets keep the rail and content; the sidebar peeks in when a section is picked.
 const TABLET = "(min-width: 48rem) and (max-width: 63.99rem)";
 // Below 75rem the right panel floats over the content.
@@ -87,7 +86,7 @@ export function setDrawer(shell, open) {
     shell.dataset.drawer = "";
   } else delete shell.dataset.drawer;
   sync(shell);
-  if (open) shell.querySelector('.sd-rail-item[aria-current]:not([aria-current="false"])')?.focus();
+  if (open) shell.querySelector(CURRENT_DRAWER_ITEM)?.focus();
   else {
     const opener = drawerOpeners.get(shell);
     drawerOpeners.delete(shell);
@@ -250,7 +249,7 @@ export function selectSection(shell, name) {
   for (const panel of shell.querySelectorAll(".sd-sidebar-panel")) {
     panel.hidden = panel.dataset.section !== name;
   }
-  if (shell.dataset.sidebar === "collapsed" && !phone()) shell.dataset.peek = "";
+  if (shell.dataset.sidebar === "collapsed" && !matchMedia(PHONE).matches) shell.dataset.peek = "";
   emit(shell);
 }
 
@@ -263,7 +262,7 @@ export function onShellClick(event) {
     const what = control.dataset.sdShell;
     if (what === "sidebar") {
       // On phones the sidebar lives in the drawer; its collapse button closes the drawer.
-      if (phone()) setDrawer(shell, false);
+      if (matchMedia(PHONE).matches) setDrawer(shell, false);
       else setSidebar(shell, shell.dataset.sidebar === "collapsed" ? "pinned" : "collapsed");
     } else if (what === "aside") setAside(shell, shell.dataset.aside !== "open");
     else if (what === "drawer") setDrawer(shell, !("drawer" in shell.dataset));
@@ -356,6 +355,13 @@ export function initShell(root = document) {
     sync(shell);
   }
   if (!tabletWatch) {
+    matchMedia(PHONE).addEventListener("change", ({ matches }) => {
+      if (matches) {
+        for (const shell of document.querySelectorAll(".sd-shell[data-peek]")) delete shell.dataset.peek;
+      } else {
+        for (const shell of document.querySelectorAll(".sd-shell[data-drawer]")) setDrawer(shell, false);
+      }
+    });
     tabletWatch = matchMedia(TABLET);
     tabletWatch.addEventListener("change", (e) => {
       for (const shell of document.querySelectorAll(".sd-shell")) {

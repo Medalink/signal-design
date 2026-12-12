@@ -12,14 +12,14 @@
       </div>
       <div class="sd-expand" id="owned-details"><div><p class="sd-note">Shown because the page set <code>data-open</code> on this panel and <code>aria-expanded="true"</code> on its button.</p></div></div>
       <div class="sd-table-wrap">
-        <table class="sd-table">
+        <table class="sd-table" data-stack>
           <thead><tr><th>Piece</th><th>Render</th><th>Leave out</th></tr></thead>
           <tbody>
-            <tr><td><code>sd-seg</code></td><td><code>aria-pressed</code></td><td><code>data-sd-seg</code></td></tr>
-            <tr><td><code>sd-expand</code></td><td><code>data-open</code>, <code>aria-expanded</code></td><td><code>data-sd-toggle</code></td></tr>
-            <tr><td><code>sd-reactions</code></td><td><code>aria-pressed</code>, the count</td><td><code>data-sd-reaction</code></td></tr>
-            <tr><td><code>sd-shell</code></td><td><code>data-sidebar</code>, <code>data-aside</code>, <code>data-drawer</code>, <code>--shell-sidebar</code></td><td><code>data-sd-shell</code>, <code>data-sd-section</code></td></tr>
-            <tr><td><code>dialog.sd-dialog</code></td><td><code>showModal()</code>, <code>close()</code></td><td><code>data-sd-open</code>, <code>data-sd-close</code></td></tr>
+            <tr><td><code>sd-seg</code></td><td data-label="Render"><span><code>aria-pressed</code></span></td><td data-label="Leave out"><span><code>data-sd-seg</code></span></td></tr>
+            <tr><td><code>sd-expand</code></td><td data-label="Render"><span><code>data-open</code>, <code>aria-expanded</code></span></td><td data-label="Leave out"><span><code>data-sd-toggle</code></span></td></tr>
+            <tr><td><code>sd-reactions</code></td><td data-label="Render"><span><code>aria-pressed</code>, the count</span></td><td data-label="Leave out"><span><code>data-sd-reaction</code></span></td></tr>
+            <tr><td><code>sd-shell</code></td><td data-label="Render"><span><code>data-sidebar</code>, <code>data-aside</code>, <code>data-drawer</code>, <code>--shell-sidebar</code></span></td><td data-label="Leave out"><span><code>data-sd-shell</code>, <code>data-sd-section</code></span></td></tr>
+            <tr><td><code>dialog.sd-dialog</code></td><td data-label="Render"><span><code>showModal()</code>, <code>close()</code></span></td><td data-label="Leave out"><span><code>data-sd-open</code>, <code>data-sd-close</code></span></td></tr>
           </tbody>
         </table>
       </div>

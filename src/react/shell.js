@@ -7,8 +7,8 @@
  * that needs init(). Layout and breakpoints stay in the CSS.
  */
 import { createContext, createElement as h, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { chain, cx, mergeRefs, onPhone, useControllable, useIsomorphicLayoutEffect } from "./util.js";
-import { watchStructure } from "../js/shell-structure.js";
+import { chain, cx, mergeRefs, useControllable, useIsomorphicLayoutEffect } from "./util.js";
+import { CURRENT_DRAWER_ITEM, PHONE, watchStructure } from "../js/shell-structure.js";
 
 const ShellContext = createContext(null);
 
@@ -58,14 +58,14 @@ export function AppShell({
   const toggleSidebar = useCallback(() => {
     setPeek(false);
     // On phones the sidebar lives in the drawer, so its collapse button closes the drawer.
-    if (onPhone()) setDrawer(false);
+    if (matchMedia(PHONE).matches) setDrawer(false);
     else setSidebar(collapsed ? "pinned" : "collapsed");
   }, [collapsed, setDrawer, setSidebar]);
 
   const selectSection = useCallback(
     (name) => {
       setSection(name);
-      if (collapsed && !onPhone()) setPeek(true);
+      if (collapsed && !matchMedia(PHONE).matches) setPeek(true);
     },
     [collapsed, setSection],
   );
@@ -82,6 +82,17 @@ export function AppShell({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [closable, closeOverlays]);
 
+  useEffect(() => {
+    if (!drawerOpen && !peek) return;
+    const phone = matchMedia(PHONE);
+    const onChange = () => {
+      if (phone.matches) setPeek(false);
+      else setDrawer(false);
+    };
+    phone.addEventListener("change", onChange);
+    return () => phone.removeEventListener("change", onChange);
+  }, [drawerOpen, peek, setDrawer]);
+
   const drawerOpener = useRef(null);
   useIsomorphicLayoutEffect(() => {
     if (!root.current) return;
@@ -92,7 +103,7 @@ export function AppShell({
       const opener = document.activeElement;
       // A strict-mode second run sees focus already moved into the drawer; that is not an opener.
       drawerOpener.current = opener === document.body || opener?.closest(".sd-rail, .sd-sidebar") ? null : opener;
-      root.current.querySelector('.sd-rail-item[aria-current]:not([aria-current="false"])')?.focus();
+      root.current.querySelector(CURRENT_DRAWER_ITEM)?.focus();
       return;
     }
     const opener = drawerOpener.current;
