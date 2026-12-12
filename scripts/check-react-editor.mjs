@@ -281,7 +281,8 @@ export async function checkReactEditor(page, base) {
   await people.fill("proof");
   expect((await optionsOf(people)).join() === "Wren Calloway", "typing filters on keywords too");
   await people.fill("zzz");
-  expect((await optionsOf(people)).length === 0 && await choices.locator("[role=listbox]:not([hidden])", { hasText: "No matches" }).count() === 1, "a list with no match says so");
+  const noMatches = choices.getByRole("option", { name: "No matches", exact: true, disabled: true });
+  expect((await optionsOf(people)).join() === "No matches" && await noMatches.count() === 1, "a list with no match shows one disabled message");
   await people.evaluate((el) => {
     window.__submits = 0;
     const form = document.body.appendChild(document.createElement("form"));
@@ -406,7 +407,12 @@ export async function checkReactEditor(page, base) {
   expect(await radios.locator("input:disabled").count() === 1 && await pickers.locator("input[value=docx]").isChecked() === false, "a disabled radio stays unchecked");
 
   const segments = pickers.getByRole("radiogroup", { name: "Stage" });
-  expect(await segments.evaluate((el) => el.classList.contains("sd-seg")) && await checkedLabel(segments) === "Draft" && await segments.locator("label").first().evaluate((el) => getComputedStyle(el).boxShadow !== "none"), "a segmented control marks its current segment");
+  const marked = await segments.evaluate((el) => {
+    const selected = el.querySelector("label:has(:checked)");
+    const other = el.querySelector("label:has(input:not(:checked))");
+    return el.classList.contains("sd-seg") && getComputedStyle(selected).backgroundColor !== getComputedStyle(other).backgroundColor;
+  });
+  expect(marked && await checkedLabel(segments) === "Draft", "a segmented control marks its current segment with a distinct fill");
   await pickers.locator("input[value=epub]").focus();
   await page.keyboard.press("Tab");
   expect(await inside(segments) && (await focusedLabel()) === "Draft", `Tab goes from the radio group to the checked segment, got ${await focusedLabel()}`);

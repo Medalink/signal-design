@@ -419,11 +419,9 @@ function libraryContent(page, body) {
         </div>`
     : `<button class="sd-btn sd-btn-sm" type="button" data-sd-copy="#doc-header-cmd">Copy install command</button>`;
   const title = `<div class="demo-title">
-      <div class="doc-header-row">
-        <h1 id="${page.id}-h" class="doc-h1">${page.title}</h1>
-        <code hidden id="doc-header-cmd">pnpm add github:Medalink/signal-design</code>${copy}
-      </div>${intro ? `\n      <p class="doc-lead">${intro}</p>` : ""}
-    </div>`;
+      <h1 id="${page.id}-h" class="doc-h1">${page.title}</h1>
+      <code hidden id="doc-header-cmd">pnpm add github:Medalink/signal-design</code>${copy}
+    </div>${intro ? `\n    <p class="doc-lead">${intro}</p>` : ""}`;
   let header;
   let blocks = body;
   if (blocks.startsWith('<header class="demo-intro">')) {
@@ -468,8 +466,8 @@ export function renderPage(page, html) {
     icons: ICONS,
     crumbs: library
       ? [
-          `<li><a href="./${HOME.file}?group=${encodeURIComponent(group)}#home-components">${group}</a></li>`,
-          `<li><span aria-current="page">${page.title}</span></li>`,
+          `<li class="max-md:flex"><a href="./${HOME.file}?group=${encodeURIComponent(group)}#home-components"><svg class="sd-phone-only rotate-90" aria-hidden="true"><use href="#i-chevron"/></svg>${group}</a></li>`,
+          `<li class="sd-desktop-only"><span aria-current="page">${page.title}</span></li>`,
         ].join("\n          ")
       : `<li><span aria-current="page">Overview</span></li>`,
     sidebar: docNav(page),

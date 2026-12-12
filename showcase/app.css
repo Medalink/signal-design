@@ -570,13 +570,6 @@
     font-size: var(--text-md);
     line-height: 1.55;
   }
-  .doc-header-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
   .doc-icon-btn {
     flex: none;
     width: 30px;
@@ -749,9 +742,6 @@
     .settings-panel .sd-btn {
       min-height: var(--sd-touch);
     }
-    .doc-crumbs {
-      display: none;
-    }
     .doc-body {
       padding-inline-start: 0;
     }
@@ -785,11 +775,14 @@
   }
   .demo-intro {
     display: grid;
-    gap: 20px;
+    gap: var(--sd-space-item);
     margin-block-end: 16px;
   }
   .demo-title {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: var(--sd-space-item);
     min-width: 0;
   }
@@ -2139,6 +2132,9 @@
   }
   .demo-block > * {
     min-width: 0;
+  }
+  #demo-mentions {
+    inset-block: calc(100% + 6px) auto;
   }
   .demo-predict-field {
     display: grid;

@@ -8,7 +8,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { ICONS, scriptOf } from "../showcase/layout-plugin.js";
 import { MOVED } from "../showcase/moved.js";
-import { ALL, EXAMPLES, LIBRARY, SECTIONS, keyOf } from "../showcase/pages.js";
+import { ALL, EXAMPLES, LIBRARY, SECTIONS, catalogGroup, keyOf } from "../showcase/pages.js";
 import { gotoSettled, settle, track } from "./settle.mjs";
 
 const showcase = new URL("../showcase/", import.meta.url);
@@ -55,10 +55,8 @@ export async function checkShowcasePages(page, where, fail, library) {
     main: document.getElementById("main")?.getAttribute("tabindex"),
     chart: performance.getEntriesByType("resource").some((e) => /\/charts\/|chart[._]+js/.test(e.name)),
   }));
-  const { section } = library;
   if (chrome.sidebar.join() !== `./${library.file}`) fail(where, `sidebar marks ${JSON.stringify(chrome.sidebar)} as current, want ./${library.file}`);
-  // The article breadcrumb names the section and the page, like uiarc's "Components › Button".
-  const crumbs = `${section.title} / ${library.title}`;
+  const crumbs = `${catalogGroup(library)} / ${library.title}`;
   if (chrome.crumbs.join(" / ") !== crumbs) fail(where, `crumbs read ${chrome.crumbs.join(" / ")}, want ${crumbs}`);
   if (chrome.h1 !== 1 || chrome.strayH1 !== 0) fail(where, `page has ${chrome.h1} title h1 and ${chrome.strayH1} stray h1, want 1 and 0`);
   if (chrome.skip !== "#main" || chrome.main !== "-1") fail(where, `skip link ${chrome.skip}, main tabindex ${chrome.main}`);

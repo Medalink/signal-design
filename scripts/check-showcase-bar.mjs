@@ -286,6 +286,7 @@ export async function checkShowcaseBar(browser, base, name) {
     await page.waitForFunction(() => { const p = document.getElementById("doc-appearance"); return p.matches(":popover-open") && !p.getAnimations({ subtree: true }).some((a) => a.playState === "running") && getComputedStyle(p).transform === "none"; }, null, { timeout: 2000 }).catch(() => {});
     const m = await page.evaluate(() => {
       const t = document.querySelector(".doc-topbar").getBoundingClientRect();
+      const menu = document.querySelector(".doc-menu-btn");
       const p = document.getElementById("doc-appearance").getBoundingClientRect();
       const small = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length).filter((el) => el.getBoundingClientRect().height < 40).map((el) => el.textContent.trim() || el.getAttribute("aria-label"));
       return {
@@ -293,14 +294,14 @@ export async function checkShowcaseBar(browser, base, name) {
         top: Math.round(t.top),
         height: Math.round(t.height),
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        menu: !!document.querySelector(".doc-menu-btn"),
+        menu: menu?.getAttribute("aria-controls") ?? menu?.getAttribute("popovertarget"),
         panelFits: p.left >= 0 && p.right <= innerWidth && p.top >= 0 && p.bottom <= innerHeight,
         small: small(".doc-topbar a, .doc-topbar button, #doc-appearance button"),
         search: !!document.querySelector('.doc-topbar-search[data-sd-open="nav-palette"]'),
       };
     });
     const phone = width < 768;
-    expect(!m.bars && m.top === 0 && m.height === 64 && m.overflow <= 0 && m.menu === file.startsWith("lib-") && m.panelFits && m.search && (!phone || !m.small.length), `${file} at ${width}px ${JSON.stringify(m)}`);
+    expect(!m.bars && m.top === 0 && m.height === 64 && m.overflow <= 0 && m.menu === (file === "index.html" ? "home-nav" : "doc-sidebar") && m.panelFits && m.search && (!phone || !m.small.length), `${file} at ${width}px ${JSON.stringify(m)}`);
     await page.close();
   }
 

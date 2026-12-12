@@ -218,6 +218,7 @@ function followFocus(event) {
   if (!deck) return;
   const slides = slidesOf(deck);
   if (slides[indexIn(deck, slides.length)] !== slide) goToSlide(deck, slide);
+  else if (slide.getAttribute("aria-current") !== "true") sync(deck);
 }
 
 function onScroll(event) {

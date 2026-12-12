@@ -28,13 +28,13 @@ export function checkReactLabels() {
 
   // The Loading row of a combobox and of a command palette.
   const combobox = (props) => render(h(sd.Combobox, { items: [], defaultOpen: true, busy: true, ...props }));
-  has(combobox(), ">Loading</p>", "a busy combobox lost its default Loading row");
-  has(combobox({ busyText: "Lädt" }), ">Lädt</p>", "busyText did not replace the combobox's Loading row");
-  has(combobox({ busy: false, emptyText: "Keine Treffer" }), ">Keine Treffer</p>", "emptyText stopped replacing the combobox's empty row");
+  has(combobox(), ">Loading</", "a busy combobox lost its default Loading row");
+  has(combobox({ busyText: "Lädt" }), ">Lädt</", "busyText did not replace the combobox's Loading row");
+  has(combobox({ busy: false, emptyText: "Keine Treffer" }), ">Keine Treffer</", "emptyText stopped replacing the combobox's empty row");
   const palette = (props) => render(h(sd.CommandPalette, { items: [], defaultOpen: true, busy: true, ...props }));
-  has(palette(), ">Loading</p>", "a busy command palette lost its default Loading row");
-  has(palette({ busyText: "Lädt" }), ">Lädt</p>", "busyText did not replace the palette's Loading row");
-  has(palette({ busy: false }), ">No matches</p>", "the palette's default empty row changed");
+  has(palette(), ">Loading</", "a busy command palette lost its default Loading row");
+  has(palette({ busyText: "Lädt" }), ">Lädt</", "busyText did not replace the palette's Loading row");
+  has(palette({ busy: false }), ">No matches</", "the palette's default empty row changed");
   has(palette({ label: "Suchen", listLabel: "Ergebnisse" }), 'aria-label="Ergebnisse"', "listLabel stopped renaming the palette's list");
   lacks(palette({ busyText: "Lädt" }), "busytext", "busyText reached the DOM");
 
