@@ -87,7 +87,7 @@
   },
   {
    "name": "--sd-flash",
-   "description": "Brightest ink: the hover shimmer's highlight. ink #ffffff · graphite #ffffff · paper #000000"
+   "description": "Highlight for a progress label or stream alert. ink #ffffff · graphite #ffffff · paper #000000"
   }
  ]
 }

@@ -51,8 +51,7 @@ init(); // once, after the DOM exists; every listener is delegated, so later mar
 typed components that render the `sd-` classes with React as the only writer.
 They need no `init()`; do not call it on those pages. For auto-hiding
 scrollbars there, call `initScrollbars()` from `signal-design/js` instead, and
-`initKeyboard()` so a shell stays above the phone keyboard, `initSweep()` so
-hover shimmers play through to the end, `initPredict()` for `sd:predict`
+`initKeyboard()` so a shell stays above the phone keyboard, `initPredict()` for `sd:predict`
 and `data-sd-prefetch`, and `initGlow()` for the `follow`, `keys` and `press`
 modes of `sd-glow` (and `flashGlow()`). A `.sd-shell` rendered by hand
 rather than through `AppShell` needs `watchStructure(shell)` once. `<Decor>`
@@ -84,8 +83,9 @@ render it; feed levels through the `Decor` ref's `level()`.
    `--sd-field-fill` for a field, chip or plain button), not by borders. Sets
    of content are told apart by space: `--sd-space-region` (48px) between
    regions, `--sd-space-block` (24px) between a region's blocks and
-   `--sd-space-item` (12px) between items, so the gap between two groups is at
-   least twice the gap inside one. A tile or card (`sd-stat-box`, `sd-card`,
+   `--sd-space-item` (12px) between items. At 40rem and below the first
+   two gaps become 32px and 16px. Keep items closer to their own group
+   than to the next one. A tile or card (`sd-stat-box`, `sd-card`,
    `sd-panel`) holds one thing (a readout, a file, a poll, one section of a
    form), and its fill is what groups that thing's parts; do not put one inside
    another to group them. Content that needs no fill goes in a `sd-region` (a
@@ -93,8 +93,8 @@ render it; feed levels through the `Decor` ref's `level()`.
    sits above a region takes an elevation step, each a soft two-layer shadow
    tuned per theme, with no rim and no hairline: `--sd-shadow-1` a resting card (filled with `--sd-card`),
    `-2` a card under the pointer and the shell's content box, `-3` a menu,
-   popover, tooltip or toast, `-4` a dialog or sheet. A plain button, chip,
-   pill and flow job take `--sd-shadow-control`. Tailwind's `shadow-sm` to
+   popover, tooltip or toast, `-4` a dialog or sheet. Flow jobs use the card steps
+   over a dotted board. Plain buttons, chips and pills use `--sd-shadow-control`. Tailwind's `shadow-sm` to
    `shadow-2xl` resolve to these steps. Where a bar or panel meets what
    scrolls beside it, it takes an edge shadow
    (`--sd-edge-below`, `-above`, `-left`, `-right`). No shadow of your own, no
@@ -148,7 +148,7 @@ render it; feed levels through the `Decor` ref's `level()`.
    The one exception is prose to be read at length (a manuscript, an article):
    `font-reading` / `var(--sd-font-reading)`, Literata, with real italics and a
    semibold for strong text. Interface text never uses it.
-   Text has a floor. Navigation, buttons, fields and their labels are at least
+   Body copy starts at 16px. Navigation, buttons, fields and their labels are at least
    14px (`--text-2xs`), and a rail label is 15px (`--text-sm`). Nothing is under
    12px (`--text-3xs`), and 12 and 13px are only for dense data: a count, an axis
    tick, initials, a key hint, a timestamp. Never make text smaller to fit a
@@ -159,6 +159,17 @@ render it; feed levels through the `Decor` ref's `level()`.
    the side of what opened it (`--sd-motion-enter`, `--sd-ease-enter`) and leaves in 120ms,
    speeding up (`--sd-motion-exit`, `--sd-ease-exit`). What changes size or place takes 200ms
    (`--sd-motion-move`, `--sd-ease-move`). Nothing bounces. Write the tokens, not durations.
+   Hover changes text color or control fill. Keep letters opaque and still.
+   Reserve `data-sd-sweep="progress"` for a value the page supplies. Use
+   `--sd-control-hover`, `--sd-control-active` and `--sd-control-selected` for
+   neutral fills. Segments, toolbar choices and icon toggles use fill alone for
+   selection. Reserve the outline for keyboard focus. Keep the selected fill
+   when a neighbor is hovered. Pressed standalone text buttons and chips can use
+   `--sd-line-selected` for their border.
+   Animate the changing part, such as a checkmark, thumb or disclosure arrow.
+   Update the value and ARIA state immediately. A new action can interrupt
+   the previous transition. Keep keyboard focus visible throughout. With
+   reduced motion, settle any work in progress and show the final state.
    An edge glow flashes for 420ms (`--sd-motion-glow-flash`), runs its busy light
    once round in `--sd-motion-glow-orbit` and breathes over `--sd-motion-glow-breathe`.
    Loops are allowed, decoration included (the ornament sparkle, the `sd-typing` squares,
@@ -209,13 +220,24 @@ A face you leave out falls back to the system stack.
 
 ## Building pages
 
-Start from the closest pattern; copy its HTML from `ai/components.json` (search
-by `title` or `classes`) rather than inventing markup.
+Start with the decision the page supports. Show the object, its state and the
+next action together. Give the primary style to at most one action per view.
+A read-only view may need none. Move details behind a disclosure when the
+outcome is clear without them.
+
+Use the [visual catalog](https://medalink.github.io/signal-design/#home-components)
+to compare live parts. Find a pattern by `title` or `classes` in
+`ai/components.json` and start from its HTML.
 
 The table of parts, one row per need (app shell, buttons, forms, overlays, lists, chat, data, art, React), is in [`docs/building-pages.md`](docs/building-pages.md). Read it before choosing markup.
 
-Tone anything with `data-tone`. Mark the current location with `aria-current`.
+Mark status with words and a `data-tone` role. Mark the current location with `aria-current`.
 Use `sd-desktop-only` / `sd-phone-only` (split at 768px) for chrome that changes on phones.
+
+Check the same layout with long labels, no results, a pending action and a
+recoverable error. Keep the action in place as feedback appears. A toggle
+keeps its accessible name while `aria-pressed` changes. A busy button takes
+`aria-busy` and its handler guards against duplicate work.
 
 ## Accessibility (your part)
 
@@ -407,59 +429,179 @@ The table of Signal parts. `AGENTS.md` ("Building pages") points here; `llms-ful
 
 Every block from the library pages, with its copyable HTML. `JS:` says what `init()` must wire.
 
-## Design / Hard rules
+## Design / Action priority
 
-Radius by role, tone instead of lines, color only for status and selection, 80–200ms transitions in motion roles, tokens instead of hex values, and one text face in regular and medium. AGENTS.md has the full list, and npx signal-design check tests a page against it.
+Keep the subject, outcome and next action together. Reserve sd-btn-primary for one clear next step. A read-only view can omit it.
 
-Classes: sd-avatar, sd-badge, sd-btn, sd-check, sd-check-text, sd-cluster, sd-nav, sd-typing
+Classes: sd-actions, sd-badge, sd-btn, sd-btn-primary, sd-expand, sd-kv, sd-region, sd-region-head, sd-region-title
 
-No JS needed: the HTML works with the CSS alone.
+Call init() from signal-design/js for data-sd-toggle · data-sd-copy.
 
 ```html
-<ul class="grid gap-y-8" style="list-style: none; padding: 0">
-  <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-    <p class="text-fg-muted">Radius has roles. Controls, text labels and icon parts are rounded on a three-step scale; containers, menus and page regions stay square.</p>
-    <div class="sd-cluster">
-      <button class="sd-btn">Button</button>
-      <span class="sd-avatar" role="img" aria-label="Avatar">AL</span>
-      <label class="sd-check"><input type="checkbox" checked=""><span class="sd-check-text">Checkbox</span></label>
+<section class="sd-region" aria-labelledby="review-name">
+  <div class="sd-region-head">
+    <h3 class="sd-region-title" id="review-name">Homepage update</h3>
+    <span class="sd-badge" data-tone="pending">In review</span>
+  </div>
+  <div class="sd-actions">
+    <button type="button" class="sd-btn sd-btn-primary" data-sd-toggle="review-files" aria-expanded="false" aria-controls="review-files">Review files</button>
+    <button type="button" class="sd-btn" data-sd-copy="Homepage update · In review">Copy summary</button>
+  </div>
+  <div class="sd-expand" id="review-files"><div>
+    <dl class="sd-kv">
+      <dt>index.html</dt><dd>Navigation labels</dd>
+      <dt>app.css</dt><dd>Focus styles</dd>
+    </dl>
+  </div></div>
+</section>
+```
+
+## Design / Spacing and grouping
+
+Keep related items close. The 48px gap between regions contracts to 32px on phones. Use sd-region for a heading and its content.
+
+Classes: sd-check, sd-choices, sd-region, sd-region-head, sd-region-title, sd-regions, sd-seg, sd-seg-inline
+
+This example uses only HTML and CSS.
+
+```html
+<div class="sd-regions">
+  <section class="sd-region" aria-labelledby="report-heading">
+    <div class="sd-region-head">
+      <h3 class="sd-region-title" id="report-heading">Reports</h3>
     </div>
-  </li>
-  <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-    <p class="text-fg-muted">Soft depth from four elevation tokens. No glass, grain, shadow written by hand, or glow of your own (the edge glow is the one glow).</p>
-    <div class="sd-cluster">
-      <span class="bg-canvas p-3 text-sm">Canvas</span>
-      <span class="bg-surface p-3 text-sm">Surface</span>
-      <span class="bg-raised p-3 text-sm">Raised</span>
+    <div class="sd-choices">
+      <label class="sd-check"><input type="checkbox" checked=""> Weekly summary</label>
+      <label class="sd-check"><input type="checkbox"> Monthly breakdown</label>
     </div>
-  </li>
-  <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-    <p class="text-fg-muted">Color is for important things: risk, status, success, and selection. Everything else is black, white, and grey, navigation included.</p>
-    <div class="sd-cluster">
-      <nav class="sd-nav" aria-label="Grey navigation"><a href="#tokens-hard-rules" aria-current="page">Projects</a><a href="#tokens-hard-rules">History</a></nav>
-      <span class="sd-badge" data-tone="danger">Risk</span>
+  </section>
+  <section class="sd-region" aria-labelledby="delivery-heading">
+    <div class="sd-region-head">
+      <h3 class="sd-region-title" id="delivery-heading">Delivery</h3>
+    </div>
+    <div class="sd-seg sd-seg-inline" role="radiogroup" aria-labelledby="delivery-heading">
+      <label><input type="radio" name="delivery" value="mail" checked=""> Email</label>
+      <label><input type="radio" name="delivery" value="inbox"> Inbox</label>
+    </div>
+  </section>
+</div>
+```
+
+## Design / Status across themes
+
+Use a word for the outcome and a data-tone role for color. Waiting has a dashed edge, so it stays distinct from a warning in greyscale.
+
+Classes: sd-badge, sd-form-row, sd-title
+
+This example uses only HTML and CSS.
+
+```html
+<div class="sd-form-row">
+  <section class="bg-canvas text-fg p-5 grid gap-3" data-theme="ink" aria-labelledby="ink-name">
+    <h3 class="sd-title" id="ink-name">Ink</h3>
+    <div class="grid grid-cols-2 justify-items-start gap-3">
       <span class="sd-badge" data-tone="success">Passed</span>
+      <span class="sd-badge" data-tone="warning">Over budget</span>
+      <span class="sd-badge" data-tone="pending">Waiting</span>
+      <span class="sd-badge" data-tone="danger">Failed</span>
     </div>
-  </li>
-  <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-    <p class="text-fg-muted">Transitions run 80–200ms, each in a motion role: a press answers first and a layer leaves faster than it arrives. Hover shimmers play once. Loops run only while work runs or when turned on, and stop under reduced motion.</p>
-    <div class="sd-cluster">
-      <button class="sd-btn">Hover me</button>
-      <span class="sd-typing"><i><b></b></i><span>Working</span></span>
+  </section>
+  <section class="bg-canvas text-fg p-5 grid gap-3" data-theme="paper" aria-labelledby="paper-name">
+    <h3 class="sd-title" id="paper-name">Paper</h3>
+    <div class="grid grid-cols-2 justify-items-start gap-3">
+      <span class="sd-badge" data-tone="success">Passed</span>
+      <span class="sd-badge" data-tone="warning">Over budget</span>
+      <span class="sd-badge" data-tone="pending">Waiting</span>
+      <span class="sd-badge" data-tone="danger">Failed</span>
     </div>
-  </li>
-  <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-    <p class="text-fg-muted">Minimal by default, detail on expand.</p>
-    <details>
-      <summary>web-1 · running</summary>
-      <p>Image, ports, and the last restart.</p>
-    </details>
-  </li>
-  <li class="grid gap-3 sm:grid-cols-2 sm:gap-x-12 sm:items-center">
-    <p class="text-fg-muted">Geist Sans for text in regular and medium; Source Code Pro for code. The font picker swaps the text face.</p>
-    <p>Regular <span class="font-medium">Medium</span> <code>mono</code></p>
-  </li>
-</ul>
+  </section>
+</div>
+```
+
+## Design / Corners and depth
+
+Give controls a 4px corner and small labels a 2px corner. Keep cards and layers square. Opening a popover raises it above the card with the third shadow step.
+
+Classes: sd-actions, sd-badge, sd-btn, sd-card, sd-kv, sd-popover, sd-popover-pad, sd-title
+
+Call init() from signal-design/js for popovertarget (placement, menu keys).
+
+```html
+<article class="sd-card grid gap-3 p-5 max-w-narrow" aria-labelledby="report-name">
+  <h3 class="sd-title" id="report-name">Traffic report</h3>
+  <div class="sd-actions">
+    <span class="sd-badge">CSV</span>
+    <span class="font-data">2,416 rows</span>
+    <button type="button" class="sd-btn" popovertarget="report-info">File details</button>
+  </div>
+  <div id="report-info" class="sd-popover sd-popover-pad w-64" popover="">
+    <dl class="sd-kv">
+      <dt>File</dt><dd>traffic.csv</dd>
+      <dt>Size</dt><dd>148 KB</dd>
+    </dl>
+  </div>
+</article>
+```
+
+## Design / Type and numbers
+
+Use regular (400) for body text, medium (500) for labels and semibold (600) for headings. Set comparable numbers in font-data so their digits align.
+
+Classes: sd-kv, sd-title
+
+This example uses only HTML and CSS.
+
+```html
+<div class="grid gap-3 max-w-narrow">
+  <h3 class="sd-title">Requests this week</h3>
+  <p>Thursday was the busiest day.</p>
+  <dl class="sd-kv">
+    <dt>Wednesday</dt><dd class="font-data">12,672</dd>
+    <dt>Thursday</dt><dd class="font-data">19,304</dd>
+    <dt>Friday</dt><dd class="font-data">11,108</dd>
+  </dl>
+</div>
+```
+
+## Design / Keyboard and motion
+
+Save the setting or press Esc to discard the change. Focus returns to Edit preferences. Compare motion timings or compare hover and focus.
+
+Classes: sd-actions, sd-btn, sd-btn-ghost, sd-btn-primary, sd-check, sd-dialog, sd-dialog-body, sd-dialog-foot, sd-dialog-head, sd-dialog-sm
+
+Call init() from signal-design/js for data-sd-open · data-sd-close. Run the example script after the HTML is in place.
+
+```html
+<div class="sd-actions">
+  <button type="button" class="sd-btn" data-sd-open="preferences">Edit preferences</button>
+  <span role="status" id="review-status">Review notifications on</span>
+</div>
+
+<dialog class="sd-dialog sd-dialog-sm" id="preferences" aria-labelledby="preferences-title">
+  <header class="sd-dialog-head"><span id="preferences-title">Preferences</span></header>
+  <div class="sd-dialog-body">
+    <label class="sd-check"><input id="review-notifications" type="checkbox" role="switch" checked=""> Notify me about reviews</label>
+  </div>
+  <footer class="sd-dialog-foot">
+    <button type="button" class="sd-btn sd-btn-ghost" data-sd-close="">Cancel</button>
+    <button type="button" class="sd-btn sd-btn-primary" data-sd-close="save">Save</button>
+  </footer>
+</dialog>
+```
+
+```js
+const preferences = document.getElementById("preferences");
+const notifications = document.getElementById("review-notifications");
+const summary = document.getElementById("review-status");
+preferences.addEventListener("close", () => {
+  if (preferences.returnValue === "save") {
+    notifications.defaultChecked = notifications.checked;
+    summary.textContent = notifications.checked ? "Review notifications on" : "Review notifications off";
+  } else {
+    notifications.checked = notifications.defaultChecked;
+  }
+  preferences.returnValue = "";
+});
 ```
 
 ## Design / Semantic roles
@@ -468,7 +610,7 @@ accent · success · danger · warning · pending · extra · apply with data-to
 
 Classes: none
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" data-swatches="roles">
@@ -493,7 +635,7 @@ The only saturated colors. Each one has a job. Use the role (text-danger), not t
 
 Classes: none
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid grid-cols-2 sm:grid-cols-3 gap-4" data-swatches="signals">
@@ -512,7 +654,7 @@ Ink is the shipped Signal ramp: cool and near-black. Graphite is the original ra
 
 Classes: none
 
-JS: init() from signal-design/js wires data-sd-check-ignore.
+Call init() from signal-design/js for data-sd-check-ignore.
 
 ```html
 <div class="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1" data-swatches="ink" data-sd-check-ignore="color">
@@ -551,7 +693,7 @@ The original spec table and the shipped stylesheet disagree. Ink, the shipped ra
 
 Classes: sd-table, sd-table-wrap
 
-JS: init() from signal-design/js wires data-sd-check-ignore.
+Call init() from signal-design/js for data-sd-check-ignore.
 
 ```html
 <div class="sd-table-wrap" data-sd-check-ignore="color">
@@ -573,7 +715,7 @@ Any element can carry data-theme to theme its own subtree. Paper deepens the sig
 
 Classes: sd-badge, sd-btn, sd-btn-primary, sd-cluster, sd-label
 
-JS: init() from signal-design/js wires data-sd-check-ignore.
+Call init() from signal-design/js for data-sd-check-ignore.
 
 ```html
 <div class="grid gap-4 sm:grid-cols-3" data-sd-check-ignore="primary">
@@ -607,7 +749,7 @@ WCAG ratio of each text role against the current canvas. Body text needs 4.5. Ev
 
 Classes: sd-table, sd-table-compact, sd-table-wrap
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-table-wrap"><table class="sd-table sd-table-compact" data-contrast=""></table></div>
@@ -615,11 +757,11 @@ No JS needed: the HTML works with the CSS alone.
 
 ## Design / Type scale
 
-text-3xs … text-5xl, each with its line height built in (--text-*) · text-base (16px) for body, text-sm for meta, text-2xs uppercase for labels, text-3xl for display · nothing below text-3xs (12px)
+text-3xs … text-5xl, each with its line height built in (--text-*) · text-base (16px) for body, text-sm for meta, text-2xs in medium weight for labels, text-3xl for display · nothing below text-3xs (12px)
 
 Classes: sd-num, sd-table, sd-table-wrap
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-table-wrap">
@@ -644,33 +786,32 @@ No JS needed: the HTML works with the CSS alone.
 
 ## Design / Tracking and weight
 
-tracking-display and tracking-tight for large text and row titles · tracking-caps on uppercase labels and status lines · tracking-widest for labels · tracking-wordmark for the wordmark only · weights are font-normal (400), font-medium (500) and font-semibold (600); font-bold also maps to 600
+tracking-display and tracking-tight for large text and row titles · sd-label for sentence-case labels · tracking-wordmark for the wordmark only · weights are font-normal (400), font-medium (500) and font-semibold (600); font-bold also maps to 600
 
-Classes: none
+Classes: sd-label, sd-wordmark
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-3">
-  <p class="text-3xl tracking-display">display −0.035em</p>
-  <p class="text-lg tracking-tight">tight −0.02em for row titles</p>
-  <p class="text-2xs tracking-caps text-fg-subtle">Caps 0.1em · status line</p>
-  <p class="text-2xs tracking-widest text-fg-subtle">Widest 0.12em · labels</p>
-  <p class="text-xs uppercase tracking-wordmark font-semibold">wordmark 0.28em</p>
+  <p class="text-3xl font-semibold tracking-display">Project activity</p>
+  <p class="text-lg font-semibold tracking-tight">Recent changes</p>
+  <p class="sd-label">Last deployed</p>
+  <p class="sd-wordmark">Signal</p>
   <p class="text-lg"><span class="font-normal">400 regular</span> · <span class="font-medium">500 medium</span> · <span class="font-semibold">600 semibold</span></p>
 </div>
 ```
 
 ## Design / Fonts
 
-sd-reading (or font-reading, or face="reading" on the React Manuscript) sets prose to be read at length in Literata, with real italics and a semibold for strong text. data-font does not change it. data-font sets the text face of a subtree, or of the page on <html>. Code stays in Source Code Pro. Pick the page font under Settings in the bar above.
+sd-reading (or font-reading, or face="reading" on the React Manuscript) sets prose to be read at length in Literata, with real italics and a semibold for strong text. data-font does not change it. data-font sets the text face of a subtree, or of the page on <html>. Code stays in Source Code Pro. Choose a text face under Theme.
 
 Classes: sd-card, sd-card-body, sd-label, sd-reading
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
-<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+<div class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))]">
   <div class="sd-card" data-font="geist"><div class="sd-card-body"><p class="sd-label">geist</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
   <div class="sd-card" data-font="system"><div class="sd-card-body"><p class="sd-label">system</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
   <div class="sd-card" data-font="leon-sans"><div class="sd-card-body"><p class="sd-label">leon-sans</p><p class="text-lg mt-2"><span class="font-normal">Regular</span> · <span class="font-semibold">Semibold</span></p><p class="text-sm text-fg-muted mt-1">Approved 21 of 24 <code>sd-btn</code></p></div></div>
@@ -686,7 +827,7 @@ The face sets data-font (or font-reading); size, weight, tracking and numerals r
 
 Classes: sd-card, sd-card-body, sd-field, sd-field-label, sd-label, sd-seg, sd-seg-sm, sd-seg-wrap
 
-JS: init() from signal-design/js wires data-sd-seg.
+Call init() from signal-design/js for data-sd-seg.
 
 ```html
 <div class="sd-field max-w-narrow">
@@ -762,7 +903,7 @@ sd-display + -xl (em or sd-quiet for the quiet half) · sd-title · sd-lead · s
 
 Classes: sd-cluster, sd-display, sd-display-xl, sd-faint, sd-label, sd-label-strong, sd-lead, sd-meta, sd-muted, sd-quiet, sd-subtle, sd-title
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-5">
@@ -775,100 +916,292 @@ No JS needed: the HTML works with the CSS alone.
 </div>
 ```
 
-## Design / Spacing, layout, motion
+## Design / Motion timing
 
-4px base unit (--spacing) · max-w-column (720px), max-w-narrow (560px), max-w-wide (1024px) · transitions in motion roles: --sd-motion-press 80ms, --sd-motion-fast 120ms (hover, color), --sd-motion-enter 180ms, --sd-motion-exit 120ms, --sd-motion-move 200ms (size, place) · animate-slide-in, animate-fade-in, animate-rise-in for entrances
+Switch weeks to compare daily requests. Slow motion plays the chart, controls and timings at a quarter of their normal speed.
 
-Classes: sd-btn, sd-dot, sd-grid, sd-kv, sd-row, sd-row-body, sd-row-title
+Classes: sd-actions, sd-bars, sd-btn, sd-check, sd-cluster, sd-field-label, sd-progress, sd-seg, sd-seg-inline, sd-seg-sm, sd-split, sd-stack
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
-<div class="sd-grid" style="--min: 17rem; --gap: 24px">
-  <dl class="sd-kv">
-    <dt>Base unit</dt><dd>4px (Tailwind <code>--spacing</code>)</dd>
-    <dt>Column</dt><dd>720px <code>max-w-column</code></dd>
-    <dt>Narrow</dt><dd>560px <code>max-w-narrow</code></dd>
-    <dt>Wide</dt><dd>1024px <code>max-w-wide</code></dd>
-  </dl>
-  <dl class="sd-kv">
-    <dt>Press</dt><dd>80ms</dd>
-    <dt>Fast</dt><dd>120ms hover, color</dd>
-    <dt>Enter</dt><dd>180ms, slowing down</dd>
-    <dt>Exit</dt><dd>120ms, speeding up</dd>
-    <dt>Move</dt><dd>200ms size, place</dd>
-  </dl>
-  <div class="grid gap-3 content-start">
-    <button type="button" class="sd-btn" data-demo="motion">Replay slide-in</button>
-    <div class="sd-row" data-demo-row="" style="min-height: 0; padding-block: 10px">
-      <span class="sd-dot" data-tone="success"></span>
-      <div class="sd-row-body"><p class="sd-row-title text-md">New item arrives in 180ms</p></div>
+<div class="grid max-w-wide" style="grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); column-gap: var(--sd-space-region); row-gap: var(--sd-space-block)">
+  <div class="sd-stack" id="motion-sample">
+    <div class="sd-split">
+      <span class="sd-field-label" id="motion-period">Requests</span>
+      <div class="sd-seg sd-seg-inline sd-seg-sm" role="radiogroup" aria-labelledby="motion-period">
+        <label><input type="radio" name="week" value="This week" checked="">This week</label>
+        <label><input type="radio" name="week" value="Last week">Last week</label>
+      </div>
     </div>
+    <div class="sd-bars" role="img" aria-label="This week in requests. Mon 41, Tue 62, Wed 54, Thu 92, Fri 73, Sat 34, Sun 22" style="--h: 7rem">
+      <span data-label="Mon" style="--v: 41"></span>
+      <span data-label="Tue" style="--v: 62"></span>
+      <span data-label="Wed" style="--v: 54"></span>
+      <span data-label="Thu" style="--v: 92" data-current=""></span>
+      <span data-label="Fri" style="--v: 73"></span>
+      <span data-label="Sat" style="--v: 34"></span>
+      <span data-label="Sun" style="--v: 22"></span>
+    </div>
+    <div class="sd-cluster">
+      <label class="sd-check"><input id="motion-days" type="checkbox" checked="">Show days</label>
+      <label class="sd-check"><input id="motion-peak" type="checkbox" role="switch" checked="">Highlight peak</label>
+    </div>
+  </div>
+  <dl id="motion-times" class="grid gap-x-4 gap-y-3 m-0" style="grid-template-columns: max-content minmax(0, 1fr)">
+    <dt>Press</dt>
+    <dd class="grid items-center gap-3 m-0" style="grid-template-columns: minmax(0, 1fr) 4rem" data-duration="--sd-motion-press" data-easing="--ease-out">
+      <span class="sd-progress origin-left" style="--value: 100; width: 19.0476%;" aria-hidden="true"></span><span class="font-data text-end">80ms</span>
+    </dd>
+    <dt>Hover</dt>
+    <dd class="grid items-center gap-3 m-0" style="grid-template-columns: minmax(0, 1fr) 4rem" data-duration="--sd-motion-fast" data-easing="--ease-out">
+      <span class="sd-progress origin-left" style="--value: 100; width: 28.5714%;" aria-hidden="true"></span><span class="font-data text-end">120ms</span>
+    </dd>
+    <dt>Enter</dt>
+    <dd class="grid items-center gap-3 m-0" style="grid-template-columns: minmax(0, 1fr) 4rem" data-duration="--sd-motion-enter" data-easing="--sd-ease-enter">
+      <span class="sd-progress origin-left" style="--value: 100; width: 42.8571%;" aria-hidden="true"></span><span class="font-data text-end">180ms</span>
+    </dd>
+    <dt>Exit</dt>
+    <dd class="grid items-center gap-3 m-0" style="grid-template-columns: minmax(0, 1fr) 4rem" data-duration="--sd-motion-exit" data-easing="--sd-ease-exit">
+      <span class="sd-progress origin-left" style="--value: 100; width: 28.5714%;" aria-hidden="true"></span><span class="font-data text-end">120ms</span>
+    </dd>
+    <dt>Move</dt>
+    <dd class="grid items-center gap-3 m-0" style="grid-template-columns: minmax(0, 1fr) 4rem" data-duration="--sd-motion-move" data-easing="--sd-ease-move">
+      <span class="sd-progress origin-left" style="--value: 100; width: 47.619%;" aria-hidden="true"></span><span class="font-data text-end">200ms</span>
+    </dd>
+    <dt>Glow flash</dt>
+    <dd class="grid items-center gap-3 m-0" style="grid-template-columns: minmax(0, 1fr) 4rem" data-duration="--sd-motion-glow-flash">
+      <span class="sd-progress origin-left" style="--value: 100; width: 100%;" aria-hidden="true"></span><span class="font-data text-end">420ms</span>
+    </dd>
+  </dl>
+</div>
+
+<div class="sd-actions" id="motion-controls">
+  <button type="button" class="sd-btn" id="motion-play">Replay timings</button>
+  <label class="sd-check"><input id="motion-slow" type="checkbox" role="switch">Slow motion</label>
+</div>
+```
+
+```js
+const sample = document.getElementById("motion-sample");
+const chart = sample.querySelector(".sd-bars");
+const columns = [...chart.children];
+const days = columns.map((column) => column.dataset.label);
+const weeks = {
+  "This week": columns.map((column) => Number(column.style.getPropertyValue("--v"))),
+  "Last week": [62, 38, 84, 56, 42, 25, 47],
+};
+function showWeek() {
+  const week = sample.querySelector('input[name="week"]:checked').value;
+  const values = weeks[week];
+  const peak = Math.max(...values);
+  const showDays = document.getElementById("motion-days").checked;
+  const highlight = document.getElementById("motion-peak").checked;
+  columns.forEach((column, i) => {
+    column.style.setProperty("--v", values[i]);
+    column.toggleAttribute("data-current", highlight && values[i] === peak);
+    if (showDays) column.dataset.label = days[i];
+    else delete column.dataset.label;
+  });
+  chart.setAttribute("aria-label", week + " in requests. " + days.map((day, i) => day + " " + values[i]).join(", "));
+}
+sample.addEventListener("change", showWeek);
+showWeek();
+
+const times = document.getElementById("motion-times");
+const settings = getComputedStyle(times);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const slow = document.getElementById("motion-slow");
+const bars = Array.from(times.querySelectorAll("[data-duration]"), (row) => {
+  const time = settings.getPropertyValue(row.dataset.duration).trim();
+  const duration = parseFloat(time) * (time.endsWith("ms") ? 1 : 1000);
+  const easing = row.dataset.easing ? settings.getPropertyValue(row.dataset.easing) : "linear";
+  row.lastElementChild.textContent = duration + "ms";
+  return { bar: row.firstElementChild, token: row.dataset.duration, duration, easing };
+});
+const longest = Math.max(...bars.map(({ duration }) => duration));
+for (const { bar, duration } of bars) bar.style.width = (duration / longest) * 100 + "%";
+
+function syncSpeed() {
+  for (const { bar, token, duration } of bars) {
+    for (const animation of bar.getAnimations()) animation.cancel();
+    if (slow.checked && !reduced.matches) sample.style.setProperty(token, duration * 4 + "ms");
+    else sample.style.removeProperty(token);
+  }
+  document.getElementById("motion-controls").hidden = reduced.matches;
+}
+reduced.addEventListener("change", syncSpeed);
+slow.addEventListener("change", syncSpeed);
+syncSpeed();
+document.getElementById("motion-play").addEventListener("click", () => {
+  if (reduced.matches) return;
+  const multiplier = slow.checked ? 4 : 1;
+  for (const { bar, duration, easing } of bars) {
+    for (const animation of bar.getAnimations()) animation.cancel();
+    bar.animate([{ scale: "0 1" }, { scale: "1 1" }], { duration: duration * multiplier, easing });
+  }
+});
+```
+
+## Design / Entrance animations
+
+Use a slide for a row entering from the top, a fade for content appearing in place and a rise for a layer opening above the page.
+
+Classes: sd-actions, sd-btn, sd-dot, sd-row, sd-row-body, sd-row-title, sd-seg, sd-seg-inline, sd-seg-wrap, sd-split
+
+Run the example script after the HTML is in place.
+
+```html
+<div class="sd-actions">
+  <div class="sd-seg sd-seg-inline sd-seg-wrap" role="radiogroup" aria-label="Entrance" id="motion-kind">
+    <label><input type="radio" name="entrance" value="slide-in" checked="">Slide</label>
+    <label><input type="radio" name="entrance" value="fade-in">Fade</label>
+    <label><input type="radio" name="entrance" value="rise-in">Rise</label>
+  </div>
+  <button type="button" class="sd-btn" data-demo="motion">Replay</button>
+</div>
+
+<div class="overflow-clip">
+  <div class="sd-row" data-demo-row="" data-wrap="" style="animation: auto ease 0s 1 normal none running none;">
+    <span class="sd-dot" data-tone="success"></span>
+    <div class="sd-row-body"><div class="sd-split">
+      <p class="sd-row-title text-md">Report ready</p>
+      <code id="entrance-class">animate-slide-in</code>
+    </div></div>
   </div>
 </div>
 ```
 
-## Design / Layout
+```js
+const kind = document.getElementById("motion-kind");
+const row = document.querySelector("[data-demo-row]");
+const play = document.querySelector('[data-demo="motion"]');
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+function showEntrance() {
+  const name = "animate-" + kind.querySelector(":checked").value;
+  document.getElementById("entrance-class").textContent = name;
+  if (still.matches) return;
+  row.style.animation = "var(--" + name + ") both";
+  for (const animation of row.getAnimations()) {
+    animation.currentTime = 0;
+    animation.play();
+  }
+}
+kind.addEventListener("change", showEntrance);
+play.addEventListener("click", showEntrance);
+function syncEntrance() {
+  row.style.animation = "none";
+  play.hidden = still.matches;
+}
+still.addEventListener("change", syncEntrance);
+syncEntrance();
+```
 
-sd-page (720px column) · sd-header · sd-panel · sd-card · sd-divider (with a word; empty, it is a plain rule) · sd-stack / sd-cluster / sd-split / sd-grid (with --gap and --min) for apps without Tailwind
+## Design / Spacing and width
 
-Classes: sd-badge, sd-btn, sd-btn-ghost, sd-btn-primary, sd-btn-sm, sd-card, sd-card-body, sd-card-foot, sd-card-head, sd-chip, sd-cluster, sd-divider, sd-faint, sd-grid, sd-label, sd-muted, sd-page, sd-page-wide, sd-panel, sd-panel-desc, sd-panel-title, sd-seg, sd-split, sd-stack, sd-subtle
+Use full screen to compare the two widths. Both columns center themselves and shrink to fit their parent.
 
-JS: init() from signal-design/js wires data-sd-ornaments · data-sd-seg.
+Classes: sd-kv, sd-page, sd-page-wide, sd-split, sd-stack
+
+This example uses only HTML and CSS.
 
 ```html
-<div class="grid gap-4 sm:grid-cols-3">
-  <article class="sd-card">
-    <header class="sd-card-head">Card <span class="sd-badge">3</span></header>
-    <div class="sd-card-body sd-muted">Header, body, and footer split by hairlines.</div>
-    <footer class="sd-card-foot"><button class="sd-btn sd-btn-sm">Open</button></footer>
-  </article>
-  <article class="sd-card" data-tone="danger">
-    <header class="sd-card-head">Toned card</header>
-    <div class="sd-card-body sd-muted"><code>data-tone</code> colors the top edge.</div>
-  </article>
-  <a class="sd-card" href="#components">
-    <div class="sd-card-body"><p class="sd-label">Link card</p><p class="mt-2">The whole card is a link.</p></div>
-  </a>
-</div>
+<dl class="sd-kv max-w-narrow">
+  <dt>Base unit</dt><dd>4px <code>--spacing</code></dd>
+  <dt>Narrow</dt><dd>560px <code>max-w-narrow</code></dd>
+  <dt>Column</dt><dd>720px <code>max-w-column</code></dd>
+  <dt>Wide</dt><dd>1024px <code>max-w-wide</code></dd>
+</dl>
 
-<div class="sd-card" data-sd-ornaments="" data-sd-ornaments-size="220" style="background-color: var(--sd-container)">
-  <div class="sd-card-body grid place-items-center text-center" style="min-height: 260px">
-    <div><p class="sd-label">Ornaments</p><p class="mt-2 sd-muted max-w-[28rem]">Dust in the bottom-right corner: filled squares, outlines, and dots, fading as they spread. <code>data-sd-ornaments</code></p></div>
+<div class="sd-stack">
+  <div class="sd-page sd-split bg-surface py-4"><span>Reading column</span><code>sd-page</code></div>
+  <div class="sd-page sd-page-wide sd-split bg-surface py-4"><span>Dashboard</span><code>sd-page-wide</code></div>
+</div>
+```
+
+## Design / Cards
+
+Use a button for an action inside a card. Make the whole card a link when it has one destination. Pair a data-tone edge with a status in words.
+
+Classes: sd-badge, sd-btn, sd-btn-sm, sd-card, sd-card-body, sd-card-foot, sd-card-head, sd-expand, sd-muted
+
+Call init() from signal-design/js for data-sd-toggle · data-sd-ornaments.
+
+```html
+<div class="@container">
+  <div class="grid gap-4 @xl:grid-cols-3">
+    <article class="sd-card">
+      <header class="sd-card-head"><span>Review notes</span><span class="sd-badge">PDF</span></header>
+      <div class="sd-card-body">3 pages · 284 KB</div>
+      <footer class="sd-card-foot">
+        <button type="button" id="layout-details" class="sd-btn sd-btn-sm" data-sd-toggle="file-details" aria-controls="file-details" aria-expanded="false">File details</button>
+      </footer>
+      <div class="sd-expand" id="file-details"><div>
+        <p class="px-4 pb-4 sd-muted">Mira updated the file at 10:42.</p>
+      </div></div>
+    </article>
+    <article class="sd-card" data-tone="danger">
+      <header class="sd-card-head">Upload failed</header>
+      <div class="sd-card-body">Report.pdf exceeds the 10 MB limit.</div>
+    </article>
+    <a class="sd-card" href="./lib-attachments.html#conversation-file-preview" data-sd-ornaments="" data-sd-ornaments-size="112">
+      <div class="sd-card-head"><span>File previews</span><span aria-hidden="true">→</span></div>
+      <div class="sd-card-body">Inspect a text file or log before opening it.</div>
+    </a>
   </div>
 </div>
+```
 
+## Design / Stacks, rows and grids
+
+sd-split puts the action opposite the heading. In sd-grid, each sd-stack keeps a name above its sd-cluster of topics. Set --min for the columns and --gap for the space between items.
+
+Classes: sd-btn, sd-btn-sm, sd-chip, sd-cluster, sd-count, sd-expand, sd-grid, sd-label, sd-split, sd-stack
+
+Call init() from signal-design/js for data-sd-toggle.
+
+```html
+<div class="sd-stack">
+  <div class="sd-split">
+    <h3 class="sd-label">Reviewers <span class="sd-count">3</span></h3>
+    <button type="button" class="sd-btn sd-btn-sm" data-sd-toggle="reviewer-roles" aria-expanded="true" aria-controls="reviewer-roles">Review assignments</button>
+  </div>
+  <div class="sd-expand" id="reviewer-roles" data-open=""><div>
+    <div class="sd-grid" style="--min: 11rem">
+      <div class="sd-stack" style="--gap: var(--sd-space-item)">
+        <span>Mira Chen</span>
+        <div class="sd-cluster"><span class="sd-chip">Design</span><span class="sd-chip">Copy</span></div>
+      </div>
+      <div class="sd-stack" style="--gap: var(--sd-space-item)">
+        <span>Alex Lee</span>
+        <div class="sd-cluster"><span class="sd-chip">Keyboard</span><span class="sd-chip">Touch</span></div>
+      </div>
+      <div class="sd-stack" style="--gap: var(--sd-space-item)">
+        <span>Jon Park</span>
+        <div class="sd-cluster"><span class="sd-chip">Contrast</span><span class="sd-chip">Motion</span></div>
+      </div>
+    </div>
+  </div></div>
+</div>
+```
+
+## Design / Settings panel
+
+Keep a setting and its choices in one sd-panel. Use the title to label the radio group.
+
+Classes: sd-panel, sd-panel-desc, sd-panel-title, sd-seg, sd-seg-wrap
+
+This example uses only HTML and CSS.
+
+```html
 <section class="sd-panel">
-  <h3 class="sd-panel-title">Billing cycle</h3>
-  <p class="sd-panel-desc">You are billed at the start of each cycle.</p>
-  <div class="sd-seg" data-sd-seg=""><button type="button" aria-pressed="false">monthly</button><button type="button" aria-pressed="true">yearly</button><button type="button" aria-pressed="false">custom</button></div>
+  <h3 class="sd-panel-title" id="billing-cycle">Billing cycle</h3>
+  <p class="sd-panel-desc">You pay at the start of each cycle.</p>
+  <div class="sd-seg sd-seg-wrap" role="radiogroup" aria-labelledby="billing-cycle">
+    <label><input type="radio" name="billing" value="monthly">Monthly</label>
+    <label><input type="radio" name="billing" value="yearly" checked="">Yearly</label>
+  </div>
 </section>
-
-<div class="grid gap-2">
-  <div class="border border-dashed border-line"><div class="sd-page border-x border-line" style="padding-block: 14px"><span class="sd-subtle text-sm">sd-page: the 720px reading column, centered</span></div></div>
-  <div class="border border-dashed border-line"><div class="sd-page sd-page-wide border-x border-line" style="padding-block: 14px"><span class="sd-subtle text-sm">sd-page sd-page-wide: 1024px for dashboards</span></div></div>
-</div>
-
-<div class="sd-divider">Or</div>
-
-<div class="grid gap-6 md:grid-cols-2">
-  <div class="grid gap-2 content-start">
-    <p class="sd-label">sd-stack</p>
-    <div class="sd-stack" style="--gap: 8px; align-items: flex-start"><span class="sd-chip">first</span><span class="sd-chip">second</span><span class="sd-chip">third</span></div>
-  </div>
-  <div class="grid gap-2 content-start">
-    <p class="sd-label">sd-cluster</p>
-    <div class="sd-cluster" style="--gap: 8px"><span class="sd-chip">billing</span><span class="sd-chip">risk</span><span class="sd-chip">platform</span><span class="sd-chip">design</span><span class="sd-chip">support</span></div>
-  </div>
-  <div class="grid gap-2 md:col-span-2">
-    <p class="sd-label">sd-split</p>
-    <div class="sd-split border border-line p-3"><span>12 items selected</span><span class="sd-cluster" style="--gap: 8px"><button class="sd-btn sd-btn-sm sd-btn-ghost">Clear</button><button class="sd-btn sd-btn-sm sd-btn-primary">Approve all</button></span></div>
-  </div>
-  <div class="grid gap-2 md:col-span-2">
-    <p class="sd-label">sd-grid <span class="sd-faint">--min: 10rem</span></p>
-    <div class="sd-grid" style="--min: 10rem; --gap: 8px"><div class="border border-line p-3 sd-muted">one</div><div class="border border-line p-3 sd-muted">two</div><div class="border border-line p-3 sd-muted">three</div><div class="border border-line p-3 sd-muted">four</div><div class="border border-line p-3 sd-muted">five</div></div>
-  </div>
-</div>
 ```
 
 ## Design / Panel widths
@@ -877,7 +1210,7 @@ sd-panel (560px) · sd-panel-wide (1024px) · sd-panel-fluid (no cap)
 
 Classes: sd-panel, sd-panel-desc, sd-panel-fluid, sd-panel-title, sd-panel-wide
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <section class="sd-panel">
@@ -892,23 +1225,26 @@ No JS needed: the HTML works with the CSS alone.
 
 <section class="sd-panel sd-panel-fluid">
   <h3 class="sd-panel-title">Fluid</h3>
-  <p class="sd-panel-desc">No cap: it fills its parent, so a page in an app shell needs no <code>max-w-none</code>.</p>
+  <p class="sd-panel-desc">Fills the available space inside an app shell.</p>
 </section>
 ```
 
 ## Design / Visibility helpers
 
-sd-desktop-only · sd-phone-only · sd-sr-only (read by screen readers, not shown). Resize the window to see the first two swap.
+Resize the window to switch between sd-desktop-only and sd-phone-only. The Cards link uses sd-sr-only to add context for screen readers.
 
-Classes: sd-badge, sd-btn, sd-btn-icon, sd-cluster, sd-desktop-only, sd-phone-only, sd-sr-only
+Classes: sd-badge, sd-btn, sd-btn-sm, sd-cluster, sd-desktop-only, sd-phone-only, sd-sr-only
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-cluster">
-  <span class="sd-badge sd-desktop-only">Shown above 48rem</span>
+  <span class="sd-badge sd-desktop-only">Shown at 48rem and wider</span>
   <span class="sd-badge sd-phone-only">Shown on phones</span>
-  <button class="sd-btn sd-btn-icon" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="11" height="11"></rect><path d="M15 15l5.5 5.5"></path></svg><span class="sd-sr-only">Search the library</span></button>
+  <a class="sd-btn sd-btn-sm" href="#components-layout">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 11l7-7 7 7M12 4v16"></path></svg>
+    <span>Cards<span class="sd-sr-only"> in the Layout guide</span></span>
+  </a>
 </div>
 ```
 
@@ -918,7 +1254,7 @@ sd-regions (data-divided adds a faint rule between bands; data-axis="x" sets col
 
 Classes: sd-btn, sd-btn-sm, sd-muted, sd-region, sd-region-head, sd-region-meta, sd-region-title, sd-regions, sd-stat, sd-stat-end, sd-stat-label, sd-stat-sub, sd-stat-value
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-regions" data-divided="">
@@ -953,7 +1289,7 @@ sd-icon-text + sd-icon · icons size to 1.5cap (the 24 grid's 4-unit inset makes
 
 Classes: sd-actions, sd-btn, sd-btn-lg, sd-btn-sm, sd-icon, sd-icon-text
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-3">
@@ -976,7 +1312,7 @@ sd-icon with data-icon · line icons with round caps and soft corners, a stroke 
 
 Classes: sd-actions, sd-btn, sd-btn-ghost, sd-btn-icon, sd-icon, sd-icon-text, sd-icon-tone
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <div class="sd-actions">
@@ -1000,7 +1336,7 @@ Plain h1–h6, no class · em inside h1–h3 is the quiet half · one h1 per pag
 
 Classes: none
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div>
@@ -1019,7 +1355,7 @@ Plain p, a, strong, em, small, mark, del, ins, abbr, time, code, kbd, and addres
 
 Classes: none
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="max-w-[42rem]">
@@ -1035,7 +1371,7 @@ Plain ul, ol, and dl, no class: square faint markers, tabular numbers, nested li
 
 Classes: none
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-8 sm:grid-cols-3">
@@ -1064,7 +1400,7 @@ Plain blockquote (with a footer or cite for the source), pre > code, and hr, no 
 
 Classes: none
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <blockquote>
@@ -1084,7 +1420,7 @@ Plain table with caption, thead, tbody, tfoot, and th scope, no class · wrap it
 
 Classes: sd-table-wrap
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-table-wrap">
@@ -1107,7 +1443,7 @@ Native input, select, textarea, button, progress, meter, and output, styled with
 
 Classes: sd-check
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <form class="grid gap-6" onsubmit="return false">
@@ -1204,7 +1540,7 @@ Native details + summary (stacked ones read as one accordion), dialog, and [popo
 
 Classes: none
 
-JS: init() from signal-design/js wires data-sd-open · data-sd-close · popovertarget (placement, menu keys).
+Call init() from signal-design/js for data-sd-open · data-sd-close · popovertarget (placement, menu keys).
 
 ```html
 <div>
@@ -1238,7 +1574,7 @@ Plain figure + figcaption, img, video, audio, and iframe, no class · media scal
 
 Classes: none
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-6 sm:grid-cols-2">
@@ -1253,124 +1589,300 @@ No JS needed: the HTML works with the CSS alone.
 </div>
 ```
 
-## Forms / Buttons
+## Forms / Action priority
 
-sd-btn · sd-btn-primary · sd-btn-ghost · sd-btn-link · sd-btn-sm|lg|icon|block · data-tone · aria-busy · sd-kbd (a kbd look for any element) · sd-chip-key
+Reserve sd-btn-primary for the next step. Use a plain button for another action and sd-btn-ghost for an optional one.
 
-Classes: sd-actions, sd-btn, sd-btn-block, sd-btn-ghost, sd-btn-group, sd-btn-icon, sd-btn-lg, sd-btn-link, sd-btn-primary, sd-btn-sm, sd-chip, sd-chip-key, sd-kbd, sd-subtle
+Classes: sd-actions, sd-btn, sd-btn-ghost, sd-btn-primary, sd-dialog, sd-dialog-body, sd-dialog-foot, sd-dialog-head, sd-dialog-sm, sd-expand
 
-JS: init() from signal-design/js wires data-sd-tip.
+Call init() from signal-design/js for data-sd-open · data-sd-copy · data-sd-toggle · data-sd-close.
 
 ```html
 <div class="sd-actions">
-  <button class="sd-btn sd-btn-primary">Approve <kbd>a</kbd></button>
-  <button class="sd-btn">Save for later <kbd>t</kbd></button>
-  <button class="sd-btn">Request changes <kbd>s</kbd></button>
-  <button class="sd-btn" data-tone="danger">Reject <kbd>x</kbd></button>
-  <button class="sd-btn sd-btn-ghost">Cancel</button>
-  <button class="sd-btn sd-btn-link">Reset to defaults</button>
+  <button type="button" class="sd-btn sd-btn-primary" data-sd-open="review">Review changes</button>
+  <button type="button" class="sd-btn" data-sd-copy="https://github.com/Medalink/signal-design">Copy link</button>
+  <button type="button" class="sd-btn sd-btn-ghost" data-sd-toggle="history" aria-expanded="false" aria-controls="history">History</button>
+</div>
+
+<div class="sd-expand" id="history"><div>
+  <p>Jane updated the button labels. Alex added the keyboard shortcuts.</p>
+</div></div>
+
+<dialog class="sd-dialog sd-dialog-sm" id="review" aria-labelledby="review-title">
+  <header class="sd-dialog-head"><span id="review-title">Review changes</span></header>
+  <div class="sd-dialog-body">The main action now has a text label. You can also reach it by keyboard.</div>
+  <footer class="sd-dialog-foot"><button class="sd-btn sd-btn-primary" data-sd-close="">Done</button></footer>
+</dialog>
+```
+
+## Forms / Pressed, busy and disabled
+
+Keep the label stable when aria-pressed changes. Set aria-busy during a request and guard against repeated clicks.
+
+Classes: sd-actions, sd-btn
+
+Run the example script after the HTML is in place.
+
+```html
+<div class="sd-actions">
+  <button type="button" class="sd-btn" id="pin" aria-pressed="true">Pin</button>
+  <button type="button" class="sd-btn" id="sync">Sync</button>
+  <button type="button" class="sd-btn" aria-busy="true" aria-disabled="true">Exporting</button>
+  <button type="button" class="sd-btn" disabled="">Archive</button>
+</div>
+```
+
+```js
+const pin = document.getElementById("pin");
+pin.addEventListener("click", () => {
+  pin.setAttribute("aria-pressed", String(pin.getAttribute("aria-pressed") !== "true"));
+});
+
+const sync = document.getElementById("sync");
+sync.addEventListener("click", () => {
+  if (sync.getAttribute("aria-busy") === "true") return;
+  sync.setAttribute("aria-busy", "true");
+  setTimeout(() => sync.removeAttribute("aria-busy"), 1600);
+});
+```
+
+## Forms / Joined actions and shortcuts
+
+Name the sd-btn-group and give each sd-btn-icon an accessible label.
+
+Classes: sd-actions, sd-btn, sd-btn-group, sd-btn-icon, sd-btn-link, sd-btn-sm, sd-check, sd-expand, sd-kbd, sd-popover, sd-popover-pad
+
+Call init() from signal-design/js for data-sd-seg · data-sd-tip · data-sd-toggle · popovertarget (placement, menu keys).
+
+```html
+<div class="sd-actions">
+  <div class="sd-btn-group" role="group" aria-label="Calendar view" data-sd-seg="">
+    <button type="button" class="sd-btn sd-btn-sm" aria-pressed="false">Day</button>
+    <button type="button" class="sd-btn sd-btn-sm" aria-pressed="true">Week</button>
+    <button type="button" class="sd-btn sd-btn-sm" aria-pressed="false">Month</button>
+  </div>
+  <button type="button" class="sd-btn sd-btn-sm sd-btn-icon" aria-label="Calendar settings" data-sd-tip="Calendar settings" popovertarget="calendar-settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h7m4 0h5M4 17h4m4 0h8M11 5h4v4h-4zM8 15h4v4H8z"></path></svg>
+  </button>
+  <div class="sd-popover sd-popover-pad" id="calendar-settings" popover="">
+    <label class="sd-check"><input type="checkbox" checked=""> Show weekends</label>
+  </div>
+  <button type="button" class="sd-btn sd-btn-link" data-sd-toggle="keys" aria-controls="keys" aria-expanded="false">Keyboard shortcuts</button>
+</div>
+
+<div class="sd-expand" id="keys"><div>
+  <p><kbd class="sd-kbd">Tab</kbd> moves between actions. <kbd class="sd-kbd">Space</kbd> activates one.</p>
+</div></div>
+```
+
+## Forms / Status and confirmation
+
+Use data-tone when the action has a consequence. Name that consequence in the label.
+
+Classes: sd-actions, sd-btn, sd-btn-primary
+
+This example uses only HTML and CSS.
+
+```html
+<div class="sd-actions">
+  <button class="sd-btn" data-tone="success">Approve</button>
+  <button class="sd-btn" data-tone="warning">Review cost</button>
+  <button class="sd-btn" data-tone="pending">Check status</button>
+  <button class="sd-btn" data-tone="danger">Delete project</button>
 </div>
 
 <div class="sd-actions">
-  <button class="sd-btn" data-tone="success">Approve</button>
-  <button class="sd-btn" data-tone="accent">Select</button>
-  <button class="sd-btn" data-tone="warning">Costly</button>
-  <button class="sd-btn" data-tone="pending">Pending</button>
-  <button class="sd-btn sd-btn-primary" data-tone="success">Solid success</button>
-  <button class="sd-btn sd-btn-primary" data-tone="danger">Solid danger</button>
+  <button class="sd-btn sd-btn-primary" data-tone="success">Confirm approval</button>
+  <button class="sd-btn sd-btn-primary" data-tone="danger">Confirm deletion</button>
 </div>
+```
 
+## Forms / Sizes and full width
+
+Use sd-btn-sm in a toolbar, sd-btn-lg for a larger target and sd-btn-block across a form.
+
+Classes: sd-actions, sd-btn, sd-btn-block, sd-btn-lg, sd-btn-sm
+
+This example uses only HTML and CSS.
+
+```html
 <div class="sd-actions">
   <button class="sd-btn sd-btn-sm">Small</button>
   <button class="sd-btn">Default</button>
   <button class="sd-btn sd-btn-lg">Large</button>
-  <button class="sd-btn sd-btn-icon" aria-label="Settings" data-sd-tip="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16"></rect><path d="M4 9h16M9 4v16"></path></svg></button>
-  <button class="sd-btn" disabled="">Disabled</button>
-  <button class="sd-btn" aria-busy="true">Merging</button>
-  <div class="sd-btn-group" role="group" aria-label="View">
-    <button class="sd-btn sd-btn-sm">Day</button><button class="sd-btn sd-btn-sm">Week</button><button class="sd-btn sd-btn-sm">Month</button>
-  </div>
 </div>
 
-<div class="grid gap-3 max-w-[22rem]">
-  <button class="sd-btn sd-btn-primary sd-btn-block">Continue</button>
-  <p class="text-sm sd-subtle">Press <span class="sd-kbd">Ctrl</span> <span class="sd-kbd">Enter</span> to send · <span class="sd-chip"><span class="sd-chip-key">a</span> approve</span></p>
+<div class="max-w-[22rem]">
+  <button class="sd-btn sd-btn-block">Continue</button>
 </div>
 ```
 
-## Forms / Fields
+## Forms / Labels and validation
 
-sd-form > sd-form-row (side by side) > sd-field > sd-field-label + control + sd-field-hint + sd-field-error · sd-field-aside for "optional" · data-invalid or aria-invalid="true" shows the error and reddens the label · sd-input-group + sd-addon joins a prefix or button to an input · sd-seg with radios in labels is a segmented choice with no JS
+Keep the label visible. Point aria-describedby to the container so only the current hint or error is announced.
 
-Classes: sd-actions, sd-actions-end, sd-addon, sd-btn, sd-btn-ghost, sd-btn-primary, sd-check, sd-check-desc, sd-check-text, sd-choices, sd-control-lg, sd-control-sm, sd-dropzone, sd-field, sd-field-aside, sd-field-error, sd-field-hint, sd-field-label, sd-form, sd-form-row, sd-input-group, sd-seg, sd-subtle
+Classes: sd-actions, sd-btn, sd-btn-ghost, sd-btn-primary, sd-field, sd-field-aside, sd-field-error, sd-field-hint, sd-field-label, sd-form, sd-form-row, sd-muted
 
-JS: init() from signal-design/js wires data-sd-seg.
+Run the example script after the HTML is in place.
 
 ```html
-<form class="sd-form max-w-narrow" onsubmit="return false" novalidate="">
+<form class="sd-form" id="contact" novalidate="">
   <div class="sd-form-row">
     <div class="sd-field">
-      <label class="sd-field-label" for="f-name">Name</label>
-      <input id="f-name" required="" placeholder="Jane Doe" aria-describedby="f-name-hint f-name-error">
-      <p class="sd-field-hint" id="f-name-hint">Shown on your profile.</p>
-      <p class="sd-field-error" id="f-name-error">Name is required.</p>
+      <label class="sd-field-label" for="f-name">Display name</label>
+      <input id="f-name" required="" placeholder="Jane Lee" aria-describedby="f-name-message">
+      <div id="f-name-message">
+        <p class="sd-field-hint">Visible to your team.</p>
+        <p class="sd-field-error">Enter your display name.</p>
+      </div>
     </div>
-    <div class="sd-field" data-invalid="">
+    <div class="sd-field">
       <label class="sd-field-label" for="f-mail">Email <span class="sd-field-aside">Optional</span></label>
-      <input id="f-mail" type="email" value="jane@acme" aria-invalid="true" aria-describedby="f-mail-error">
-      <p class="sd-field-error" id="f-mail-error">Enter an address like jane@acme.example.</p>
+      <input id="f-mail" type="email" value="jane@" aria-invalid="true" aria-describedby="f-mail-message">
+      <div id="f-mail-message">
+        <p class="sd-field-hint">Used for receipts.</p>
+        <p class="sd-field-error">Use a full address like jane@example.com.</p>
+      </div>
     </div>
   </div>
+  <div class="sd-actions">
+    <button class="sd-btn sd-btn-primary" type="submit">Check details</button>
+    <button class="sd-btn sd-btn-ghost" type="reset">Reset</button>
+    <output class="sd-muted"></output>
+  </div>
+</form>
+```
+
+```js
+const form = document.getElementById("contact");
+const result = form.querySelector("output");
+function validate(input) {
+  input.setAttribute("aria-invalid", String(!input.validity.valid));
+}
+form.addEventListener("input", (event) => {
+  result.value = "";
+  if (event.target.getAttribute("aria-invalid") === "true") validate(event.target);
+});
+form.addEventListener("focusout", (event) => {
+  if (event.target.matches("input")) validate(event.target);
+});
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  form.querySelectorAll("input").forEach(validate);
+  const invalid = form.querySelector(":invalid");
+  if (invalid) invalid.focus();
+  else result.value = "Details are valid.";
+});
+form.addEventListener("reset", () => {
+  result.value = "";
+  form.querySelector("#f-name").removeAttribute("aria-invalid");
+  form.querySelector("#f-mail").setAttribute("aria-invalid", "true");
+});
+```
+
+## Forms / Prefixes and actions
+
+Group a fixed prefix and action with the input in sd-input-group. The editable value excludes the prefix.
+
+Classes: sd-addon, sd-btn, sd-field, sd-field-label, sd-form, sd-input-group
+
+This example uses only HTML and CSS.
+
+```html
+<form class="sd-form max-w-narrow" onsubmit="return false">
   <div class="sd-field">
     <label class="sd-field-label" for="f-url">Website</label>
     <div class="sd-input-group">
       <span class="sd-addon">https://</span>
-      <input id="f-url" placeholder="acme.example">
-      <button class="sd-btn" type="button">Test</button>
+      <input id="f-url" placeholder="example.com" autocapitalize="off" spellcheck="false">
+      <button class="sd-btn" type="reset">Clear</button>
     </div>
-  </div>
-  <div class="sd-field">
-    <span class="sd-field-label">Billing cycle</span>
-    <div class="sd-seg" role="radiogroup" aria-label="Billing cycle">
-      <label><input type="radio" name="cycle" value="monthly"> monthly</label>
-      <label><input type="radio" name="cycle" value="yearly" checked=""> yearly</label>
-      <label><input type="radio" name="cycle" value="custom"> custom</label>
-    </div>
-    <p class="sd-field-hint">Radios inside labels: no JS.</p>
-  </div>
-  <div class="sd-field">
-    <span class="sd-field-label">Notify me</span>
-    <div class="sd-seg" data-sd-seg="" aria-label="Notify me">
-      <button type="button" aria-pressed="true">important</button>
-      <button type="button" aria-pressed="false">all</button>
-      <button type="button" aria-pressed="false">off</button>
-    </div>
-    <p class="sd-field-hint">Buttons with <code>data-sd-seg</code>: fires <code>change</code>.</p>
-  </div>
-  <div class="sd-choices">
-    <label class="sd-check"><input type="checkbox" checked=""><span class="sd-check-text">Email me a weekly summary<span class="sd-check-desc">Sent every Monday morning.</span></span></label>
-    <label class="sd-check"><input type="checkbox" role="switch"><span class="sd-check-text">Push notifications<span class="sd-check-desc">Only for items marked high risk.</span></span></label>
-    <label class="sd-check"><input type="checkbox" disabled=""><span class="sd-check-text">Auto-approve routine items<span class="sd-check-desc">Not available on your plan.</span></span></label>
-  </div>
-  <div class="sd-field">
-    <span class="sd-field-label">Attachments</span>
-    <label class="sd-dropzone"><input type="file" multiple=""><span>Drop files here or <u>browse</u></span><span class="sd-subtle text-2xs" data-file-names="">PNG · MP4 · up to 20 MB</span></label>
-  </div>
-  <div class="sd-form-row">
-    <div class="sd-field">
-      <label class="sd-field-label" for="f-small">Small</label>
-      <input id="f-small" class="sd-control-sm" placeholder="sd-control-sm">
-    </div>
-    <div class="sd-field">
-      <label class="sd-field-label" for="f-large">Large</label>
-      <input id="f-large" class="sd-control-lg" placeholder="sd-control-lg">
-    </div>
-  </div>
-  <div class="sd-actions sd-actions-end">
-    <button class="sd-btn sd-btn-ghost" type="reset">Cancel</button>
-    <button class="sd-btn sd-btn-primary" type="submit">Save</button>
   </div>
 </form>
+```
+
+## Forms / Single choices
+
+Use native radios for a form value. Use data-sd-seg for a group of buttons that emits a change event.
+
+Classes: sd-field, sd-field-label, sd-form-row, sd-seg, sd-seg-wrap
+
+Call init() from signal-design/js for data-sd-seg.
+
+```html
+<div class="sd-form-row">
+  <div class="sd-field">
+    <span class="sd-field-label" id="cycle-label">Billing cycle</span>
+    <div class="sd-seg sd-seg-wrap" role="radiogroup" aria-labelledby="cycle-label">
+      <label><input type="radio" name="cycle" value="monthly"> Monthly</label>
+      <label><input type="radio" name="cycle" value="yearly" checked=""> Yearly</label>
+    </div>
+  </div>
+  <div class="sd-field">
+    <span class="sd-field-label" id="notify-label">Notifications</span>
+    <div class="sd-seg sd-seg-wrap" role="group" data-sd-seg="" aria-labelledby="notify-label">
+      <button type="button" aria-pressed="true">Mentions</button>
+      <button type="button" aria-pressed="false">All</button>
+      <button type="button" aria-pressed="false">Off</button>
+    </div>
+  </div>
+</div>
+```
+
+## Forms / Checkboxes and switches
+
+Use a checkbox for a choice in a form. A switch indicates that a setting takes effect immediately.
+
+Classes: sd-check, sd-check-desc, sd-check-text, sd-choices
+
+This example uses only HTML and CSS.
+
+```html
+<div class="sd-choices">
+  <label class="sd-check"><input type="checkbox" checked=""><span class="sd-check-text">Weekly summary<span class="sd-check-desc">Sent every Monday morning.</span></span></label>
+  <label class="sd-check"><input type="checkbox" role="switch"><span class="sd-check-text">Push notifications</span></label>
+  <label class="sd-check"><input type="checkbox" disabled=""><span class="sd-check-text">Automatic approval<span class="sd-check-desc">Unavailable on this plan.</span></span></label>
+</div>
+```
+
+## Forms / Files
+
+A native file input keeps sd-dropzone usable with a keyboard and touch.
+
+Classes: sd-dropzone, sd-field, sd-field-label, sd-subtle
+
+This example uses only HTML and CSS.
+
+```html
+<div class="sd-field">
+  <label class="sd-field-label" for="f-files">Attachments</label>
+  <label class="sd-dropzone">
+    <input type="file" id="f-files" accept="image/png,video/mp4" multiple="">
+    <span>Drop files here or <u>browse</u></span>
+    <span class="sd-subtle text-sm" data-file-names="" aria-live="polite">PNG or MP4</span>
+  </label>
+</div>
+```
+
+## Forms / Field sizes
+
+Choose sd-control-sm for a compact toolbar or sd-control-lg for a prominent field.
+
+Classes: sd-control-lg, sd-control-sm, sd-field, sd-field-label, sd-form-row
+
+This example uses only HTML and CSS.
+
+```html
+<div class="sd-form-row">
+  <div class="sd-field">
+    <label class="sd-field-label" for="f-small">Small</label>
+    <input id="f-small" class="sd-control-sm" placeholder="Search projects">
+  </div>
+  <div class="sd-field">
+    <label class="sd-field-label" for="f-large">Large</label>
+    <input id="f-large" class="sd-control-lg" placeholder="Search projects">
+  </div>
+</div>
 ```
 
 ## Forms / Hidden characters
@@ -1379,7 +1891,7 @@ data-sd-input-hint="whitespace" on an input or textarea shows what a paste carri
 
 Classes: sd-field, sd-field-label, sd-form
 
-JS: init() from signal-design/js wires data-sd-input-hint.
+Call init() from signal-design/js for data-sd-input-hint.
 
 ```html
 <form class="sd-form max-w-narrow" onsubmit="return false" novalidate="">
@@ -1396,7 +1908,7 @@ sd-options + --min · sd-option + -preview|-title|-desc · selected by :checked,
 
 Classes: sd-field, sd-field-hint, sd-field-label, sd-option, sd-option-desc, sd-option-preview, sd-option-title, sd-options, sd-skeleton
 
-JS: init() from signal-design/js wires data-sd-seg.
+Call init() from signal-design/js for data-sd-seg.
 
 ```html
 <div class="sd-field">
@@ -1436,26 +1948,32 @@ JS: init() from signal-design/js wires data-sd-seg.
 </div>
 ```
 
-## Forms / Segmented control in a narrow container
+## Forms / Segmented controls
 
-sd-seg + sd-seg-wrap · without it, items stay on one line and a narrow container overflows
+Use Tab to move focus and Space to select. The fill marks your choice. Use sd-seg-wrap to let long labels flow onto another row.
 
-Classes: sd-field-hint, sd-seg, sd-seg-wrap
+Classes: sd-field-label, sd-seg, sd-seg-wrap
 
-JS: init() from signal-design/js wires data-sd-seg.
+Call init() from signal-design/js for data-sd-seg.
 
 ```html
 <div class="grid gap-6 sm:grid-cols-2 items-start">
   <div class="grid gap-2">
-    <p class="sd-field-hint">One row, as wide as the container allows.</p>
-    <div class="sd-seg sd-seg-wrap" data-sd-seg="" aria-label="Range">
-      <button type="button" aria-pressed="false">hour</button><button type="button" aria-pressed="true">day</button><button type="button" aria-pressed="false">week</button>
+    <span class="sd-field-label">Range</span>
+    <div class="sd-seg sd-seg-wrap" data-sd-seg="" role="group" aria-label="Range">
+      <button type="button" aria-pressed="false">hour</button>
+      <button type="button" aria-pressed="true">day</button>
+      <button type="button" aria-pressed="false">week</button>
     </div>
   </div>
   <div class="grid gap-2" style="width: 13rem; max-width: 100%">
-    <p class="sd-field-hint">Wraps in a 13rem container.</p>
-    <div class="sd-seg sd-seg-wrap" data-sd-seg="" aria-label="Range, narrow">
-      <button type="button" aria-pressed="false">last hour</button><button type="button" aria-pressed="true">last day</button><button type="button" aria-pressed="false">last week</button><button type="button" aria-pressed="false">last month</button><button type="button" aria-pressed="false">custom</button>
+    <span class="sd-field-label">Range, narrow</span>
+    <div class="sd-seg sd-seg-wrap" data-sd-seg="" role="group" aria-label="Range, narrow">
+      <button type="button" aria-pressed="false">last hour</button>
+      <button type="button" aria-pressed="true">last day</button>
+      <button type="button" aria-pressed="false">last week</button>
+      <button type="button" aria-pressed="false">last month</button>
+      <button type="button" aria-pressed="false">custom</button>
     </div>
   </div>
 </div>
@@ -1467,7 +1985,7 @@ sd-combobox + data-sd-combobox · sd-tags + data-sd-tags · sd-number + data-sd-
 
 Classes: sd-chip, sd-combobox, sd-combobox-list, sd-field, sd-field-label, sd-menu, sd-number, sd-steps, sd-tags
 
-JS: init() from signal-design/js wires data-sd-combobox · data-sd-tags · data-sd-number.
+Call init() from signal-design/js for data-sd-combobox · data-sd-tags · data-sd-number.
 
 ```html
 <div class="grid gap-6 sm:grid-cols-2 items-start">
@@ -1496,85 +2014,184 @@ JS: init() from signal-design/js wires data-sd-combobox · data-sd-tags · data-
 </div>
 ```
 
-## Navigation / Navigation
+## Navigation / Project tabs
 
-sd-nav · sd-tabs + sd-tabpanel · sd-breadcrumb · sd-pagination · sd-sidenav · sd-topbar · sd-statusbar
+Use tabs for views of one object. Focus a tab and press the arrow keys to switch panels.
 
-Classes: sd-avatar, sd-avatar-sm, sd-breadcrumb, sd-btn, sd-btn-sm, sd-checks, sd-count, sd-muted, sd-nav, sd-pagination, sd-sidenav, sd-sidenav-group, sd-status, sd-statusbar, sd-statusbar-end, sd-statusbar-rail, sd-statusbar-seg, sd-statusbar-start, sd-statusbar-value, sd-tabpanel, sd-tabs, sd-topbar, sd-topbar-end, sd-wordmark
+Classes: sd-badge, sd-checks, sd-count, sd-kv, sd-kv-plain, sd-tabpanel, sd-tabs
 
-JS: init() from signal-design/js wires role="tab".
+Call init() from signal-design/js for role="tab".
 
 ```html
-<nav class="sd-nav" aria-label="Filters">
-  <a href="#components" aria-current="page">All</a>
-  <a href="#components">High risk</a>
-  <a href="#components">Changes requested</a>
-  <a href="#components">History</a>
-  <a href="#components">Saved <span class="sd-count">3</span></a>
-  <a href="#components">Settings</a>
+<div id="project-tabs">
+  <div class="sd-tabs" role="tablist" aria-label="Project">
+    <button type="button" role="tab" aria-selected="true" aria-controls="tab-proof" id="t-proof">Overview</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="tab-checks" id="t-checks">Checks <span class="sd-count">3</span></button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="tab-diff" id="t-diff">Activity</button>
+  </div>
+  <div class="sd-tabpanel" role="tabpanel" id="tab-proof" aria-labelledby="t-proof" tabindex="0">
+    <dl class="sd-kv sd-kv-plain">
+      <dt>Project</dt><dd>Team invitations</dd>
+      <dt>Owner</dt><dd>Alex Chen</dd>
+      <dt>Status</dt><dd><span class="sd-badge" data-tone="pending">In review</span></dd>
+    </dl>
+  </div>
+  <div class="sd-tabpanel" role="tabpanel" id="tab-checks" aria-labelledby="t-checks" tabindex="0" hidden="">
+    <ul class="sd-checks">
+      <li data-tone="success">Build passed</li>
+      <li data-tone="success">Keyboard checks passed</li>
+      <li data-tone="pending">Waiting for design review</li>
+    </ul>
+  </div>
+  <div class="sd-tabpanel" role="tabpanel" id="tab-diff" aria-labelledby="t-diff" tabindex="0" hidden="">
+    <dl class="sd-kv sd-kv-plain">
+      <dt>10:24</dt><dd>Alex requested a review</dd>
+      <dt>10:18</dt><dd>Jane updated the invitation email</dd>
+    </dl>
+  </div>
+</div>
+```
+
+## Navigation / Page links and breadcrumbs
+
+Use links for destinations people can bookmark. Mark the current page in each set with aria-current="page".
+
+Classes: sd-breadcrumb, sd-nav
+
+This example uses only HTML and CSS.
+
+```html
+<nav class="sd-nav" aria-label="Related components">
+  <a href="./lib-nav-bars.html" aria-current="page">Bars and tabs</a>
+  <a href="./lib-menus.html">Menus</a>
+  <a href="./lib-overlays.html">Overlays</a>
+  <a href="./lib-tree.html">Tree</a>
 </nav>
 
-<div>
-  <div class="sd-tabs" role="tablist" aria-label="Item detail">
-    <button role="tab" aria-selected="true" aria-controls="tab-proof" id="t-proof">Overview</button>
-    <button role="tab" aria-controls="tab-checks" id="t-checks">Checks <span class="sd-count" data-tone="success">4</span></button>
-    <button role="tab" aria-controls="tab-diff" id="t-diff">Activity</button>
-  </div>
-  <div class="sd-tabpanel" role="tabpanel" id="tab-proof" aria-labelledby="t-proof"><p class="sd-muted">Summary, owner, and due date go here. Arrow keys move between tabs.</p></div>
-  <div class="sd-tabpanel" role="tabpanel" id="tab-checks" aria-labelledby="t-checks" hidden="">
-    <ul class="sd-checks"><li data-tone="success">checks passed · 214 tests</li><li data-tone="success">reviewed by Alex</li><li data-tone="pending">monitoring for 7 days</li><li data-tone="danger">lint · 2 warnings</li></ul>
-  </div>
-  <div class="sd-tabpanel" role="tabpanel" id="tab-diff" aria-labelledby="t-diff" hidden=""><p class="sd-muted">ACME-421 · updated 2 min ago</p></div>
-</div>
-
-<div class="grid gap-6 sm:grid-cols-2 items-start">
+<nav aria-label="Component path">
   <ol class="sd-breadcrumb">
-    <li><a href="#components">Projects</a></li>
-    <li><a href="#components">Website</a></li>
-    <li><span aria-current="page">#21</span></li>
+    <li><a href="./index.html#home-components">Components</a></li>
+    <li><a href="./index.html?group=Navigation#home-components">Navigation</a></li>
+    <li><span aria-current="page">Bars and tabs</span></li>
   </ol>
-  <ul class="sd-pagination" aria-label="Pages">
-    <li><a href="#components" aria-label="Previous">‹</a></li>
-    <li><a href="#components">1</a></li>
-    <li><a href="#components" aria-current="page">2</a></li>
-    <li><a href="#components">3</a></li>
-    <li><span>…</span></li>
-    <li><a href="#components">12</a></li>
-    <li><a href="#components" aria-label="Next">›</a></li>
+</nav>
+```
+
+## Navigation / Pagination
+
+Keep focus on the control that changed the page. Announce the new position and content together.
+
+Classes: sd-pagination
+
+Run the example script after the HTML is in place.
+
+```html
+<div role="status" id="revision">Revision 2 of 3 · Jane added an expiry date.</div>
+
+<nav aria-label="Invitation revisions">
+  <ul class="sd-pagination" id="revisions">
+    <li><button type="button" aria-label="Previous revision" value="previous">‹</button></li>
+    <li><button type="button" aria-label="Revision 1" value="1">1</button></li>
+    <li><button type="button" aria-label="Revision 2" value="2" aria-current="page">2</button></li>
+    <li><button type="button" aria-label="Revision 3" value="3">3</button></li>
+    <li><button type="button" aria-label="Next revision" value="next">›</button></li>
   </ul>
+</nav>
+```
+
+```js
+const revisions = document.getElementById("revisions");
+const revision = document.getElementById("revision");
+const summaries = [
+  "Alex drafted the invitation.",
+  "Jane added an expiry date.",
+  "Alex added a link to join the team.",
+];
+const previous = revisions.querySelector('[value="previous"]');
+const next = revisions.querySelector('[value="next"]');
+revisions.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const current = revisions.querySelector("[aria-current]");
+  const page = button === previous ? Number(current.value) - 1
+    : button === next ? Number(current.value) + 1 : Number(button.value);
+  if (page < 1 || page > summaries.length || page === Number(current.value)) return;
+
+  current.removeAttribute("aria-current");
+  revisions.querySelector('[value="' + page + '"]').setAttribute("aria-current", "page");
+  previous.setAttribute("aria-disabled", String(page === 1));
+  next.setAttribute("aria-disabled", String(page === summaries.length));
+  revision.textContent = "Revision " + page + " of " + summaries.length + " · " + summaries[page - 1];
+});
+```
+
+## Navigation / Top bar and side navigation
+
+Keep site destinations in the top bar. Group the pages of the current section in the sidebar.
+
+Classes: sd-btn, sd-btn-sm, sd-nav, sd-sidenav, sd-sidenav-group, sd-topbar, sd-topbar-end, sd-wordmark
+
+This example uses only HTML and CSS.
+
+```html
+<div class="sd-topbar">
+  <span class="sd-wordmark">Signal</span>
+  <nav class="sd-nav" aria-label="Site sections">
+    <a href="./index.html#home-components">Components</a>
+    <a href="./index.html#home-examples">Examples</a>
+  </nav>
+  <div class="sd-topbar-end"><a class="sd-btn sd-btn-sm" href="./lib-setup.html">Get started</a></div>
 </div>
 
-<div class="grid gap-4">
-  <div class="sd-topbar border border-line">
-    <span class="sd-wordmark">ACME</span>
-    <nav class="sd-nav" aria-label="Demo top"><a href="#components" aria-current="page">Projects</a><a href="#components">History</a></nav>
-    <div class="sd-topbar-end"><button class="sd-btn sd-btn-sm">Search <kbd>Ctrl K</kbd></button><span class="sd-avatar" data-tone="success">JD</span></div>
+<nav aria-label="Component topics" class="bg-surface py-2 max-w-xs">
+  <div class="sd-sidenav-group">Navigation</div>
+  <ul class="sd-sidenav">
+    <li><a href="./lib-nav-bars.html" aria-current="page">Bars and tabs</a></li>
+    <li><a href="./lib-command.html">Command palette</a></li>
+    <li><a href="./lib-tree.html">Tree</a></li>
+  </ul>
+  <div class="sd-sidenav-group">Forms</div>
+  <ul class="sd-sidenav">
+    <li><a href="./lib-buttons.html">Buttons</a></li>
+    <li><a href="./lib-fields.html">Fields</a></li>
+  </ul>
+</nav>
+```
+
+## Navigation / Status bars
+
+Put the control next to the state it changes. Keep the toggle name stable so its pressed state is clear.
+
+Classes: sd-icon, sd-icon-tone, sd-status, sd-statusbar, sd-statusbar-end, sd-statusbar-rail, sd-statusbar-seg, sd-statusbar-start, sd-statusbar-value
+
+Run the example script after the HTML is in place.
+
+```html
+<div class="sd-statusbar">
+  <span>Team invitations</span><span class="sd-statusbar-end"><span class="sd-statusbar-value">3</span> online</span>
+</div>
+
+<div class="sd-statusbar" role="group" aria-label="Project notifications">
+  <div class="sd-statusbar-rail" style="--shell-rail: var(--sd-hit)">
+    <a class="sd-statusbar-seg" href="./lib-activity.html" aria-label="Activity inbox"><svg class="sd-icon" data-icon="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M7 15.7L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 15.7Q17 17 15.7 17L8.3 17Q7 17 7 15.7Z" fill="currentColor" fill-opacity="0.16" stroke="none"></path><path d="M7 17L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 17M4.5 17L19.5 17M10.5 17L10.5 18.36Q10.5 19.5 11.64 19.5L12.36 19.5Q13.5 19.5 13.5 18.36L13.5 17M12 4.5L12 6" vector-effect="non-scaling-stroke"></path></svg></a>
   </div>
-  <div class="grid gap-6 sm:grid-cols-[15rem_1fr] items-start">
-    <nav aria-label="App" class="border border-line py-2">
-      <div class="sd-sidenav-group">Projects</div>
-      <ul class="sd-sidenav">
-        <li><a href="#components" aria-current="page">All items <span class="sd-count">108</span></a></li>
-        <li><a href="#components">High risk <span class="sd-count" data-tone="danger">6</span></a></li>
-        <li><a href="#components">Saved <span class="sd-count">3</span></a></li>
-      </ul>
-      <div class="sd-sidenav-group">Online now</div>
-      <ul class="sd-sidenav">
-        <li><a href="#components"><span class="sd-avatar sd-avatar-sm" data-tone="success">JD</span> You <span class="sd-count">#21</span></a></li>
-        <li><a href="#components"><span class="sd-avatar sd-avatar-sm" data-tone="extra">AL</span> Alex <span class="sd-count">#23</span></a></li>
-      </ul>
-    </nav>
-    <div class="sd-statusbar border border-line">
-      <span><kbd>N</kbd> next</span><span><kbd>j</kbd><kbd>k</kbd> move</span><span><kbd>a</kbd> approve</span><span><kbd>↵</kbd> details</span>
-      <span class="sd-statusbar-end">v1.0 · 3 online</span>
-    </div>
-    <div class="sd-statusbar border border-line" aria-label="Bar with compartments" role="group">
-      <div class="sd-statusbar-rail"><button class="sd-statusbar-seg" type="button" aria-label="Notifications"><i data-ic="bell"></i></button></div>
-      <div class="sd-statusbar-start"><span class="sd-statusbar-seg sd-status" data-tone="success">All clear</span><button class="sd-statusbar-seg" type="button" aria-pressed="false">Pause updates</button></div>
-      <div class="sd-statusbar-end"><span class="sd-statusbar-seg">CPU <span class="sd-statusbar-value">1.7%</span></span><span class="sd-statusbar-seg">v2.3.2</span></div>
-    </div>
+  <div class="sd-statusbar-start">
+    <button class="sd-statusbar-seg" type="button" aria-pressed="false" id="mute-alerts">Mute</button>
+    <span class="sd-statusbar-seg sd-status" data-tone="success" role="status" id="alert-state">Alerts on</span>
   </div>
 </div>
+```
+
+```js
+const mute = document.getElementById("mute-alerts");
+const alerts = document.getElementById("alert-state");
+mute.addEventListener("click", () => {
+  const muted = mute.getAttribute("aria-pressed") !== "true";
+  mute.setAttribute("aria-pressed", String(muted));
+  alerts.textContent = muted ? "Alerts off" : "Alerts on";
+  if (muted) alerts.removeAttribute("data-tone");
+  else alerts.dataset.tone = "success";
+});
 ```
 
 ## Navigation / Menu and popover
@@ -1583,7 +2200,7 @@ Native popover + popovertarget, positioned by the JS. In a role="menu": arrows, 
 
 Classes: sd-actions, sd-btn, sd-btn-icon, sd-icon, sd-icon-tone, sd-label, sd-menu, sd-menu-hint, sd-menu-item, sd-menu-label, sd-menu-sep, sd-menu-tiles, sd-muted, sd-popover, sd-popover-pad
 
-JS: init() from signal-design/js wires popovertarget (placement, menu keys).
+Call init() from signal-design/js for popovertarget (placement, menu keys).
 
 ```html
 <div class="sd-actions">
@@ -1656,7 +2273,7 @@ sd-dialog + -head|-body|-foot · sd-dialog-sm|lg · sd-sheet + -left|-bottom · 
 
 Classes: sd-actions, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-link, sd-btn-sm, sd-command, sd-command-foot, sd-command-head, sd-dialog, sd-dialog-body, sd-dialog-foot, sd-dialog-head, sd-dialog-lg, sd-dialog-sm, sd-diff, sd-field, sd-field-aside, sd-field-label, sd-menu, sd-muted, sd-seg, sd-seg-sm, sd-sheet, sd-sheet-bottom, sd-sheet-left, sd-subtle
 
-JS: init() from signal-design/js wires data-sd-open · data-sd-tip · data-sd-close · data-sd-seg.
+Call init() from signal-design/js for data-sd-open · data-sd-tip · data-sd-close · data-sd-seg.
 
 ```html
 <div class="sd-actions">
@@ -1742,7 +2359,7 @@ sd-confirm on an sd-dialog · data-sd-confirm="phrase" · data-sd-confirm-input 
 
 Classes: sd-actions, sd-btn, sd-btn-ghost, sd-confirm, sd-confirm-phrase, sd-dialog, sd-dialog-body, sd-dialog-foot, sd-dialog-head, sd-dialog-sm, sd-field, sd-field-label
 
-JS: init() from signal-design/js wires data-sd-open · data-sd-confirm · data-sd-confirm-input · data-sd-close · data-sd-confirm-action.
+Call init() from signal-design/js for data-sd-open · data-sd-confirm · data-sd-confirm-input · data-sd-close · data-sd-confirm-action.
 
 ```html
 <div class="sd-actions">
@@ -1767,7 +2384,7 @@ sd-profile has no frame: it sits in an sd-hovercard (React HoverCard content) or
 
 Classes: sd-avatar, sd-avatar-sm, sd-avatar-xl, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-primary, sd-btn-sm, sd-dialog, sd-dialog-body, sd-dialog-head, sd-dialog-sm, sd-hovercard, sd-profile, sd-profile-about, sd-profile-actions, sd-profile-groups, sd-profile-head, sd-profile-label, sd-profile-name, sd-profile-section, sd-profile-status
 
-JS: init() from signal-design/js wires data-sd-open · data-sd-close.
+Call init() from signal-design/js for data-sd-open · data-sd-close.
 
 ```html
 <div class="grid gap-6 sm:grid-cols-2 items-start">
@@ -1826,7 +2443,7 @@ dialog.sd-command[data-sd-palette] + setOptions() · sd-command-search holds an 
 
 Classes: sd-actions, sd-avatar, sd-avatar-sm, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-command, sd-command-foot, sd-command-list, sd-command-search, sd-dialog, sd-dialog-body, sd-dialog-head, sd-kbd, sd-menu, sd-menu-hint, sd-menu-label, sd-menu-lead, sd-shortcuts, sd-shortcuts-group
 
-JS: init() from signal-design/js wires data-sd-open · data-sd-key · data-sd-palette · data-sd-theme-cycle · data-sd-toast · data-sd-shortcuts · data-sd-close.
+Call init() from signal-design/js for data-sd-open · data-sd-key · data-sd-palette · data-sd-theme-cycle · data-sd-toast · data-sd-shortcuts · data-sd-close.
 
 ```html
 <div class="sd-actions">
@@ -1886,7 +2503,7 @@ sd-tree · sd-tree-group · sd-tree-row with --level · sd-tree-toggle · sd-tre
 
 Classes: sd-tree, sd-tree-group, sd-tree-label, sd-tree-meta, sd-tree-row, sd-tree-toggle
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid max-w-[24rem] bg-surface py-2" id="tree-demo">
@@ -1955,7 +2572,7 @@ A tree item cannot hold buttons, so each action is a key on the item and aria-ke
 
 Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-tree, sd-tree-actions, sd-tree-label, sd-tree-row, sd-tree-toggle
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid max-w-[24rem] bg-surface py-2">
@@ -1990,7 +2607,7 @@ A disabled item keeps its place and takes no focus or click. While a row is drag
 
 Classes: sd-tree, sd-tree-label, sd-tree-row, sd-tree-toggle
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid max-w-[24rem] bg-surface py-2">
@@ -2023,41 +2640,119 @@ No JS needed: the HTML works with the CSS alone.
 </div>
 ```
 
-## Status / Markers, badges, chips, pill
+## Status / Status badges
 
-sd-dot + data-shape="hollow|dashed" · sd-badge · sd-badge-solid · sd-chip · sd-pill
+Pair the status with the thing it describes. The dashed edge distinguishes a pending check from a warning.
 
-Classes: sd-badge, sd-badge-solid, sd-chip, sd-cluster, sd-dot, sd-dot-lg, sd-pill
+Classes: sd-badge, sd-kv, sd-kv-plain
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
-<div class="sd-cluster" style="--gap: 18px">
-  <span class="sd-cluster" style="--gap: 6px"><span class="sd-dot" data-tone="danger"></span> irreversible</span>
-  <span class="sd-cluster" style="--gap: 6px"><span class="sd-dot" data-tone="warning"></span> costly</span>
-  <span class="sd-cluster" style="--gap: 6px"><span class="sd-dot" data-tone="pending" data-shape="dashed"></span> unproven</span>
-  <span class="sd-cluster" style="--gap: 6px"><span class="sd-dot" data-shape="hollow"></span> routine</span>
-  <span class="sd-cluster" style="--gap: 6px"><span class="sd-dot" data-tone="accent" data-shape="hollow"></span> saved</span>
-  <span class="sd-cluster" style="--gap: 6px"><span class="sd-dot sd-dot-lg" data-tone="success"></span> large</span>
+<dl class="sd-kv sd-kv-plain">
+  <dt>Component build</dt><dd><span class="sd-badge" data-tone="success">Passed</span></dd>
+  <dt>Design review</dt><dd><span class="sd-badge" data-tone="pending">Waiting</span></dd>
+  <dt>Link check</dt><dd><span class="sd-badge" data-tone="danger">Failed</span></dd>
+  <dt>Publish</dt><dd><span class="sd-badge">Skipped</span></dd>
+</dl>
+```
+
+## Status / Filter chips
+
+Use data-sd-seg to select one filter at a time. The group reports the selected button’s value on change.
+
+Classes: sd-chip, sd-cluster, sd-stack
+
+Call init() from signal-design/js for data-sd-seg. Run the example script after the HTML is in place.
+
+```html
+<div class="sd-cluster" role="group" id="review-filter" aria-label="Review status" data-sd-seg="">
+  <button type="button" class="sd-chip" value="all" aria-pressed="true">All</button>
+  <button type="button" class="sd-chip" value="waiting" aria-pressed="false">Waiting</button>
+  <button type="button" class="sd-chip" value="approved" aria-pressed="false">Approved</button>
+</div>
+
+<ul class="sd-stack" id="reviews" aria-label="Reviews" aria-live="polite">
+  <li data-status="waiting">Keyboard navigation</li>
+  <li data-status="approved">Button focus rings</li>
+  <li data-status="waiting">Mobile menu</li>
+</ul>
+```
+
+```js
+const filter = document.getElementById("review-filter");
+const reviews = document.getElementById("reviews");
+filter.addEventListener("change", ({ detail: { value } }) => {
+  for (const item of reviews.children) {
+    item.hidden = value !== "all" && item.dataset.status !== value;
+  }
+});
+```
+
+## Status / Removable chips
+
+Name each remove button after its value so a screen reader can tell them apart.
+
+Classes: sd-chip, sd-field, sd-field-hint, sd-field-label, sd-tags
+
+Call init() from signal-design/js for data-sd-tags.
+
+```html
+<div class="sd-field">
+  <label class="sd-field-label" for="reviewer">Reviewers</label>
+  <div class="sd-tags" data-sd-tags="">
+    <span class="sd-chip" data-value="Maya">Maya <button type="button" aria-label="Remove Maya">×</button></span>
+    <span class="sd-chip" data-value="Jonas">Jonas <button type="button" aria-label="Remove Jonas">×</button></span>
+    <input id="reviewer" placeholder="Add a reviewer" autocomplete="off" aria-describedby="reviewer-hint">
+  </div>
+  <p class="sd-field-hint" id="reviewer-hint">Press Enter to add a name. Backspace removes the last name when the field is empty.</p>
+</div>
+```
+
+## Status / Counter pill
+
+Make the count a button when pressing it reveals the items it counts.
+
+Classes: sd-cluster, sd-expand, sd-kv, sd-kv-plain, sd-pill
+
+Call init() from signal-design/js for data-sd-toggle.
+
+```html
+<div class="sd-cluster">
+  <button type="button" class="sd-pill" data-sd-toggle="updates" aria-controls="updates" aria-expanded="false">
+    <b>2</b> new comments
+  </button>
+</div>
+
+<div class="sd-expand" id="updates"><div>
+  <dl class="sd-kv sd-kv-plain">
+    <dt>Maya</dt><dd>Can we keep the filter when we go back?</dd>
+    <dt>Jonas</dt><dd>Yes, it’s in the URL now.</dd>
+  </dl>
+</div></div>
+```
+
+## Status / Markers and emphasis
+
+Keep the word next to a marker. Reserve a solid badge for an outcome that needs to stand out.
+
+Classes: sd-badge, sd-badge-solid, sd-cluster, sd-dot, sd-dot-lg
+
+This example uses only HTML and CSS.
+
+```html
+<div class="sd-cluster">
+  <span><span class="sd-dot" data-tone="warning"></span> Expiring</span>
+  <span><span class="sd-dot" data-tone="pending"></span> Waiting</span>
+  <span><span class="sd-dot" data-shape="hollow"></span> Inactive</span>
+  <span><span class="sd-dot sd-dot-lg" data-tone="success"></span> Connected</span>
 </div>
 
 <div class="sd-cluster">
-  <span class="sd-badge" data-tone="danger">Risk</span>
-  <span class="sd-badge" data-tone="warning">Costly</span>
-  <span class="sd-badge" data-tone="pending">Unproven</span>
-  <span class="sd-badge" data-tone="success">Passing</span>
   <span class="sd-badge" data-tone="accent">Active</span>
-  <span class="sd-badge">v1.0</span>
-  <span class="sd-badge sd-badge-solid" data-tone="danger">Risk</span>
+  <span class="sd-badge" data-tone="warning">Expiring</span>
+  <span class="sd-badge sd-badge-solid" data-tone="danger">Blocked</span>
   <span class="sd-badge sd-badge-solid" data-tone="success">Done</span>
-</div>
-
-<div class="sd-cluster">
-  <span class="sd-chip"><b>project</b> Website <button type="button" aria-label="Remove">×</button></span>
-  <span class="sd-chip"><b>due</b> this week</span>
-  <button class="sd-chip" aria-pressed="true">high risk</button>
-  <button class="sd-chip" aria-pressed="false">changes requested</button>
-  <button class="sd-pill">↑ <b>21</b> new above <kbd>Shift+N</kbd></button>
 </div>
 ```
 
@@ -2067,7 +2762,7 @@ sd-avatar + -sm|md|lg|xl · sd-avatar-stack · sd-status · sd-count · sd-fps +
 
 Classes: sd-avatar, sd-avatar-lg, sd-avatar-sm, sd-avatar-stack, sd-avatar-xl, sd-cluster, sd-count, sd-fps, sd-status
 
-JS: init() from signal-design/js wires data-sd-fps.
+Call init() from signal-design/js for data-sd-fps.
 
 ```html
 <div class="sd-cluster" style="--gap: 16px">
@@ -2094,7 +2789,7 @@ Up to four members as one square, two by two, the size of one avatar: --sd-avata
 
 Classes: sd-avatar, sd-avatar-grid, sd-avatar-lg, sd-avatar-md, sd-avatar-sm, sd-avatar-xl, sd-cluster, sd-item, sd-item-body, sd-item-end, sd-item-sub, sd-item-title, sd-meta
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-cluster" style="--gap: 24px; align-items: end">
@@ -2123,7 +2818,7 @@ Steps at 22, 24, 28, 34, and 48px, or any size with --sd-avatar-size; the initia
 
 Classes: sd-avatar, sd-avatar-lg, sd-avatar-md, sd-avatar-sm, sd-avatar-stack, sd-avatar-xl, sd-badge-count, sd-btn, sd-btn-icon, sd-card, sd-cluster, sd-item, sd-item-body, sd-item-sub, sd-item-title, sd-meta
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-cluster" style="--gap: 24px; align-items: end">
@@ -2148,7 +2843,7 @@ sd-note · sd-callout · toast() · sd-cells · sd-progress + --value or data-st
 
 Classes: sd-actions, sd-btn, sd-btn-sm, sd-callout, sd-callout-title, sd-cells, sd-checks, sd-dot, sd-empty, sd-empty-title, sd-label, sd-note, sd-progress, sd-progress-label, sd-skeleton, sd-skeleton-text
 
-JS: init() from signal-design/js wires data-sd-toast.
+Call init() from signal-design/js for data-sd-toast.
 
 ```html
 <div class="grid gap-3">
@@ -2203,7 +2898,7 @@ sd-level + 2 to 8 <i> bars · --level (0 to 1) · --h · data-tone · role="mete
 
 Classes: sd-field, sd-field-hint, sd-field-label, sd-level
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
@@ -2239,7 +2934,7 @@ document.getElementById("demo-level-input").addEventListener("input", (e) => set
 
 Classes: sd-arcs
 
-JS: init() from signal-design/js wires data-sd-arcs.
+Call init() from signal-design/js for data-sd-arcs.
 
 ```html
 <div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-x-6 gap-y-10">
@@ -2288,7 +2983,7 @@ data-line="flat | bold | hairline | squares | cells | ticks | taper" · every st
 
 Classes: sd-arcs
 
-JS: init() from signal-design/js wires data-sd-arcs.
+Call init() from signal-design/js for data-sd-arcs.
 
 ```html
 <div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-x-6 gap-y-10">
@@ -2329,7 +3024,7 @@ JS: init() from signal-design/js wires data-sd-arcs.
 
 Classes: sd-arcs
 
-JS: init() from signal-design/js wires data-sd-arcs.
+Call init() from signal-design/js for data-sd-arcs.
 
 ```html
 <div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-x-6 gap-y-10">
@@ -2358,7 +3053,7 @@ data-lines 1 to 6 · data-cuts 1 to 8 · data-value 0 to 100 · data-active · d
 
 Classes: sd-arcs, sd-arcs-lg, sd-check, sd-check-text, sd-cluster, sd-field, sd-field-label, sd-seg, sd-seg-wrap
 
-JS: init() from signal-design/js wires data-sd-arcs · data-sd-seg.
+Call init() from signal-design/js for data-sd-arcs · data-sd-seg.
 
 ```html
 <div class="grid items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)]">
@@ -2452,7 +3147,7 @@ data-state · data-tone="success" · aria-label written by your code
 
 Classes: sd-arcs, sd-btn
 
-JS: init() from signal-design/js wires data-sd-arcs.
+Call init() from signal-design/js for data-sd-arcs. Run the example script after the HTML is in place.
 
 ```html
 <div class="flex flex-wrap items-center gap-6">
@@ -2492,7 +3187,7 @@ sd-arcs-sm (1.25em) · sd-arcs (48px) · sd-arcs-lg (160px) · --sd-arcs-size
 
 Classes: sd-arcs, sd-arcs-lg, sd-arcs-sm, sd-message, sd-message-author, sd-message-body, sd-message-text, sd-message-time
 
-JS: init() from signal-design/js wires data-sd-arcs.
+Call init() from signal-design/js for data-sd-arcs.
 
 ```html
 <article class="sd-message max-w-narrow" style="--who: var(--sd-extra)">
@@ -2524,7 +3219,7 @@ data-sd-decor="embers | march | snow | rain | circuit | confetti | mesh | leaves
 
 Classes: sd-btn, sd-btn-ghost, sd-btn-sm, sd-code, sd-code-head, sd-field, sd-field-label, sd-label, sd-seg, sd-seg-wrap, sd-sidebar-link
 
-JS: init() from signal-design/js wires data-sd-seg · data-sd-check-ignore · data-sd-decor · data-sd-copy.
+Call init() from signal-design/js for data-sd-seg · data-sd-check-ignore · data-sd-decor · data-sd-copy.
 
 ```html
 <div class="grid gap-6">
@@ -2685,7 +3380,7 @@ data-sd-decor-text="around" steers the particles around the box of the row's tex
 
 Classes: sd-label, sd-sidebar-link
 
-JS: init() from signal-design/js wires data-sd-decor · data-sd-decor-text.
+Call init() from signal-design/js for data-sd-decor · data-sd-decor-text.
 
 ```html
 <div class="grid gap-x-6 gap-y-10 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]" id="decor-text-grid">
@@ -2722,7 +3417,7 @@ Remove data-sd-decor and the embers lose lift, fall and fade over twice --sd-mot
 
 Classes: sd-btn, sd-sidebar-link
 
-JS: init() from signal-design/js wires data-sd-decor · data-sd-decor-direction · data-sd-decor-tempo · data-sd-decor-density.
+Call init() from signal-design/js for data-sd-decor · data-sd-decor-direction · data-sd-decor-tempo · data-sd-decor-density.
 
 ```html
 <div class="grid gap-x-6 gap-y-6 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
@@ -2743,7 +3438,7 @@ On sd-sidebar-link, sd-item, sd-sidenav links and buttons, the sd-item-row wrapp
 
 Classes: sd-avatar, sd-count, sd-icon, sd-icon-btn, sd-item, sd-item-actions, sd-item-body, sd-item-end, sd-item-row, sd-item-sub, sd-item-title, sd-label, sd-sidebar-link, sd-sidenav, sd-tree, sd-tree-label, sd-tree-meta, sd-tree-row, sd-tree-toggle
 
-JS: init() from signal-design/js wires data-sd-decor.
+Call init() from signal-design/js for data-sd-decor.
 
 ```html
 <div class="grid gap-x-6 gap-y-10 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
@@ -2801,7 +3496,7 @@ data-sd-decor="voice" · data-sd-decor-voice="envelope | scope | segments | loud
 
 Classes: sd-avatar, sd-avatar-sm, sd-btn, sd-btn-ghost, sd-btn-sm, sd-code, sd-code-head, sd-field, sd-field-label, sd-label, sd-roster, sd-roster-avatar, sd-roster-name, sd-roster-row, sd-seg, sd-seg-wrap
 
-JS: init() from signal-design/js wires data-sd-seg · data-sd-check-ignore · data-sd-decor-group · data-sd-decor · data-sd-decor-voice · data-sd-copy.
+Call init() from signal-design/js for data-sd-seg · data-sd-check-ignore · data-sd-decor-group · data-sd-decor · data-sd-decor-voice · data-sd-copy. Run the example script after the HTML is in place.
 
 ```html
 <div class="grid gap-6">
@@ -3026,11 +3721,11 @@ const stop = decorMeter(row, analyser);
 
 ## Data / Data
 
-sd-stat · sd-stat-box + data-tone (a square by the label) + -sm · sd-stat-sub · sd-table + -hover|-compact · th[data-sort] + aria-sort · sd-plot + -inline · sd-num · sd-kv · sd-code + data-sd-copy · sd-shot
+Select a column heading to sort the projects. Select it again to reverse the order. The arrow follows aria-sort on the active header.
 
 Classes: sd-badge, sd-btn, sd-btn-ghost, sd-btn-sm, sd-card, sd-card-body, sd-card-head, sd-cluster, sd-code, sd-code-head, sd-kv, sd-num, sd-plot, sd-plot-inline, sd-plot-readout, sd-stat, sd-stat-box, sd-stat-box-sm, sd-stat-delta, sd-stat-end, sd-stat-label, sd-stat-sub, sd-stat-value, sd-status, sd-subtle, sd-table, sd-table-hover, sd-table-wrap
 
-JS: init() from signal-design/js wires data-sd-copy.
+Call init() from signal-design/js for data-sd-copy. Run the example script after the HTML is in place.
 
 ```html
 <div class="grid gap-6 sm:grid-cols-4">
@@ -3101,8 +3796,16 @@ JS: init() from signal-design/js wires data-sd-copy.
 </div>
 
 <div class="sd-table-wrap">
-  <table class="sd-table sd-table-hover">
-    <thead><tr><th data-sort="" aria-sort="descending">Team</th><th data-sort="">Project</th><th class="sd-num" data-sort="">Items</th><th class="sd-num">Done</th><th>Status</th></tr></thead>
+  <table class="sd-table sd-table-hover" id="project-stats" aria-label="Projects by team">
+    <thead>
+      <tr>
+        <th scope="col" data-sort=""><button type="button">Team</button></th>
+        <th scope="col" data-sort=""><button type="button">Project</button></th>
+        <th scope="col" data-sort="" class="sd-num"><button type="button">Items</button></th>
+        <th scope="col" data-sort="" class="sd-num"><button type="button">Done</button></th>
+        <th scope="col">Status</th>
+      </tr>
+    </thead>
     <tbody>
       <tr><td>Platform</td><td>Website</td><td class="sd-num">12</td><td class="sd-num">9</td><td><span class="sd-status" data-tone="success">live</span></td></tr>
       <tr aria-selected="true"><td>Sales</td><td>Billing</td><td class="sd-num">4</td><td class="sd-num">1</td><td><span class="sd-badge" data-tone="danger">Risk</span></td></tr>
@@ -3125,13 +3828,35 @@ JS: init() from signal-design/js wires data-sd-copy.
       </div>
 ```
 
+```js
+function mountTableSort(table) {
+  const headers = table.querySelectorAll("th[data-sort]");
+  const body = table.tBodies[0];
+  const order = new Intl.Collator("en", { numeric: true });
+  for (const header of headers) {
+    header.querySelector("button").addEventListener("click", () => {
+      const ascending = header.getAttribute("aria-sort") !== "ascending";
+      const value = (row) => row.cells[header.cellIndex].textContent;
+      const rows = [...body.rows].sort((a, b) => order.compare(value(a), value(b)) * (ascending ? 1 : -1));
+      for (const other of headers) {
+        if (other !== header) other.removeAttribute("aria-sort");
+      }
+      header.setAttribute("aria-sort", ascending ? "ascending" : "descending");
+      body.append(...rows);
+    });
+  }
+}
+
+mountTableSort(document.getElementById("project-stats"));
+```
+
 ## Data / Assets card
 
 sd-card sd-assets + sd-card-head · sd-assets-head · sd-assets-list > sd-assets-row · sd-assets-name + small ticker · sd-assets-price · sd-assets-delta + data-tone · sd-plot sd-plot-inline seven-day trend in the same tone. CSS only.
 
 Classes: sd-assets, sd-assets-delta, sd-assets-head, sd-assets-list, sd-assets-name, sd-assets-price, sd-assets-row, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-card, sd-card-head, sd-plot, sd-plot-inline
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-card sd-assets max-w-[26rem]">
@@ -3153,7 +3878,7 @@ sd-kv keys are small caps · sd-kv-plain keys are sentence case and truncate wit
 
 Classes: sd-kv, sd-kv-plain
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-6 sm:grid-cols-2 items-start">
@@ -3174,7 +3899,7 @@ One copyable line for a command, SHA, URL or token. The prompt stays out of a se
 
 Classes: sd-btn, sd-btn-ghost, sd-btn-sm, sd-snippet, sd-snippet-copy, sd-snippet-inline, sd-snippet-prompt, sd-snippet-text, sd-stack
 
-JS: init() from signal-design/js wires data-sd-copy.
+Call init() from signal-design/js for data-sd-copy.
 
 ```html
 <div class="sd-stack">
@@ -3209,7 +3934,7 @@ sd-row + aria-current (focus edge) · data-tone (risk) · data-done · sd-marker
 
 Classes: sd-actions, sd-btn, sd-btn-primary, sd-btn-sm, sd-checks, sd-dot, sd-expand, sd-label, sd-marker, sd-marker-end, sd-marker-plain, sd-meta, sd-pill, sd-row, sd-row-body, sd-row-end, sd-row-title, sd-shot, sd-shot-caption
 
-JS: init() from signal-design/js wires data-sd-toggle.
+Call init() from signal-design/js for data-sd-toggle.
 
 ```html
 <div class="max-w-column">
@@ -3331,7 +4056,7 @@ sd-chart + -bar|-plot · data-sd-chart-scale · createChart({ preset }) · data-
 
 Classes: sd-chart, sd-chart-bar, sd-chart-plot, sd-label, sd-label-strong, sd-seg, sd-seg-inline, sd-seg-sm, sd-status
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <figure class="sd-chart" style="--h: 340px" id="demo-core">
@@ -3366,7 +4091,7 @@ createChart(canvas, { type }) · stacked · markers · series colors --sd-chart-
 
 Classes: sd-chart, sd-chart-bar, sd-chart-plot, sd-label
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <div class="grid gap-8 lg:grid-cols-2">
@@ -3395,7 +4120,7 @@ sd-heatmap + --v · sd-waffle + data-s · sd-key · sd-uptime + data-state · sd
 
 Classes: sd-heatmap, sd-heatmap-key, sd-key, sd-label, sd-meter, sd-subtle, sd-uptime, sd-waffle
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <div class="grid gap-8 lg:grid-cols-2">
@@ -3433,7 +4158,7 @@ sd-pixelbars + -y|-cols|-col|-stack|-x|-readout · data-s · --rows|--px|--gap �
 
 Classes: sd-chart, sd-key, sd-pixelbars, sd-seg, sd-seg-inline, sd-seg-sm
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <figure class="sd-chart" id="demo-sales">
@@ -3476,7 +4201,7 @@ mountPie(root, slices) from signal-design/js · sd-pie + sd-key sd-pie-key · sl
 
 Classes: sd-chart, sd-chart-bar, sd-label, sd-label-strong, sd-pie
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <figure class="sd-chart" id="demo-pie">
@@ -3502,7 +4227,7 @@ mountLinkGraph(root, data) from signal-design/js · sd-linkgraph + -body|-canvas
 
 Classes: sd-chart, sd-chart-bar, sd-label, sd-label-strong, sd-linkgraph, sd-subtle
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <figure class="sd-chart sd-linkgraph" id="demo-linkgraph" data-chart-theme="spectrum">
@@ -3533,7 +4258,7 @@ sd-plot + data-series · .grid|.area|.line|.dot|.cross · sd-plot-readout · sd-
 
 Classes: sd-plot, sd-plot-note, sd-plot-readout
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-6 lg:grid-cols-2">
@@ -3558,7 +4283,7 @@ sd-spark + data-values · sd-bars + --v · sd-diff + data-line="+|-|@"
 
 Classes: sd-bars, sd-code, sd-code-head, sd-diff, sd-spark, sd-stat, sd-stat-label, sd-stat-value
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <div class="grid gap-6 sm:grid-cols-3 items-end">
@@ -3585,7 +4310,7 @@ createChart({ preset: "core" | "bandwidth" | "latency" }) · thresholds · range
 
 Classes: sd-btn, sd-btn-sm, sd-chart, sd-chart-bar, sd-chart-plot, sd-label, sd-label-strong, sd-muted, sd-seg, sd-status, sd-subtle
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <p class="sd-muted max-w-[46rem]">The three presets of <code>createChart</code> on 10 second, 5 minute, and 1 minute data: the core view with live appends, a week of bandwidth, and a latency view with a forecast.</p>
@@ -3628,7 +4353,7 @@ createChart(canvas, { type }) · markers · stacked · sd-heatmap · sd-waffle +
 
 Classes: sd-chart, sd-chart-bar, sd-chart-plot, sd-faint, sd-heatmap, sd-heatmap-key, sd-key, sd-label, sd-label-strong, sd-meter, sd-muted, sd-subtle, sd-waffle
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <p class="sd-muted max-w-[46rem]">The same tokens drive every chart type: <code>createChart(canvas, { type })</code> for line, area, step, bar, ranking bars, histogram, and scatter, and CSS-only squares for heatmaps, part-of-whole, uptime, and meters. Series take colors 1–6 in order; in mono, lines also take a dash each.</p>
@@ -3705,7 +4430,7 @@ sd-plot + data-series · sd-plot-readout · sd-plot-inline
 
 Classes: sd-card, sd-card-body, sd-card-head, sd-muted, sd-plot, sd-plot-inline, sd-subtle
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <p class="sd-muted max-w-[46rem]">When your app already has the points and wants a small, static line, draw an SVG and let <code>sd-plot</code> style it. No Chart.js, no axes, no live engine. <code>data-series</code> picks the same color as the matching chart series.</p>
@@ -3772,7 +4497,7 @@ formatValue(value, unit) from signal-design/charts
 
 Classes: none
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <div class="max-w-[52rem]">
@@ -3799,7 +4524,7 @@ sd-weighted + --weight per segment · data-state="drafted|current|planned|open" 
 
 Classes: sd-subtle, sd-weighted
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-2">
@@ -3816,7 +4541,7 @@ sd-token-strip > sd-token, one per token. A token keeps its own leading space. C
 
 Classes: sd-token, sd-token-strip
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <p class="sd-token-strip" id="demo-token-strip"><span class="sd-token">The</span><span class="sd-token"> model</span><span class="sd-token"> reads</span><span class="sd-token"> text</span><span class="sd-token"> as</span><span class="sd-token"> tok</span><span class="sd-token">ens</span><span class="sd-token">,</span><span class="sd-token"> not</span><span class="sd-token"> words</span><span class="sd-token">.</span></p>
@@ -3828,7 +4553,7 @@ data-id prints the token's number under it · data-state="next" is a token not w
 
 Classes: sd-token, sd-token-strip
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <p class="sd-token-strip" id="demo-token-ids"><span class="sd-token" data-id="791">The</span><span class="sd-token" data-id="4059"> sky</span><span class="sd-token" data-id="374"> is</span><span class="sd-token" data-id="6437" data-state="next"> blue</span></p>
@@ -3840,7 +4565,7 @@ data-state="weighted" + --w from 0 to 1 fills a token by its weight · aria-curr
 
 Classes: sd-token, sd-token-strip
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <p class="sd-token-strip" id="demo-token-weights"><span class="sd-token" data-state="weighted" style="--w: 0.05">The</span><span class="sd-token" data-state="weighted" style="--w: 0.45"> robot</span><span class="sd-token" data-state="weighted" style="--w: 0.05"> could</span><span class="sd-token" data-state="weighted" style="--w: 0.05"> not</span><span class="sd-token" data-state="weighted" style="--w: 0.3"> lift</span><span class="sd-token" data-state="weighted" style="--w: 0.05"> the</span><span class="sd-token" data-state="weighted" style="--w: 1"> box</span><span class="sd-token" data-state="weighted" style="--w: 0.1"> because</span><span class="sd-token" aria-current="true"> it</span><span class="sd-token" data-state="weighted" style="--w: 0"> was</span><span class="sd-token" data-state="weighted" style="--w: 0"> heavy</span><span class="sd-token" data-state="weighted" style="--w: 0">.</span></p>
@@ -3854,7 +4579,7 @@ sd-timeline + -head|-body|-labels|-label|-plot|-grid|-row|-track|-bar|-now|-axis
 
 Classes: sd-label, sd-label-strong, sd-meta, sd-status, sd-timeline, sd-timeline-axis, sd-timeline-bar, sd-timeline-body, sd-timeline-grid, sd-timeline-head, sd-timeline-label, sd-timeline-labels, sd-timeline-mark, sd-timeline-now, sd-timeline-plot, sd-timeline-row, sd-timeline-track
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-10 xl:grid-cols-2">
@@ -3928,7 +4653,7 @@ sd-scrub (role="slider", tabindex="0", aria-valuenow in seconds, aria-valuetext;
 
 Classes: sd-scrub, sd-scrub-chapter, sd-scrub-flag
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-6 max-w-[44rem]">
@@ -3943,7 +4668,7 @@ sd-reltime + data-sd-reltime on <time datetime> · data-sd-reltime-locale|-style
 
 Classes: sd-reltime
 
-JS: init() from signal-design/js wires data-sd-reltime · data-sd-reltime-style.
+Call init() from signal-design/js for data-sd-reltime · data-sd-reltime-style.
 
 ```html
 <ul class="grid gap-3">
@@ -3959,11 +4684,11 @@ sd-schedule + -head|-legend|-board|-canvas|-grid|-axis|-row|-resource|-track|-bl
 
 Classes: sd-label, sd-label-strong, sd-meta, sd-schedule, sd-schedule-axis, sd-schedule-block, sd-schedule-board, sd-schedule-canvas, sd-schedule-grid, sd-schedule-head, sd-schedule-label, sd-schedule-legend, sd-schedule-now, sd-schedule-resource, sd-schedule-row, sd-schedule-track
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-10">
-  <figure class="sd-schedule" style="--start: 6; --end: 22; --label-w: 8rem" aria-labelledby="schedule-roster-h">
+  <figure class="sd-schedule" style="--start: 6; --end: 22" aria-labelledby="schedule-roster-h">
     <div class="sd-schedule-head">
       <span class="sd-label sd-label-strong" id="schedule-roster-h">Driver roster · Fri 9 Oct</span>
       <div class="sd-schedule-legend">
@@ -4044,7 +4769,7 @@ No JS needed: the HTML works with the CSS alone.
     <figcaption class="sd-meta"><span>Black and white by default; color only where it means something</span></figcaption>
   </figure>
 
-  <figure class="sd-schedule" data-chart-theme="spectrum" style="--start: 6; --end: 22; --label-w: 8rem" aria-labelledby="schedule-spectrum-h">
+  <figure class="sd-schedule" data-chart-theme="spectrum" style="--start: 6; --end: 22" aria-labelledby="schedule-spectrum-h">
     <div class="sd-schedule-head">
       <span class="sd-label sd-label-strong" id="schedule-spectrum-h">Driver roster · spectrum</span>
       <div class="sd-schedule-legend">
@@ -4133,7 +4858,7 @@ sd-flow + -head|-legend|-board|-canvas|-stage|-stage-head|-jobs|-job · data-sta
 
 Classes: sd-flow, sd-flow-board, sd-flow-canvas, sd-flow-head, sd-flow-job, sd-flow-jobs, sd-flow-legend, sd-flow-stage, sd-flow-stage-head, sd-label, sd-label-strong, sd-meta, sd-sr-only
 
-JS: init() from signal-design/js wires data-sd-tip.
+Call init() from signal-design/js for data-sd-tip.
 
 ```html
 <figure class="sd-flow" aria-labelledby="flow-mono-h">
@@ -4283,7 +5008,7 @@ sd-heatgrid-lanes of sd-heatgrid-stage groups · a lane is a name with its load,
 
 Classes: sd-heatgrid, sd-heatgrid-entry, sd-heatgrid-head, sd-heatgrid-key, sd-heatgrid-lane, sd-heatgrid-lane-name, sd-heatgrid-lanes, sd-heatgrid-load, sd-heatgrid-pool, sd-heatgrid-queue, sd-heatgrid-set, sd-heatgrid-sets, sd-heatgrid-stage, sd-heatgrid-unit, sd-heatgrid-wait, sd-label, sd-label-strong, sd-meter
 
-JS: init() from signal-design/js wires data-sd-check-ignore.
+Call init() from signal-design/js for data-sd-check-ignore.
 
 ```html
 <figure class="sd-heatgrid" data-chart-theme="spectrum" aria-labelledby="heatgrid-lanes-h">
@@ -4344,7 +5069,7 @@ data-layout="strips" on the figure turns each lane into one row · data-color="s
 
 Classes: sd-heatgrid, sd-heatgrid-head, sd-heatgrid-lane, sd-heatgrid-lane-name, sd-heatgrid-lanes, sd-heatgrid-load, sd-heatgrid-pool, sd-heatgrid-set, sd-heatgrid-stage, sd-heatgrid-unit, sd-label, sd-label-strong
 
-JS: init() from signal-design/js wires data-sd-check-ignore.
+Call init() from signal-design/js for data-sd-check-ignore.
 
 ```html
 <figure class="sd-heatgrid" data-chart-theme="spectrum" data-layout="strips" data-color="set" aria-labelledby="heatgrid-strips-h">
@@ -4380,7 +5105,7 @@ sd-heatgrid (--cols) · sd-heatgrid-head with an sd-heatgrid-key · sd-heatgrid-
 
 Classes: sd-heatgrid, sd-heatgrid-board, sd-heatgrid-cell, sd-heatgrid-col, sd-heatgrid-cols, sd-heatgrid-corner, sd-heatgrid-end, sd-heatgrid-head, sd-heatgrid-key, sd-heatgrid-load, sd-heatgrid-name, sd-heatgrid-row, sd-heatgrid-unit, sd-label, sd-label-strong
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <figure class="sd-heatgrid" data-chart-theme="spectrum" style="--cols: 3" aria-labelledby="heatgrid-matrix-h">
@@ -4420,7 +5145,7 @@ sd-hosts of sd-host tiles, each a head, a line of facts, a note and a load bar �
 
 Classes: sd-badge, sd-check, sd-check-text, sd-dot, sd-host, sd-host-head, sd-host-heat, sd-host-line, sd-host-load, sd-host-name, sd-host-note, sd-host-press, sd-host-role, sd-hosts, sd-status
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-hosts" style="--min: 13rem">
@@ -4454,7 +5179,7 @@ sd-meter-row: a name, an sd-meter and its reading in a b · data-tone on the row
 
 Classes: sd-meter, sd-meter-row
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div style="display: grid; gap: 8px; max-width: 26rem">
@@ -4470,7 +5195,7 @@ sd-breakouts holds sd-breakout sections, newest first: a head with a title, meta
 
 Classes: sd-badge, sd-breakout, sd-breakout-actions, sd-breakout-facts, sd-breakout-head, sd-breakout-meta, sd-breakout-title, sd-breakouts, sd-btn, sd-btn-ghost, sd-btn-sm, sd-icon, sd-seg, sd-seg-inline
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-breakouts">
@@ -4498,7 +5223,7 @@ sd-changes of sd-change rows: when, who, what moved (the subject in b, the old v
 
 Classes: sd-badge, sd-change, sd-change-at, sd-change-what, sd-change-who, sd-change-why, sd-changes
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <ul class="sd-changes">
@@ -4514,7 +5239,7 @@ sd-matrix: a rule table with one answer per cell · data-tone on a cell washes i
 
 Classes: sd-matrix, sd-sr-only
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <table class="sd-matrix">
@@ -4534,7 +5259,7 @@ sd-statusbar with data-cells · sd-statusbar-cell (a link or button opens what i
 
 Classes: sd-bars, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-icon, sd-icon-tone, sd-shares, sd-spark, sd-statusbar, sd-statusbar-cell, sd-statusbar-glyph, sd-statusbar-icons
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <footer class="sd-statusbar" data-cells="" aria-label="Fleet status">
@@ -4555,7 +5280,7 @@ sd-preview on an sd-hovercard (React HoverCard content) · sd-preview-head (sd-p
 
 Classes: sd-badge, sd-hovercard, sd-preview, sd-preview-foot, sd-preview-head, sd-preview-rows, sd-preview-title
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-hovercard sd-preview" role="group" aria-label="Lander" data-tone="warning" style="position: static; animation: none">
@@ -4572,7 +5297,7 @@ data-stack on an sd-table: under 40rem each row is a block and a cell with data-
 
 Classes: sd-num, sd-status, sd-table, sd-table-wrap
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-table-wrap">
@@ -4592,7 +5317,7 @@ sd-checklist + -head · <li data-status="done|running|queued|waiting|failed|skip
 
 Classes: sd-checklist, sd-checklist-head, sd-label, sd-label-strong, sd-meta, sd-sr-only
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-6 lg:grid-cols-2">
@@ -4788,7 +5513,7 @@ sd-machine-chain > span steps joined by arrows · dashed until data-status="runn
 
 Classes: sd-machine-chain
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-4">
@@ -4810,7 +5535,7 @@ sd-net + mountNet(root, { layers, seed, weights }) · pass() lights the layers f
 
 Classes: sd-actions, sd-btn, sd-btn-ghost, sd-btn-sm, sd-net, sd-net-ends
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-net" id="demo-net" role="img" aria-label="A network of four layers: 4 inputs, two layers of 6 units and 3 outputs, joined by 78 weights. A heavier line is a larger weight and a dashed line a negative one." style="max-inline-size: 36rem">
@@ -4826,7 +5551,7 @@ The land mask at 0.75 degrees and a 30 degree graticule on the lit sphere, from 
 
 Classes: sd-globe
 
-JS: init() from signal-design/js wires data-sd-globe · data-sd-globe-view.
+Call init() from signal-design/js for data-sd-globe · data-sd-globe-view.
 
 ```html
 <div class="max-w-[26rem]">
@@ -4840,7 +5565,7 @@ Twelve cities and fourteen routes, one of each route state. Click a city on the 
 
 Classes: sd-actions, sd-btn, sd-btn-sm, sd-globe, sd-label, sd-muted
 
-JS: init() from signal-design/js wires data-sd-globe · data-sd-globe-view · data-sd-globe-zoom.
+Call init() from signal-design/js for data-sd-globe · data-sd-globe-view · data-sd-globe-zoom. Run the example script after the HTML is in place.
 
 ```html
 <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
@@ -4933,7 +5658,7 @@ Six degrees per second eastward. It holds still while you drag it, while the tab
 
 Classes: sd-globe
 
-JS: init() from signal-design/js wires data-sd-globe · data-sd-globe-view.
+Call init() from signal-design/js for data-sd-globe · data-sd-globe-view.
 
 ```html
 <div class="max-w-[14rem]">
@@ -4947,7 +5672,7 @@ sd-message + -time|-body|-text|-author|-tag|-meta|-timer|-actions|-status · sd-
 
 Classes: sd-avatar, sd-badge, sd-btn, sd-btn-link, sd-composer-status, sd-divider, sd-event, sd-feed-day, sd-mention, sd-menu, sd-menu-sep, sd-message, sd-message-actions, sd-message-author, sd-message-body, sd-message-menu, sd-message-meta, sd-message-ref, sd-message-ref-mark, sd-message-status, sd-message-tag, sd-message-text, sd-message-time, sd-message-timer, sd-popover, sd-reactions, sd-reactions-add, sd-receipts, sd-typing
 
-JS: init() from signal-design/js wires data-sd-contextmenu · data-sd-reaction · popovertarget (placement, menu keys).
+Your editor handles commands, history and arrow keys.
 
 ```html
 <div class="border border-line pb-3" style="--sd-feed-bg: var(--sd-surface); background: var(--sd-surface)">
@@ -4996,7 +5721,7 @@ sd-md wraps the blocks of a Markdown message and starts under the author · inli
 
 Classes: sd-code, sd-code-head, sd-md, sd-message, sd-message-author, sd-message-body, sd-message-text, sd-message-time, sd-table-wrap
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="border border-line pb-3" style="--sd-feed-bg: var(--sd-surface); background: var(--sd-surface)">
@@ -5032,7 +5757,7 @@ No JS needed: the HTML works with the CSS alone.
 
 Classes: sd-btn, sd-btn-link, sd-check, sd-check-bare, sd-mention, sd-message, sd-message-author, sd-message-body, sd-message-edit, sd-message-edit-hint, sd-message-head, sd-message-status, sd-message-tag, sd-message-text, sd-message-time
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="border border-line py-3" style="background: var(--sd-surface)">
@@ -5085,7 +5810,7 @@ sd-message-body shrinks with the message, whatever it holds · sd-message-head >
 
 Classes: sd-badge, sd-message, sd-message-author, sd-message-body, sd-message-head, sd-message-ref, sd-message-ref-mark, sd-message-text, sd-message-time
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="border border-line py-3" style="width: 20rem; max-width: 100%; background: var(--sd-surface)">
@@ -5123,7 +5848,7 @@ sd-spoiler around one inner span · role="button" tabindex="0" aria-roledescript
 
 Classes: sd-message, sd-message-author, sd-message-body, sd-message-text, sd-message-time, sd-spoiler
 
-JS: init() from signal-design/js wires data-sd-spoiler.
+Call init() from signal-design/js for data-sd-spoiler.
 
 ```html
 <div class="border border-line pb-3" style="--sd-feed-bg: var(--sd-surface); background: var(--sd-surface)">
@@ -5148,7 +5873,7 @@ sd-thread-chip under the root message (a button: avatars in sd-avatar-stack, <b>
 
 Classes: sd-avatar, sd-avatar-stack, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-primary, sd-btn-sm, sd-composer, sd-composer-row, sd-composer-send, sd-icon, sd-mention, sd-message, sd-message-author, sd-message-body, sd-message-text, sd-message-time, sd-thread, sd-thread-body, sd-thread-chip, sd-thread-foot, sd-thread-head, sd-thread-replies, sd-thread-root, sd-thread-title
 
-JS: init() from signal-design/js wires data-sd-autogrow · data-sd-enter-submit.
+Call init() from signal-design/js for data-sd-autogrow · data-sd-enter-submit.
 
 ```html
 <div class="grid items-stretch border border-line sm:grid-cols-[minmax(0,1fr)_auto]" style="background: var(--sd-surface)">
@@ -5216,7 +5941,7 @@ sd-feed-day (sticky, on --sd-feed-bg) · sd-event (icon in the time column) · s
 
 Classes: sd-btn, sd-btn-sm, sd-divider, sd-event, sd-feed-day, sd-feed-jump, sd-message, sd-message-author, sd-message-body, sd-message-text, sd-message-time
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <div class="border border-line flex flex-col" style="height: 18rem; --sd-feed-bg: var(--sd-surface); background: var(--sd-surface)">
@@ -5251,7 +5976,7 @@ sd-catchup (+ -head|-title|-stat|-list|-mark|-text|-count|-actions) in the feed 
 
 Classes: sd-btn, sd-btn-primary, sd-btn-sm, sd-catchup, sd-catchup-actions, sd-catchup-count, sd-catchup-head, sd-catchup-list, sd-catchup-mark, sd-catchup-stat, sd-catchup-text, sd-catchup-title, sd-icon, sd-marker, sd-message, sd-message-author, sd-message-body, sd-message-text, sd-message-time
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="border border-line py-2" style="--sd-feed-bg: var(--sd-surface); background: var(--sd-surface)">
@@ -5282,7 +6007,7 @@ sd-composer + -row|-add|-send|-reply|-status|-chips|-hint · the send button sta
 
 Classes: sd-add-menu, sd-avatar, sd-avatar-sm, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-primary, sd-btn-sm, sd-composer, sd-composer-add, sd-composer-hint, sd-composer-reply, sd-composer-row, sd-composer-send, sd-composer-status, sd-menu, sd-message-menu, sd-popover, sd-shell-dock, sd-suggest, sd-typing
 
-JS: init() from signal-design/js wires data-sd-autogrow · data-sd-enter-submit · data-sd-suggest · popovertarget (placement, menu keys).
+Call init() from signal-design/js for data-sd-autogrow · data-sd-enter-submit · data-sd-suggest · popovertarget (placement, menu keys).
 
 ```html
 <div class="max-w-column sd-shell-dock">
@@ -5315,7 +6040,7 @@ sd-suggest-command on an option: the command in mono and its arguments in sd-men
 
 Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-primary, sd-composer, sd-composer-add, sd-composer-row, sd-composer-send, sd-menu, sd-menu-hint, sd-shell-dock, sd-suggest, sd-suggest-command
 
-JS: init() from signal-design/js wires data-sd-autogrow · data-sd-enter-submit · data-sd-suggest · data-sd-trigger · data-sd-trigger-start.
+Call init() from signal-design/js for data-sd-autogrow · data-sd-enter-submit · data-sd-suggest · data-sd-trigger · data-sd-trigger-start.
 
 ```html
 <div class="max-w-column sd-shell-dock" style="padding-top: 17rem">
@@ -5345,7 +6070,7 @@ Silent mark: an icon-only item in sd-message-meta with role="img" and aria-label
 
 Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-primary, sd-composer, sd-composer-add, sd-composer-row, sd-composer-send, sd-icon, sd-icon-tone, sd-menu, sd-message, sd-message-author, sd-message-body, sd-message-menu, sd-message-meta, sd-message-text, sd-message-time, sd-popover, sd-shell-dock
 
-JS: init() from signal-design/js wires data-sd-autogrow · data-sd-enter-submit · data-sd-contextmenu.
+Call init() from signal-design/js for data-sd-autogrow · data-sd-enter-submit · data-sd-contextmenu.
 
 ```html
 <div class="max-w-column sd-shell-dock">
@@ -5371,7 +6096,7 @@ Empty composer: sd-composer-mic (a ghost icon button) sits where send does, and 
 
 Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-primary, sd-composer, sd-composer-add, sd-composer-discard, sd-composer-mic, sd-composer-rec, sd-composer-rec-time, sd-composer-rec-wave, sd-composer-row, sd-composer-send, sd-dot, sd-dot-lg, sd-icon, sd-icon-tone
 
-JS: init() from signal-design/js wires data-sd-autogrow · data-sd-enter-submit.
+Call init() from signal-design/js for data-sd-autogrow · data-sd-enter-submit.
 
 ```html
 <div class="grid gap-3 max-w-column">
@@ -5405,7 +6130,7 @@ sd-emoji-picker in a popover + -search|-cats|-scroll|-grid|-foot|-empty · aria-
 
 Classes: sd-actions, sd-btn, sd-emoji-cats, sd-emoji-foot, sd-emoji-grid, sd-emoji-picker, sd-emoji-scroll, sd-emoji-search, sd-popover
 
-JS: init() from signal-design/js wires popovertarget (placement, menu keys).
+Call init() from signal-design/js for popovertarget (placement, menu keys).
 
 ```html
 <div class="sd-actions"><button class="sd-btn" popovertarget="demo-emoji-picker">Emoji picker</button></div>
@@ -5428,7 +6153,7 @@ A group's emoji in sd-emoji-picker: its category button takes data-group and the
 
 Classes: sd-actions, sd-btn, sd-emoji, sd-emoji-cats, sd-emoji-foot, sd-emoji-grid, sd-emoji-picker, sd-emoji-scroll, sd-emoji-search, sd-message, sd-message-author, sd-message-body, sd-message-text, sd-message-time, sd-popover
 
-JS: init() from signal-design/js wires popovertarget (placement, menu keys).
+Call init() from signal-design/js for popovertarget (placement, menu keys).
 
 ```html
 <div class="sd-actions"><button class="sd-btn" popovertarget="demo-group-emoji">Group emoji</button></div>
@@ -5454,7 +6179,7 @@ sd-item + -body|-title|-sub|-end|-group|-nested: rows in sd-item-group sections 
 
 Classes: sd-avatar, sd-avatar-lg, sd-badge-count, sd-btn, sd-btn-icon, sd-cluster, sd-item, sd-item-body, sd-item-end, sd-item-group, sd-item-nested, sd-item-sub, sd-item-title
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-6 sm:grid-cols-2 items-start">
@@ -5485,7 +6210,7 @@ sd-item-time (a mono time that leads the row, 8 characters wide so titles line u
 
 Classes: sd-item, sd-item-body, sd-item-sub, sd-item-time, sd-item-title
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="border border-line py-2" id="demo-timed-items" style="width: 22rem; max-width: 100%; background: var(--sd-surface)">
@@ -5502,7 +6227,7 @@ sd-roster > sd-roster-group (one per role) · sd-roster-head (sticky, aria-expan
 
 Classes: sd-avatar, sd-avatar-sm, sd-badge, sd-roster, sd-roster-avatar, sd-roster-count, sd-roster-group, sd-roster-head, sd-roster-label, sd-roster-more, sd-roster-name, sd-roster-row, sd-roster-sub
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="border border-line" style="width: 18rem; max-width: 100%; max-height: 22rem; overflow-y: auto; --sd-ring: var(--sd-surface); background: var(--sd-surface)">
@@ -5538,7 +6263,7 @@ sd-activity = sd-tabs + sd-tabpanels of sd-item rows · sd-item-mark (24px box: 
 
 Classes: sd-activity, sd-icon, sd-icon-tone, sd-item, sd-item-body, sd-item-end, sd-item-mark, sd-item-sub, sd-item-title, sd-message-author, sd-sr-only, sd-tabpanel, sd-tabs
 
-JS: init() from signal-design/js wires role="tab".
+Call init() from signal-design/js for role="tab".
 
 ```html
 <section class="sd-activity border border-line max-w-[26rem]" style="background: var(--sd-surface)" aria-label="Activity">
@@ -5567,7 +6292,7 @@ sd-item-row = a box around the sd-item link and an sd-item-actions cell, as sibl
 
 Classes: sd-activity, sd-icon, sd-icon-btn, sd-icon-tone, sd-item, sd-item-actions, sd-item-body, sd-item-end, sd-item-mark, sd-item-row, sd-item-sub, sd-item-title, sd-message-author, sd-sr-only
 
-JS: init() from signal-design/js wires data-sd-tip.
+Call init() from signal-design/js for data-sd-tip.
 
 ```html
 <div class="flex flex-wrap gap-6">
@@ -5589,7 +6314,7 @@ No new class: an sd-item with an sd-item-mark bookmark, the message preview in s
 
 Classes: sd-activity, sd-badge, sd-icon, sd-icon-tone, sd-item, sd-item-body, sd-item-end, sd-item-mark, sd-item-sub, sd-item-title, sd-message-author
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="border border-line max-w-[26rem] sd-activity" style="background: var(--sd-surface)" aria-label="Saved">
@@ -5604,7 +6329,7 @@ sd-banner · sd-file · sd-link-card · sd-poll + data-sd-poll (data-tone="succe
 
 Classes: sd-actions, sd-avatar, sd-banner, sd-banner-actions, sd-btn, sd-btn-sm, sd-file, sd-file-body, sd-file-meta, sd-file-name, sd-file-type, sd-grid-picker, sd-link-card, sd-link-card-desc, sd-link-card-site, sd-link-card-thumb, sd-link-card-title, sd-poll, sd-poll-foot, sd-poll-meta, sd-poll-option, sd-poll-q, sd-popover, sd-popover-pad, sd-progress, sd-tile, sd-tile-name, sd-tiles
 
-JS: init() from signal-design/js wires data-sd-poll · popovertarget (placement, menu keys).
+Call init() from signal-design/js for data-sd-poll · popovertarget (placement, menu keys).
 
 ```html
 <div class="sd-banner" data-tone="pending" role="status"><b>Update ready</b> Version 1.4 installs on restart. <div class="sd-banner-actions"><button class="sd-btn sd-btn-sm">Restart</button></div></div>
@@ -5644,7 +6369,7 @@ sd-file-preview (a <pre> as the last child of a <div class="sd-file">, never ins
 
 Classes: sd-file, sd-file-body, sd-file-meta, sd-file-name, sd-file-preview, sd-file-type
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-4 sm:grid-cols-2 items-start">
@@ -5673,7 +6398,7 @@ button.sd-shot (an image that opens a viewer: the border strengthens on hover an
 
 Classes: sd-icon, sd-shot, sd-shot-hint, sd-shot-note, sd-shot-status
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="flex flex-wrap items-start gap-4">
@@ -5684,22 +6409,22 @@ No JS needed: the HTML works with the CSS alone.
 </div>
 ```
 
-## Conversation / Voice notes
+## Conversation / Playback controls
 
-sd-voice (role="group"; data-playing while it plays) in an sd-message-body · sd-voice-play (a square filled button; aria-label flips Play and Pause) · sd-voice-wave (role="slider", tabindex="0", aria-valuenow in seconds; one <i> per bar with --h the 0 to 1 peak and --at its place in the note; --progress 0 to 1 lights the bars up to it) · sd-voice-time (mono; elapsed once started, else the length) · sd-voice-speed (1×, 1.5×, 2×) · the app owns the audio and writes the state; React: VoiceNote (peaks, duration, position, playing, speed, onPlayingChange, onSeek, onSpeedChange)
+These previews are silent. Click or drag the waveform to seek. In an app, read the elapsed time and speed from the audio player.
 
 Classes: sd-btn, sd-btn-icon, sd-icon, sd-icon-tone, sd-message, sd-message-author, sd-message-body, sd-message-text, sd-message-time, sd-voice, sd-voice-play, sd-voice-speed, sd-voice-time, sd-voice-wave
 
-No JS needed: the HTML works with the CSS alone.
+Use your audio player to update the waveform, elapsed time, playback speed and play button.
 
 ```html
-<div class="border border-line py-3" style="--sd-feed-bg: var(--sd-surface); background: var(--sd-surface); max-width: 36rem">
+<div class="py-3" style="--sd-feed-bg: var(--sd-surface); background: var(--sd-surface); max-width: 36rem">
   <article class="sd-message" style="--who: var(--sd-accent)">
     <time class="sd-message-time" datetime="20:42">8:42 PM</time>
     <div class="sd-message-body">
       <div class="sd-message-text"><b class="sd-message-author">Maya</b></div>
-      <div class="sd-voice" role="group" aria-label="Voice message from Maya" data-playing="">
-          <button type="button" class="sd-btn sd-btn-icon sd-voice-play" aria-label="Pause"><svg class="sd-icon" data-icon="pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5L9 19M15 5L15 19" vector-effect="non-scaling-stroke"></path></svg></button>
+      <div class="sd-voice" role="group" aria-label="Voice message from Maya">
+          <button type="button" class="sd-btn sd-btn-icon sd-voice-play" aria-label="Play"><svg class="sd-icon" data-icon="play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M8 6.3L8 17.7Q8 19 9.12 18.34L18.88 12.66Q20 12 18.88 11.34L9.12 5.66Q8 5 8 6.3Z" fill="currentColor" fill-opacity="0.16" stroke="none"></path><path d="M8 6.3L8 17.7Q8 19 9.12 18.34L18.88 12.66Q20 12 18.88 11.34L9.12 5.66Q8 5 8 6.3Z" vector-effect="non-scaling-stroke"></path></svg></button>
           <div class="sd-voice-wave" role="slider" tabindex="0" dir="ltr" aria-label="Seek" aria-valuemin="0" aria-valuemax="23" aria-valuenow="8" aria-valuetext="0:08 / 0:23" style="--progress: 0.3478"><i style="--h: 0.54; --at: 0.016"></i><i style="--h: 0.75; --at: 0.047"></i><i style="--h: 0.91; --at: 0.078"></i><i style="--h: 0.76; --at: 0.109"></i><i style="--h: 0.46; --at: 0.141"></i><i style="--h: 0.43; --at: 0.172"></i><i style="--h: 0.38; --at: 0.203"></i><i style="--h: 0.46; --at: 0.234"></i><i style="--h: 0.41; --at: 0.266"></i><i style="--h: 0.84; --at: 0.297"></i><i style="--h: 0.54; --at: 0.328"></i><i style="--h: 0.82; --at: 0.359"></i><i style="--h: 0.59; --at: 0.391"></i><i style="--h: 0.5; --at: 0.422"></i><i style="--h: 0.29; --at: 0.453"></i><i style="--h: 0.56; --at: 0.484"></i><i style="--h: 0.43; --at: 0.516"></i><i style="--h: 0.6; --at: 0.547"></i><i style="--h: 0.6; --at: 0.578"></i><i style="--h: 0.6; --at: 0.609"></i><i style="--h: 0.67; --at: 0.641"></i><i style="--h: 0.4; --at: 0.672"></i><i style="--h: 0.31; --at: 0.703"></i><i style="--h: 0.34; --at: 0.734"></i><i style="--h: 0.45; --at: 0.766"></i><i style="--h: 0.68; --at: 0.797"></i><i style="--h: 0.86; --at: 0.828"></i><i style="--h: 0.95; --at: 0.859"></i><i style="--h: 0.87; --at: 0.891"></i><i style="--h: 0.78; --at: 0.922"></i><i style="--h: 0.29; --at: 0.953"></i><i style="--h: 0.26; --at: 0.984"></i></div>
           <time class="sd-voice-time" datetime="PT8S">0:08</time>
           <button type="button" class="sd-voice-speed" aria-label="Playback speed 1.5×">1.5×</button>
@@ -5727,7 +6452,7 @@ sd-cw around sd-cw-media (an sd-shot or an sd-file) and sd-cw-cover (an sd-badge
 
 Classes: sd-badge, sd-btn, sd-btn-sm, sd-cw, sd-cw-cover, sd-cw-hide, sd-cw-media, sd-cw-show, sd-cw-toggle, sd-file, sd-file-body, sd-file-meta, sd-file-name, sd-file-type, sd-icon, sd-shot, sd-shot-hint
 
-JS: init() from signal-design/js wires data-sd-cw.
+Call init() from signal-design/js for data-sd-cw.
 
 ```html
 <div class="flex flex-wrap items-start gap-4">
@@ -5752,7 +6477,7 @@ sd-poll · sd-poll-head (state badge, time) · options with no --share · data-c
 
 Classes: sd-badge, sd-icon, sd-poll, sd-poll-head, sd-poll-meta, sd-poll-option, sd-poll-q, sd-poll-voters
 
-JS: init() from signal-design/js wires data-sd-poll.
+Call init() from signal-design/js for data-sd-poll.
 
 ```html
 <div class="grid gap-4 sm:grid-cols-2 items-start">
@@ -5783,7 +6508,7 @@ sd-event-card (+ -head|-title|-line|-who|-count|-rsvp|-add) in a message body ·
 
 Classes: sd-avatar, sd-avatar-sm, sd-avatar-stack, sd-btn, sd-btn-link, sd-btn-sm, sd-event-card, sd-event-card-add, sd-event-card-count, sd-event-card-head, sd-event-card-line, sd-event-card-rsvp, sd-event-card-title, sd-event-card-who, sd-icon, sd-icon-tone, sd-message, sd-message-author, sd-message-body, sd-message-text, sd-message-time
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-4 sm:grid-cols-2 items-start">
@@ -5826,7 +6551,7 @@ sd-tasklist (+ -head|-label|-count|-title|-items|-add) in a message body · a re
 
 Classes: sd-icon, sd-icon-tone, sd-message, sd-message-author, sd-message-body, sd-message-text, sd-message-time, sd-progress, sd-tasklist, sd-tasklist-add, sd-tasklist-count, sd-tasklist-head, sd-tasklist-items, sd-tasklist-label, sd-tasklist-title
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-4 sm:grid-cols-2 items-start">
@@ -5865,7 +6590,7 @@ sd-ack (+ -cells|-count|-waiting) under the text of an announced message (data-m
 
 Classes: sd-ack, sd-ack-cells, sd-ack-count, sd-ack-waiting, sd-btn, sd-btn-primary, sd-btn-sm, sd-cells, sd-icon, sd-message, sd-message-author, sd-message-body, sd-message-text, sd-message-time
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-4 sm:grid-cols-2 items-start">
@@ -5900,7 +6625,7 @@ sd-link-card + sd-link-card-hero (thumb on top: an image, GIF, or <video>) · sd
 
 Classes: sd-btn, sd-btn-sm, sd-link-card, sd-link-card-actions, sd-link-card-compact, sd-link-card-desc, sd-link-card-hero, sd-link-card-note, sd-link-card-site, sd-link-card-thumb, sd-link-card-title, sd-link-card-type, sd-sr-only
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-4 sm:grid-cols-2 items-start">
@@ -5921,7 +6646,7 @@ role="link" + tabindex="0" on a <div> card (hovers like a link) · sd-link-card-
 
 Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-icon, sd-link-card, sd-link-card-actions, sd-link-card-compact, sd-link-card-desc, sd-link-card-dismiss, sd-link-card-hero, sd-link-card-media, sd-link-card-note, sd-link-card-site, sd-link-card-thumb, sd-link-card-thumb-action, sd-link-card-thumb-label, sd-link-card-title
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="grid gap-4 sm:grid-cols-2 items-start">
@@ -5944,7 +6669,7 @@ You are in it: this page runs in the Signal App Shell (rail, sidebar panels, fad
 
 Classes: sd-btn, sd-btn-primary
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div><a class="sd-btn sd-btn-primary" href="./shell.html">Open the Signal App Shell</a></div>
@@ -5956,7 +6681,7 @@ For frameless desktop apps: a draggable title bar with window buttons (Tauri's w
 
 Classes: sd-avatar, sd-badge-count, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-primary, sd-btn-sm, sd-composer, sd-composer-row, sd-icon-btn, sd-icon-maximize, sd-icon-restore, sd-item, sd-item-body, sd-item-end, sd-item-sub, sd-item-title, sd-popover, sd-popover-body, sd-popover-head, sd-popover-panel, sd-shell-bar, sd-shell-bar-center, sd-shell-bar-end, sd-shell-bar-title, sd-shell-dock, sd-status, sd-subtle, sd-titlebar, sd-titlebar-brand, sd-titlebar-end, sd-titlebar-metric, sd-titlebar-start, sd-window-controls
 
-JS: init() from signal-design/js wires data-sd-window · data-sd-edges · data-sd-autogrow · popovertarget (placement, menu keys).
+Call init() from signal-design/js for data-sd-window · data-sd-edges · data-sd-autogrow · popovertarget (placement, menu keys).
 
 ```html
 <div class="border border-line">
@@ -6000,7 +6725,7 @@ A 72px rail of groups, servers, or workspaces: square tiles with a picture, init
 
 Classes: sd-badge-count, sd-btn, sd-rail, sd-rail-item, sd-rail-list, sd-rail-sep, sd-rail-tile, sd-rail-tools, sd-subtle
 
-JS: init() from signal-design/js wires data-sd-tip.
+Call init() from signal-design/js for data-sd-tip.
 
 ```html
 <div class="flex border border-line" style="height: 34rem">
@@ -6031,7 +6756,7 @@ What a new member sees once on entering a group: the group tile (sd-rail-tile, i
 
 Classes: sd-actions, sd-btn, sd-btn-block, sd-btn-primary, sd-chip, sd-dialog, sd-dialog-body, sd-dialog-sm, sd-label, sd-rail-tile, sd-welcome, sd-welcome-count, sd-welcome-head, sd-welcome-labels, sd-welcome-name, sd-welcome-rules
 
-JS: init() from signal-design/js wires data-sd-open.
+Call init() from signal-design/js for data-sd-open.
 
 ```html
 <div class="sd-actions"><button class="sd-btn" data-sd-open="demo-welcome">Welcome in a dialog</button></div>
@@ -6077,7 +6802,7 @@ sd-sidebar-head (18px title, cut off with an ellipsis when it does not fit) · s
 
 Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-icon, sd-icon-tone, sd-sidebar, sd-sidebar-head, sd-sidebar-head-sm, sd-sidebar-title
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="flex flex-wrap gap-6">
@@ -6106,7 +6831,7 @@ data-muted on sd-sidebar-link or sd-item steps the row back by color, not opacit
 
 Classes: sd-avatar, sd-item, sd-item-body, sd-item-sub, sd-item-title, sd-sidebar, sd-sidebar-body, sd-sidebar-link
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-sidebar border border-line" id="demo-muted-sidebar" style="--shell-sidebar: 15rem">
@@ -6126,7 +6851,7 @@ A role="separator" handle over the sidebar's trailing border. With data-sd-shell
 
 Classes: sd-sidebar, sd-sidebar-body, sd-sidebar-head, sd-sidebar-link, sd-sidebar-resize, sd-sidebar-title, sd-subtle
 
-JS: init() from signal-design/js wires data-sd-shell.
+Call init() from signal-design/js for data-sd-shell.
 
 ```html
 <div class="flex border border-line" style="height: 14rem">
@@ -6145,57 +6870,63 @@ JS: init() from signal-design/js wires data-sd-shell.
 
 ## Editor / Formatting toolbar
 
-sd-toolbar with role="toolbar" · sd-toolbar-group · sd-toolbar-sep · sd-toolbar-btn with aria-pressed for a toggle · sd-toolbar-end pushes the last part to the far side · one tab stop, arrows move between buttons
+Use the arrow keys to move between controls. Combine text styles, choose one block style, or undo a change.
 
-Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-toolbar, sd-toolbar-btn, sd-toolbar-end, sd-toolbar-group, sd-toolbar-sep
+Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-manuscript, sd-reading, sd-toolbar, sd-toolbar-btn, sd-toolbar-end, sd-toolbar-group, sd-toolbar-sep
 
-No JS needed: the HTML works with the CSS alone.
+Your editor handles commands, history and arrow keys. Call init() for the copy button.
 
 ```html
 <div class="sd-toolbar" role="toolbar" aria-label="Formatting" aria-orientation="horizontal" id="toolbar-demo">
   <div class="sd-toolbar-group" role="group" aria-label="Text">
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Bold" tabindex="0">B</button>
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="true" aria-label="Italic" tabindex="-1">I</button>
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Underline" tabindex="-1">U</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" data-mark="strong" aria-label="Bold" tabindex="0">B</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="true" data-mark="em" aria-label="Italic" tabindex="-1">I</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" data-mark="u" aria-label="Underline" tabindex="-1">U</button>
   </div>
   <span class="sd-toolbar-sep" role="separator" aria-orientation="vertical"></span>
   <div class="sd-toolbar-group" role="group" aria-label="Block">
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="true" tabindex="-1">Text</button>
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false" tabindex="-1">Heading 1</button>
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false" tabindex="-1">Quote</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="true" tabindex="-1" data-block="p">Text</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false" tabindex="-1" data-block="h3">Heading 1</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false" tabindex="-1" data-block="blockquote">Quote</button>
   </div>
   <span class="sd-toolbar-sep" role="separator" aria-orientation="vertical"></span>
   <div class="sd-toolbar-group" role="group" aria-label="History">
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-label="Undo" tabindex="-1">↶</button>
-    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-label="Redo" disabled="" tabindex="-1">↷</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" data-undo="" disabled="" aria-label="Undo" tabindex="-1">↶</button>
+    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" data-redo="" aria-label="Redo" disabled="" tabindex="-1">↷</button>
   </div>
-  <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn sd-toolbar-end" tabindex="-1">Share</button>
+  <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn sd-toolbar-end" tabindex="-1" data-sd-copy="#toolbar-sample">Copy text</button>
 </div>
+
+<div class="sd-manuscript sd-reading" id="toolbar-sample"><p><em>We reached the lighthouse just before dawn.</em></p></div>
 ```
 
 ## Editor / Narrow container
 
 A toolbar wider than its container scrolls inside itself and keeps its buttons in one row. Fold the actions you choose to hide into ToolbarMore in React.
 
-Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-toolbar, sd-toolbar-btn, sd-toolbar-group, sd-toolbar-sep
+Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-manuscript, sd-reading, sd-toolbar, sd-toolbar-btn, sd-toolbar-group, sd-toolbar-sep
 
-No JS needed: the HTML works with the CSS alone.
+Your editor handles commands, history and arrow keys.
 
 ```html
 <div class="max-w-[20rem]">
   <div class="sd-toolbar" role="toolbar" aria-label="Narrow formatting" aria-orientation="horizontal">
     <div class="sd-toolbar-group" role="group" aria-label="Text">
-      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Bold">B</button>
-      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Italic">I</button>
-      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" aria-label="Underline">U</button>
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" data-mark="strong" aria-label="Bold" tabindex="0">B</button>
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" data-mark="em" aria-label="Italic" tabindex="-1">I</button>
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-btn-icon sd-toolbar-btn" aria-pressed="false" data-mark="u" aria-label="Underline" tabindex="-1">U</button>
     </div>
     <span class="sd-toolbar-sep" role="separator" aria-orientation="vertical"></span>
     <div class="sd-toolbar-group" role="group" aria-label="Block">
-      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="true">Text</button>
-      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false">Heading 1</button>
-      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false">Heading 2</button>
-      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false">Quote</button>
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="true" data-block="p" tabindex="-1">Text</button>
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false" data-block="h3" tabindex="-1">Heading 1</button>
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false" data-block="h4" tabindex="-1">Heading 2</button>
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm sd-toolbar-btn" aria-pressed="false" data-block="blockquote" tabindex="-1">Quote</button>
     </div>
+  </div>
+  <div class="sd-manuscript sd-reading">
+    <h3>The lighthouse</h3>
+    <p>The lamp was still lit.</p>
   </div>
 </div>
 ```
@@ -6206,7 +6937,7 @@ sd-manuscript is the scroller on the canvas · sd-manuscript-page is one page at
 
 Classes: sd-manuscript, sd-manuscript-page
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-manuscript">
@@ -6231,7 +6962,7 @@ The page takes the interface face by default. data-face="mono" sets it in Source
 
 Classes: sd-manuscript, sd-manuscript-page
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-manuscript">
@@ -6255,7 +6986,7 @@ Facts about the document sit in the status bar, each set apart by its padding. A
 
 Classes: sd-dot, sd-statusbar, sd-statusbar-end, sd-statusbar-seg
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <footer class="sd-statusbar">
@@ -6273,7 +7004,7 @@ sd-mark with data-mark="comment | insert | delete | mention | entity | find | ch
 
 Classes: sd-manuscript, sd-manuscript-page, sd-mark
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-manuscript">
@@ -6291,7 +7022,7 @@ sd-words (the line height the fills and lines need) · sd-word-time (mono, leads
 
 Classes: sd-manuscript, sd-manuscript-page, sd-word, sd-word-note, sd-word-time, sd-words
 
-JS: init() from signal-design/js wires data-sd-check-ignore.
+Call init() from signal-design/js for data-sd-check-ignore.
 
 ```html
 <div class="sd-manuscript">
@@ -6307,7 +7038,7 @@ A marker is a square in the page's side padding, level with the first line of it
 
 Classes: sd-gutter-block, sd-gutter-marker, sd-manuscript, sd-manuscript-page
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-manuscript">
@@ -6322,11 +7053,11 @@ No JS needed: the HTML works with the CSS alone.
 
 ## Presenting / Slide deck
 
-sd-deck + data-sd-deck > sd-deck-slides > sd-slide, then sd-deck-bar · data-sd-deck-go="first|prev|next|last" · data-sd-deck-count · data-sd-deck-full · data-sd-deck="page" takes the keys from anywhere and keeps the slide's id in the address · --deck-h
+With focus in the deck, press F to toggle full screen. The button stays filled while aria-pressed is true.
 
 Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-deck, sd-deck-bar, sd-deck-count, sd-deck-slides, sd-display, sd-icon, sd-lead, sd-progress, sd-slide, sd-stat, sd-stat-delta, sd-stat-label, sd-stat-value
 
-JS: init() from signal-design/js wires data-sd-deck · data-sd-deck-go · data-sd-deck-count · data-sd-deck-full.
+Call init() from signal-design/js for data-sd-deck · data-sd-deck-go · data-sd-deck-count · data-sd-deck-full.
 
 ```html
 <section class="sd-deck" id="demo-deck" data-sd-deck="" aria-label="Release review slides" style="--deck-h: 26rem">
@@ -6362,13 +7093,13 @@ JS: init() from signal-design/js wires data-sd-deck · data-sd-deck-go · data-s
 </section>
 ```
 
-## Presenting / A block that fills the slide, on a deck that scales
+## Presenting / Slide sizing and motion
 
-data-fill on a slide > sd-slide-fill takes the height left under the heading · data-scale on the deck grows type and space past 1280 by 720 · data-enter on the deck: a slide's blocks rise in after a key or a button · sd-slide-backdrop is a layer behind a slide · F toggles full screen
+On a slide with data-fill, sd-slide-fill uses the space below the heading. Add data-scale to the deck to enlarge text and spacing on larger screens. Use the arrow keys to replay the data-enter animation.
 
 Classes: sd-btn, sd-btn-ghost, sd-btn-icon, sd-deck, sd-deck-bar, sd-deck-count, sd-deck-slides, sd-heatmap, sd-icon, sd-lead, sd-progress, sd-slide, sd-slide-fill, sd-title
 
-JS: init() from signal-design/js wires data-sd-deck · data-sd-deck-go · data-sd-deck-count · data-sd-deck-full.
+Call init() from signal-design/js for data-sd-deck · data-sd-deck-go · data-sd-deck-count · data-sd-deck-full.
 
 ```html
 <section class="sd-deck" id="demo-deck-fill" data-sd-deck="" data-scale="" data-enter="" aria-label="Capacity slides" style="--deck-h: 30rem">
@@ -6401,7 +7132,7 @@ A still frame by default; it moves while work runs (rain.busy(true)) or when the
 
 Classes: sd-actions, sd-badge, sd-btn, sd-muted, sd-rain
 
-JS: init() from signal-design/js wires data-sd-rain · data-sd-rain-toggle.
+Call init() from signal-design/js for data-sd-rain · data-sd-rain-toggle.
 
 ```html
 <div class="grid gap-4 sm:grid-cols-2">
@@ -6428,7 +7159,7 @@ Dust in the bottom-right corner, strongest at the corner and thinning as it spre
 
 Classes: sd-muted
 
-JS: init() from signal-design/js wires data-sd-ornaments · data-sd-edges.
+Call init() from signal-design/js for data-sd-ornaments · data-sd-edges.
 
 ```html
 <div class="h-72 grid place-items-center text-center bg-surface" data-sd-ornaments="" data-sd-edges="" data-sd-ornaments-size="260" style="border: 1px solid var(--sd-line)">
@@ -6442,7 +7173,7 @@ Drawn imagery for a background, in the same quiet squares and hairlines as the d
 
 Classes: sd-empty, sd-empty-title, sd-label, sd-muted
 
-JS: init() from signal-design/js wires data-sd-ornaments.
+Call init() from signal-design/js for data-sd-ornaments.
 
 ```html
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -6479,7 +7210,7 @@ The same dust rising from a whole edge, softer, with a clear column at each side
 
 Classes: none
 
-JS: init() from signal-design/js wires data-sd-ornaments.
+Call init() from signal-design/js for data-sd-ornaments.
 
 ```html
 <div class="grid gap-4 sm:grid-cols-[6rem_18rem]">
@@ -6494,7 +7225,7 @@ The edge of every tile lights toward the pointer, from outside the tile too, so 
 
 Classes: sd-glow, sd-icon, sd-icon-tone
 
-JS: init() from signal-design/js wires data-sd-glow.
+Call init() from signal-design/js for data-sd-glow.
 
 ```html
 <div class="demo-glow-grid" data-tone="extra" id="glow-tiles" role="group" aria-label="Tiles">
@@ -6522,7 +7253,7 @@ The glow takes the first of --glow, the part's --tone from data-tone, and --sd-a
 
 Classes: sd-field, sd-field-label, sd-glow
 
-JS: init() from signal-design/js wires data-sd-check-ignore.
+Call init() from signal-design/js for data-sd-check-ignore.
 
 ```html
 <div class="demo-glow-row" id="glow-tones">
@@ -6547,7 +7278,7 @@ The line is a white-hot core by default. sd-glow-saturated on the span draws it 
 
 Classes: sd-glow, sd-glow-saturated
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="demo-glow-row" id="glow-saturated">
@@ -6564,7 +7295,7 @@ The glow follows the part's corners: square on a card, a little rounded on a con
 
 Classes: sd-actions, sd-addon, sd-avatar, sd-badge, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-primary, sd-btn-sm, sd-card, sd-card-body, sd-card-head, sd-chip, sd-composer, sd-composer-add, sd-composer-row, sd-composer-send, sd-dialog, sd-dialog-body, sd-dialog-foot, sd-dialog-head, sd-dialog-sm, sd-field, sd-field-label, sd-glow, sd-input-group, sd-kbd, sd-label, sd-menu, sd-option, sd-option-desc, sd-option-title, sd-options, sd-popover, sd-rail-tile, sd-seg, sd-stat-box, sd-stat-label, sd-stat-sub, sd-stat-value
 
-JS: init() from signal-design/js wires data-sd-glow · data-sd-open · data-sd-close · data-sd-autogrow · data-sd-enter-submit · popovertarget (placement, menu keys).
+Call init() from signal-design/js for data-sd-glow · data-sd-open · data-sd-close · data-sd-autogrow · data-sd-enter-submit · popovertarget (placement, menu keys).
 
 ```html
 <div class="grid gap-x-6 gap-y-10 grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]" id="glow-parts">
@@ -6694,7 +7425,7 @@ aria-busy="true" on the part runs a light around its edge. When the work ends, r
 
 Classes: sd-actions, sd-btn, sd-card, sd-card-body, sd-card-head, sd-field-label, sd-glow, sd-muted
 
-JS: init() from signal-design/js wires data-sd-glow.
+Call init() from signal-design/js for data-sd-glow.
 
 ```html
 <div class="sd-actions">
@@ -6726,7 +7457,7 @@ A keycap with data-sd-glow-key flashes when that key is pressed anywhere, typing
 
 Classes: sd-actions, sd-btn, sd-field, sd-field-label, sd-glow, sd-kbd
 
-JS: init() from signal-design/js wires data-sd-glow · data-sd-glow-key · data-sd-key.
+Call init() from signal-design/js for data-sd-glow · data-sd-glow-key · data-sd-key.
 
 ```html
 <div class="demo-glow-row" id="glow-keycaps">
@@ -6755,7 +7486,7 @@ Mode words in data-sd-glow. No attribute is a steady lit edge with the light at 
 
 Classes: sd-check, sd-check-text, sd-field-label, sd-form, sd-glow
 
-JS: init() from signal-design/js wires data-sd-glow.
+Call init() from signal-design/js for data-sd-glow.
 
 ```html
 <div class="demo-glow-row" id="glow-modes">
@@ -6787,7 +7518,7 @@ The corner is cut away around the check with a gap all round it. Every length co
 
 Classes: sd-cutout, sd-cutout-check, sd-cutout-mark, sd-option, sd-option-desc, sd-option-title, sd-options
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-options demo-cutout-plans" role="radiogroup" aria-label="Plan">
@@ -6821,7 +7552,7 @@ A check in the cut shows the part is chosen. sd-cutout-check fills when the part
 
 Classes: sd-badge, sd-card, sd-card-body, sd-card-head, sd-cutout, sd-cutout-check, sd-cutout-mark, sd-dot, sd-file, sd-file-body, sd-file-meta, sd-file-name, sd-file-type, sd-host, sd-host-head, sd-host-line, sd-host-load, sd-host-name, sd-host-role, sd-label, sd-option, sd-option-desc, sd-option-title, sd-options, sd-poll, sd-poll-option, sd-poll-q, sd-shot
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="demo-cutout-grid" id="cutout-selection">
@@ -6889,7 +7620,7 @@ A count set into the corner. out hangs it half past the edge, where a small cont
 
 Classes: sd-avatar, sd-avatar-xl, sd-badge-count, sd-btn, sd-btn-icon, sd-btn-primary, sd-catchup, sd-catchup-head, sd-catchup-list, sd-catchup-mark, sd-catchup-text, sd-catchup-title, sd-chip, sd-composer, sd-composer-row, sd-cutout, sd-cutout-mark, sd-hovercard, sd-icon, sd-icon-tone, sd-label, sd-message-author, sd-panel, sd-panel-desc, sd-panel-title, sd-pill, sd-preview, sd-preview-head, sd-preview-rows, sd-preview-title, sd-rail-tile, sd-seg
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="demo-cutout-grid" id="cutout-counts">
@@ -6978,7 +7709,7 @@ A status mark keeps its own color and takes a cut instead of a ring painted in t
 
 Classes: sd-arcs, sd-avatar, sd-avatar-lg, sd-avatar-md, sd-avatar-xl, sd-badge, sd-badge-solid, sd-banner, sd-banner-actions, sd-btn, sd-btn-sm, sd-callout, sd-callout-title, sd-cutout, sd-cutout-mark, sd-dot, sd-flow-job, sd-flow-jobs, sd-icon, sd-icon-tone, sd-label, sd-note, sd-stat-box, sd-stat-label, sd-stat-sub, sd-stat-value, sd-tasklist, sd-tasklist-head, sd-tasklist-items, sd-tasklist-label, sd-tasklist-title
 
-JS: init() from signal-design/js wires data-sd-arcs.
+Call init() from signal-design/js for data-sd-arcs.
 
 ```html
 <div class="demo-cutout-grid" id="cutout-status">
@@ -7037,7 +7768,7 @@ The mark can be a picture or a control. A picture that fills the part takes the 
 
 Classes: sd-avatar, sd-avatar-md, sd-avatar-xl, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-code, sd-cutout, sd-cutout-mark, sd-dialog, sd-dialog-body, sd-dialog-foot, sd-dialog-head, sd-dialog-sm, sd-event-card, sd-event-card-head, sd-event-card-line, sd-event-card-title, sd-hovercard, sd-icon, sd-icon-tone, sd-label, sd-link-card, sd-link-card-hero, sd-link-card-site, sd-link-card-thumb, sd-link-card-title, sd-menu, sd-menu-label, sd-popover, sd-profile, sd-profile-about, sd-profile-head, sd-profile-label, sd-profile-name, sd-profile-section, sd-profile-status
 
-JS: init() from signal-design/js wires data-sd-copy · data-sd-open · data-sd-close · popovertarget (placement, menu keys).
+Call init() from signal-design/js for data-sd-copy · data-sd-open · data-sd-close · popovertarget (placement, menu keys).
 
 ```html
 <div class="demo-cutout-grid" id="cutout-people">
@@ -7109,7 +7840,7 @@ Any corner, square or round. The start and end corners follow the writing direct
 
 Classes: sd-badge-count, sd-cutout, sd-cutout-check, sd-cutout-mark, sd-field, sd-field-label, sd-tile
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="demo-cutout-grid" id="cutout-corners">
@@ -7132,40 +7863,110 @@ No JS needed: the HTML works with the CSS alone.
 </div>
 ```
 
-## Effects / Hover shimmer
+## Effects / Hover and focus
 
-A band of the text's own color, lighter on dark and darker on light, sweeps across interactive text from left to right, once per hover, in half a second. The text keeps its color before and after the band. It finishes even if the pointer only brushes past. --sd-sweep-duration sets the speed and --sd-sweep-easing the curve of its progress; data-sd-sweep="progress" lets the page set --sd-sweep itself. Off with reduced motion.
+Hover over a control to see its color change. Press Tab to move the focus outline between controls.
 
-Classes: sd-btn, sd-cluster, sd-nav
+Classes: sd-actions, sd-btn, sd-expand, sd-kv
 
-JS: init() from signal-design/js wires data-sd-sweep.
+Call init() from signal-design/js for data-sd-toggle · data-sd-copy.
 
 ```html
-<div class="sd-cluster" style="--gap: 20px">
-  <nav class="sd-nav" aria-label="Hover demo"><a href="#effects">Overview</a><a href="#effects">Activity</a><a href="#effects">Settings</a></nav>
-  <button class="sd-btn">Hover me</button>
-  <a href="#effects">A plain link</a>
-  <button class="sd-btn" style="--sd-sweep-duration: 400ms">Fast</button>
-  <button class="sd-btn" style="--sd-sweep-duration: 2.4s; --sd-sweep-easing: linear(0, 0.7 25%, 0.8 75%, 1)">Rush, linger, finish</button>
-  <span id="sweep-progress" data-sd-sweep="progress" style="--sd-sweep: 0">Uploading 0%</span>
+<div class="sd-actions">
+  <button type="button" class="sd-btn" data-sd-toggle="export-details" aria-controls="export-details" aria-expanded="false">File details</button>
+  <button type="button" class="sd-btn" data-sd-copy="Review notes.pdf">Copy filename</button>
+  <a href="#effects-scrollbars">View activity</a>
 </div>
 
-<input id="sweep-progress-input" type="range" min="0" max="100" value="0" aria-label="Sweep progress" class="max-w-narrow">
+<div class="sd-expand" id="export-details"><div>
+  <dl class="sd-kv"><dt>File</dt><dd>Review notes.pdf</dd><dt>Size</dt><dd>284 KB</dd></dl>
+</div></div>
+```
+
+## Effects / Progress label
+
+Drag the slider or use the arrow keys. Set --sd-sweep from 0 to 1 on a label with data-sd-sweep="progress". Keep the number visible at every step.
+
+Classes: sd-actions, sd-btn, sd-check, sd-split, sd-stack, sd-title
+
+Call init() from signal-design/js for data-sd-sweep. Run the example script after the HTML is in place.
+
+```html
+<div class="sd-stack max-w-narrow">
+  <div class="sd-split">
+    <label for="sweep-progress-input" class="sd-title" id="sweep-progress" data-sd-sweep="progress" style="--sd-sweep: 0.5">Preparing review notes</label>
+    <span class="font-data" id="sweep-value" aria-hidden="true">50%</span>
+  </div>
+  <input id="sweep-progress-input" type="range" min="0" max="100" value="50" aria-valuetext="50%">
+  <div class="sd-actions">
+    <button type="button" class="sd-btn" id="sweep-replay">Replay</button>
+    <label class="sd-check"><input id="sweep-slow" type="checkbox" role="switch">Slow motion</label>
+  </div>
+</div>
+```
+
+```js
+const slider = document.getElementById("sweep-progress-input");
+const label = document.getElementById("sweep-progress");
+const percent = document.getElementById("sweep-value");
+const replay = document.getElementById("sweep-replay");
+const slow = document.getElementById("sweep-slow");
+const still = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
+let frame;
+
+function position(value) {
+  slider.value = value;
+  label.style.setProperty("--sd-sweep", value / 100);
+  percent.textContent = value + "%";
+  slider.setAttribute("aria-valuetext", percent.textContent);
+}
+
+slider.addEventListener("input", () => {
+  cancelAnimationFrame(frame);
+  position(slider.valueAsNumber);
+});
+replay.addEventListener("click", () => {
+  cancelAnimationFrame(frame);
+  const time = getComputedStyle(label).getPropertyValue("--sd-motion-sweep").trim();
+  const ms = parseFloat(time) * (time.endsWith("ms") ? 1 : 1000);
+  const duration = slow.checked ? ms * 4 : ms;
+  const start = performance.now();
+  function tick(now) {
+    const progress = Math.min(1, Math.max(0, now - start) / duration);
+    position(Math.round(progress * 100));
+    if (progress < 1) frame = requestAnimationFrame(tick);
+  }
+  if (still.matches || !(duration > 0)) position(100);
+  else tick(start);
+});
+function syncMotion() {
+  cancelAnimationFrame(frame);
+  replay.parentElement.hidden = still.matches;
+}
+still.addEventListener("change", syncMotion);
+syncMotion();
 ```
 
 ## Effects / Scrollbars
 
-Hidden until something scrolls, hidden again 2s after it stops. Only the thumb color changes, so nothing shifts. init({ scrollbars: "always" }) keeps them.
+Scroll the activity log. The thumb hides two seconds after scrolling stops. Use init({ scrollbars: "always" }) to keep it visible.
 
-Classes: none
+Classes: sd-kv
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
-<div class="h-40 overflow-y-auto border border-line p-4 max-w-narrow" tabindex="0" aria-label="Scrollable demo">
-  <ol class="grid gap-2" style="list-style: decimal-leading-zero; padding-inline-start: 2.2em">
-    <li>Scroll this box.</li><li>The thumb appears.</li><li>Stop for 2 seconds.</li><li>It hides again.</li><li>Nothing moves.</li><li>Row six.</li><li>Row seven.</li><li>Row eight.</li><li>Row nine.</li><li>Row ten.</li><li>Row eleven.</li><li>Row twelve.</li>
-  </ol>
+<div class="h-40 overflow-y-auto max-w-narrow" tabindex="0" role="region" aria-label="File activity">
+  <dl class="sd-kv font-data">
+    <dt>10:48</dt><dd>Review notes.pdf exported</dd>
+    <dt>10:42</dt><dd>Mira approved the changes</dd>
+    <dt>10:34</dt><dd>Updated keyboard shortcuts</dd>
+    <dt>10:15</dt><dd>Added the phone layout</dd>
+    <dt>10:08</dt><dd>Checked the Paper theme</dd>
+    <dt>09:56</dt><dd>Attached the first draft</dd>
+    <dt>09:40</dt><dd>Jon requested a review</dd>
+    <dt>09:12</dt><dd>Created review notes</dd>
+  </dl>
 </div>
 ```
 
@@ -7175,7 +7976,7 @@ Four characters, one behavior. Eyes turn toward the pointer, a press makes the m
 
 Classes: sd-actions, sd-btn, sd-btn-sm, sd-mascot, sd-mascot-xl, sd-seg, sd-seg-sm, sd-seg-wrap
 
-JS: init() from signal-design/js wires data-sd-ornaments · data-sd-mascot · data-sd-seg.
+Call init() from signal-design/js for data-sd-ornaments · data-sd-mascot · data-sd-seg.
 
 ```html
 <div class="grid justify-items-center gap-6 border border-line bg-surface p-8" id="mascot-stage" data-sd-ornaments="br" data-sd-ornaments-size="240">
@@ -7217,7 +8018,7 @@ Eight faces for what the system is doing, shared by every mascot. Pick a mascot 
 
 Classes: sd-mascot
 
-JS: init() from signal-design/js wires data-sd-mascot.
+Call init() from signal-design/js for data-sd-mascot.
 
 ```html
 <div class="grid gap-px border border-line bg-line grid-cols-2 sm:grid-cols-4" id="mood-grid">
@@ -7238,7 +8039,7 @@ Whole multiples of the 15-cell grid, so every cell lands on whole pixels. --sd-m
 
 Classes: sd-cluster, sd-mascot, sd-mascot-lg, sd-mascot-sm
 
-JS: init() from signal-design/js wires data-sd-mascot.
+Call init() from signal-design/js for data-sd-mascot.
 
 ```html
 <div class="sd-cluster items-end" style="--gap: 24px">
@@ -7254,7 +8055,7 @@ Fifteen pieces for devices, data, and the network, 4px per cell by default (--sd
 
 Classes: sd-art, sd-muted
 
-JS: init() from signal-design/js wires data-sd-art.
+Call init() from signal-design/js for data-sd-art.
 
 ```html
 <div class="grid gap-px border border-line bg-line grid-cols-3 sm:grid-cols-5">
@@ -7282,7 +8083,7 @@ Sixteen pieces for the outdoors: trees, sky, ground, and water. Sun, flowers, sp
 
 Classes: sd-art, sd-muted
 
-JS: init() from signal-design/js wires data-sd-art.
+Call init() from signal-design/js for data-sd-art.
 
 ```html
 <div class="grid gap-px border border-line bg-line grid-cols-3 sm:grid-cols-4">
@@ -7311,7 +8112,7 @@ Pieces and a mascot placed on one grid. The scene picks the largest whole-pixel 
 
 Classes: sd-art, sd-art-horizon, sd-art-scene, sd-mascot, sd-muted, sd-seg, sd-seg-wrap
 
-JS: init() from signal-design/js wires data-sd-seg · data-sd-ornaments · data-sd-art · data-sd-mascot.
+Call init() from signal-design/js for data-sd-seg · data-sd-ornaments · data-sd-art · data-sd-mascot.
 
 ```html
 <div class="sd-seg sd-seg-wrap" data-sd-seg="" aria-label="Mascot in the scenes" id="scene-pick">
@@ -7413,7 +8214,7 @@ The ornaments' tech style: traces leave the edges near a corner, turn on the gri
 
 Classes: none
 
-JS: init() from signal-design/js wires data-sd-ornaments.
+Call init() from signal-design/js for data-sd-ornaments.
 
 ```html
 <div class="grid gap-4 sm:grid-cols-[1fr_16rem]">
@@ -7428,7 +8229,7 @@ A mascot in place of the empty-state ornament: a face for the first run, with th
 
 Classes: sd-btn, sd-btn-primary, sd-btn-sm, sd-empty, sd-empty-title, sd-mascot
 
-JS: init() from signal-design/js wires data-sd-ornaments · data-sd-mascot.
+Call init() from signal-design/js for data-sd-ornaments · data-sd-mascot.
 
 ```html
 <div class="sd-empty border border-line" data-sd-ornaments="none">
@@ -7445,7 +8246,7 @@ sd-ascii + role="img" + aria-label · mountAscii(el, piece, { at, look }) from s
 
 Classes: sd-actions, sd-ascii, sd-btn, sd-seg, sd-seg-wrap
 
-JS: init() from signal-design/js wires data-sd-seg.
+Call init() from signal-design/js for data-sd-seg. Run the example script after the HTML is in place.
 
 ```html
 <div class="grid justify-items-center gap-6 border border-line bg-surface p-6" id="ascii-stage">
@@ -7484,7 +8285,7 @@ mountAscii(el, piece, { at }) · the art plays while aria-busy="true" is on it o
 
 Classes: sd-actions, sd-ascii, sd-btn, sd-btn-primary, sd-panel, sd-panel-title, sd-panel-wide, sd-progress, sd-progress-label
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <section class="sd-panel sd-panel-wide grid gap-4" id="ascii-job">
@@ -7518,7 +8319,7 @@ One sd-ascii per piece, each with data-piece, data-at (seconds into the piece fo
 
 Classes: sd-ascii, sd-btn, sd-btn-sm, sd-card, sd-card-body, sd-card-head
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <div class="grid gap-4 md:grid-cols-2">
@@ -7583,7 +8384,7 @@ sd-empty > sd-ascii + sd-empty-title + text + a sd-btn · --sd-ascii-size, --col
 
 Classes: sd-ascii, sd-btn, sd-empty, sd-empty-title
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <div class="sd-empty">
@@ -7607,7 +8408,7 @@ data-tone="danger|success|warning|pending|accent|extra" on sd-ascii paints the b
 
 Classes: sd-ascii, sd-btn, sd-btn-sm, sd-card, sd-card-body, sd-card-head
 
-No JS needed: the HTML works with the CSS alone.
+Run the example script after the HTML is in place.
 
 ```html
 <div class="grid gap-4 md:grid-cols-2">
@@ -7637,7 +8438,7 @@ A scene is a 16:9 frame laid out in 1920 by 1080 units. Everything inside sizes 
 
 Classes: sd-actions, sd-btn, sd-btn-sm, sd-dot, sd-live, sd-scene, sd-scene-bar, sd-scene-bar-end, sd-scene-copy, sd-scene-count, sd-scene-kicker, sd-scene-label, sd-scene-label-kind, sd-scene-line, sd-scene-title, sd-stream-alert, sd-stream-alert-body, sd-stream-alert-detail, sd-stream-alert-kind, sd-stream-alert-name
 
-JS: init() from signal-design/js wires data-sd-timer · data-sd-latest.
+Call init() from signal-design/js for data-sd-timer · data-sd-latest.
 
 ```html
 <div class="sd-actions" id="broadcast-scene-fire">
@@ -7670,7 +8471,7 @@ Over game capture only the overlay pieces paint: data-clear on the scene makes i
 
 Classes: sd-actions, sd-btn, sd-btn-sm, sd-cam, sd-cam-feed, sd-cam-tag, sd-cells, sd-dot, sd-live, sd-scene, sd-scene-goal, sd-scene-goal-head, sd-scene-label, sd-scene-label-kind, sd-scene-labels, sd-stream-alert, sd-stream-alert-body, sd-stream-alert-detail, sd-stream-alert-kind, sd-stream-alert-name
 
-JS: init() from signal-design/js wires data-sd-latest · data-sd-goal · data-sd-goal-value.
+Call init() from signal-design/js for data-sd-latest · data-sd-goal · data-sd-goal-value.
 
 ```html
 <div class="sd-actions" id="broadcast-overlay-fire">
@@ -7705,7 +8506,7 @@ A column of names rolls up, one tone per group. --duration sets how long one pas
 
 Classes: sd-credits, sd-credits-roll, sd-live, sd-scene, sd-scene-bar, sd-scene-copy, sd-scene-kicker, sd-scene-label, sd-scene-label-kind, sd-scene-line, sd-scene-title
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="max-w-[60rem]" role="img" aria-label="Ending scene: a thank-you line beside rolling credits for raiders, subscribers, and new followers">
@@ -7737,7 +8538,7 @@ Call init() once after the DOM exists. Without it, no data-sd-* attribute does a
 
 Classes: sd-actions, sd-btn, sd-btn-ghost, sd-btn-sm, sd-code, sd-code-head, sd-subtle, sd-table, sd-table-wrap
 
-JS: init() from signal-design/js wires data-sd-copy · data-sd-open · data-sd-close · data-sd-toggle · data-sd-seg · data-sd-key · data-sd-tip · data-sd-toast · data-sd-theme · data-sd-theme-cycle · popovertarget (placement, menu keys) · role="tab".
+Call init() from signal-design/js for data-sd-copy · data-sd-open · data-sd-close · data-sd-toggle · data-sd-seg · data-sd-key · data-sd-tip · data-sd-toast · data-sd-theme · data-sd-theme-cycle · popovertarget (placement, menu keys) · role="tab".
 
 ```html
 <div class="sd-code">
@@ -7781,7 +8582,7 @@ Copy needs clipboard access. Without it (an insecure connection or a denied perm
 
 Classes: sd-btn, sd-btn-ghost, sd-btn-sm, sd-code, sd-code-head
 
-JS: init() from signal-design/js wires data-sd-copy.
+Call init() from signal-design/js for data-sd-copy.
 
 ```html
 <div class="sd-code">
@@ -7796,7 +8597,7 @@ When React, Vue, or Svelte renders a piece's state, leave out its data-sd-* attr
 
 Classes: sd-btn, sd-btn-sm, sd-cluster, sd-expand, sd-note, sd-reactions, sd-seg, sd-seg-inline, sd-table, sd-table-wrap
 
-JS: init() from signal-design/js wires data-sd-seg · data-sd-toggle · data-sd-reaction · data-sd-shell · data-sd-section · data-sd-open · data-sd-close.
+Call init() from signal-design/js for data-sd-seg · data-sd-toggle · data-sd-reaction · data-sd-shell · data-sd-section · data-sd-open · data-sd-close. Run the example script after the HTML is in place.
 
 ```html
 <div class="sd-cluster" style="--gap: 16px">
@@ -7850,7 +8651,7 @@ data-sd-predict on any element · sd:predict bubbles with { via, eta } · data-s
 
 Classes: sd-btn, sd-kv
 
-JS: init() from signal-design/js wires data-sd-predict.
+Call init() from signal-design/js for data-sd-predict. Run the example script after the HTML is in place.
 
 ```html
 <div class="demo-predict-field" id="predict-field">
@@ -7891,7 +8692,7 @@ sd-rail-tile, sd-thread-chip, button.sd-shot, [data-sd-open], and [data-sd-decor
 
 Classes: sd-avatar, sd-avatar-stack, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-dialog, sd-dialog-body, sd-dialog-head, sd-kv, sd-rail-tile, sd-thread-chip
 
-JS: init() from signal-design/js wires data-sd-open · data-sd-predict · data-sd-close.
+Call init() from signal-design/js for data-sd-open · data-sd-predict · data-sd-close. Run the example script after the HTML is in place.
 
 ```html
 <div class="demo-predict-field demo-predict-parts" id="predict-parts">
@@ -7931,7 +8732,7 @@ data-sd-prefetch on a link adds <link rel="prefetch"> for its href once, same or
 
 Classes: sd-cluster
 
-JS: init() from signal-design/js wires data-sd-prefetch · data-sd-prerender.
+Call init() from signal-design/js for data-sd-prefetch · data-sd-prerender. Run the example script after the HTML is in place.
 
 ```html
 <nav class="sd-cluster" style="--gap: 16px" aria-label="Prefetch examples">
@@ -8043,7 +8844,7 @@ A development panel that switches theme and font live and outlines what breaks S
 
 Classes: sd-actions, sd-btn, sd-btn-sm
 
-No JS needed: the HTML works with the CSS alone.
+This example uses only HTML and CSS.
 
 ```html
 <div class="sd-actions">

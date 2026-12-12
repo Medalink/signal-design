@@ -415,11 +415,7 @@
   },
   {
    "name": "data-sd-sweep",
-   "description": "Hover shimmer mode: hold gives any element the sweep (every sweep plays to the end by default), hover stops it when the pointer leaves, progress draws the band at the --sd-sweep (0 to 1) the page sets."
-  },
-  {
-   "name": "data-sd-sweeping",
-   "description": "Set by the JS while a held hover shimmer plays; cleared when the sweep ends."
+   "description": "Set progress on a label to show the value of --sd-sweep from 0 to 1."
   },
   {
    "name": "data-sd-predict",
