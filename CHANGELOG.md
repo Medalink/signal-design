@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.5.80 (2026-12-13)
+
+### Fixed
+- `signal-design check --a11y` runs its accessibility audit on pages whose Content Security Policy blocks inline scripts.
+- Ghosts now accept every Signal theme and use the ID’s defaults for unknown saved features. Use `parseGhostTint` to read a saved appearance and `resolveGhostTheme` to select the matching drawing.
+- Offscreen ghosts wait to animate. Pausing a preview holds its position and resuming continues the same drift. Unrecognized moods no longer interrupt playback.
+- When a message changes a ghost’s resting face mid-reaction, the new face appears as its color fades and the last particles finish moving.
+
 ## 1.5.79 (2026-12-13)
 
 ### Fixed
