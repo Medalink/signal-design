@@ -3,7 +3,16 @@ import { init, toast, hotkeys, getLabel, nudgeTile } from "../src/js/index.js";
 import { icon } from "../src/js/icons.js";
 import { mountCall } from "./call.js";
 import { mountUpdate } from "./update.js";
+import { readParam } from "./mock.js";
 
+function clearMessageFailure(message) {
+  message.removeAttribute("data-failed");
+  message.querySelector(".sd-message-status")?.remove();
+}
+
+if (readParam("delivery") === "sent") {
+  for (const message of document.querySelectorAll("[data-feed] .sd-message[data-failed]")) clearMessageFailure(message);
+}
 mountBar();
 const swapIcons = (root) => {
   for (const slot of root.querySelectorAll("[data-ic]")) {
@@ -471,8 +480,7 @@ document.addEventListener("click", (event) => {
   }
   if (event.target.closest("[data-retry]")) {
     const message = event.target.closest(".sd-message");
-    message.removeAttribute("data-failed");
-    message.querySelector(".sd-message-status").remove();
+    clearMessageFailure(message);
     message.setAttribute("data-pending", "");
     setTimeout(() => message.removeAttribute("data-pending"), 700);
     input.focus();

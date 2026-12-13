@@ -12,7 +12,7 @@
     /* Layout glue only. Plain CSS, so the page also works on the prebuilt stylesheet (examples/tauri). */
     .sd-shell { --shell-sidebar: 15rem; }
     .sd-shell-main { --shell-measure: var(--container-column); }
-    .chat-content { display: flex; flex-direction: column; padding: 0; --sd-feed-bg: var(--sd-container); }
+    .chat-content { display: flex; flex-direction: column; padding: 0; overflow: hidden; --sd-feed-bg: var(--sd-container); }
     @media (min-width: 48rem) {
       .chat-content { padding-block-end: 36px; }
       [data-align="center"] > .chat-content { padding-inline: max(0px, (100% - var(--shell-measure)) / 2); }

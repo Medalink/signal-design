@@ -2,14 +2,14 @@ import { mountLibrary } from "../library.js";
 
 async function replayFrames(video) {
   const sheet = new Image();
-  sheet.src = new URL("../device-img/route-frames.webp", import.meta.url).href;
+  sheet.src = new URL("../device-img/chat-frames.webp", import.meta.url).href;
   try {
     await sheet.decode();
   } catch {
     const link = document.createElement("a");
     link.textContent = "Download recording";
     link.href = video.querySelector('source[type^="video/mp4"]').src;
-    link.download = "network-atlas.mp4";
+    link.download = "garden-club.mp4";
     video.closest(".sd-device")?.after(link);
     return;
   }

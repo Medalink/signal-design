@@ -4,9 +4,9 @@ export default {
     "Show the same app at several widths in a release note or on a product page.",
     "Give a walkthrough a visible screen edge while keeping the video controls available.",
   ],
-  usage: `&lt;div class="sd-device sd-device-phone" style="max-width: 20rem"&gt;
+  usage: `&lt;div class="sd-device sd-device-phone" style="--sd-device-ratio: 375 / 812; max-width: 20rem"&gt;
   &lt;div class="sd-device-screen"&gt;
-    &lt;img src="route.webp" alt="Route from London to Tokyo"&gt;
+    &lt;img src="./device-img/chat-phone.webp" alt="Garden Club chat in the plans channel"&gt;
   &lt;/div&gt;
 &lt;/div&gt;`,
   api: [
