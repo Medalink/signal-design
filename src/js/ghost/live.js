@@ -95,7 +95,6 @@ export function startLiveGhost(svg, opts) {
   };
   for (const el of [stage, bodyEl, face, look]) if (el) el.style.transformOrigin = "0 0";
   const cy = Number(bodyEl?.dataset.cy ?? 33);
-  const ey = Number(bodyEl?.dataset.ey ?? 33);
   const full = opts.motion === "full";
   const persona = opts.context?.traits.persona ?? "curious";
   const tempo = TEMPO[persona];
@@ -151,10 +150,7 @@ export function startLiveGhost(svg, opts) {
     after((4800 + Math.random() * 6200) * tempo, beatLoop);
     const blink = () => {
       if (document.hidden || state.mood !== "idle" || face.getAnimations().length > 0) return;
-      const eyes = part(face, "g-eyes");
-      if (!eyes) return;
-      eyes.style.transformOrigin = `32px ${ey}px`;
-      eyes.animate({ transform: ["scaleY(1)", "scaleY(.12)", "scaleY(1)"] }, { duration: 160 });
+      part(face, "g-eyes")?.animate({ transform: ["scaleY(1)", "scaleY(.12)", "scaleY(1)"] }, { duration: 160 });
     };
     const blinkLoop = () => {
       blink();

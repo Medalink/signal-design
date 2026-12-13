@@ -158,7 +158,7 @@ export function idleFace(g, traits, c, size, live = false) {
     .join("");
   const blink = live && traits.eye !== "sleepy" && traits.eye !== "content";
   const mouth = small ? smallMouth : idleMouth;
-  return (blink ? `<g class="g-eyes">${eyes}</g>` : eyes) + mouth(my, traits.mouth, c.face);
+  return (blink ? `<g class="g-eyes" style="transform-origin:32px ${round1(ey)}px">${eyes}</g>` : eyes) + mouth(my, traits.mouth, c.face);
 }
 export function featurePreview(traits, theme, hue, tone, field) {
   const c = colours(theme, hue, false, tone);
@@ -248,5 +248,5 @@ export function ghostSvg(traits, opts) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${body}</svg>`;
   }
   const clip = `ghost-clip-${(liveClips += 1)}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" overflow="visible"><defs><clipPath id="${clip}"><rect ${LIVE_CLIP_RECT}/></clipPath></defs><g clip-path="url(#${clip})"><g class="g-play"><g class="g-breathe"><g class="g-body" data-cy="${round1(bodyCentreY(g, scale))}" data-ey="${round1(g.cy + 1)}">${body}</g></g></g></g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" overflow="visible"><defs><clipPath id="${clip}"><rect ${LIVE_CLIP_RECT}/></clipPath></defs><g clip-path="url(#${clip})"><g class="g-play"><g class="g-breathe"><g class="g-body" data-cy="${round1(bodyCentreY(g, scale))}">${body}</g></g></g></g></svg>`;
 }
