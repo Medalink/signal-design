@@ -106,7 +106,7 @@ const ATTRIBUTES = {
   "data-sd-art": "Draws a living subject from ART_SETS, including ghost and custom outlines registered with defineArt(). Use data-tone for the status light and data-flip to mirror it.",
   "data-sd-art-id": "A stable ID for the face, color and personality of a subject or mascot. Omit it for the catalog look.",
   "data-sd-art-tint": "The editor's tint as JSON. Overrides the color and style generated from data-sd-art-id.",
-  "data-sd-mascot": "Draws IRIS, the eagle, squirrel or elephant, or a character registered with defineMascot(). Change data-mood to set its expression or aria-busy to show work.",
+  "data-sd-mascot": "Draws a character from ART_SETS.mascots, including Ghost, or a character registered with defineMascot(). Change data-mood to set its expression or aria-busy to show work.",
   "data-sd-mascot-press": "Makes a subject or mascot smile on press. Buttons and links already do this.",
   "data-sd-mascot-still": "Stops idle motion, pointer tracking and animated reactions on this subject or mascot.",
   "data-sd-iris": "Shorthand for data-sd-mascot=\"iris\".",

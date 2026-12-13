@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { readFileSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = new URL("..", import.meta.url);
@@ -9,7 +9,6 @@ await build({
   entryPoints: {
     signal: fileURLToPath(new URL("src/js/index.js", root)),
     art: fileURLToPath(new URL("src/js/art/index.js", root)),
-    ghost: fileURLToPath(new URL("src/js/ghost/index.js", root)),
   },
   bundle: true,
   format: "esm",
@@ -18,3 +17,4 @@ await build({
   banner: { js: `/*! signal-design v${version} */\n` },
   logLevel: "info",
 });
+rmSync(new URL("dist/ghost.js", root), { force: true });

@@ -1,5 +1,5 @@
-import { allowedMotion, artDataUri, defineArt, initArt, mountArt, mountArtEditor, parseArtTint } from "../../src/js/art/index.js";
-import { setMood, setMascot, toast, MASCOTS } from "../../src/js/index.js";
+import { ART, allowedMotion, artDataUri, defineArt, initArt, mountArt, mountArtEditor, parseArtTint } from "../../src/js/art/index.js";
+import { setMood, setMascot, toast } from "../../src/js/index.js";
 import { mountLibrary } from "../library.js";
 
 mountLibrary();
@@ -78,6 +78,7 @@ function syncMotion() {
 }
 
 function showDraft({ name, id, tint }) {
+  host.setAttribute("aria-label", ART[name].label);
   player = mountArt(host, name, { id, size: "large", tint, mood: mood.value || null, paused: !motion.checked });
   still = allowedMotion("full", tint?.style) === "still";
   syncMotion();
@@ -150,7 +151,7 @@ for (const el of gallery) {
 
 const stage = document.getElementById("mascot-demo");
 function showStatus() {
-  const name = MASCOTS[stage.dataset.sdMascot].label;
+  const name = ART[stage.dataset.sdMascot].label;
   const mood = stage.getAttribute("aria-busy") === "true" ? "working" : stage.dataset.mood;
   stage.setAttribute("aria-label", `${name}, ${mood}. Press to say hello.`);
 }
@@ -195,14 +196,14 @@ document.getElementById("mascot-busy")?.addEventListener("click", (event) => {
 const scenes = [...document.querySelectorAll("#scenes .sd-art-scene")].map((scene) => {
   const el = scene.querySelector("[data-sd-mascot]");
   const original = el.dataset.sdMascot;
-  const description = scene.getAttribute("aria-label").slice(MASCOTS[original].label.length);
+  const description = scene.getAttribute("aria-label").slice(ART[original].label.length);
   return { scene, el, original, description };
 });
 pick("scene-pick", (name) => {
   for (const { scene, el, original, description } of scenes) {
     const mascot = name || original;
     el.dataset.sdMascot = mascot;
-    scene.setAttribute("aria-label", MASCOTS[mascot].label + description);
+    scene.setAttribute("aria-label", ART[mascot].label + description);
     showLook(el);
   }
 });

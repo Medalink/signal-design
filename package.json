@@ -35,10 +35,6 @@
       "types": "./src/js/art/index.d.ts",
       "default": "./dist/art.js"
     },
-    "./dist/ghost.js": {
-      "types": "./src/js/ghost/index.d.ts",
-      "default": "./dist/ghost.js"
-    },
     "./js": {
       "types": "./src/js/index.d.ts",
       "default": "./src/js/index.js"
@@ -56,10 +52,6 @@
     "./ascii": {
       "types": "./src/js/ascii/index.d.ts",
       "default": "./src/js/ascii/index.js"
-    },
-    "./ghost": {
-      "types": "./src/js/ghost/index.d.ts",
-      "default": "./src/js/ghost/index.js"
     },
     "./art": {
       "types": "./src/js/art/index.d.ts",

@@ -40,10 +40,11 @@ function sync(el) {
     previous.player.setPaused(paused);
     return previous.player;
   }
-  release(el);
+  const living = isLiving(subject);
+  if (!previous?.player || !living) release(el);
   if (!subject) return;
   let player;
-  if (isLiving(subject)) {
+  if (living) {
     player = mountArt(el, name, { id, tint: readTint(tint), mood, paused });
   } else {
     el.innerHTML = subject.body ? mascotSVG(name, mood) : artSVG(subject);

@@ -12,17 +12,18 @@ export const ART_SETS = { mascots: Object.keys(mascots), tech: Object.keys(tech)
 
 export const ART = Object.create(null);
 export const MASCOTS = Object.create(null);
-const subjects = Object.create(null);
 
 function register(form) {
   const { name, label, id } = form;
-  return subjects[name] = { name, label, id, form };
+  const subject = { name, label, id, form };
+  ART[name] = subject;
+  return subject;
 }
 
 for (const form of Object.values({ ...tech, ...nature })) {
   let grid;
   const piece = () => grid ??= gridPiece(grids[form.name]);
-  ART[form.name] = Object.defineProperties(register(form), {
+  Object.defineProperties(register(form), {
     w: { enumerable: true, get: () => piece().w },
     h: { enumerable: true, get: () => piece().h },
     layers: { enumerable: true, get: () => piece().layers },
@@ -31,7 +32,7 @@ for (const form of Object.values({ ...tech, ...nature })) {
 for (const form of Object.values(mascots)) MASCOTS[form.name] = register(form);
 
 export function artSubject(name) {
-  return ART[name] ?? MASCOTS[name] ?? subjects[name];
+  return ART[name] ?? MASCOTS[name];
 }
 
 export function isLiving(subject) {
@@ -39,8 +40,8 @@ export function isLiving(subject) {
 }
 
 export function livingSubject(name) {
-  const subject = subjects[name];
-  if (!subject) throw new RangeError(`Unknown living art "${name}"`);
+  const subject = ART[name];
+  if (!isLiving(subject)) throw new RangeError(`Unknown living art "${name}"`);
   return subject;
 }
 
@@ -55,13 +56,13 @@ export function defineArt(name, source) {
     ART_SETS.custom.push(name);
     return subject;
   }
-  if (subjects[name]) checkName(name);
+  if (isLiving(ART[name])) checkName(name);
   ART[name] = gridPiece(source);
   return ART[name];
 }
 
 export function defineMascot(name, mascot) {
-  if (subjects[name]) checkName(name);
+  if (isLiving(ART[name])) checkName(name);
   MASCOTS[name] = mascot;
   return mascot;
 }

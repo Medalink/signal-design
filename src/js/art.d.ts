@@ -103,7 +103,9 @@ export interface Mascot {
   mouth?: [number, number] | null;
   flipMarks?: boolean;
 }
-export const ART: Record<string, ArtPiece> & Record<TechName | NatureName, ArtPiece & ArtSubject>;
+export const ART: Record<string, ArtPiece | ArtSubject>
+  & Record<CharacterName, ArtSubject>
+  & Record<TechName | NatureName, ArtPiece & ArtSubject>;
 export const ART_SETS: { tech: TechName[]; nature: NatureName[]; mascots: CharacterName[]; custom: string[] };
 export const MASCOTS: Record<string, ArtSubject | Mascot> & Record<CharacterName, ArtSubject>;
 export const MASCOT_MOODS: MascotMood[];
@@ -119,7 +121,7 @@ export interface ArtRect {
   signal: boolean;
   opacity: number;
 }
-export function artRects(piece: string | ArtPiece): { w: number; h: number; layers: { layer: string; rects: ArtRect[] }[] } | null;
+export function artRects(piece: string | ArtPiece | ArtSubject): { w: number; h: number; layers: { layer: string; rects: ArtRect[] }[] } | null;
 export interface ArtShape {
   label: string;
   profile: readonly (readonly [number, number] | readonly [number, number, number, number])[];

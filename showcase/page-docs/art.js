@@ -10,6 +10,7 @@ export default {
   ],
   usage: "&lt;span class=\"sd-art\" data-sd-art=\"router\" data-sd-art-id=\"office\" role=\"img\" aria-label=\"Office router\"&gt;&lt;/span&gt;\n&lt;button class=\"sd-mascot\" data-sd-mascot=\"eagle\" data-mood=\"happy\" aria-label=\"Greet Eagle\"&gt;&lt;/button&gt;",
   api: [
+    { name: "ART, ART_SETS", type: "object", desc: "ART_SETS groups the available names. Look up ART[name] for the label and default ID of any built-in or custom subject." },
     { name: "sd-art, data-sd-art", type: "class", desc: "Choose a subject from ART_SETS. Ghost is the character Whisper uses for profiles." },
     { name: "data-sd-art-id", type: "attribute", desc: "A stable ID picks the face, color and persona. Omit it for the catalog look." },
     { name: "data-sd-art-tint", type: "attribute", desc: "The editor’s tint as JSON. Works with art and mascots." },

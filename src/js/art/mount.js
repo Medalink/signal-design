@@ -83,6 +83,10 @@ function liveFrame(el, context, drift) {
 
 export function mountPlayer(el, id, options = {}) {
   const seed = artSeed(id);
+  const mount = {
+    sync, destroy,
+    visible: mounts.get(el)?.visible ?? (typeof IntersectionObserver === "undefined" ? true : null),
+  };
   clearArt(el);
   const { presence = "awake", motion: tier = "full", follow = true, tint, robot = false } = options;
   const imageMode = options.mode === "image";
@@ -98,7 +102,6 @@ export function mountPlayer(el, id, options = {}) {
     applyDrift(image, drift);
   }
   el.toggleAttribute("data-art-player", true);
-  let visible = typeof IntersectionObserver === "undefined" ? true : null;
   let pendingCue;
   let paused = options.paused ?? false;
   let mood = options.mood ?? null;
@@ -146,8 +149,8 @@ export function mountPlayer(el, id, options = {}) {
     else el.setAttribute("data-drift", sleepy ? "doze" : "");
   }
 
-  function sync(onScreen = visible) {
-    visible = onScreen;
+  function sync(visible = mount.visible) {
+    mount.visible = visible;
     const nextTheme = themeOf(el, options.theme);
     const allowed = allowedMotion(tier, style);
     const still = !visible || reduced.matches || presence === "offline" || allowed === "still";
@@ -170,7 +173,7 @@ export function mountPlayer(el, id, options = {}) {
 
   function setMood(feeling, emoji) {
     if (mounts.get(el) !== mount || !isExpression(feeling) || presence !== "awake" || paused || document.hidden || reduced.matches) return;
-    if (visible === null) {
+    if (mount.visible === null) {
       if (feeling !== "typing" || !pendingCue) pendingCue = [feeling, emoji];
       return;
     }
@@ -209,7 +212,6 @@ export function mountPlayer(el, id, options = {}) {
     if (!marked) el.removeAttribute("data-art-player");
   }
 
-  const mount = { sync, destroy };
   watchArt(el, mount);
   return {
     setMood,

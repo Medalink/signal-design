@@ -64,6 +64,8 @@ async function exercise(engine, base) {
     const outlines = new Set();
     for (const name of names) {
       await go(name);
+      const label = await picker.locator("option:checked").textContent();
+      assert.equal(await page.locator("#art-player").getAttribute("aria-label"), label, `Use the shared Art label for ${name}`);
       const outline = await skin.getAttribute("d");
       assert.equal(outline, await subject(name).locator(".g-skin").getAttribute("d"), name);
       assert.ok(outline.includes("C") && !outline.includes("NaN"), name);

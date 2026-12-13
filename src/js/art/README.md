@@ -9,6 +9,8 @@ or [supply a drawing](#register-a-drawing).
 Load [Signal’s stylesheet](../../../README.md) once. Import the player and editor
 from `signal-design/art`. Without a bundler, use `dist/signal.css` and import
 from `./dist/art.js` in the [release archive](https://github.com/Medalink/signal-design/releases/latest).
+If the page already loads `./dist/signal.js`, import the Art functions from
+that file too. This keeps the page and its custom drawings in one registry.
 The JavaScript examples work without React or `init()`.
 
 ## Edit a profile
@@ -74,6 +76,10 @@ Omit `id` to show the [Art picker](https://medalink.github.io/signal-design/lib-
 Omit `subjects` to include all registered drawings. Set `name` to pick the
 first subject shown. Each subject keeps its draft as you switch between
 them with the picker or `editor.select("router")`.
+
+To build a picker in your own app, use `ART_SETS` for the groups of names
+and `ART[name]` for each subject’s label and default ID. For example,
+`ART.ghost.label` gives `"Ghost"`. Custom outlines join `ART_SETS.custom`.
 
 ```js
 import { mountArtEditor } from "signal-design/art";
@@ -250,3 +256,14 @@ becomes `mountArt(el, "ghost", { ...options, id })`. Use
 `editor.value.tint`. The callback receives the whole look.
 In React, use `Art` and `ArtEditor` with `name="ghost"` and `artId`.
 Move avatar sizing to `avatarSize` and the playback handle to `playerRef`.
+
+| Previous integration | Signal Art |
+|---|---|
+| `ghostSvg(id, options)` | `artSVG("ghost", { ...options, id })` |
+| `ghostDataUri(id, options)` | `artDataUri("ghost", { ...options, id })` |
+| `ghostDefaults(id)` | `artDefaults("ghost", id)` |
+| `parseGhostTint(value)` | `parseArtTint(value)` |
+| `ghostLook(id, tint)` | `artCode(id, tint)` |
+| `ghostLookDataUri(code, options)` | `artCodeDataUri("ghost", code, options)` |
+| `GhostTint`, `GhostMood`, `GhostEditorLabels` | `ArtTint`, `ArtMood`, `ArtEditorLabels` |
+| `sd-ghost-drift`, `ghostAvatarMark` | `sd-art-drift`, `artAvatarMark` |
