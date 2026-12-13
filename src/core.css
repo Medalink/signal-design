@@ -19,6 +19,7 @@
 @import "./components/indicators.css";
 @import "./components/ghost.css";
 @import "./components/forms.css";
+@import "./components/ghost-editor.css";
 @import "./components/navigation.css";
 @import "./components/feedback.css";
 @import "./components/data.css";

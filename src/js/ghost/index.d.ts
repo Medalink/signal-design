@@ -69,6 +69,8 @@ export function ghostSvg(id: GhostId, options?: GhostImageOptions): string;
 export function ghostDataUri(id: GhostId, options?: GhostImageOptions): string;
 /** Owns the contents of a dedicated element until destroyed. Remounting replaces the previous ghost. */
 export function mountGhost(el: HTMLElement, id: GhostId, options?: GhostOptions): GhostMount;
+export { mountGhostEditor, type GhostEditorLabels, type GhostEditorOptions, type GhostEditorMount } from "./editor.js";
+
 export function drawingFor(px: number): GhostDrawing;
 export const ghostAvatarMark: Readonly<{ "data-ghost": "" }>;
 export function moodForReaction(emoji: string): GhostMood;

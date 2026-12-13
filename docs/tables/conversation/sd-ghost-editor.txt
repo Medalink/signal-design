@@ -1,0 +1,3 @@
+order: 23
+
+| [Ghost editor](https://medalink.github.io/signal-design/lib-ghosts.html#ghost-editor) | Customize a ghost’s face, body, color and persona. Use `mountGhostEditor(el, id, { tint, onSave })` from `signal-design/ghost` or `GhostEditor` in React. [Save the look by ID](src/js/ghost/README.md#customize-a-ghost) and pass it back to the player. |

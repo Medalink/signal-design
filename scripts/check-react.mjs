@@ -313,6 +313,7 @@ export async function checkReactSsr() {
           h(sd.Snippet, { text: "7984441", inline: true }),
           h(sd.Avatar, { name: "Ada Lovelace" }),
           h(sd.Ghost, { ghostId: "project:42", label: "Garden project" }),
+          h(sd.GhostEditor, { ghostId: "project:42" }),
           h(sd.Icon, { name: "undo" }),
           h(sd.Art, { name: "router", label: "Router", tone: "success" }),
           h(sd.Art, { name: "signal" }),

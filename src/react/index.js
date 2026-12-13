@@ -13,6 +13,7 @@ export { Art } from "./art.js";
 export { Arcs } from "./arcs.js";
 export { Decor } from "./decor.js";
 export { Ghost } from "./ghost.js";
+export { GhostEditor } from "./ghost-editor.js";
 export { Field, Input, Textarea, Select, Checkbox, Switch, ConfirmInput } from "./form.js";
 export {
   Badge,

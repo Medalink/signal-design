@@ -2,18 +2,67 @@
 <html lang="en" data-theme="ink">
 <head></head>
 <body>
+  <div class="demo-block" id="ghost-editor">
+    <h2 class="sd-label">Ghost editor</h2>
+    <div class="flex flex-wrap items-end gap-3">
+      <div class="sd-field flex-1 min-w-36">
+        <label class="sd-field-label" for="ghost-id">ID</label>
+        <div class="flex gap-2">
+          <input class="min-w-0 flex-1" id="ghost-id" value="studio" autocomplete="off" spellcheck="false">
+          <button class="sd-btn" type="button" id="next-ghost">Next ID</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button class="sd-btn" type="button" id="copy-ghost" data-sd-copy="{}">Copy settings</button>
+        <a class="sd-btn" id="download-ghost" href="#" download="ghost.svg">Download SVG</a>
+      </div>
+    </div>
+    <div id="customize-ghost"></div>
+    <script type="text/plain" data-demo-js>import { ghostDataUri, mountGhostEditor } from "signal-design/ghost";
+
+const field = document.querySelector("#ghost-id");
+const host = document.querySelector("#customize-ghost");
+function edit() {
+  const id = field.value;
+  const key = "ghost:" + id;
+  function show(tint) {
+    document.querySelector("#copy-ghost").dataset.sdCopy = JSON.stringify({ id, tint });
+    document.querySelector("#download-ghost").href = ghostDataUri(id, { tint });
+  }
+  const editor = mountGhostEditor(host, id, {
+    tint: JSON.parse(localStorage.getItem(key)),
+    onChange: show,
+    onSave(tint) {
+      if (tint) localStorage.setItem(key, JSON.stringify(tint));
+      else localStorage.removeItem(key);
+    },
+  });
+  show(editor.tint);
+}
+field.oninput = edit;
+document.querySelector("#next-ghost").onclick = () => {
+  field.value = crypto.randomUUID();
+  edit();
+};
+edit();</script>
+    <script type="text/plain" data-demo-react>import { GhostEditor } from "signal-design/react";
+
+function ProjectEditor({ project, saveLook }) {
+  return (
+    <GhostEditor
+      ghostId={project.id}
+      tint={project.tint}
+      onSave={tint => saveLook(project.id, tint)}
+    />
+  );
+}</script>
+  </div>
+
   <div class="demo-block" id="ghost-by-id">
-    <h2 class="sd-label">Ghost by ID</h2>
+    <h2 class="sd-label">Expressions and reactions</h2>
     <div class="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
       <span class="sd-avatar" id="living-ghost" style="--sd-avatar-size: 13rem" role="img" aria-label="Generated ghost"></span>
       <div class="grid gap-4 w-full max-w-72">
-        <div class="sd-field">
-          <label class="sd-field-label" for="ghost-id">ID</label>
-          <div class="flex gap-2">
-            <input class="min-w-0 flex-1" id="ghost-id" value="studio" autocomplete="off" spellcheck="false">
-            <button class="sd-btn" type="button" id="next-ghost">Next ID</button>
-          </div>
-        </div>
         <div class="sd-field">
           <label class="sd-field-label" for="ghost-mood">Resting expression</label>
           <select id="ghost-mood">
@@ -51,17 +100,10 @@
     <script type="text/plain" data-demo-js>import { mountGhost } from "signal-design/ghost";
 
 const host = document.querySelector("#living-ghost");
-const id = document.querySelector("#ghost-id");
 const mood = document.querySelector("#ghost-mood");
 const motion = document.querySelector("#ghost-motion");
-const draw = () => mountGhost(host, id.value, { mood: mood.value || null, paused: !motion.checked });
-let ghost = draw();
-id.oninput = () => { ghost = draw(); };
+const ghost = mountGhost(host, "studio", { mood: mood.value || null, paused: !motion.checked });
 mood.onchange = () => ghost.setRestingMood(mood.value || null);
-document.querySelector("#next-ghost").onclick = () => {
-  id.value = crypto.randomUUID();
-  ghost = draw();
-};
 document.querySelector("#greet-ghost").onclick = () => ghost.setMood("greet");
 motion.onchange = () => ghost.setPaused(!motion.checked);
 for (const button of document.querySelectorAll("#ghost-reactions button")) {

@@ -3,7 +3,68 @@
 A string, number or bigint gives a person, project or object a repeatable
 appearance. The ID is hashed locally as UTF-8 text, so `42` and `"42"` draw
 the same ghost. Case, whitespace and leading zeroes matter. No account,
-network, React or `init()` is needed. [Try an ID in the catalog](https://medalink.github.io/signal-design/lib-ghosts.html).
+network, React or `init()` is needed. [Open the ghost editor](https://medalink.github.io/signal-design/lib-ghosts.html#ghost-editor).
+
+## Customize a ghost
+
+Use `mountGhostEditor` with Signal’s stylesheet and an empty element. The
+editor previews the ID’s own face until you supply a saved `tint`. It works
+with the same IDs and appearances as `mountGhost`, `ghostSvg` and `ghostDataUri`.
+
+```html
+<div id="editor"></div>
+<img id="thumbnail" width="48" height="48" alt="Garden project">
+```
+
+```js
+import { ghostDataUri, mountGhostEditor } from "signal-design/ghost";
+
+const id = "project:42";
+const key = "ghost:" + id;
+function preview(tint) {
+  document.querySelector("#thumbnail").src = ghostDataUri(id, { tint });
+}
+const editor = mountGhostEditor(document.querySelector("#editor"), id, {
+  tint: JSON.parse(localStorage.getItem(key)),
+  onChange: preview,
+  onSave(tint) {
+    if (tint) localStorage.setItem(key, JSON.stringify(tint));
+    else localStorage.removeItem(key);
+  },
+});
+preview(editor.tint);
+```
+
+Choose eyes, mouth and cheeks under **Face**. **Body** includes feet,
+wave count, arms and accessories. **Adjust** opens depth, sway and cycle
+controls. **Color** sets hue and tone. **Persona** changes the greeting,
+idle behavior and movement. Click the ghost to greet it, play a reaction,
+pause it or check the 28px preview.
+
+**Shuffle look** keeps the persona, movement, tone and foot tuning.
+**Reset** selects the original appearance for this ID (`null`).
+**Revert** restores the last saved look. Both change the draft, leaving
+storage to the app. Save the complete tint with its ID to reproduce the
+look, including motion. The shorter `ghostLook` code is approximate.
+
+| Editor option | Effect |
+|---|---|
+| `tint` | Saved appearance. Omit it or pass `null` to start with the ID’s original look. |
+| `onChange(tint)` | Receives each draft, including Reset and Revert. Use it to update another view. |
+| `onSave(tint)` | Adds the Save button. Return a promise to disable editing until it settles. Throw an `Error` with a user-facing message to keep the draft and allow another attempt. |
+| `theme`, `motion`, `paused` | Same limits as the player. These affect previews only. |
+| `status` | Optional text alongside the save controls, such as who can see the result. |
+| `labels` | Override any of the `GhostEditorLabels` strings per instance. The formatters `hueValue`, `waves`, `percent` and `cycleMs` take numbers. |
+
+Read `editor.tint` and `editor.dirty` at any time. Call `editor.update({ paused: true })`
+to update options. A changed `tint` updates the saved look and keeps any
+unsaved draft. To change IDs, mount again on the same element. Call
+`editor.destroy()` before removing the host.
+
+In the catalog, **Save ghost** keeps a look in the current browser by ID.
+**Copy settings** copies JSON containing `id` and `tint`. Use
+`mountGhost(el, id, { tint })` to show it elsewhere. **Download SVG** saves
+the current draft as a still in the displayed theme.
 
 ## Mount a ghost
 
@@ -91,10 +152,24 @@ React sizes are `sm`, `md`, `lg` and `xl` (default). Set `paused` to
 control playback. React cleans up the instance on unmount.
 
 ```jsx
-import { Ghost } from "signal-design/react";
+import { Ghost, GhostEditor } from "signal-design/react";
 
 <Ghost ghostId="project:42" label="Garden project" size="xl" />
+
+function ProjectEditor({ project, saveLook }) {
+  return (
+    <GhostEditor
+      ghostId={project.id}
+      tint={project.tint}
+      labels={{ save: "Save project icon", chatSize: "List size" }}
+      onSave={tint => saveLook(project.id, tint)}
+    />
+  );
+}
 ```
+
+`GhostEditor` accepts the same options as `mountGhostEditor`. It replaces
+the draft when `ghostId` changes and cleans up its preview on unmount.
 
 ## IDs and labels
 

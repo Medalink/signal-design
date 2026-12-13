@@ -18,7 +18,7 @@ function refresh() {
   for (const mount of mounts.values()) mount.sync();
 }
 
-function watch(el, mount) {
+export function watchGhost(el, mount) {
   if (!mounts.size) {
     reduced = matchMedia("(prefers-reduced-motion: reduce)");
     light = matchMedia("(prefers-color-scheme: light)");
@@ -38,7 +38,7 @@ function watch(el, mount) {
   mount.sync();
 }
 
-function unwatch(el) {
+export function unwatchGhost(el) {
   intersection?.unobserve(el);
   mounts.delete(el);
   if (mounts.size) return;
@@ -49,9 +49,17 @@ function unwatch(el) {
   document.removeEventListener("visibilitychange", refresh);
 }
 
-function themeOf(el) {
+export function themeOf(el) {
   const theme = el.closest("[data-theme]")?.dataset.theme;
   return theme === "paper" || theme === "light" || (theme === "auto" && light.matches) ? "paper" : "ink";
+}
+
+export function reducedMotion() {
+  return reduced.matches;
+}
+
+export function clearGhost(el) {
+  mounts.get(el)?.destroy();
 }
 
 function applyDrift(element, drift) {
@@ -73,7 +81,7 @@ function liveFrame(el, context, motion, follow, drift) {
 }
 
 export function mountGhost(el, id, options = {}) {
-  mounts.get(el)?.destroy();
+  clearGhost(el);
   const { presence = "awake", motion: tier = "full", follow = true, tint, robot = false } = options;
   const imageMode = options.mode === "image";
   const size = options.size ?? drawingFor(el.clientWidth || 48);
@@ -179,7 +187,7 @@ export function mountGhost(el, id, options = {}) {
 
   function destroy() {
     if (mounts.get(el) !== mount) return;
-    unwatch(el);
+    unwatchGhost(el);
     stop();
     el.replaceChildren();
     el.removeAttribute("data-drift");
@@ -187,7 +195,7 @@ export function mountGhost(el, id, options = {}) {
   }
 
   const mount = { sync, destroy };
-  watch(el, mount);
+  watchGhost(el, mount);
   return {
     setMood,
     setRestingMood,

@@ -8,3 +8,4 @@ export { allowedMotion, sameTint } from "./style.js";
 export { moodForReaction } from "./moods.js";
 export { moodForText } from "./feeling.js";
 export { mountGhost } from "./mount.js";
+export { mountGhostEditor } from "./editor.js";

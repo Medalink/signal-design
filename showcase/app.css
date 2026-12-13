@@ -2677,6 +2677,17 @@
   #json-demo:empty {
     min-height: 408px;
   }
+  #ghost-editor {
+    container: ghost-demo / inline-size;
+  }
+  #customize-ghost:empty {
+    min-height: 26rem;
+  }
+  @container ghost-demo (max-width: 40rem) {
+    #customize-ghost:empty {
+      min-height: 37rem;
+    }
+  }
   .swatch-chip {
     height: 56px;
     border: 1px solid var(--sd-line);

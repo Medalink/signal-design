@@ -4,6 +4,7 @@
  * accepted and passed through.
  */
 import type { IconName } from "../js/icons.js";
+import type { GhostEditorOptions } from "../js/ghost/editor.js";
 import type { GhostCue, GhostHandle, GhostId, GhostOptions } from "../js/ghost/index.js";
 import type { ArcLine, ArcState, ArcSweep, DecorOptions, PlaceAnchor, PredictDetail } from "../js/index.js";
 import type { ComponentProps, ElementType, HTMLAttributes, MouseEvent, MouseEventHandler, ReactElement, ReactNode, Ref, SyntheticEvent } from "react";
@@ -266,6 +267,10 @@ export interface GhostProps extends Omit<ComponentProps<"span">, "children" | "r
   ref?: Ref<GhostHandle> | undefined;
 }
 export function Ghost(props: GhostProps): ReactElement;
+export interface GhostEditorProps extends Omit<ComponentProps<"div">, "children" | "onChange">, GhostEditorOptions {
+  ghostId: GhostId;
+}
+export function GhostEditor(props: GhostEditorProps): ReactElement;
 export function AvatarStack(props: ComponentProps<"span">): ReactElement;
 
 export interface AvatarGridProps extends Omit<ComponentProps<"span">, "children"> {
