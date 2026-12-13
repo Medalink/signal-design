@@ -1,4 +1,4 @@
-import { features } from "./editor-tint.js";
+import { features, feetRanges } from "./editor-tint.js";
 import { FEET } from "./feet.js";
 import { ghostDataUri, ghostFeaturePreview, ghostFeetPreview, ghostLineColour } from "./images.js";
 import { LOBES } from "./traits.js";
@@ -28,22 +28,21 @@ export function group(className, name, ...children) {
   return el;
 }
 
-function sampleImage(id, field, value, look, theme, animate) {
+function sampleImage(id, field, value, look, theme, animate, form) {
   const style = { ...look.style, [field]: value };
   if (field === "feet") style.feet = { ...look.style.feet, shape: value };
   if (field === "persona") style.energy = 0;
-  const options = { theme, tint: { ...look, style } };
+  const options = { theme, tint: { ...look, style }, form };
   if (field === "feet") return ghostFeetPreview(id, { ...options, animate });
   if (field === "persona") return ghostDataUri(id, { ...options, mood: "greet" });
   if (field === "accessory") return ghostDataUri(id, options);
   return ghostFeaturePreview(id, field, options);
 }
 
-export function editorControls(id, labels, change, initialPart = "face") {
+export function editorControls(id, labels, change, view, form) {
   let look;
   let theme;
   let animate;
-  let part;
   const updates = [];
   const tabs = group("sd-seg sd-seg-wrap", labels.title);
   const panel = element("div", "sd-ghost-panel");
@@ -83,7 +82,7 @@ export function editorControls(id, labels, change, initialPart = "face") {
       valueLabel.textContent = labels[names[selected - first]];
       for (const { choice, img, value } of choices) {
         choice.setAttribute("aria-pressed", String(selected === value));
-        const src = sampleImage(id, field, value, look, theme, animate);
+        const src = sampleImage(id, field, value, look, theme, animate, form);
         if (img.getAttribute("src") !== src) img.src = src;
       }
     });
@@ -121,18 +120,19 @@ export function editorControls(id, labels, change, initialPart = "face") {
   function body() {
     const extra = element("div", "sd-ghost-adjust");
     extra.id = `sd-ghost-adjust-${++nextId}`;
-    extra.hidden = true;
+    extra.hidden = !view.adjust;
     const adjust = button("sd-btn sd-btn-ghost sd-btn-sm", labels.adjust, () => {
       extra.hidden = !extra.hidden;
+      view.adjust = !extra.hidden;
       adjust.setAttribute("aria-expanded", String(!extra.hidden));
       depth.hidden = extra.hidden && look.style.feet.shape === FEET.waves;
     });
-    adjust.setAttribute("aria-expanded", "false");
+    adjust.setAttribute("aria-expanded", String(!extra.hidden));
     adjust.setAttribute("aria-controls", extra.id);
-    const depth = slider(labels.depth, 55, 145, 5, () => look.style.feet.depth, labels.percent, (depth) => feet({ depth }));
+    const depth = slider(labels.depth, ...feetRanges.depth, () => look.style.feet.depth, labels.percent, (depth) => feet({ depth }));
     extra.append(
-      slider(labels.sway, 0, 150, 5, () => look.style.feet.sway, labels.percent, (sway) => feet({ sway })),
-      slider(labels.cycle, 1200, 4500, 50, () => look.style.feet.cycleMs, labels.cycleMs, (cycleMs) => feet({ cycleMs }), {
+      slider(labels.sway, ...feetRanges.sway, () => look.style.feet.sway, labels.percent, (sway) => feet({ sway })),
+      slider(labels.cycle, ...feetRanges.cycleMs, () => look.style.feet.cycleMs, labels.cycleMs, (cycleMs) => feet({ cycleMs }), {
         update: (input) => { input.disabled = look.style.feet.sway === 0; },
       }),
     );
@@ -182,9 +182,9 @@ export function editorControls(id, labels, change, initialPart = "face") {
       segments(labels.movement, [labels.lively, labels.gentle, labels.still], () => look.style.energy, (energy) => style({ energy })));
   }
 
-  function choose(next) {
-    if (part === next) return;
-    part = next;
+  function choose(part) {
+    if (view.part === part && panel.childElementCount) return;
+    view.part = part;
     parts.forEach((key, i) => tabs.children[i].setAttribute("aria-pressed", String(key === part)));
     panel.replaceChildren();
     updates.length = 0;
@@ -196,10 +196,9 @@ export function editorControls(id, labels, change, initialPart = "face") {
   }
 
   for (const key of parts) tabs.append(button("", labels[key], () => choose(key)));
-  choose(initialPart);
+  choose(view.part ?? "face");
   return {
     root,
-    get part() { return part; },
     update(nextLook, nextTheme, nextAnimate) {
       if (look === nextLook && theme === nextTheme && animate === nextAnimate) return;
       look = nextLook;

@@ -20,6 +20,9 @@ export const drawsMoods = (size) => size !== "small";
 const p = (o = {}) => ({ dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, ...o });
 const MOODS = {
   greet: { ms: 1450, hue: 0, face: "greet", pivotDy: 0, body: [] },
+  calm: { ms: 1450, face: "calm", pivotDy: 0, body: [p(), p({ dy: 1.2, sy: .97 }), p()] },
+  focused: { ms: 1200, face: "focused", pivotDy: 0, body: [p(), p({ dy: 1, sx: .98 }), p()] },
+  curious: { ms: 1450, face: "curious", pivotDy: 0, body: [p(), p({ rot: -8, dy: -1 }), p()] },
   typing: {
     ms: 1550,
     hue: 0,
@@ -86,6 +89,7 @@ const GREETINGS = {
   curious: [p(), p({ dx: -3, rot: -12 }), p({ dx: -3, rot: -12 }), p({ dx: 3, rot: 9, dy: -2 }), p()],
   cheeky: [p(), p({ dx: -2, rot: -9 }), p({ dx: 3, dy: -3, rot: 13 }), p({ rot: -6 }), p()],
 };
+export const isGhostMood = (mood) => Object.hasOwn(MOODS, mood);
 export function moodContext(traits, theme, size, presence, hue, tone, mood) {
   const g = traits.silhouette;
   const h = hue ?? traits.hue;
@@ -113,8 +117,8 @@ export function moodContext(traits, theme, size, presence, hue, tone, mood) {
     rest: "",
   };
   if (presence !== "awake") d.rest = moodFace(presence, d);
-  else if (mood && traits.style.energy !== 2) d.rest = stillMoodFace(mood, d);
-  else d.rest = idleFace(g, traits, c, size);
+  else if (isGhostMood(mood) && traits.style.energy !== 2) d.rest = stillMoodFace(mood, d);
+  else d.rest = idleFace(g, traits, c, size, true);
   return d;
 }
 function moodFace(mood, d) {
@@ -137,6 +141,12 @@ function moodFace(mood, d) {
     `<path d="M ${round1(x)} ${round1(ey + 2.6)} C ${round1(x - 4.4)} ${round1(ey - 0.4)} ${round1(x - 2.6)} ${round1(ey - 4)} ${round1(x)} ${round1(ey - 1.6)} C ${round1(x + 2.6)} ${round1(ey - 4)} ${round1(x + 4.4)} ${round1(ey - 0.4)} ${round1(x)} ${round1(ey + 2.6)} Z" fill="${d.heart}"/>`;
   const smile = (w = 4, h = 3.4) => stroke(`M ${32 - w} ${round1(my - 0.6)} Q 32 ${round1(my + h)} ${32 + w} ${round1(my - 0.6)}`);
   switch (mood) {
+    case "calm":
+      return arcDown(lx) + arcDown(rx) + smile(3, 2);
+    case "curious":
+      return dot(lx, ey, 2) + dot(rx, ey - 1, 3.5) + dot(32, my, 1.9);
+    case "focused":
+      return dot(lx, ey, 2.4) + dot(rx, ey, 2.4) + stroke(`M29 ${my}h6M${lx - 2.5} ${ey - 5}l4 1.5M${rx + 2.5} ${ey - 5}l-4 1.5`);
     case "typing":
       return dot(lx - 1, ey + 1.4, 2.5) + dot(rx - 1, ey + 1.4, 2.5) + [29, 32, 35].map((x) => dot(x, my, 0.95)).join("");
     case "greet":
@@ -356,7 +366,7 @@ export function planMood(mood, d, detail, rand = Math.random) {
   const tintEndMs = ms + TINT_FADE_MS;
   return {
     ms,
-    tint: mood === "greet" || mood === "typing" || !full ? d.line : colours(d.theme, spec.hue, false, spec.tone).line,
+    tint: spec.hue == null || mood === "greet" || mood === "typing" || !full ? d.line : colours(d.theme, spec.hue, false, spec.tone).line,
     tintInMs: TINT_IN_MS,
     tintEndMs,
     face: moodFace(spec.face, d),

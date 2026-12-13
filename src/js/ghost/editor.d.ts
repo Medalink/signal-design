@@ -107,6 +107,8 @@ export interface GhostEditorOptions extends Pick<GhostOptions, "theme" | "motion
   onSave?: ((tint: GhostTint | null) => void | Promise<void>) | undefined;
 }
 export interface GhostEditorMount {
+  readonly id: GhostId;
+  setIdentity(id: GhostId, tint?: GhostTint | null): void;
   readonly tint: GhostTint | null;
   readonly dirty: boolean;
   /** A changed tint updates the saved baseline. Unsaved edits stay in the preview. */

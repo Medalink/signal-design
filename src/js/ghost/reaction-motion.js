@@ -144,7 +144,7 @@ export function playReaction(svg, ctx, reaction) {
       RETURN,
     ),
   ];
-  for (const item of svg.querySelectorAll(".g-accessory, .g-sheen")) {
+  for (const item of svg.querySelectorAll(".g-accessory, .g-sheen, .g-trim")) {
     const choice = ctx.traits.style.accessory;
     const twist = choice === 4 ? 80 : choice === 5 ? -15 : choice === 7 ? -6 : 20;
     item.style.transformBox = "fill-box";

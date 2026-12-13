@@ -61,7 +61,6 @@ const HABITS = {
   curious: ["look", "tilt", "wander"],
   cheeky: ["tilt", "loop", "peek"],
 };
-const NO_BLINK = new Set(["sleepy", "offline", "happy", "love", "laughing", "celebrate"]);
 const FLOURISHES = [
   [],
   ["rotate(-18deg)", "rotate(12deg)", "rotate(-6deg)"],
@@ -151,11 +150,11 @@ export function startLiveGhost(svg, opts) {
     };
     after((4800 + Math.random() * 6200) * tempo, beatLoop);
     const blink = () => {
-      if (document.hidden || stopReaction || NO_BLINK.has(state.mood) || state.mood === "greet" || face.getAnimations().length > 0) return;
-      face.animate(
-        [{ transform: "none" }, { transform: `translate(0, ${ey}px) scale(1, .12) translate(0, ${-ey}px)` }, { transform: "none" }],
-        { duration: 160 },
-      );
+      if (document.hidden || state.mood !== "idle" || face.getAnimations().length > 0) return;
+      const eyes = part(face, "g-eyes");
+      if (!eyes) return;
+      eyes.style.transformOrigin = `32px ${ey}px`;
+      eyes.animate({ transform: ["scaleY(1)", "scaleY(.12)", "scaleY(1)"] }, { duration: 160 });
     };
     const blinkLoop = () => {
       blink();

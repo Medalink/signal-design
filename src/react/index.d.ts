@@ -6,6 +6,7 @@
 import type { IconName } from "../js/icons.js";
 import type { GhostEditorOptions } from "../js/ghost/editor.js";
 import type { GhostCue, GhostHandle, GhostId, GhostOptions } from "../js/ghost/index.js";
+import type { ArtEditorOptions, ArtName, ArtOptions } from "../js/art/index.js";
 import type { ArcLine, ArcState, ArcSweep, DecorOptions, PlaceAnchor, PredictDetail } from "../js/index.js";
 import type { ComponentProps, ElementType, HTMLAttributes, MouseEvent, MouseEventHandler, ReactElement, ReactNode, Ref, SyntheticEvent } from "react";
 
@@ -76,18 +77,20 @@ export function Icon(props: IconProps): ReactElement;
 
 /* ---- Art ----------------------------------------------------------------- */
 
-export interface ArtProps extends Omit<ComponentProps<"span">, "children"> {
-  /** A built-in piece (`ART_SETS` lists them) or one added with `defineArt()`. Unknown names throw. */
-  name: string;
-  /** Colours the signal cells ("o"); the rest stays in the text colour. */
+export interface ArtProps extends Omit<ComponentProps<"span">, "children">, Omit<ArtOptions, "id"> {
+  name: ArtName | (string & {});
+  artId?: GhostId | undefined;
+  playerRef?: Ref<GhostHandle> | undefined;
+  reaction?: GhostCue | null | undefined;
   tone?: Tone | undefined;
-  /** Draws the piece in the subtle text colour. */
   muted?: boolean | undefined;
   flip?: boolean | undefined;
   /** Makes it an image with this name; without it the art is decorative. */
   label?: string | undefined;
 }
 export function Art(props: ArtProps): ReactElement;
+export interface ArtEditorProps extends ArtEditorOptions, Omit<ComponentProps<"div">, "children" | "onChange" | "onLoad"> {}
+export function ArtEditor(props: ArtEditorProps): ReactElement;
 
 /* ---- Arc rings ---------------------------------------------------------- */
 

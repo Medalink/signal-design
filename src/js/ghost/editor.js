@@ -12,15 +12,16 @@ const reactions = [
 
 export function mountGhostEditor(el, id, options = {}) {
   clearGhost(el);
-  const defaults = ghostDefaults(id);
-  const normalize = (tint) => compactTint(defaults, editorLook(defaults, tint));
+  const originalId = options.resetId ?? id;
+  let baselineId = id;
+  let defaults = ghostDefaults(id);
+  const normalize = (tint, base = defaults) => compactTint(base, editorLook(base, tint));
   let baseline = normalize(options.tint);
   let draft = baseline;
   let look = editorLook(defaults, draft);
   let labels = { ...editorLabels, ...options.labels };
   let visible = true;
-  let paused = false;
-  let small = false;
+  const view = options.view ?? {};
   let saving = false;
   let saved = false;
   let error = "";
@@ -28,7 +29,7 @@ export function mountGhostEditor(el, id, options = {}) {
   let player;
   let drawing;
   let controls;
-  const dirty = () => !sameTint(draft, baseline);
+  const dirty = () => id !== baselineId || !sameTint(draft, baseline);
   const root = element("div", "sd-ghost-editor");
   const fieldset = element("fieldset", "sd-ghost-studio");
   const preview = element("span");
@@ -36,19 +37,19 @@ export function mountGhostEditor(el, id, options = {}) {
   const greet = button("sd-ghost-greet", preview, () => player.setMood("greet"));
   const emojis = group("sd-ghost-reactions", labels.reactions);
   const size = button("sd-btn sd-btn-ghost sd-btn-sm", "", () => {
-    small = !small;
+    view.small = !view.small;
     sync();
   });
   const pause = button("sd-btn sd-btn-ghost sd-btn-sm", "", () => {
-    paused = !paused;
+    view.paused = !view.paused;
     sync();
   });
   const limited = element("span", "sd-ghost-value");
   const tools = element("div", "sd-ghost-tools", emojis, element("div", "sd-ghost-buttons", size, pause), limited);
   const stage = element("div", "sd-ghost-stage", greet, tools);
   const shuffle = button("sd-btn sd-btn-sm", "", () => change(shuffleLook(look)));
-  const reset = button("sd-btn sd-btn-ghost sd-btn-sm", "", () => edit(null));
-  const undo = button("sd-btn sd-btn-ghost sd-btn-sm", "", () => edit(baseline));
+  const reset = button("sd-btn sd-btn-ghost sd-btn-sm", "", () => edit(null, originalId));
+  const undo = button("sd-btn sd-btn-ghost sd-btn-sm", "", () => edit(baseline, baselineId));
   const submit = button("sd-btn sd-btn-primary sd-btn-sm", "", save);
   const status = element("span", "sd-ghost-value");
   status.setAttribute("role", "status");
@@ -77,12 +78,13 @@ export function mountGhostEditor(el, id, options = {}) {
     reset.textContent = labels.reset;
     undo.textContent = labels.undo;
     controls?.root.remove();
-    controls = editorControls(id, labels, change, controls?.part);
+    controls = editorControls(id, labels, change, view, options.form);
     fieldset.append(controls.root);
   }
 
   function sync(onScreen = visible) {
     visible = onScreen;
+    const { small = false, paused = false } = view;
     const theme = options.theme ?? themeOf(el);
     const tier = reducedMotion() ? "still" : options.motion ?? "full";
     const motion = allowedMotion(tier, look.style);
@@ -91,7 +93,7 @@ export function mountGhostEditor(el, id, options = {}) {
     if (!drawing || drawing.look !== look || drawing.theme !== theme || drawing.small !== small || drawing.tier !== tier) {
       preview.className = small ? "sd-avatar sd-avatar-md" : "sd-avatar sd-avatar-xl";
       player = mountGhost(preview, id, {
-        tint: draft, theme, motion: tier, paused: quiet, follow: !small, size: small ? "medium" : "large",
+        tint: draft, theme, motion: tier, paused: quiet, follow: !small, size: small ? "medium" : "large", form: options.form,
       });
       drawing = { look, theme, small, tier };
     } else {
@@ -111,7 +113,7 @@ export function mountGhostEditor(el, id, options = {}) {
   function actionsState() {
     fieldset.disabled = saving;
     shuffle.disabled = saving;
-    reset.disabled = saving || !draft;
+    reset.disabled = saving || (id === originalId && !draft);
     undo.disabled = saving || !dirty();
     submit.hidden = !options.onSave;
     submit.disabled = saving || !dirty();
@@ -127,8 +129,13 @@ export function mountGhostEditor(el, id, options = {}) {
     if (greetOnChange && !destroyed) player.setMood("greet");
   }
 
-  function edit(tint) {
-    if (saving || destroyed || sameTint(tint, draft)) return;
+  function edit(tint, nextId = id) {
+    if (saving || destroyed || (id === nextId && sameTint(tint, draft))) return;
+    if (nextId !== id) {
+      id = nextId;
+      defaults = ghostDefaults(id);
+      build();
+    }
     error = "";
     saved = false;
     draft = tint;
@@ -146,6 +153,7 @@ export function mountGhostEditor(el, id, options = {}) {
     try {
       await options.onSave(structuredClone(draft));
       if (destroyed || (baseline !== previous && dirty())) return;
+      baselineId = id;
       baseline = draft;
       saved = true;
     } catch (reason) {
@@ -159,7 +167,7 @@ export function mountGhostEditor(el, id, options = {}) {
   function update(patch) {
     if (destroyed) return;
     const next = { ...options, ...patch };
-    const received = "tint" in patch ? normalize(patch.tint) : baseline;
+    const received = "tint" in patch ? normalize(patch.tint, baselineId === id ? defaults : ghostDefaults(baselineId)) : baseline;
     if (!sameTint(received, baseline)) {
       const follow = !dirty();
       baseline = received;
@@ -192,6 +200,10 @@ export function mountGhostEditor(el, id, options = {}) {
   build();
   watchGhost(el, { sync, destroy });
   return {
+    get id() { return id; },
+    setIdentity(nextId, tint = null) {
+      edit(tint && normalize(tint, nextId === id ? defaults : ghostDefaults(nextId)), nextId);
+    },
     get tint() { return structuredClone(draft); },
     get dirty() { return dirty(); },
     update,

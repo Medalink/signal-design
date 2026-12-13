@@ -1196,90 +1196,108 @@ That is the worst case, at the strongest pixel. Keep small labels
 
 ## Art, mascots and scenes
 
+[Open the Art editor](https://medalink.github.io/signal-design/lib-art.html#art-editor)
+to edit a subject’s face, body, color and persona, preview reactions and see it
+at chat size. Each outline uses the [Whisper ghost player and editor](src/js/ghost/README.md).
+A stable ID gives the same face, color and personality across subjects.
+
 ```html
-<span class="sd-art" data-sd-art="router" data-tone="success" role="img" aria-label="Router"></span>
-<button class="sd-mascot" data-sd-mascot="eagle" data-mood="idle" aria-label="Eagle"></button>
+<span class="sd-art" data-sd-art="router" data-sd-art-id="office" data-tone="success" role="img" aria-label="Office router"></span>
+<button type="button" class="sd-mascot" data-sd-mascot="eagle" data-mood="idle" aria-label="Greet Eagle"></button>
 ```
 
-Pixel pieces drawn from the same square cells as the ornaments, in the
-theme's text color: ink, a mid grey and a faint grey of it. Only the signal
-cells (a router's port light, a mascot's status light) take a `data-tone`.
-`init()` draws every `data-sd-art` and `data-sd-mascot`, including ones
-added later.
+`init()` mounts these drawings and watches for changes, including elements
+added later. Omit the ID to use the catalog look. Set `data-sd-art-tint` to
+the editor’s tint as JSON for custom features. Set `--sd-art-size` to size
+a drawing, `data-flip` to mirror it and `data-tone` to color status lights.
 
-**Pieces**, 4px per cell (`--sd-art-cell`); `data-flip` mirrors one.
-
-| Set | Pieces |
+| Set | Names for `data-sd-art` |
 |---|---|
-| Tech | `router` `switch` `server` `database` `chip` `signal` `wifi` `mast` `battery` `globe` `packet` `terminal` `laptop` `shield` `gear` |
+| Characters | `iris` `eagle` `squirrel` `elephant` `ghost` |
+| Technology | `router` `switch` `server` `database` `chip` `signal` `wifi` `mast` `battery` `globe` `packet` `terminal` `laptop` `shield` `gear` |
 | Nature | `pine` `oak` `sprout` `mountain` `sun` `moon` `cloud` `birds` `rock` `grass` `flower` `mushroom` `acorn` `leaf` `waves` `signpost` |
 
-Add your own as rows of characters, one per cell (`#` ink, `+` mid, `:`
-faint, `o` signal, `.` empty). `ART_SETS` lists the names.
+### Edit and reuse a look
 
-```js
-import { defineArt } from "signal-design/js";
-defineArt("switch", ["#########", "#o.+.+.+#", "#########"]);
-```
-
-**Mascots** share one set of moods and one behavior, so swapping the
-character changes the face, not the meaning. `data-sd-mascot` picks the
-character; writing a new one keeps the mood.
-
-| Mascot | For |
-|---|---|
-| `iris` | the watcher: a square screen for a head, an antenna for its status light. Front view. |
-| `eagle` | a bald eagle on a branch, in profile |
-| `squirrel` | a squirrel sitting up, tail curled behind, in profile |
-| `elephant` | an elephant, ear out and trunk down, in profile |
-
-The animals wear a sprout as their status light. `data-mood` picks the face:
-
-| Mood | For |
-|---|---|
-| `idle` | watching, nothing to report |
-| `calm` | all good |
-| `happy` | something finished |
-| `curious` | discovering, first run |
-| `focused` | working |
-| `sleepy` | quiet, low activity |
-| `alert` | an incident |
-| `offline` | unreachable (the figure drops to faint grey) |
-
-Eyes turn one cell toward the pointer and look back out after a quiet spell.
-As a `<button>` (or with `data-sd-mascot-press`) a press makes the mascot hop
-and smile for a moment, then return to its mood. `aria-busy="true"` is the
-only loop: the status light blinks, IRIS scans its screen, the eagle beats
-its wings, the squirrel swishes its tail and the elephant flaps its ears. A
-blink every few seconds is the one idle motion; it pauses while the page
-scrolls, and `prefers-reduced-motion` or `data-sd-mascot-still` stops it.
-`setMascot(el, name)`, `setMood(el, mood)` and `lookAt(el, x, y)` drive it
-from code, and it fires `sd:mascot` with `{ mascot, mood, reason }`.
-`<span class="sd-iris" data-sd-iris>` is shorthand for IRIS.
-
-Sizes are whole multiples of the 15-cell grid: `sd-mascot-sm` 30px, 60px by
-default, `sd-mascot-lg` 120px, `sd-mascot-xl` 180px, or `--sd-mascot-size`.
-A framework that owns the state can render `mascotSVG(name, mood)` itself,
-leave out `data-sd-mascot`, and set `--sd-mascot-x` and `--sd-mascot-y`
-(-1, 0 or 1). `defineMascot()` adds a character.
-
-**Scenes** place pieces and a mascot on one grid:
+Give the editor an empty host and choose where to save each look. In the
+catalog, Save updates that subject in the gallery and scenes in this browser.
+Copy code gives you a live player. Download SVG gives you a still in the current theme.
 
 ```html
-<div class="sd-art-scene" style="--cols: 64; --rows: 24" role="img" aria-label="A meadow with an oak and the sun">
-  <span class="sd-art" data-sd-art="oak" style="--x: 2; --y: 10"></span>
-  <span class="sd-art" data-sd-art="sun" data-tone="warning" style="--x: 52; --y: 2"></span>
-  <span class="sd-mascot" data-sd-mascot="squirrel" data-mood="happy" style="--x: 22; --y: 8"></span>
+<div id="editor"></div>
+<span id="preview" class="sd-art" role="img" aria-label="Squirrel"></span>
+```
+
+```js
+import { mountArt, mountArtEditor } from "signal-design/art";
+
+const preview = document.querySelector("#preview");
+let player;
+const editor = mountArtEditor(document.querySelector("#editor"), {
+  name: "squirrel",
+  load: (name) => JSON.parse(localStorage.getItem("look-" + name)),
+  onChange(look) {
+    preview.setAttribute("aria-label", look.name);
+    player = mountArt(preview, look.name, look);
+  },
+  onSave: (look) => localStorage.setItem("look-" + look.name, JSON.stringify(look)),
+});
+```
+
+`editor.value` returns `{ name, id, tint }`. A null tint uses the ID’s defaults.
+Pass `subjects` to limit the picker. `editor.select("router")` switches subjects
+and keeps each draft until you close the editor. Revert restores the saved
+look and Reset restores the catalog original. A rejected save keeps the draft.
+Call `editor.destroy()` and `player.destroy()` before removing the hosts.
+
+`mountArt` takes a subject name and the same motion, theme, expression,
+presence, size and tint options as `mountGhost`. Set `id` for a particular
+identity. Call `player.react("❤️")`, `player.setMood("greet")`,
+`player.setRestingMood("happy")` or `player.setPaused(true)`. Hidden and
+offscreen drawings rest. Reduced motion takes precedence.
+
+Use `artDefaults(name, id)` to get an editable tint, `artSVG(name, options)`
+for markup and `artDataUri(name, options)` for an image source. All three
+work on the server. In React, render `<Art name="router" artId="office" label="Office router" />`
+and `<ArtEditor name="router" onSave={saveLook} />` from `signal-design/react`.
+Use `playerRef` on `Art` for reactions. Leave the behavior attributes off
+hosts managed by React or `mountArt`.
+
+### Mascot status
+
+`data-sd-mascot` accepts `iris`, `eagle`, `squirrel` and `elephant`.
+`<span class="sd-iris" data-sd-iris>` is shorthand for IRIS. Set `data-mood`
+to `idle`, `calm`, `happy`, `curious`, `focused`, `sleepy`, `alert`, `offline`
+or a ghost expression. A new mascot keeps the current mood. Include the
+status in words.
+
+Pressing a button, link or `data-sd-mascot-press` host makes it smile briefly.
+While `aria-busy="true"`, IRIS scans, the eagle beats its wings, the squirrel
+swishes its tail and the elephant flaps its ears. `data-sd-mascot-still`
+pauses motion. Use `setMascot(el, name)`, `setMood(el, mood)` and
+`lookAt(el, x, y)` to direct it. A press or a call to either setter emits
+`sd:mascot` with `{ mascot, mood, reason }`.
+
+Mascots are 60px by default. Choose `sd-mascot-sm` (30px), `sd-mascot-lg`
+(120px), `sd-mascot-xl` (180px) or set `--sd-mascot-size`.
+
+### Scenes
+
+Set `--x` and `--y` from the top left and `--span` for the size, all in
+scene units. The scene scales with its container.
+
+```html
+<div class="sd-art-scene" style="--cols: 64; --rows: 24" role="img" aria-label="A squirrel beside an oak in the sun">
+  <span class="sd-art" data-sd-art="oak" style="--x: 2; --y: 4; --span: 20"></span>
+  <span class="sd-art" data-sd-art="sun" style="--x: 52; --y: 1; --span: 11"></span>
+  <span class="sd-mascot" data-sd-mascot="squirrel" data-mood="happy" style="--x: 22; --y: 8; --span: 16"></span>
   <i class="sd-art-horizon" style="--y: 22"></i>
 </div>
 ```
 
-The scene picks the largest whole-pixel cell that fits its box and centres
-the grid, so it scales without blurring. `--x` and `--y` are cells from the
-top left; a mascot is 15 cells tall, so `--y: 8` stands it on a horizon at
-row 22. Inside a scene a mascot drops its own ground line.
-
-Pair a mascot with words: the face sets the tone, the text says what happened.
+Existing custom grids registered through `defineArt` and `defineMascot` keep
+their original drawing format. `artRects` returns grid data for clients that
+read rectangles. Use `artSVG` or `mountArt` for the illustrated collection.
 
 ## Scrollbars
 

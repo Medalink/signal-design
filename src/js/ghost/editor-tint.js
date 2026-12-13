@@ -1,6 +1,6 @@
 import { DEFAULT_FEET, FEET } from "./feet.js";
 import { EYE_KINDS, LOBES, MOUTH_COUNT } from "./traits.js";
-import { PERSONAS } from "./style.js";
+import { ORIGINAL, PERSONAS } from "./style.js";
 
 export const features = {
   eyes: EYE_KINDS.map((name) => name === "curious" ? "curiousEyes" : name),
@@ -11,7 +11,48 @@ export const features = {
   persona: PERSONAS,
 };
 
-const fields = ["eyes", "mouth", "cheeks", "hem", "arms", "accessory", "persona", "energy"];
+export const feetRanges = {
+  depth: [55, 145, 5],
+  sway: [0, 150, 5],
+  cycleMs: [1200, 4500, 50],
+};
+
+const fields = Object.keys(ORIGINAL).filter((key) => key !== "feet");
+const limits = {
+  hem: LOBES.count,
+  arms: 2,
+  accessory: features.accessory.length - 1,
+  cheeks: features.cheeks.length - 1,
+  energy: 2,
+};
+
+const within = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+
+export function readTint(json) {
+  if (!json) return null;
+  try {
+    const tint = typeof json === "string" ? JSON.parse(json) : json;
+    if (!within(tint?.hue, 0, 359) || !within(tint.tone, 0, 2)) return null;
+    if (!tint.style) return { hue: tint.hue, tone: tint.tone, style: null };
+    const style = { ...ORIGINAL };
+    for (const key of fields) {
+      const max = limits[key] ?? features[key]?.length;
+      const value = tint.style[key];
+      if (within(value, 0, max)) style[key] = value;
+    }
+    const feet = tint.style.feet;
+    if (feet) {
+      style.feet = { ...DEFAULT_FEET };
+      if (Object.values(FEET).includes(feet.shape)) style.feet.shape = feet.shape;
+      for (const [key, [min, max]] of Object.entries(feetRanges)) {
+        if (within(feet[key], min, max)) style.feet[key] = feet[key];
+      }
+    }
+    return { hue: tint.hue, tone: tint.tone, style };
+  } catch {
+    return null;
+  }
+}
 
 export function editorLook(defaults, tint) {
   const style = { feet: tint?.style?.feet ?? DEFAULT_FEET };

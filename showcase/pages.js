@@ -136,7 +136,7 @@ const library = [
         { id: "glow", title: "Edge glow", summary: "A part's edge lit in a signal color or your own, with the light following the pointer, keys, loading and progress.", find: "border glow neon light halo outline highlight" },
         { id: "cutout", title: "Cutout", summary: "A part's corner cut away around its check, count, status or avatar, with a gap that follows the mark.", find: "notch cut corner clip-path badge presence check inverted radius" },
         { id: "surfaces", title: "Hover and scrollbars", summary: "Compare hover and keyboard focus, adjust a progress label and try auto-hiding scrollbars." },
-        { id: "art", title: "Art", summary: "Pixel pieces in the theme's ink, mascots, scenes, and circuit ornaments, drawn from attributes." },
+        { id: "art", title: "Art", summary: "Edit living characters, try reactions and build scenes with mascots, technology and nature.", find: "ghost avatar illustrator face feet persona color" },
         { id: "ascii", title: "ASCII", summary: "Animated art drawn in greys, still until the work behind it is running." },
         { id: "broadcast", title: "Stream overlays", summary: "Scenes, alerts, latest-event labels, a webcam frame, a goal and credits for OBS browser sources.", find: "twitch obs broadcast scene live alert webcam" },
       ]),

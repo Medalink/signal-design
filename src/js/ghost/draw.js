@@ -144,18 +144,21 @@ function smallMouth(my, mouth, face) {
   const closed = mouth === 1 || mouth === 5;
   return `<path d="M ${pts}${closed ? " Z" : ""}" stroke="${face}" stroke-width="1.8" fill="${mouth === 5 ? face : "none"}" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
-export function idleFace(g, traits, c, size) {
-  if (size === "small") return smallFace(g, traits, c);
-  const s = 1.25;
-  const ey = round1(g.cy + 1);
-  const my = round1(g.cy + 10);
+export function idleFace(g, traits, c, size, live = false) {
+  const small = size === "small";
+  const s = small ? 1.35 : 1.25;
+  const ey = small ? g.cy + 1 : round1(g.cy + 1);
+  const my = small ? g.cy + 10 : round1(g.cy + 10);
+  const eye = EYE_SHAPES[traits.eye][small ? "small" : "idle"];
   const eyes = [0, 1]
     .map((i) => {
-      const x = round1(32 + (i ? 1 : -1) * g.w * 0.42);
-      return EYE_SHAPES[traits.eye].idle(x, ey, s, c.face, i);
+      const x = 32 + (i ? 1 : -1) * g.w * 0.42;
+      return eye(small ? x : round1(x), ey, s, c.face, i);
     })
     .join("");
-  return eyes + idleMouth(my, traits.mouth, c.face);
+  const blink = live && traits.eye !== "sleepy" && traits.eye !== "content";
+  const mouth = small ? smallMouth : idleMouth;
+  return (blink ? `<g class="g-eyes">${eyes}</g>` : eyes) + mouth(my, traits.mouth, c.face);
 }
 export function featurePreview(traits, theme, hue, tone, field) {
   const c = colours(theme, hue, false, tone);
@@ -180,18 +183,6 @@ export function feetPreview(body, feet, color, animate) {
 function previewUri(x, y, w, h, art) {
   return svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}">${art}</svg>`);
 }
-function smallFace(g, traits, c) {
-  const s = 1.35;
-  const ey = g.cy + 1;
-  const my = g.cy + 10;
-  const eyes = [0, 1]
-    .map((i) => {
-      const x = 32 + (i ? 1 : -1) * g.w * 0.42;
-      return EYE_SHAPES[traits.eye].small(x, ey, s, c.face, i);
-    })
-    .join("");
-  return eyes + smallMouth(my, traits.mouth, c.face);
-}
 export function drawingFor(px) {
   if (px <= 22) return "small";
   if (px <= 39) return "medium";
@@ -201,7 +192,8 @@ const REACH = { small: 2.6, medium: 8, large: 10 };
 export function fitScale(g, size) {
   let extent = 0;
   for (const [x, y] of g.pts) extent = Math.max(extent, Math.abs(x - 32), Math.abs(y - 33));
-  const headroom = g.headpiece ? 32 / (33 - g.top + (size === "small" ? 11 : 14)) : 1;
+  const top = Math.min(g.top, g.form?.head?.center?.[1] ?? g.top);
+  const headroom = g.headpiece ? 32 / (33 - top + (size === "small" ? 11 : 14)) : 1;
   return Math.floor(Math.min(size === "small" ? 1 : 0.92, 32 / (extent + REACH[size]), headroom) * 1000) / 1000;
 }
 export function bodyCentreY(g, scale) {
@@ -237,10 +229,14 @@ export function ghostSvg(traits, opts) {
   const skin = opts.overlay?.skin;
   const art = headpiece(traits, c, opts.size);
   const accessory = live && art ? `<g class="g-accessory">${art}</g>` : art;
-  const shine = opts.size === "large" && !g.robot ? sheen(traits, c) : "";
+  const trim = g.form?.draw(g.body, c, width, traits.style);
+  const shine = opts.size === "large" && !g.robot && !trim ? sheen(traits, c) : "";
+  const layer = (part) => part && live ? `<g class="g-trim">${part}</g>` : part ?? "";
   const details = g.robot ? robotParts(g.robot, c.line, width) : (live && shine ? `<g class="g-sheen">${shine}</g>` : shine) + accessory;
   let inner =
+    layer(trim?.back) +
     `<path${live ? ' class="g-skin"' : ""} d="${outline}" fill="${c.line}" fill-opacity=".2" stroke="${c.line}" stroke-width="${width}" stroke-linejoin="round"${skin ? `>${skin}</path>` : "/>"}` +
+    layer(trim?.front) +
     details +
     faceLayer;
   if (offline) inner = `<g opacity=".45">${inner}</g>`;

@@ -24,13 +24,13 @@ export function ghostDefaults(id) {
   };
 }
 
-export function ghostFeaturePreview(id, field, { theme = "ink", tint } = {}) {
-  const traits = ghostTraits(ghostSeed(id), false, tint?.style);
+export function ghostFeaturePreview(id, field, { theme = "ink", tint, form } = {}) {
+  const traits = ghostTraits(ghostSeed(id), false, tint?.style, form);
   return featurePreview(traits, theme, tint?.hue ?? traits.hue, tint?.tone, field);
 }
 
-export function ghostFeetPreview(id, { theme = "ink", tint, animate = false } = {}) {
-  const { silhouette, hue, style } = ghostTraits(ghostSeed(id), false, tint?.style);
+export function ghostFeetPreview(id, { theme = "ink", tint, animate = false, form } = {}) {
+  const { silhouette, hue, style } = ghostTraits(ghostSeed(id), false, tint?.style, form);
   const line = ghostLineColour(theme, tint?.hue ?? hue, tint?.tone);
   return feetPreview(silhouette.body, style.feet ?? DEFAULT_FEET, line, animate);
 }
@@ -60,7 +60,7 @@ function still(traits, { theme = "ink", size = "large", presence = "awake", tint
 }
 
 export function ghostSvg(id, options = {}) {
-  return still(ghostTraits(ghostSeed(id), options.robot, options.tint?.style), options);
+  return still(ghostTraits(ghostSeed(id), options.robot, options.tint?.style, options.form), options);
 }
 
 const images = new Map();
@@ -68,10 +68,10 @@ const MAX_IMAGES = 1024;
 
 function image(id, options, seed) {
   const { theme = "ink", size = "large", presence = "awake", tint, mood, robot = false } = options;
-  const key = JSON.stringify([seed ? "look" : "id", String(id), robot, theme, size, tint?.hue, tint?.tone, presence, mood, styleKey(robot ? null : tint?.style)]);
+  const key = JSON.stringify([seed ? "look" : "id", String(id), options.form?.name, robot, theme, size, tint?.hue, tint?.tone, presence, mood, styleKey(robot ? null : tint?.style)]);
   const cached = images.get(key);
   if (cached) return cached;
-  const traits = ghostTraits(seed ?? ghostSeed(id), robot, tint?.style);
+  const traits = ghostTraits(seed ?? ghostSeed(id), robot, tint?.style, options.form);
   const uri = svgDataUri(still(traits, options));
   if (images.size >= MAX_IMAGES) images.delete(images.keys().next().value);
   images.set(key, uri);

@@ -1,4 +1,5 @@
 import { allowedMotion, ghostDataUri, mountGhost, mountGhostEditor } from "../../src/js/ghost/index.js";
+import { readTint } from "../../src/js/ghost/editor-tint.js";
 import { mountLibrary } from "../library.js";
 
 mountLibrary();
@@ -35,7 +36,7 @@ function edit() {
   const key = "sd:ghost:" + id.value;
   let tint;
   try {
-    tint = JSON.parse(localStorage.getItem(key));
+    tint = readTint(localStorage.getItem(key));
   } catch {
     tint = null;
   }

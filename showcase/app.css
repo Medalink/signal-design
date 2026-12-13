@@ -2328,6 +2328,34 @@
     overflow-x: auto;
   }
 
+  #art-editor {
+    container: art-demo / inline-size;
+  }
+  #living-art {
+    --sd-art-preview-fill: var(--sd-tone-1);
+    min-width: 0;
+  }
+  #living-art:empty {
+    min-height: 32rem;
+  }
+  @container art-demo (max-width: 40rem) {
+    #living-art:empty {
+      min-height: 46rem;
+    }
+  }
+  .doc-preview:not(:fullscreen) .doc-canvas:has(#living-art) {
+    --sd-art-preview-top: calc(var(--doc-sticky-top) + 3.5rem);
+    overflow: visible;
+  }
+  [data-gallery] a[aria-current] {
+    background: var(--sd-control-selected);
+  }
+  @media (forced-colors: active) {
+    [data-gallery] a[aria-current] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
   .doc-examples {
     display: grid;
     gap: 32px;

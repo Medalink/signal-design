@@ -8,7 +8,7 @@ export default {
   notWhen: [
     "Another icon library or a hand-copied path: take the icon from <code>icon(name)</code> or <code>&lt;Icon name&gt;</code>, so strokes and caps match.",
     "Coloring an icon for decoration: an icon takes <code>currentColor</code>, and color is for status.",
-    "A picture or a drawn scene: use a pixel piece from <code>sd-art</code> (see Art).",
+    "Use <code>sd-art</code> for a living character or scene (see Art).",
   ],
   usage: "&lt;span class=\"sd-icon-text\"&gt;\n  &lt;svg class=\"sd-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"&gt;\n    &lt;rect x=\"4\" y=\"4\" width=\"11\" height=\"11\"/&gt;&lt;path d=\"M15 15l5.5 5.5\"/&gt;\n  &lt;/svg&gt;\n  Search\n&lt;/span&gt;",
   api: [

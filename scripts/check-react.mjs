@@ -435,7 +435,7 @@ export async function checkReactSsr() {
     ['<canvas class="sd-decor extra" style="--sd-decor-color:var(--sd-extra)" aria-hidden="true" data-text="around">', "a Decor canvas with its kind's own text mode, a class and a custom color"],
     ['<canvas class="sd-decor" aria-hidden="true" data-text="front">', "a Decor canvas set in front of the text"],
     ['<span class="sd-art" aria-hidden="true"', "a decorative Art hidden from the tree"],
-    ['shape-rendering="crispEdges"', "the Art svg drawn with crisp edges"],
+    ['<img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg', "an Art SVG available before hydration"],
   ]) assert.ok(html.includes(needle), `server output is missing ${what}`);
   // The id is whatever useId made, so the header's span has to carry the same one.
   for (const [title, what] of [["T", "a closed dialog"], ["S", "a closed sheet"], ["Named header", "an open dialog"], ["Fragment header", "a header inside a fragment"]]) {

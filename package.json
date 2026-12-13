@@ -57,6 +57,10 @@
       "types": "./src/js/ghost/index.d.ts",
       "default": "./src/js/ghost/index.js"
     },
+    "./art": {
+      "types": "./src/js/art/index.d.ts",
+      "default": "./src/js/art/index.js"
+    },
     "./react": {
       "types": "./src/react/index.d.ts",
       "default": "./src/react/index.js"

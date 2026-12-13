@@ -110,7 +110,7 @@ export function mountGhost(el, id, options = {}) {
   let traits;
 
   function context() {
-    traits ??= ghostTraits(seed, robot, style);
+    traits ??= ghostTraits(seed, robot, style, options.form);
     return moodContext(traits, theme, size, presence, tint?.hue, tint?.tone, mood);
   }
 
@@ -124,7 +124,7 @@ export function mountGhost(el, id, options = {}) {
   }
 
   function restingImage() {
-    return ghostDataUri(id, { theme, size, presence, tint, robot, mood });
+    return ghostDataUri(id, { theme, size, presence, tint, robot, mood, form: options.form });
   }
 
   function show() {

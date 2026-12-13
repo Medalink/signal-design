@@ -4,7 +4,7 @@ export type GhostDrawing = "small" | "medium" | "large";
 export type GhostMotion = "still" | "bob" | "full";
 export type GhostPresence = "awake" | "sleepy" | "offline";
 export type GhostTone = 0 | 1 | 2;
-export type GhostMood = "laughing" | "love" | "surprised" | "sad" | "celebrate" | "approve" | "annoyed" | "happy" | "greet" | "typing";
+export type GhostMood = "laughing" | "love" | "surprised" | "sad" | "celebrate" | "approve" | "annoyed" | "happy" | "greet" | "typing" | "calm" | "curious" | "focused";
 
 export interface GhostCue {
   mood: GhostMood;

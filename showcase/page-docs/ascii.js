@@ -7,7 +7,7 @@ export default {
   ],
   notWhen: [
     "Decoration that moves with nothing running. If nothing changed, nothing should move.",
-    "Pieces drawn on square cells, such as a picture scene or photo: <code>mountAscii</code> does not draw them (see Art for pixel pieces).",
+    "Use Art for illustrated subjects, scenes and interactive characters.",
     "Rain behind a shell: the digital rain backdrop does that (see Rain).",
   ],
   usage: "&lt;div class=\"sd-ascii\" style=\"--cols: 48; --rows: 24\" role=\"img\" aria-label=\"Spinning torus\"&gt;&lt;/div&gt;\n\n&lt;script type=\"module\"&gt;\n  import { mountAscii } from \"signal-design/ascii\";\n  import * as piece from \"ascii-magic-art/pieces/spinning-torus.js\";\n  const art = mountAscii(document.querySelector(\".sd-ascii\"), piece, { at: 1.4, look: \"dots\" });\n  // art.busy(true) plays; aria-busy on the element or an ancestor does the same\n&lt;/script&gt;",

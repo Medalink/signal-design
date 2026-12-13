@@ -1,11 +1,5 @@
 export const page = "art";
 
-/**
- * Mascots and art: drawn from square cells, a new mood swaps the face, a new
- * mascot keeps the mood, the eyes turn one cell toward the pointer and back,
- * a press hops and returns to the mood, busy runs the mascot's loop and stops
- * again, every piece draws, and scenes put whole pixels per cell.
- */
 export default async function checkMascot(page, where, fail) {
   const bad = (key, detail = "") => fail(`${where} mascot`, detail ? `${key} (${detail})` : key);
   const stage = page.locator("#mascot-demo");
@@ -13,64 +7,67 @@ export default async function checkMascot(page, where, fail) {
 
   const drawn = await page.evaluate(() => {
     const el = document.getElementById("mascot-demo");
-    const rects = [...el.querySelectorAll("rect")];
+    const view = el.querySelector("svg")?.viewBox.baseVal;
     const box = el.getBoundingClientRect();
     return {
-      svg: el.querySelector("svg")?.getAttribute("shape-rendering") === "crispEdges",
-      integer: rects.every((r) => ["x", "y", "width", "height"].every((a) => Number.isInteger(+r.getAttribute(a)))),
-      eyes: el.querySelectorAll(".sd-mascot-eyes rect").length > 0,
+      svg: view?.width === 64 && view?.height === 64,
+      outline: !!el.querySelector(".g-skin")?.getTotalLength(),
+      face: !!el.querySelector(".g-face")?.childElementCount,
       square: box.width === box.height,
-      pieces: [...document.querySelectorAll("[data-sd-art]")].every((a) => a.querySelector("svg rect")),
+      pieces: [...document.querySelectorAll("[data-sd-art]")].every((a) => a.querySelector("svg .g-skin")),
       circuit: [...document.querySelectorAll('[data-sd-ornaments-style="circuit"]')].every((o) => o.style.backgroundImage.includes("data:image/svg")),
     };
   });
   for (const [key, ok] of Object.entries(drawn)) if (!ok) bad(key);
 
-  // Scenes: the mascot is 15 whole-pixel cells, so every cell lands on whole pixels.
   const scenes = await page.evaluate(() =>
     [...document.querySelectorAll(".sd-art-scene")].every((scene) => {
-      const w = scene.querySelector("[data-sd-mascot]").getBoundingClientRect().width;
-      return w >= 30 && Number.isInteger(w) && w % 15 === 0;
+      const mascot = scene.querySelector("[data-sd-mascot]");
+      const w = mascot.getBoundingClientRect().width;
+      const span = Number(mascot.style.getPropertyValue("--span") || 15);
+      const cols = Number(scene.style.getPropertyValue("--cols"));
+      return w >= 30 && Math.abs(w - scene.clientWidth * span / cols) < 1;
     }),
   );
-  if (!scenes) bad("scenes use one whole-pixel cell");
+  if (!scenes) bad("scenes scale with the grid");
 
   // A mood redraws the face; a new mascot keeps the mood.
   const swap = await page.evaluate(async () => {
     const wait = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const el = document.getElementById("mascot-demo");
-    const face = () => el.querySelector(".sd-mascot-eyes").innerHTML;
+    const face = () => el.querySelector(".g-face").innerHTML;
     const before = face();
     el.dataset.mood = "happy";
     await wait();
     const changed = face() !== before;
-    const closed = el.hasAttribute("data-closed");
-    const body = el.querySelector(".sd-mascot-body").innerHTML;
+    const smile = face();
+    const body = el.querySelector(".g-skin").getAttribute("d");
     el.dataset.sdMascot = "elephant";
     await wait();
-    const swapped = el.querySelector(".sd-mascot-body").innerHTML !== body && el.dataset.mood === "happy";
-    const alt = !!el.querySelector(".sd-mascot-alt rect");
+    const swapped = el.querySelector(".g-skin").getAttribute("d") !== body && el.dataset.mood === "happy";
+    const ears = !!el.querySelector(".sd-art-ear");
     el.dataset.sdMascot = "iris";
     el.dataset.mood = "idle";
     await wait();
-    return { changed, closed, swapped, alt, open: !el.hasAttribute("data-closed") };
+    return { changed, swapped, ears, reset: face() !== smile && face() === before };
   });
   for (const [key, ok] of Object.entries(swap)) if (!ok) bad(`swap ${key}`);
 
-  // The eyes follow the pointer: the viewport's bottom-right corner is (1, 1).
   const box = await stage.boundingBox();
-  const view = page.viewportSize();
-  await page.mouse.move(view.width - 4, view.height - 4);
+  await page.mouse.move(box.x + box.width / 2 + 110, box.y + box.height / 2 + 80);
   const look = await page
     .waitForFunction(() => {
-      const s = document.getElementById("mascot-demo").style;
-      return s.getPropertyValue("--sd-mascot-x") === "1" && s.getPropertyValue("--sd-mascot-y") === "1";
+      const transform = document.querySelector("#mascot-demo .g-look").style.transform;
+      return !!transform && !transform.startsWith("translate(0px");
     }, null, { timeout: 2000 })
     .then(() => true, () => false);
   if (!look) bad("eyes follow the pointer");
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   const centered = await page
-    .waitForFunction(() => document.getElementById("mascot-demo").style.getPropertyValue("--sd-mascot-x") === "0", null, { timeout: 2000 })
+    .waitForFunction(() => {
+      const transform = document.querySelector("#mascot-demo .g-look").style.transform;
+      return !transform || transform.startsWith("translate(0px");
+    }, null, { timeout: 2000 })
     .then(() => true, () => false);
   if (!centered) bad("eyes look out when the pointer is over the mascot");
 
@@ -89,15 +86,14 @@ export default async function checkMascot(page, where, fail) {
     .then(() => true, () => false);
   if (!back) bad("press returns to the mood");
 
-  // Busy is the only loop: IRIS scans, an animal moves, and both stop again.
   const busy = await page.evaluate(() => {
     const el = document.getElementById("mascot-demo");
     const running = (sel) => getComputedStyle(el.querySelector(sel)).animationName !== "none";
-    const idle = running(".sd-mascot-scan");
+    const idle = running(".sd-art-scan");
     el.setAttribute("aria-busy", "true");
-    const scan = running(".sd-mascot-scan");
+    const scan = running(".sd-art-scan");
     el.removeAttribute("aria-busy");
-    const off = !running(".sd-mascot-scan");
+    const off = !running(".sd-art-scan");
     return { idle: !idle, scan, off };
   });
   for (const [key, ok] of Object.entries(busy)) if (!ok) bad(`busy ${key}`);
@@ -107,7 +103,7 @@ export default async function checkMascot(page, where, fail) {
     el.dataset.sdMascot = "eagle";
     await wait();
     el.setAttribute("aria-busy", "true");
-    const on = getComputedStyle(el.querySelector(".sd-mascot-alt")).animationName !== "none";
+    const on = getComputedStyle(el.querySelector(".sd-art-wing")).animationName !== "none";
     el.removeAttribute("aria-busy");
     el.dataset.sdMascot = "iris";
     await wait();

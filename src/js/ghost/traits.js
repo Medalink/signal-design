@@ -27,7 +27,7 @@ export function rng(seed, salt) {
   };
 }
 export const hasArms = (seed) => unit8(seed, SEED_AT.arms) < ARMS_BELOW_UNIT;
-function silhouette(seed, style) {
+function silhouette(seed, style, form) {
   const w = 12.5 + unit8(seed, BODY_AT.w) * 6.5;
   const headRatio = 0.85 + unit8(seed, BODY_AT.headRatio) * 0.35;
   const bottom = 48 + unit8(seed, BODY_AT.bottom) * 6;
@@ -38,7 +38,7 @@ function silhouette(seed, style) {
   const top = 8 + unit8(seed, BODY_AT.top) * 4.5;
   const belly = 0.4 + unit8(seed, BODY_AT.belly) * 3;
   const cy = top + w * headRatio;
-  const body = {
+  const natural = {
     w,
     cy,
     top,
@@ -49,8 +49,9 @@ function silhouette(seed, style) {
     arm: arms ? armAmp : 0,
     amplitude: 3.3 + unit8(seed, BODY_AT.amp) * 2.1,
   };
+  const body = form ? form.shape(natural) : natural;
   const pts = ghostContour(body, style.feet ?? DEFAULT_FEET);
-  return { pts, body, cy, top, w, bottom, lobes, headpiece: !!style.accessory };
+  return { pts, body, form, cy: body.cy, top: body.top, w: body.w, bottom: body.bottom, lobes, headpiece: !!style.accessory };
 }
 const corner = (cx, cy, r, from, to) =>
   Array.from({ length: 7 }, (_, i) => {
@@ -94,14 +95,14 @@ function robotSilhouette(seed) {
   return { pts, cy, top, w, bottom, lobes: 0, robot: { outline, antennas, ears } };
 }
 const poly = (pts) => `M ${pts.map((p) => `${p[0]} ${p[1]}`).join(" L ")} Z`;
-export function ghostTraits(seed, robot = false, picked) {
+export function ghostTraits(seed, robot = false, picked, form) {
   const style = robot ? ORIGINAL : (picked ?? ORIGINAL);
   return {
     seed,
     style,
     persona: personaOf(seed, style),
     hue: GHOST_HUES[Math.floor(unit16(seed, SEED_AT.hue) * GHOST_HUES.length)],
-    silhouette: robot ? robotSilhouette(seed) : silhouette(seed, style),
+    silhouette: robot ? robotSilhouette(seed) : silhouette(seed, style, form),
     eye: EYE_KINDS[style.eyes - 1] ?? EYE_KINDS[Math.floor(unit16(seed, SEED_AT.eye) * EYE_KINDS.length)],
     mouth: style.mouth ? style.mouth - 1 : Math.floor(unit16(seed, SEED_AT.mouth) * MOUTH_COUNT),
   };

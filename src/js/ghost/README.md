@@ -56,10 +56,18 @@ look, including motion. The shorter `ghostLook` code is approximate.
 | `status` | Optional text alongside the save controls, such as who can see the result. |
 | `labels` | Override any of the `GhostEditorLabels` strings per instance. The formatters `hueValue`, `waves`, `percent` and `cycleMs` take numbers. |
 
-Read `editor.tint` and `editor.dirty` at any time. Call `editor.update({ paused: true })`
-to update options. A changed `tint` updates the saved look and keeps any
-unsaved draft. To change IDs, mount again on the same element. Call
-`editor.destroy()` before removing the host.
+Read `editor.id`, `editor.tint` and `editor.dirty` at any time. To try another ID
+as an edit, call `editor.setIdentity(id, tint)`. Omit the tint to use that ID’s
+defaults. Revert restores the saved ID and tint together. To open a separate
+record with its own save handler, mount again on the same element.
+
+Call `editor.update({ paused: true })` to update options. A changed `tint`
+updates the saved look and keeps any unsaved draft. Call `editor.destroy()`
+before removing the host.
+
+The [Art editor](../../../README.md#art-mascots-and-scenes) uses these controls
+for the ghost and every other Signal subject. Its save handler receives
+`{ name, id, tint }` so an app can restore the outline and appearance together.
 
 In the catalog, **Save ghost** keeps a look in the current browser by ID.
 **Copy settings** copies JSON containing `id` and `tint`. Use
@@ -121,7 +129,7 @@ const src = ghostDataUri(id, { theme: "paper", tint });
 | `presence` | `awake`, `sleepy` with closed eyes and a slower drift, or `offline` in grey. |
 | `tint` | A hue in degrees, tone (0 soft, 1 medium, 2 deep) and optional style. Start with `ghostDefaults(id)` to change individual features. |
 | `robot` | Draw a robot with the same seeded face and color. |
-| `mood` | Resting expression. Use `greet`, `typing`, `happy`, `laughing`, `love`, `surprised`, `sad`, `celebrate`, `approve` or `annoyed`. |
+| `mood` | Resting expression. Use `greet`, `typing`, `calm`, `curious`, `focused`, `happy`, `laughing`, `love`, `surprised`, `sad`, `celebrate`, `approve` or `annoyed`. |
 | `motion` | Mounted ghosts support `full`, `bob` (drift and expressions) and `still`. Reduced motion always wins. Hidden and offscreen ghosts rest. |
 | `follow` | Set to `false` to turn off pointer tracking. |
 

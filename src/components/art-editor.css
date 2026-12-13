@@ -1,0 +1,70 @@
+@layer components {
+  .sd-art-editor {
+    container: art-editor / inline-size;
+    min-inline-size: 0;
+    color: var(--sd-fg);
+  }
+  .sd-art-editor [hidden] {
+    display: none;
+  }
+  .sd-art-fields {
+    display: grid;
+    align-items: end;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    gap: var(--sd-space-item);
+    margin-block-end: var(--sd-space-block);
+  }
+  .sd-art-fields:has([hidden]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sd-art-fields :is(input, select),
+  .sd-art-editor textarea {
+    width: 100%;
+    min-width: 0;
+  }
+  .sd-art-exports {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .sd-art-exports .sd-btn {
+    min-height: max(40px, var(--sd-touch));
+    font-size: var(--text-sm);
+  }
+  .sd-art-result:not(:empty),
+  .sd-art-editor > .sd-field {
+    margin-block-end: var(--sd-space-item);
+    font-size: var(--text-base);
+    color: var(--sd-fg-muted);
+  }
+  @container art-editor (max-width: 38rem) {
+    .sd-art-fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sd-art-fields:has([hidden]) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sd-art-exports {
+      grid-column: 1 / -1;
+    }
+    .sd-art-exports .sd-btn {
+      flex: 1 1 auto;
+    }
+  }
+  @media (min-height: 38rem) {
+    .sd-art-editor .sd-ghost-stage {
+      position: sticky;
+      inset-block-start: var(--sd-art-preview-top, 0px);
+      z-index: 1;
+    }
+    @container sd-ghost-editor (max-width: 40rem) {
+      .sd-art-editor .sd-ghost-stage {
+        background: var(--sd-art-preview-fill, var(--sd-canvas));
+        padding-block: var(--sd-space-item);
+      }
+      .sd-art-editor .sd-ghost-controls :focus-visible {
+        scroll-margin-block-start: calc(var(--sd-art-preview-top, 0px) + 16rem);
+      }
+    }
+  }
+}
