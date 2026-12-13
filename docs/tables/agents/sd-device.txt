@@ -1,0 +1,4 @@
+order: 205.5
+row: Device frames
+
+`sd-device` with `sd-device-phone`, `sd-device-tablet`, `sd-device-laptop` or `sd-device-browser` > `sd-device-screen` (image, video, iframe or live HTML). The browser takes an `aria-hidden` `sd-device-bar` with a span for the address before the screen. Set `data-orientation` to `portrait` or `landscape`, `--sd-device-ratio` to the captured width / height, and `data-camera="off"` on a phone whose capture includes its camera. `sd-device-spread` groups a browser or laptop with a phone, a tablet or both. React `DevicePhone`, `DeviceTablet`, `DeviceLaptop`, `DeviceBrowser` and `DeviceSpread` take children. Frame props are `orientation` and `aspectRatio`, plus `camera` on a phone and `address` on a browser.

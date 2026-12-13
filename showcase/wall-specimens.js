@@ -592,6 +592,14 @@ init();</code></pre>
 
   "token-strip": () => `<p class="sd-token-strip"><span class="sd-token" data-id="791">The</span><span class="sd-token" data-id="4059"> sky</span><span class="sd-token" data-id="374"> is</span><span class="sd-token" data-id="6437" data-state="next"> blue</span></p>`,
 
+  devices: () => `<div class="sd-device sd-device-phone" data-orientation="landscape" style="width: min(100%, 20rem); margin-inline: auto">
+    <div class="sd-device-screen">
+      <div class="grid h-full place-items-center">
+        <label class="sd-check"><input type="checkbox" role="switch" checked><span class="sd-check-text">Route alerts</span></label>
+      </div>
+    </div>
+  </div>`,
+
   deck: () => `<section class="sd-deck" data-sd-deck aria-label="Release review slides" style="--deck-h: 11rem">
   <div class="sd-deck-slides">
     <section class="sd-slide" id="one" aria-labelledby="one-h" tabindex="0"><h4 class="sd-title" id="one-h">Release 4.2</h4><p class="sd-muted">14 changes, no rollbacks.</p></section>

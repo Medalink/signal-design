@@ -69,7 +69,7 @@ export function sweep(elements) {
       const where = describe(el) + (pseudo || "");
       const radii = skipCorners ? [] : [...new Set(["borderTopLeftRadius", "borderTopRightRadius", "borderBottomLeftRadius", "borderBottomRightRadius"].map((corner) => s[corner]))];
       for (const value of radii) {
-        if (offScale(value, el, s)) {
+        if (value && offScale(value, el, s)) {
           const message = `corners: ${where}: radius ${value} is not on the radius scale (use --sd-radius-mark, -control or -round)`;
           bad.push(message);
           elements?.push([message, el]);

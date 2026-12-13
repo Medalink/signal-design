@@ -266,6 +266,37 @@ theme, so any of them can carry body copy.
 
 Open the showcase to see each one with its class names.
 
+## Device frames
+
+The [device gallery](https://medalink.github.io/signal-design/lib-devices.html) has copyable HTML and React for a phone, tablet, laptop, browser and a spread. Load Signal’s stylesheet and put a screenshot, video, iframe or live controls inside the screen.
+
+```html
+<div class="sd-device sd-device-phone" style="max-width: 20rem; --sd-device-ratio: 375 / 812">
+  <div class="sd-device-screen">
+    <img src="route.webp" alt="Route from London to Tokyo">
+  </div>
+</div>
+```
+
+```jsx
+import { DeviceBrowser, DevicePhone, DeviceSpread } from "signal-design/react";
+
+export function Screens() {
+  return (
+    <DeviceSpread>
+      <DeviceBrowser address="atlas.example">
+        <img src="desktop.webp" alt="Route map with latency by city" />
+      </DeviceBrowser>
+      <DevicePhone aspectRatio="375 / 812">
+        <img src="phone.webp" alt="Phone view of the route" />
+      </DevicePhone>
+    </DeviceSpread>
+  );
+}
+```
+
+`DeviceTablet` and `DeviceLaptop` take the same screen content. Set `orientation="landscape"` or `data-orientation="landscape"` to turn the frame and keep the content upright. Set `camera={false}` or `data-camera="off"` on a phone if the recording already includes the camera. For an interactive walkthrough, use a single device so every control stays in reach.
+
 ## Icons
 
 Icons are bare inline SVG, sized to the text. Signal draws them on a 24 grid

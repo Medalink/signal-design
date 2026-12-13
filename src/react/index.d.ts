@@ -9,6 +9,22 @@ import type { ComponentProps, ElementType, HTMLAttributes, MouseEvent, MouseEven
 
 export type Tone = "accent" | "success" | "danger" | "warning" | "pending" | "extra" | "neutral";
 
+export interface DeviceProps extends ComponentProps<"div"> {
+  orientation?: "portrait" | "landscape" | undefined;
+  aspectRatio?: number | string | undefined;
+}
+export interface DevicePhoneProps extends DeviceProps {
+  camera?: boolean | undefined;
+}
+export interface DeviceBrowserProps extends DeviceProps {
+  address?: string | undefined;
+}
+export function DevicePhone(props: DevicePhoneProps): ReactElement;
+export function DeviceTablet(props: DeviceProps): ReactElement;
+export function DeviceLaptop(props: DeviceProps): ReactElement;
+export function DeviceBrowser(props: DeviceBrowserProps): ReactElement;
+export function DeviceSpread(props: ComponentProps<"div">): ReactElement;
+
 /* ---- Buttons ----------------------------------------------------------- */
 
 export type ButtonVariant = "default" | "primary" | "ghost" | "link";

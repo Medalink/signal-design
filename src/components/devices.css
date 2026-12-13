@@ -1,0 +1,247 @@
+@layer components {
+  .sd-device {
+    --_case: var(--sd-device-case, linear-gradient(138deg, var(--color-ink-400), var(--color-ink-700) 16%, var(--color-ink-950) 47%, var(--color-ink-700) 81%, var(--color-ink-500)));
+    --_lens: var(--sd-device-lens, var(--color-ink-1000));
+    --_bezel: var(--sd-device-bezel, 0px);
+    --_curve: var(--sd-device-corner, 0px);
+    --_inside: max(0px, calc(var(--_curve) - var(--_bezel)));
+    position: relative;
+    display: flow-root;
+    isolation: isolate;
+    container: sd-device / inline-size;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sd-device::before,
+  .sd-device::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+  .sd-device::before {
+    inset: 0;
+    z-index: -1;
+    background: var(--_case);
+    clip-path: inset(0 round var(--_curve));
+  }
+  .sd-device-screen {
+    position: relative;
+    min-height: 0;
+    margin: var(--_bezel);
+    aspect-ratio: var(--sd-device-ratio, var(--_ratio));
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--sd-device-screen, var(--sd-tone-2));
+    clip-path: inset(0 round var(--_inside));
+  }
+  .sd-device-screen > :is(img, picture, video, canvas, iframe):only-child,
+  .sd-device-screen > picture:only-child > img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: var(--sd-device-fit, contain);
+    border: 0;
+  }
+
+  .sd-device-phone {
+    --_ratio: 390 / 844;
+    --_bezel: var(--sd-device-bezel, 3.1cqw);
+    --_curve: var(--sd-device-corner, 14cqw);
+    --_inset: var(--sd-device-inset, 9cqw);
+    --_camera: var(--sd-device-camera, 5.8cqw);
+    --_near: max(0px, calc(var(--_inside) - var(--_inset)));
+    --_key: linear-gradient(var(--color-ink-400), var(--color-ink-700));
+    background:
+      var(--_key) left 17% / 1% 6% no-repeat,
+      var(--_key) left 26% / 1% 6% no-repeat,
+      var(--_key) right 23% / 1% 9% no-repeat;
+  }
+  .sd-device-phone::before {
+    inset: 0 0.7%;
+  }
+  .sd-device-phone::after {
+    --_camera-gap: calc((var(--_inset) - var(--_camera)) / 2);
+    --_cap: calc((27cqw - var(--_camera)) / 2);
+    --_eye: radial-gradient(closest-side, var(--color-ink-600) 15%, var(--color-ink-850) 22% 40%, var(--_lens) 48% 96%, transparent);
+    --_end: radial-gradient(closest-side, var(--_lens) 96%, transparent);
+    --_pill: linear-gradient(var(--_lens), var(--_lens));
+    --_glass: var(--sd-device-glass, var(--color-ink-850));
+    z-index: -1;
+    inset: var(--_bezel);
+    clip-path: inset(0 round var(--_inside));
+    background:
+      var(--_eye) calc(50% + var(--_cap)) var(--_camera-gap) / var(--_camera) var(--_camera) no-repeat,
+      var(--_end) calc(50% - var(--_cap)) var(--_camera-gap) / var(--_camera) var(--_camera) no-repeat,
+      var(--_pill) center var(--_camera-gap) / calc(2 * var(--_cap)) var(--_camera) no-repeat,
+      var(--_glass);
+  }
+  .sd-device-phone > .sd-device-screen {
+    margin-top: calc(var(--_bezel) + var(--_inset));
+    clip-path: inset(0 round var(--_near) var(--_near) var(--_inside) var(--_inside));
+  }
+  .sd-device-phone[data-orientation="landscape"] {
+    --_ratio: 844 / 390;
+    --_bezel: var(--sd-device-bezel, 1.5cqw);
+    --_curve: var(--sd-device-corner, 6.7cqw);
+    --_inset: var(--sd-device-inset, 4.3cqw);
+    --_camera: var(--sd-device-camera, 2.8cqw);
+    background:
+      var(--_key) 17% top / 6% 1% no-repeat,
+      var(--_key) 26% top / 6% 1% no-repeat,
+      var(--_key) 23% bottom / 9% 1% no-repeat;
+  }
+  .sd-device-phone[data-orientation="landscape"]::before {
+    inset: 0.7% 0;
+  }
+  .sd-device-phone[data-orientation="landscape"]::after {
+    --_cap: calc((13cqw - var(--_camera)) / 2);
+    background:
+      var(--_eye) var(--_camera-gap) calc(50% - var(--_cap)) / var(--_camera) var(--_camera) no-repeat,
+      var(--_end) var(--_camera-gap) calc(50% + var(--_cap)) / var(--_camera) var(--_camera) no-repeat,
+      var(--_pill) var(--_camera-gap) center / var(--_camera) calc(2 * var(--_cap)) no-repeat,
+      var(--_glass);
+  }
+  .sd-device-phone[data-orientation="landscape"] > .sd-device-screen {
+    margin: var(--_bezel);
+    margin-left: calc(var(--_bezel) + var(--_inset));
+    clip-path: inset(0 round var(--_near) var(--_inside) var(--_inside) var(--_near));
+  }
+  .sd-device-phone[data-camera="off"] {
+    --_inset: 0px;
+  }
+  .sd-device-phone[data-camera="off"]::after {
+    display: none;
+  }
+
+  .sd-device-tablet {
+    --_ratio: 820 / 1180;
+    --_bezel: var(--sd-device-bezel, 2.9cqw);
+    --_curve: var(--sd-device-corner, 5.4cqw);
+  }
+  .sd-device-tablet::after {
+    top: calc(var(--_bezel) / 2);
+    left: 50%;
+    width: calc(var(--_bezel) * 0.32);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: var(--_lens);
+    clip-path: circle();
+  }
+  .sd-device-tablet[data-orientation="landscape"] {
+    --_ratio: 1180 / 820;
+    --_bezel: var(--sd-device-bezel, 2cqw);
+    --_curve: var(--sd-device-corner, 3.75cqw);
+  }
+  .sd-device-tablet[data-orientation="landscape"]::after {
+    top: 50%;
+    left: calc(var(--_bezel) / 2);
+  }
+
+  .sd-device-laptop {
+    --_ratio: 16 / 10;
+    --_bezel: var(--sd-device-bezel, 1.25cqw);
+    --_curve: var(--sd-device-corner, 1.75cqw);
+    --_lip: var(--sd-device-lip, 6cqw);
+    --_base: var(--sd-device-base, 1.6cqw);
+  }
+  .sd-device-laptop::before {
+    inset: 0 var(--_lip) var(--_base);
+    background: radial-gradient(circle at 50% calc(var(--_bezel) / 2), var(--_lens) 0.22cqw, transparent 0.25cqw), var(--_case);
+    clip-path: inset(0 round var(--_curve) var(--_curve) 0 0);
+  }
+  .sd-device-laptop > .sd-device-screen {
+    margin-inline: calc(var(--_lip) + var(--_bezel));
+    margin-bottom: calc(var(--_base) + var(--_bezel));
+  }
+  .sd-device-laptop::after {
+    inset: auto 0 0;
+    height: var(--_base);
+    background:
+      linear-gradient(var(--color-ink-600), var(--color-ink-850)) center top / 12% 40% no-repeat,
+      linear-gradient(var(--color-ink-300), var(--color-ink-500) 58%, var(--color-ink-700));
+    clip-path: inset(0 round 0 0 var(--_base) var(--_base));
+  }
+
+  .sd-device-browser {
+    --_ratio: 16 / 10;
+    --_curve: var(--sd-device-corner, min(1.5cqw, 1rem));
+  }
+  .sd-device-browser::before {
+    background: var(--sd-device-toolbar, var(--sd-tone-3));
+  }
+  .sd-device-browser::after {
+    content: none;
+  }
+  .sd-device-browser > .sd-device-screen {
+    clip-path: inset(0 round 0 0 var(--_inside) var(--_inside));
+  }
+  .sd-device-bar {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    position: relative;
+    height: var(--sd-device-bar-height, clamp(2.25rem, 5.5cqw, 3rem));
+    padding-inline: min(4.5rem, 19%);
+    font-size: var(--text-2xs);
+    color: var(--sd-fg-muted);
+  }
+  .sd-device-bar::before {
+    content: "";
+    position: absolute;
+    left: min(1rem, 3%);
+    width: min(2.75rem, 13%);
+    aspect-ratio: 4.5;
+    background: radial-gradient(circle closest-side, var(--sd-fg-faint) 90%, transparent) left center / 33.333% 100% repeat-x;
+  }
+  .sd-device-bar > span {
+    width: min(100%, 35rem);
+    min-width: 0;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0.2em 0.75em;
+    background: var(--sd-field-fill);
+    border-radius: var(--sd-radius-control);
+  }
+  @container sd-device (width < 15rem) {
+    .sd-device-bar {
+      height: 10cqw;
+    }
+    .sd-device-bar > span {
+      display: none;
+    }
+  }
+  :is(.sd-device-laptop, .sd-device-browser)[data-orientation="portrait"] {
+    --_ratio: 10 / 16;
+  }
+
+  .sd-device-spread {
+    position: relative;
+    display: grid;
+    grid-template-columns: 12fr 9fr 51fr 16fr 12fr;
+    align-items: end;
+    isolation: isolate;
+    min-width: 0;
+  }
+  .sd-device-spread > .sd-device {
+    grid-area: 1 / 2 / 2 / 5;
+    margin-bottom: 10%;
+  }
+  .sd-device-spread > .sd-device-tablet {
+    grid-column: 4 / -1;
+    z-index: 1;
+    margin-bottom: 12%;
+  }
+  .sd-device-spread > .sd-device-phone {
+    grid-column: 1 / 3;
+    z-index: 2;
+    margin-bottom: 0;
+  }
+  .sd-device-spread > .sd-device:focus-within {
+    z-index: 3;
+  }
+}

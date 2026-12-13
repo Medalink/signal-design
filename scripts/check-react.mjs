@@ -295,6 +295,8 @@ export async function checkReactSsr() {
       h(sd.ShellMain, null,
         h(sd.ShellHeader, null, "h"), h(sd.ShellBar, null, "b"),
         h(sd.ShellContent, null,
+          h(sd.DeviceSpread, null, h(sd.DeviceBrowser, { address: "atlas.example" }), h(sd.DeviceTablet), h(sd.DevicePhone)),
+          h(sd.DeviceLaptop, null, "Route"),
           h(sd.Button, { variant: "primary" }, "Go"),
           h(sd.IconButton, { label: "x" }, "x"),
           h(sd.Field, { label: "Name", hint: "hint", error: "bad" }, h(sd.Input)),

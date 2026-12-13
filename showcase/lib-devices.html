@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="devices-spread">
+      <h2 class="sd-label">One app at three widths</h2>
+      <div class="sd-device-spread">
+        <div class="sd-device sd-device-browser">
+          <div class="sd-device-bar" aria-hidden="true"><span>atlas.example</span></div>
+          <div class="sd-device-screen">
+            <img src="./device-img/atlas-desktop.webp" alt="Network atlas with the route from London to Tokyo and its latency">
+          </div>
+        </div>
+        <div class="sd-device sd-device-tablet" style="--sd-device-ratio: 834 / 1194">
+          <div class="sd-device-screen">
+            <img src="./device-img/atlas-tablet.webp" alt="Tablet view of the globe with route details below">
+          </div>
+        </div>
+        <div class="sd-device sd-device-phone" style="--sd-device-ratio: 375 / 812">
+          <div class="sd-device-screen">
+            <img src="./device-img/atlas-phone.webp" alt="Phone view with the globe above the city selectors">
+          </div>
+        </div>
+      </div>
+      <p class="demo-usage">Put a browser or laptop behind a phone, a tablet or both. Each screen holds its own capture of the <a href="./atlas.html">Network atlas</a>.</p>
+      <script type="text/plain" data-demo-react>
+      import { DeviceBrowser, DevicePhone, DeviceSpread, DeviceTablet } from "signal-design/react";
+
+      export default function AtlasViews() {
+        return (
+          <DeviceSpread>
+            <DeviceBrowser address="atlas.example">
+              <img src="./device-img/atlas-desktop.webp" alt="London to Tokyo route and latency" />
+            </DeviceBrowser>
+            <DeviceTablet aspectRatio="834 / 1194">
+              <img src="./device-img/atlas-tablet.webp" alt="Tablet view with route details below the globe" />
+            </DeviceTablet>
+            <DevicePhone aspectRatio="375 / 812">
+              <img src="./device-img/atlas-phone.webp" alt="Phone view with city selectors below the globe" />
+            </DevicePhone>
+          </DeviceSpread>
+        );
+      }
+      </script>
+    </div>
+
+    <div class="demo-block" id="devices-phone">
+      <h2 class="sd-label">Phone in landscape</h2>
+      <div class="sd-device sd-device-phone" data-orientation="landscape" style="max-width: 32rem; margin-inline: auto">
+        <div class="sd-device-screen">
+          <div style="display: grid; min-height: 100%; place-items: center; padding: 1rem">
+            <label class="sd-check">
+              <input type="checkbox" role="switch" checked>
+              <span class="sd-check-text">Route alerts<span class="sd-check-desc">Notify me when a link goes down.</span></span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <p class="demo-usage">The switch is live. <code>data-orientation="landscape"</code> moves the camera to the left. Use <code>data-camera="off"</code> when the image includes its own camera.</p>
+      <script type="text/plain" data-demo-react>
+      import { DevicePhone } from "signal-design/react";
+
+      export default function Alerts() {
+        return (
+          <DevicePhone orientation="landscape" style={{ maxWidth: "32rem", marginInline: "auto" }}>
+            <div style={{ display: "grid", minHeight: "100%", placeItems: "center", padding: "1rem" }}>
+              <label className="sd-check">
+                <input type="checkbox" role="switch" defaultChecked />
+                <span className="sd-check-text">Route alerts<span className="sd-check-desc">Notify me when a link goes down.</span></span>
+              </label>
+            </div>
+          </DevicePhone>
+        );
+      }
+      </script>
+    </div>
+
+    <div class="demo-block" id="devices-tablet">
+      <h2 class="sd-label">Tablet screenshot</h2>
+      <div class="sd-device sd-device-tablet" style="--sd-device-ratio: 834 / 1194; max-width: 26rem; margin-inline: auto">
+        <div class="sd-device-screen">
+          <img src="./device-img/charts-tablet.webp" alt="Tablet dashboard showing CPU usage and memory against their limits">
+        </div>
+      </div>
+      <p class="demo-usage">Set <code>--sd-device-ratio</code> to the width and height of the capture. The frame adds the bezel outside the image.</p>
+      <script type="text/plain" data-demo-react>
+      import { DeviceTablet } from "signal-design/react";
+
+      export default function Metrics() {
+        return (
+          <DeviceTablet aspectRatio="834 / 1194" style={{ maxWidth: "26rem", marginInline: "auto" }}>
+            <img src="./device-img/charts-tablet.webp" alt="CPU usage and memory against their limits" />
+          </DeviceTablet>
+        );
+      }
+      </script>
+    </div>
+
+    <div class="demo-block" id="devices-laptop">
+      <h2 class="sd-label">Laptop recording</h2>
+      <div class="sd-device sd-device-laptop">
+        <div class="sd-device-screen">
+          <template>
+            <video controls playsinline muted preload="none" poster="./device-img/atlas-desktop.webp" aria-label="Network atlas route changes">
+              <source src="./device-img/route.webm" type='video/webm; codecs="vp9"'>
+              <source src="./device-img/route.mp4" type='video/mp4; codecs="avc1.42C01F"'>
+            </video>
+          </template>
+        </div>
+      </div>
+      <p class="demo-usage">The silent recording follows the globe as the destination changes from Tokyo to New York and Singapore. <a href="./atlas.html">Try the route on the map</a>.</p>
+      <script type="text/plain" data-demo-react>
+      import { DeviceLaptop } from "signal-design/react";
+
+      export default function RouteRecording() {
+        return (
+          <DeviceLaptop>
+            <video controls playsInline muted preload="none" poster="./device-img/atlas-desktop.webp" aria-label="Network atlas route changes">
+              <source src="./device-img/route.webm" type='video/webm; codecs="vp9"' />
+              <source src="./device-img/route.mp4" type='video/mp4; codecs="avc1.42C01F"' />
+            </video>
+          </DeviceLaptop>
+        );
+      }
+      </script>
+    </div>
+
+    <div class="demo-block" id="devices-browser">
+      <h2 class="sd-label">Browser window</h2>
+      <div class="sd-device sd-device-browser">
+        <div class="sd-device-bar" aria-hidden="true"><span>status.example/metrics</span></div>
+        <div class="sd-device-screen">
+          <img src="./device-img/charts-desktop.webp" alt="Desktop dashboard with the resource usage of each container">
+        </div>
+      </div>
+      <p class="demo-usage">The address is display text. For a live page, put an <code>iframe</code> with a descriptive <code>title</code> inside the screen.</p>
+      <script type="text/plain" data-demo-react>
+      import { DeviceBrowser } from "signal-design/react";
+
+      export default function Monitor() {
+        return (
+          <DeviceBrowser address="status.example/metrics">
+            <img src="./device-img/charts-desktop.webp" alt="Desktop dashboard with resource usage by container" />
+          </DeviceBrowser>
+        );
+      }
+      </script>
+    </div>
+    <template id="devices-replay">
+      <canvas width="640" height="400" role="img" aria-label="Network atlas route changes"></canvas>
+      <div class="mt-3 flex items-center gap-3">
+        <button class="sd-btn min-w-20" type="button">Play</button>
+        <input class="min-w-0 flex-1" type="range" aria-label="Seek in the route recording" min="0" value="0">
+      </div>
+    </template>
+</body>
+</html>

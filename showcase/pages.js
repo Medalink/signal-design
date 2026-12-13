@@ -126,6 +126,7 @@ const library = [
         { id: "marks", title: "Marks and gutters", summary: "Inline marks for comments, suggestions, mentions and matches, and markers in the margin.", find: "comment suggestion track changes highlight mention spellcheck" },
       ]),
       group("Presenting", [
+        { id: "devices", title: "Device frames", summary: "Show an app on a phone, tablet, laptop or browser, separately or together.", find: "outline screenshot mockup preview spread mobile video portrait landscape" },
         { id: "deck", title: "Slide deck", summary: "Slides that fill the deck one at a time, moved by the keys, a swipe, a button or a link.", find: "slideshow presentation slides carousel keynote talk" },
       ]),
       group("Effects", [
