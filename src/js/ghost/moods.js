@@ -411,28 +411,32 @@ function smilNest(content, frames, pivot, ms, delay, ease) {
   }
   return out;
 }
-function moodOverlay(play, d) {
-  const back = play.ms / 1000;
-  const face = `<g>${play.face}<set attributeName="display" to="none" begin="${back}s" fill="freeze"/></g><g display="none"><set attributeName="display" to="inline" begin="${back}s" fill="freeze"/>${d.rest}</g>`;
+function moodOverlay(play, d, rest, elapsed) {
+  const back = (play.ms - elapsed) / 1000;
+  const face = `<g>${play.face}<set attributeName="display" to="none" begin="${back}s" fill="freeze"/></g><g display="none"><set attributeName="display" to="inline" begin="${back}s" fill="freeze"/>${rest}</g>`;
   const n = play.body.length;
   const body = play.body.map((pose, i) => ({ ...pose, at: i / (n - 1) }));
   const at = (ms) => r3(ms / play.tintEndMs);
   const flush = (attr) =>
-    `<animate attributeName="${attr}" values="${d.line};${play.tint};${play.tint};${d.line}" keyTimes="0;${at(play.tintInMs)};${at(play.ms)};1" dur="${play.tintEndMs / 1000}s" fill="freeze"/>`;
+    `<animate attributeName="${attr}" values="${d.line};${play.tint};${play.tint};${d.line}" keyTimes="0;${at(play.tintInMs)};${at(play.ms)};1" begin="${-elapsed / 1000}s" dur="${play.tintEndMs / 1000}s" fill="freeze"/>`;
   return {
     face,
     skin: play.tint === d.line ? undefined : flush("stroke") + flush("fill"),
-    fx: play.particles.map((q) => smilNest(q.markup, q.frames, q.pivot, q.ms, q.delay, FX_EASE)).join(""),
-    outer: n > 1 ? (markup) => smilNest(markup, body, play.pivot, play.ms * 0.8, 0, BODY_EASE) : undefined,
+    fx: play.particles.map((q) => smilNest(q.markup, q.frames, q.pivot, q.ms, q.delay - elapsed, FX_EASE)).join(""),
+    outer: n > 1 ? (markup) => smilNest(markup, body, play.pivot, play.ms * 0.8, -elapsed, BODY_EASE) : undefined,
   };
 }
 let playId = 0;
 export function moodImage(d, mood, motion) {
   const { traits, theme, size, hue } = d;
   const play = planMood(mood, d, motion === "full" ? "full" : "face");
-  const svg = ghostSvg(traits, { theme, size, hue, tone: d.tone, overlay: moodOverlay(play, d) }).replace(
-    "</svg>",
-    `<!--${++playId}--></svg>`,
-  );
-  return { uri: svgDataUri(svg), faceMs: play.ms, ms: play.endMs + 100 };
+  const start = performance.now();
+  return {
+    ms: play.endMs + 100,
+    frame(rest = d.rest) {
+      const overlay = moodOverlay(play, d, rest, Math.round(performance.now() - start));
+      const svg = ghostSvg(traits, { theme, size, hue, tone: d.tone, overlay });
+      return svgDataUri(svg.replace("</svg>", `<!--${++playId}--></svg>`));
+    },
+  };
 }

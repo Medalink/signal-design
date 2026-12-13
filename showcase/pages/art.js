@@ -1,5 +1,5 @@
 import { mountArtEditor } from "../../src/js/art/index.js";
-import { readTint } from "../../src/js/ghost/editor-tint.js";
+import { readTint } from "../../src/js/ghost/style.js";
 import { setMood, setMascot, toast, MASCOTS } from "../../src/js/index.js";
 import { mountLibrary } from "../library.js";
 

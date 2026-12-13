@@ -1,5 +1,5 @@
 export type GhostId = string | number | bigint;
-export type GhostTheme = "ink" | "paper";
+export type GhostTheme = import("../index.js").ThemeName;
 export type GhostDrawing = "small" | "medium" | "large";
 export type GhostMotion = "still" | "bob" | "full";
 export type GhostPresence = "awake" | "sleepy" | "offline";
@@ -72,6 +72,8 @@ export function mountGhost(el: HTMLElement, id: GhostId, options?: GhostOptions)
 export { mountGhostEditor, type GhostEditorLabels, type GhostEditorOptions, type GhostEditorMount } from "./editor.js";
 
 export function drawingFor(px: number): GhostDrawing;
+export function resolveGhostTheme(theme?: string | null, prefersLight?: boolean): "ink" | "paper";
+export function parseGhostTint(value: unknown): GhostTint | null;
 export const ghostAvatarMark: Readonly<{ "data-ghost": "" }>;
 export function moodForReaction(emoji: string): GhostMood;
 export function moodForText(text: string): GhostMood | null;

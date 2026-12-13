@@ -75,10 +75,15 @@ async function exercise(engine) {
     await press("Still");
     assert.equal(await button("Heart").isVisible(), false);
     await press("Lively");
+    const drift = await editor.locator("[data-drift] > .sd-ghost-frame").evaluateHandle((frame) =>
+      frame.getAnimations().find((run) => run.animationName === "sd-ghost-drift"));
     await press("Pause preview");
+    assert.equal(await drift.evaluate((run) => run.playState), "paused", "Hold the ghost where it was paused");
     assert.ok(await button("Fire").isDisabled());
     assert.ok(await button("Fire").evaluate((el) => Number(getComputedStyle(el).opacity) < 1), "Dim paused reaction buttons");
     await press("Play preview");
+    assert.equal(await drift.evaluate((run) => run.playState), "running", "Resume the same drift");
+    await drift.dispose();
     await press("Heart");
     await editor.locator('[data-reaction="❤"]').waitFor({ state: "attached" });
     await press("Small size");

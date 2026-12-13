@@ -1,4 +1,5 @@
 import { createElement as h, useImperativeHandle, useRef } from "react";
+import { ghostAvatarMark } from "../js/ghost/images.js";
 import { mountGhost } from "../js/ghost/mount.js";
 import { styleKey } from "../js/ghost/style.js";
 import { cx, useIsomorphicLayoutEffect } from "./util.js";
@@ -35,6 +36,7 @@ export function Ghost({
   const host = useRef(null);
   useLivingGhost(host, ghostId, { size: detail[size], mode, theme, presence, tint, robot, mood, motion, follow, paused }, ref, reaction);
   return h("span", {
+    ...ghostAvatarMark,
     ref: host,
     role: "img",
     "aria-label": label,

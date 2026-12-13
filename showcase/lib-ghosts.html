@@ -18,7 +18,7 @@
       </div>
     </div>
     <div id="customize-ghost"></div>
-    <script type="text/plain" data-demo-js>import { ghostDataUri, mountGhostEditor } from "signal-design/ghost";
+    <script type="text/plain" data-demo-js>import { ghostDataUri, mountGhostEditor, parseGhostTint } from "signal-design/ghost";
 
 const field = document.querySelector("#ghost-id");
 const host = document.querySelector("#customize-ghost");
@@ -30,7 +30,7 @@ function edit() {
     document.querySelector("#download-ghost").href = ghostDataUri(id, { tint });
   }
   const editor = mountGhostEditor(host, id, {
-    tint: JSON.parse(localStorage.getItem(key)),
+    tint: parseGhostTint(localStorage.getItem(key)),
     onChange: show,
     onSave(tint) {
       if (tint) localStorage.setItem(key, JSON.stringify(tint));
@@ -105,7 +105,7 @@ function ProjectEditor({ project, saveLook }) {
 const host = document.querySelector("#living-ghost");
 const mood = document.querySelector("#ghost-mood");
 const motion = document.querySelector("#ghost-motion");
-const ghost = mountGhost(host, "studio", { mood: mood.value || null, paused: !motion.checked });
+const ghost = mountGhost(host, "studio", { size: "large", mood: mood.value || null, paused: !motion.checked });
 mood.onchange = () => ghost.setRestingMood(mood.value || null);
 document.querySelector("#greet-ghost").onclick = () => ghost.setMood("greet");
 motion.onchange = () => ghost.setPaused(!motion.checked);
@@ -135,7 +135,7 @@ function Project({ id, name }) {
     </div>
     <script type="text/plain" data-demo-js>import { mountGhost } from "signal-design/ghost";
 
-const options = { mode: "image", motion: "still" };
+const options = { mode: "image", size: "large", motion: "still" };
 for (const presence of ["awake", "sleepy", "offline"]) {
   mountGhost(document.querySelector("#ghost-" + presence), "moon", { ...options, presence });
 }

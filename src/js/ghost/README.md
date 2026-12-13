@@ -2,7 +2,8 @@
 
 A string, number or bigint gives a person, project or object a repeatable
 appearance. The ID is hashed locally as UTF-8 text, so `42` and `"42"` draw
-the same ghost. Case, whitespace and leading zeroes matter. No account,
+the same ghost. Case, whitespace, leading zeroes and Unicode normalization
+matter. Missing IDs and objects throw a `TypeError`. No account,
 network, React or `init()` is needed. [Open the ghost editor](https://medalink.github.io/signal-design/lib-ghosts.html#ghost-editor).
 
 ## Customize a ghost
@@ -17,7 +18,7 @@ with the same IDs and appearances as `mountGhost`, `ghostSvg` and `ghostDataUri`
 ```
 
 ```js
-import { ghostDataUri, mountGhostEditor } from "signal-design/ghost";
+import { ghostDataUri, mountGhostEditor, parseGhostTint } from "signal-design/ghost";
 
 const id = "project:42";
 const key = "ghost:" + id;
@@ -25,7 +26,7 @@ function preview(tint) {
   document.querySelector("#thumbnail").src = ghostDataUri(id, { tint });
 }
 const editor = mountGhostEditor(document.querySelector("#editor"), id, {
-  tint: JSON.parse(localStorage.getItem(key)),
+  tint: parseGhostTint(localStorage.getItem(key)),
   onChange: preview,
   onSave(tint) {
     if (tint) localStorage.setItem(key, JSON.stringify(tint));
@@ -45,7 +46,10 @@ pause it or check the 28px preview.
 **Reset** selects the original appearance for this ID (`null`).
 **Revert** restores the last saved look. Both change the draft, leaving
 storage to the app. Save the complete tint with its ID to reproduce the
-look, including motion. The shorter `ghostLook` code is approximate.
+look, including motion. `parseGhostTint` accepts a tint object or its JSON.
+It returns `null` for a missing or unreadable tint, uses the ID’s defaults
+for unknown features and fills in missing foot settings. The shorter
+`ghostLook` code is approximate.
 
 | Editor option | Effect |
 |---|---|
@@ -101,7 +105,10 @@ Call `ghost.setPaused(true)` to rest and `ghost.setPaused(false)`
 to resume. Call `ghost.destroy()` before removing the host. Mounting again
 on that host replaces the previous ghost.
 
-Use `mode: "image"` for a long list. Each avatar uses a cached image and
+For a long list, pass the drawing detail along with the mode, such as
+`{ mode: "image", size: "medium" }` for 28px avatars. This avoids measuring
+each host during mounting and also works before the host enters the
+document. Each avatar uses a cached image and
 switches to live SVG only during a shape change. Small images (22px and
 below) skip temporary expressions. The default `live` mode uses inline SVG.
 
@@ -124,7 +131,7 @@ const src = ghostDataUri(id, { theme: "paper", tint });
 
 | Option | Effect |
 |---|---|
-| `theme` | `ink` or `paper`. Stills default to ink. Mounted ghosts follow the nearest Signal theme, including changes to `auto`. |
+| `theme` | Any Signal theme. `resolveGhostTheme(name)` maps it to the ink or paper drawing. `auto` follows the OS and falls back to ink on the server. Stills default to ink. Mounted ghosts follow the nearest theme unless supplied one. |
 | `size` | Drawing detail, `small`, `medium` or `large`. Stills default to large. Mounts use the initial width. Set the displayed size with `--sd-avatar-size` or a size class. |
 | `presence` | `awake`, `sleepy` with closed eyes and a slower drift, or `offline` in grey. |
 | `tint` | A hue in degrees, tone (0 soft, 1 medium, 2 deep) and optional style. Start with `ghostDefaults(id)` to change individual features. |

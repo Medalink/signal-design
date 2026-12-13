@@ -1,7 +1,6 @@
-import { features, feetRanges } from "./editor-tint.js";
 import { FEET } from "./feet.js";
 import { ghostDataUri, ghostFeaturePreview, ghostFeetPreview, ghostLineColour } from "./images.js";
-import { LOBES } from "./traits.js";
+import { LOBES, features, feetRanges } from "./style.js";
 
 const parts = ["face", "body", "color", "persona"];
 const swatches = [7, 50, 99, 155, 187, 238, 296, 339];

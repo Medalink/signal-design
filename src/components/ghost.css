@@ -20,12 +20,15 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-ghost][data-drift] > :is(img, .sd-ghost-frame),
+    [data-ghost]:is([data-drift], [data-paused-drift]) > :is(img, .sd-ghost-frame),
     .sd-ghost-drift {
       animation: sd-ghost-drift var(--sd-ghost-duration, 7s) ease-in-out var(--sd-ghost-delay, 0s) infinite;
     }
-    [data-ghost][data-drift="doze"] > :is(img, .sd-ghost-frame) {
+    [data-ghost]:is([data-drift="doze"], [data-paused-drift="doze"]) > :is(img, .sd-ghost-frame) {
       animation-name: sd-ghost-doze;
+    }
+    [data-ghost][data-paused-drift] > :is(img, .sd-ghost-frame) {
+      animation-play-state: paused;
     }
     :root[data-sd-scrolling-page] [data-ghost][data-drift] > :is(img, .sd-ghost-frame) {
       animation: none;

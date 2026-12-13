@@ -3,7 +3,7 @@ import { editorLabels } from "./editor-labels.js";
 import { compactTint, editorLook, shuffleLook } from "./editor-tint.js";
 import { ghostDefaults } from "./images.js";
 import { clearGhost, mountGhost, reducedMotion, themeOf, unwatchGhost, watchGhost } from "./mount.js";
-import { allowedMotion, sameTint } from "./style.js";
+import { allowedMotion, readTint, sameTint } from "./style.js";
 
 const reactions = [
   ["❤️", "heart"], ["😂", "laugh"], ["😍", "love"], ["😮", "surprise"], ["😢", "tear"], ["👋", "greet"],
@@ -11,16 +11,16 @@ const reactions = [
 ];
 
 export function mountGhostEditor(el, id, options = {}) {
+  let defaults = ghostDefaults(id);
   clearGhost(el);
   const originalId = options.resetId ?? id;
   let baselineId = id;
-  let defaults = ghostDefaults(id);
-  const normalize = (tint, base = defaults) => compactTint(base, editorLook(base, tint));
+  const normalize = (tint, base = defaults) => compactTint(base, editorLook(base, readTint(tint)));
   let baseline = normalize(options.tint);
   let draft = baseline;
   let look = editorLook(defaults, draft);
   let labels = { ...editorLabels, ...options.labels };
-  let visible = true;
+  let visible = typeof IntersectionObserver === "undefined";
   const view = options.view ?? {};
   let saving = false;
   let saved = false;
@@ -85,7 +85,7 @@ export function mountGhostEditor(el, id, options = {}) {
   function sync(onScreen = visible) {
     visible = onScreen;
     const { small = false, paused = false } = view;
-    const theme = options.theme ?? themeOf(el);
+    const theme = themeOf(el, options.theme);
     const tier = reducedMotion() ? "still" : options.motion ?? "full";
     const motion = allowedMotion(tier, look.style);
     const quiet = paused || !!options.paused;
@@ -132,8 +132,8 @@ export function mountGhostEditor(el, id, options = {}) {
   function edit(tint, nextId = id) {
     if (saving || destroyed || (id === nextId && sameTint(tint, draft))) return;
     if (nextId !== id) {
+      defaults = ghostDefaults(nextId);
       id = nextId;
-      defaults = ghostDefaults(id);
       build();
     }
     error = "";

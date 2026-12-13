@@ -1,13 +1,17 @@
-import { ORIGINAL, personaOf } from "./style.js";
+import { EYE_KINDS, LOBES, MOUTH_COUNT, ORIGINAL, ghostStyle, personaOf } from "./style.js";
 import { DEFAULT_FEET, ghostContour } from "./feet.js";
 import { sha256Utf8 } from "./sha256.js";
+export function ghostIdText(id) {
+  if (typeof id !== "string" && typeof id !== "number" && typeof id !== "bigint") {
+    throw new TypeError("Pass a string, number or bigint as the ghost ID");
+  }
+  return String(id);
+}
+
 export function ghostSeed(id) {
-  return sha256Utf8(String(id));
+  return sha256Utf8(ghostIdText(id));
 }
 const GHOST_HUES = [7, 22, 37, 50, 65, 82, 99, 115, 130, 143, 155, 169, 187, 205, 223, 238, 251, 265, 281, 296, 310, 324, 339, 353];
-export const EYE_KINDS = Object.freeze(["round", "tall", "sleepy", "content", "curious", "wide"]);
-export const MOUTH_COUNT = 6;
-export const LOBES = Object.freeze({ min: 2, count: 5 });
 export const SEED_AT = { hue: 0, eye: 2, lobes: 7, mouth: 13, arms: 17 };
 export const BODY_AT = { w: 4, headRatio: 5, bottom: 6, lean: 15, amp: 16, armAmp: 18, top: 19, belly: 20 };
 const ARMS_BELOW_UNIT = 0.3;
@@ -96,7 +100,7 @@ function robotSilhouette(seed) {
 }
 const poly = (pts) => `M ${pts.map((p) => `${p[0]} ${p[1]}`).join(" L ")} Z`;
 export function ghostTraits(seed, robot = false, picked, form) {
-  const style = robot ? ORIGINAL : (picked ?? ORIGINAL);
+  const style = robot ? ORIGINAL : ghostStyle(picked);
   return {
     seed,
     style,

@@ -322,15 +322,20 @@ export function startLiveGhost(svg, opts) {
       if (state.mood === "idle" || stopReaction) face.replaceChildren(...nodesOf(ctx.rest));
     },
     setMood,
-    destroy() {
+    destroy(restore) {
       state.alive = false;
+      if (opts.motion === "still") return;
       stopReaction?.();
       clearTimeout(back);
       fxLayer?.replaceChildren();
       timers.forEach(clearTimeout);
       timers.clear();
       cleanups.forEach((fn) => fn());
-      for (const el of [stage, bodyEl, face, look, skin, accessory]) el?.getAnimations().forEach((a) => a.cancel());
+      for (const animation of svg.getAnimations({ subtree: true })) animation.cancel();
+      if (restore) {
+        if (look) look.style.transform = "";
+        if (state.mood !== "idle") returnToRest();
+      }
     },
   };
 }

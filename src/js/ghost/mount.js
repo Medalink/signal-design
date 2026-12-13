@@ -2,10 +2,10 @@ import { drawingFor, ghostSvg } from "./draw.js";
 import { addIdleGhost } from "./idle.js";
 import { driftOf, ghostDataUri } from "./images.js";
 import { startLiveGhost } from "./live.js";
-import { drawsMoods, moodContext, moodForReaction, moodImage } from "./moods.js";
+import { drawsMoods, isGhostMood, moodContext, moodForReaction, moodImage } from "./moods.js";
 import { reactionFor } from "./reaction-art.js";
 import { REACTION_MS } from "./reaction-motion.js";
-import { allowedMotion, personaOf } from "./style.js";
+import { allowedMotion, personaOf, resolveGhostTheme } from "./style.js";
 import { ghostSeed, ghostTraits } from "./traits.js";
 
 const mounts = new Map();
@@ -49,9 +49,8 @@ export function unwatchGhost(el) {
   document.removeEventListener("visibilitychange", refresh);
 }
 
-export function themeOf(el) {
-  const theme = el.closest("[data-theme]")?.dataset.theme;
-  return theme === "paper" || theme === "light" || (theme === "auto" && light.matches) ? "paper" : "ink";
+export function themeOf(el, theme) {
+  return resolveGhostTheme(theme ?? el.closest("[data-theme]")?.dataset.theme, light.matches);
 }
 
 export function reducedMotion() {
@@ -66,7 +65,7 @@ function applyDrift(element, drift) {
   for (const [key, value] of Object.entries(drift)) element.style.setProperty(key, value);
 }
 
-function liveFrame(el, context, motion, follow, drift) {
+function liveFrame(el, context, drift) {
   const { traits, theme, size, hue, tone, presence, rest } = context;
   const markup = ghostSvg(traits, { theme, size, presence, hue, tone, overlay: { face: rest }, live: true });
   const parsed = new DOMParser().parseFromString(markup, "image/svg+xml");
@@ -77,15 +76,15 @@ function liveFrame(el, context, motion, follow, drift) {
   applyDrift(frame, drift);
   frame.append(svg);
   el.replaceChildren(frame);
-  return startLiveGhost(svg, { motion, follow, context });
+  return svg;
 }
 
 export function mountGhost(el, id, options = {}) {
+  const seed = ghostSeed(id);
   clearGhost(el);
   const { presence = "awake", motion: tier = "full", follow = true, tint, robot = false } = options;
   const imageMode = options.mode === "image";
   const size = options.size ?? drawingFor(el.clientWidth || 48);
-  const seed = ghostSeed(id);
   const style = robot ? null : tint?.style;
   const sleepy = presence === "sleepy";
   const drift = driftOf(seed, sleepy, style);
@@ -97,15 +96,17 @@ export function mountGhost(el, id, options = {}) {
     applyDrift(image, drift);
   }
   el.toggleAttribute("data-ghost", true);
-  let visible = true;
+  let visible = typeof IntersectionObserver === "undefined" ? true : null;
+  let pendingCue;
   let paused = options.paused ?? false;
   let mood = options.mood ?? null;
   let theme;
   let motion;
   let live;
+  let svg;
   let idle;
   let timer;
-  let faceUntil;
+  let playing;
   let rest;
   let traits;
 
@@ -114,12 +115,13 @@ export function mountGhost(el, id, options = {}) {
     return moodContext(traits, theme, size, presence, tint?.hue, tint?.tone, mood);
   }
 
-  function stop() {
+  function stop(restore = false) {
     clearTimeout(timer);
     timer = undefined;
+    playing = undefined;
     idle?.();
     idle = undefined;
-    live?.destroy();
+    live?.destroy(restore);
     live = undefined;
   }
 
@@ -128,13 +130,15 @@ export function mountGhost(el, id, options = {}) {
   }
 
   function show() {
-    stop();
+    stop(!!svg);
     if (image) {
       if (image.getAttribute("src") !== rest) image.src = rest;
       if (image.parentNode !== el) el.replaceChildren(image);
       if (motion === "full") idle = addIdleGhost(el, { target: () => image, persona: personaOf(seed, style) });
     } else {
-      live = liveFrame(el, context(), motion, follow, drift);
+      const current = context();
+      svg ??= liveFrame(el, current, drift);
+      live = startLiveGhost(svg, { motion, follow, context: current });
     }
     if (motion === "still") el.removeAttribute("data-drift");
     else el.setAttribute("data-drift", sleepy ? "doze" : "");
@@ -142,34 +146,46 @@ export function mountGhost(el, id, options = {}) {
 
   function sync(onScreen = visible) {
     visible = onScreen;
-    const nextTheme = options.theme ?? themeOf(el);
+    const nextTheme = themeOf(el, options.theme);
     const allowed = allowedMotion(tier, style);
-    const still = paused || !visible || document.hidden || reduced.matches || presence === "offline" || allowed === "still";
-    const nextMotion = still ? "still" : sleepy ? "bob" : allowed;
+    const still = !visible || reduced.matches || presence === "offline" || allowed === "still";
+    const holding = !still && (paused || document.hidden);
+    if (holding) el.setAttribute("data-paused-drift", sleepy ? "doze" : "");
+    else el.removeAttribute("data-paused-drift");
+    const nextMotion = still || holding ? "still" : sleepy ? "bob" : allowed;
+    const cue = visible ? pendingCue : null;
+    if (visible !== null || paused || document.hidden || reduced.matches) pendingCue = undefined;
     if (nextTheme === theme && nextMotion === motion) return;
     if (nextTheme !== theme) {
       theme = nextTheme;
+      svg = undefined;
       if (image) rest = restingImage();
     }
     motion = nextMotion;
     show();
+    if (cue) setMood(...cue);
   }
 
   function setMood(feeling, emoji) {
-    if (mounts.get(el) !== mount || motion === "still" || presence !== "awake" || document.hidden) return;
+    if (mounts.get(el) !== mount || !isGhostMood(feeling) || presence !== "awake" || paused || document.hidden || reduced.matches) return;
+    if (visible === null) {
+      if (feeling !== "typing" || !pendingCue) pendingCue = [feeling, emoji];
+      return;
+    }
+    if (motion === "still") return;
     if (!image) return live.setMood(feeling, emoji);
     if (!drawsMoods(size) || (feeling === "typing" && (robot || live))) return;
     stop();
     if (!robot && motion === "full" && reactionFor(emoji)) {
-      live = liveFrame(el, context(), motion, false, drift);
+      const current = context();
+      live = startLiveGhost(liveFrame(el, current, drift), { motion, follow: false, context: current });
       live.setMood(feeling, emoji);
       timer = setTimeout(show, REACTION_MS + 80);
     } else {
-      const play = moodImage(context(), feeling, motion);
-      image.src = play.uri;
+      playing = moodImage(context(), feeling, motion);
+      image.src = playing.frame();
       if (image.parentNode !== el) el.replaceChildren(image);
-      faceUntil = performance.now() + play.faceMs;
-      timer = setTimeout(show, play.ms);
+      timer = setTimeout(show, playing.ms);
     }
   }
 
@@ -178,11 +194,7 @@ export function mountGhost(el, id, options = {}) {
     mood = next;
     if (image) rest = restingImage();
     if (live) live.setRest(context().rest);
-    else if (timer === undefined) image.src = rest;
-    else {
-      clearTimeout(timer);
-      timer = setTimeout(show, Math.max(0, faceUntil - performance.now()));
-    }
+    else image.src = playing ? playing.frame(context().rest) : rest;
   }
 
   function destroy() {
@@ -191,6 +203,7 @@ export function mountGhost(el, id, options = {}) {
     stop();
     el.replaceChildren();
     el.removeAttribute("data-drift");
+    el.removeAttribute("data-paused-drift");
     if (!marked) el.removeAttribute("data-ghost");
   }
 

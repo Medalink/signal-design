@@ -1,6 +1,6 @@
 import { DEFAULT_FEET } from "./feet.js";
-import { ORIGINAL } from "./style.js";
-import { BODY_AT, EYE_KINDS, LOBES, MOUTH_COUNT, SEED_AT, ghostSeed, ghostTraits, hasArms } from "./traits.js";
+import { EYE_KINDS, LOBES, MOUTH_COUNT, ORIGINAL } from "./style.js";
+import { BODY_AT, SEED_AT, ghostSeed, ghostTraits, hasArms } from "./traits.js";
 const BODY_KEYS = ["w", "headRatio", "bottom", "lean", "amp", "armAmp", "top", "belly"];
 const DETAIL_KEYS = ["amp", "armAmp", "belly"];
 const LAYOUT_MOST_SIGNIFICANT_FIRST = [
