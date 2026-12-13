@@ -149,7 +149,7 @@ for (const url of urls) {
     if (!skip.has("target") && width > PHONE) for (const b of (await page.evaluate(targetRule, TARGET_MIN)).slice(0, 20)) report(where, b);
 
     if (axeSource && width === widths[0]) {
-      await page.addScriptTag({ content: axeSource });
+      await page.evaluate(axeSource);
       const result = await page.evaluate(() =>
         window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, resultTypes: ["violations"] }),
       );
