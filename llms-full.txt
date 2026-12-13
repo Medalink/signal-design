@@ -7058,9 +7058,9 @@ This example uses only HTML and CSS.
 </div>
 ```
 
-## Presenting / One app at three widths
+## Presenting / Chat at three widths
 
-Put a browser or laptop behind a phone, a tablet or both. Each screen holds its own capture of the Network atlas.
+Pair a browser or laptop with a phone, a tablet or both. Each screen shows the same Chat channel at its own width.
 
 Classes: sd-device, sd-device-bar, sd-device-browser, sd-device-phone, sd-device-screen, sd-device-spread, sd-device-tablet
 
@@ -7069,64 +7069,59 @@ This example uses only HTML and CSS.
 ```html
 <div class="sd-device-spread">
   <div class="sd-device sd-device-browser">
-    <div class="sd-device-bar" aria-hidden="true"><span>atlas.example</span></div>
+    <div class="sd-device-bar" aria-hidden="true"><span>chat.example/plans</span></div>
     <div class="sd-device-screen">
-      <img src="./device-img/atlas-desktop.webp" alt="Network atlas with the route from London to Tokyo and its latency">
+      <img src="./device-img/chat-desktop.webp" alt="Garden Club’s plans channel with channels on the left and members on the right">
     </div>
   </div>
   <div class="sd-device sd-device-tablet" style="--sd-device-ratio: 834 / 1194">
     <div class="sd-device-screen">
-      <img src="./device-img/atlas-tablet.webp" alt="Tablet view of the globe with route details below">
+      <img src="./device-img/chat-tablet.webp" alt="Tablet view of the planting discussion and the weekend poll">
     </div>
   </div>
   <div class="sd-device sd-device-phone" style="--sd-device-ratio: 375 / 812">
     <div class="sd-device-screen">
-      <img src="./device-img/atlas-phone.webp" alt="Phone view with the globe above the city selectors">
+      <img src="./device-img/chat-phone.webp" alt="Phone view of the latest messages in the plans channel">
     </div>
   </div>
 </div>
 ```
 
-## Presenting / Phone in landscape
+## Presenting / Live chat on a phone
 
-The switch is live. data-orientation="landscape" moves the camera to the left. Use data-camera="off" when the image includes its own camera.
+Try sending a message in #plans. Replies stay in this demo. The iframe gives Chat its own viewport.
 
-Classes: sd-check, sd-check-desc, sd-check-text, sd-device, sd-device-phone, sd-device-screen
+Classes: sd-device, sd-device-phone, sd-device-screen
 
 This example uses only HTML and CSS.
 
 ```html
-<div class="sd-device sd-device-phone" data-orientation="landscape" style="max-width: 32rem; margin-inline: auto">
+<div class="sd-device sd-device-phone" style="--sd-device-ratio: 375 / 812; max-width: 25rem; margin-inline: auto">
   <div class="sd-device-screen">
-    <div style="display: grid; min-height: 100%; place-items: center; padding: 1rem">
-      <label class="sd-check">
-        <input type="checkbox" role="switch" checked="">
-        <span class="sd-check-text">Route alerts<span class="sd-check-desc">Notify me when a link goes down.</span></span>
-      </label>
-    </div>
+    <iframe src="./chat.html?update=none&amp;delivery=sent" title="Garden Club chat in the plans channel" loading="lazy"></iframe>
   </div>
 </div>
 ```
 
-## Presenting / Tablet screenshot
+## Presenting / Tablet in landscape
 
-Set --sd-device-ratio to the width and height of the capture. The frame adds the bezel outside the image.
+data-orientation="landscape" moves the camera to the left. Set --sd-device-ratio to the width and height of the capture.
 
 Classes: sd-device, sd-device-screen, sd-device-tablet
 
 This example uses only HTML and CSS.
 
 ```html
-<div class="sd-device sd-device-tablet" style="--sd-device-ratio: 834 / 1194; max-width: 26rem; margin-inline: auto">
+<div class="sd-device sd-device-tablet" data-orientation="landscape" style="--sd-device-ratio: 1194 / 834">
   <div class="sd-device-screen">
-    <img src="./device-img/charts-tablet.webp" alt="Tablet dashboard showing CPU usage and memory against their limits">
+    <img src="./device-img/chat-tablet-wide.webp" alt="Garden Club conversation and list of channels on a landscape tablet">
   </div>
 </div>
 ```
 
 ## Presenting / Laptop recording
 
-The silent recording follows the globe as the destination changes from Tokyo to New York and Singapore. Try the route on the map.
+In this silent recording, Dana offers to bring compost on Saturday. Rosa and Mara reply in Chat.
 
 Classes: sd-device, sd-device-laptop, sd-device-screen
 
@@ -7136,9 +7131,9 @@ This example uses only HTML and CSS.
 <div class="sd-device sd-device-laptop">
   <div class="sd-device-screen">
     
-      <video controls="" playsinline="" muted="" preload="none" poster="./device-img/atlas-desktop.webp" aria-label="Network atlas route changes">
-        <source src="./device-img/route.webm" type="video/webm; codecs=&quot;vp9&quot;">
-        <source src="./device-img/route.mp4" type="video/mp4; codecs=&quot;avc1.42C01F&quot;">
+      <video controls="" playsinline="" muted="" preload="none" poster="./device-img/chat-desktop.webp" aria-label="Garden Club chat about Saturday’s planting plans">
+        <source src="./device-img/chat.webm" type="video/webm; codecs=&quot;vp9&quot;">
+        <source src="./device-img/chat.mp4" type="video/mp4; codecs=&quot;avc1.42C01F&quot;">
       </video>
     
   </div>
@@ -7147,7 +7142,7 @@ This example uses only HTML and CSS.
 
 ## Presenting / Browser window
 
-The address is display text. For a live page, put an iframe with a descriptive title inside the screen.
+The address is display text. Here the browser holds a desktop screenshot of the same chat as the phone.
 
 Classes: sd-device, sd-device-bar, sd-device-browser, sd-device-screen
 
@@ -7155,9 +7150,9 @@ This example uses only HTML and CSS.
 
 ```html
 <div class="sd-device sd-device-browser">
-  <div class="sd-device-bar" aria-hidden="true"><span>status.example/metrics</span></div>
+  <div class="sd-device-bar" aria-hidden="true"><span>chat.example/plans</span></div>
   <div class="sd-device-screen">
-    <img src="./device-img/charts-desktop.webp" alt="Desktop dashboard with the resource usage of each container">
+    <img src="./device-img/chat-desktop.webp" alt="Garden Club’s plans channel with a poll about weekend planting">
   </div>
 </div>
 ```

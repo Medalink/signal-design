@@ -3694,7 +3694,7 @@
   {
    "id": "devices-spread",
    "section": "Presenting",
-   "title": "One app at three widths",
+   "title": "Chat at three widths",
    "classes": [
     "sd-device",
     "sd-device-bar",
@@ -3705,40 +3705,37 @@
     "sd-device-tablet"
    ],
    "attributes": [],
-   "usage": "Put a browser or laptop behind a phone, a tablet or both. Each screen holds its own capture of the Network atlas.",
+   "usage": "Pair a browser or laptop with a phone, a tablet or both. Each screen shows the same Chat channel at its own width.",
    "js": "This example uses only HTML and CSS.",
-   "html": "<div class=\"sd-device-spread\">\n  <div class=\"sd-device sd-device-browser\">\n    <div class=\"sd-device-bar\" aria-hidden=\"true\"><span>atlas.example</span></div>\n    <div class=\"sd-device-screen\">\n      <img src=\"./device-img/atlas-desktop.webp\" alt=\"Network atlas with the route from London to Tokyo and its latency\">\n    </div>\n  </div>\n  <div class=\"sd-device sd-device-tablet\" style=\"--sd-device-ratio: 834 / 1194\">\n    <div class=\"sd-device-screen\">\n      <img src=\"./device-img/atlas-tablet.webp\" alt=\"Tablet view of the globe with route details below\">\n    </div>\n  </div>\n  <div class=\"sd-device sd-device-phone\" style=\"--sd-device-ratio: 375 / 812\">\n    <div class=\"sd-device-screen\">\n      <img src=\"./device-img/atlas-phone.webp\" alt=\"Phone view with the globe above the city selectors\">\n    </div>\n  </div>\n</div>"
+   "html": "<div class=\"sd-device-spread\">\n  <div class=\"sd-device sd-device-browser\">\n    <div class=\"sd-device-bar\" aria-hidden=\"true\"><span>chat.example/plans</span></div>\n    <div class=\"sd-device-screen\">\n      <img src=\"./device-img/chat-desktop.webp\" alt=\"Garden Club’s plans channel with channels on the left and members on the right\">\n    </div>\n  </div>\n  <div class=\"sd-device sd-device-tablet\" style=\"--sd-device-ratio: 834 / 1194\">\n    <div class=\"sd-device-screen\">\n      <img src=\"./device-img/chat-tablet.webp\" alt=\"Tablet view of the planting discussion and the weekend poll\">\n    </div>\n  </div>\n  <div class=\"sd-device sd-device-phone\" style=\"--sd-device-ratio: 375 / 812\">\n    <div class=\"sd-device-screen\">\n      <img src=\"./device-img/chat-phone.webp\" alt=\"Phone view of the latest messages in the plans channel\">\n    </div>\n  </div>\n</div>"
   },
   {
    "id": "devices-phone",
    "section": "Presenting",
-   "title": "Phone in landscape",
+   "title": "Live chat on a phone",
    "classes": [
-    "sd-check",
-    "sd-check-desc",
-    "sd-check-text",
     "sd-device",
     "sd-device-phone",
     "sd-device-screen"
    ],
    "attributes": [],
-   "usage": "The switch is live. data-orientation=\"landscape\" moves the camera to the left. Use data-camera=\"off\" when the image includes its own camera.",
+   "usage": "Try sending a message in #plans. Replies stay in this demo. The iframe gives Chat its own viewport.",
    "js": "This example uses only HTML and CSS.",
-   "html": "<div class=\"sd-device sd-device-phone\" data-orientation=\"landscape\" style=\"max-width: 32rem; margin-inline: auto\">\n  <div class=\"sd-device-screen\">\n    <div style=\"display: grid; min-height: 100%; place-items: center; padding: 1rem\">\n      <label class=\"sd-check\">\n        <input type=\"checkbox\" role=\"switch\" checked=\"\">\n        <span class=\"sd-check-text\">Route alerts<span class=\"sd-check-desc\">Notify me when a link goes down.</span></span>\n      </label>\n    </div>\n  </div>\n</div>"
+   "html": "<div class=\"sd-device sd-device-phone\" style=\"--sd-device-ratio: 375 / 812; max-width: 25rem; margin-inline: auto\">\n  <div class=\"sd-device-screen\">\n    <iframe src=\"./chat.html?update=none&amp;delivery=sent\" title=\"Garden Club chat in the plans channel\" loading=\"lazy\"></iframe>\n  </div>\n</div>"
   },
   {
    "id": "devices-tablet",
    "section": "Presenting",
-   "title": "Tablet screenshot",
+   "title": "Tablet in landscape",
    "classes": [
     "sd-device",
     "sd-device-screen",
     "sd-device-tablet"
    ],
    "attributes": [],
-   "usage": "Set --sd-device-ratio to the width and height of the capture. The frame adds the bezel outside the image.",
+   "usage": "data-orientation=\"landscape\" moves the camera to the left. Set --sd-device-ratio to the width and height of the capture.",
    "js": "This example uses only HTML and CSS.",
-   "html": "<div class=\"sd-device sd-device-tablet\" style=\"--sd-device-ratio: 834 / 1194; max-width: 26rem; margin-inline: auto\">\n  <div class=\"sd-device-screen\">\n    <img src=\"./device-img/charts-tablet.webp\" alt=\"Tablet dashboard showing CPU usage and memory against their limits\">\n  </div>\n</div>"
+   "html": "<div class=\"sd-device sd-device-tablet\" data-orientation=\"landscape\" style=\"--sd-device-ratio: 1194 / 834\">\n  <div class=\"sd-device-screen\">\n    <img src=\"./device-img/chat-tablet-wide.webp\" alt=\"Garden Club conversation and list of channels on a landscape tablet\">\n  </div>\n</div>"
   },
   {
    "id": "devices-laptop",
@@ -3750,9 +3747,9 @@
     "sd-device-screen"
    ],
    "attributes": [],
-   "usage": "The silent recording follows the globe as the destination changes from Tokyo to New York and Singapore. Try the route on the map.",
+   "usage": "In this silent recording, Dana offers to bring compost on Saturday. Rosa and Mara reply in Chat.",
    "js": "This example uses only HTML and CSS.",
-   "html": "<div class=\"sd-device sd-device-laptop\">\n  <div class=\"sd-device-screen\">\n    \n      <video controls=\"\" playsinline=\"\" muted=\"\" preload=\"none\" poster=\"./device-img/atlas-desktop.webp\" aria-label=\"Network atlas route changes\">\n        <source src=\"./device-img/route.webm\" type=\"video/webm; codecs=&quot;vp9&quot;\">\n        <source src=\"./device-img/route.mp4\" type=\"video/mp4; codecs=&quot;avc1.42C01F&quot;\">\n      </video>\n    \n  </div>\n</div>"
+   "html": "<div class=\"sd-device sd-device-laptop\">\n  <div class=\"sd-device-screen\">\n    \n      <video controls=\"\" playsinline=\"\" muted=\"\" preload=\"none\" poster=\"./device-img/chat-desktop.webp\" aria-label=\"Garden Club chat about Saturday’s planting plans\">\n        <source src=\"./device-img/chat.webm\" type=\"video/webm; codecs=&quot;vp9&quot;\">\n        <source src=\"./device-img/chat.mp4\" type=\"video/mp4; codecs=&quot;avc1.42C01F&quot;\">\n      </video>\n    \n  </div>\n</div>"
   },
   {
    "id": "devices-browser",
@@ -3765,9 +3762,9 @@
     "sd-device-screen"
    ],
    "attributes": [],
-   "usage": "The address is display text. For a live page, put an iframe with a descriptive title inside the screen.",
+   "usage": "The address is display text. Here the browser holds a desktop screenshot of the same chat as the phone.",
    "js": "This example uses only HTML and CSS.",
-   "html": "<div class=\"sd-device sd-device-browser\">\n  <div class=\"sd-device-bar\" aria-hidden=\"true\"><span>status.example/metrics</span></div>\n  <div class=\"sd-device-screen\">\n    <img src=\"./device-img/charts-desktop.webp\" alt=\"Desktop dashboard with the resource usage of each container\">\n  </div>\n</div>"
+   "html": "<div class=\"sd-device sd-device-browser\">\n  <div class=\"sd-device-bar\" aria-hidden=\"true\"><span>chat.example/plans</span></div>\n  <div class=\"sd-device-screen\">\n    <img src=\"./device-img/chat-desktop.webp\" alt=\"Garden Club’s plans channel with a poll about weekend planting\">\n  </div>\n</div>"
   },
   {
    "id": "deck-slides",
