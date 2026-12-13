@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.79 (2026-12-13)
+
+### Fixed
+- Ghosts and mascots now return to the same resting face after a blink, even when you switch characters or moods.
+
 ## 1.5.78 (2026-12-13)
 
 ### Fixed
