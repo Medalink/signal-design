@@ -30,7 +30,8 @@ function tauriWindow() {
 async function syncMaximized(bar) {
   const win = tauriWindow();
   if (!win) return;
-  const max = await win.isMaximized();
+  const max = await win.isMaximized().catch(() => undefined);
+  if (max === undefined) return;
   bar.toggleAttribute("data-maximized", max);
   bar.querySelector('[data-sd-window="maximize"]')?.setAttribute("aria-label", getLabel(max ? "window.restore" : "window.maximize"));
 }
@@ -57,12 +58,16 @@ export function onWindowDblClick(event) {
   if (bar && !event.target.closest("button, a, input, [data-sd-window]")) windowAction("maximize", bar);
 }
 
+function onWindowResize() {
+  for (const bar of document.querySelectorAll(".sd-titlebar")) syncMaximized(bar);
+}
+
 export function initWindow(root = document) {
-  for (const bar of root.querySelectorAll(".sd-titlebar")) {
+  const bars = root.querySelectorAll(".sd-titlebar");
+  if (!bars.length) return;
+  for (const bar of bars) {
     if (!bar.dataset.platform) bar.dataset.platform = platform();
     syncMaximized(bar);
   }
-  window.__TAURI__?.event?.listen?.("tauri://resize", () => {
-    for (const bar of document.querySelectorAll(".sd-titlebar")) syncMaximized(bar);
-  });
+  if (window.__TAURI__) window.addEventListener("resize", onWindowResize);
 }
