@@ -35,7 +35,8 @@ function silhouette(seed, style, form) {
   const w = 12.5 + unit8(seed, BODY_AT.w) * 6.5;
   const headRatio = 0.85 + unit8(seed, BODY_AT.headRatio) * 0.35;
   const bottom = 48 + unit8(seed, BODY_AT.bottom) * 6;
-  const lobes = LOBES.min + (style.hem ? style.hem - 1 : Math.floor(unit16(seed, SEED_AT.lobes) * LOBES.count));
+  const defaultLobes = LOBES.min + Math.floor(unit16(seed, SEED_AT.lobes) * LOBES.count);
+  const lobes = style.hem ? LOBES.min + style.hem - 1 : defaultLobes;
   const lean = (unit8(seed, BODY_AT.lean) - 0.5) * 7;
   const arms = style.arms ? style.arms === 2 : hasArms(seed);
   const armAmp = 3.5 + unit8(seed, BODY_AT.armAmp) * 3;
@@ -50,6 +51,7 @@ function silhouette(seed, style, form) {
     lean,
     belly,
     lobes,
+    customHem: lobes !== defaultLobes,
     arm: arms ? armAmp : 0,
     amplitude: 3.3 + unit8(seed, BODY_AT.amp) * 2.1,
   };

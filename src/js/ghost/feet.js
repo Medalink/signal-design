@@ -50,11 +50,21 @@ export function ghostContour(body, feet, phase) {
   return contour;
 }
 function footKnots(body, feet, phase) {
-  const { footWidth: w = body.w, bottom, lean, lobes, amplitude } = body;
+  const { footWidth: w = body.w, footArc, bottom, lean, lobes, amplitude } = body;
   const contour = [];
   const depth = feet.depth / 100;
   const add = (u, offset, dx, dy = 0) => {
     const [x, y] = phase === undefined ? [0, 0] : sway(feet, phase, u);
+    if (footArc) {
+      const { radius } = footArc;
+      const along = u * w + x * (1 - u * u);
+      const rise = Math.sqrt(radius ** 2 - along ** 2);
+      const natural = feet.shape === FEET.waves && !body.customHem;
+      const relief = natural ? 0.035 + Math.max(0, depth - 1) : 0.6;
+      const baseline = bottom - radius + rise;
+      contour.push([footArc.x + along, baseline + offset * relief + y * 0.6, dx, dy * relief - dx * along / rise]);
+      return;
+    }
     contour.push([32 + lean + u * w + x, bottom + offset + y, dx, dy]);
   };
   if (feet.shape === FEET.two) {

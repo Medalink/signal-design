@@ -3,7 +3,8 @@ export function headpiece(traits, c, size) {
   const { accessory } = traits.style;
   if (!accessory) return "";
   const { w, top, cy, form } = traits.silhouette;
-  const { center = [32, top], side = [32 + w * .64, top + (cy - top) * .24], band = w, ears } = form?.head ?? {};
+  const cx = form?.portrait?.cx ?? 32;
+  const { center = [cx, top], side = [cx + w * .64, top + (cy - top) * .24], band = w, ears } = form?.head ?? {};
   const stroke = size === "small" ? 2.3 : 1.6;
   const solid = (d) => `<path d="${d}" fill="${c.line}"/>`;
   const edge = (d) => `<path d="${d}" fill="none" stroke="${c.face}" stroke-width="1.2"/>`;
@@ -19,7 +20,7 @@ export function headpiece(traits, c, size) {
       return [-1, 1]
         .map((sign, index) =>
           place(
-            ...(ears?.[index] ?? [32 + sign * w * 0.62, top + (cy - top) * 0.24]),
+            ...(ears?.[index] ?? [cx + sign * w * 0.62, top + (cy - top) * 0.24]),
             sign * 28,
             solid("M-5 0 Q-2-8 0-9 Q2-8 5 0Z") + edge("M-1.7-2.4 L0-5.8 1.7-2.4"),
           ),
@@ -38,7 +39,7 @@ export function headpiece(traits, c, size) {
       const r = round1(band + 2.8);
       const y = round1(cy - top + 1.4);
       return place(
-        32,
+        cx,
         top,
         0,
         `<path d="M-${r} ${y} V${y - 2} C-${r}-${round1(y * 0.36)} ${r}-${round1(y * 0.36)} ${r} ${y - 2} V${y}"/>` +

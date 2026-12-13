@@ -97,6 +97,7 @@ export function moodContext(traits, theme, size, presence, hue, tone, mood) {
   const ink = theme === "ink";
   const d = {
     traits,
+    portrait: g.form?.portrait,
     theme,
     size,
     presence,
@@ -289,7 +290,8 @@ function particles(fx, d, rand) {
       }
       break;
     case "tear": {
-      const x = d.ex[1] + 1.5;
+      const eye = d.ex[1] + 1.5;
+      const x = d.portrait ? d.portrait.point([eye, d.ey])[0] : eye;
       add(
         `<path d="M 0 -1.6 Q 1.3 0.4 0 1.4 Q -1.3 0.4 0 -1.6 Z" fill="${d.line}"/>`,
         [frame(0, 0, { dx: x, dy: d.ey + 2 }), frame(0.2, 1, { dx: x, dy: d.ey + 3 }), frame(1, 0, { dx: x, dy: d.ey + 14 })],

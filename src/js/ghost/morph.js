@@ -83,10 +83,11 @@ function strokeOutline(path) {
   const cap = (t) => Array.from({ length: 5 }, (_, i) => edge(t, (0.5 - t + (i + 1) / 6) * Math.PI));
   return smoothLoop([...side(-1), ...cap(1), ...side(1).reverse(), ...cap(0)]);
 }
-export function morphFeature(from, target, fill, layer, duration) {
+export function morphFeature(from, target, fill, layer, duration, project) {
   const count = 40;
-  const start =
+  const points =
     from instanceof SVGPathElement && from.getAttribute("fill") === "none" ? pathPoints(strokeOutline(from), count) : samples(from, count);
+  const start = project ? points.map(project) : points;
   const rest = smoothLoop(start);
   const end = smoothLoop(match(start, pathPoints(target, count)));
   const path = pathNode(rest, fill);

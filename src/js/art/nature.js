@@ -1,8 +1,29 @@
 import { both, form, light, mirror, moving, orbit, repeat, solid, stroke, wash } from "./form.js";
 
 const trunk = both(stroke("M29 48Q30 53 26 56L22 57")) + stroke("M32 50v5", .55);
-const stem = stroke("M32 40V58") + both(wash("M32 54Q21 56 19 47Q28 46 32 54Z"));
 const spark = (x, y) => solid(`M${x} ${y - 4}q.6 3.4 4 4-3.4.6-4 4-.6-3.4-4-4 3.4-.6 4-4Z`);
+
+function disk(y, radius) {
+  const step = Math.PI / 8;
+  const handle = 4 / 3 * Math.tan(step / 4);
+  const profile = Array.from({ length: 13 }, (_, i) => {
+    const angle = (i - 6) * step;
+    const x = radius * Math.sin(angle);
+    const dy = radius * Math.cos(angle);
+    return [32 + x, y - dy, dy * handle, x * handle];
+  });
+  return { profile, top: y - radius, bottom: y + radius, base: radius * Math.SQRT1_2, radius };
+}
+
+const ray = solid("M29.6 10Q31 6 31.6 2.8Q32 1.6 32.4 2.8Q33 6 34.4 10Q32 11 29.6 10Z");
+
+function sunRays({ accessory }, body) {
+  return moving("rays", repeat(12, (i) => {
+    if (i === 0 && [1, 2, 5].includes(accessory)) return "";
+    if (body.arm && (i === 4 || i === 8)) return "";
+    return `<g transform="rotate(${i * 30} 32 32)">${ray}</g>`;
+  }));
+}
 
 export const nature = {
   pine: form("pine", "Pine", {
@@ -36,18 +57,25 @@ export const nature = {
     front: stroke("M18 21 23 23 28 18 32 22 36 20M40 27l2 3M44 24l5 4 4-2M11 43l4-7") + light(27, 14, 1.25),
   }),
   sun: form("sun", "Sun", {
-    profile: mirror([[20, 44], [15, 32, 0, -9], [32, 15, 9, 0]]),
-    top: 15, cy: 26, width: 15, base: 12, bottom: 46, arm: [15, 35],
-    back: (style) => moving("rays", (style.accessory ? "" : stroke("M32 4v6")) +
-      repeat(5, (i) => `<g transform="rotate(${(i + 1) * 60} 32 32)">${stroke("M32 4v6")}</g>`) +
-      orbit(6, light(43.5, 12, 1.75))),
-    front: stroke("M21 25q2-4 6-5", .6),
+    ...disk(32, 17.5), cy: 27, width: 16, arm: [15, 35, 17],
+    head: { band: 17, side: [44.5, 19] },
+    back: sunRays,
+    front: stroke("M20 25Q23 20 29 19", .65) + light(18.5, 29, 1.2),
   }),
   moon: form("moon", "Moon", {
     id: "Puddle",
-    profile: [[20, 48], [12, 40], [10, 29], [16, 16], [26, 10], [37, 9], [39, 11], [38, 16], [40, 25], [46, 31], [55, 33], [55, 37], [46, 48]],
-    top: 9, cy: 30, width: 15, base: 13, bottom: 49, arm: [11, 37, 14], head: { side: [36, 10] },
-    front: stroke("M17 24Q20 17 28 15", .6) + moving("glint", spark(51, 14) + spark(57, 24) + light(46, 21, 1.3)),
+    profile: [
+      [14.32, 49.68, -2.32, -2.32], [8.9, 41.57, -1.26, -3.03], [7, 32, 0, -3.28],
+      [8.9, 22.43, 1.26, -3.03], [14.32, 14.32, 2.32, -2.32],
+      [25, 8, 3.7, -1.08], [34.5, 7.1, 0, 0], [30.4, 13, -1.1, 2.4], [29, 20, 0, 4.77],
+      [34.27, 32.73, 3.38, 3.38], [47, 38, 3, 0], [52, 37.3, 1.7, -.5], [56.8, 35.1, 0, 0],
+      [54, 44, -1.4, 2.5], [49.68, 49.68, -2, 2],
+    ],
+    top: 8, cy: 30, width: 14.5, base: 17.68, bottom: 57, radius: 25,
+    arm: wash("M7 35C1 31 0 43 9 41M56 38C63 34 63 43 54 44"),
+    head: { face: [21.5, .81], center: [24, 8], side: [32, 8], band: 13, ears: [[16, 13], [30, 8]] },
+    front: stroke("M13 24Q15 18 21 15M35 51q5 0 8-3", .6) + light(16, 43, 1.6) +
+      moving("glint", spark(47, 15) + spark(40, 25) + light(55, 24, 1.5)),
   }),
   cloud: form("cloud", "Cloud", {
     id: "sora",
@@ -70,15 +98,23 @@ export const nature = {
   }),
   grass: form("grass", "Grass", {
     id: "Wave",
-    profile: mirror([[16, 49], [11, 41], [5, 25], [17, 33, 0, 0], [14, 14], [25, 24, 0, 0], [32, 8, 1, 0]]),
-    top: 9, cy: 32, width: 16, base: 15, bottom: 49, arm: [12, 40],
-    front: both(stroke("M15 43l-2-6M22 27l-2-4", .65)) + stroke("M32 17v6"),
+    profile: [
+      [14, 54], [9, 43], [2, 36, 0, 0], [17, 43, 0, 0], [14, 29, -1.8, -5], [5, 16, 0, 0],
+      [17, 22], [24, 34, 0, 0], [24, 18], [20, 7, 0, 0], [29, 18], [31, 29, 0, 0],
+      [37, 13], [49, 5, 0, 0], [40, 20], [38, 32, 0, 0], [48, 21], [61, 18, 0, 0],
+      [52, 25], [46, 40, 0, 0], [54, 34], [62, 33, 0, 0], [53, 43], [50, 54],
+    ],
+    top: 9, cy: 39, width: 15, base: 18, bottom: 57, radius: 55, arm: [11, 45, 13],
+    head: { face: [32, .89], center: [34, 15], side: [49, 21], ears: [[23, 17], [44, 18]], band: 17 },
+    front: stroke("M19 55Q18 49 14 46M26 54Q24 51 23 46M43 55Q43 49 49 43M35 30Q35 23 38 17", .65),
   }),
   flower: form("flower", "Flower", {
-    profile: mirror([[22, 39], [18, 29, 0, -8], [32, 15, 8, 0]]),
-    top: 15, cy: 23, width: 14, base: 10, bottom: 41, arm: [18, 33, 21], head: { center: [32, 6], side: [49, 13] },
-    back: stem + moving("petals", `<g transform="translate(0 -3)">${orbit(6, wash("M24 18C17 3 47 3 40 18"))}</g>`),
-    front: light(32, 19, 1.4),
+    ...disk(26, 11.7), cy: 22, width: 14, arm: [20.5, 28, 23],
+    head: { face: [32, .78], center: [32, 4], side: [48, 11], band: 12 },
+    back: stroke("M32 50Q33 55 31 62") +
+      wash("M32 59Q20 61 15 51Q27 50 32 59ZM32 56Q37 48 50 49Q43 58 32 56Z") +
+      moving("petals", `<g transform="translate(0 -6)">${orbit(8, wash("M27.6 21C23 12 27 7 32 7S41 12 36.4 21") + stroke("M32 20v-4", .48))}</g>`),
+    front: light(32, 18, 1.05),
   }),
   mushroom: form("mushroom", "Mushroom", {
     profile: mirror([[18, 48], [18, 33, 1, -3], [9, 32], [7, 26], [12, 17], [20, 11], [32, 8, 5, 0]]),
@@ -100,9 +136,17 @@ export const nature = {
   }),
   waves: form("waves", "Waves", {
     id: "Rain",
-    profile: [[13, 49], [6, 45], [7, 41], [15, 35], [20, 21], [31, 12], [44, 12], [55, 22], [48, 20], [44, 25], [48, 33], [59, 39], [55, 47], [50, 49]],
-    top: 11, cy: 29, width: 15, base: 18, bottom: 49, arm: [14, 38],
-    front: stroke("M22 25Q26 17 35 17M48 40q5 1 9-1", .75) + moving("rain", light(52, 28, 2) + light(58, 32, 1.25)),
+    profile: [
+      [9, 49], [2, 45, 0, 0], [14, 35, 3.4, -5.2], [23, 20], [31, 13], [37, 12],
+      [44, 9.5], [49, 11], [55, 13], [57, 17], [61, 22], [59, 29, -.5, 0],
+      [55, 25], [48, 23], [41, 31, 0, 4.5], [49, 39], [62, 36, 0, 0], [57, 46], [55, 49],
+    ],
+    top: 10, cy: 32.5, width: 14.5, base: 23, bottom: 49,
+    arm: wash("M11 38.5C6 34 -1 41 4.5 44M60 40C67 38 66 48 57 46"),
+    head: { face: [28.5, .87], center: [40, 11], side: [53, 13], band: 15, ears: [[29, 15], [51, 14]] },
+    front: stroke("M16 32Q21 28 23 24Q25 21 30 21Q33 17 38 19Q43 14 49 18Q55 17 59 25") +
+      stroke("M7 45Q13 45 17 41M40 45Q45 42 50 43Q54 44 58 42", .7) +
+      moving("rain", light(51, 31, 1.8) + light(56, 34, 1.1) + light(15, 21, 1.6) + light(21, 13, 1.2)),
   }),
   signpost: form("signpost", "Signpost", {
     profile: [[12, 40], [10, 17, 0, -2], [13, 14], [44, 14, 4, 0], [58, 27, 0, 2], [46, 41]],

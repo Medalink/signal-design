@@ -53,7 +53,7 @@ export function drawReaction(reaction, ctx, face, fx, tint, ms) {
     features.forEach((goal, i) => {
       const from = eyes[i];
       if (!from) return;
-      const path = morphFeature(from, goal, ctx.face, fx, ms);
+      const path = morphFeature(from, goal, ctx.face, fx, ms, ctx.portrait?.point);
       path.animate({ opacity: [0, 0, 1, 1, 0], offset: [0, 0.058, 0.12, 0.91, 1] }, { duration: ms, fill: "both" });
       if (reaction === "😍" && i < 2) {
         path.animate({ fill: [ctx.face, pink, pink, ctx.face], offset: [0.06, 0.24, 0.73, 1] }, { duration: ms });

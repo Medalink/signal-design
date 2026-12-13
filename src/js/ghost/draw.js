@@ -178,7 +178,7 @@ export function feetPreview(body, feet, color, animate) {
       : "";
   const path = smoothLoop(ghostContour(body, feet));
   const art = `<path d="${path}" stroke="${color}" fill="${color}" fill-opacity=".2" stroke-width="1.5" stroke-linejoin="round">${wave}</path>`;
-  return previewUri(7, round1(body.bottom - 12), 50, 23, art);
+  return previewUri((body.footArc?.x ?? 32) - 25, round1(body.bottom - 12), 50, 23, art);
 }
 function previewUri(x, y, w, h, art) {
   return svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}">${art}</svg>`);
@@ -223,13 +223,15 @@ export function ghostSvg(traits, opts) {
   const live = opts.live === true;
   const outline = g.robot?.outline ?? smoothLoop(g.pts);
   const face = opts.overlay?.face ?? idleFace(g, traits, c, opts.size);
-  const marks = cheeks(traits, c);
-  const faceLayer = live ? `<g class="g-look">${marks}<g class="g-face">${face}</g></g>` : marks + face;
   const width = { small: 1.8, medium: 2, large: 1.5 }[opts.size];
+  const trim = g.form?.draw(g.body, c, width, traits.style);
+  const marks = cheeks(traits, c) + (trim?.marks ?? "");
+  let faceLayer = live ? `<g class="g-look">${marks}<g class="g-face">${face}</g></g>` : marks + face;
+  const portrait = g.form?.portrait;
+  if (portrait) faceLayer = `<g transform="${portrait.transform}">${faceLayer}</g>`;
   const skin = opts.overlay?.skin;
   const art = headpiece(traits, c, opts.size);
   const accessory = live && art ? `<g class="g-accessory">${art}</g>` : art;
-  const trim = g.form?.draw(g.body, c, width, traits.style);
   const shine = opts.size === "large" && !g.robot && !trim ? sheen(traits, c) : "";
   const layer = (part) => part && live ? `<g class="g-trim">${part}</g>` : part ?? "";
   const details = g.robot ? robotParts(g.robot, c.line, width) : (live && shine ? `<g class="g-sheen">${shine}</g>` : shine) + accessory;
