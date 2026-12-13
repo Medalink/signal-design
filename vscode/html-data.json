@@ -191,7 +191,7 @@
   },
   {
    "name": "data-sd-mascot",
-   "description": "Draws IRIS, the eagle, squirrel or elephant, or a character registered with defineMascot(). Change data-mood to set its expression or aria-busy to show work."
+   "description": "Draws a character from ART_SETS.mascots, including Ghost, or a character registered with defineMascot(). Change data-mood to set its expression or aria-busy to show work."
   },
   {
    "name": "data-sd-mascot-press",
