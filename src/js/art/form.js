@@ -53,3 +53,26 @@ export function form(name, label, {
     },
   };
 }
+
+export function customForm(name, source) {
+  if (typeof name !== "string" || !/^[a-z][a-z0-9-]*$/.test(name)) {
+    throw new TypeError("Use a lowercase art name starting with a letter, with optional digits or hyphens");
+  }
+  const { label, profile, top, cy, width = 16, bottom = 49, base = width, front = "", back = "" } = source;
+  const validPoint = (p) => Array.isArray(p) && (p.length === 2 || p.length === 4) && Array.from(p).every(Number.isFinite);
+  if (!label.trim() || profile.length < 3 || !Array.from(profile).every(validPoint)) {
+    throw new TypeError("Give the subject a label and at least three profile points [x, y] or [x, y, dx, dy]");
+  }
+  if (![top, cy, width, bottom, base].every(Number.isFinite) || !(0 <= top && top < cy && cy < bottom && bottom <= 64 &&
+      width > 0 && width <= 32 && base > 0 && base <= 32)) {
+    throw new RangeError("Place top, cy and bottom in order within 0–64 and use half widths above 0 and up to 32");
+  }
+  for (const path of [front, back]) {
+    if (typeof path !== "string" || /[^MmZzLlHhVvCcSsQqTtAaEe0-9.,+\s-]/.test(path)) {
+      throw new TypeError("Use SVG path data for front and back");
+    }
+  }
+  const definition = { label, profile: profile.map((p) => [...p]), top, cy, width, bottom, base, front, back };
+  const drawing = form(name, label, { ...definition, front: front && stroke(front), back: back && stroke(back) });
+  return { ...drawing, definition };
+}

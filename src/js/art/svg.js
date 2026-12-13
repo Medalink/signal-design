@@ -1,5 +1,5 @@
 import { cheeks, headpiece, sheen } from "./details.js";
-import { footFrames, ghostContour, smoothLoop } from "./feet.js";
+import { footFrames, bodyContour, smoothLoop } from "./feet.js";
 import { round1 } from "./traits.js";
 export const svgDataUri = (svg) =>
   `data:image/svg+xml;charset=utf-8,${svg.replaceAll('"', "'").replace(/[%#<>]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`;
@@ -176,7 +176,7 @@ export function feetPreview(body, feet, color, animate) {
     animate && feet.sway
       ? `<animate attributeName="d" values="${footFrames(body, feet)}" dur="${feet.cycleMs}ms" repeatCount="indefinite"/>`
       : "";
-  const path = smoothLoop(ghostContour(body, feet));
+  const path = smoothLoop(bodyContour(body, feet));
   const art = `<path d="${path}" stroke="${color}" fill="${color}" fill-opacity=".2" stroke-width="1.5" stroke-linejoin="round">${wave}</path>`;
   return previewUri((body.footArc?.x ?? 32) - 25, round1(body.bottom - 12), 50, 23, art);
 }
@@ -210,11 +210,11 @@ function robotParts(robot, line, width) {
   return ears.join("") + antennas.join("");
 }
 let liveClips = 0;
-const GHOST_BOX = 64;
+const ART_BOX = 64;
 const FX_SPILL_SIDE = 6;
 const FX_SPILL_TOP = 10;
-const LIVE_CLIP_RECT = `x="${-FX_SPILL_SIDE}" y="${-FX_SPILL_TOP}" width="${GHOST_BOX + 2 * FX_SPILL_SIDE}" height="${GHOST_BOX + FX_SPILL_TOP}"`;
-export function ghostSvg(traits, opts) {
+const LIVE_CLIP_RECT = `x="${-FX_SPILL_SIDE}" y="${-FX_SPILL_TOP}" width="${ART_BOX + 2 * FX_SPILL_SIDE}" height="${ART_BOX + FX_SPILL_TOP}"`;
+export function renderSvg(traits, opts) {
   const hue = opts.hue ?? traits.hue;
   const presence = opts.presence ?? "awake";
   const offline = presence === "offline";
@@ -249,6 +249,6 @@ export function ghostSvg(traits, opts) {
   if (!live) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${body}</svg>`;
   }
-  const clip = `ghost-clip-${(liveClips += 1)}`;
+  const clip = `art-clip-${(liveClips += 1)}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" overflow="visible"><defs><clipPath id="${clip}"><rect ${LIVE_CLIP_RECT}/></clipPath></defs><g clip-path="url(#${clip})"><g class="g-play"><g class="g-breathe"><g class="g-body" data-cy="${round1(bodyCentreY(g, scale))}">${body}</g></g></g></g></svg>`;
 }

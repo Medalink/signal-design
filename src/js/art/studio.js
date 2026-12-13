@@ -1,8 +1,8 @@
 import { button, editorControls, element, group } from "./editor-controls.js";
 import { editorLabels } from "./editor-labels.js";
 import { compactTint, editorLook, shuffleLook } from "./editor-tint.js";
-import { ghostDefaults } from "./images.js";
-import { clearGhost, mountGhost, reducedMotion, themeOf, unwatchGhost, watchGhost } from "./mount.js";
+import { styleDefaults } from "./images.js";
+import { clearArt, mountPlayer, reducedMotion, themeOf, unwatchArt, watchArt } from "./mount.js";
 import { allowedMotion, readTint, sameTint } from "./style.js";
 
 const reactions = [
@@ -10,10 +10,9 @@ const reactions = [
   ["🔥", "fire"], ["⭐", "star"], ["💀", "skull"], ["😡", "angry"], ["👍", "thumb"], ["🎉", "celebrate"],
 ];
 
-export function mountGhostEditor(el, id, options = {}) {
-  let defaults = ghostDefaults(id);
-  clearGhost(el);
-  const originalId = options.resetId ?? id;
+export function mountStudio(el, id, options = {}) {
+  let defaults = styleDefaults(id);
+  clearArt(el);
   let baselineId = id;
   const normalize = (tint, base = defaults) => compactTint(base, editorLook(base, readTint(tint)));
   let baseline = normalize(options.tint);
@@ -30,12 +29,12 @@ export function mountGhostEditor(el, id, options = {}) {
   let drawing;
   let controls;
   const dirty = () => id !== baselineId || !sameTint(draft, baseline);
-  const root = element("div", "sd-ghost-editor");
-  const fieldset = element("fieldset", "sd-ghost-studio");
+  const root = element("div", "sd-art-appearance");
+  const fieldset = element("fieldset", "sd-art-studio");
   const preview = element("span");
   preview.setAttribute("aria-hidden", "true");
-  const greet = button("sd-ghost-greet", preview, () => player.setMood("greet"));
-  const emojis = group("sd-ghost-reactions", labels.reactions);
+  const greet = button("sd-art-greet", preview, () => player.setMood("greet"));
+  const emojis = group("sd-art-reactions", labels.reactions);
   const size = button("sd-btn sd-btn-ghost sd-btn-sm", "", () => {
     view.small = !view.small;
     sync();
@@ -44,18 +43,18 @@ export function mountGhostEditor(el, id, options = {}) {
     view.paused = !view.paused;
     sync();
   });
-  const limited = element("span", "sd-ghost-value");
-  const tools = element("div", "sd-ghost-tools", emojis, element("div", "sd-ghost-buttons", size, pause), limited);
-  const stage = element("div", "sd-ghost-stage", greet, tools);
+  const limited = element("span", "sd-art-value");
+  const tools = element("div", "sd-art-tools", emojis, element("div", "sd-art-buttons", size, pause), limited);
+  const stage = element("div", "sd-art-stage", greet, tools);
   const shuffle = button("sd-btn sd-btn-sm", "", () => change(shuffleLook(look)));
-  const reset = button("sd-btn sd-btn-ghost sd-btn-sm", "", () => edit(null, originalId));
+  const reset = button("sd-btn sd-btn-ghost sd-btn-sm", "", () => edit(null));
   const undo = button("sd-btn sd-btn-ghost sd-btn-sm", "", () => edit(baseline, baselineId));
   const submit = button("sd-btn sd-btn-primary sd-btn-sm", "", save);
-  const status = element("span", "sd-ghost-value");
+  const status = element("span", "sd-art-value");
   status.setAttribute("role", "status");
-  const alert = element("div", "sd-ghost-error");
+  const alert = element("div", "sd-art-error");
   alert.setAttribute("role", "alert");
-  const actions = element("div", "sd-ghost-actions", shuffle, reset, status, undo, submit);
+  const actions = element("div", "sd-art-actions", shuffle, reset, status, undo, submit);
   fieldset.append(stage);
   root.append(fieldset, actions, alert);
   el.replaceChildren(root);
@@ -65,7 +64,7 @@ export function mountGhostEditor(el, id, options = {}) {
     greet.setAttribute("aria-label", labels.preview);
     emojis.setAttribute("aria-label", labels.reactions);
     emojis.replaceChildren(...reactions.map(([emoji, key]) => {
-      const choice = button("sd-btn sd-btn-ghost sd-ghost-reaction", emoji, () => {
+      const choice = button("sd-btn sd-btn-ghost sd-art-reaction", emoji, () => {
         if (key === "greet") player.setMood("greet");
         else player.react(emoji);
       });
@@ -92,7 +91,7 @@ export function mountGhostEditor(el, id, options = {}) {
     const still = motion === "still";
     if (!drawing || drawing.look !== look || drawing.theme !== theme || drawing.small !== small || drawing.tier !== tier) {
       preview.className = small ? "sd-avatar sd-avatar-md" : "sd-avatar sd-avatar-xl";
-      player = mountGhost(preview, id, {
+      player = mountPlayer(preview, id, {
         tint: draft, theme, motion: tier, paused: quiet, follow: !small, size: small ? "medium" : "large", form: options.form,
       });
       drawing = { look, theme, small, tier };
@@ -113,7 +112,7 @@ export function mountGhostEditor(el, id, options = {}) {
   function actionsState() {
     fieldset.disabled = saving;
     shuffle.disabled = saving;
-    reset.disabled = saving || (id === originalId && !draft);
+    reset.disabled = saving || !draft;
     undo.disabled = saving || !dirty();
     submit.hidden = !options.onSave;
     submit.disabled = saving || !dirty();
@@ -132,7 +131,7 @@ export function mountGhostEditor(el, id, options = {}) {
   function edit(tint, nextId = id) {
     if (saving || destroyed || (id === nextId && sameTint(tint, draft))) return;
     if (nextId !== id) {
-      defaults = ghostDefaults(nextId);
+      defaults = styleDefaults(nextId);
       id = nextId;
       build();
     }
@@ -167,7 +166,7 @@ export function mountGhostEditor(el, id, options = {}) {
   function update(patch) {
     if (destroyed) return;
     const next = { ...options, ...patch };
-    const received = "tint" in patch ? normalize(patch.tint, baselineId === id ? defaults : ghostDefaults(baselineId)) : baseline;
+    const received = "tint" in patch ? normalize(patch.tint, baselineId === id ? defaults : styleDefaults(baselineId)) : baseline;
     if (!sameTint(received, baseline)) {
       const follow = !dirty();
       baseline = received;
@@ -194,17 +193,17 @@ export function mountGhostEditor(el, id, options = {}) {
   function destroy() {
     if (destroyed) return;
     destroyed = true;
-    unwatchGhost(el);
+    unwatchArt(el);
     player.destroy();
     root.remove();
   }
 
   build();
-  watchGhost(el, { sync, destroy });
+  watchArt(el, { sync, destroy });
   return {
     get id() { return id; },
     setIdentity(nextId, tint = null) {
-      edit(tint && normalize(tint, nextId === id ? defaults : ghostDefaults(nextId)), nextId);
+      edit(tint && normalize(tint, nextId === id ? defaults : styleDefaults(nextId)), nextId);
     },
     get tint() { return structuredClone(draft); },
     get dirty() { return dirty(); },

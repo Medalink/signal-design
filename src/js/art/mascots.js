@@ -46,4 +46,11 @@ export const mascots = {
     front: wash("M28 36Q28 49 38 47C45 46 44 38 40 39Q35 44 36 36") +
       stroke("M29 39l2 .4M30 43l1 .2M23 18l4-1") + light(41, 40, 1.25),
   }),
+  ghost: {
+    name: "ghost",
+    label: "Ghost",
+    id: "studio",
+    shape: (body) => body,
+    draw: () => null,
+  },
 };

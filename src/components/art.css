@@ -19,7 +19,7 @@
     max-width: none;
   }
   :is(.sd-mascot, .sd-iris) > svg,
-  :is(.sd-art, .sd-mascot, .sd-iris) > .sd-ghost-frame > svg,
+  :is(.sd-art, .sd-mascot, .sd-iris) > .sd-art-frame > svg,
   :is(.sd-art, .sd-mascot, .sd-iris) > img {
     display: block;
     inline-size: 100%;
@@ -92,7 +92,7 @@
     [data-drift][aria-busy="true"] :is(.sd-art-cog, .sd-art-rays, .sd-art-petals) {
       transform-box: fill-box;
       transform-origin: center;
-      animation: sd-art-spin var(--sd-ghost-duration) linear infinite;
+      animation: sd-art-spin var(--sd-art-duration) linear infinite;
     }
     [data-drift][aria-busy="true"] .sd-art-rain {
       animation: sd-art-rain var(--sd-motion-glow-orbit) var(--ease-out) infinite;

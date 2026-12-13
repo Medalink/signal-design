@@ -77,7 +77,7 @@ function nodesOf(markup) {
   const doc = new DOMParser().parseFromString(`<svg xmlns="${SVG_NS}">${markup}</svg>`, "image/svg+xml");
   return Array.from(doc.documentElement.childNodes, (node) => document.importNode(node, true));
 }
-export function startLiveGhost(svg, opts) {
+export function startLiveArt(svg, opts) {
   const stage = part(svg, "g-play");
   const bodyEl = part(svg, "g-body");
   const face = part(svg, "g-face");

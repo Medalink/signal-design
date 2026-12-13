@@ -46,7 +46,7 @@ export default {
   ],
   notes: [
     "The catalog saves one look per subject in this browser. Your app owns storage through <code>load</code> and <code>onSave</code>.",
-    "Use Copy code for the live player or download the SVG for a still. The ID sets the starting look. Reset restores the catalog original and Revert returns to the last save.",
+    "Use Copy code for the live player or download the SVG for a still. The ID sets the starting look. Reset restores the current ID’s original appearance and Revert returns to the last save.",
     "Call <code>init()</code> once for markup. Give a player or editor its own empty host and call <code>destroy()</code> when you remove it.",
   ],
   related: ["ghosts", "ornaments", "ascii", "feedback"],

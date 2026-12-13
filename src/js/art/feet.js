@@ -23,7 +23,7 @@ export function smoothLoop(points) {
   }
   return path + "Z";
 }
-export function ghostContour(body, feet, phase) {
+export function bodyContour(body, feet, phase) {
   if (body.profile) return [...body.profile, ...footKnots(body, feet, phase)];
   const { w, cy, top, bottom, lean, belly, arm } = body;
   const side = (s, t) => 32 + s * (w + Math.sin(t * Math.PI) * belly + Math.max(0, Math.sin((t - 0.25) * Math.PI * 2.2)) * arm) + lean * t;
@@ -103,7 +103,7 @@ function footKnots(body, feet, phase) {
 }
 export function footFrames(body, feet) {
   const steps = 16;
-  const paths = Array.from({ length: steps }, (_, i) => smoothLoop(ghostContour(body, feet, (i * Math.PI * 2) / steps)));
+  const paths = Array.from({ length: steps }, (_, i) => smoothLoop(bodyContour(body, feet, (i * Math.PI * 2) / steps)));
   return [...paths, paths[0]].join(";");
 }
 function sway(feet, phase, u) {

@@ -17,10 +17,10 @@
 @import "./components/icons.css";
 @import "./components/buttons.css";
 @import "./components/indicators.css";
-@import "./components/ghost.css";
+@import "./components/art-player.css";
 @import "./components/art-editor.css";
 @import "./components/forms.css";
-@import "./components/ghost-editor.css";
+@import "./components/art-appearance.css";
 @import "./components/navigation.css";
 @import "./components/feedback.css";
 @import "./components/data.css";

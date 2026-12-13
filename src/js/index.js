@@ -69,8 +69,7 @@ export { rain, mountRain } from "./rain.js";
 export { fps } from "./fps.js";
 export { paintOrnaments, ornamentShapes, ORNAMENT_STYLES } from "./ornaments.js";
 export { ornamentArt, ORNAMENT_ART } from "./ornament-art.js";
-export { initArt, ART, ART_SETS, MASCOTS, MASCOT_MOODS, IRIS_MOODS, artDefaults, artSVG, artDataUri, mountArt, mountArtEditor,
-  artRects, defineArt, defineMascot, mascotSVG, irisSVG, setMood, setMascot, lookAt } from "./art/index.js";
+export * from "./art/index.js";
 export { setScrollbars, initScrollbars } from "./scrollbars.js";
 export { initKeyboard } from "./keyboard.js";
 export { watchStructure } from "./shell-structure.js";

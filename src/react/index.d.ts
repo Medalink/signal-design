@@ -6,7 +6,7 @@
 import type { IconName } from "../js/icons.js";
 import type { GhostEditorOptions } from "../js/ghost/editor.js";
 import type { GhostCue, GhostHandle, GhostId, GhostOptions } from "../js/ghost/index.js";
-import type { ArtEditorOptions, ArtName, ArtOptions } from "../js/art/index.js";
+import type { ArtCue, ArtEditorOptions, ArtHandle, ArtId, ArtName, ArtOptions } from "../js/art/index.js";
 import type { ArcLine, ArcState, ArcSweep, DecorOptions, PlaceAnchor, PredictDetail } from "../js/index.js";
 import type { ComponentProps, ElementType, HTMLAttributes, MouseEvent, MouseEventHandler, ReactElement, ReactNode, Ref, SyntheticEvent } from "react";
 
@@ -79,9 +79,10 @@ export function Icon(props: IconProps): ReactElement;
 
 export interface ArtProps extends Omit<ComponentProps<"span">, "children">, Omit<ArtOptions, "id"> {
   name: ArtName | (string & {});
-  artId?: GhostId | undefined;
-  playerRef?: Ref<GhostHandle> | undefined;
-  reaction?: GhostCue | null | undefined;
+  artId?: ArtId | undefined;
+  avatarSize?: AvatarSize | undefined;
+  playerRef?: Ref<ArtHandle> | undefined;
+  reaction?: ArtCue | null | undefined;
   tone?: Tone | undefined;
   muted?: boolean | undefined;
   flip?: boolean | undefined;
@@ -89,7 +90,8 @@ export interface ArtProps extends Omit<ComponentProps<"span">, "children">, Omit
   label?: string | undefined;
 }
 export function Art(props: ArtProps): ReactElement;
-export interface ArtEditorProps extends ArtEditorOptions, Omit<ComponentProps<"div">, "children" | "onChange" | "onLoad"> {}
+type EditorProps<T> = T extends { id: ArtId } ? Omit<T, "id"> & { artId: ArtId } : Omit<T, "id"> & { artId?: undefined };
+export type ArtEditorProps = EditorProps<ArtEditorOptions> & Omit<ComponentProps<"div">, "children" | "onChange" | "onLoad">;
 export function ArtEditor(props: ArtEditorProps): ReactElement;
 
 /* ---- Arc rings ---------------------------------------------------------- */

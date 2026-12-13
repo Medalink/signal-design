@@ -1,4 +1,4 @@
-import { DEFAULT_FEET, ghostContour, smoothLoop } from "./feet.js";
+import { DEFAULT_FEET, bodyContour, smoothLoop } from "./feet.js";
 const ns = "http://www.w3.org/2000/svg";
 export function pathNode(d, fill) {
   const path = document.createElementNS(ns, "path");
@@ -57,10 +57,10 @@ function tween(path, values, times, duration) {
 export function morphBody(skin, body, feet, outline, duration) {
   const count = 108;
   const start = samples(skin, count);
-  const gathered = match(start, pathPoints(smoothLoop(ghostContour({ ...body, lobes: 2, amplitude: 0 }, DEFAULT_FEET)), count));
+  const gathered = match(start, pathPoints(smoothLoop(bodyContour({ ...body, lobes: 2, amplitude: 0 }, DEFAULT_FEET)), count));
   const target = match(gathered, pathPoints(outline, count));
   const endMs = (skin.ownerSVGElement?.getCurrentTime() ?? 0) * 1000 + duration;
-  const end = feet.sway ? pathPoints(smoothLoop(ghostContour(body, feet, (endMs * Math.PI * 2) / feet.cycleMs)), count) : start;
+  const end = feet.sway ? pathPoints(smoothLoop(bodyContour(body, feet, (endMs * Math.PI * 2) / feet.cycleMs)), count) : start;
   const tuck = gathered.map(([x, y], i) => [0.72 * x + 0.28 * target[i][0], 0.72 * y + 0.28 * target[i][1]]);
   const from = smoothLoop(start);
   const to = smoothLoop(target);

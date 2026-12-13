@@ -31,6 +31,10 @@
     "./dist/signal-core.css": "./dist/signal-core.css",
     "./dist/font-*.css": "./dist/font-*.css",
     "./dist/signal.js": "./dist/signal.js",
+    "./dist/art.js": {
+      "types": "./src/js/art/index.d.ts",
+      "default": "./dist/art.js"
+    },
     "./dist/ghost.js": {
       "types": "./src/js/ghost/index.d.ts",
       "default": "./dist/ghost.js"

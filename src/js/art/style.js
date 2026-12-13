@@ -42,7 +42,7 @@ const limits = {
 
 const within = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
 
-export function ghostStyle(source) {
+export function artStyle(source) {
   if (!source) return ORIGINAL;
   const style = { ...ORIGINAL };
   for (const key of fields) {
@@ -66,13 +66,13 @@ export function readTint(json) {
   try {
     const tint = typeof json === "string" ? JSON.parse(json) : json;
     if (!within(tint?.hue, 0, 359) || !within(tint.tone, 0, 2)) return null;
-    return { hue: tint.hue, tone: tint.tone, style: tint.style ? ghostStyle(tint.style) : null };
+    return { hue: tint.hue, tone: tint.tone, style: tint.style ? artStyle(tint.style) : null };
   } catch {
     return null;
   }
 }
 
-export function resolveGhostTheme(theme, light) {
+export function resolveArtTheme(theme, light) {
   if (theme === "auto") return (light ?? globalThis.matchMedia?.("(prefers-color-scheme: light)").matches) ? "paper" : "ink";
   return theme === "paper" || theme === "light" ? "paper" : "ink";
 }

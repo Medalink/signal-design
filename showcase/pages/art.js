@@ -1,5 +1,4 @@
-import { mountArtEditor } from "../../src/js/art/index.js";
-import { readTint } from "../../src/js/ghost/style.js";
+import { mountArtEditor, parseArtTint } from "../../src/js/art/index.js";
 import { setMood, setMascot, toast, MASCOTS } from "../../src/js/index.js";
 import { mountLibrary } from "../library.js";
 
@@ -14,7 +13,7 @@ const key = (name) => "sd-art:" + name;
 function load(name) {
   try {
     const look = JSON.parse(localStorage.getItem(key(name)));
-    if (typeof look?.id === "string") return { id: look.id, tint: readTint(look.tint) };
+    if (typeof look?.id === "string") return { id: look.id, tint: parseArtTint(look.tint) };
   } catch {}
 }
 

@@ -22,7 +22,7 @@ async function exercise(engine, base) {
     const editor = page.locator("#living-art");
     const picker = editor.getByRole("combobox", { name: "Subject" });
     const id = editor.getByRole("textbox", { name: "ID", exact: true });
-    const preview = editor.locator(".sd-ghost-greet");
+    const preview = editor.locator(".sd-art-greet");
     const skin = preview.locator(".g-skin");
     const button = (name) => editor.getByRole("button", { name, exact: true });
     const press = (name) => button(name).click();
@@ -84,7 +84,6 @@ async function exercise(engine, base) {
     console.log(engine.name(), names.length, "subjects open, react and keep distinct outlines with the same ID");
 
     await go("squirrel");
-    const original = await id.inputValue();
     const identity = "Hazel / はしばみ 🌱";
     await id.fill(identity);
     assert.ok(await button("Save").isEnabled());
@@ -146,7 +145,8 @@ async function exercise(engine, base) {
     assert.equal(await subject("squirrel").locator(".g-skin").getAttribute("d"), drawn);
     assert.equal(await page.locator('#scenes [data-sd-mascot="squirrel"] .g-skin').getAttribute("d"), drawn);
     await press("Reset");
-    assert.equal(await id.inputValue(), original);
+    assert.equal(await id.inputValue(), identity, "Reset only changes this ID’s appearance");
+    assert.notEqual(await skin.getAttribute("d"), drawn);
     await press("Revert");
     assert.equal(await id.inputValue(), identity);
     assert.equal(await skin.getAttribute("d"), drawn);

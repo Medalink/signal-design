@@ -1,0 +1,40 @@
+@layer components {
+  .sd-avatar[data-art-player] {
+    background: none;
+    overflow: visible;
+  }
+
+  .sd-art-frame,
+  .sd-art-frame > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @keyframes sd-art-drift {
+    50% { translate: 0 -3.5%; }
+  }
+
+  @keyframes sd-art-doze {
+    50% { translate: 0 -2%; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-art-player]:is([data-drift], [data-paused-drift]) > :is(img, .sd-art-frame),
+    .sd-art-drift {
+      animation: sd-art-drift var(--sd-art-duration, 7s) ease-in-out var(--sd-art-delay, 0s) infinite;
+    }
+    [data-art-player]:is([data-drift="doze"], [data-paused-drift="doze"]) > :is(img, .sd-art-frame) {
+      animation-name: sd-art-doze;
+    }
+    [data-art-player][data-paused-drift] > :is(img, .sd-art-frame) {
+      animation-play-state: paused;
+    }
+    :root[data-sd-scrolling-page] [data-art-player][data-drift] > :is(img, .sd-art-frame) {
+      animation: none;
+    }
+    .sd-art-frame .g-look {
+      transition: transform var(--sd-motion-move) var(--sd-ease-move);
+    }
+  }
+}

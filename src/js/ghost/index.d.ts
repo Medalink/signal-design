@@ -74,7 +74,7 @@ export { mountGhostEditor, type GhostEditorLabels, type GhostEditorOptions, type
 export function drawingFor(px: number): GhostDrawing;
 export function resolveGhostTheme(theme?: string | null, prefersLight?: boolean): "ink" | "paper";
 export function parseGhostTint(value: unknown): GhostTint | null;
-export const ghostAvatarMark: Readonly<{ "data-ghost": "" }>;
+export const ghostAvatarMark: Readonly<{ "data-art-player": "" }>;
 export function moodForReaction(emoji: string): GhostMood;
 export function moodForText(text: string): GhostMood | null;
 
@@ -95,6 +95,6 @@ export function ghostFeetPreview(id: GhostId, options?: Preview & { animate?: bo
 export function ghostLook(id: GhostId, tint?: GhostTint | null): string;
 export function isGhostLook(look: string): boolean;
 export function ghostLookDataUri(look: string, options?: Omit<GhostImageOptions, "tint" | "robot">): string | null;
-type Drift = { "--sd-ghost-duration": string; "--sd-ghost-delay": string };
+type Drift = { "--sd-art-duration": string; "--sd-art-delay": string };
 export function ghostDrift(id: GhostId, sleepy?: boolean, style?: GhostStyle | null): Drift;
 export function ghostLookDrift(look: string, sleepy?: boolean): Drift | null;

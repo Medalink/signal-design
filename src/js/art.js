@@ -1,5 +1,5 @@
 import { artSubject, isArtMood, isLiving, MASCOTS } from "./art/catalog.js";
-import { readTint } from "./ghost/style.js";
+import { readTint } from "./art/style.js";
 import { artPose, artSVG, mascotSVG, mountArt } from "./art/draw.js";
 
 export { ART, ART_SETS, MASCOTS, MASCOT_MOODS, IRIS_MOODS, defineArt, defineMascot, artRects } from "./art/catalog.js";

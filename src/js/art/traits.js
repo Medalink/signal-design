@@ -1,17 +1,17 @@
-import { EYE_KINDS, LOBES, MOUTH_COUNT, ORIGINAL, ghostStyle, personaOf } from "./style.js";
-import { DEFAULT_FEET, ghostContour } from "./feet.js";
+import { EYE_KINDS, LOBES, MOUTH_COUNT, ORIGINAL, artStyle, personaOf } from "./style.js";
+import { DEFAULT_FEET, bodyContour } from "./feet.js";
 import { sha256Utf8 } from "./sha256.js";
-export function ghostIdText(id) {
+export function artIdText(id) {
   if (typeof id !== "string" && typeof id !== "number" && typeof id !== "bigint") {
-    throw new TypeError("Pass a string, number or bigint as the ghost ID");
+    throw new TypeError("Pass a string, number or bigint as the art ID");
   }
   return String(id);
 }
 
-export function ghostSeed(id) {
-  return sha256Utf8(ghostIdText(id));
+export function artSeed(id) {
+  return sha256Utf8(artIdText(id));
 }
-const GHOST_HUES = [7, 22, 37, 50, 65, 82, 99, 115, 130, 143, 155, 169, 187, 205, 223, 238, 251, 265, 281, 296, 310, 324, 339, 353];
+const ART_HUES = [7, 22, 37, 50, 65, 82, 99, 115, 130, 143, 155, 169, 187, 205, 223, 238, 251, 265, 281, 296, 310, 324, 339, 353];
 export const SEED_AT = { hue: 0, eye: 2, lobes: 7, mouth: 13, arms: 17 };
 export const BODY_AT = { w: 4, headRatio: 5, bottom: 6, lean: 15, amp: 16, armAmp: 18, top: 19, belly: 20 };
 const ARMS_BELOW_UNIT = 0.3;
@@ -56,7 +56,7 @@ function silhouette(seed, style, form) {
     amplitude: 3.3 + unit8(seed, BODY_AT.amp) * 2.1,
   };
   const body = form ? form.shape(natural) : natural;
-  const pts = ghostContour(body, style.feet ?? DEFAULT_FEET);
+  const pts = bodyContour(body, style.feet ?? DEFAULT_FEET);
   return { pts, body, form, cy: body.cy, top: body.top, w: body.w, bottom: body.bottom, lobes, headpiece: !!style.accessory };
 }
 const corner = (cx, cy, r, from, to) =>
@@ -101,13 +101,13 @@ function robotSilhouette(seed) {
   return { pts, cy, top, w, bottom, lobes: 0, robot: { outline, antennas, ears } };
 }
 const poly = (pts) => `M ${pts.map((p) => `${p[0]} ${p[1]}`).join(" L ")} Z`;
-export function ghostTraits(seed, robot = false, picked, form) {
-  const style = robot ? ORIGINAL : ghostStyle(picked);
+export function artTraits(seed, robot = false, picked, form) {
+  const style = robot ? ORIGINAL : artStyle(picked);
   return {
     seed,
     style,
     persona: personaOf(seed, style),
-    hue: GHOST_HUES[Math.floor(unit16(seed, SEED_AT.hue) * GHOST_HUES.length)],
+    hue: ART_HUES[Math.floor(unit16(seed, SEED_AT.hue) * ART_HUES.length)],
     silhouette: robot ? robotSilhouette(seed) : silhouette(seed, style, form),
     eye: EYE_KINDS[style.eyes - 1] ?? EYE_KINDS[Math.floor(unit16(seed, SEED_AT.eye) * EYE_KINDS.length)],
     mouth: style.mouth ? style.mouth - 1 : Math.floor(unit16(seed, SEED_AT.mouth) * MOUTH_COUNT),

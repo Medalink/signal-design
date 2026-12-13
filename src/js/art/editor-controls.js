@@ -1,5 +1,5 @@
 import { FEET } from "./feet.js";
-import { ghostDataUri, ghostFeaturePreview, ghostFeetPreview, ghostLineColour } from "./images.js";
+import { drawingUri, featureImage, feetImage, artLineColour } from "./images.js";
 import { LOBES, features, feetRanges } from "./style.js";
 
 const parts = ["face", "body", "color", "persona"];
@@ -32,10 +32,10 @@ function sampleImage(id, field, value, look, theme, animate, form) {
   if (field === "feet") style.feet = { ...look.style.feet, shape: value };
   if (field === "persona") style.energy = 0;
   const options = { theme, tint: { ...look, style }, form };
-  if (field === "feet") return ghostFeetPreview(id, { ...options, animate });
-  if (field === "persona") return ghostDataUri(id, { ...options, mood: "greet" });
-  if (field === "accessory") return ghostDataUri(id, options);
-  return ghostFeaturePreview(id, field, options);
+  if (field === "feet") return feetImage(id, { ...options, animate });
+  if (field === "persona") return drawingUri(id, { ...options, mood: "greet" });
+  if (field === "accessory") return drawingUri(id, options);
+  return featureImage(id, field, options);
 }
 
 export function editorControls(id, labels, change, view, form) {
@@ -45,8 +45,8 @@ export function editorControls(id, labels, change, view, form) {
   const updates = [];
   const formats = [];
   const tabs = group("sd-seg sd-seg-wrap", labels.title);
-  const panel = element("div", "sd-ghost-panel");
-  const root = element("div", "sd-ghost-controls", tabs, panel);
+  const panel = element("div", "sd-art-panel");
+  const root = element("div", "sd-art-controls", tabs, panel);
 
   function style(patch) {
     change({ ...look, style: { ...look.style, ...patch } }, "persona" in patch || "energy" in patch);
@@ -59,18 +59,18 @@ export function editorControls(id, labels, change, view, form) {
   function samples(field, action) {
     const names = features[field];
     const first = ["cheeks", "accessory", "feet"].includes(field) ? 0 : 1;
-    const row = group("sd-ghost-options", labels[field]);
+    const row = group("sd-art-options", labels[field]);
     row.dataset.feature = field;
-    const valueLabel = element("span", "sd-ghost-value");
-    if (field !== "persona") row.append(element("div", "sd-ghost-heading", labels[field], action ?? valueLabel));
-    const grid = element("div", "sd-ghost-samples");
+    const valueLabel = element("span", "sd-art-value");
+    if (field !== "persona") row.append(element("div", "sd-art-heading", labels[field], action ?? valueLabel));
+    const grid = element("div", "sd-art-samples");
     row.append(grid);
     const choices = names.map((key, index) => {
       const value = index + first;
       const img = element("img");
       img.alt = "";
       img.draggable = false;
-      const choice = button("sd-option sd-ghost-sample", img, () => field === "feet" ? feet({ shape: value }) : style({ [field]: value }));
+      const choice = button("sd-option sd-art-sample", img, () => field === "feet" ? feet({ shape: value }) : style({ [field]: value }));
       choice.title = labels[key];
       choice.setAttribute("aria-label", labels[key]);
       if (field === "persona" || field === "feet") choice.append(element("span", "", labels[key]));
@@ -97,16 +97,16 @@ export function editorControls(id, labels, change, view, form) {
       choices.append(choice);
       updates.push(() => choice.setAttribute("aria-pressed", String(current() === index)));
     });
-    return element("div", "sd-ghost-row", element("span", "sd-ghost-heading", label), choices);
+    return element("div", "sd-art-row", element("span", "sd-art-heading", label), choices);
   }
 
   function slider(label, min, max, step, current, format, set, options = {}) {
     const input = element("input");
-    Object.assign(input, { id: `sd-ghost-range-${++nextId}`, type: "range", min, max, step });
+    Object.assign(input, { id: `sd-art-range-${++nextId}`, type: "range", min, max, step });
     input.addEventListener("input", () => set(input.valueAsNumber));
     const name = element("label", "sd-field-label", label);
     name.htmlFor = input.id;
-    const output = element("span", "sd-ghost-value");
+    const output = element("span", "sd-art-value");
     updates.push(() => {
       const value = current();
       if (input.valueAsNumber !== value) input.valueAsNumber = value;
@@ -118,12 +118,12 @@ export function editorControls(id, labels, change, view, form) {
       output.textContent = text;
       input.setAttribute("aria-valuetext", text);
     });
-    return element("div", "sd-field", element("div", "sd-ghost-heading", name, output), input);
+    return element("div", "sd-field", element("div", "sd-art-heading", name, output), input);
   }
 
   function body() {
-    const extra = element("div", "sd-ghost-adjust");
-    extra.id = `sd-ghost-adjust-${++nextId}`;
+    const extra = element("div", "sd-art-adjust");
+    extra.id = `sd-art-adjust-${++nextId}`;
     extra.hidden = !view.adjust;
     const adjust = button("sd-btn sd-btn-ghost sd-btn-sm", labels.adjust, () => {
       extra.hidden = !extra.hidden;
@@ -133,7 +133,7 @@ export function editorControls(id, labels, change, view, form) {
     });
     adjust.setAttribute("aria-expanded", String(!extra.hidden));
     const depth = slider(labels.depth, ...feetRanges.depth, () => look.style.feet.depth, "percent", (depth) => feet({ depth }));
-    depth.id = `sd-ghost-depth-${++nextId}`;
+    depth.id = `sd-art-depth-${++nextId}`;
     extra.append(
       slider(labels.sway, ...feetRanges.sway, () => look.style.feet.sway, "percent", (sway) => feet({ sway })),
       slider(labels.cycle, ...feetRanges.cycleMs, () => look.style.feet.cycleMs, "cycleMs", (cycleMs) => feet({ cycleMs }), {
@@ -153,25 +153,25 @@ export function editorControls(id, labels, change, view, form) {
   }
 
   function color() {
-    const palette = group("sd-ghost-swatches", labels.palette);
+    const palette = group("sd-art-swatches", labels.palette);
     const setHue = (hue) => change({ ...look, hue });
     for (const hue of swatches) {
-      const swatch = button("sd-option sd-ghost-swatch", element("span"), () => setHue(hue));
+      const swatch = button("sd-option sd-art-swatch", element("span"), () => setHue(hue));
       formats.push(() => {
         swatch.title = labels.hueValue(hue);
         swatch.setAttribute("aria-label", swatch.title);
       });
       updates.push(() => {
-        swatch.style.setProperty("--who", ghostLineColour(theme, hue, look.tone));
+        swatch.style.setProperty("--who", artLineColour(theme, hue, look.tone));
         swatch.setAttribute("aria-pressed", String(look.hue === hue));
       });
       palette.append(swatch);
     }
     const sliderHue = slider(labels.hue, 0, 359, 1, () => look.hue, "hueValue", setHue, {
       update(input) {
-        const stops = Array.from({ length: 13 }, (_, i) => ghostLineColour(theme, i * 30, look.tone));
-        input.className = "sd-ghost-hue";
-        input.style.setProperty("--sd-ghost-hues", `linear-gradient(to right, ${stops.join(", ")})`);
+        const stops = Array.from({ length: 13 }, (_, i) => artLineColour(theme, i * 30, look.tone));
+        input.className = "sd-art-hue";
+        input.style.setProperty("--sd-art-hues", `linear-gradient(to right, ${stops.join(", ")})`);
       },
     });
     panel.append(palette, sliderHue,
@@ -179,7 +179,7 @@ export function editorControls(id, labels, change, view, form) {
   }
 
   function persona() {
-    const description = element("p", "sd-ghost-hint");
+    const description = element("p", "sd-art-hint");
     description.setAttribute("aria-live", "polite");
     updates.push(() => {
       const hint = labels[features.persona[look.style.persona - 1] + "Hint"];

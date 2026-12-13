@@ -30,7 +30,7 @@ async function exercise(engine) {
       await page.waitForFunction(() => [...document.querySelectorAll("#ghost-editor img")].every((img) => img.complete && img.naturalWidth));
       const clipped = await editor.evaluate((el) => {
         const bounds = el.getBoundingClientRect();
-        return [...el.querySelectorAll("button, input, a, .sd-ghost-value")].filter((control) => {
+        return [...el.querySelectorAll("button, input, a, .sd-art-value")].filter((control) => {
           const rect = control.getBoundingClientRect();
           return rect.width && (rect.left < bounds.left - 1 || rect.right > bounds.right + 1 || control.scrollWidth > control.clientWidth + 1);
         }).map((control) => control.getAttribute("aria-label") || control.textContent);
@@ -75,8 +75,8 @@ async function exercise(engine) {
     await press("Still");
     assert.equal(await button("Heart").isVisible(), false);
     await press("Lively");
-    const drift = await editor.locator("[data-drift] > .sd-ghost-frame").evaluateHandle((frame) =>
-      frame.getAnimations().find((run) => run.animationName === "sd-ghost-drift"));
+    const drift = await editor.locator("[data-drift] > .sd-art-frame").evaluateHandle((frame) =>
+      frame.getAnimations().find((run) => run.animationName === "sd-art-drift"));
     await press("Pause preview");
     assert.equal(await drift.evaluate((run) => run.playState), "paused", "Hold the ghost where it was paused");
     assert.ok(await button("Fire").isDisabled());
@@ -96,7 +96,7 @@ async function exercise(engine) {
     assert.equal(saved.tint.style.cheeks, 3);
     assert.equal(saved.tint.style.accessory, 1);
     assert.deepEqual(saved.tint.style.feet, { shape: 2, depth: 145, sway: 150, cycleMs: 1200 });
-    await press("Save ghost");
+    await press("Save");
     await editor.getByText("Saved in this browser").waitFor();
     await press("Shuffle look");
     await selected("Playful");
@@ -153,7 +153,7 @@ async function exercise(engine) {
     await press("Revert");
     assert.deepEqual(await settings(), saved);
     await press("Reset");
-    await press("Save ghost");
+    await press("Save");
     await editor.getByText("Saved in this browser").waitFor();
     await press("Next ID");
     await field.fill(id);

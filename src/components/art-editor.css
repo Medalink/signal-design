@@ -37,7 +37,7 @@
     font-size: var(--text-base);
     color: var(--sd-fg-muted);
   }
-  @container art-editor (max-width: 38rem) {
+  @container art-editor (max-width: 58rem) {
     .sd-art-fields {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -51,18 +51,32 @@
       flex: 1 1 auto;
     }
   }
+  @container art-editor (max-width: 32rem) {
+    .sd-art-exports {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sd-art-exports .sd-btn {
+      padding-inline: 0.375rem;
+    }
+  }
+  @container art-editor (max-width: 19rem) {
+    .sd-art-fields, .sd-art-exports {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   @media (min-height: 38rem) {
-    .sd-art-editor .sd-ghost-stage {
+    .sd-art-editor:has(.sd-art-fields) .sd-art-stage {
       position: sticky;
       inset-block-start: var(--sd-art-preview-top, 0px);
       z-index: 1;
     }
-    @container sd-ghost-editor (max-width: 40rem) {
-      .sd-art-editor .sd-ghost-stage {
+    @container sd-art-appearance (max-width: 40rem) {
+      .sd-art-editor:has(.sd-art-fields) .sd-art-stage {
         background: var(--sd-art-preview-fill, var(--sd-canvas));
         padding-block: var(--sd-space-item);
       }
-      .sd-art-editor .sd-ghost-controls :focus-visible {
+      .sd-art-editor:has(.sd-art-fields) .sd-art-controls :focus-visible {
         scroll-margin-block-start: calc(var(--sd-art-preview-top, 0px) + 16rem);
       }
     }

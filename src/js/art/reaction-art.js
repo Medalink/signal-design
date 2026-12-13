@@ -1,4 +1,4 @@
-import { colours } from "./draw.js";
+import { colours } from "./svg.js";
 import { morphFeature, pathNode } from "./morph.js";
 const outlines = {
   heart: "M32 18 C25 5 8 10 8 24 C8 35 22 44 30.6 51 Q32 52.1 33.4 51 C42 44 56 35 56 24 C56 10 39 5 32 18Z",

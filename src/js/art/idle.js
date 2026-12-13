@@ -20,30 +20,30 @@ const HABITS = {
   cheeky: [startle, tilt(-9), rock],
   playful: [bounce, bounce, startle],
 };
-const ghosts = new Map();
+const players = new Map();
 let timer;
 function tick() {
   timer = undefined;
-  if (ghosts.size === 0) return;
+  if (players.size === 0) return;
   if (!document.hidden) {
-    const pool = [...ghosts.values()];
-    const ghost = pool[Math.floor(Math.random() * pool.length)];
-    const el = ghost.target();
-    const habits = HABITS[ghost.persona];
+    const pool = [...players.values()];
+    const player = pool[Math.floor(Math.random() * pool.length)];
+    const el = player.target();
+    const habits = HABITS[player.persona];
     const idle = habits[Math.floor(Math.random() * habits.length)];
     if (el && el.getAnimations().every((a) => a instanceof CSSAnimation)) {
-      ghost.animation = el.animate(idle.frames, { duration: idle.ms, easing: "ease-in-out" });
+      player.animation = el.animate(idle.frames, { duration: idle.ms, easing: "ease-in-out" });
     }
   }
   timer = setTimeout(tick, 5000 + Math.random() * 4000);
 }
-export function addIdleGhost(box, ghost) {
-  ghosts.set(box, ghost);
+export function addIdleArt(box, player) {
+  players.set(box, player);
   timer ??= setTimeout(tick, 1500 + Math.random() * 3000);
   return () => {
-    ghost.animation?.cancel();
-    if (ghosts.get(box) === ghost) ghosts.delete(box);
-    if (ghosts.size === 0) {
+    player.animation?.cancel();
+    if (players.get(box) === player) players.delete(box);
+    if (players.size === 0) {
       clearTimeout(timer);
       timer = undefined;
     }

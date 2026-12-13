@@ -1,4 +1,4 @@
-import { bodyCentreY, colours, fitScale, ghostSvg, svgDataUri, idleFace, oklch } from "./draw.js";
+import { bodyCentreY, colours, fitScale, renderSvg, svgDataUri, idleFace, oklch } from "./svg.js";
 import { round1 } from "./traits.js";
 import { TEMPO } from "./style.js";
 const REACTIONS = {
@@ -89,7 +89,7 @@ const GREETINGS = {
   curious: [p(), p({ dx: -3, rot: -12 }), p({ dx: -3, rot: -12 }), p({ dx: 3, rot: 9, dy: -2 }), p()],
   cheeky: [p(), p({ dx: -2, rot: -9 }), p({ dx: 3, dy: -3, rot: 13 }), p({ rot: -6 }), p()],
 };
-export const isGhostMood = (mood) => Object.hasOwn(MOODS, mood);
+export const isExpression = (mood) => Object.hasOwn(MOODS, mood);
 export function moodContext(traits, theme, size, presence, hue, tone, mood) {
   const g = traits.silhouette;
   const h = hue ?? traits.hue;
@@ -118,7 +118,7 @@ export function moodContext(traits, theme, size, presence, hue, tone, mood) {
     rest: "",
   };
   if (presence !== "awake") d.rest = moodFace(presence, d);
-  else if (isGhostMood(mood) && traits.style.energy !== 2) d.rest = stillMoodFace(mood, d);
+  else if (isExpression(mood) && traits.style.energy !== 2) d.rest = stillMoodFace(mood, d);
   else d.rest = idleFace(g, traits, c, size, true);
   return d;
 }
@@ -437,7 +437,7 @@ export function moodImage(d, mood, motion) {
     ms: play.endMs + 100,
     frame(rest = d.rest) {
       const overlay = moodOverlay(play, d, rest, Math.round(performance.now() - start));
-      const svg = ghostSvg(traits, { theme, size, hue, tone: d.tone, overlay });
+      const svg = renderSvg(traits, { theme, size, hue, tone: d.tone, overlay });
       return svgDataUri(svg.replace("</svg>", `<!--${++playId}--></svg>`));
     },
   };

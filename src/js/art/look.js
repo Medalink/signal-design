@@ -1,6 +1,6 @@
 import { DEFAULT_FEET } from "./feet.js";
 import { EYE_KINDS, LOBES, MOUTH_COUNT, ORIGINAL } from "./style.js";
-import { BODY_AT, SEED_AT, ghostSeed, ghostTraits, hasArms } from "./traits.js";
+import { BODY_AT, SEED_AT, artSeed, artTraits, hasArms } from "./traits.js";
 const BODY_KEYS = ["w", "headRatio", "bottom", "lean", "amp", "armAmp", "top", "belly"];
 const DETAIL_KEYS = ["amp", "armAmp", "belly"];
 const LAYOUT_MOST_SIGNIFICANT_FIRST = [
@@ -34,9 +34,9 @@ const unpack = (look) => {
   return fields;
 };
 const midpoint16 = (index, count) => Math.floor(((index + 0.5) / count) * 65536);
-export function ghostLook(id, tint) {
-  const seed = ghostSeed(id);
-  const traits = ghostTraits(seed, false, tint?.style);
+export function artCode(id, tint) {
+  const seed = artSeed(id);
+  const traits = artTraits(seed, false, tint?.style);
   const { arms, accessory, cheeks, feet } = traits.style;
   const details = accessory || cheeks ? cheeks + 1 : 0;
   const fields = {
