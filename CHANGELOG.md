@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.5.81 (2026-12-13)
+
+### Changed
+- Flower, Waves, Moon, Sun, Grass and Squirrel have more natural outlines at
+  chat size and in the Art editor. The shared Whisper controls still adjust
+  their faces, movements, accessories and reactions.
+
+### Fixed
+- Tauri windows can start Signal without event-listener permission. Custom title bars follow window resizes through the WebView and keep the last known maximize state if the window cannot report it.
+
 ## 1.5.80 (2026-12-13)
 
 ### Fixed
