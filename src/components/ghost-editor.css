@@ -20,22 +20,18 @@
   }
 
   .sd-ghost-stage,
-  .sd-ghost-tools,
-  .sd-ghost-controls,
-  .sd-ghost-options,
-  .sd-ghost-panel,
-  .sd-ghost-adjust {
+  .sd-ghost-tools {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     min-width: 0;
-    gap: var(--sd-space-item);
+    justify-items: center;
   }
 
   .sd-ghost-stage {
     --preview-size: clamp(12rem, 28cqi, 15rem);
-    justify-items: center;
     align-self: start;
+    gap: var(--sd-space-item);
   }
 
   .sd-ghost-greet {
@@ -57,7 +53,6 @@
   }
 
   .sd-ghost-tools {
-    justify-items: center;
     gap: 0.375rem;
     text-align: center;
   }
@@ -71,6 +66,10 @@
     min-height: var(--sd-touch);
     padding: 0;
     font-size: 1.25rem;
+  }
+
+  .sd-ghost-reaction:disabled {
+    opacity: 0.45;
   }
 
   .sd-ghost-actions,
@@ -105,8 +104,22 @@
   }
 
   .sd-ghost-controls,
+  .sd-ghost-panel,
+  .sd-ghost-options,
+  .sd-ghost-adjust {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: var(--sd-space-item);
+  }
+
+  .sd-ghost-controls,
   .sd-ghost-panel {
     gap: clamp(1rem, 2.5cqi, var(--sd-space-block));
+  }
+
+  .sd-ghost-panel {
+    container: sd-ghost-panel / inline-size;
   }
 
   .sd-ghost-controls .sd-seg > button {
@@ -277,7 +290,7 @@
     }
   }
 
-  @container sd-ghost-editor (max-width: 26rem) {
+  @container sd-ghost-panel (max-width: 25rem) {
     .sd-ghost-options[data-feature="persona"] .sd-ghost-samples {
       display: flex;
       flex-wrap: wrap;
@@ -285,8 +298,11 @@
 
     .sd-ghost-options[data-feature="persona"] button {
       flex: 1 1 26%;
+      min-width: min(100%, 5rem);
     }
+  }
 
+  @container sd-ghost-editor (max-width: 26rem) {
     .sd-ghost-options[data-feature="feet"] img {
       height: 2.5rem;
     }

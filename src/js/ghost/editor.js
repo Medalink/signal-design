@@ -180,9 +180,11 @@ export function mountGhostEditor(el, id, options = {}) {
     }
     if (next.labels !== options.labels) {
       const words = { ...editorLabels, ...next.labels };
-      if (Object.keys(editorLabels).some((key) => labels[key] !== words[key])) {
+      const changes = Object.keys(editorLabels).filter((key) => labels[key] !== words[key]);
+      if (changes.length) {
         labels = words;
-        build();
+        if (changes.some((key) => typeof editorLabels[key] !== "function")) build();
+        else controls.reformat(labels);
       }
     }
     options = next;

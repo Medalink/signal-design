@@ -44,6 +44,7 @@ export function editorControls(id, labels, change, view, form) {
   let theme;
   let animate;
   const updates = [];
+  const formats = [];
   const tabs = group("sd-seg sd-seg-wrap", labels.title);
   const panel = element("div", "sd-ghost-panel");
   const root = element("div", "sd-ghost-controls", tabs, panel);
@@ -93,7 +94,7 @@ export function editorControls(id, labels, change, view, form) {
     const choices = group("sd-seg sd-seg-wrap", label);
     names.forEach((name, index) => {
       const choice = button("", name, () => select(index));
-      if (describe) choice.setAttribute("aria-label", describe(index));
+      if (describe) formats.push(() => choice.setAttribute("aria-label", describe(index)));
       choices.append(choice);
       updates.push(() => choice.setAttribute("aria-pressed", String(current() === index)));
     });
@@ -110,9 +111,13 @@ export function editorControls(id, labels, change, view, form) {
     updates.push(() => {
       const value = current();
       if (input.valueAsNumber !== value) input.valueAsNumber = value;
-      output.textContent = format(value);
-      input.setAttribute("aria-valuetext", output.textContent);
       options.update?.(input);
+    });
+    formats.push(() => {
+      const text = labels[format](current());
+      if (output.textContent === text) return;
+      output.textContent = text;
+      input.setAttribute("aria-valuetext", text);
     });
     return element("div", "sd-field", element("div", "sd-ghost-heading", name, output), input);
   }
@@ -128,11 +133,11 @@ export function editorControls(id, labels, change, view, form) {
       depth.hidden = extra.hidden && look.style.feet.shape === FEET.waves;
     });
     adjust.setAttribute("aria-expanded", String(!extra.hidden));
-    adjust.setAttribute("aria-controls", extra.id);
-    const depth = slider(labels.depth, ...feetRanges.depth, () => look.style.feet.depth, labels.percent, (depth) => feet({ depth }));
+    const depth = slider(labels.depth, ...feetRanges.depth, () => look.style.feet.depth, "percent", (depth) => feet({ depth }));
+    depth.id = `sd-ghost-depth-${++nextId}`;
     extra.append(
-      slider(labels.sway, ...feetRanges.sway, () => look.style.feet.sway, labels.percent, (sway) => feet({ sway })),
-      slider(labels.cycle, ...feetRanges.cycleMs, () => look.style.feet.cycleMs, labels.cycleMs, (cycleMs) => feet({ cycleMs }), {
+      slider(labels.sway, ...feetRanges.sway, () => look.style.feet.sway, "percent", (sway) => feet({ sway })),
+      slider(labels.cycle, ...feetRanges.cycleMs, () => look.style.feet.cycleMs, "cycleMs", (cycleMs) => feet({ cycleMs }), {
         update: (input) => { input.disabled = look.style.feet.sway === 0; },
       }),
     );
@@ -141,6 +146,7 @@ export function editorControls(id, labels, change, view, form) {
     updates.push(() => {
       waves.hidden = look.style.feet.shape !== FEET.waves;
       depth.hidden = extra.hidden && !waves.hidden;
+      adjust.setAttribute("aria-controls", waves.hidden ? extra.id : `${depth.id} ${extra.id}`);
     });
     panel.append(samples("feet", adjust), depth, extra, waves,
       segments(labels.arms, [labels.smooth, labels.withArms], () => look.style.arms - 1, (i) => style({ arms: i + 1 })),
@@ -152,15 +158,17 @@ export function editorControls(id, labels, change, view, form) {
     const setHue = (hue) => change({ ...look, hue });
     for (const hue of swatches) {
       const swatch = button("sd-option sd-ghost-swatch", element("span"), () => setHue(hue));
-      swatch.title = labels.hueValue(hue);
-      swatch.setAttribute("aria-label", swatch.title);
+      formats.push(() => {
+        swatch.title = labels.hueValue(hue);
+        swatch.setAttribute("aria-label", swatch.title);
+      });
       updates.push(() => {
         swatch.style.setProperty("--who", ghostLineColour(theme, hue, look.tone));
         swatch.setAttribute("aria-pressed", String(look.hue === hue));
       });
       palette.append(swatch);
     }
-    const sliderHue = slider(labels.hue, 0, 359, 1, () => look.hue, labels.hueValue, setHue, {
+    const sliderHue = slider(labels.hue, 0, 359, 1, () => look.hue, "hueValue", setHue, {
       update(input) {
         const stops = Array.from({ length: 13 }, (_, i) => ghostLineColour(theme, i * 30, look.tone));
         input.className = "sd-ghost-hue";
@@ -182,29 +190,39 @@ export function editorControls(id, labels, change, view, form) {
       segments(labels.movement, [labels.lively, labels.gentle, labels.still], () => look.style.energy, (energy) => style({ energy })));
   }
 
+  function refresh() {
+    for (const update of updates) update();
+    for (const format of formats) format();
+  }
+
   function choose(part) {
     if (view.part === part && panel.childElementCount) return;
     view.part = part;
     parts.forEach((key, i) => tabs.children[i].setAttribute("aria-pressed", String(key === part)));
     panel.replaceChildren();
     updates.length = 0;
+    formats.length = 0;
     if (part === "face") panel.append(samples("eyes"), samples("mouth"), samples("cheeks"));
     if (part === "body") body();
     if (part === "color") color();
     if (part === "persona") persona();
-    if (look) for (const update of updates) update();
+    if (look) refresh();
   }
 
   for (const key of parts) tabs.append(button("", labels[key], () => choose(key)));
   choose(view.part ?? "face");
   return {
     root,
+    reformat(words) {
+      labels = words;
+      for (const format of formats) format();
+    },
     update(nextLook, nextTheme, nextAnimate) {
       if (look === nextLook && theme === nextTheme && animate === nextAnimate) return;
       look = nextLook;
       theme = nextTheme;
       animate = nextAnimate;
-      for (const update of updates) update();
+      refresh();
     },
   };
 }

@@ -22,10 +22,10 @@ let still;
 
 function show(tint) {
   copy.dataset.sdCopy = JSON.stringify({ id: id.value, tint });
-  ghost = mountGhost(host, id.value, { tint, mood: mood.value || null, paused: !motion.checked });
+  ghost = mountGhost(host, id.value, { size: "large", tint, mood: mood.value || null, paused: !motion.checked });
   still = allowedMotion("full", tint?.style) === "still";
   syncMotion();
-  const options = { mode: "image", motion: "still", tint };
+  const options = { mode: "image", motion: "still", size: "large", tint };
   for (const presence of ["awake", "sleepy", "offline"]) {
     mountGhost(document.querySelector("#ghost-" + presence), id.value, { ...options, presence });
   }

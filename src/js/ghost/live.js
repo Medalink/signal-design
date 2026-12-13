@@ -323,7 +323,7 @@ export function startLiveGhost(svg, opts) {
   return {
     setRest(faceMarkup) {
       ctx.rest = faceMarkup;
-      if (state.mood === "idle") returnToRest();
+      if (state.mood === "idle" || stopReaction) face.replaceChildren(...nodesOf(ctx.rest));
     },
     setMood,
     destroy() {

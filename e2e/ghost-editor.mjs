@@ -51,6 +51,10 @@ async function exercise(engine) {
     await capture("face");
     await press("Body");
     await press("Adjust");
+    const controlled = await button("Adjust").evaluate((trigger) =>
+      trigger.getAttribute("aria-controls").split(" ").flatMap((id) =>
+        [...document.getElementById(id).querySelectorAll("input")].map((input) => input.labels[0].textContent)));
+    assert.deepEqual(controlled, ["Depth", "Sway", "Cycle"], "Adjust must identify all the fields it reveals for waves");
     await slider("Depth").press("End");
     await slider("Sway").press("Home");
     assert.ok(await slider("Cycle").isDisabled());
@@ -73,6 +77,7 @@ async function exercise(engine) {
     await press("Lively");
     await press("Pause preview");
     assert.ok(await button("Fire").isDisabled());
+    assert.ok(await button("Fire").evaluate((el) => Number(getComputedStyle(el).opacity) < 1), "Dim paused reaction buttons");
     await press("Play preview");
     await press("Heart");
     await editor.locator('[data-reaction="❤"]').waitFor({ state: "attached" });
@@ -108,6 +113,20 @@ async function exercise(engine) {
     const svg = await readFile(await download.path(), "utf8");
     assert.match(svg, /<svg /);
     assert.ok(!svg.includes(id));
+    const expressions = page.locator("#ghost-by-id");
+    const mood = expressions.getByLabel("Resting expression");
+    const face = expressions.locator(".g-face");
+    await expressions.scrollIntoViewIfNeeded();
+    await expressions.locator("#living-ghost[data-drift]").waitFor();
+    await mood.selectOption("sad");
+    const sad = await face.innerHTML();
+    await mood.selectOption("happy");
+    await expressions.getByRole("button", { name: "Heart", exact: true }).click();
+    await expressions.locator("[data-reaction]").waitFor({ state: "attached" });
+    await mood.selectOption("sad");
+    assert.equal(await face.innerHTML(), sad, "Reveal the new expression as the heart changes back into a ghost");
+    await expressions.locator("[data-reaction]").waitFor({ state: "detached" });
+    assert.equal(await face.innerHTML(), sad);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await editor.getByText("Motion is off on this device.").waitFor();
     await press("Body");
