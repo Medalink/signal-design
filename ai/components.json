@@ -1341,6 +1341,49 @@
    "html": "<div class=\"sd-cluster\" style=\"--gap: 24px; align-items: end\">\n  <span class=\"grid justify-items-center gap-2\"><span class=\"sd-avatar sd-avatar-sm\" data-tone=\"success\" data-status=\"online\">JD</span><span class=\"sd-meta\">sm 22</span></span>\n  <span class=\"grid justify-items-center gap-2\"><span class=\"sd-avatar\" data-tone=\"extra\" data-status=\"online\">AL</span><span class=\"sd-meta\">24</span></span>\n  <span class=\"grid justify-items-center gap-2\"><span class=\"sd-avatar sd-avatar-md\" data-tone=\"warning\" data-status=\"afk\">SK</span><span class=\"sd-meta\">md 28</span></span>\n  <span class=\"grid justify-items-center gap-2\"><span class=\"sd-avatar sd-avatar-lg\" data-tone=\"accent\" data-status=\"busy\">TP</span><span class=\"sd-meta\">lg 34</span></span>\n  <span class=\"grid justify-items-center gap-2\"><span class=\"sd-avatar sd-avatar-xl\" data-tone=\"success\" data-status=\"offline\">JD</span><span class=\"sd-meta\">xl 48</span></span>\n  <span class=\"grid justify-items-center gap-2\"><span class=\"sd-avatar\" data-tone=\"extra\" data-status=\"online\" style=\"--sd-avatar-size: 7rem\">AL</span><span class=\"sd-meta\">--sd-avatar-size: 7rem</span></span>\n</div>\n\n<div class=\"grid gap-4 sm:grid-cols-3 items-start\">\n  <div class=\"sd-card p-4 grid gap-3\"><span class=\"sd-meta\">On canvas (sd-card)</span><div class=\"sd-cluster\" style=\"--gap: 16px\"><span class=\"sd-avatar sd-avatar-md\" data-tone=\"extra\" data-status=\"online\">AL</span><span class=\"sd-avatar sd-avatar-md\" data-tone=\"success\" data-status=\"offline\">JD</span><span class=\"relative inline-grid\"><button class=\"sd-btn sd-btn-icon\" aria-label=\"Inbox, 3 unread\">✉</button><span class=\"sd-badge-count\" data-corner=\"\">3</span></span><span class=\"sd-avatar-stack\"><span class=\"sd-avatar\" data-tone=\"success\">JD</span><span class=\"sd-avatar\" data-tone=\"extra\">AL</span><span class=\"sd-avatar\" data-tone=\"warning\">SK</span></span></div></div>\n  <div class=\"p-4 grid gap-3 border border-line\"><span class=\"sd-meta\">On the content surface</span><div class=\"sd-cluster\" style=\"--gap: 16px\"><span class=\"sd-avatar sd-avatar-md\" data-tone=\"extra\" data-status=\"online\">AL</span><span class=\"sd-avatar sd-avatar-md\" data-tone=\"success\" data-status=\"offline\">JD</span><span class=\"relative inline-grid\"><button class=\"sd-btn sd-btn-icon\" aria-label=\"Inbox, 3 unread\">✉</button><span class=\"sd-badge-count\" data-corner=\"\">3</span></span><span class=\"sd-avatar-stack\"><span class=\"sd-avatar\" data-tone=\"success\">JD</span><span class=\"sd-avatar\" data-tone=\"extra\">AL</span><span class=\"sd-avatar\" data-tone=\"warning\">SK</span></span></div></div>\n  <div class=\"grid gap-3\"><span class=\"sd-meta\">On a current row (raised)</span><a class=\"sd-item\" href=\"#components\" aria-current=\"true\"><span class=\"sd-avatar sd-avatar-md\" data-tone=\"warning\" data-status=\"away\">SK</span><span class=\"sd-item-body\"><span class=\"sd-item-title\">Sam</span><span class=\"sd-item-sub\">Away</span></span></a></div>\n</div>"
   },
   {
+   "id": "ghost-by-id",
+   "section": "Status",
+   "title": "Ghost by ID",
+   "classes": [
+    "sd-actions",
+    "sd-avatar",
+    "sd-btn",
+    "sd-check",
+    "sd-check-text",
+    "sd-field",
+    "sd-field-label"
+   ],
+   "attributes": [],
+   "usage": "",
+   "js": "Run the example script after the HTML is in place.",
+   "html": "<div class=\"flex flex-wrap items-center justify-center gap-x-10 gap-y-4\">\n  <span class=\"sd-avatar\" id=\"living-ghost\" style=\"--sd-avatar-size: 13rem\" role=\"img\" aria-label=\"Generated ghost\"></span>\n  <div class=\"grid gap-4 w-full max-w-72\">\n    <div class=\"sd-field\">\n      <label class=\"sd-field-label\" for=\"ghost-id\">ID</label>\n      <div class=\"flex gap-2\">\n        <input class=\"min-w-0 flex-1\" id=\"ghost-id\" value=\"studio\" autocomplete=\"off\" spellcheck=\"false\">\n        <button class=\"sd-btn\" type=\"button\" id=\"next-ghost\">Next ID</button>\n      </div>\n    </div>\n    <div class=\"sd-field\">\n      <label class=\"sd-field-label\" for=\"ghost-mood\">Resting expression</label>\n      <select id=\"ghost-mood\">\n        <option value=\"\">Original</option>\n        <option value=\"happy\">Happy</option>\n        <option value=\"laughing\">Laughing</option>\n        <option value=\"love\">Love</option>\n        <option value=\"surprised\">Surprised</option>\n        <option value=\"sad\">Sad</option>\n        <option value=\"celebrate\">Celebrating</option>\n        <option value=\"approve\">Approving</option>\n        <option value=\"annoyed\">Annoyed</option>\n        <option value=\"greet\">Greeting</option>\n        <option value=\"typing\">Typing</option>\n      </select>\n    </div>\n    <div class=\"grid grid-cols-5 gap-2\" role=\"group\" aria-label=\"Reactions\" id=\"ghost-reactions\">\n      <button class=\"sd-btn\" type=\"button\" aria-label=\"Heart\">❤️</button>\n      <button class=\"sd-btn\" type=\"button\" aria-label=\"Laugh\">😂</button>\n      <button class=\"sd-btn\" type=\"button\" aria-label=\"Heart eyes\">😍</button>\n      <button class=\"sd-btn\" type=\"button\" aria-label=\"Surprise\">😮</button>\n      <button class=\"sd-btn\" type=\"button\" aria-label=\"Cry\">😢</button>\n      <button class=\"sd-btn\" type=\"button\" aria-label=\"Fire\">🔥</button>\n      <button class=\"sd-btn\" type=\"button\" aria-label=\"Star\">⭐</button>\n      <button class=\"sd-btn\" type=\"button\" aria-label=\"Skull\">💀</button>\n      <button class=\"sd-btn\" type=\"button\" aria-label=\"Angry\">😡</button>\n      <button class=\"sd-btn\" type=\"button\" aria-label=\"Thumbs up\">👍</button>\n    </div>\n    <div class=\"sd-actions\">\n      <button class=\"sd-btn\" type=\"button\" id=\"greet-ghost\">Greet</button>\n      <label class=\"sd-check\"><input type=\"checkbox\" role=\"switch\" id=\"ghost-motion\" checked=\"\"><span class=\"sd-check-text\">Motion</span></label>\n    </div>\n  </div>\n</div>",
+   "script": "import { mountGhost } from \"signal-design/ghost\";\n\nconst host = document.querySelector(\"#living-ghost\");\nconst id = document.querySelector(\"#ghost-id\");\nconst mood = document.querySelector(\"#ghost-mood\");\nconst motion = document.querySelector(\"#ghost-motion\");\nconst draw = () => mountGhost(host, id.value, { mood: mood.value || null, paused: !motion.checked });\nlet ghost = draw();\nid.oninput = () => { ghost = draw(); };\nmood.onchange = () => ghost.setRestingMood(mood.value || null);\ndocument.querySelector(\"#next-ghost\").onclick = () => {\n  id.value = crypto.randomUUID();\n  ghost = draw();\n};\ndocument.querySelector(\"#greet-ghost\").onclick = () => ghost.setMood(\"greet\");\nmotion.onchange = () => ghost.setPaused(!motion.checked);\nfor (const button of document.querySelectorAll(\"#ghost-reactions button\")) {\n  button.onclick = () => ghost.react(button.textContent);\n}"
+  },
+  {
+   "id": "ghost-states",
+   "section": "Status",
+   "title": "One ID, four appearances",
+   "classes": [
+    "sd-avatar"
+   ],
+   "attributes": [],
+   "usage": "",
+   "js": "Run the example script after the HTML is in place.",
+   "html": "<div class=\"grid grid-cols-2 sm:grid-cols-4 gap-3\" style=\"--sd-avatar-size: 5rem\">\n  <span class=\"grid justify-items-center gap-2\"><span class=\"sd-avatar\" aria-hidden=\"true\" id=\"ghost-awake\"></span>Awake</span>\n  <span class=\"grid justify-items-center gap-2\"><span class=\"sd-avatar\" aria-hidden=\"true\" id=\"ghost-sleepy\"></span>Sleepy</span>\n  <span class=\"grid justify-items-center gap-2\"><span class=\"sd-avatar\" aria-hidden=\"true\" id=\"ghost-offline\"></span>Offline</span>\n  <span class=\"grid justify-items-center gap-2\"><span class=\"sd-avatar\" aria-hidden=\"true\" id=\"ghost-robot\"></span>Robot</span>\n</div>",
+   "script": "import { mountGhost } from \"signal-design/ghost\";\n\nconst options = { mode: \"image\", motion: \"still\" };\nfor (const presence of [\"awake\", \"sleepy\", \"offline\"]) {\n  mountGhost(document.querySelector(\"#ghost-\" + presence), \"moon\", { ...options, presence });\n}\nmountGhost(document.querySelector(\"#ghost-robot\"), \"moon\", { ...options, robot: true });"
+  },
+  {
+   "id": "ghost-images",
+   "section": "Status",
+   "title": "Still images",
+   "classes": [],
+   "attributes": [],
+   "usage": "",
+   "js": "Run the example script after the HTML is in place.",
+   "html": "<div class=\"grid sm:grid-cols-2\">\n  <div class=\"flex justify-evenly bg-canvas py-5\" data-theme=\"ink\" id=\"ghost-ink\"></div>\n  <div class=\"flex justify-evenly bg-canvas py-5\" data-theme=\"paper\" id=\"ghost-paper\"></div>\n</div>",
+   "script": "import { ghostDataUri } from \"signal-design/ghost\";\n\nfor (const theme of [\"ink\", \"paper\"]) {\n  const row = document.querySelector(\"#ghost-\" + theme);\n  for (const id of [\"cove\", \"fern\", \"fig\", \"nova\"]) {\n    const img = new Image(64, 64);\n    img.alt = id;\n    img.src = ghostDataUri(id, { theme });\n    row.append(img);\n  }\n}"
+  },
+  {
    "id": "components-feedback",
    "section": "Status",
    "title": "Feedback",
