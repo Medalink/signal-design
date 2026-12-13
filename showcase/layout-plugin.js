@@ -507,9 +507,10 @@ ${fillIn(after)}
 }
 
 /** The old section pages split into the pages above. A link to one goes through the overview, which knows where each old anchor lives now. */
-const RETIRED = ["tokens", "components", "conversation", "inputs-more", "effects", "js"];
-const retiredStub = (section) =>
-  `<!doctype html>\n<meta charset="utf-8">\n<title>Signal design library</title>\n<script>location.replace("./index.html" + (location.hash || "#${section}"));</script>\n`;
+const RETIRED = ["tokens", "components", "conversation", "inputs-more", "effects", "js", "ghosts"];
+const retiredStub = (section) => section === "ghosts"
+  ? `<!doctype html>\n<meta charset="utf-8">\n<title>Signal Art</title>\n<script>location.replace("./lib-art.html?subject=ghost" + (location.hash.replace(/^#ghost-/, "#art-") || "#art-editor"));</script>\n`
+  : `<!doctype html>\n<meta charset="utf-8">\n<title>Signal design library</title>\n<script>location.replace("./index.html" + (location.hash || "#${section}"));</script>\n`;
 
 /**
  * An example app's entry script mounts the showcase bar (viewport.js) above

@@ -103,7 +103,7 @@ const ATTRIBUTES = {
   "data-sd-ornaments-seed": "Seed for the art styles contours, lattice and waveform: a number or any text, so each item gets its own picture.",
   "data-sd-ornaments-still": "Turns off the ornament sparkle on this element.",
   "data-sd-ornaments-style": "Ornament style: circuit draws grid traces ending in pads instead of square dust.",
-  "data-sd-art": "Draws a living subject from ART_SETS, the Whisper ghost, or a custom piece registered with defineArt(). Use data-tone for the status light and data-flip to mirror it.",
+  "data-sd-art": "Draws a living subject from ART_SETS, including ghost and custom outlines registered with defineArt(). Use data-tone for the status light and data-flip to mirror it.",
   "data-sd-art-id": "A stable ID for the face, color and personality of a subject or mascot. Omit it for the catalog look.",
   "data-sd-art-tint": "The editor's tint as JSON. Overrides the color and style generated from data-sd-art-id.",
   "data-sd-mascot": "Draws IRIS, the eagle, squirrel or elephant, or a character registered with defineMascot(). Change data-mood to set its expression or aria-busy to show work.",

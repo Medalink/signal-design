@@ -5,20 +5,25 @@
   <div class="demo-block" id="art-editor">
     <h2 class="sd-label">Art editor</h2>
     <div id="living-art"></div>
-    <p class="demo-usage">Save keeps each look in this browser and updates the gallery and scenes. Copy code gives you the same character in your app.</p>
+    <p class="demo-usage">Save keeps this subject and ID in your browser and updates the gallery and scenes.</p>
     <script type="text/plain" data-demo-js>import { mountArtEditor } from "signal-design/art";
 
+const key = (name, id) => JSON.stringify([name, id]);
 const editor = mountArtEditor(document.querySelector("#living-art"), {
-  name: "squirrel",
-  load: (name) => JSON.parse(localStorage.getItem("look-" + name)),
-  onSave: (look) => localStorage.setItem("look-" + look.name, JSON.stringify(look)),
+  name: "ghost",
+  load: (name, id) => JSON.parse(localStorage.getItem(key(name, id))),
+  onSave(look) {
+    const saved = JSON.stringify(look);
+    localStorage.setItem(key(look.name, look.id), saved);
+    localStorage.setItem(key(look.name), saved);
+  },
 });</script>
     <script type="text/plain" data-demo-react>import { ArtEditor } from "signal-design/react";
 
-<ArtEditor name="squirrel"
-  load={(name) => JSON.parse(localStorage.getItem("look-" + name))}
-  onSave={(look) => localStorage.setItem("look-" + look.name, JSON.stringify(look))}
-/></script>
+function ProfileEditor({ profile, save }) {
+  return <ArtEditor name="ghost" artId={profile.id} tint={profile.tint}
+    onSave={({ tint }) => save(profile.id, tint)} />;
+}</script>
   </div>
 
   <div class="demo-block" id="art-characters">
@@ -30,7 +35,7 @@ const editor = mountArtEditor(document.querySelector("#living-art"), {
       <a href="?subject=elephant#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Elephant"><span class="sd-art" data-sd-art="elephant" aria-hidden="true"></span>Elephant</a>
       <a href="?subject=ghost#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Ghost"><span class="sd-art" data-sd-art="ghost" aria-hidden="true"></span>Ghost</a>
     </div>
-    <p class="demo-usage">Select a character to edit it. <a class="sd-link" href="lib-ghosts.html">Living ghosts</a> shows how the same ID generates a Whisper ghost.</p>
+    <p class="demo-usage">Whisper uses <a class="sd-link" href="?subject=ghost#art-editor">Ghost</a> with a fixed profile ID. Choose any subject for your app.</p>
   </div>
 
   <div class="demo-block" id="art-tech">
@@ -78,6 +83,131 @@ const editor = mountArtEditor(document.querySelector("#living-art"), {
     <p class="demo-usage"><code>ART_SETS</code> lists the subjects by group. Use <code>data-flip</code> to mirror one.</p>
   </div>
 
+  <div class="demo-block" id="art-custom">
+    <h2 class="sd-label">Custom outline</h2>
+    <div class="grid grid-cols-3 sm:grid-cols-5 [--sd-art-size:4.5rem] sm:[--sd-art-size:6rem]" data-gallery>
+      <a href="?subject=cabin#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Cabin"><span class="sd-art" data-sd-art="cabin" aria-hidden="true"></span>Cabin</a>
+    </div>
+    <p class="demo-usage">Cabin comes from this page. Register your own outline with <code>defineArt</code> to use it in the editor and player.</p>
+    <script type="application/json" id="cabin-outline">{
+  "label": "Cabin",
+  "profile": [[13,46,0,-3],[13,28,0,0],[7,28],[9,24],[30,9],[34,9],[55,24],[57,28],[51,28,0,0],[51,46,0,3]],
+  "top": 9, "cy": 31, "width": 19, "base": 18, "bottom": 49,
+  "back": "M40 13V8h7v10",
+  "front": "M13 28L32 14L51 28M28 22h8M14 41h6M44 41h6M15 45h4M45 45h4"
+}</script>
+    <script type="text/plain" data-demo-js>import { defineArt, initArt } from "signal-design/art";
+
+defineArt("cabin", JSON.parse(document.getElementById("cabin-outline").textContent));
+initArt();</script>
+  </div>
+
+  <div class="demo-block" id="art-by-id">
+    <h2 class="sd-label">Expressions and reactions</h2>
+    <div class="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
+      <span class="sd-avatar" id="art-player" style="--sd-avatar-size: 13rem" role="img" aria-label="Current subject"></span>
+      <div class="grid gap-4 w-full max-w-72">
+        <div class="sd-field">
+          <label class="sd-field-label" for="art-mood">Resting expression</label>
+          <select id="art-mood">
+            <option value="">Original</option>
+            <option value="calm">Calm</option>
+            <option value="curious">Curious</option>
+            <option value="focused">Focused</option>
+            <option value="happy">Happy</option>
+            <option value="laughing">Laughing</option>
+            <option value="love">Love</option>
+            <option value="surprised">Surprised</option>
+            <option value="sad">Sad</option>
+            <option value="celebrate">Celebrating</option>
+            <option value="approve">Approving</option>
+            <option value="annoyed">Annoyed</option>
+            <option value="greet">Greeting</option>
+            <option value="typing">Typing</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-5 gap-2" role="group" aria-label="Reactions" id="art-reactions">
+          <button class="sd-btn" type="button" aria-label="Heart">❤️</button>
+          <button class="sd-btn" type="button" aria-label="Laugh">😂</button>
+          <button class="sd-btn" type="button" aria-label="Heart eyes">😍</button>
+          <button class="sd-btn" type="button" aria-label="Surprise">😮</button>
+          <button class="sd-btn" type="button" aria-label="Cry">😢</button>
+          <button class="sd-btn" type="button" aria-label="Fire">🔥</button>
+          <button class="sd-btn" type="button" aria-label="Star">⭐</button>
+          <button class="sd-btn" type="button" aria-label="Skull">💀</button>
+          <button class="sd-btn" type="button" aria-label="Angry">😡</button>
+          <button class="sd-btn" type="button" aria-label="Thumbs up">👍</button>
+        </div>
+        <div class="sd-actions">
+          <button class="sd-btn" type="button" id="greet-art">Greet</button>
+          <label class="sd-check"><input type="checkbox" role="switch" id="art-motion" checked><span class="sd-check-text">Motion</span></label>
+        </div>
+      </div>
+    </div>
+    <script type="text/plain" data-demo-js>import { mountArt } from "signal-design/art";
+
+const host = document.querySelector("#art-player");
+const mood = document.querySelector("#art-mood");
+const motion = document.querySelector("#art-motion");
+const player = mountArt(host, "ghost", { id: "studio", size: "large", mood: mood.value || null, paused: !motion.checked });
+mood.onchange = () => player.setRestingMood(mood.value || null);
+document.querySelector("#greet-art").onclick = () => player.setMood("greet");
+motion.onchange = () => player.setPaused(!motion.checked);
+for (const button of document.querySelectorAll("#art-reactions button")) {
+  button.onclick = () => player.react(button.textContent);
+}</script>
+    <script type="text/plain" data-demo-react>import { useRef } from "react";
+import { Art } from "signal-design/react";
+
+function Project({ id, name }) {
+  const player = useRef(null);
+  return (
+    <button type="button" aria-label={`Greet ${name}`} onClick={() => player.current.react("❤️")}>
+      <Art name="moon" playerRef={player} artId={id} label={name} />
+    </button>
+  );
+}</script>
+  </div>
+
+  <div class="demo-block" id="art-states">
+    <h2 class="sd-label">One ID, four appearances</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" style="--sd-avatar-size: 5rem">
+      <span class="grid justify-items-center gap-2"><span class="sd-avatar" aria-hidden="true" id="art-awake"></span>Awake</span>
+      <span class="grid justify-items-center gap-2"><span class="sd-avatar" aria-hidden="true" id="art-sleepy"></span>Sleepy</span>
+      <span class="grid justify-items-center gap-2"><span class="sd-avatar" aria-hidden="true" id="art-offline"></span>Offline</span>
+      <span class="grid justify-items-center gap-2"><span class="sd-avatar" aria-hidden="true" id="art-robot"></span>Robot</span>
+    </div>
+    <script type="text/plain" data-demo-js>import { mountArt } from "signal-design/art";
+
+const options = { id: "luna", mode: "image", size: "large", motion: "still" };
+for (const presence of ["awake", "sleepy", "offline"]) {
+  mountArt(document.querySelector("#art-" + presence), "moon", { ...options, presence });
+}
+mountArt(document.querySelector("#art-robot"), "moon", { ...options, robot: true });</script>
+    <script type="text/plain" data-demo-react>import { Art } from "signal-design/react";
+
+<Art name="moon" artId="luna" label="Moon" mode="image" presence="sleepy" />
+<Art name="moon" artId="luna" label="Moon bot" mode="image" robot /></script>
+  </div>
+
+  <div class="demo-block" id="art-images">
+    <h2 class="sd-label">One subject across IDs and themes</h2>
+    <div class="grid sm:grid-cols-2">
+      <div class="flex justify-evenly bg-canvas py-5" data-theme="ink" id="art-ink"></div>
+      <div class="flex justify-evenly bg-canvas py-5" data-theme="paper" id="art-paper"></div>
+    </div>
+    <script type="text/plain" data-demo-js>import { artDataUri } from "signal-design/art";
+
+for (const theme of ["ink", "paper"]) {
+  const row = document.querySelector("#art-" + theme);
+  for (const id of ["cove", "fern", "fig", "nova"]) {
+    const img = new Image(64, 64);
+    img.alt = id;
+    img.src = artDataUri("ghost", { id, theme });
+    row.append(img);
+  }
+}</script>
+  </div>
   <div class="demo-block" id="art-mascots">
     <h2 class="sd-label">Mascot status</h2>
     <p class="demo-usage">Choose a mood and status light, or try a busy state. Press the mascot to say hello.</p>
@@ -89,6 +219,7 @@ const editor = mountArtEditor(document.querySelector("#living-art"), {
           <button type="button" value="eagle" aria-pressed="false">Eagle</button>
           <button type="button" value="squirrel" aria-pressed="false">Squirrel</button>
           <button type="button" value="elephant" aria-pressed="false">Elephant</button>
+          <button type="button" value="ghost" aria-pressed="false">Ghost</button>
         </div>
         <div class="sd-seg sd-seg-wrap" data-sd-seg aria-label="Mood" id="mascot-moods">
           <button type="button" value="idle" aria-pressed="true">Idle</button>
@@ -151,6 +282,7 @@ const editor = mountArtEditor(document.querySelector("#living-art"), {
       <button type="button" value="eagle" aria-pressed="false">Eagle</button>
       <button type="button" value="squirrel" aria-pressed="false">Squirrel</button>
       <button type="button" value="elephant" aria-pressed="false">Elephant</button>
+      <button type="button" value="ghost" aria-pressed="false">Ghost</button>
     </div>
     <div class="grid gap-4 lg:grid-cols-2" id="scenes">
     <figure class="grid gap-3 m-0 bg-surface p-3">

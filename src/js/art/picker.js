@@ -38,6 +38,7 @@ export function artPicker(wrapper, names, select, chooseId, read, theme) {
   const subject = wrapper.querySelector("select");
   const identity = wrapper.querySelector("input");
   const next = wrapper.querySelector("[data-next]");
+  const settings = wrapper.querySelector("[data-settings]");
   const status = wrapper.querySelector('[role="status"]');
   const code = wrapper.querySelector("textarea");
   const download = wrapper.querySelector("a");
@@ -73,10 +74,12 @@ export function artPicker(wrapper, names, select, chooseId, read, theme) {
     download.href = artDataUri(look.name, { ...look, theme: theme() ?? themeOf(wrapper) });
   });
   wrapper.querySelector("[data-code]").addEventListener("click", () => copy(codeFor(read()), "JavaScript", "Code copied"));
-  wrapper.querySelector("[data-settings]").addEventListener("click", () => copy(JSON.stringify(read()), "Settings", "Settings copied"));
+  settings.addEventListener("click", () => copy(settings.dataset.settings, "Settings", "Settings copied"));
 
   return {
-    reflect({ name, id }) {
+    reflect(look) {
+      const { name, id } = look;
+      settings.dataset.settings = JSON.stringify(look);
       revision++;
       subject.value = name;
       download.download = name + ".svg";

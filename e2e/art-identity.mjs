@@ -3,31 +3,32 @@ import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium, webkit } from "playwright";
+import { createServer } from "vite";
 
-const { values, positionals } = parseArgs({ options: { engine: { type: "string" } }, allowPositionals: true });
-const [url = "http://localhost:5178/", out] = positionals;
+const { values, positionals } = parseArgs({ options: { engine: { type: "string" }, out: { type: "string" } }, allowPositionals: true });
+const [url, out = values.out] = positionals;
 const engines = [chromium, webkit].filter((engine) => !values.engine || engine.name() === values.engine);
 if (!engines.length) throw new Error("Use --engine chromium or --engine webkit");
 if (out) await mkdir(out, { recursive: true });
 
-async function exercise(engine) {
+async function exercise(engine, base) {
   const browser = await engine.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1050 }, reducedMotion: "no-preference" });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.setDefaultTimeout(12000);
-    const editor = page.locator("#ghost-editor");
+    const editor = page.locator("#art-editor");
     const button = (name) => editor.getByRole("button", { name, exact: true });
     const press = (name) => button(name).click();
     const slider = (name) => editor.getByRole("slider", { name, exact: true });
-    const settings = async () => JSON.parse(await button("Copy settings").getAttribute("data-sd-copy"));
+    const settings = async () => JSON.parse(await button("Copy settings").getAttribute("data-settings"));
     const selected = async (name) => assert.equal(await button(name).getAttribute("aria-pressed"), "true", name);
     async function capture(name) {
       await page.evaluate(() => document.fonts.ready);
       await editor.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
       await page.mouse.move(1, 1);
-      await page.waitForFunction(() => [...document.querySelectorAll("#ghost-editor img")].every((img) => img.complete && img.naturalWidth));
+      await page.waitForFunction(() => [...document.querySelectorAll("#art-editor img")].every((img) => img.complete && img.naturalWidth));
       const clipped = await editor.evaluate((el) => {
         const bounds = el.getBoundingClientRect();
         return [...el.querySelectorAll("button, input, a, .sd-art-value")].filter((control) => {
@@ -36,15 +37,37 @@ async function exercise(engine) {
         }).map((control) => control.getAttribute("aria-label") || control.textContent);
       });
       assert.deepEqual(clipped, [], name);
-      if (out) await editor.screenshot({ path: join(out, engine.name() + "-" + name + ".png") });
+      if (!out) return;
+      const file = join(out, engine.name() + "-" + name);
+      const viewport = page.viewportSize();
+      const needed = Math.ceil((await editor.boundingBox()).height) + 280;
+      if (needed > viewport.height) {
+        await editor.evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+        await page.screenshot({ path: file + "-viewport.png" });
+        await page.setViewportSize({ ...viewport, height: needed });
+        await editor.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      }
+      await editor.screenshot({ path: file + ".png" });
+      if (needed > viewport.height) await page.setViewportSize(viewport);
     }
 
-    await page.goto(new URL("lib-ghosts.html#ghost-editor", url).href);
+    for (const link of ["index.html#ghosts", "lib-ghosts.html#ghost-editor"]) {
+      await page.goto(new URL(link, base).href);
+      await page.waitForURL(new URL("lib-art.html?subject=ghost#art-editor", base).href);
+      await editor.locator(".sd-art-editor").waitFor();
+      assert.equal(await editor.getByLabel("Subject").inputValue(), "ghost", link);
+    }
+    assert.equal(await page.locator(".sd-art-editor").count(), 1, "Send old Ghost links to the shared Art editor");
     await button("Shuffle look").waitFor();
     const field = editor.getByLabel("ID", { exact: true });
+    const previous = { hue: 155, tone: 2, style: null };
+    await page.evaluate((tint) => localStorage.setItem("sd:ghost:fern", JSON.stringify(tint)), previous);
+    await field.fill("fern");
+    assert.deepEqual(await settings(), { name: "ghost", id: "fern", tint: previous }, "Restore appearances saved under the original Ghost key");
+    await press("Revert");
     const id = "project:42 / 🌱";
     await field.fill(id);
-    assert.deepEqual(await settings(), { id, tint: null });
+    assert.deepEqual(await settings(), { name: "ghost", id, tint: null });
     await press("Happy");
     await press("Cat");
     await press("Stars");
@@ -97,15 +120,20 @@ async function exercise(engine) {
     assert.equal(saved.tint.style.accessory, 1);
     assert.deepEqual(saved.tint.style.feet, { shape: 2, depth: 145, sway: 150, cycleMs: 1200 });
     await press("Save");
-    await editor.getByText("Saved in this browser").waitFor();
+    await editor.getByText("Saved", { exact: true }).waitFor();
     await press("Shuffle look");
     await selected("Playful");
     await press("Revert");
     assert.deepEqual(await settings(), saved);
     await press("Next ID");
-    assert.equal((await settings()).tint, null);
+    const second = await settings();
+    assert.notEqual(second.id, id);
+    assert.equal(second.tint, null);
+    await press("Save");
+    await editor.getByText("Saved", { exact: true }).waitFor();
     await page.reload();
     await button("Shuffle look").waitFor();
+    assert.deepEqual(await settings(), second);
     await field.fill(id);
     await selected("Happy");
     await selected("Cat");
@@ -118,11 +146,11 @@ async function exercise(engine) {
     const svg = await readFile(await download.path(), "utf8");
     assert.match(svg, /<svg /);
     assert.ok(!svg.includes(id));
-    const expressions = page.locator("#ghost-by-id");
+    const expressions = page.locator("#art-by-id");
     const mood = expressions.getByLabel("Resting expression");
     const face = expressions.locator(".g-face");
     await expressions.scrollIntoViewIfNeeded();
-    await expressions.locator("#living-ghost[data-drift]").waitFor();
+    await expressions.locator("#art-player[data-drift]").waitFor();
     await mood.selectOption("sad");
     const sad = await face.innerHTML();
     await mood.selectOption("happy");
@@ -148,13 +176,15 @@ async function exercise(engine) {
     await capture("phone-persona");
     await press("Face");
     await capture("phone-face");
+    await press("Save");
+    await editor.getByText("Saved", { exact: true }).waitFor();
     await press("Reset");
-    assert.equal((await settings()).tint, null);
+    assert.deepEqual(await settings(), { name: "ghost", id, tint: null });
     await press("Revert");
     assert.deepEqual(await settings(), saved);
     await press("Reset");
     await press("Save");
-    await editor.getByText("Saved in this browser").waitFor();
+    await editor.getByText("Saved", { exact: true }).waitFor();
     await press("Next ID");
     await field.fill(id);
     assert.equal((await settings()).tint, null);
@@ -164,4 +194,12 @@ async function exercise(engine) {
     await browser.close();
   }
 }
-for (const engine of engines) await exercise(engine);
+const server = url ? null : await createServer({
+  root: "showcase", server: { host: "127.0.0.1", strictPort: false, open: false }, logLevel: "error",
+});
+try {
+  await server?.listen();
+  for (const engine of engines) await exercise(engine, url ?? server.resolvedUrls.local[0]);
+} finally {
+  await server?.close();
+}

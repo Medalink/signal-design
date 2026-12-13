@@ -4,6 +4,8 @@
  * since have no old links to follow.
  */
 export const MOVED = {
+  ghosts: "art",
+  "ghost-editor": "art",
   components: "rules",
   "tokens-hard-rules": "rules",
   tokens: "color",

@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium, webkit } from "playwright";
 import { createServer } from "vite";
 
-const { values, positionals } = parseArgs({ options: { engine: { type: "string" } }, allowPositionals: true });
+const { values, positionals } = parseArgs({ options: { engine: { type: "string" }, out: { type: "string" } }, allowPositionals: true });
+if (values.out) await mkdir(values.out, { recursive: true });
 const engines = [chromium, webkit].filter((engine) => !values.engine || values.engine === engine.name());
 if (!engines.length) throw new Error("Use --engine chromium or --engine webkit");
 
@@ -54,7 +56,10 @@ async function exercise(engine, base) {
     assert.equal(await editor.locator("select").count(), 1, `Art editor missing on ${page.url()}`);
     await picker.waitFor();
     const names = await picker.locator("option").evaluateAll((items) => items.map((item) => item.value));
-    assert.equal(new Set(names).size, 36);
+    assert.ok(names.length >= 37, "Keep all 36 built-in subjects and the custom example in the Art picker");
+    assert.equal(new Set(names).size, names.length);
+    assert.ok(names.includes("ghost"), "Register Ghost with Signal Art so every app can choose it");
+    assert.ok(names.includes("cabin"), "Register the page’s custom outline with defineArt before mounting the editor");
     assert.deepEqual(await page.locator("[data-gallery] [data-sd-art]").evaluateAll((items) => items.map((item) => item.dataset.sdArt)), names);
     const outlines = new Set();
     for (const name of names) {
@@ -83,6 +88,26 @@ async function exercise(engine, base) {
     assert.equal(outlines.size, names.length);
     console.log(engine.name(), names.length, "subjects open, react and keep distinct outlines with the same ID");
 
+    await go("cabin");
+    await id.fill("Hilltop");
+    await press("Body");
+    await press("Crown");
+    await press("Save");
+    await editor.getByText("Saved", { exact: true }).waitFor();
+    const custom = await skin.getAttribute("d");
+    await page.reload();
+    await active("cabin").waitFor();
+    assert.equal(await skin.getAttribute("d"), custom);
+    assert.ok(await preview.locator(".g-accessory").count());
+    const customSvg = await subject("cabin").locator("svg").evaluate((svg) => svg.outerHTML);
+    assert.ok(customSvg.includes("M40 13V8h7v10"), "The page’s custom chimney stays on the saved drawing");
+    if (values.out) {
+      await page.evaluate(() => document.fonts.ready);
+      await page.mouse.move(1, 1);
+      for (const part of ["art-editor", "art-characters", "art-tech", "art-nature"]) {
+        await page.locator("#" + part).screenshot({ path: join(values.out, engine.name() + "-" + part + ".png") });
+      }
+    }
     await go("squirrel");
     const identity = "Hazel / はしばみ 🌱";
     await id.fill(identity);

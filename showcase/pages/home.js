@@ -72,7 +72,8 @@ function mountCatalog() {
 // Links to the old single page (#tokens, #components-buttons) land on the page that holds them now.
 function followOldLink() {
   const target = pageOfHash(location.hash);
-  if (target) location.replace(`./${target.file}${location.hash}`);
+  const anchor = ["#ghosts", "#ghost-editor"].includes(location.hash) ? "?subject=ghost#art-editor" : location.hash;
+  if (target) location.replace(`./${target.file}${anchor}`);
   return !!target;
 }
 

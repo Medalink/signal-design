@@ -737,8 +737,7 @@ Generic pieces for chat, comments, feeds and inboxes. See `showcase/chat.html`.
 | `sd-item` (+ `-body`, `-title`, `-sub`, `-end`) | A list row with avatar, text and meta; `data-unread`, `data-muted`. |
 | `sd-item-row`, `sd-item-actions` | A row with a trailing action: a `div.sd-item-row` holding the `a.sd-item` link and an `sd-item-actions` cell with `sd-icon-btn`s (Mark read, Remove), as siblings because a link cannot hold a button. The box carries hover, keyboard focus and `aria-current` (set on the link) for both; the cell shows on hover and focus, always on touch, keeps its width so text never runs under it, and comes after the link in Tab order. |
 | `sd-avatar` (+ `-sm`, `-md`, `-lg`, `-xl`) | 22, 28, 34 and 48px rounded squares (24px without a size class). `--sd-avatar-size` sets any other size, such as a profile preview; the initials and the away or busy square grow with it. |
-| [Living ghosts](src/js/ghost/README.md) | `mountGhost(el, id)` from `signal-design/ghost` gives any stable ID an animated avatar with moods and emoji reactions. Use `Ghost` in React, `ghostSvg(id)` or `ghostDataUri(id)` for a still, or `dist/ghost.js` without a bundler. |
-| [Ghost editor](https://medalink.github.io/signal-design/lib-ghosts.html#ghost-editor) | Customize a ghost’s face, body, color and persona. Use `mountGhostEditor(el, id, { tint, onSave })` from `signal-design/ghost` or `GhostEditor` in React. [Save the look by ID](src/js/ghost/README.md#customize-a-ghost) and pass it back to the player. |
+| [Art editor](https://medalink.github.io/signal-design/lib-art.html#art-editor) | Give any ID a character, including [Ghost](https://medalink.github.io/signal-design/lib-art.html?subject=ghost#art-editor), or [register your own drawing](src/js/art/README.md#register-a-drawing). Use `mountArt` and `mountArtEditor` from `signal-design/art` or React’s `Art` and `ArtEditor`. [Save the look by subject and ID](src/js/art/README.md#edit-a-profile). |
 | `sd-name-kind` | A suffix inside a name that says what the account is, such as `-agent` in `<b class="sd-message-author">Sprout<span class="sd-name-kind">-agent</span></b>`. Faint and regular weight, so the name leads. |
 | `sd-avatar[data-status]` | Presence. `online` keeps the avatar's color (`extra` when it has no `data-tone`); `offline` turns it grey. `away` (or `afk`) and `busy` add a square on the corner. No dot marks online. |
 | `sd-avatar-grid` | A group chat's avatar: up to four members as one rounded square, two by two, the size of one avatar (`--sd-avatar-size`, or `sd-avatar-sm`, `-md`, `-lg`, `-xl` on the grid). Its children are four `sd-avatar` with one letter or an `img` each (letters show from 40px up; smaller grids show the tones, so name the members in the `aria-label`); a missing member leaves its cell empty, a fifth person is a `+N` cell. Name the whole grid with `role="img"` and `aria-label`. For a conversation row (in `sd-item`) and its header. React: `AvatarGrid` (`members`, `label`, `size`). |
@@ -1198,8 +1197,9 @@ That is the worst case, at the strongest pixel. Keep small labels
 
 [Open the Art editor](https://medalink.github.io/signal-design/lib-art.html#art-editor)
 to edit a subject’s face, body, color and persona, preview reactions and see it
-at chat size. Each outline uses the [Whisper ghost player and editor](src/js/ghost/README.md).
-A stable ID gives the same face, color and personality across subjects.
+at chat size. Whisper picks [Ghost](https://medalink.github.io/signal-design/lib-art.html?subject=ghost#art-editor).
+Choose any subject below or [register your own outline](src/js/art/README.md#register-a-drawing)
+with `defineArt`. A stable ID gives the same face, color and personality across subjects.
 
 ```html
 <span class="sd-art" data-sd-art="router" data-sd-art-id="office" data-tone="success" role="img" aria-label="Office router"></span>
@@ -1219,56 +1219,63 @@ a drawing, `data-flip` to mirror it and `data-tone` to color status lights.
 
 ### Edit and reuse a look
 
-Give the editor an empty host and choose where to save each look. In the
-catalog, Save updates that subject in the gallery and scenes in this browser.
-Copy code gives you a live player. Download SVG gives you a still in the current theme.
+[Use a fixed subject and ID](src/js/art/README.md#edit-a-profile) for a
+profile, as Whisper does. Omit `id` to show the picker and exports. The
+catalog saves each subject and ID in this browser. Copy settings gives you
+JSON, Copy code gives you a live player and Download SVG saves a still.
 
 ```html
 <div id="editor"></div>
-<span id="preview" class="sd-art" role="img" aria-label="Squirrel"></span>
+<span id="preview" class="sd-art" role="img" aria-label="Project"></span>
 ```
 
 ```js
-import { mountArt, mountArtEditor } from "signal-design/art";
+import { mountArt, mountArtEditor, parseArtTint } from "signal-design/art";
 
+const name = "ghost";
+const id = "project:42";
+const key = JSON.stringify([name, id]);
+const tint = parseArtTint(localStorage.getItem(key));
 const preview = document.querySelector("#preview");
-let player;
+let player = mountArt(preview, name, { id, tint });
 const editor = mountArtEditor(document.querySelector("#editor"), {
-  name: "squirrel",
-  load: (name) => JSON.parse(localStorage.getItem("look-" + name)),
+  name, id, tint,
   onChange(look) {
-    preview.setAttribute("aria-label", look.name);
     player = mountArt(preview, look.name, look);
   },
-  onSave: (look) => localStorage.setItem("look-" + look.name, JSON.stringify(look)),
+  onSave(look) {
+    localStorage.setItem(key, JSON.stringify(look.tint));
+  },
 });
 ```
 
 `editor.value` returns `{ name, id, tint }`. A null tint uses the ID’s defaults.
-Pass `subjects` to limit the picker. `editor.select("router")` switches subjects
-and keeps each draft until you close the editor. Revert restores the saved
-look and Reset restores the catalog original. A rejected save keeps the draft.
+Reset restores the current ID’s original look. Revert restores the saved
+ID and look. A rejected save keeps the draft.
+In the [picker](src/js/art/README.md#offer-a-choice-of-subjects), pass
+`subjects` to limit the list. `editor.select("router")` switches subjects
+and keeps each draft until you close the editor.
 Call `editor.destroy()` and `player.destroy()` before removing the hosts.
 
-`mountArt` takes a subject name and the same motion, theme, expression,
-presence, size and tint options as `mountGhost`. Set `id` for a particular
-identity. Call `player.react("❤️")`, `player.setMood("greet")`,
+[The player](src/js/art/README.md#mount-a-player) also takes motion,
+theme, expression, presence and size options. Call
+`player.react("❤️")`, `player.setMood("greet")`,
 `player.setRestingMood("happy")` or `player.setPaused(true)`. Hidden and
 offscreen drawings rest. Reduced motion takes precedence.
 
 Use `artDefaults(name, id)` to get an editable tint, `artSVG(name, options)`
 for markup and `artDataUri(name, options)` for an image source. All three
 work on the server. In React, render `<Art name="router" artId="office" label="Office router" />`
-and `<ArtEditor name="router" onSave={saveLook} />` from `signal-design/react`.
+and `<ArtEditor name="router" artId="office" onSave={saveLook} />` from `signal-design/react`.
 Use `playerRef` on `Art` for reactions. Leave the behavior attributes off
 hosts managed by React or `mountArt`.
 
 ### Mascot status
 
-`data-sd-mascot` accepts `iris`, `eagle`, `squirrel` and `elephant`.
+`data-sd-mascot` accepts `iris`, `eagle`, `squirrel`, `elephant` and `ghost`.
 `<span class="sd-iris" data-sd-iris>` is shorthand for IRIS. Set `data-mood`
 to `idle`, `calm`, `happy`, `curious`, `focused`, `sleepy`, `alert`, `offline`
-or a ghost expression. A new mascot keeps the current mood. Include the
+or another expression such as `celebrate`. A new mascot keeps the current mood. Include the
 status in words.
 
 Pressing a button, link or `data-sd-mascot-press` host makes it smile briefly.

@@ -1,19 +1,29 @@
-import { mountArtEditor, parseArtTint } from "../../src/js/art/index.js";
+import { allowedMotion, artDataUri, defineArt, initArt, mountArt, mountArtEditor, parseArtTint } from "../../src/js/art/index.js";
 import { setMood, setMascot, toast, MASCOTS } from "../../src/js/index.js";
 import { mountLibrary } from "../library.js";
 
 mountLibrary();
+
+const cabin = document.querySelector("#art-custom");
+defineArt("cabin", JSON.parse(cabin.querySelector("script[type='application/json']").textContent));
+initArt(cabin);
 
 const root = document.querySelector("#living-art");
 const gallery = [...document.querySelectorAll("[data-gallery] [data-sd-art]")];
 const subject = new URLSearchParams(location.search).get("subject");
 const saved = new Map();
 const key = (name) => "sd-art:" + name;
+const record = (name, id) => "sd-art-id:" + JSON.stringify([name, id]);
 
-function load(name) {
+function load(name, id) {
   try {
-    const look = JSON.parse(localStorage.getItem(key(name)));
+    const look = JSON.parse(localStorage.getItem(id === undefined ? key(name) : record(name, id)));
     if (typeof look?.id === "string") return { id: look.id, tint: parseArtTint(look.tint) };
+    if (name === "ghost") {
+      const seed = id ?? "studio";
+      const tint = parseArtTint(localStorage.getItem("sd:ghost:" + seed));
+      if (tint) return { id: seed, tint };
+    }
   } catch {}
 }
 
@@ -27,9 +37,15 @@ function showLook(el) {
 
 function save(look) {
   try {
-    localStorage.setItem(key(look.name), JSON.stringify(look));
+    const previous = saved.get(look.name);
+    if (previous && previous.id !== look.id) {
+      localStorage.setItem(record(look.name, previous.id), JSON.stringify(previous));
+    }
+    const json = JSON.stringify(look);
+    localStorage.setItem(record(look.name, look.id), json);
+    localStorage.setItem(key(look.name), json);
   } catch {
-    throw new Error("This browser couldn’t save the look. Use Copy code to keep your changes.");
+    throw new Error("This browser couldn’t save the look. Use Copy settings to keep your changes.");
   }
   saved.set(look.name, look);
   for (const el of document.querySelectorAll("[data-sd-mascot], [data-sd-art]")) {
@@ -44,6 +60,56 @@ for (const el of gallery) {
 }
 for (const el of document.querySelectorAll("[data-sd-mascot], [data-sd-art]")) showLook(el);
 
+const host = document.querySelector("#art-player");
+const mood = document.querySelector("#art-mood");
+const motion = document.querySelector("#art-motion");
+const greet = document.querySelector("#greet-art");
+const reactions = document.querySelectorAll("#art-reactions button");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let motionRequested = motion.checked;
+let player;
+let still;
+
+function syncMotion() {
+  motion.disabled = reduced.matches || still;
+  motion.checked = motionRequested && !motion.disabled;
+  player.setPaused(!motion.checked);
+  for (const button of [greet, ...reactions]) button.disabled = !motion.checked;
+}
+
+function showDraft({ name, id, tint }) {
+  player = mountArt(host, name, { id, size: "large", tint, mood: mood.value || null, paused: !motion.checked });
+  still = allowedMotion("full", tint?.style) === "still";
+  syncMotion();
+  const options = { id, mode: "image", motion: "still", size: "large", tint };
+  for (const presence of ["awake", "sleepy", "offline"]) {
+    mountArt(document.querySelector("#art-" + presence), name, { ...options, presence });
+  }
+  mountArt(document.querySelector("#art-robot"), name, { ...options, robot: true });
+}
+
+function showSeeds(name) {
+  for (const theme of ["ink", "paper"]) {
+    const row = document.querySelector("#art-" + theme);
+    row.replaceChildren();
+    for (const id of ["cove", "fern", "fig", "nova"]) {
+      const img = new Image(64, 64);
+      img.alt = id;
+      img.src = artDataUri(name, { id, theme });
+      row.append(img);
+    }
+  }
+}
+
+mood.addEventListener("change", () => player.setRestingMood(mood.value || null));
+greet.addEventListener("click", () => player.setMood("greet"));
+for (const button of reactions) button.addEventListener("click", () => player.react(button.textContent));
+motion.addEventListener("change", () => {
+  motionRequested = motion.checked;
+  syncMotion();
+});
+reduced.addEventListener("change", syncMotion);
+
 function linkTo(name) {
   const url = new URL(location.href);
   url.searchParams.set("subject", name);
@@ -54,10 +120,13 @@ function linkTo(name) {
 let selected;
 const editor = mountArtEditor(root, {
   name: gallery.some((el) => el.dataset.sdArt === subject) ? subject : "squirrel",
-  load: (name) => saved.get(name),
+  load,
   onSave: save,
-  onChange({ name }) {
+  onChange(look) {
+    showDraft(look);
+    const { name } = look;
     if (selected === name) return;
+    showSeeds(name);
     if (selected) linkTo(name);
     selected = name;
     for (const el of gallery) {

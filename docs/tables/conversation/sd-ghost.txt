@@ -1,3 +1,0 @@
-order: 22
-
-| [Living ghosts](src/js/ghost/README.md) | `mountGhost(el, id)` from `signal-design/ghost` gives any stable ID an animated avatar with moods and emoji reactions. Use `Ghost` in React, `ghostSvg(id)` or `ghostDataUri(id)` for a still, or `dist/ghost.js` without a bundler. |

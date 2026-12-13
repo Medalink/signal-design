@@ -1,0 +1,3 @@
+order: 22
+
+| [Art editor](https://medalink.github.io/signal-design/lib-art.html#art-editor) | Give any ID a character, including [Ghost](https://medalink.github.io/signal-design/lib-art.html?subject=ghost#art-editor), or [register your own drawing](src/js/art/README.md#register-a-drawing). Use `mountArt` and `mountArtEditor` from `signal-design/art` or React’s `Art` and `ArtEditor`. [Save the look by subject and ID](src/js/art/README.md#edit-a-profile). |

@@ -1,4 +1,0 @@
-order: 335
-row: Living ghosts
-
-[`mountGhost(el, id)` from `signal-design/ghost`](../src/js/ghost/README.md) draws a living ghost by ID. Use `mountGhostEditor(el, id, { tint, onSave })` to customize its face, body, color and persona. Save the nullable tint with the ID and pass it back to the player, `ghostSvg` or `ghostDataUri`. React has `Ghost` and `GhostEditor` with `ghostId`

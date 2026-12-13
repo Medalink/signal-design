@@ -50,6 +50,7 @@ export default {
     "Use <code>sd-badge-count</code> over an icon or avatar, and <code>sd-count</code> beside a label.",
   ],
   related: [
+    "art",
     "badges",
     "people",
     "messages",
