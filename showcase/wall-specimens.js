@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { icon } from "../src/js/icons.js";
+import { ghostDataUri } from "../src/js/ghost/index.js";
 import { DEPLOY_QUEUE, messageHtml } from "./home-data.js";
 
 const blocks = JSON.parse(readFileSync(resolve(import.meta.dirname, "../ai/components.json"), "utf8"));
@@ -276,6 +277,12 @@ const SPECIMENS = {
   <span class="sd-status" data-tone="success">live</span>
   <span>Saved <span class="sd-count">3</span></span>
 </div>`,
+
+  ghosts: () => `<div class="grid grid-cols-2" role="img" aria-label="The same three ghosts on dark and light backgrounds">
+    ${["ink", "paper"].map((theme) => `<div class="flex justify-center bg-canvas py-5" data-theme="${theme}">
+      ${["cove", "fern", "moon"].map((id) => `<img class="min-w-0" alt="" width="48" height="48" src="${ghostDataUri(id, { theme })}">`).join("")}
+    </div>`).join("")}
+  </div>`,
 
   feedback: () => `<div class="grid gap-3">
   <div class="sd-note" data-tone="pending">◷ This item changed after you opened it.</div>

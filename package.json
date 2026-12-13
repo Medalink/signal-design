@@ -31,6 +31,10 @@
     "./dist/signal-core.css": "./dist/signal-core.css",
     "./dist/font-*.css": "./dist/font-*.css",
     "./dist/signal.js": "./dist/signal.js",
+    "./dist/ghost.js": {
+      "types": "./src/js/ghost/index.d.ts",
+      "default": "./dist/ghost.js"
+    },
     "./js": {
       "types": "./src/js/index.d.ts",
       "default": "./src/js/index.js"
@@ -48,6 +52,10 @@
     "./ascii": {
       "types": "./src/js/ascii/index.d.ts",
       "default": "./src/js/ascii/index.js"
+    },
+    "./ghost": {
+      "types": "./src/js/ghost/index.d.ts",
+      "default": "./src/js/ghost/index.js"
     },
     "./react": {
       "types": "./src/react/index.d.ts",

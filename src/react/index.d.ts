@@ -4,6 +4,7 @@
  * accepted and passed through.
  */
 import type { IconName } from "../js/icons.js";
+import type { GhostCue, GhostHandle, GhostId, GhostOptions } from "../js/ghost/index.js";
 import type { ArcLine, ArcState, ArcSweep, DecorOptions, PlaceAnchor, PredictDetail } from "../js/index.js";
 import type { ComponentProps, ElementType, HTMLAttributes, MouseEvent, MouseEventHandler, ReactElement, ReactNode, Ref, SyntheticEvent } from "react";
 
@@ -246,15 +247,25 @@ export interface CountBadgeProps extends Omit<ComponentProps<"span">, "children"
 export function CountBadge(props: CountBadgeProps): ReactElement | null;
 
 export type AvatarStatus = "online" | "away" | "afk" | "busy" | "offline";
+type AvatarSize = "sm" | "md" | "lg" | "xl";
 export interface AvatarProps extends Omit<ComponentProps<"span">, "children"> {
   /** The accessible name, and the initials when there is no `src`. */
   name: string;
   src?: string | undefined;
-  size?: "sm" | "md" | "lg" | "xl" | undefined;
+  size?: AvatarSize | undefined;
   tone?: Tone | undefined;
   status?: AvatarStatus | undefined;
 }
 export function Avatar(props: AvatarProps): ReactElement;
+export interface GhostProps extends Omit<ComponentProps<"span">, "children" | "ref">, Omit<GhostOptions, "size"> {
+  ghostId: GhostId;
+  label: string;
+  size?: AvatarSize | undefined;
+  /** Pass a new cue object to play a reaction, even when repeating the same emoji. */
+  reaction?: GhostCue | undefined;
+  ref?: Ref<GhostHandle> | undefined;
+}
+export function Ghost(props: GhostProps): ReactElement;
 export function AvatarStack(props: ComponentProps<"span">): ReactElement;
 
 export interface AvatarGridProps extends Omit<ComponentProps<"span">, "children"> {
@@ -262,7 +273,7 @@ export interface AvatarGridProps extends Omit<ComponentProps<"span">, "children"
   members: Pick<AvatarProps, "name" | "src" | "tone">[];
   /** The accessible name of the whole grid. Default: the shown members' names joined by commas. */
   label?: string | undefined;
-  size?: "sm" | "md" | "lg" | "xl" | undefined;
+  size?: AvatarSize | undefined;
 }
 /** A group chat's avatar, up to four members two by two (`sd-avatar-grid`). */
 export function AvatarGrid(props: AvatarGridProps): ReactElement;

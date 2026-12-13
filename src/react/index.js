@@ -12,6 +12,7 @@ export { JsonView } from "./json.js";
 export { Art } from "./art.js";
 export { Arcs } from "./arcs.js";
 export { Decor } from "./decor.js";
+export { Ghost } from "./ghost.js";
 export { Field, Input, Textarea, Select, Checkbox, Switch, ConfirmInput } from "./form.js";
 export {
   Badge,

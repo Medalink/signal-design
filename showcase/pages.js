@@ -64,6 +64,7 @@ const library = [
       group("Status", [
         { id: "badges", title: "Badges", summary: "Markers, badges, chips, and pills, each taking a tone." },
         { id: "avatars", title: "Avatars", summary: "Square pictures and initials in every size, with presence, status, and counts." },
+        { id: "ghosts", title: "Living ghosts", summary: "Generate a ghost from any ID and play moods and reactions.", find: "deterministic identicon avatar mascot emoji robot" },
         { id: "feedback", title: "Feedback", summary: "Callouts, notes, progress, skeletons, checks, empty states, and toasts." },
         { id: "level", title: "Level meter", summary: "A live level from one custom property." },
         { id: "arcs", title: "Arc rings", summary: "Concentric rings that show what running work is doing and morph between states." },

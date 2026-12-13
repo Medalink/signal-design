@@ -1,0 +1,4 @@
+order: 335
+row: Living ghosts
+
+[`mountGhost(el, id)` from `signal-design/ghost`](../src/js/ghost/README.md) draws a living ghost in an `sd-avatar` by ID. Use `setMood()`, `react(emoji)` and `destroy()` on the handle, `ghostSvg(id)` or `ghostDataUri(id)` for stills, or React `<Ghost ghostId={id} label={name} />`
