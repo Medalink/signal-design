@@ -414,14 +414,14 @@ The table of Signal parts. `AGENTS.md` ("Building pages") points here; `llms-ful
 | Data | `sd-stat` (a number with no box; `sd-stat-sub`, `sd-stat-end`, `sd-stat-sm`), `sd-snippet` (one copyable line: a command, SHA, URL or token: `sd-snippet-prompt` (`$`, `aria-hidden`, not selectable, optional), `code.sd-snippet-text` with an `id` and `tabindex="0"`, scrolls sideways and is never cut, and `button.sd-btn-ghost.sd-btn-sm.sd-snippet-copy[data-sd-copy="#id"]`; `sd-snippet-inline` shrinks it to its text; React `Snippet` with `text`, `prompt`, `inline`, `onCopy`, no `data-sd-copy`), `sd-stat-box`, `sd-assets` (a card of named rows with a price, a change and a seven-day sparkline: `sd-card-head` title and menu, `sd-assets-head` column heads, `sd-assets-row` with `sd-assets-name` + ticker, `sd-assets-price`, `sd-assets-delta` + `data-tone` and an `sd-plot sd-plot-inline` trend in the same tone), `createChart(canvas, { type })`, `sd-pixelbars` (columns of square pixels: `--rows` is the plot height in pixels, `--px` and `--gap` the pixel pitch, the app emits one `<i>` per unit of value, a wide column emits a `.sd-pixelbars-row` of squares per unit so the bar fills its slot, and `data-current` marks the hovered column), `mountSalesTrend(root, options)` (stacked user and cost totals, filled revenue and ROI lines, and a data table for each range), `sd-plot`, `sd-heatmap`, `sd-heatgrid` (one square per item so a crowd stays countable: rows by columns with `sd-heatgrid-board`, or `sd-heatgrid-lanes` of `sd-heatgrid-lane` with an `sd-heatgrid-pool` square for every slot and `sd-heatgrid-load` as load over limit; `data-status` and `--v` on a square, `data-slot="free"` or `"closed"`, `sd-heatgrid-set` keeps a group together, `data-layout="strips"`, `data-color="set"`, `data-lit`), `sd-pie` + `mountPie(root, slices)` (a rounded-slice pie with even gaps, shaded by series slot 1–6, with a linked legend that lifts each slice), `sd-uptime`, `sd-meter`, `sd-meter-row` (a name, an `sd-meter` and its reading on one line; `data-tone` colors the reading), `sd-shares` (one bar divided into shares: an `<i style="--v: 52%">` each, `data-tone`, `data-quiet`), `sd-timeline` (`--from`/`--to` ranges over one axis), `sd-schedule` (hour roster, `data-status` blocks, mono/spectrum; `data-labels="whole"` never cuts a block label), `sd-flow` (pipeline of stages and jobs on a dot grid, `data-status`, mono/spectrum; `data-wrap` wraps job names, `data-live` tints each job by its status and `data-new` on a job makes it rise in), `sd-hosts` of `sd-host` tiles (one machine or lane each: `sd-host-head`, `sd-host-line`, `sd-host-note`, `sd-host-load` with `--v`, `sd-host-heat`; `data-tone`, `data-resting`, `data-alert` pings its dot until the state clears; `sd-host-press` when the tile holds its own controls), `sd-breakout` in `sd-breakouts` (the detail of what was pressed, stacked newest first: `sd-breakout-head` with `-title` and `-meta`, `sd-breakout-facts`, `sd-breakout-actions`, then a figure), `sd-changes` of `sd-change` rows (a decision log: `sd-change-at`, `-who`, `-what` as subject, old value in `<s>` and new value, `-why`), `sd-matrix` (a rule table with one answer per cell; `data-tone` on a cell washes it), `sd-machine` (a live state machine from one JSON spec: `mountMachine(figure, spec)` draws stations, wires and tokens that glide, wait, fold (`queue: "latest"`) and land; kinds `box`, `press`, `scan`, `checks`, `line`, `source`, `sink`, more with `defineKind()`; `judge: true` colors a line's dots; `machine.set()` tunes a node live, `machine.load()` swaps the machine; `driven: true` starts nothing by itself, so live events drive it through `machine.emit()`, `start()`, `finish()` and `land()` by key, and `status()` retones a token, `fold()` merges one into another, `clear()` starts over; `set()` also takes `tone`, `frozen`, `label`, `meta`, `items` (checks chips; a finish outcome's `items` sets them by name) and `value` (a sink's tag; `emit` from a sink fans out down its wires); a `link` on a node or `start()` token fires an `open` event on click, and a `predict` event (with `via` and `eta`) when the pointer heads for it; mono/spectrum), `sd-machine-chain` (dashed steps joined by arrows, `data-status` once they run), `sd-globe` (a canvas globe of points and great-circle routes: `mountGlobe(canvas, { points, arcs, view })` or the `data-sd-globe` attribute (value `spin` for the 6 deg/s eastward spin, `data-sd-globe-view="lat,lon,zoom"`, `data-sd-globe-static` for role=img); perspective view with the camera 4.5 sphere radii out, land from a Natural Earth 110m mask at 0.75 degrees, three flat light bands over sphere and land dots sorted from the theme's tone steps and fg greys by measured luminance; arcs slerp through `via` waypoints with states `idle`, `active` (2px tone + square pulse), `pending` (dashed) and `cut` (dashed danger); points take a tone, the selected one an accent outline; drag to turn, wheel/pinch zoom, arrow keys, `+`/`-`, `0`, `Enter`, `Escape`; `flyTo()`, `reset()`, `zoomBy()`, `select()`, `update()`; fires `sd:globe-select`, `sd:globe-hover`, `sd:globe-view`; zoom buttons with `data-sd-globe-zoom` + `aria-controls`; still by default, stops while dragged, hidden, off screen, or under reduced motion), `sd-json` (a JSON viewer on nested native `<details>` in one grey ramp: `mountJson(root, data, { expandDepth, copy, label })` returns `set()`, `expandAll()`, `collapseAll()` and `dispose()`; arrow keys walk the nodes; circular references, functions, `undefined` and BigInt show as text; React `JsonView` with `data`, `expandDepth`, `onCopied`), `sd-linkgraph` + `mountLinkGraph(root, data)` (a network of who mentions, links to and is cited by one site: rings per relationship, search, type and ring filters, pan, zoom and a details readout), `sd-net` + `mountNet(root, { layers, seed, weights })` (a layered network of weights: a square per unit and a line per weight, heavier the larger the weight and dashed when negative; `layers` is the units in each layer, `weights[layer][from][to]` from -1 to 1, and a weight that is missing or not a number comes from `seed`; returns `pass()` (lights the layers first to last, one every `--sd-motion-move`, and resolves at the end or as soon as another call cuts it short), `clear()`, `set()` (draws again, nothing lit) and `destroy()`; `sd-net-ends` is a caption under the first and last layer, `--h` caps the height; give the root `role="img"` and an `aria-label`; not mounted by `init()`), `sd-checklist` (named checks with a result and progress, the flow's `data-status`), `sd-weighted` (segments sized by `--weight` toward a goal), `sd-token-strip` > `sd-token` (a line of text cut into a model's tokens: chips in two alternating fills, each keeping its own spaces, so write the `span`s with no white space between them; `data-id` prints the token's number under it; `data-state="next"` is a token not written yet, with a dashed edge; `data-state="weighted"` fills a token as strongly as its `--w` from 0 to 1, and `aria-current="true"` marks the one token those weights are read from; CSS only) |
 | Transcripts | `sd-word` (a transcript word: `role="button"`, one `tabindex="0"` and `-1` on the rest, `data-state="low | alt | fixed | verified"`, `--conf` 0 to 1 on a `low` word, `aria-current` selected, `data-playing` under the playhead, `data-match` a search hit, `-note` for the second word or percent; inside `sd-words` with `sd-word-time` leading a line and `data-sd-check-ignore="target"`; the app owns the state), `sd-scrub` (a seek track: `role="slider"` with `aria-valuenow` in seconds and `aria-valuetext`, `--progress` 0 to 1; `-chapter` segments with `--from`/`--to` and `aria-current`, `-flag` marks with `--at` and `data-tone` `danger` full height, `pending` lower half, `success` upper half; the app owns the media and the keys) |
 | ASCII art | `mountAscii(el, piece)` from `signal-design/ascii` draws an `ascii-magic-art` piece as greys in `sd-ascii`; still until `aria-busy="true"` (`pnpm add ascii-magic-art`); `data-tone` colors the brightest level |
-| Art, mascots and scenes | `sd-art` + `data-sd-art` (15 tech pieces: router, switch, server, database, chip, signal, wifi, mast, battery, globe, packet, terminal, laptop, shield, gear; 16 nature pieces: pine, oak, sprout, mountain, sun, moon, cloud, birds, rock, grass, flower, mushroom, acorn, leaf, waves, signpost; `defineArt()` adds more; React `<Art name tone>`, or `artRects()` for another framework); `sd-mascot` + `data-sd-mascot` (iris, eagle, squirrel, elephant) with `data-mood` (idle, calm, happy, curious, focused, sleepy, alert, offline), `data-tone` on its status light, `aria-busy` to work; `sd-art-scene` (`--cols`, `--rows`) with children at `--x`/`--y` cells and an `sd-art-horizon`; `data-sd-ornaments-style="circuit"` for tech corners |
+| Art, mascots and scenes | `sd-art` + `data-sd-art` (a living subject from `ART_SETS.tech`, `ART_SETS.nature`, `ART_SETS.mascots` or `ghost`) with `data-sd-art-id` and `data-sd-art-tint` (JSON). `signal-design/art` exports `mountArt`, `mountArtEditor`, `artSVG`, `artDataUri` and `artDefaults`. React `<Art name artId tint>` and `<ArtEditor name onSave>` use the same Whisper ghost player and editor. `sd-mascot` + `data-sd-mascot` (iris, eagle, squirrel, elephant) with `data-mood`, `data-tone` on the status light and `aria-busy` while working. `sd-art-scene` (`--cols`, `--rows`) places children by `--x`, `--y` and `--span` with an `sd-art-horizon` |
 | Stream overlays (OBS) | `sd-scene` (1920×1080 units in `--sd-u`; `data-full`, `data-clear`) with `sd-scene-copy`, `sd-scene-bar`, `sd-scene-label`, `sd-cam`, `sd-scene-goal`, `sd-credits`, `sd-stream-alert`; `mountStream(scene).alert({ kind, name })`; `renderScene(root, { scene, fields, layers, camera })` draws `start`, `game`, `brb` or `end` by name from `SCENE_TABLE` (field text is text only, never markup), and `camera: "hole"` leaves a transparent `data-sd-slot="cam"` frame whose `sceneSlots(root).cam` rectangle is in 1920×1080 units |
 | Empty | `sd-empty` (gets a center ornament automatically) |
 | Pointer prediction | `data-sd-predict` (a target: `sd:predict` with `via` `path`, `hover`, `touch` or `focus` and an `eta` in ms when the mouse slows toward it or rests on it, once per approach; `data-sd-predicted` on the current one, no style; `sd-rail-tile`, `sd-thread-chip`, `button.sd-shot`, `[data-sd-open]` and a row decorator (`[data-sd-decor]`, or a row holding a `canvas.sd-decor`) are targets without it; `data-sd-predict="off"` on a target or an ancestor opts out), `data-sd-prefetch` on a link (`<link rel="prefetch">` for the href or the value, same origin, not under Save-Data), `data-sd-prerender` (a speculation-rules prerender in Chromium, a prefetch elsewhere), `predict(el, fn)` (returns a disposer), `prefetch(url)`, `prerender(url)`, `initPredict()` on pages that skip `init()` |
 | Ornaments | `data-sd-ornaments="<placement> <style>"`: dust by default; a style word draws art instead: `contours` (fiction), `lattice` (research), `waveform` (blogs, notes), `dashed` (empty, planned), `book` (the hero), `stack` (manuscripts). Placements `tl tr bl br top bottom center`, `data-sd-ornaments-size`, `data-sd-ornaments-seed`. Faint, behind content |
 | Edge glow | `<span class="sd-glow" aria-hidden="true" data-sd-glow="<modes>">` as the last child of any part lights its edge (void elements: on the wrapper). Color: `--glow`, else the part's `data-tone`, else accent. Modes `hover` `follow` `keys` `press` `progress` `breathe`; `aria-busy="true"` on the part runs a light round the edge. `--glow-progress`, `--glow-reach`; `sd-glow-saturated` on the span draws the line in the pure color. `data-sd-glow-key="k"` flashes on a key; `initGlow()`, `flashGlow(part)`. Not `data-sd-edges` |
 | Cutout | `class="sd-cutout" data-cutout="<corner> [round] [out]"` on a part cuts its corner away around a child `<… class="sd-cutout-mark">` (a check, count, status dot, avatar or icon), with a gap all round. Corners `top-start` `top-end` `bottom-start` `bottom-end`. A square mark sits flush in the part's corner and the cut is concentric with it; `round` cuts half a circle around a round mark and curves back out to each edge; `out` hangs a square mark half past the edge, for a small control (a button, chip, pill or tile), whose label then keeps clear of the cut. The mark is 1.5em, so the cut scales with the part's text; set `--cutout-size` for another size and the rest follows: the gap is a sixth of it (3px at least) and the curves come from the two. `--cutout-gap`, `--cutout-width`/`--cutout-height`, `--cutout-inset`, `--cutout-radius` (the mark's corner), `--cutout-round` (the curve into the edge) and `--cutout-border` (the part's border width) replace one length each; they do not inherit, so set them on the part itself. Read `--cutout-reach` and `--cutout-reach-block` on the part or its children for how far the cut runs along each edge (`padding-inline-end: var(--cutout-reach)` on a title beside it). `sd-cutout-check` shows the part's own pressed, checked or selected state, filled `accent` when it is on. The part paints as usual (its fill, border, corners and shadow) and the corner is clipped out of it, so a see-through mark shows the part's fill behind it, the shadow stops at the cut, and anything else of the part that reaches into the cut corner is clipped. A cut `sd-option` takes `--sd-radius-control` on its other corners, and its 2px `accent` edge follows the cut when it is chosen. A 1px border follows the cut on a button, chip, pill, note, callout and poll option |
-| React app | `signal-design/react`: `Button`, `Field` + `Input`, `Dialog`, `Menu`, `Tabs`, `ToastProvider`, `Table`, `AppShell` with `Rail`, `Sidebar` and `ShellMain`; editor parts `Toolbar`, `ToolbarButton`, `Manuscript`, `StatusSegment`, `Mark`, `Spoiler`, `ContentWarning`, `HoverCard`, `Tree`, `Combobox`, `CommandPalette`, `RadioGroup`, `SegmentedControl`, `MenuItemCheckbox`; props are the state (`open`/`onOpenChange`, `value`/`onValueChange`, `pressed`/`onPressedChange`); also `Icon`, `Art` (a pixel piece), `GutterBlock` (a margin marker for a block), `HoverCardHost` (a hover card for a trigger React does not render), `ResizablePanel`, `WeightedBar`, `Tree` row `actions` (keys, not buttons inside the treeitem), `Sheet side="bottom"` |
+| React app | `signal-design/react`: `Button`, `Field` + `Input`, `Dialog`, `Menu`, `Tabs`, `ToastProvider`, `Table`, `AppShell` with `Rail`, `Sidebar` and `ShellMain`; editor parts `Toolbar`, `ToolbarButton`, `Manuscript`, `StatusSegment`, `Mark`, `Spoiler`, `ContentWarning`, `HoverCard`, `Tree`, `Combobox`, `CommandPalette`, `RadioGroup`, `SegmentedControl`, `MenuItemCheckbox`; props are the state (`open`/`onOpenChange`, `value`/`onValueChange`, `pressed`/`onPressedChange`); also `Icon`, `Art` (a living subject with a shared editor), `GutterBlock` (a margin marker for a block), `HoverCardHost` (a hover card for a trigger React does not render), `ResizablePanel`, `WeightedBar`, `Tree` row `actions` (keys, not buttons inside the treeitem), `Sheet side="bottom"` |
 | JS | `signal-design/dev` `mountInspector()` (opt-in dev panel: live theme and font switch, scans the page for the check rules and outlines offenders; not in `init()`) |
 <!-- /doc-table:agents -->
 
@@ -2911,6 +2911,9 @@ Run the example script after the HTML is in place.
       <label class="sd-field-label" for="ghost-mood">Resting expression</label>
       <select id="ghost-mood">
         <option value="">Original</option>
+        <option value="calm">Calm</option>
+        <option value="curious">Curious</option>
+        <option value="focused">Focused</option>
         <option value="happy">Happy</option>
         <option value="laughing">Laughing</option>
         <option value="love">Love</option>
@@ -8252,16 +8255,113 @@ This example uses only HTML and CSS.
 </div>
 ```
 
-## Effects / Mascots
+## Effects / Art editor
 
-Four characters, one behavior. Eyes turn toward the pointer, a press makes the mascot hop and smile, and aria-busy sets it working: IRIS scans, the eagle beats its wings, the squirrel swishes its tail, the elephant flaps its ears. <button class="sd-mascot" data-sd-mascot="eagle" data-mood="idle" aria-label="Eagle"> · data-sd-mascot="iris | eagle | squirrel | elephant" · data-mood · data-tone · aria-busy="true" · setMascot(el, name) · setMood(el, mood) · sd:mascot event · sd-iris + data-sd-iris is IRIS shorthand
+Save keeps each look in this browser and updates the gallery and scenes. Copy code gives you the same character in your app.
+
+Classes: none
+
+Run the example script after the HTML is in place.
+
+```html
+<div id="living-art"></div>
+```
+
+```js
+import { mountArtEditor } from "signal-design/art";
+
+const editor = mountArtEditor(document.querySelector("#living-art"), {
+  name: "squirrel",
+  load: (name) => JSON.parse(localStorage.getItem("look-" + name)),
+  onSave: (look) => localStorage.setItem("look-" + look.name, JSON.stringify(look)),
+});
+```
+
+## Effects / Characters
+
+Select a character to edit it. Living ghosts shows how the same ID generates a Whisper ghost.
+
+Classes: sd-art
+
+Call init() from signal-design/js for data-sd-art.
+
+```html
+<div class="grid gap-2 grid-cols-3 sm:grid-cols-5 [--sd-art-size:4.5rem] sm:[--sd-art-size:6rem]" data-gallery="">
+  <a href="?subject=iris#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit IRIS"><span class="sd-art" data-sd-art="iris" aria-hidden="true"></span>IRIS</a>
+  <a href="?subject=eagle#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Eagle"><span class="sd-art" data-sd-art="eagle" aria-hidden="true"></span>Eagle</a>
+  <a href="?subject=squirrel#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Squirrel"><span class="sd-art" data-sd-art="squirrel" aria-hidden="true"></span>Squirrel</a>
+  <a href="?subject=elephant#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Elephant"><span class="sd-art" data-sd-art="elephant" aria-hidden="true"></span>Elephant</a>
+  <a href="?subject=ghost#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Ghost"><span class="sd-art" data-sd-art="ghost" aria-hidden="true"></span>Ghost</a>
+</div>
+```
+
+## Effects / Technology
+
+Use data-sd-art for the subject, data-sd-art-id for the face and data-tone for its status light.
+
+Classes: sd-art
+
+Call init() from signal-design/js for data-sd-art.
+
+```html
+<div class="grid gap-2 grid-cols-3 sm:grid-cols-5 [--sd-art-size:4.5rem] sm:[--sd-art-size:6rem]" data-gallery="">
+  <a href="?subject=router#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Router"><span class="sd-art" data-sd-art="router" aria-hidden="true"></span>Router</a>
+  <a href="?subject=switch#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Switch"><span class="sd-art" data-sd-art="switch" aria-hidden="true"></span>Switch</a>
+  <a href="?subject=server#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Server"><span class="sd-art" data-sd-art="server" aria-hidden="true"></span>Server</a>
+  <a href="?subject=database#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Database"><span class="sd-art" data-sd-art="database" aria-hidden="true"></span>Database</a>
+  <a href="?subject=chip#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Chip"><span class="sd-art" data-sd-art="chip" aria-hidden="true"></span>Chip</a>
+  <a href="?subject=signal#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Signal"><span class="sd-art" data-sd-art="signal" aria-hidden="true"></span>Signal</a>
+  <a href="?subject=wifi#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Wi-Fi"><span class="sd-art" data-sd-art="wifi" aria-hidden="true"></span>Wi-Fi</a>
+  <a href="?subject=mast#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Mast"><span class="sd-art" data-sd-art="mast" aria-hidden="true"></span>Mast</a>
+  <a href="?subject=battery#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Battery"><span class="sd-art" data-sd-art="battery" aria-hidden="true"></span>Battery</a>
+  <a href="?subject=globe#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Globe"><span class="sd-art" data-sd-art="globe" aria-hidden="true"></span>Globe</a>
+  <a href="?subject=packet#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Packet"><span class="sd-art" data-sd-art="packet" aria-hidden="true"></span>Packet</a>
+  <a href="?subject=terminal#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Terminal"><span class="sd-art" data-sd-art="terminal" aria-hidden="true"></span>Terminal</a>
+  <a href="?subject=laptop#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Laptop"><span class="sd-art" data-sd-art="laptop" aria-hidden="true"></span>Laptop</a>
+  <a href="?subject=shield#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Shield"><span class="sd-art" data-sd-art="shield" aria-hidden="true"></span>Shield</a>
+  <a href="?subject=gear#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Gear"><span class="sd-art" data-sd-art="gear" aria-hidden="true"></span>Gear</a>
+</div>
+```
+
+## Effects / Nature
+
+ART_SETS lists the subjects by group. Use data-flip to mirror one.
+
+Classes: sd-art
+
+Call init() from signal-design/js for data-sd-art.
+
+```html
+<div class="grid gap-2 grid-cols-3 sm:grid-cols-4 [--sd-art-size:4.5rem] sm:[--sd-art-size:6rem]" data-gallery="">
+  <a href="?subject=pine#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Pine"><span class="sd-art" data-sd-art="pine" aria-hidden="true"></span>Pine</a>
+  <a href="?subject=oak#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Oak"><span class="sd-art" data-sd-art="oak" aria-hidden="true"></span>Oak</a>
+  <a href="?subject=sprout#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Sprout"><span class="sd-art" data-sd-art="sprout" aria-hidden="true"></span>Sprout</a>
+  <a href="?subject=mountain#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Mountain"><span class="sd-art" data-sd-art="mountain" aria-hidden="true"></span>Mountain</a>
+  <a href="?subject=sun#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Sun"><span class="sd-art" data-sd-art="sun" aria-hidden="true"></span>Sun</a>
+  <a href="?subject=moon#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Moon"><span class="sd-art" data-sd-art="moon" aria-hidden="true"></span>Moon</a>
+  <a href="?subject=cloud#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Cloud"><span class="sd-art" data-sd-art="cloud" aria-hidden="true"></span>Cloud</a>
+  <a href="?subject=birds#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Birds"><span class="sd-art" data-sd-art="birds" aria-hidden="true"></span>Birds</a>
+  <a href="?subject=rock#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Rock"><span class="sd-art" data-sd-art="rock" aria-hidden="true"></span>Rock</a>
+  <a href="?subject=grass#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Grass"><span class="sd-art" data-sd-art="grass" aria-hidden="true"></span>Grass</a>
+  <a href="?subject=flower#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Flower"><span class="sd-art" data-sd-art="flower" aria-hidden="true"></span>Flower</a>
+  <a href="?subject=mushroom#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Mushroom"><span class="sd-art" data-sd-art="mushroom" aria-hidden="true"></span>Mushroom</a>
+  <a href="?subject=acorn#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Acorn"><span class="sd-art" data-sd-art="acorn" aria-hidden="true"></span>Acorn</a>
+  <a href="?subject=leaf#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Leaf"><span class="sd-art" data-sd-art="leaf" aria-hidden="true"></span>Leaf</a>
+  <a href="?subject=waves#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Waves"><span class="sd-art" data-sd-art="waves" aria-hidden="true"></span>Waves</a>
+  <a href="?subject=signpost#art-editor" class="grid justify-items-center gap-2 py-3 text-sm text-fg hover:bg-(--sd-control-hover)" aria-label="Edit Signpost"><span class="sd-art" data-sd-art="signpost" aria-hidden="true"></span>Signpost</a>
+</div>
+```
+
+## Effects / Mascot status
+
+Choose a mood and status light, or try a busy state. Press the mascot to say hello. <button class="sd-mascot" data-sd-mascot="eagle" data-mood="idle" aria-label="Eagle"> · data-sd-mascot="iris | eagle | squirrel | elephant" · data-mood · data-tone · aria-busy="true" · setMascot(el, name) · setMood(el, mood) · sd:mascot event · sd-iris + data-sd-iris is IRIS shorthand
 
 Classes: sd-actions, sd-btn, sd-btn-sm, sd-mascot, sd-mascot-xl, sd-seg, sd-seg-sm, sd-seg-wrap
 
 Call init() from signal-design/js for data-sd-ornaments · data-sd-mascot · data-sd-seg.
 
 ```html
-<div class="grid justify-items-center gap-6 border border-line bg-surface p-8" id="mascot-stage" data-sd-ornaments="br" data-sd-ornaments-size="240">
+<div class="grid justify-items-center gap-6 bg-surface p-8" id="mascot-stage" data-sd-ornaments="br" data-sd-ornaments-size="240">
   <button class="sd-mascot sd-mascot-xl" id="mascot-demo" type="button" data-sd-mascot="iris" data-mood="idle" aria-label="IRIS, idle. Press to say hello."></button>
   <div class="grid justify-items-center gap-3 w-full">
     <div class="sd-seg sd-seg-wrap" data-sd-seg="" aria-label="Mascot" id="mascot-pick">
@@ -8303,7 +8403,7 @@ Classes: sd-mascot
 Call init() from signal-design/js for data-sd-mascot.
 
 ```html
-<div class="grid gap-px border border-line bg-line grid-cols-2 sm:grid-cols-4" id="mood-grid">
+<div class="grid gap-3 grid-cols-2 sm:grid-cols-4" id="mood-grid">
   <figure class="grid justify-items-center gap-3 bg-surface p-5 m-0"><span class="sd-mascot" data-sd-mascot="iris" data-mood="idle" role="img" aria-label="Idle: watching"></span><figcaption class="text-sm">Idle</figcaption></figure>
   <figure class="grid justify-items-center gap-3 bg-surface p-5 m-0"><span class="sd-mascot" data-sd-mascot="iris" data-mood="calm" data-tone="success" role="img" aria-label="Calm: all good"></span><figcaption class="text-sm">Calm</figcaption></figure>
   <figure class="grid justify-items-center gap-3 bg-surface p-5 m-0"><span class="sd-mascot" data-sd-mascot="iris" data-mood="happy" data-tone="success" role="img" aria-label="Happy: done"></span><figcaption class="text-sm">Happy</figcaption></figure>
@@ -8317,7 +8417,7 @@ Call init() from signal-design/js for data-sd-mascot.
 
 ## Effects / Sizes
 
-Whole multiples of the 15-cell grid, so every cell lands on whole pixels. --sd-mascot-size sets any other. sd-mascot-sm 30px · default 60px · sd-mascot-lg 120px · sd-mascot-xl 180px
+The same drawing scales from a chat row to a large preview. Set --sd-mascot-size for a custom size. sd-mascot-sm 30px · default 60px · sd-mascot-lg 120px · sd-mascot-xl 180px
 
 Classes: sd-cluster, sd-mascot, sd-mascot-lg, sd-mascot-sm
 
@@ -8331,66 +8431,9 @@ Call init() from signal-design/js for data-sd-mascot.
 </div>
 ```
 
-## Effects / Tech pieces
-
-Fifteen pieces for devices, data, and the network, 4px per cell by default (--sd-art-cell). The signal cells take a tone. <span class="sd-art" data-sd-art="router" role="img" aria-label="Router"> · data-flip mirrors a piece · defineArt(name, rows) adds your own
-
-Classes: sd-art, sd-muted
-
-Call init() from signal-design/js for data-sd-art.
-
-```html
-<div class="grid gap-px border border-line bg-line grid-cols-3 sm:grid-cols-5">
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="router" data-tone="success" role="img" aria-label="Router"></span><figcaption class="min-w-0 text-sm sd-muted">Router</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="switch" data-tone="success" role="img" aria-label="Switch"></span><figcaption class="min-w-0 text-sm sd-muted">Switch</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="server" data-tone="success" role="img" aria-label="Server"></span><figcaption class="min-w-0 text-sm sd-muted">Server</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="database" role="img" aria-label="Database"></span><figcaption class="min-w-0 text-sm sd-muted">Database</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="chip" role="img" aria-label="Chip"></span><figcaption class="min-w-0 text-sm sd-muted">Chip</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="signal" data-tone="success" role="img" aria-label="Signal"></span><figcaption class="min-w-0 text-sm sd-muted">Signal</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="wifi" role="img" aria-label="Wi-Fi"></span><figcaption class="min-w-0 text-sm sd-muted">Wifi</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="mast" data-tone="accent" role="img" aria-label="Mast"></span><figcaption class="min-w-0 text-sm sd-muted">Mast</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="battery" data-tone="warning" role="img" aria-label="Battery"></span><figcaption class="min-w-0 text-sm sd-muted">Battery</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="globe" role="img" aria-label="Globe"></span><figcaption class="min-w-0 text-sm sd-muted">Globe</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="packet" role="img" aria-label="Packet"></span><figcaption class="min-w-0 text-sm sd-muted">Packet</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="terminal" data-tone="accent" role="img" aria-label="Terminal"></span><figcaption class="min-w-0 text-sm sd-muted">Terminal</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="laptop" data-tone="accent" role="img" aria-label="Laptop"></span><figcaption class="min-w-0 text-sm sd-muted">Laptop</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="shield" data-tone="success" role="img" aria-label="Shield"></span><figcaption class="min-w-0 text-sm sd-muted">Shield</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="gear" role="img" aria-label="Gear"></span><figcaption class="min-w-0 text-sm sd-muted">Gear</figcaption></figure>
-</div>
-```
-
-## Effects / Nature pieces
-
-Sixteen pieces for the outdoors: trees, sky, ground, and water. Sun, flowers, sprouts, and mushrooms carry the signal cells. ART_SETS.tech · ART_SETS.nature list the names
-
-Classes: sd-art, sd-muted
-
-Call init() from signal-design/js for data-sd-art.
-
-```html
-<div class="grid gap-px border border-line bg-line grid-cols-3 sm:grid-cols-4">
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="pine" role="img" aria-label="Pine"></span><figcaption class="text-sm sd-muted">Pine</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="oak" role="img" aria-label="Oak"></span><figcaption class="text-sm sd-muted">Oak</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="sprout" data-tone="success" role="img" aria-label="Sprout"></span><figcaption class="text-sm sd-muted">Sprout</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="mountain" role="img" aria-label="Mountain"></span><figcaption class="text-sm sd-muted">Mountain</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="sun" data-tone="warning" role="img" aria-label="Sun"></span><figcaption class="text-sm sd-muted">Sun</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="moon" role="img" aria-label="Moon"></span><figcaption class="text-sm sd-muted">Moon</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="cloud" role="img" aria-label="Cloud"></span><figcaption class="text-sm sd-muted">Cloud</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="birds" role="img" aria-label="Birds"></span><figcaption class="text-sm sd-muted">Birds</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="rock" role="img" aria-label="Rock"></span><figcaption class="text-sm sd-muted">Rock</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="grass" role="img" aria-label="Grass"></span><figcaption class="text-sm sd-muted">Grass</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="flower" data-tone="danger" role="img" aria-label="Flower"></span><figcaption class="text-sm sd-muted">Flower</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="mushroom" data-tone="danger" role="img" aria-label="Mushroom"></span><figcaption class="text-sm sd-muted">Mushroom</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="acorn" role="img" aria-label="Acorn"></span><figcaption class="text-sm sd-muted">Acorn</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="leaf" role="img" aria-label="Leaf"></span><figcaption class="text-sm sd-muted">Leaf</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="waves" role="img" aria-label="Waves"></span><figcaption class="text-sm sd-muted">Waves</figcaption></figure>
-  <figure class="grid justify-items-center content-end gap-3 bg-surface p-4 m-0"><span class="sd-art" data-sd-art="signpost" role="img" aria-label="Signpost"></span><figcaption class="text-sm sd-muted">Signpost</figcaption></figure>
-</div>
-```
-
 ## Effects / Scenes
 
-Pieces and a mascot placed on one grid. The scene picks the largest whole-pixel cell that fits its width, so it scales without blurring. Swap the mascot in every scene at once. <div class="sd-art-scene" style="--cols: 64; --rows: 24"> with children placed by --x and --y in cells · sd-art-horizon draws the ground line
+Swap the mascot in all six scenes. Each scene uses a grid for placement and scales with its container. <div class="sd-art-scene" style="--cols: 64; --rows: 24"> uses --x and --y for position and --span for size. Use sd-art-horizon for the ground.
 
 Classes: sd-art, sd-art-horizon, sd-art-scene, sd-mascot, sd-muted, sd-seg, sd-seg-wrap
 
@@ -8406,83 +8449,83 @@ Call init() from signal-design/js for data-sd-seg · data-sd-ornaments · data-s
 </div>
 
 <div class="grid gap-4 lg:grid-cols-2" id="scenes">
-<figure class="grid gap-3 m-0 border border-line bg-surface p-3">
-  <div class="sd-art-scene" style="--cols: 64; --rows: 24" data-sd-ornaments="tr" data-sd-ornaments-style="circuit" data-sd-ornaments-size="200" role="img" aria-label="IRIS in a server room with two racks, a database, a laptop and Wi-Fi" data-scene="server-room">
-    <span class="sd-art" data-sd-art="server" style="--x: 2; --y: 12" data-tone="success"></span>
-    <span class="sd-art" data-sd-art="server" style="--x: 11; --y: 12" data-tone="success"></span>
-    <span class="sd-art" data-sd-art="database" style="--x: 20; --y: 11"></span>
-    <span class="sd-art" data-sd-art="packet" style="--x: 24; --y: 2"></span>
-    <span class="sd-art" data-sd-art="laptop" style="--x: 49; --y: 13" data-tone="accent"></span>
-    <span class="sd-art" data-sd-art="wifi" style="--x: 51; --y: 2"></span>
-    <span class="sd-art" data-sd-art="signal" style="--x: 4; --y: 1" data-tone="success"></span>
-    <span class="sd-mascot" data-sd-mascot="iris" data-mood="focused" aria-busy="true" style="--x: 33; --y: 8"></span>
+<figure class="grid gap-3 m-0 bg-surface p-3">
+  <div class="sd-art-scene" style="--cols: 64; --rows: 24" data-sd-ornaments="tr" data-sd-ornaments-style="circuit" data-sd-ornaments-size="200" role="img" aria-label="IRIS in a server room with two racks, a packet, a database, a laptop and Wi-Fi" data-scene="server-room">
+    <span class="sd-art" data-sd-art="server" style="--x: 1; --y: 10; --span: 14" data-tone="success"></span>
+    <span class="sd-art" data-sd-art="server" style="--x: 12; --y: 12; --span: 12" data-tone="success"></span>
+    <span class="sd-art" data-sd-art="database" style="--x: 22; --y: 13; --span: 11"></span>
+    <span class="sd-art" data-sd-art="packet" style="--x: 19; --y: 1; --span: 10"></span>
+    <span class="sd-art" data-sd-art="laptop" style="--x: 47; --y: 10; --span: 15" data-tone="accent"></span>
+    <span class="sd-art" data-sd-art="wifi" style="--x: 45; --y: 0; --span: 10"></span>
+    <span class="sd-art" data-sd-art="signal" style="--x: 5; --y: 0; --span: 10" data-tone="success"></span>
+    <span class="sd-mascot" data-sd-mascot="iris" data-mood="focused" aria-busy="true" style="--x: 31; --y: 6; --span: 19"></span>
     <i class="sd-art-horizon" style="--y: 22"></i>
   </div>
   <figcaption class="text-sm sd-muted">Server room</figcaption>
 </figure>
-<figure class="grid gap-3 m-0 border border-line bg-surface p-3">
-  <div class="sd-art-scene" style="--cols: 64; --rows: 24" data-sd-ornaments="tr" role="img" aria-label="A meadow with an oak, flowers, grass, a mountain, the sun, a cloud and birds" data-scene="meadow">
-    <span class="sd-art" data-sd-art="sun" style="--x: 52; --y: 2" data-tone="warning"></span>
-    <span class="sd-art" data-sd-art="cloud" style="--x: 6; --y: 3"></span>
-    <span class="sd-art" data-sd-art="birds" style="--x: 26; --y: 4"></span>
-    <span class="sd-art" data-sd-art="oak" style="--x: 2; --y: 10"></span>
-    <span class="sd-art" data-sd-art="flower" style="--x: 16; --y: 15" data-tone="danger"></span>
-    <span class="sd-art" data-sd-art="grass" style="--x: 37; --y: 18"></span>
-    <span class="sd-art" data-sd-art="mountain" style="--x: 47; --y: 14"></span>
-    <span class="sd-mascot" data-sd-mascot="squirrel" data-mood="happy" data-tone="success" style="--x: 22; --y: 8"></span>
+<figure class="grid gap-3 m-0 bg-surface p-3">
+  <div class="sd-art-scene" style="--cols: 64; --rows: 24" data-sd-ornaments="tr" role="img" aria-label="Squirrel in a meadow with an oak, flowers, grass, a mountain, the sun, a cloud and birds" data-scene="meadow">
+    <span class="sd-art" data-sd-art="sun" style="--x: 51; --y: 0; --span: 11" data-tone="warning"></span>
+    <span class="sd-art" data-sd-art="cloud" style="--x: 5; --y: 0; --span: 12"></span>
+    <span class="sd-art" data-sd-art="birds" style="--x: 30; --y: 1; --span: 9"></span>
+    <span class="sd-art" data-sd-art="oak" style="--x: 1; --y: 8; --span: 16"></span>
+    <span class="sd-art" data-sd-art="flower" style="--x: 14; --y: 13; --span: 10" data-tone="danger"></span>
+    <span class="sd-art" data-sd-art="grass" style="--x: 38; --y: 14; --span: 10"></span>
+    <span class="sd-art" data-sd-art="mountain" style="--x: 47; --y: 8; --span: 16"></span>
+    <span class="sd-mascot" data-sd-mascot="squirrel" data-mood="happy" data-tone="success" style="--x: 21; --y: 6; --span: 19"></span>
     <i class="sd-art-horizon" style="--y: 22"></i>
   </div>
   <figcaption class="text-sm sd-muted">Meadow</figcaption>
 </figure>
-<figure class="grid gap-3 m-0 border border-line bg-surface p-3">
+<figure class="grid gap-3 m-0 bg-surface p-3">
   <div class="sd-art-scene" style="--cols: 64; --rows: 24" data-sd-ornaments="tl" data-sd-ornaments-style="circuit" data-sd-ornaments-size="200" role="img" aria-label="IRIS at the network edge beside a radio mast, a switch, a router and a globe" data-scene="network-edge">
-    <span class="sd-art" data-sd-art="mast" style="--x: 2; --y: 10" data-tone="accent"></span>
-    <span class="sd-art" data-sd-art="switch" style="--x: 15; --y: 16" data-tone="success"></span>
-    <span class="sd-art" data-sd-art="globe" style="--x: 24; --y: 2"></span>
-    <span class="sd-art" data-sd-art="router" style="--x: 49; --y: 14" data-tone="success"></span>
-    <span class="sd-art" data-sd-art="cloud" style="--x: 46; --y: 2"></span>
-    <span class="sd-mascot" data-sd-mascot="iris" data-mood="curious" style="--x: 31; --y: 8"></span>
+    <span class="sd-art" data-sd-art="mast" style="--x: 0; --y: 6; --span: 17" data-tone="accent"></span>
+    <span class="sd-art" data-sd-art="switch" style="--x: 15; --y: 12; --span: 12" data-tone="success"></span>
+    <span class="sd-art" data-sd-art="globe" style="--x: 21; --y: 1; --span: 11"></span>
+    <span class="sd-art" data-sd-art="router" style="--x: 47; --y: 10; --span: 15" data-tone="success"></span>
+    <span class="sd-art" data-sd-art="cloud" style="--x: 39; --y: 0; --span: 11"></span>
+    <span class="sd-mascot" data-sd-mascot="iris" data-mood="curious" style="--x: 29; --y: 6; --span: 19"></span>
     <i class="sd-art-horizon" style="--y: 22"></i>
   </div>
   <figcaption class="text-sm sd-muted">Network edge</figcaption>
 </figure>
-<figure class="grid gap-3 m-0 border border-line bg-surface p-3">
-  <div class="sd-art-scene" style="--cols: 64; --rows: 24" data-sd-ornaments="tl" role="img" aria-label="A forest at night with pines, a mushroom, a falling leaf, a sprout, an acorn and the moon" data-scene="forest">
-    <span class="sd-art" data-sd-art="moon" style="--x: 30; --y: 1"></span>
-    <span class="sd-art" data-sd-art="pine" style="--x: 2; --y: 10"></span>
-    <span class="sd-art" data-sd-art="pine" style="--x: 10; --y: 10"></span>
-    <span class="sd-art" data-sd-art="acorn" style="--x: 21; --y: 15"></span>
-    <span class="sd-art" data-sd-art="mushroom" style="--x: 44; --y: 15" data-tone="danger"></span>
-    <span class="sd-art" data-sd-art="pine" style="--x: 53; --y: 10"></span>
-    <span class="sd-art" data-sd-art="leaf" style="--x: 46; --y: 3"></span>
-    <span class="sd-art" data-sd-art="birds" style="--x: 8; --y: 3"></span>
-    <span class="sd-mascot" data-sd-mascot="elephant" data-mood="sleepy" style="--x: 29; --y: 8"></span>
+<figure class="grid gap-3 m-0 bg-surface p-3">
+  <div class="sd-art-scene" style="--cols: 64; --rows: 24" data-sd-ornaments="tl" role="img" aria-label="Elephant in a forest at night with pines, a mushroom, a falling leaf, a sprout, an acorn and the moon" data-scene="forest">
+    <span class="sd-art" data-sd-art="moon" style="--x: 23; --y: 0; --span: 10"></span>
+    <span class="sd-art" data-sd-art="pine" style="--x: 0; --y: 9; --span: 15"></span>
+    <span class="sd-art" data-sd-art="pine" style="--x: 11; --y: 12; --span: 11"></span>
+    <span class="sd-art" data-sd-art="acorn" style="--x: 20; --y: 14; --span: 9"></span>
+    <span class="sd-art" data-sd-art="mushroom" style="--x: 42; --y: 13; --span: 11" data-tone="danger"></span>
+    <span class="sd-art" data-sd-art="pine" style="--x: 51; --y: 10; --span: 13"></span>
+    <span class="sd-art" data-sd-art="leaf" style="--x: 46; --y: 2; --span: 9"></span>
+    <span class="sd-art" data-sd-art="birds" style="--x: 10; --y: 0; --span: 11"></span>
+    <span class="sd-mascot" data-sd-mascot="elephant" data-mood="sleepy" style="--x: 26; --y: 6; --span: 19"></span>
     <i class="sd-art-horizon" style="--y: 22"></i>
   </div>
   <figcaption class="text-sm sd-muted">Forest at night</figcaption>
 </figure>
-<figure class="grid gap-3 m-0 border border-line bg-surface p-3">
+<figure class="grid gap-3 m-0 bg-surface p-3">
   <div class="sd-art-scene" style="--cols: 64; --rows: 24" data-sd-ornaments="br" data-sd-ornaments-style="circuit" data-sd-ornaments-size="200" role="img" aria-label="IRIS at a security desk with a shield, a gear, a chip, a battery and a terminal" data-scene="security-desk">
-    <span class="sd-art" data-sd-art="shield" style="--x: 2; --y: 11" data-tone="danger"></span>
-    <span class="sd-art" data-sd-art="gear" style="--x: 15; --y: 11"></span>
-    <span class="sd-art" data-sd-art="terminal" style="--x: 44; --y: 1" data-tone="danger"></span>
-    <span class="sd-art" data-sd-art="chip" style="--x: 42; --y: 13"></span>
-    <span class="sd-art" data-sd-art="battery" style="--x: 53; --y: 16" data-tone="warning"></span>
-    <span class="sd-mascot" data-sd-mascot="iris" data-mood="alert" data-tone="danger" style="--x: 28; --y: 8"></span>
+    <span class="sd-art" data-sd-art="shield" style="--x: 1; --y: 9; --span: 15" data-tone="danger"></span>
+    <span class="sd-art" data-sd-art="gear" style="--x: 14; --y: 11; --span: 13"></span>
+    <span class="sd-art" data-sd-art="terminal" style="--x: 48; --y: 0; --span: 12" data-tone="danger"></span>
+    <span class="sd-art" data-sd-art="chip" style="--x: 42; --y: 12; --span: 11"></span>
+    <span class="sd-art" data-sd-art="battery" style="--x: 52; --y: 12; --span: 12" data-tone="warning"></span>
+    <span class="sd-mascot" data-sd-mascot="iris" data-mood="alert" data-tone="danger" style="--x: 25; --y: 6; --span: 19"></span>
     <i class="sd-art-horizon" style="--y: 22"></i>
   </div>
   <figcaption class="text-sm sd-muted">Security desk</figcaption>
 </figure>
-<figure class="grid gap-3 m-0 border border-line bg-surface p-3">
-  <div class="sd-art-scene" style="--cols: 64; --rows: 24" data-sd-ornaments="br" role="img" aria-label="A trail with a mountain, a signpost, a river, a rock, the sun, a cloud and birds" data-scene="trail">
-    <span class="sd-art" data-sd-art="mountain" style="--x: 1; --y: 14"></span>
-    <span class="sd-art" data-sd-art="rock" style="--x: 33; --y: 17"></span>
-    <span class="sd-art" data-sd-art="signpost" style="--x: 41; --y: 11"></span>
-    <span class="sd-art" data-sd-art="waves" style="--x: 49; --y: 17"></span>
-    <span class="sd-art" data-sd-art="sun" style="--x: 53; --y: 2" data-tone="warning"></span>
-    <span class="sd-art" data-sd-art="cloud" style="--x: 24; --y: 2"></span>
-    <span class="sd-art" data-sd-art="birds" style="--x: 6; --y: 4"></span>
-    <span class="sd-mascot" data-sd-mascot="eagle" data-mood="calm" data-tone="success" style="--x: 19; --y: 8"></span>
+<figure class="grid gap-3 m-0 bg-surface p-3">
+  <div class="sd-art-scene" style="--cols: 64; --rows: 24" data-sd-ornaments="br" role="img" aria-label="Eagle on a trail with a mountain, a signpost, a river, a rock, the sun, a cloud and birds" data-scene="trail">
+    <span class="sd-art" data-sd-art="mountain" style="--x: 0; --y: 8; --span: 16"></span>
+    <span class="sd-art" data-sd-art="rock" style="--x: 33; --y: 14; --span: 9"></span>
+    <span class="sd-art" data-sd-art="signpost" style="--x: 41; --y: 11; --span: 12"></span>
+    <span class="sd-art" data-sd-art="waves" style="--x: 52; --y: 12; --span: 12"></span>
+    <span class="sd-art" data-sd-art="sun" style="--x: 50; --y: 0; --span: 10" data-tone="warning"></span>
+    <span class="sd-art" data-sd-art="cloud" style="--x: 30; --y: 0; --span: 11"></span>
+    <span class="sd-art" data-sd-art="birds" style="--x: 11; --y: 0; --span: 9"></span>
+    <span class="sd-mascot" data-sd-mascot="eagle" data-mood="calm" data-tone="success" style="--x: 15; --y: 6; --span: 19"></span>
     <i class="sd-art-horizon" style="--y: 22"></i>
   </div>
   <figcaption class="text-sm sd-muted">Trail</figcaption>
@@ -8509,16 +8552,16 @@ Call init() from signal-design/js for data-sd-ornaments.
 
 A mascot in place of the empty-state ornament: a face for the first run, with the words doing the work.
 
-Classes: sd-btn, sd-btn-primary, sd-btn-sm, sd-empty, sd-empty-title, sd-mascot
+Classes: sd-btn, sd-btn-sm, sd-empty, sd-empty-title, sd-mascot
 
 Call init() from signal-design/js for data-sd-ornaments · data-sd-mascot.
 
 ```html
-<div class="sd-empty border border-line" data-sd-ornaments="none">
+<div class="sd-empty bg-surface" data-sd-ornaments="none">
   <span class="sd-mascot" data-sd-mascot="iris" data-mood="curious" data-tone="accent" role="img" aria-label="IRIS, curious"></span>
   <p class="sd-empty-title">No devices yet.</p>
   <p>Run discovery and IRIS will map every switch and port it can reach.</p>
-  <button class="sd-btn sd-btn-sm sd-btn-primary">Run discovery</button>
+  <button class="sd-btn sd-btn-sm">Run discovery</button>
 </div>
 ```
 

@@ -179,19 +179,27 @@
   },
   {
    "name": "data-sd-art",
-   "description": "Draws a pixel art piece by name in the theme's ink: tech (router, switch, server, database, chip, signal, wifi, mast, battery, globe, packet, terminal, laptop, shield, gear), nature (pine, oak, sprout, mountain, sun, moon, cloud, birds, rock, grass, flower, mushroom, acorn, leaf, waves, signpost) or one added with defineArt(); data-tone colors its signal cells, data-flip mirrors it."
+   "description": "Draws a living subject from ART_SETS, the Whisper ghost, or a custom piece registered with defineArt(). Use data-tone for the status light and data-flip to mirror it."
+  },
+  {
+   "name": "data-sd-art-id",
+   "description": "A stable ID for the face, color and personality of a subject or mascot. Omit it for the catalog look."
+  },
+  {
+   "name": "data-sd-art-tint",
+   "description": "The editor's tint as JSON. Overrides the color and style generated from data-sd-art-id."
   },
   {
    "name": "data-sd-mascot",
-   "description": "Draws a mascot: iris, eagle, squirrel or elephant (or one added with defineMascot). Reads data-mood (idle, calm, happy, curious, focused, sleepy, alert, offline); writing a new name swaps the character and keeps the mood. Eyes turn toward the pointer; as a button it hops and smiles when pressed. aria-busy=\"true\" runs its loop (IRIS scans, the animals move); data-tone colors its status light."
+   "description": "Draws IRIS, the eagle, squirrel or elephant, or a character registered with defineMascot(). Change data-mood to set its expression or aria-busy to show work."
   },
   {
    "name": "data-sd-mascot-press",
-   "description": "Makes a mascot that is not a button hop and smile when pressed."
+   "description": "Makes a subject or mascot smile on press. Buttons and links already do this."
   },
   {
    "name": "data-sd-mascot-still",
-   "description": "Keeps this mascot from following the pointer and blinking."
+   "description": "Stops idle motion, pointer tracking and animated reactions on this subject or mascot."
   },
   {
    "name": "data-sd-iris",
