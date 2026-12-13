@@ -20,6 +20,7 @@
  *   heap     JS heap after load
  */
 import { availableParallelism } from "node:os";
+import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 import { ALL, keyOf } from "../showcase/pages.js";
 import { GB, MB, pagesAtOnce, takeTurn } from "../bin/share.mjs";
@@ -55,36 +56,43 @@ async function mainThread(cdp, run) {
   return { total: d("TaskDuration"), script: d("ScriptDuration"), layout: d("LayoutDuration"), style: d("RecalcStyleDuration") };
 }
 
-// A refused or hung page retries past a blip: the lab's dev server has died
-// mid-run on a busy, swapping machine (the ring at c4db5c4 and 395eff0), and
-// one failed goto used to fail the whole perf pass. The counters skip the
-// waits between attempts, so a retried page's numbers stay honest; a page
-// that never loads still fails with the last error.
-async function settle(page, url) {
-  let error;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      await page.goto(url, { waitUntil: "load" });
-      return;
-    } catch (cause) {
-      error = cause;
-      await page.waitForTimeout(5000).catch(() => {});
-    }
-  }
-  throw error;
-}
 async function measure(browser, key) {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
-  const page = await ctx.newPage();
-  const cdp = await ctx.newCDPSession(page);
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
-  await cdp.send("Performance.enable");
+  for (let attempt = 1; ; attempt++) {
+    const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+    let documents = 0;
+    let navigating = false;
+    try {
+      const page = await ctx.newPage();
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
+      await cdp.send("Performance.enable");
+      await cdp.send("Page.enable");
+      cdp.on("Page.frameNavigated", ({ frame }) => {
+        if (!frame.parentId) documents++;
+      });
 
-  const load = await mainThread(cdp, async () => {
-    await settle(page, base + PAGES[key]);
-    await page.waitForTimeout(2500);
-  });
+      const load = await mainThread(cdp, async () => {
+        navigating = true;
+        await page.goto(base + PAGES[key], { waitUntil: "load" });
+        navigating = false;
+        await page.waitForTimeout(2500);
+      });
+      const row = await sample(page, cdp, key, load);
+      if (documents > 1) throw new Error("The page changed during measurement");
+      return row;
+    } catch (error) {
+      if (!navigating && documents <= 1) throw error;
+      const reason = documents > 1 ? "page reloaded during measurement" : "navigation failed";
+      if (attempt === 3) throw new Error(`${key}: ${reason} on attempt ${attempt}`, { cause: error });
+      console.warn(`perf.mjs: ${key}: ${reason}, retrying the whole page (attempt ${attempt + 1}/3)`);
+    } finally {
+      await ctx.close();
+    }
+    await delay(5000);
+  }
+}
 
+async function sample(page, cdp, key, load) {
   const idle = await mainThread(cdp, () => page.waitForTimeout(3000));
 
   // Scroll the page's real scroller: the shell content box, else the page.
@@ -94,26 +102,28 @@ async function measure(browser, key) {
     return { x: r.left + r.width / 2, y: Math.min(r.top + 300, innerHeight - 100) };
   });
   await page.mouse.move(box.x, box.y);
-  await page.evaluate(() => {
-    window.__gaps = [];
+  const finishScroll = await page.evaluateHandle(() => {
+    const gaps = [];
     let last = performance.now();
     const tick = (t) => {
-      window.__gaps.push(t - last);
+      gaps.push(t - last);
       last = t;
-      if (!window.__stop) requestAnimationFrame(tick);
+      frame = requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
+    let frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      const g = gaps.slice(3).sort((a, b) => a - b);
+      const sum = g.reduce((a, b) => a + b, 0);
+      if (!sum) throw new Error("No scroll frames after warmup");
+      return { fps: (g.length / sum) * 1000, p95: g[Math.floor(g.length * 0.95)], max: g.at(-1) };
+    };
   });
   for (let i = 0; i < 90; i++) {
     await page.mouse.wheel(0, i < 60 ? 140 : -140);
     await page.waitForTimeout(16);
   }
-  const scroll = await page.evaluate(() => {
-    window.__stop = true;
-    const g = window.__gaps.slice(3).sort((a, b) => a - b);
-    const sum = g.reduce((a, b) => a + b, 0);
-    return { fps: (g.length / sum) * 1000, p95: g[Math.floor(g.length * 0.95)], max: g.at(-1) };
-  });
+  const scroll = await finishScroll.evaluate((finish) => finish());
 
   const themeWorkM = await mainThread(cdp, async () => {
     await page.evaluate(async () => {
@@ -135,7 +145,6 @@ async function measure(browser, key) {
   });
 
   const { usedSize } = await cdp.send("Runtime.getHeapUsage");
-  await ctx.close();
   return { page: key, load, idle, scroll, theme, themeWork: themeWorkM.total, heap: usedSize / 1e6 };
 }
 

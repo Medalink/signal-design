@@ -10,6 +10,7 @@ import { ALL, keyOf } from "./pages.js";
 export default defineConfig({
   base: process.env.SHOWCASE_BASE || "/",
   plugins: [layoutPlugin(), barBeforePaint(), tailwindcss()],
+  optimizeDeps: { exclude: ["ascii-magic-art"] },
   server: { port: 5178, strictPort: true },
   build: {
     rollupOptions: {
