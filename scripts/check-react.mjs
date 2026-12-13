@@ -317,6 +317,7 @@ export async function checkReactSsr() {
           h(sd.Icon, { name: "undo" }),
           h(sd.Art, { name: "router", label: "Router", tone: "success" }),
           h(sd.Art, { name: "signal" }),
+          h(sd.ArtEditor, { name: "router" }),
           h(sd.Arcs, { state: "progress", value: 64, size: "sm", tone: "success" }),
           h(sd.Arcs, { state: "bogus" }),
           h(sd.Arcs, { state: "think", line: "taper", colors: ["var(--sd-accent)", "var(--sd-extra)"], sweep: ["var(--sd-accent)", "var(--sd-danger)"], sweepMode: "spin" }),
@@ -465,7 +466,7 @@ export async function checkReactSsr() {
   assert.ok(!html.includes("sd-hovercard"), "an open hover card rendered on the server");
   const names = Object.keys(all).filter((name) => /^[A-Z]/.test(name));
   const missed = names.filter((name) => !used.has(name));
-  assert.deepEqual(missed, [], `exports the server render never touched: ${missed.join(", ")}`);
+  assert.deepEqual(missed, [], `Add ${missed.map((name) => `h(sd.${name}, …)`).join(", ")} to the checkReactSsr tree in scripts/check-react.mjs`);
   checkReactLabels();
   return names.length;
 }
