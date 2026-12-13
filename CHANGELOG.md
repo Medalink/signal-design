@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 1.5.75 (2026-12-13)
+
+### Changed
+- The Device frames gallery shows the Garden Club conversation from Chat. Send a message in the phone, play the exchange on the laptop, or compare the same channel across screen sizes.
+
+### Added
+- `signal-design/ghost` draws the same ghost for any stable ID as a standalone SVG, an image or a live avatar. The React `Ghost` component shares its expressions, emoji reactions, presence and motion settings.
+- The release archive includes `dist/ghost.js` for pages that load ghosts without a bundler.
+
+### Fixed
+- Opening the ASCII gallery on a fresh showcase dev server no longer reloads
+  other pages. The performance runner discards interrupted measurements and
+  retries the affected page in a fresh browser context.
+
 ## 1.5.74 (2026-12-13)
 
 ### Added
