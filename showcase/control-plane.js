@@ -85,7 +85,7 @@ function reveal(key) {
 function draw({ focus, tick, zone, closed } = {}) {
   const view = VIEWS[current];
   if (!view.module) return;
-  if (current === "work" && shownView === current && (zone || closed)) {
+  if ((current === "work" || current === "decisions") && shownView === current && (zone || closed)) {
     if (closed) $(`[data-breakout="${CSS.escape(closed)}"]`, host)?.remove();
     else {
       const panel = document.createElement("template");
