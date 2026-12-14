@@ -77,9 +77,17 @@ export interface ReplayQueue {
   at(index: number, signal: AbortSignal): Result<ReplayRun>;
 }
 
+export type ReplayLiveUpdate =
+  | { status: string; detail?: string }
+  | { id: string; run: ReplayRun };
+
 export interface ReplayOptions {
   browse(filter: ReplaySelection & { offset: number; limit: number }, signal: AbortSignal): Result<ReplayPage>;
   open(selection: ReplaySelection, signal: AbortSignal): Result<ReplayQueue>;
+  live?: {
+    label: string;
+    connect(signal: AbortSignal): AsyncIterable<ReplayLiveUpdate>;
+  };
   initial?: ReplaySelection & { step?: number };
   actions?: HTMLElement;
   dates?: { from: string; to: string };

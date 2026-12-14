@@ -17,6 +17,7 @@ export function layout(root, actions) {
           ${icon("comment")}<span data-rp="source" id="${prefix}source">Open history</span>${icon("chevron-down")}
         </button>
         <span class="sd-badge" data-rp="sample" id="${prefix}sample" hidden></span>
+        <label class="rp-live" hidden>Live<input type="checkbox" role="switch" autocomplete="off" data-rp="live" id="${prefix}live"></label>
       </div>
       <div class="sd-seg" data-rp="views" id="${prefix}views" role="group" aria-label="Visualization">
         <button aria-pressed="true" data-view="model">Model</button>
@@ -32,6 +33,12 @@ export function layout(root, actions) {
     </header>
 
     <div class="sd-shell-content rp-stage" data-rp="replay" id="${prefix}replay">
+      <section class="rp-wait" role="status" data-rp="wait" id="${prefix}wait" hidden>
+        ${icon("object")}
+        <h1 data-rp="wait-title" id="${prefix}wait-title"></h1>
+        <p data-rp="wait-detail" id="${prefix}wait-detail"></p>
+        <button class="sd-btn" data-rp="stop-live" id="${prefix}stop-live">Turn off Live</button>
+      </section>
       <div class="rp-overview">
         <div class="rp-heading">
           <h1 data-rp="model" id="${prefix}model">Replay</h1>
@@ -109,6 +116,7 @@ export function layout(root, actions) {
         </div>
         <span class="rp-position" data-rp="position" id="${prefix}position"></span>
         <div class="rp-speed">
+          <span data-rp="live-position" id="${prefix}live-position" role="status" hidden></span>
           <label for="${prefix}speed">Playback</label>
           <select data-rp="speed" id="${prefix}speed" aria-label="Playback speed">
             <option value="0.5">0.5 tok/s</option>
@@ -180,6 +188,7 @@ export function layout(root, actions) {
   <header class="sd-dialog-head"><h2 class="sd-dialog-title" data-rp="history-heading" id="${prefix}history-heading">Open history</h2><button class="sd-btn sd-btn-icon sd-btn-ghost" data-sd-close aria-label="Close history">${icon("close")}</button></header>
   <div class="sd-dialog-body">
     <div class="rp-actions" data-rp="actions" id="${prefix}actions" hidden></div>
+    <label class="rp-line rp-live-row" hidden><span data-rp="live-label" id="${prefix}live-label"></span><input type="checkbox" role="switch" autocomplete="off" data-rp="history-live" id="${prefix}history-live"></label>
     <p class="rp-status" data-rp="notice" id="${prefix}notice" role="status" hidden></p>
     <div class="sd-seg" role="group" aria-label="History source" data-rp="mode" id="${prefix}mode">
       <button aria-pressed="true" data-mode="thread">Thread</button>

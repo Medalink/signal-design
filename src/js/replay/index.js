@@ -10,8 +10,9 @@ import { prepareRun } from "./run.js";
 import { inspector } from "./inspector.js";
 import { timeline, slider } from "./timeline.js";
 import { views } from "./views.js";
+import { liveFeed } from "./live.js";
 
-export function mountReplay(root, { browse, open, actions, dates, initial }) {
+export function mountReplay(root, { browse, open, actions, dates, initial, live }) {
   const ui = layout(root, actions);
   const { el, shell } = ui;
   const scope = new AbortController();
@@ -38,6 +39,36 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
   const lesson = createLesson({
     el, signal, onLayer: offset => selectLayer(layer + offset), onExpert: selectRank,
     onNextToken: () => seek(index + 1), onClose: () => followToken(false),
+  });
+  const feed = liveFeed({
+    el, shell, live, signal, transport,
+    begin() {
+      pause();
+      pending?.abort();
+      shell.removeAttribute("aria-busy");
+      el("status").hidden = true;
+      if (!el("lesson").hidden) followToken(false, false);
+      if (el("history").open) el("history").close();
+      el("live").focus({ preventScroll: true });
+    },
+    wait(message) {
+      const active = !!message;
+      if (!active && el("wait").hidden) return;
+      if (active && shell.hasAttribute("data-focus")) focusMode(false);
+      el("wait-title").textContent = message?.status ?? "";
+      el("wait-detail").textContent = message?.detail ?? "";
+      el("wait").hidden = !active;
+      if (shell.hasAttribute("data-waiting") === active) return;
+      el("source").textContent = active ? live.label : run?.title ?? "Open history";
+      shell.toggleAttribute("data-waiting", active);
+      setAside(shell, !active && !!run && wide.matches);
+    },
+    receive(data, first) {
+      const next = prepareRun(data);
+      session = { length: 1 };
+      place = 0;
+      present(next, first, next.tokens.at(-1).step, !first);
+    },
   });
 
   const stage = createScene(scene, {
@@ -92,6 +123,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
   function followToken(active, restore = true) {
     if (active) {
       pause();
+      feed.hold();
       if (shell.hasAttribute("data-focus")) focusMode(false);
     } else lesson.close();
     shell.toggleAttribute("data-follow", active);
@@ -124,6 +156,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
 
   function selectRank(next) {
     pause();
+    feed.hold();
     previewRank = null;
     rank = rank === next ? null : next;
     update();
@@ -157,13 +190,15 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
   function seek(next) {
     if (!run?.tokens.length) return;
     pause();
+    feed.hold();
     showToken(next);
   }
 
   function transport() {
     const play = el("play");
-    const action = playing ? "Pause" : "Play";
-    play.innerHTML = icon(playing ? "pause" : "play");
+    const running = feed.active ? !feed.paused : playing;
+    const action = feed.active ? running ? "Pause live" : "Resume live" : playing ? "Pause" : "Play";
+    play.innerHTML = icon(running ? "pause" : "play");
     play.setAttribute("aria-label", action);
     play.dataset.sdTip = action + " (Space)";
     const auto = el("queue").querySelector("[data-auto]");
@@ -206,6 +241,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
   }
 
   function togglePlay() {
+    if (feed.active) return feed.hold(!feed.paused);
     if (playing) return pause();
     if (!run || shell.hasAttribute("aria-busy") || (!run.tokens.length && session.length === 1)) return;
     if (!el("lesson").hidden) followToken(false, false);
@@ -275,11 +311,11 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
     queue.append(label, previous, queuePosition(unit), ` / ${session.length} ${unit}`, next);
   }
 
-  function present(next, first, start) {
+  function present(next, first, start, continuing = false) {
     if (!el("lesson").hidden) followToken(false, false);
     const requested = first || (!run?.hasLayers && next.hasLayers) ? "model" : view;
     if (!run) empty(false);
-    stage.clear();
+    if (!continuing) stage.clear();
     run = next;
     rank = previewRank = null;
     index = Math.max(0, run.tokens.findIndex(token => token.step === start));
@@ -289,16 +325,17 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
     if ((!run.tokens.length || !run.hasLayers) && shell.hasAttribute("data-focus")) focusMode(false);
     shell.toggleAttribute("data-empty", !run.tokens.length);
     presentation.set(run);
-    panel.set(run);
+    panel.set(run, continuing);
     queueControl();
-    strip.set(run);
+    strip.set(run, index);
     if (run.tokens.length) strip.update(index);
-    stage.reset();
+    if (!continuing) stage.reset();
     setView(requested);
   }
 
   async function load(position, { selection, play = false, start } = {}) {
     if (signal.aborted) return false;
+    feed.stop();
     pause();
     pending?.abort();
     pending = new AbortController();
@@ -355,7 +392,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
   }
 
   function keydown(event) {
-    if (!run || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && event.key !== "+")) return;
+    if (!run || shell.hasAttribute("data-waiting") || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && event.key !== "+")) return;
     if (!root.contains(event.target) || document.querySelector("dialog[open]") || event.target.closest("select, input, textarea, [contenteditable]")) return;
     const focused = shell.hasAttribute("data-focus");
     const onDiagram = event.target === scene;
@@ -433,7 +470,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
   el("more").onclick = () => stage.changeZoom(1.18);
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); }, { signal });
   document.addEventListener("keydown", keydown, { signal });
-  wide.addEventListener("change", () => setAside(shell, !!run && wide.matches), { signal });
+  wide.addEventListener("change", () => setAside(shell, !!run && wide.matches && !shell.hasAttribute("data-waiting")), { signal });
   el("reduce").checked = motion.matches;
   motion.addEventListener("change", () => {
     el("reduce").checked = motion.matches;
@@ -456,7 +493,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
   const ready = initial ? select(initial, initial.step) : Promise.resolve(false);
   if (!initial) showHistory();
   return {
-    ready, select, pause, showHistory, refresh: history.refresh,
+    ready, select, pause() { pause(); feed.hold(); }, showHistory, refresh: history.refresh,
     destroy() {
       pause();
       pending?.abort();

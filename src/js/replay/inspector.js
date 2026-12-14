@@ -18,7 +18,8 @@ export function inspector(el, { preview, choose, select }) {
     }
   }
 
-  function set(next) {
+  function set(next, continuing) {
+    const previous = run;
     run = next;
     const { model, input, cached, output, tokens, hasLayers } = run;
     el("input").hidden = !run.prompt;
@@ -48,7 +49,6 @@ export function inspector(el, { preview, choose, select }) {
     content("cache", input && cached != null ? percent(cached / input) : "—");
     for (const id of ["rate", "first", "cache"]) el(id).closest("div").hidden = el(id).textContent === "—";
     el("activation").hidden = el("routing").hidden = !hasLayers;
-    cells = [];
     content("word", "");
     content("step", "");
     content("latency", "");
@@ -57,6 +57,9 @@ export function inspector(el, { preview, choose, select }) {
     el("state-title").dataset.sdTip = run.maxNorm ? "Size of the state vector at each layer" : "Choose a recorded layer";
     content("end-layer", "L" + model.nLayer);
     bars.setAttribute("aria-valuemax", model.nLayer);
+    if (continuing && previous.hasLayers && previous.model.nLayer === model.nLayer &&
+        previous.model.nExpert === model.nExpert && previous.maxExperts === run.maxExperts) return;
+    cells = [];
     bars.style.setProperty("--layers", model.nLayer);
     bars.replaceChildren(...tokens[0].layers.map(() => field("i")));
     matrix.style.setProperty("--cols", model.columns);

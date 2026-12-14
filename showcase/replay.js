@@ -37,7 +37,33 @@ function open(filter) {
   };
 }
 
+async function* samples(signal) {
+  let tick, timer;
+  signal.addEventListener("abort", () => {
+    clearTimeout(timer);
+    tick?.();
+  }, { once: true });
+  const delay = ms => new Promise(resolve => {
+    tick = resolve;
+    timer = setTimeout(resolve, ms);
+  });
+  const run = open({ mode: "thread", id: "prefix" }).at(0);
+  let sequence = 0;
+  while (!signal.aborted) {
+    yield { status: "Waiting for sample tokens", detail: run.model.modelDesc + " · Simulated feed" };
+    await delay(1200);
+    const id = String(++sequence);
+    for (let n = 1; n <= run.tokens.length && !signal.aborted; n++) {
+      const tokens = run.tokens.slice(Math.max(0, n - 32), n);
+      yield { id, run: { ...run, source: "Sample trace", tokens, output: n } };
+      await delay(180);
+    }
+    if (!signal.aborted) await delay(2000);
+  }
+}
+
 if (location.protocol !== "file:") mountBar();
 const step = sampleTokens(runs[0]).find(token => token.text.trim() === "router").step;
-mountReplay(document.body, { browse, open, initial: { mode: "thread", id: "prefix", step }, dates: { from: "2026-12-13", to: "2026-12-14" } });
+const live = { label: "GLM on Sparks · Sample", connect: samples };
+mountReplay(document.body, { browse, open, live, initial: { mode: "thread", id: "prefix", step }, dates: { from: "2026-12-13", to: "2026-12-14" } });
 init({ scrollbars: savedScrollbars() });

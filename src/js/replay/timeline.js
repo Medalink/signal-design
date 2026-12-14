@@ -58,14 +58,13 @@ export function timeline(el, seek, signal) {
     if (hadFocus) active()?.focus({ preventScroll: true });
   }
 
-  function set(run) {
+  function set(run, initial) {
     tokens = run.tokens;
-    start = index = 0;
+    index = initial;
     current = -1;
-    strip.replaceChildren();
     scrub.replaceChildren();
     el("position").replaceChildren();
-    if (!tokens.length) return;
+    if (!tokens.length) return strip.replaceChildren();
     windows = run.windows;
     unit = windows ? "Window" : "Token";
     strip.setAttribute("aria-label", run.windows ? "Route windows" : "Output tokens");
@@ -93,7 +92,7 @@ export function timeline(el, seek, signal) {
     }));
     scrub.setAttribute("aria-valuemin", position(0));
     scrub.setAttribute("aria-valuemax", position(tokens.length - 1));
-    windowAt(0);
+    windowAt(index);
   }
 
   function update(i) {
