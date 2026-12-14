@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.94 (2026-12-14)
+
+### Fixed
+- In Replay’s Follow token view, each expert ID and routing percentage now read as separate values. Screen readers announce when a weight is unavailable.
+
 ## 1.5.93 (2026-12-14)
 
 ### Changed
