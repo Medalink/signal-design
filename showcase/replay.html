@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="ink" data-page="replay">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Replay · Inference history</title>
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./replay.js"></script>
+</head>
+<body>
+<a class="sd-skip" href="#main">Skip to content</a>
+<div class="sd-shell" data-phone-nav="bottom" id="shell">
+  <nav class="sd-rail" aria-label="Main">
+    <div class="sd-rail-home" aria-hidden="true">
+      <svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M23 5 35 10V28L23 23Z" opacity=".45"/>
+        <path d="M14 9 26 14V32L14 27Z" opacity=".7"/>
+        <path d="M5 13 17 18V36L5 31Z" fill="currentColor"/>
+      </svg>
+    </div>
+    <div class="sd-rail-list">
+      <a class="sd-rail-item" href="#main" aria-current="page" data-replay="home"><i data-icon-name="object"></i><span>Replay</span></a>
+      <button class="sd-rail-item" data-replay="history"><i data-icon-name="history"></i><span>History</span></button>
+      <button class="sd-rail-item rail-end" data-replay="settings"><i data-icon-name="settings"></i><span>Settings</span></button>
+      <button class="sd-rail-item" data-sd-open="releases"><i data-icon-name="logs"></i><span>Releases</span></button>
+    </div>
+  </nav>
+  <main class="sd-shell-main" id="main" tabindex="-1"></main>
+</div>
+
+<dialog id="releases" class="sd-dialog sd-dialog-sm" aria-labelledby="release-heading">
+  <header class="sd-dialog-head"><h2 class="sd-dialog-title" id="release-heading">Releases</h2><button class="sd-btn sd-btn-icon sd-btn-ghost" data-sd-close aria-label="Close releases"><i data-icon-name="close"></i></button></header>
+  <div class="sd-dialog-body">
+    <h3>Replay design preview</h3>
+    <p>Explore sample threads with expert routing, proposed tokens, context reuse and missing data.</p>
+    <p>All examples run locally. No model is connected.</p>
+  </div>
+</dialog>
+</body>
+</html>

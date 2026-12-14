@@ -1,0 +1,116 @@
+import { field, pressed, runDate } from "./format.js";
+import { openDialog } from "../dialog.js";
+
+export function createHistory({ el, browse, select, signal, defaults }) {
+  const dialog = el("history");
+  const results = el("results");
+  const machine = el("machine");
+  const more = el("more-results");
+  const open = el("open-range");
+  const notice = el("notice");
+  let mode = "thread", pending, debounce;
+
+  function filters() {
+    const host = machine.value === "all" ? "" : machine.value;
+    if (mode === "thread") return { mode, query: el("query").value.trim(), host };
+    return { mode, from: el("from").value, to: el("to").value, host };
+  }
+
+  function report(message) {
+    notice.textContent = message || "";
+    notice.hidden = !message;
+  }
+
+  function row(item, filter) {
+    const button = field("button", null, "sd-item");
+    button.dataset.wrap = "";
+    const body = field("span", null, "sd-item-body");
+    body.append(field("span", item.title, "sd-item-title"), field("span", item.detail, "sd-item-sub"));
+    const date = item.date ? [runDate(item.date), item.time].filter(Boolean).join(" · ") : "";
+    button.append(body, field("span", date, "sd-item-time"));
+    button.onclick = () => select({ ...filter, id: item.id });
+    return button;
+  }
+
+  function stop() {
+    clearTimeout(debounce);
+    pending?.abort();
+  }
+
+  async function refresh(append = false) {
+    stop();
+    pending = new AbortController();
+    const request = pending.signal;
+    const filter = filters();
+    const dates = mode === "dates";
+    el("dates").hidden = el("range-footer").hidden = !dates;
+    el("search-field").hidden = dates;
+    for (const button of el("mode").children) pressed(button, button.dataset.mode === mode);
+    if (!append) results.replaceChildren();
+    more.hidden = true;
+    report("");
+    open.disabled = true;
+    open.textContent = "Open range";
+    el("matches").textContent = "Loading…";
+    try {
+      if (dates && (!filter.from || !filter.to)) throw new Error("Enter both dates.");
+      if (dates && filter.from > filter.to) throw new Error("Start date must be on or before the end date.");
+      const { items, total, hosts, notice } = await browse({ ...filter, offset: results.childElementCount, limit: 50 }, request);
+      if (request.aborted) return;
+      if (!append && hosts) {
+        const names = new Set(hosts);
+        if (filter.host) names.add(filter.host);
+        machine.replaceChildren(new Option("All hardware", "all"), ...[...names].map(host => new Option(host, host)));
+        machine.value = filter.host || "all";
+      }
+      report(notice);
+      results.append(...items.map(item => row(item, filter)));
+      if (!total) results.append(field("p", "No runs match these filters."));
+      const label = dates ? "run" : "thread";
+      el("matches").textContent = `${total.toLocaleString()} ${label}${total === 1 ? "" : "s"}`;
+      more.hidden = !items.length || results.childElementCount >= total;
+      open.disabled = !total;
+      if (total) open.textContent = `Open ${total.toLocaleString()} run${total === 1 ? "" : "s"}`;
+      open.onclick = () => select(filter);
+    } catch (error) {
+      if (request.aborted) return;
+      el("matches").textContent = "History";
+      report(error.message);
+    }
+  }
+
+  function reset() {
+    el("query").value = "";
+    el("from").value = defaults.from;
+    el("to").value = defaults.to;
+    machine.selectedIndex = 0;
+  }
+  for (const button of el("mode").children) button.onclick = () => {
+    mode = button.dataset.mode;
+    refresh();
+  };
+  el("clear").onclick = () => {
+    reset();
+    refresh();
+  };
+  more.onclick = () => refresh(true);
+  for (const id of ["machine", "from", "to"]) el(id).oninput = () => refresh();
+  el("query").oninput = () => {
+    stop();
+    results.replaceChildren();
+    more.hidden = true;
+    debounce = setTimeout(refresh, 140);
+  };
+  reset();
+  dialog.addEventListener("close", stop);
+  signal.addEventListener("abort", stop, { once: true });
+  return {
+    open() {
+      openDialog(dialog);
+      refresh();
+      if (mode === "thread") el("query").focus();
+    },
+    refresh() { if (dialog.open) return refresh(); },
+    report,
+  };
+}

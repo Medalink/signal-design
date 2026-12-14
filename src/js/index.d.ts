@@ -340,6 +340,7 @@ export interface NetMount {
 }
 /** Draw a layered network into `root` (`sd-net`): a square per unit and a line per weight, heavier the larger the weight and dashed when it is negative. Not mounted by `init()`. */
 export function mountNet(root: HTMLElement, options: NetOptions): NetMount;
+export * from "./replay/index.js";
 
 /* Link graph */
 /** One site in a link graph: its label, its type and the ring it sits on. */
