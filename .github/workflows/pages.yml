@@ -39,17 +39,25 @@ jobs:
         env:
           SHOWCASE_BASE: /signal-design/
       - uses: actions/configure-pages@v5
+      # The name pins the run attempt: re-running the job after an upload keeps
+      # the earlier attempt's artifact without colliding on `github-pages`
+      # (issue #99).
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .showcase-dist
+          name: github-pages-${{ github.run_attempt }}
       # deploy-pages has hit GitHub's artifact-metadata API returning 0 artifacts
       # for an artifact that is present (run 44463953127). One retry after a short
       # wait rides out the race; a longer GitHub outage still fails the run.
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
         continue-on-error: true
       - if: steps.deployment.outcome == 'failure'
         run: sleep 20
       - id: deployment-retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
