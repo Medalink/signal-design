@@ -5158,7 +5158,7 @@ This example uses only HTML and CSS.
 
 ## Data / Host tiles
 
-sd-hosts of sd-host tiles, each a head, a line of facts, a note and a load bar · data-tone, data-resting and data-alert set the state · sd-host-press when the tile holds its own controls
+ sd-hosts of sd-host tiles, each a head, a line of facts, a note and a load bar · data-tone, data-resting and data-alert set the state · sd-host-press when the tile holds its own controls
 
 Classes: sd-badge, sd-check, sd-check-text, sd-dot, sd-host, sd-host-head, sd-host-heat, sd-host-line, sd-host-load, sd-host-name, sd-host-note, sd-host-press, sd-host-role, sd-hosts, sd-status
 
@@ -5166,24 +5166,24 @@ This example uses only HTML and CSS.
 
 ```html
 <div class="sd-hosts" style="--min: 13rem">
-  <button class="sd-host" type="button" aria-expanded="false">
+  <button class="sd-host" type="button" aria-controls="host-facts" aria-expanded="false" data-facts="Linux, 16 threads, 32 GB. One build slot is free.">
     <span class="sd-host-head"><span class="sd-dot" data-tone="success"></span><b class="sd-host-name">kestrel</b><span class="sd-host-role">builder</span></span>
     <span class="sd-host-line"><span class="sd-badge">open</span><span>2 of 3 slots</span><span class="sd-host-heat">68°C</span></span>
     <span class="sd-host-load" style="--v: 47%"></span>
   </button>
-  <button class="sd-host" type="button" data-tone="warning" data-alert="" aria-expanded="false">
+  <button class="sd-host" type="button" data-tone="warning" data-alert="" aria-controls="host-facts" aria-expanded="false" data-facts="Linux, 24 threads, 48 GB. Four builds are waiting.">
     <span class="sd-host-head"><span class="sd-dot"></span><b class="sd-host-name">heron</b><span class="sd-host-role">builder</span></span>
     <span class="sd-host-line"><span class="sd-badge">open</span><span>3 of 3 slots</span><span class="sd-host-heat" data-tone="warning">93°C</span></span>
     <span class="sd-host-note">CPU at 93°C of a 95°C limit</span>
     <span class="sd-host-load" style="--v: 91%"></span>
   </button>
-  <button class="sd-host" type="button" data-resting="" aria-expanded="false">
+  <button class="sd-host" type="button" data-resting="" aria-controls="host-facts" aria-expanded="false" data-facts="macOS, 12 cores, 24 GB. The queue is paused.">
     <span class="sd-host-head"><span class="sd-dot" data-tone="success"></span><b class="sd-host-name">wren</b><span class="sd-host-role">macOS</span></span>
     <span class="sd-host-line"><span class="sd-badge">rest</span><span class="sd-status" data-tone="success">Resting</span><span class="sd-host-heat">38°C</span></span>
     <span class="sd-host-load" style="--v: 3%"></span>
   </button>
   <div class="sd-host">
-    <span class="sd-host-head"><span class="sd-dot" data-tone="success"></span><button class="sd-host-press" type="button" aria-expanded="false">Nimbus pods</button></span>
+    <span class="sd-host-head"><span class="sd-dot" data-tone="success"></span><button class="sd-host-press" type="button" aria-controls="host-facts" aria-expanded="false" data-facts="Three pods and 188 pod-hours are available.">Nimbus pods</button></span>
     <span class="sd-host-line"><span>9 of 12 pods</span><span>412 of 600 pod-hours</span></span>
     <label class="sd-check"><input type="checkbox" role="switch" checked=""><span class="sd-check-text">Takes work</span></label>
   </div>
@@ -5215,6 +5215,8 @@ Classes: sd-badge, sd-breakout, sd-breakout-actions, sd-breakout-facts, sd-break
 This example uses only HTML and CSS.
 
 ```html
+<button class="sd-btn" type="button" data-open-host="" hidden="">Show heron</button>
+
 <div class="sd-breakouts">
   <section class="sd-breakout" data-tone="warning" aria-labelledby="hosts-b-h">
     <header class="sd-breakout-head">
@@ -5228,7 +5230,7 @@ This example uses only HTML and CSS.
     </dl>
     <div class="sd-breakout-actions">
       <div class="sd-seg sd-seg-inline" role="group" aria-label="Mode for heron"><button type="button" aria-pressed="true">open</button><button type="button" aria-pressed="false">yield</button><button type="button" aria-pressed="false">rest</button></div>
-      <button class="sd-btn sd-btn-ghost" type="button">Machine page</button>
+      <button class="sd-btn sd-btn-ghost" type="button" data-show-host="">Show host tile</button>
     </div>
   </section>
 </div>
@@ -5942,8 +5944,16 @@ Call init() from signal-design/js for data-sd-autogrow · data-sd-enter-submit.
         <article class="sd-message" data-compact="" style="--who: var(--sd-accent)" title="12:41 PM"><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Maya</b><span class="sd-mention" style="--who: var(--sd-extra)">@Alex</span> can you book it?</div></div></article>
       </div>
     </div>
+    <div class="sd-thread-body" hidden="">
+      <div class="sd-thread-root">
+        <article class="sd-message" data-compact="" style="--who: var(--sd-extra)" title="12:25 PM"><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Alex</b>Saturday brunch first though. Who's coming?</div></div></article>
+      </div>
+      <div class="sd-thread-replies" role="log" aria-label="Replies">
+        <article class="sd-message" data-compact="" style="--who: var(--sd-accent)" title="12:31 PM"><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Maya</b>I can make it by ten.</div></div></article>
+      </div>
+    </div>
     <div class="sd-thread-foot">
-      <form class="sd-composer" onsubmit="event.preventDefault(); this.querySelector('textarea').value=''">
+      <form class="sd-composer">
         <div class="sd-composer-row">
           <textarea rows="1" data-sd-autogrow="" data-sd-enter-submit="" placeholder="Reply in thread" aria-label="Reply in thread"></textarea>
           <button class="sd-btn sd-btn-primary sd-btn-icon sd-composer-send" aria-label="Send reply"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2.5l12 5.5-12 5.5 2-5.5z"></path></svg></button>
@@ -6271,6 +6281,11 @@ This example uses only HTML and CSS.
     </section>
     <section class="sd-roster-group">
       <h3 class="sd-roster-head"><button aria-expanded="false"><span class="sd-roster-label">Guests</span><span class="sd-roster-count"><b>3</b> / 40</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></button></h3>
+      <ul hidden="">
+        <li><button class="sd-roster-row" data-presence="online"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="extra">MI</span></span><span class="sd-roster-name">Mira</span></button></li>
+        <li><button class="sd-roster-row" data-presence="online"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="success">NO</span></span><span class="sd-roster-name">Noor</span></button></li>
+        <li><button class="sd-roster-row" data-presence="online"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm" data-tone="accent">CA</span></span><span class="sd-roster-name">Cal</span></button></li>
+      </ul>
     </section>
   </div>
 </div>
@@ -6959,7 +6974,7 @@ Classes: sd-manuscript, sd-manuscript-page
 This example uses only HTML and CSS.
 
 ```html
-<div class="sd-manuscript">
+<div class="sd-manuscript" id="reading-canvas" style="max-height: 23rem">
   <article class="sd-manuscript-page" data-face="reading" style="--measure: 38rem" tabindex="0" aria-label="Chapter one">
     <h1>Chapter one</h1>
     <p>The harbour woke before the town did. Boats knocked against the quay in the half dark, and somewhere above the roofs a gull tried the same two notes again.</p>
@@ -7011,8 +7026,8 @@ This example uses only HTML and CSS.
 <footer class="sd-statusbar">
   <span class="sd-statusbar-seg">1,284 words</span>
   <span class="sd-statusbar-seg">Chapter 3 of 12</span>
-  <button type="button" class="sd-statusbar-seg">Jump to end</button>
-  <button type="button" class="sd-statusbar-seg" aria-pressed="true">Focus mode</button>
+  <button type="button" class="sd-statusbar-seg" aria-controls="reading-canvas">Jump to end</button>
+  <button type="button" class="sd-statusbar-seg" aria-pressed="false">Focus mode</button>
   <span class="sd-statusbar-seg sd-statusbar-end"><span class="sd-dot" data-tone="success" aria-hidden="true"></span>Saved</span>
 </footer>
 ```
@@ -7782,7 +7797,7 @@ This example uses only HTML and CSS.
   </div>
   <div class="demo-cutout-part">
     <p class="sd-label">Chip</p>
-    <div><button type="button" class="sd-chip sd-cutout" data-cutout="top-end out" aria-pressed="false" style="--cutout-size: 18px">changes requested<span class="sd-badge-count sd-cutout-mark" aria-hidden="true">2</span></button></div>
+    <div><button type="button" class="sd-chip sd-cutout" data-cutout="top-end out" data-demo-pick="" aria-pressed="false" style="--cutout-size: 18px">changes requested<span class="sd-badge-count sd-cutout-mark" aria-hidden="true">2</span></button></div>
   </div>
   <div class="demo-cutout-part">
     <p class="sd-label">Pill</p>
