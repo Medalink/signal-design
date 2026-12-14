@@ -202,7 +202,7 @@ function illustrate(svg, page, { model, layer, token, rank, input }) {
       const hot = rank === i, color = hot ? ink : accent;
       const g = add("g", {
         "data-rank":i, tabindex:0, role:"button", "aria-pressed":hot,
-        "aria-label":`${expertName(id)}, ${percent(weight)} routing weight`,
+        "aria-label":weight == null ? `${expertName(id)}, routing weight unavailable` : `${expertName(id)}, ${percent(weight)} routing weight`,
       });
       const a = x + ((id % model.columns) - (model.columns-1)/2) * pitch;
       const b = y + (Math.floor(id/model.columns) - (model.rows-1)/2) * pitch;
@@ -214,7 +214,7 @@ function illustrate(svg, page, { model, layer, token, rank, input }) {
         rect(barA,lineY - 2,barB - barA,4,edge,.8,g);
         rect(barA,lineY - 2,(barB - barA) * weight,4,color,chosen && !hot ? .32 : 1,g);
       }
-      text(rowRight,lineY,percent(weight),hot ? ink : muted,"end","rp-figure",g);
+      text(rowRight,lineY," " + percent(weight),hot ? ink : muted,"end","rp-figure",g);
     });
     rect(merge-4,y-4,8,8,ink);
     if (w >= 535) text(merge,y-29,"Mix",muted);
