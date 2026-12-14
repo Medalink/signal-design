@@ -99,7 +99,7 @@ const shownOf = (suggestion) => (suggestion.state === "accepted" ? suggestion.to
 export function findCount(query, suggestion, opening) {
   const needle = query.trim().toLowerCase();
   if (!needle) return 0;
-  const runs = opening
+  const runs = opening !== null
     ? [opening]
     : BODY.flatMap((block) => block.parts).map((part) => (typeof part === "string" ? part : part.suggestion ? shownOf(suggestion) : (part.text ?? part.check ?? part.em ?? "")));
   return runs.reduce((sum, run) => sum + run.toLowerCase().split(needle).length - 1, 0);

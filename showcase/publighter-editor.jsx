@@ -1223,7 +1223,7 @@ export function Workspace({
     onThread: openThread,
     resolve: (id) => change(id, (thread) => ({ ...thread, resolved: !thread.resolved })),
     reply: (id, text) => change(id, (thread) => ({ ...thread, replies: [...thread.replies, { who: "You", when: "just now", text }] })),
-    opening: real ? null : OPENINGS[scene.id],
+    opening: real ? null : (OPENINGS[scene.id] ?? ""),
     suggestion: real ? suggestion : { ...suggestion, state: "none" },
     decide,
     past,
@@ -1302,7 +1302,7 @@ export function Workspace({
                 <AfterwordBody initialRefreshed={new URLSearchParams(location.search).get("figure") === "refreshed"} />
               ) : (
                 <p>
-                  <Found text={OPENINGS[scene.id]} query={find.query} at={{ n: 0 }} />
+                  <Found text={work.opening} query={find.query} at={{ n: 0 }} />
                 </p>
               )}
               {["start", "end"].map((edge) => (
