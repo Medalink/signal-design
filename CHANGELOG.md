@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.5.88 (2026-12-14)
+
+### Changed
+- Space gives the brightest stars fine white rays and individual bursts of light on black. Adjust Glow and Rays independently while foreground dust drifts past the stars.
+- Full sky fills the browser window on phones without native fullscreen support. Tap the sky to return to the controls.
+
 ## 1.5.87 (2026-12-14)
 
 ### Fixed
