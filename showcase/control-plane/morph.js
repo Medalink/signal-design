@@ -6,7 +6,7 @@ const keyOf = (n) => (n.nodeType === 1 ? n.id || n.dataset.key || n.dataset.brea
 const alike = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
-function stamp(node) {
+export function stamp(node) {
   if (node.nodeType !== 1) return;
   node.rendered = node.getAttributeNames();
   for (const el of node.querySelectorAll("*")) el.rendered = el.getAttributeNames();
@@ -59,17 +59,22 @@ const rects = (root) => new Map([...root.querySelectorAll("[data-key]")].map((el
 export function morph(host, html) {
   const next = document.createElement("template");
   next.innerHTML = html;
+  morphChildren(host, next.content);
+}
+
+export function morphChildren(host, content) {
   const before = still.matches ? null : rects(host);
-  children(host, next.content);
+  children(host, content);
   if (!before?.size) return;
-  for (const el of host.querySelectorAll("[data-key]")) {
-    const was = before.get(el.dataset.key);
+  const positions = [...host.querySelectorAll("[data-key]")].map((el) => ({
+    el, was: before.get(el.dataset.key), now: el.getBoundingClientRect(),
+  }));
+  for (const { el, was, now } of positions) {
     if (!was) {
       el.setAttribute("data-new", "");
       el.addEventListener("animationend", () => el.removeAttribute("data-new"), { once: true });
       continue;
     }
-    const now = el.getBoundingClientRect();
     const dx = was.left - now.left;
     const dy = was.top - now.top;
     if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;

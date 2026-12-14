@@ -167,15 +167,21 @@
         <a class="sd-sidebar-link" href="#" data-icon="trophy">Enterprise customers <span class="sd-badge-count">24</span></a>
         <a class="sd-sidebar-link" href="#" data-icon="timer">Renewals Q1 <span class="sd-badge-count">14</span></a>
         <div class="sd-item-group">Recent</div>
-        <a class="sd-sidebar-link" href="#" data-icon="person">Ines Duarte</a>
+        <a class="sd-sidebar-link" href="#crm-tab-team" data-icon="person" data-crm-team>Ines Duarte</a>
       </div>
       <div class="sd-sidebar-foot flex items-center gap-2">
         <span class="sd-avatar sd-avatar-sm" data-tone="extra">ID</span>
         <span class="crm-foot-text"><b>Ines Duarte</b><small>ines@arcwell.io</small></span>
-        <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-icon="more" aria-label="Account actions"></button>
+        <button type="button" class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-icon="more" aria-label="Account actions" aria-haspopup="menu" popovertarget="crm-account"></button>
       </div>
     </div>
   </aside>
+  <div id="crm-account" class="sd-popover" popover data-sd-side="top" data-sd-align="end">
+    <div class="sd-menu" role="menu" aria-label="Account actions">
+      <button type="button" role="menuitem" data-icon="person" data-sd-shell="close" data-crm-team>View team</button>
+      <button type="button" role="menuitem" data-icon="copy" data-sd-copy="ines@arcwell.io">Copy email address</button>
+    </div>
+  </div>
 
   <main class="sd-shell-main" id="main" tabindex="-1">
     <div class="sd-shell-content crm-main">

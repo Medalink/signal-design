@@ -675,10 +675,16 @@ const ACT = {
     event.preventDefault();
     toast("Opens Settings, under Audio");
   },
-  full: (el) => {
+  full: async (el) => {
     const tile = el.closest(".sd-tile");
-    if (document.fullscreenElement === tile) document.exitFullscreen();
-    else tile.requestFullscreen?.();
+    const unavailable = () => toast("Full screen is unavailable here", { tone: "warning" });
+    if (!tile || !document.fullscreenEnabled) return unavailable();
+    try {
+      if (document.fullscreenElement === tile) await document.exitFullscreen();
+      else await tile.requestFullscreen();
+    } catch {
+      unavailable();
+    }
   },
 };
 

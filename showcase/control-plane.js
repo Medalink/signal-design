@@ -4,9 +4,9 @@ import { icon } from "../src/js/icons.js";
 import { drawSpark } from "../src/js/inputs.js";
 import { setOptions } from "../src/js/listbox.js";
 import { ACCOUNTS, AGENTS, FLAGS, JOBS, LANES, MACHINES, REPOS, RUNS, jobOf, laneOf } from "./control-plane/data.js";
-import { answerNeed, buildBreakouts, closeAll, closeBreakout, closeNewest, decide, fitsMax, isOpen, onRedraw, setMode, startMax, toggleBreakout } from "./control-plane/app.js";
+import { answerNeed, buildBreakout, buildBreakouts, closeAll, closeBreakout, closeNewest, decide, fitsMax, isOpen, onRedraw, setMode, startMax, toggleBreakout } from "./control-plane/app.js";
 import { PAGES, banner, bar, cards, keepCard, menus, mood, needsPanel, rail, takeNudges, wireCards } from "./control-plane/bar.js";
-import { morph } from "./control-plane/morph.js";
+import { morph, morphChildren, stamp } from "./control-plane/morph.js";
 import { resetIds } from "./control-plane/parts.js";
 import { isLive, live, setLive } from "./control-plane/sim.js";
 import * as work from "./control-plane/work.js";
@@ -69,9 +69,34 @@ function destinations() {
   ]);
 }
 
-function draw({ focus, tick } = {}) {
+function reflectOpen(root) {
+  for (const el of root.querySelectorAll("[data-open][aria-expanded]")) {
+    const expanded = String(isOpen(el.dataset.open));
+    if (el.getAttribute("aria-expanded") !== expanded) el.setAttribute("aria-expanded", expanded);
+  }
+}
+
+function reveal(key) {
+  const el = $(`[data-breakout="${CSS.escape(key)}"]`, host);
+  el?.focus({ preventScroll: true });
+  el?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+function draw({ focus, tick, zone, closed } = {}) {
   const view = VIEWS[current];
   if (!view.module) return;
+  if (current === "work" && shownView === current && (zone || closed)) {
+    if (closed) $(`[data-breakout="${CSS.escape(closed)}"]`, host)?.remove();
+    else {
+      const panel = document.createElement("template");
+      panel.innerHTML = buildBreakout(focus);
+      for (const node of panel.content.children) stamp(node);
+      $(`[data-breakouts="${CSS.escape(zone)}"]`, host)?.prepend(panel.content);
+    }
+    reflectOpen(host);
+    if (focus) reveal(focus);
+    return;
+  }
   chrome();
   if (!$("#cp-palette").open) destinations();
   if (tick && !view.module.live) return;
@@ -79,49 +104,59 @@ function draw({ focus, tick } = {}) {
   const next = document.createElement("template");
   next.innerHTML = view.module.render(arg);
   for (const zone of next.content.querySelectorAll("[data-breakouts]")) zone.innerHTML = buildBreakouts(zone.dataset.breakouts);
-  for (const el of next.content.querySelectorAll("[data-open][aria-expanded]")) el.setAttribute("aria-expanded", String(isOpen(el.dataset.open)));
+  reflectOpen(next.content);
   if (shownView !== current || !view.module.live) host.innerHTML = "";
-  morph(host, next.innerHTML);
+  morphChildren(host, next.content);
   shownView = current;
   view.module.wire?.(host, arg);
-  if (focus) {
-    const el = $(`[data-breakout="${CSS.escape(focus)}"]`, host);
-    el?.focus({ preventScroll: true });
-    el?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }
+  if (focus) reveal(focus);
 }
 onRedraw(draw);
 wireCards();
 let jump = null;
+let routeId = 0;
+
+function loadView(view) {
+  view.loading ??= view.load().then((module) => {
+    view.module = module;
+  }).finally(() => {
+    view.loading = null;
+  });
+  return view.loading;
+}
 
 async function route() {
+  const id = ++routeId;
   const [name, rest = ""] = location.hash.slice(1).split("/");
   const key = VIEWS[name] ? name : "flow";
   if (key !== current) {
     closeAll();
     VIEWS[current]?.module?.leave?.();
   }
-  if (rest.includes(":")) jump = rest;
+  const target = rest.includes(":") ? rest : jump;
+  jump = null;
+  if (target && key === "work" && key === current && key === shownView) return openHere(target);
   current = key;
   arg = rest.includes(":") ? "" : rest;
   const view = VIEWS[key];
-  view.module ??= await view.load();
+  if (!view.module) await loadView(view);
+  if (id !== routeId) return;
   $("[data-view-title]").textContent = view.title;
   document.title = `${view.title} · Control plane`;
   draw();
   $(".sd-shell-content").scrollTo(0, 0);
-  if (jump) openHere(jump);
-  jump = null;
+  if (target) openHere(target);
 }
 function openHere(key) {
+  if (isOpen(key)) return reveal(key);
   const opener = $(`[data-open="${CSS.escape(key)}"]`, host);
-  if (isOpen(key) || (current !== "work" && !opener)) return;
+  if (current !== "work" && !opener) return;
   toggleBreakout(key, current === "work" ? "work" : zoneOf(opener));
 }
 addEventListener("hashchange", route);
 document.addEventListener("sd:predict", (e) => {
   const view = VIEWS[e.target.closest?.(".sd-rail-tile[href]")?.hash.slice(1)];
-  if (view && !view.module && !view.loading) view.loading = view.load().then((module) => { view.module ??= module; });
+  if (view && !view.module) loadView(view).catch(() => {});
 });
 live(() => draw({ tick: true }));
 route();
@@ -182,8 +217,10 @@ function askMax(from) {
   const [kind, id] = from.split(":");
   const select = $("#cp-max-job");
   const jobs = JOBS.filter((j) => j.state === "queued");
+  const selected = kind === "job" ? jobs.find((j) => j.id === id) : jobs.find((j) => j.max) ?? jobs[0];
+  if (!selected) return toast(jobs.length ? "That job is no longer waiting" : "No jobs are waiting");
   select.innerHTML = jobs.map((j) => `<option value="${j.id}">${j.repo} · ${j.name}</option>`).join("");
-  select.value = kind === "job" ? id : (jobs.find((j) => j.max) ?? jobs[0]).id;
+  select.value = selected.id;
   const fit = () => {
     $("#cp-max-fit").innerHTML = fitsMax(jobOf(select.value)).map((m) => `<label class="sd-check"><input type="checkbox" value="${m.id}" checked><span class="sd-check-text">${m.id}<span class="sd-check-desc">${m.profile.CPU}, ${m.profile.Memory}. Returns to ${m.mode} when the job ends or the time runs out.</span></span></label>`).join("");
   };

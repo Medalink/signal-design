@@ -383,6 +383,15 @@ export function mountLibrary() {
   mountBar();
   const blocks = [...document.querySelectorAll(".demo-block")];
   decorateBlocks(blocks);
+  for (const flow of document.querySelectorAll(".sd-flow")) {
+    flow.addEventListener("click", (event) => {
+      const job = event.target.closest("button.sd-flow-job");
+      if (!job) return;
+      const current = flow.querySelector(".sd-flow-job[aria-current]");
+      current?.removeAttribute("aria-current");
+      if (job !== current) job.setAttribute("aria-current", "true");
+    });
+  }
   // An old section link (#tokens) lands on a page with no such anchor: show the page from its top.
   if (location.hash && !document.getElementById(decodeURIComponent(location.hash.slice(1)))) history.replaceState(null, "", location.pathname + location.search);
   init({ scrollbars: savedScrollbars() });

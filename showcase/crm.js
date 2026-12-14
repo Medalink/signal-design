@@ -17,6 +17,14 @@ const showPanel = (index) => {
   });
 };
 tabs.forEach((tab, i) => tab.addEventListener("click", () => showPanel(i)));
+for (const trigger of document.querySelectorAll("[data-crm-team]")) {
+  trigger.addEventListener("click", (event) => {
+    event.preventDefault();
+    const team = document.getElementById("crm-tab-team");
+    team.click();
+    requestAnimationFrame(() => team.focus());
+  });
+}
 
 const follow = document.querySelector("[data-crm-follow]");
 follow.addEventListener("click", () => {

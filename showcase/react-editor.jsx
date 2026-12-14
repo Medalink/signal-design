@@ -133,7 +133,7 @@ function Marks() {
         </p>
         <p>
           She wrote it <Mark kind="delete">forty times</Mark> <Mark kind="insert">once more</Mark> and sent it to{" "}
-          <Mark kind="mention" who="var(--sd-success)" href="#marks">
+          <Mark kind="mention" who="var(--sd-success)" href="./lib-people.html#conversation-roster">
             @Jane
           </Mark>{" "}
           in{" "}

@@ -27,12 +27,10 @@ import { getLabel } from "./labels.js";
 
 let serial = 0;
 
-function ensureId(element) {
+function ensureId(element, preferred) {
   if (!element.id) {
-    let id;
-    do {
-      id = `sd-listbox-${++serial}`;
-    } while (element.ownerDocument.getElementById(id));
+    let id = preferred;
+    while (!id || element.ownerDocument.getElementById(id)) id = `sd-listbox-${++serial}`;
     element.id = id;
   }
   return element.id;
@@ -47,13 +45,14 @@ function visibleOptions(list) {
 }
 
 function activate(list, option) {
-  for (const o of options(list)) {
+  const items = options(list);
+  for (const o of items) {
     o.removeAttribute("data-active");
     o.setAttribute("aria-selected", "false");
   }
   const input = list.closest("[data-sd-palette], [data-sd-combobox]")?.querySelector('input[role="combobox"]');
   if (input) {
-    if (option) input.setAttribute("aria-activedescendant", ensureId(option));
+    if (option) input.setAttribute("aria-activedescendant", ensureId(option, list.id && `${list.id}-option-${items.indexOf(option) + 1}`));
     else input.removeAttribute("aria-activedescendant");
   }
   if (!option) return;
@@ -265,7 +264,7 @@ export function initPalettes(root = document) {
       const list = dialog.querySelector('[role="listbox"]');
       if (!input || !list) return;
       input.setAttribute("role", "combobox");
-      input.setAttribute("aria-controls", ensureId(list));
+      input.setAttribute("aria-controls", ensureId(list, dialog.id && `${dialog.id}-listbox`));
       input.setAttribute("aria-expanded", String(dialog.open));
       input.setAttribute("aria-autocomplete", "list");
       if (!dialog.open) {

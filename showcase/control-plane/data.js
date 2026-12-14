@@ -102,11 +102,11 @@ export const REPOS = [
 export const PUBLIC_REPO_COUNT = 23;
 /** Where code may go: home, an outside service the repo names, any other outside service. */
 export const RULES = {
-  lanes: ["Home", "Outside services the repo names", "Any outside service"],
+  destinations: { home: "Home", named: "Outside services the repo names", other: "Any outside service" },
   rows: [
-    { cls: "public", cells: ["Source", "Source", "Source"] },
-    { cls: "private", cells: ["Source", "Source", "Nothing"] },
-    { cls: "sealed", cells: ["Source", "Nothing", "Nothing"] },
+    { cls: "public", home: "Source", named: "Source", other: "Source" },
+    { cls: "private", home: "Source", named: "Source", other: "Nothing" },
+    { cls: "sealed", home: "Source", named: "Nothing", other: "Nothing" },
   ],
 };
 export const LEFT_NETWORK = [
@@ -176,9 +176,9 @@ export const LANDING = {
 
 export const LANES = [
   { id: "home", kind: "owned", name: "Home machines", cap: "6 machines, 10 slots", used: "6 of 10 slots", pct: 60, spend: "Power only", pass: [118, 131], retired: false, takes: "Source of every class" },
-  { id: "pods", kind: "rented", name: "Nimbus pods", cap: "600 pod-hours a month", used: "412 of 600 pod-hours", pct: 69, spend: "$124 of $180", pass: [71, 230], retired: false, takes: "Public repos, and parley, which names Nimbus", tone: "warning", note: "71 passes in 230 runs over 7 days" },
-  { id: "servers", kind: "rented", name: "Stackyard servers", cap: "$40 a month", used: "$3.10 of $40", pct: 8, spend: "$3.10 of $40", pass: [52, 57], retired: false, takes: "Public repos" },
-  { id: "lumen-cloud", kind: "hosted", name: "Lumen cloud sessions", cap: "Comes with 4 Studio plans", used: "7 sessions today", pct: 30, spend: "In the plans", pass: [18, 23], retired: false, takes: "Public repos" },
+  { id: "pods", kind: "rented", service: "Nimbus", name: "Nimbus pods", cap: "600 pod-hours a month", used: "412 of 600 pod-hours", pct: 69, spend: "$124 of $180", pass: [71, 230], retired: false, takes: "Public repos, and parley, which names Nimbus", tone: "warning", note: "71 passes in 230 runs over 7 days" },
+  { id: "servers", kind: "rented", service: "Stackyard", name: "Stackyard servers", cap: "$40 a month", used: "$3.10 of $40", pct: 8, spend: "$3.10 of $40", pass: [52, 57], retired: false, takes: "Public repos" },
+  { id: "lumen-cloud", kind: "hosted", service: "Lumen", name: "Lumen cloud sessions", cap: "Comes with 4 Studio plans", used: "7 sessions today", pct: 30, spend: "In the plans", pass: [18, 23], retired: false, takes: "Public repos" },
   { id: "lumen-api", kind: "hosted", name: "Lumen API credits", cap: "$400 across 4 accounts", used: "$168 of $400", pct: 42, spend: "In the plans", pass: [39, 45], retired: false, takes: "Public repos" },
   { id: "trial", kind: "hosted", name: "Trial credits", cap: "$200", used: "$0 of $200", pct: 0, spend: "Credits", pass: [0, 0], retired: true, takes: "Public repos" },
   { id: "emulators", kind: "device", name: "Android emulators", cap: "4 on heron", used: "4 of 4 leased", pct: 100, spend: "Power only", pass: [31, 38], retired: false, takes: "Source of every class", tone: "pending" },

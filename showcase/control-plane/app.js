@@ -13,29 +13,30 @@ export const onRedraw = (fn) => { paint = fn; };
 export const redraw = (options = {}) => paint(options);
 export const isOpen = (key) => open.some((o) => o.key === key);
 
+export function buildBreakout(key) {
+  const at = key.indexOf(":");
+  const build = builders.get(at < 0 ? key : key.slice(0, at));
+  return build ? build(at < 0 ? "" : key.slice(at + 1)) : "";
+}
+
 export function buildBreakouts(zone) {
-  return open.filter((o) => o.zone === zone).map(({ key }) => {
-    const at = key.indexOf(":");
-    const build = builders.get(at < 0 ? key : key.slice(0, at));
-    return build ? build(at < 0 ? "" : key.slice(at + 1)) : "";
-  }).join("");
+  return open.filter((o) => o.zone === zone).map(({ key }) => buildBreakout(key)).join("");
 }
 
 export function toggleBreakout(key, zone) {
-  const at = open.findIndex((o) => o.key === key);
-  if (at >= 0) open.splice(at, 1);
-  else open.unshift({ key, zone });
-  paint({ focus: at >= 0 ? null : key });
+  if (isOpen(key)) return closeBreakout(key);
+  open.unshift({ key, zone });
+  paint({ focus: key, zone });
 }
 export function closeBreakout(key) {
   const at = open.findIndex((o) => o.key === key);
   if (at >= 0) open.splice(at, 1);
-  paint({});
+  paint({ closed: key });
 }
 /** Close the breakout opened last and say which it was. */
 export function closeNewest() {
-  const [last] = open.splice(0, 1);
-  if (last) paint({});
+  const last = open[0];
+  if (last) closeBreakout(last.key);
   return last?.key ?? null;
 }
 export function closeAll() {
@@ -76,13 +77,15 @@ export function setMode(id, mode) {
 
 export function startMax(jobId, minutes, ids) {
   const job = jobOf(jobId);
-  const name = job ? `${job.repo} · ${job.name}` : jobId;
+  if (job?.state !== "queued") return toast("That job is no longer waiting");
+  if (ids.some((id) => !machineOf(id))) return toast("A selected machine is no longer enrolled");
+  const name = `${job.repo} · ${job.name}`;
   for (const id of ids) {
     const m = machineOf(id);
     m.max = { job: name, minutes, back: m.mode };
     log({ who: "owner", subject: id, from: m.mode, to: `max for ${minutes} min`, why: `${name}, then back to ${m.mode}` });
   }
-  if (job) Object.assign(job, { state: "running", value: 5, reason: `max window on ${ids.join(" and ")}`, waits: null, at: [job.at[0], job.at[1], NOW, NOW + minutes / 60] });
+  Object.assign(job, { state: "running", value: 5, reason: `max window on ${ids.join(" and ")}`, waits: null, at: [job.at[0], job.at[1], NOW, NOW + minutes / 60] });
   toast(`max started for ${name}`, { tone: "success" });
   paint({});
 }

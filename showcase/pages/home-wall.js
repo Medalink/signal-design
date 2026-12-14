@@ -172,8 +172,14 @@ function mountOwned() {
 function mountPredict() {
   const out = document.querySelector("[data-wall-predict-out]");
   const target = document.querySelector("[data-wall-predict]");
+  let predictedAt;
   target?.addEventListener("sd:predict", ({ detail }) => {
+    predictedAt = performance.now();
     out.textContent = `Predicted via ${detail.via}${detail.eta ? `, about ${Math.round(detail.eta)} ms out` : ""}`;
+  });
+  target?.addEventListener("click", () => {
+    out.textContent = predictedAt == null ? "Activated without a prediction" : `Activated ${Math.round(performance.now() - predictedAt)} ms after prediction`;
+    predictedAt = undefined;
   });
 }
 
@@ -189,6 +195,8 @@ function mountCount() {
     countdown.set({ remainingMs, running });
   };
   root.addEventListener("sd:countdown", ({ detail }) => {
+    root.querySelector('[data-wall-count="run"]').disabled = detail.running;
+    root.querySelector('[data-wall-count="stop"]').disabled = !detail.running;
     if (detail.state === "complete") (remainingMs = 5000), (startedAt = null);
   });
   set(false);
@@ -252,6 +260,17 @@ function mountLivingTableTile() {
 
 function mountVoiceTile() {
   const rows = [...document.querySelectorAll('.wall-tile[data-page="decor-voice"] [data-sd-decor]')];
+  let pinned;
+  for (const row of rows) {
+    row.setAttribute("aria-pressed", "false");
+    row.addEventListener("click", () => {
+      pinned = pinned === row ? null : row;
+      for (const other of rows) {
+        other.setAttribute("aria-pressed", String(other === pinned));
+        other.classList.toggle("bg-tone-2", other === pinned);
+      }
+    });
+  }
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   whenVisible(rows[0], (signal) => {
     const turn = 3.2;
@@ -263,8 +282,8 @@ function mountVoiceTile() {
       const who = Math.floor(t / turn) % rows.length;
       const syllable = Math.abs(Math.sin(t * 9 + Math.sin(t * 2.3) * 2));
       const speak = (row, level) => decorLevel(row, level, level * 0.55);
-      if (phase > 0.2 && phase < turn - 0.4) speak(rows[who], 0.25 + 0.55 * syllable);
-      if (phase > 1.4 && phase < 1.65) speak(rows[(who + 1) % rows.length], 0.2 + 0.4 * syllable);
+      if (phase > 0.2 && phase < turn - 0.4) speak(pinned ?? rows[who], 0.25 + 0.55 * syllable);
+      if (!pinned && phase > 1.4 && phase < 1.65) speak(rows[(who + 1) % rows.length], 0.2 + 0.4 * syllable);
       frame = requestAnimationFrame(feed);
     };
     const play = () => {

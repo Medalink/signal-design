@@ -55,8 +55,9 @@ const aiSeg = (id, value) =>
   `<div class="sd-seg sd-seg-inline" role="group" aria-label="AI for ${esc(id === "public" ? OTHER_PUBLIC : id)}">${AI.map(([v, text]) => `<button type="button" aria-pressed="${v === value}" data-ai="${id}:${v}">${text}</button>`).join("")}</div>`;
 
 function rules() {
-  const matrix = `<table class="sd-matrix"><thead><tr><td></td>${RULES.lanes.map((k) => `<th scope="col">${k}</th>`).join("")}</tr></thead>
-    <tbody>${RULES.rows.map((r) => `<tr><th scope="row">${classed(r.cls)}</th>${r.cells.map((c) => `<td${tone(CELL_TONE[c])}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const columns = Object.keys(RULES.destinations);
+  const matrix = `<table class="sd-matrix"><thead><tr><td></td>${Object.values(RULES.destinations).map((k) => `<th scope="col">${k}</th>`).join("")}</tr></thead>
+    <tbody>${RULES.rows.map((r) => `<tr><th scope="row">${classed(r.cls)}</th>${columns.map((key) => `<td${tone(CELL_TONE[r[key]])}>${esc(r[key])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   return `<div class="cp-repos-rules"><div class="sd-table-wrap">${matrix}</div>${facts([
     ["Home", "heron, kestrel, wren and the two Embers"],
     ["Named by a repo", REPOS.filter((r) => r.names?.length).map((r) => `${repoName(r.id)} names ${esc(list(r.names))}`).join(". ") || "No repo names a service"],
@@ -133,11 +134,12 @@ function runRows(entry, label) {
   if (entry.ai === "local") rows.push(...EMBERS.map((id, i) => ({ name: id, sub: "agent, judge and fixer runs", open: `machine:${id}`, blocks: sparse(i + 4, 6) })));
   const home = mine.filter((e) => e.home);
   if (home.length) rows.push({ name: "Vault", sub: "home network, not leaving", blocks: home.map((e) => [hours(e.at), hours(e.at) + 1, "completed", "backup"]) });
-  const abroad = [["rented", ["Nimbus pods", "Stackyard servers"]], ["hosted", ["Lumen cloud sessions"]]];
-  for (const [kind, names2] of abroad) {
-    const cell = row.cells[RULES.lanes.indexOf(kind)];
-    if (cell === "Nothing") continue;
-    for (const name of names2) rows.push({ name, sub: `${kind}, ${cell.toLowerCase()}`, open: `lanes:${kind}`, blocks: laneBlocks(mine.filter((e) => !e.home && name.startsWith(e.to))).concat(isGroup ? [] : jobsOn(name)) });
+  for (const { name, kind, service } of LANES) {
+    if (!service) continue;
+    const cell = entry.names?.includes(service) ? row.named : row.other;
+    if (cell !== "Source") continue;
+    const history = laneBlocks(mine.filter((e) => !e.home && name.startsWith(e.to)));
+    rows.push({ name, sub: `${kind}, ${cell.toLowerCase()}`, open: `lanes:${kind}`, blocks: [...history, ...jobsOn(name)] });
   }
   return rows;
 }

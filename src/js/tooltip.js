@@ -58,7 +58,15 @@ export function onTipOver(event) {
     return;
   }
   if (owner === el) return;
-  if (event.type === "focusin" && !el.matches(":focus-visible")) return;
+  if (event.type === "focusin") {
+    if (!el.matches(":focus-visible")) return;
+    cancel();
+    pending = setTimeout(() => {
+      pending = 0;
+      if (el.isConnected && el.matches(":focus-within")) show(el);
+    }, 0);
+    return;
+  }
   const hovered = event.type === "pointerover" && event.pointerType === "mouse";
   const warm = tip || performance.now() - closedAt < WARM_WINDOW_MS;
   if (!hovered || warm) return cancel(), show(el);

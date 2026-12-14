@@ -319,7 +319,8 @@ const SPECIMENS = {
 
   rows: () => `<div class="grid gap-1">
   <article class="sd-row"><span class="sd-dot" data-shape="hollow"></span><div class="sd-row-body"><p class="sd-row-title">Triage 9 new tickets</p><p class="sd-meta"><span>Support</span><span>07:57</span></p></div></article>
-  <article class="sd-row" data-tone="danger"><span class="sd-dot"></span><div class="sd-row-body"><p class="sd-row-title">Stop double charges</p><p class="sd-meta"><span>Billing</span><span data-tone="danger">Risk</span></p></div><div class="sd-row-end"><button class="sd-btn sd-btn-sm" data-tone="danger">Review</button></div></article>
+  <article class="sd-row" data-tone="danger"><span class="sd-dot"></span><div class="sd-row-body"><p class="sd-row-title">Stop double charges</p><p class="sd-meta"><span>Billing</span><span data-tone="danger">Risk</span></p></div><div class="sd-row-end"><button type="button" class="sd-btn sd-btn-sm" data-tone="danger" data-sd-toggle="billing" aria-controls="billing" aria-expanded="false">Review</button></div></article>
+  <div class="sd-expand" id="billing"><div><p class="sd-note">Two payments share the same invoice number. Check the payment history before retrying the charge.</p></div></div>
   <article class="sd-row" aria-current="true"><span class="sd-dot" data-tone="warning"></span><div class="sd-row-body"><p class="sd-row-title">Rotate the signing key</p><p class="sd-meta"><span>Platform</span><span>07:51</span></p></div></article>
 </div>`,
 
@@ -537,7 +538,7 @@ init();</code></pre>
   countdown: () => `<div class="sd-stack" id="count" data-sd-countdown data-state="paused" data-wall-countdown>
   <p class="sd-note" data-tone="pending">Next step in <span data-sd-countdown-value>5</span>s.</p>
   <div class="sd-progress" role="progressbar" aria-label="Elapsed countdown time" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--value: 0"></div>
-  <div class="sd-actions"><button class="sd-btn sd-btn-sm" type="button" data-wall-count="run">Resume</button><button class="sd-btn sd-btn-sm" type="button" data-wall-count="stop">Pause</button></div>
+  <div class="sd-actions"><button class="sd-btn sd-btn-sm" type="button" data-wall-count="run">Resume</button><button class="sd-btn sd-btn-sm" type="button" data-wall-count="stop" disabled>Pause</button></div>
 </div>`,
 
   "live-feed": () => `<div class="grid gap-2">

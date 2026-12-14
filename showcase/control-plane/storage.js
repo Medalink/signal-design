@@ -16,15 +16,17 @@ const fmt = (gb) => (gb >= 1000 ? `${(gb / 1000).toFixed(1)} TB` : `${Math.round
 const gbs = (n) => `${Math.round(n).toLocaleString("en-US")} GB`;
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-const volumeOf = (machine, name) => VOLUMES.find((v) => v.machine === machine && v.name === name);
-const space = Object.fromEntries(
-  MACHINES.map((m) => {
-    const v = volumeOf(m.id, m.disk.name);
-    const free = toGB(m.disk.free);
-    const cap = v?.size ?? free / (1 - m.disk.used / 100);
-    return [m.id, { cap, used: cap - free, cache: toGB(m.disk.cache) }];
-  }),
-);
+const volumeOf = (machine, name) => VOLUMES.find((v) => v.machine === machine && v.name === name) ?? { state: "unlisted" };
+const space = new WeakMap();
+function spaceOf(id) {
+  const { disk } = machineOf(id);
+  if (!space.has(disk)) {
+    const free = toGB(disk.free);
+    const cap = volumeOf(id, disk.name).size ?? free / (1 - disk.used / 100);
+    space.set(disk, { cap, used: cap - free, cache: toGB(disk.cache) });
+  }
+  return space.get(disk);
+}
 const nasFree = toGB(NAS.free);
 const nas = { cap: nasFree / (1 - NAS.used / 100) };
 nas.used = nas.cap - nasFree;
@@ -54,12 +56,15 @@ const TREND = {
 };
 const DAYS = Array.from({ length: 14 }, (_, i) => (i === 13 ? "Today" : i < 5 ? `${26 + i} Nov` : `${i - 4} Dec`));
 
-const pct = (id) => Math.round((space[id].used / space[id].cap) * 100);
+const pct = (id) => {
+  const { used, cap } = spaceOf(id);
+  return Math.round((used / cap) * 100);
+};
 const nasPct = () => Math.round((nas.used / nas.cap) * 100);
 const usedNow = (id) => (id === "vault" ? nasPct() : pct(id));
 const todo = (id) => ITEMS.filter((i) => !i.done && (id ? i.machine === id : true));
 const sum = (items) => items.reduce((n, i) => n + i.gb, 0);
-const hasCache = (id) => space[id].cache > 0;
+const hasCache = (id) => spaceOf(id).cache > 0;
 const overWarn = (id) => pct(id) >= WARN_AT;
 
 const bucketsOn = (machine) => BUCKETS.filter((b) => b.machine === machine && b.gb > 0).sort((a, b) => b.gb - a.gb);
@@ -117,15 +122,15 @@ const flagRow = (f) => `<article class="sd-row" data-wrap data-key="storage-flag
 
 function reclaimed(item) {
   const m = machineOf(item.machine);
-  const s = space[item.machine];
+  const s = spaceOf(item.machine);
   const b = BUCKETS.find((x) => x.id === item.bucket);
   const v = volumeOf(item.machine, m.disk.name);
   const from = pct(item.machine);
-  const before = { disk: { ...m.disk }, used: s.used, gb: b?.gb, free: v?.free };
+  const before = { disk: { ...m.disk }, used: s.used, gb: b?.gb, free: v.free };
   item.done = true;
   s.used -= item.gb;
   if (b) b.gb -= item.gb;
-  if (v?.free != null) v.free += item.gb;
+  if (v.free != null) v.free += item.gb;
   Object.assign(m.disk, { used: pct(item.machine), free: fmt(s.cap - s.used) });
   decide(
     { subject: `${item.machine} ${item.short}`, from: `${from}% used`, to: `${pct(item.machine)}% used`, why: `Reclaimed ${item.gb} GB.` },
@@ -137,7 +142,7 @@ function reclaimed(item) {
         Object.assign(m.disk, before.disk);
         s.used = before.used;
         if (b) b.gb = before.gb;
-        if (v?.free != null) v.free = before.free;
+        if (v.free != null) v.free = before.free;
       },
     },
   );
@@ -167,7 +172,7 @@ function askReclaim(id) {
   const item = ITEMS.find((i) => i.id === id);
   if (!item || item.done) return;
   const m = machineOf(item.machine);
-  const s = space[item.machine];
+  const s = spaceOf(item.machine);
   pending = item;
   document.getElementById("cp-reclaim-h").textContent = `Reclaim ${item.gb} GB on ${item.machine}?`;
   document.getElementById("cp-reclaim-go").textContent = `Reclaim ${item.gb} GB`;
@@ -215,7 +220,7 @@ function volumeTile(m) {
   return `<button class="sd-host" type="button" data-key="disk-tile:${id}"${tone(t)}${t ? " data-alert" : ""}${expanded(`disk:${id}`)}>
     <span class="sd-host-head"><span class="sd-dot"${tone(t ?? "success")}></span><b class="sd-host-name">${id}</b><span class="sd-host-role">${esc(d.name)}</span>${badge(v.state)}</span>
     ${usedMeter(pct(id))}
-    <span class="sd-host-line"><span>${d.free} free of ${fmt(space[id].cap)}</span>${list.length ? `<span>${count(list.filter((b) => stateOf(b) !== "none").length, "bucket")}, ${tally(list).none} places in none</span>` : ""}</span>
+    <span class="sd-host-line"><span>${d.free} free of ${fmt(spaceOf(id).cap)}</span>${list.length ? `<span>${count(list.filter((b) => stateOf(b) !== "none").length, "bucket")}, ${tally(list).none} places in none</span>` : ""}</span>
     ${v.counted ? `<span class="sd-host-line"><span>${gbs(v.counted)} counted</span><span>${gbs(v.onDisk)} on disk</span></span>` : ""}
     <span class="sd-host-line">${hasCache(id) ? `<span>${d.cache} Rust build cache</span><span>${HIT[id]}% hits</span>` : "<span>No build cache</span>"}</span>
     <span class="sd-host-line">${left.length ? `<span>${fmt(sum(left))} safe to reclaim</span>` : `<span class="sd-status" data-tone="success">Nothing to reclaim</span>`}</span>
@@ -246,8 +251,8 @@ function volumes() {
 const stat = (label, value, small, sub, t) => `<div class="sd-stat-box"${tone(t)}><span class="sd-stat-label">${esc(label)}</span><span class="sd-stat-value">${value}${small ? `<small>${esc(small)}</small>` : ""}</span><span class="sd-stat-sub">${esc(sub)}</span></div>`;
 
 function fleet() {
-  const used = MACHINES.reduce((n, m) => n + space[m.id].used, 0);
-  const cap = MACHINES.reduce((n, m) => n + space[m.id].cap, 0);
+  const used = MACHINES.reduce((n, m) => n + spaceOf(m.id).used, 0);
+  const cap = MACHINES.reduce((n, m) => n + spaceOf(m.id).cap, 0);
   const all = BUCKETS.filter((b) => b.gb > 0);
   const t = tally(all);
   const loose = all.filter((b) => stateOf(b) === "none").reduce((n, b) => n + b.gb, 0);
@@ -265,6 +270,7 @@ function fleet() {
 const usedSeries = (id) => [...TREND[id], usedNow(id)];
 
 function usedChart(id, title) {
+  if (!TREND[id]) return `<p class="sd-muted">No disk history yet for ${esc(id)}.</p>`;
   const series = usedSeries(id);
   return `<figure class="sd-chart cp-storage-chart" data-chart-theme="mono" style="--h: 220px">
     <div class="sd-chart-bar"><h4 class="sd-label sd-label-strong">${esc(title)}</h4></div>
@@ -380,15 +386,16 @@ register("bucket", (id) => {
 register("disk", (id) => {
   if (id === "vault") return nasBreakout();
   const m = machineOf(id);
+  if (!m) return breakout({ key: `disk:${id}`, title: id, meta: ["No longer enrolled"] });
   const d = m.disk;
   const v = volumeOf(id, d.name);
   const left = todo(id);
   const list = bucketsOn(id);
   const t = tally(list);
   return breakout({
-    key: `disk:${id}`, title: `${id}, ${d.name}`, t: problems(id).length ? "warning" : null, meta: [VOLUME_BADGE[v.state][1], v.fs ? esc(v.fs) : "", `${fmt(space[id].cap)} disk`].filter(Boolean),
+    key: `disk:${id}`, title: `${id}, ${d.name}`, t: problems(id).length ? "warning" : null, meta: [VOLUME_BADGE[v.state][1], v.fs ? esc(v.fs) : "", `${fmt(spaceOf(id).cap)} disk`].filter(Boolean),
     factList: [
-      ["Used", `${pct(id)}% of ${fmt(space[id].cap)}`],
+      ["Used", `${pct(id)}% of ${fmt(spaceOf(id).cap)}`],
       ["Free", d.free],
       v.counted ? ["Counted and on disk", `${gbs(v.counted)} counted, ${gbs(v.onDisk)} on disk${v.why ? `: ${esc(v.why)}` : ""}`] : null,
       list.length ? ["Buckets", `${list.length - t.none}: ${t.over} over cap, ${t.within} within, ${t.nocap} with no cap. ${t.none} more places are in no bucket`] : null,

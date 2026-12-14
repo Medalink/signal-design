@@ -149,6 +149,7 @@ function slotRows(m, from) {
 
 register("machine", (id) => {
   const m = machineOf(id);
+  if (!m) return breakout({ key: `machine:${id}`, title: id, meta: ["No longer enrolled"] });
   const from = NOW - 1.5;
   const mode = m.max ? "max" : m.mode;
   return breakout({
@@ -169,6 +170,7 @@ register("machine", (id) => {
 
 register("job", (id) => {
   const j = jobOf(id);
+  if (!j) return breakout({ key: `job:${id}`, title: `Job ${id}`, meta: ["No longer queued or running"] });
   const repo = repoOf(j.repo);
   const m = machineOf(j.place);
   const from = Math.min(j.at[0], NOW - 1) - 0.1;
@@ -264,6 +266,7 @@ register("loop", () => breakout({
 
 register("batch", (id) => {
   const b = LANDING.batches.find((x) => x.id === id);
+  if (!b) return breakout({ key: `batch:${id}`, title: `Batch ${id}`, meta: ["No longer active"] });
   const failed = b.state === "failed";
   return breakout({
     key: `batch:${id}`, title: `batch ${id}`, t: failed ? "danger" : "accent", meta: [`${b.commits} commits`, b.repos.split(", ").map((r) => repoName(r)).join(", "), `gates on ${b.machine}`],
