@@ -13,7 +13,7 @@ const controls = document.getElementById("space-controls");
 const sliders = document.getElementById("sky-layers");
 const labels = {
   stars: "Bright stars", faint: "Faint stars", dust: "Near dust",
-  galaxies: "Galaxies", twinkle: "Twinkle", drift: "Parallax",
+  galaxies: "Galaxies", twinkle: "Twinkle", drift: "Sky drift",
 };
 let playing = true;
 

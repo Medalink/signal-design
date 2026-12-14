@@ -313,10 +313,11 @@ export function mountWall() {
   mountFeedTile();
   mountMachineTile();
   mountAsciiTile();
-  whenVisible(document.querySelector("[data-wall-space]"), async (signal) => {
+  const space = document.querySelector("[data-wall-space]");
+  whenVisible(space, async (signal) => {
     const { mountSpace } = await import("../../src/js/space/index.js");
     if (signal.aborted) return;
-    const player = mountSpace(document.querySelector("[data-wall-space]"), { playing: false });
+    const player = mountSpace(space);
     signal.addEventListener("abort", () => player.destroy());
   });
   mountLivingTableTile();

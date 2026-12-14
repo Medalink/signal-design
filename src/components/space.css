@@ -8,7 +8,8 @@
     color: var(--sd-fg);
     fill: currentColor;
     contain: strict;
-    --sd-space-period: 32s;
+    container-type: size;
+    --sd-space-period: 28s;
     --sd-space-twinkle: 3.1s;
     --sd-space-play: paused;
   }
@@ -21,11 +22,12 @@
     width: 100%;
     height: 100%;
     overflow: visible;
-    --travel: 0.3%;
-    animation: sd-space-drift var(--sd-space-period) ease-in-out infinite alternate;
+    --travel: min(5cqw, 24px);
+    --orbit: calc(var(--travel) * var(--sd-space-drift));
+    animation: sd-space-drift var(--sd-space-period) linear infinite;
   }
   .sd-space > [data-layer="dust"] {
-    --travel: 2.4%;
+    --travel: min(9cqw, 48px);
     animation-duration: calc(var(--sd-space-period) / 2);
   }
   .sd-space [data-layer="twinkle"] ellipse {
@@ -48,8 +50,8 @@
     to { opacity: 1; }
   }
   @keyframes sd-space-drift {
-    from { transform: translate3d(calc(-1 * var(--travel) * var(--sd-space-drift)), calc(0.6 * var(--travel) * var(--sd-space-drift)), 0); }
-    to { transform: translate3d(calc(var(--travel) * var(--sd-space-drift)), calc(-0.6 * var(--travel) * var(--sd-space-drift)), 0); }
+    from { transform: rotate(-65deg) translateX(var(--orbit)) rotate(65deg); }
+    to { transform: rotate(295deg) translateX(var(--orbit)) rotate(-295deg); }
   }
   @media (prefers-reduced-motion: reduce) {
     .sd-space > svg,

@@ -2,7 +2,7 @@ import { XHIP } from "./stars.js";
 
 const rad = Math.PI / 180;
 const fixed = (n) => Math.round(n * 10) / 10;
-const visible = (x, y, pad = 48) => x > -pad && x < 1920 + pad && y > -pad && y < 1080 + pad;
+const visible = (x, y, pad = 112) => x > -pad && x < 1920 + pad && y > -pad && y < 1080 + pad;
 let catalog;
 
 function projection({ ra, dec, width }) {
@@ -66,9 +66,12 @@ function dust(id) {
     return (seed >>> 0) / 4294967296;
   };
   let out = "";
-  for (let i = 0; i < 180; i++) {
+  const margin = 192;
+  for (let i = 0; i < 240; i++) {
     const radius = 1.4 + random() ** 4 * 9;
-    out += ellipse(id, random() * 2080 - 80, random() * 1240 - 80, radius, radius, 0, fixed(.08 + random() * .18));
+    const x = random() * (1920 + 2 * margin) - margin;
+    const y = random() * (1080 + 2 * margin) - margin;
+    out += ellipse(id, x, y, radius, radius, 0, fixed(.08 + random() * .18));
   }
   return out;
 }
