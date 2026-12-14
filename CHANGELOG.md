@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.5.89 (2026-12-14)
+
+### Changed
+- Opening or closing a detail panel in Control Plane’s Decisions view keeps the rest of the log in place.
+- Space groups moving stars and dust on touchscreens and in small backgrounds. Up to twelve bright stars twinkle independently, keeping the sky at twenty animations or fewer in every region.
+
+### Fixed
+- Find in document now reports zero matches on an empty document and keeps the editor open.
+- The React demos now apply and remember theme and font choices in the showcase bar. Selecting a chapter in the resizable editor updates the manuscript panel.
+
 ## 1.5.88 (2026-12-14)
 
 ### Changed
