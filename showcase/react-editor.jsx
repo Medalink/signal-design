@@ -101,6 +101,7 @@ function EditorChrome() {
 }
 
 function Marks() {
+  const manuscriptId = "marks";
   const [open, setOpen] = useState("c1");
   const [match, setMatch] = useState(0);
   const [flag, setFlag] = useState(0);
@@ -119,7 +120,7 @@ function Marks() {
   <Mark kind="entity" tabIndex={0}>Lisbon</Mark>
 </HoverCard>`}
     >
-      <Manuscript measure="44rem" aria-label="Marks">
+      <Manuscript id={manuscriptId} tabIndex={-1} measure="44rem" aria-label="Marks">
         <p>
           The{" "}
           <Mark kind="comment" active={open === "c1"} onClick={() => setOpen("c1")}>
@@ -133,7 +134,7 @@ function Marks() {
         </p>
         <p>
           She wrote it <Mark kind="delete">forty times</Mark> <Mark kind="insert">once more</Mark> and sent it to{" "}
-          <Mark kind="mention" who="var(--sd-success)" href="./lib-people.html#conversation-roster">
+          <Mark kind="mention" who="var(--sd-success)" href={`#${manuscriptId}`}>
             @Jane
           </Mark>{" "}
           in{" "}
