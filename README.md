@@ -956,6 +956,34 @@ degrees per second eastward, and the spin and the pulses stop while dragged,
 while the tab is hidden, while the canvas is off screen, and under
 `prefers-reduced-motion`. `flyTo()` is instant under reduced motion.
 
+## Space background
+
+[Space](https://medalink.github.io/signal-design/lib-space.html) draws an SVG star map on black.
+Give the host a size and position it. The background ignores pointer events.
+
+```html
+<div id="night" style="position: relative; aspect-ratio: 16 / 9"></div>
+```
+
+```js
+import { mountSpace } from "signal-design/space";
+
+const space = mountSpace(document.getElementById("night"), { ra: 18, dec: 46, width: 72 });
+space.update({ stars: 100, faint: 85, galaxies: 18, dust: 38, twinkle: 65, drift: 55 });
+```
+
+Use degrees for right ascension, declination and field width (40–100). North
+is up. The view crops to fill the host. Each layer takes 0–100. Set
+`galaxies`, `dust`, `twinkle` and `drift` to zero for catalog stars alone.
+Pass `playing: false` for a still sky. Use `pause()`, `play()` and `destroy()`
+on the player. Reduced motion, hidden tabs and offscreen hosts stop movement.
+
+The separate import (also `dist/space.js`) includes 41,411 star positions and
+apparent magnitudes from [XHIP](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=V/137D)
+via [D3-Celestial](https://github.com/ofrohn/d3-celestial)
+([license](src/js/space/LICENSE.txt)). Dust and parallax are artistic.
+The four galaxies appear only in their part of the sky.
+
 ## Digital rain
 
 Monochrome glyph streams (Greek and Cyrillic letters, digits, a few marks; no words)

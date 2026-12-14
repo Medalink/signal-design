@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <div class="demo-block" id="space-background">
+    <h2 class="sd-label">Star map</h2>
+    <div id="night" style="position: relative; aspect-ratio: 16 / 9; min-height: 16rem"></div>
+    <script type="text/plain" data-demo-js>
+      import { mountSpace } from "signal-design/space";
+
+      const space = mountSpace(document.getElementById("night"));
+      space.update({ dust: 20, drift: 35 });
+    </script>
+  </div>
+  <div id="space-controls" class="grid gap-5">
+    <div class="flex flex-wrap gap-3 items-center">
+      <label class="sd-field-label" for="sky-region">Sky region</label>
+      <select id="sky-region" style="width: auto">
+        <option value="18,46">Andromeda</option>
+        <option value="84,-3">Orion</option>
+        <option value="305,40">Cygnus</option>
+        <option value="268,-26">Sagittarius</option>
+        <option value="188,56">Ursa Major</option>
+        <option value="186,-61">Crux</option>
+      </select>
+      <button type="button" class="sd-btn" id="sky-motion" aria-pressed="true">Motion</button>
+      <button type="button" class="sd-btn" id="sky-reset">Reset</button>
+      <button type="button" class="sd-btn" id="sky-full">Full sky</button>
+      <span class="sd-fps" data-sd-fps><b>--</b> FPS</span>
+    </div>
+    <div id="sky-layers" class="grid gap-x-6 gap-y-3" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr))"></div>
+  </div>
+</body>
+</html>

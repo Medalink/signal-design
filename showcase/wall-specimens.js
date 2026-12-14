@@ -467,6 +467,7 @@ const SPECIMENS = {
 
   /* ---- Effects ---- */
   rain: () => `<div class="wall-rain"><canvas class="sd-rain" data-sd-rain data-sd-rain-style="squares" aria-hidden="true"></canvas></div>`,
+  space: () => `<div class="relative w-full h-48" data-wall-space></div>`,
 
   ornaments: () => `<div class="wall-ornament" data-sd-ornaments="tr lattice" data-sd-ornaments-seed="4"><p class="sd-muted">Faint art in a corner, behind the content.</p></div>`,
 

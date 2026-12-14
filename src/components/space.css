@@ -1,0 +1,64 @@
+@layer components {
+  .sd-space {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--sd-canvas);
+    color: var(--sd-fg);
+    fill: currentColor;
+    contain: strict;
+    --sd-space-period: 32s;
+    --sd-space-twinkle: 3.1s;
+    --sd-space-play: paused;
+  }
+  .sd-space[data-playing="true"] {
+    --sd-space-play: running;
+  }
+  .sd-space > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    --travel: 0.3%;
+    animation: sd-space-drift var(--sd-space-period) ease-in-out infinite alternate;
+  }
+  .sd-space > [data-layer="dust"] {
+    --travel: 2.4%;
+    animation-duration: calc(var(--sd-space-period) / 2);
+  }
+  .sd-space [data-layer="twinkle"] ellipse {
+    animation: sd-space-twinkle var(--sd-space-twinkle) ease-in-out infinite alternate;
+  }
+  .sd-space [data-layer="twinkle"] g:nth-child(2) ellipse {
+    animation-duration: calc(var(--sd-space-twinkle) * 1.4);
+    animation-delay: calc(-1 * var(--sd-space-twinkle));
+  }
+  .sd-space [data-layer="twinkle"] g:last-child ellipse {
+    animation-duration: calc(var(--sd-space-twinkle) * 1.7);
+    animation-delay: calc(-0.5 * var(--sd-space-twinkle));
+  }
+  .sd-space > svg,
+  .sd-space [data-layer="twinkle"] ellipse {
+    animation-play-state: var(--sd-space-play);
+  }
+  @keyframes sd-space-twinkle {
+    from { opacity: 0.05; }
+    to { opacity: 1; }
+  }
+  @keyframes sd-space-drift {
+    from { transform: translate3d(calc(-1 * var(--travel) * var(--sd-space-drift)), calc(0.6 * var(--travel) * var(--sd-space-drift)), 0); }
+    to { transform: translate3d(calc(var(--travel) * var(--sd-space-drift)), calc(-0.6 * var(--travel) * var(--sd-space-drift)), 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sd-space > svg,
+    .sd-space [data-layer="twinkle"] ellipse {
+      animation: none;
+    }
+    .sd-space [data-layer="twinkle"] { display: none; }
+  }
+  @media (forced-colors: active) {
+    .sd-space { display: none; }
+  }
+}
