@@ -2200,9 +2200,9 @@ mute.addEventListener("click", () => {
 
 Native popover + popovertarget, positioned by the JS. In a role="menu": arrows, Home/End, type to jump, Esc closes. A long menu puts its most used actions in a sd-menu-tiles row and folds a set of choices into a menu beside the item: give the item its own popovertarget and that popover data-sd-side="end".
 
-Classes: sd-actions, sd-btn, sd-btn-icon, sd-icon, sd-icon-tone, sd-label, sd-menu, sd-menu-hint, sd-menu-item, sd-menu-label, sd-menu-sep, sd-menu-tiles, sd-muted, sd-popover, sd-popover-pad
+Classes: sd-actions, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-primary, sd-dialog, sd-dialog-body, sd-dialog-foot, sd-dialog-head, sd-dialog-sm, sd-field, sd-field-label, sd-icon, sd-icon-tone, sd-input, sd-label, sd-menu, sd-menu-hint, sd-menu-item, sd-menu-label, sd-menu-sep, sd-menu-tiles, sd-muted, sd-popover, sd-popover-pad
 
-Call init() from signal-design/js for popovertarget (placement, menu keys).
+Call init() from signal-design/js for data-sd-open · data-sd-close · data-sd-copy · popovertarget (placement, menu keys).
 
 ```html
 <div class="sd-actions">
@@ -2221,14 +2221,25 @@ Call init() from signal-design/js for popovertarget (placement, menu keys).
     <button role="menuitem" data-demo-toast="Reminder set for later today"><kbd>1</kbd> later today</button>
     <button role="menuitem" data-demo-toast="Reminder set for tomorrow 09:00"><kbd>2</kbd> tomorrow 09:00</button>
     <button role="menuitem" data-demo-toast="Reminder set for Monday"><kbd>3</kbd> Monday</button>
-    <button role="menuitem"><kbd>4</kbd> custom…</button>
+    <button role="menuitem" data-sd-open="custom-reminder"><kbd>4</kbd> custom…</button>
   </div>
 </div>
 
+<dialog class="sd-dialog sd-dialog-sm" id="custom-reminder" aria-labelledby="reminder-title">
+  <header class="sd-dialog-head"><span id="reminder-title">Custom reminder</span></header>
+  <form class="sd-dialog-body" id="reminder-form" method="dialog">
+    <label class="sd-field"><span class="sd-field-label">Remind me at</span><input class="sd-input" type="datetime-local" required="" autofocus=""></label>
+  </form>
+  <footer class="sd-dialog-foot">
+    <button class="sd-btn sd-btn-ghost" data-sd-close="">Cancel</button>
+    <button class="sd-btn sd-btn-primary" type="submit" form="reminder-form">Set reminder</button>
+  </footer>
+</dialog>
+
 <div popover="" id="row-menu" class="sd-popover" data-sd-align="end">
   <div class="sd-menu" role="menu" aria-label="Item actions">
-    <button role="menuitem">Open <span class="sd-menu-hint">o</span></button>
-    <button role="menuitem">Copy link <span class="sd-menu-hint">c</span></button>
+    <button role="menuitem" data-show-due="">Open <span class="sd-menu-hint">o</span></button>
+    <button role="menuitem" data-sd-copy="">Copy link <span class="sd-menu-hint">c</span></button>
     <button role="menuitemradio" aria-checked="true">Due this week</button>
     <button role="menuitemradio" aria-checked="false">Due next week</button>
     <hr class="sd-menu-sep">
@@ -6147,9 +6158,9 @@ Call init() from signal-design/js for popovertarget (placement, menu keys).
   <div class="sd-emoji-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="8" height="8"></rect><path d="M10.5 10.5l3.5 3.5"></path></svg><input type="search" placeholder="Search emoji" aria-label="Search emoji"></div>
   <div class="sd-emoji-cats"><button aria-pressed="true" aria-label="Smileys">😀</button><button aria-pressed="false" aria-label="People">👍</button><button aria-pressed="false" aria-label="Symbols">🔥</button></div>
   <div class="sd-emoji-scroll">
-    <h3>Smileys</h3><div class="sd-emoji-grid"><button>😀</button><button>😂</button><button>🥲</button><button>😊</button><button>😍</button><button>🤔</button><button>😮</button><button>😴</button><button>😎</button><button>🥳</button><button>😅</button><button>🙃</button></div>
-    <h3>People</h3><div class="sd-emoji-grid"><button aria-pressed="true">👍</button><button>👎</button><button>👏</button><button>🙏</button><button>👀</button><button>💪</button><button>🤝</button><button>👋</button></div>
-    <h3>Symbols</h3><div class="sd-emoji-grid"><button>🔥</button><button>❤️</button><button>✅</button><button>❌</button><button>💯</button><button>⭐</button><button>⚡</button><button>🎉</button></div>
+    <h3>Smileys</h3><div class="sd-emoji-grid"><button aria-label="grinning">😀</button><button aria-label="tears of joy">😂</button><button aria-label="smiling through tears">🥲</button><button aria-label="smiling">😊</button><button aria-label="heart eyes">😍</button><button aria-label="thinking">🤔</button><button aria-label="surprised">😮</button><button aria-label="sleepy">😴</button><button aria-label="sunglasses">😎</button><button aria-label="partying">🥳</button><button aria-label="sweat">😅</button><button aria-label="upside down">🙃</button></div>
+    <h3>People</h3><div class="sd-emoji-grid"><button aria-label="thumbs up" aria-pressed="true">👍</button><button aria-label="thumbs down">👎</button><button aria-label="clap">👏</button><button aria-label="pray">🙏</button><button aria-label="eyes">👀</button><button aria-label="muscle">💪</button><button aria-label="handshake">🤝</button><button aria-label="wave">👋</button></div>
+    <h3>Symbols</h3><div class="sd-emoji-grid"><button aria-label="fire">🔥</button><button aria-label="heart">❤️</button><button aria-label="check">✅</button><button aria-label="cross">❌</button><button aria-label="hundred">💯</button><button aria-label="star">⭐</button><button aria-label="lightning">⚡</button><button aria-label="party popper">🎉</button></div>
   </div>
   <div class="sd-emoji-foot"><span>👍</span><span>thumbs up</span><code>:+1:</code></div>
 </div>
@@ -6516,7 +6527,7 @@ sd-event-card (+ -head|-title|-line|-who|-count|-rsvp|-add) in a message body ·
 
 Classes: sd-avatar, sd-avatar-sm, sd-avatar-stack, sd-btn, sd-btn-link, sd-btn-sm, sd-event-card, sd-event-card-add, sd-event-card-count, sd-event-card-head, sd-event-card-line, sd-event-card-rsvp, sd-event-card-title, sd-event-card-who, sd-icon, sd-icon-tone, sd-message, sd-message-author, sd-message-body, sd-message-text, sd-message-time
 
-This example uses only HTML and CSS.
+Call init() from signal-design/js for data-sd-seg.
 
 ```html
 <div class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] items-start">
@@ -6530,7 +6541,7 @@ This example uses only HTML and CSS.
         <p class="sd-event-card-line"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M5.8 6.5L18.2 6.5Q19.5 6.5 19.5 7.8L19.5 18.2Q19.5 19.5 18.2 19.5L5.8 19.5Q4.5 19.5 4.5 18.2L4.5 7.8Q4.5 6.5 5.8 6.5Z" fill="currentColor" fill-opacity="0.16" stroke="none"></path><path d="M5.8 6.5L18.2 6.5Q19.5 6.5 19.5 7.8L19.5 18.2Q19.5 19.5 18.2 19.5L5.8 19.5Q4.5 19.5 4.5 18.2L4.5 7.8Q4.5 6.5 5.8 6.5ZM4.5 10.5L19.5 10.5M8.5 4.5L8.5 7.5M15.5 4.5L15.5 7.5M8.5 15L8.5 15.01M12 15L12 15.01M15.5 15L15.5 15.01" vector-effect="non-scaling-stroke"></path></svg>Sat, Nov 1 · 10:30 AM</p>
         <p class="sd-event-card-line"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M6.8 4.5L17.2 4.5Q18.5 4.5 18.5 5.8L18.5 9.7Q18.5 11 17.71 12.03L12.79 18.47Q12 19.5 11.21 18.47L6.29 12.03Q5.5 11 5.5 9.7L5.5 5.8Q5.5 4.5 6.8 4.5ZM11.91 7L12.09 7Q13 7 13 7.91L13 8.09Q13 9 12.09 9L11.91 9Q11 9 11 8.09L11 7.91Q11 7 11.91 7Z" fill="currentColor" fill-opacity="0.16" stroke="none"></path><path d="M6.8 4.5L17.2 4.5Q18.5 4.5 18.5 5.8L18.5 9.7Q18.5 11 17.71 12.03L12.79 18.47Q12 19.5 11.21 18.47L6.29 12.03Q5.5 11 5.5 9.7L5.5 5.8Q5.5 4.5 6.8 4.5ZM11.91 7L12.09 7Q13 7 13 7.91L13 8.09Q13 9 12.09 9L11.91 9Q11 9 11 8.09L11 7.91Q11 7 11.91 7Z" vector-effect="non-scaling-stroke"></path></svg>Kin Khao, 4th St</p>
         <div class="sd-event-card-who"><span class="sd-avatar-stack"><span class="sd-avatar sd-avatar-sm" data-tone="extra" aria-hidden="true">M</span><span class="sd-avatar sd-avatar-sm" data-tone="warning" aria-hidden="true">K</span><span class="sd-avatar sd-avatar-sm" data-tone="success" aria-hidden="true">L</span><span class="sd-avatar sd-avatar-sm" data-tone="accent" aria-hidden="true">P</span></span><span class="sd-event-card-count">5 going · 2 maybe</span></div>
-        <div class="sd-event-card-rsvp" role="group" aria-label="Your answer"><button class="sd-btn sd-btn-sm" aria-pressed="true"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11L9.08 16.08Q10 17 10.92 16.08L20 7" vector-effect="non-scaling-stroke"></path></svg>Going</button><button class="sd-btn sd-btn-sm" aria-pressed="false">Maybe</button><button class="sd-btn sd-btn-sm" aria-pressed="false">Can’t</button></div>
+        <div class="sd-event-card-rsvp" role="group" data-sd-seg="" data-going="4" data-maybe="2" aria-label="Your answer"><button class="sd-btn sd-btn-sm" aria-pressed="true"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11L9.08 16.08Q10 17 10.92 16.08L20 7" vector-effect="non-scaling-stroke"></path></svg>Going</button><button class="sd-btn sd-btn-sm" aria-pressed="false">Maybe</button><button class="sd-btn sd-btn-sm" aria-pressed="false">Can’t</button></div>
         <a class="sd-btn sd-btn-link sd-event-card-add" href="#conversation-event-card">Add to calendar</a>
       </article></div>
   </article>
@@ -6545,7 +6556,7 @@ This example uses only HTML and CSS.
         <p class="sd-event-card-line"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M5.8 6.5L18.2 6.5Q19.5 6.5 19.5 7.8L19.5 18.2Q19.5 19.5 18.2 19.5L5.8 19.5Q4.5 19.5 4.5 18.2L4.5 7.8Q4.5 6.5 5.8 6.5Z" fill="currentColor" fill-opacity="0.16" stroke="none"></path><path d="M5.8 6.5L18.2 6.5Q19.5 6.5 19.5 7.8L19.5 18.2Q19.5 19.5 18.2 19.5L5.8 19.5Q4.5 19.5 4.5 18.2L4.5 7.8Q4.5 6.5 5.8 6.5ZM4.5 10.5L19.5 10.5M8.5 4.5L8.5 7.5M15.5 4.5L15.5 7.5M8.5 15L8.5 15.01M12 15L12 15.01M15.5 15L15.5 15.01" vector-effect="non-scaling-stroke"></path></svg>Sat, Nov 1 · 10:30 AM</p>
         <p class="sd-event-card-line"><svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M6.8 4.5L17.2 4.5Q18.5 4.5 18.5 5.8L18.5 9.7Q18.5 11 17.71 12.03L12.79 18.47Q12 19.5 11.21 18.47L6.29 12.03Q5.5 11 5.5 9.7L5.5 5.8Q5.5 4.5 6.8 4.5ZM11.91 7L12.09 7Q13 7 13 7.91L13 8.09Q13 9 12.09 9L11.91 9Q11 9 11 8.09L11 7.91Q11 7 11.91 7Z" fill="currentColor" fill-opacity="0.16" stroke="none"></path><path d="M6.8 4.5L17.2 4.5Q18.5 4.5 18.5 5.8L18.5 9.7Q18.5 11 17.71 12.03L12.79 18.47Q12 19.5 11.21 18.47L6.29 12.03Q5.5 11 5.5 9.7L5.5 5.8Q5.5 4.5 6.8 4.5ZM11.91 7L12.09 7Q13 7 13 7.91L13 8.09Q13 9 12.09 9L11.91 9Q11 9 11 8.09L11 7.91Q11 7 11.91 7Z" vector-effect="non-scaling-stroke"></path></svg>Kin Khao, 4th St</p>
         <div class="sd-event-card-who"><span class="sd-avatar-stack"><span class="sd-avatar sd-avatar-sm" data-tone="extra" aria-hidden="true">M</span><span class="sd-avatar sd-avatar-sm" data-tone="warning" aria-hidden="true">K</span><span class="sd-avatar sd-avatar-sm" data-tone="success" aria-hidden="true">L</span><span class="sd-avatar sd-avatar-sm" data-tone="accent" aria-hidden="true">P</span></span><span class="sd-event-card-count">0 going</span></div>
-        <div class="sd-event-card-rsvp" role="group" aria-label="Your answer"><button class="sd-btn sd-btn-sm" aria-pressed="false">Going</button><button class="sd-btn sd-btn-sm" aria-pressed="false">Maybe</button><button class="sd-btn sd-btn-sm" aria-pressed="false">Can’t</button></div>
+        <div class="sd-event-card-rsvp" role="group" data-sd-seg="" data-going="0" data-maybe="0" aria-label="Your answer"><button class="sd-btn sd-btn-sm" aria-pressed="false">Going</button><button class="sd-btn sd-btn-sm" aria-pressed="false">Maybe</button><button class="sd-btn sd-btn-sm" aria-pressed="false">Can’t</button></div>
         <a class="sd-btn sd-btn-link sd-event-card-add" href="#conversation-event-card">Add to calendar</a>
       </article></div>
   </article>
