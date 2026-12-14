@@ -63,6 +63,7 @@ export interface ReplaySelection {
 
 export interface ReplayPage {
   total: number;
+  noun?: "recording" | "result";
   items: { id: string; title: string; detail: string; date?: string; time?: string }[];
   hosts?: string[];
   notice?: string;

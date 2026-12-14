@@ -212,6 +212,37 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
     schedule();
   }
 
+  function queuePosition(unit) {
+    const current = String(place + 1);
+    if (session.length < 10) return current;
+    const input = field("input", null, "rp-jump");
+    input.type = "number";
+    input.inputMode = "numeric";
+    input.enterKeyHint = "go";
+    input.value = current;
+    input.min = "1";
+    input.max = String(session.length);
+    input.style.setProperty("--digits", String(input.max.length));
+    input.setAttribute("aria-label", unit === "turns" ? "Turn number" : "Run number");
+    input.onfocus = () => {
+      pause();
+      input.select();
+    };
+    input.onkeydown = event => {
+      if (event.key === "Escape") input.value = current;
+      if (event.key === "Enter" || event.key === "Escape") {
+        event.preventDefault();
+        input.blur();
+      }
+    };
+    input.onblur = () => {
+      const target = input.valueAsNumber - 1;
+      input.value = current;
+      if (input.isConnected && Number.isInteger(target) && target >= 0 && target < session.length && target !== place) load(target);
+    };
+    return input;
+  }
+
   function queueControl() {
     const queue = el("queue");
     queue.replaceChildren();
@@ -234,12 +265,12 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
       auto.onclick = togglePlay;
       queue.append(auto);
     }
-    queue.append(label, previous, `${place + 1} / ${session.length} ${unit}`, next);
+    queue.append(label, previous, queuePosition(unit), ` / ${session.length} ${unit}`, next);
   }
 
   function present(next, first, start) {
     if (!el("lesson").hidden) followToken(false, false);
-    const requested = first || !run?.hasLayers ? "model" : view;
+    const requested = first || (!run?.hasLayers && next.hasLayers) ? "model" : view;
     if (!run) empty(false);
     stage.clear();
     run = next;

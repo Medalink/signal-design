@@ -55,7 +55,7 @@ export function createHistory({ el, browse, select, signal, defaults }) {
     try {
       if (dates && (!filter.from || !filter.to)) throw new Error("Enter both dates.");
       if (dates && filter.from > filter.to) throw new Error("Start date must be on or before the end date.");
-      const { items, total, hosts, notice } = await browse({ ...filter, offset: results.childElementCount, limit: 50 }, request);
+      const { items, total, hosts, notice, noun } = await browse({ ...filter, offset: results.childElementCount, limit: 50 }, request);
       if (request.aborted) return;
       if (!append && hosts) {
         const names = new Set(hosts);
@@ -65,8 +65,8 @@ export function createHistory({ el, browse, select, signal, defaults }) {
       }
       report(notice);
       results.append(...items.map(item => row(item, filter)));
-      if (!total) results.append(field("p", "No runs match these filters."));
-      const label = dates ? "run" : "thread";
+      if (!total) results.append(field("p", "No matches for these filters."));
+      const label = dates ? "run" : noun ?? "thread";
       el("matches").textContent = `${total.toLocaleString()} ${label}${total === 1 ? "" : "s"}`;
       more.hidden = !items.length || results.childElementCount >= total;
       open.disabled = !total;

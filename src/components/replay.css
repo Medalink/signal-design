@@ -208,6 +208,14 @@
     [data-rp="scrub"] .rp-sample[aria-current] { background: var(--route); }
     .rp-queue { gap: 8px; }
     .rp-queue .rp-run-title { flex: 1; color: var(--sd-fg); overflow-wrap: anywhere; }
+    .rp-queue .rp-jump {
+      width: max(4rem, calc(var(--digits) * 1ch + 2rem));
+      padding-inline: 6px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      appearance: textfield;
+    }
+    .rp-jump::-webkit-inner-spin-button, .rp-jump::-webkit-outer-spin-button { appearance: none; }
     .rp-controls, .rp-speed { gap: var(--sd-space-item); }
     .rp-transport { gap: 4px; }
     [data-rp="play"] { width: 40px; height: 36px; }
@@ -427,6 +435,8 @@
     .rp .rp-stage:has(.rp-transcript:not([hidden])) { overflow-y: auto; }
     @media (max-width: 47.99rem) {
       .rp-queue { gap: 2px 6px; }
+      .rp-queue .rp-jump { min-height: 44px; }
+      .rp-queue:has(.rp-jump) .rp-run-title { order: -1; flex-basis: 100%; }
       .rp-queue:has([data-auto]) .rp-run-title { order: -1; flex-basis: 100%; }
       .rp-queue [data-auto] { margin-right: auto; }
       .rp .rp-header:has([data-rp="views"][hidden]) .rp-from { grid-column: 1; }
