@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { chromium } from "playwright";
 import { LIBRARY } from "../showcase/pages.js";
+import { watchTransient } from "./transient.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const check = process.argv.includes("--check");
@@ -32,7 +33,7 @@ const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
    failed exactly there on 2026-11-15, then again at 120 s on 2026-11-19 while the lab was
    measuring the machine). Give the waits a real budget: a page that never renders still
    fails, just later. */
-const PAGE_BUDGET = 300_000;
+const NAVIGATION_TIMEOUTS = [150_000, 30_000, 30_000];
 
 // A refused or blipped page retries past a network change mid-run: during the
 // 395eff0 ring (2026-11-20) the a11y audit hit net::ERR_NETWORK_CHANGED on the
@@ -42,18 +43,22 @@ const PAGE_BUDGET = 300_000;
 // re-settles the network, a11y re-audits, perf.mjs has this same helper); a
 // page that never renders still fails here, with the last error.
 async function settle(page, url) {
-  let error;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (const [attempt, timeout] of NAVIGATION_TIMEOUTS.entries()) {
+    const network = watchTransient(page);
     try {
-      await page.goto(url, { timeout: PAGE_BUDGET });
-      await page.waitForSelector(".demo-code pre", { state: "attached", timeout: PAGE_BUDGET });
+      const response = await page.goto(url, { timeout });
+      if (!response?.ok()) throw new Error(response ? `HTTP ${response.status()}` : "No page response");
+      if (network.met.length) throw new Error(network.met[0]);
+      await page.waitForSelector(".demo-code pre", { state: "attached", timeout: 5000 });
       return;
-    } catch (cause) {
-      error = cause;
-      await page.waitForTimeout(5000).catch(() => {});
+    } catch (error) {
+      if (attempt + 1 === NAVIGATION_TIMEOUTS.length || page.isClosed()) throw error;
+      console.warn(`Retrying ${url} after ${error.message.split("\n")[0]}`);
+    } finally {
+      network.stop();
     }
+    await page.waitForTimeout(5000);
   }
-  throw error;
 }
 
 /** What each data-sd-* attribute does; the generator fails on an unknown one. */
@@ -198,7 +203,17 @@ const ROLES = {
   flash: "Highlight for a progress label or stream alert.",
 };
 
-const server = await createServer({ root: resolve(root, "showcase"), logLevel: "error", server: { port: 0, strictPort: false } });
+const server = await createServer({
+  root: resolve(root, "showcase"),
+  logLevel: "error",
+  server: {
+    port: 0,
+    strictPort: false,
+    watch: null,
+    hmr: false,
+    headers: { "Cache-Control": "private, max-age=300" },
+  },
+});
 await server.listen();
 const port = server.httpServer.address().port;
 const browser = await chromium.launch();
@@ -212,9 +227,7 @@ try {
     try {
       await settle(page, `http://localhost:${port}/${file}`);
     } catch (error) {
-      // A timeout alone never says which page hung; name it.
-      error.message = `reading ${file}: ${error.message}`;
-      throw error;
+      throw new Error(`reading ${file}: ${error.message}`, { cause: error });
     }
     blocks.push(
       ...(await page.evaluate((section) =>

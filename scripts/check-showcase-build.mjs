@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { build } from "vite";
 import { ALL, EXAMPLES, HOME, keyOf } from "../showcase/pages.js";
+import { TRANSIENT_ATTEMPTS, transient } from "./transient.mjs";
 
 const BASE = "/signal-design/";
 const showcase = fileURLToPath(new URL("../showcase/", import.meta.url));
@@ -103,13 +104,13 @@ try {
   const origin = `http://127.0.0.1:${server.address().port}`;
 
   browser = await chromium.launch();
-  const visit = async (path, check) => {
+  const visit = async (path, check, attempt = 1) => {
     const where = `${BASE}${path}`;
     const page = await browser.newPage();
     const problems = [];
     page.on("console", (m) => m.type() === "error" && problems.push(`console error: ${m.text()}`));
     page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
-    page.on("requestfailed", (r) => problems.push(`request failed: ${r.url()}`));
+    page.on("requestfailed", (r) => problems.push(`request failed: ${r.url()} (${r.failure()?.errorText ?? "unknown error"})`));
     try {
       await page.goto(`${origin}${BASE}${path}`, { waitUntil: "networkidle" });
       problems.push(...(await check(page)));
@@ -117,6 +118,10 @@ try {
       problems.push(error.message.split("\n")[0]);
     } finally {
       await page.close();
+    }
+    if (attempt < TRANSIENT_ATTEMPTS && problems.length && problems.every((problem) => transient.test(problem))) {
+      console.warn(`Retrying ${where} after ${problems[0]} (attempt ${attempt + 1}/${TRANSIENT_ATTEMPTS})`);
+      return visit(path, check, attempt + 1);
     }
     for (const problem of problems) fail(where, problem);
     if (!problems.length) console.log(`ok   ${where}`);
