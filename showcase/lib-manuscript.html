@@ -4,7 +4,7 @@
 <body>
     <div class="demo-block" id="manuscript-reading">
       <h2 class="sd-label">Reading page</h2>
-      <div class="sd-manuscript">
+      <div class="sd-manuscript" id="reading-canvas" style="max-height: 23rem">
         <article class="sd-manuscript-page" data-face="reading" style="--measure: 38rem" tabindex="0" aria-label="Chapter one">
           <h1>Chapter one</h1>
           <p>The harbour woke before the town did. Boats knocked against the quay in the half dark, and somewhere above the roofs a gull tried the same two notes again.</p>
@@ -59,8 +59,8 @@
       <footer class="sd-statusbar">
         <span class="sd-statusbar-seg">1,284 words</span>
         <span class="sd-statusbar-seg">Chapter 3 of 12</span>
-        <button type="button" class="sd-statusbar-seg">Jump to end</button>
-        <button type="button" class="sd-statusbar-seg" aria-pressed="true">Focus mode</button>
+        <button type="button" class="sd-statusbar-seg" aria-controls="reading-canvas">Jump to end</button>
+        <button type="button" class="sd-statusbar-seg" aria-pressed="false">Focus mode</button>
         <span class="sd-statusbar-seg sd-statusbar-end"><span class="sd-dot" data-tone="success" aria-hidden="true"></span>Saved</span>
       </footer>
       <script type="text/plain" data-demo-react>

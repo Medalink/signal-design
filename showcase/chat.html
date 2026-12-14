@@ -82,14 +82,14 @@
         </div>
         <div class="sd-item-group">Channels <span class="chat-tools"><button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-channels-undo aria-label="Undo channel layout" data-sd-tip="Undo channel layout" hidden><i data-ic="undo"></i></button><button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-channels-save aria-label="Save channel layout" data-sd-tip="Save channel layout" hidden><i data-ic="save"></i></button><button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" data-channels-add aria-label="Add or arrange channels" data-sd-tip="Add or arrange channels" aria-haspopup="menu" popovertarget="channel-add"><i data-ic="plus"></i></button></span></div>
         <div data-sd-sort="channels">
-          <a class="sd-sidebar-link" href="#" aria-current="page"><i data-ic="hash"></i> plans</a>
+          <a id="channel-plans" class="sd-sidebar-link" href="#" aria-current="page"><i data-ic="hash"></i> plans</a>
           <a class="sd-sidebar-link" href="#"><i data-ic="megaphone"></i> announcements<span class="sd-sr-only"> (broadcast channel)</span></a>
         </div>
         <div data-sd-sort="channel-groups">
           <details class="sd-sidebar-group" open><summary>Growing</summary>
             <div data-sd-sort="channels">
-              <a class="sd-sidebar-link" href="#" data-unread><i data-ic="beaker"></i> recipes <span class="sd-badge-count" data-tone="danger">2</span></a>
-              <a class="sd-sidebar-link" href="#" data-muted><i data-ic="image"></i> photos</a>
+              <a id="channel-recipes" class="sd-sidebar-link" href="#" data-unread><i data-ic="beaker"></i> recipes <span class="sd-badge-count" data-tone="danger">2</span></a>
+              <a id="channel-photos" class="sd-sidebar-link" href="#" data-muted><i data-ic="image"></i> photos</a>
               <a class="sd-sidebar-link" href="#"><i data-ic="bag"></i> seed-swap</a>
               <a class="sd-sidebar-link" href="#"><i data-ic="comment"></i> questions<span class="sd-sr-only"> (forum)</span></a>
             </div>
@@ -335,15 +335,15 @@
     <div class="sd-roster chat-roster" data-sd-sort="roles">
       <section class="sd-roster-group" data-sd-sort-fixed>
         <h2 class="sd-roster-head"><button aria-expanded="true" data-roster-toggle><span class="sd-roster-label">Owner</span><span class="sd-roster-count"><b>1</b> / 1</span><i data-ic="chevron-down"></i></button></h2>
-        <ul><li><button class="sd-roster-row" data-presence="online" style="--who: var(--sd-extra)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm">IN</span></span><span class="sd-roster-name">Ines</span></button></li></ul>
+        <ul><li><button id="member-ines" class="sd-roster-row" data-presence="online" style="--who: var(--sd-extra)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm">IN</span></span><span class="sd-roster-name">Ines</span></button></li></ul>
       </section>
       <section class="sd-roster-group">
         <h2 class="sd-roster-head"><button aria-expanded="true" data-roster-toggle><span class="sd-roster-label">Admin</span><span class="sd-roster-count"><b>1</b> / 1</span><i data-ic="chevron-down"></i></button></h2>
-        <ul><li><button class="sd-roster-row" data-presence="online" style="--who: var(--sd-accent)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm">HU</span></span><span class="sd-roster-name">Hugo</span></button></li></ul>
+        <ul><li><button id="member-hugo" class="sd-roster-row" data-presence="online" style="--who: var(--sd-accent)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm">HU</span></span><span class="sd-roster-name">Hugo</span></button></li></ul>
       </section>
       <section class="sd-roster-group">
         <h2 class="sd-roster-head"><button aria-expanded="true" data-roster-toggle><span class="sd-roster-label">Moderator</span><span class="sd-roster-count"><b>1</b> / 1</span><i data-ic="chevron-down"></i></button></h2>
-        <ul><li><button class="sd-roster-row" data-presence="online" style="--who: var(--sd-warning)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm">RO</span></span><span class="sd-roster-name">Rosa</span></button></li></ul>
+        <ul><li><button id="member-rosa" class="sd-roster-row" data-presence="online" style="--who: var(--sd-warning)"><span class="sd-roster-avatar"><span class="sd-avatar sd-avatar-sm">RO</span></span><span class="sd-roster-name">Rosa</span></button></li></ul>
       </section>
       <section class="sd-roster-group">
         <h2 class="sd-roster-head"><button aria-expanded="true" data-roster-toggle><span class="sd-roster-label">Members</span><span class="sd-roster-count"><b>3</b> / 6</span><i data-ic="chevron-down"></i></button></h2>
@@ -772,13 +772,13 @@
   <input type="search" placeholder="Search channels and people" aria-label="Search">
   <div class="sd-menu" role="listbox" aria-label="Results">
     <div class="sd-menu-label" role="presentation">Channels</div>
-    <button type="button" role="option"># plans</button>
-    <button type="button" role="option"># recipes</button>
-    <button type="button" role="option"># photos</button>
+    <button type="button" role="option" data-destination="channel-plans"># plans</button>
+    <button type="button" role="option" data-destination="channel-recipes"># recipes</button>
+    <button type="button" role="option" data-destination="channel-photos"># photos</button>
     <div class="sd-menu-label" role="presentation">People</div>
-    <button type="button" role="option">Ines</button>
-    <button type="button" role="option">Hugo</button>
-    <button type="button" role="option">Rosa</button>
+    <button type="button" role="option" data-destination="member-ines">Ines</button>
+    <button type="button" role="option" data-destination="member-hugo">Hugo</button>
+    <button type="button" role="option" data-destination="member-rosa">Rosa</button>
   </div>
   <p class="sd-command-foot">↑↓ move · ↵ open · Esc close</p>
 </dialog>

@@ -1,5 +1,5 @@
 import { mountBar, savedScrollbars } from "./viewport.js";
-import { init, toast, hotkeys, getLabel, nudgeTile } from "../src/js/index.js";
+import { init, toast, hotkeys, getLabel, nudgeTile, setAside, setDrawer, setSidebar } from "../src/js/index.js";
 import { icon } from "../src/js/icons.js";
 import { mountCall } from "./call.js";
 import { mountUpdate } from "./update.js";
@@ -522,6 +522,32 @@ input.addEventListener("keydown", (event) => {
 
 /* Member search: rows that do not match are hidden, and a role with no match goes with them. */
 const members = document.querySelector("[data-roster-search]");
+const palette = document.getElementById("palette");
+palette.addEventListener("click", (event) => {
+  const option = event.target.closest("[data-destination]");
+  if (!option) return;
+  const destination = document.getElementById(option.dataset.destination);
+  const shell = destination.closest(".sd-shell");
+  palette.close();
+  if (channels.contains(destination)) {
+    const group = destination.closest("details");
+    if (group) group.open = true;
+    if (shell.querySelector('[data-sd-shell="drawer"]').getClientRects().length) {
+      setAside(shell, false);
+      setDrawer(shell, true);
+    } else if (shell.dataset.sidebar === "collapsed") setSidebar(shell, "pinned");
+  } else {
+    setDrawer(shell, false);
+    setAside(shell, true);
+    members.value = destination.querySelector(".sd-roster-name").textContent;
+    members.dispatchEvent(new Event("input", { bubbles: true }));
+    const heading = destination.closest(".sd-roster-group").querySelector("[data-roster-toggle]");
+    if (heading.getAttribute("aria-expanded") === "false") heading.click();
+  }
+  destination.focus();
+  destination.scrollIntoView({ block: "nearest" });
+});
+
 members.addEventListener("input", () => {
   const q = members.value.trim().toLowerCase();
   for (const group of document.querySelectorAll(".sd-roster-group")) {

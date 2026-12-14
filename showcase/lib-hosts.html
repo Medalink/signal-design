@@ -5,28 +5,29 @@
     <div class="demo-block" id="hosts-tiles">
       <h2 class="sd-label">Host tiles</h2>
       <div class="sd-hosts" style="--min: 13rem">
-        <button class="sd-host" type="button" aria-expanded="false">
+        <button class="sd-host" type="button" aria-controls="host-facts" aria-expanded="false" data-facts="Linux, 16 threads, 32 GB. One build slot is free.">
           <span class="sd-host-head"><span class="sd-dot" data-tone="success"></span><b class="sd-host-name">kestrel</b><span class="sd-host-role">builder</span></span>
           <span class="sd-host-line"><span class="sd-badge">open</span><span>2 of 3 slots</span><span class="sd-host-heat">68°C</span></span>
           <span class="sd-host-load" style="--v: 47%"></span>
         </button>
-        <button class="sd-host" type="button" data-tone="warning" data-alert aria-expanded="false">
+        <button class="sd-host" type="button" data-tone="warning" data-alert aria-controls="host-facts" aria-expanded="false" data-facts="Linux, 24 threads, 48 GB. Four builds are waiting.">
           <span class="sd-host-head"><span class="sd-dot"></span><b class="sd-host-name">heron</b><span class="sd-host-role">builder</span></span>
           <span class="sd-host-line"><span class="sd-badge">open</span><span>3 of 3 slots</span><span class="sd-host-heat" data-tone="warning">93°C</span></span>
           <span class="sd-host-note">CPU at 93°C of a 95°C limit</span>
           <span class="sd-host-load" style="--v: 91%"></span>
         </button>
-        <button class="sd-host" type="button" data-resting aria-expanded="false">
+        <button class="sd-host" type="button" data-resting aria-controls="host-facts" aria-expanded="false" data-facts="macOS, 12 cores, 24 GB. The queue is paused.">
           <span class="sd-host-head"><span class="sd-dot" data-tone="success"></span><b class="sd-host-name">wren</b><span class="sd-host-role">macOS</span></span>
           <span class="sd-host-line"><span class="sd-badge">rest</span><span class="sd-status" data-tone="success">Resting</span><span class="sd-host-heat">38°C</span></span>
           <span class="sd-host-load" style="--v: 3%"></span>
         </button>
         <div class="sd-host">
-          <span class="sd-host-head"><span class="sd-dot" data-tone="success"></span><button class="sd-host-press" type="button" aria-expanded="false">Nimbus pods</button></span>
+          <span class="sd-host-head"><span class="sd-dot" data-tone="success"></span><button class="sd-host-press" type="button" aria-controls="host-facts" aria-expanded="false" data-facts="Three pods and 188 pod-hours are available.">Nimbus pods</button></span>
           <span class="sd-host-line"><span>9 of 12 pods</span><span>412 of 600 pod-hours</span></span>
           <label class="sd-check"><input type="checkbox" role="switch" checked><span class="sd-check-text">Takes work</span></label>
         </div>
       </div>
+      <p class="demo-usage" id="host-facts" role="status" hidden></p>
       <p class="demo-usage"><code>sd-hosts</code> of <code>sd-host</code> tiles, each a head, a line of facts, a note and a load bar · <code>data-tone</code>, <code>data-resting</code> and <code>data-alert</code> set the state · <code>sd-host-press</code> when the tile holds its own controls</p>
     </div>
 
@@ -42,6 +43,7 @@
 
     <div class="demo-block" id="hosts-breakout">
       <h2 class="sd-label">Breakout</h2>
+      <button class="sd-btn" type="button" data-open-host hidden>Show heron</button>
       <div class="sd-breakouts">
         <section class="sd-breakout" data-tone="warning" aria-labelledby="hosts-b-h">
           <header class="sd-breakout-head">
@@ -55,7 +57,7 @@
           </dl>
           <div class="sd-breakout-actions">
             <div class="sd-seg sd-seg-inline" role="group" aria-label="Mode for heron"><button type="button" aria-pressed="true">open</button><button type="button" aria-pressed="false">yield</button><button type="button" aria-pressed="false">rest</button></div>
-            <button class="sd-btn sd-btn-ghost" type="button">Machine page</button>
+            <button class="sd-btn sd-btn-ghost" type="button" data-show-host>Show host tile</button>
           </div>
         </section>
       </div>
