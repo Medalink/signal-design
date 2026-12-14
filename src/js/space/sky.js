@@ -110,13 +110,31 @@ function phase(duration, offset) {
 }
 
 function drift(dx, dy, duration, offset) {
-  return `--dx:${fixed(dx)}px;--dy:${fixed(dy)}px;${phase(duration, offset)}`;
+  return `--dx:${fixed(dx)};--dy:${fixed(dy)};${phase(duration, offset)}`;
 }
 
-function movingStar(x, y, mark, random) {
-  const depth = .76 + .48 * random();
-  const style = drift(-290 * depth, 135 * depth, 36 + 7 * random(), .44 + .07 * random());
-  return at(x, y, `<g class="sd-space-glide" style="${style}">${mark}</g>`);
+function quadrant(x, y) {
+  return (x < 960 ? 0 : 1) + (y < 540 ? 0 : 2);
+}
+
+function tile(index, layer, kind, style, marks) {
+  const column = index % 2;
+  const row = Math.floor(index / 2);
+  return `<svg viewBox="${column * 960} ${row * 540} 960 540" data-layer="${layer}" class="sd-space-${kind}"
+    style="left:${column * 50}%;top:${row * 50}%;${style}">${marks}</svg>`;
+}
+
+function point(x, y, style, mark) {
+  return at(x, y, `<g class="sd-space-track" style="${style}">${mark}</g>`);
+}
+
+function foreground(stars) {
+  return stars.map((group, i) => {
+    const depth = [.93, 1.12, 1.03, .85][i];
+    group.sort((a, b) => b.m - a.m);
+    return tile(i, "stars", "glide", drift(-360 * depth, 168 * depth, 24 / depth, .42 + i * .025),
+      group.map(({ mark }) => mark).join(""));
+  }).join("");
 }
 
 function dot(groups, size, x, y) {
@@ -153,7 +171,7 @@ function dust(id) {
 
 function particles(id) {
   const random = randomSequence(517033);
-  let out = "";
+  const motes = ["", "", "", ""];
   for (let i = 0; i < 80; i++) {
     const x = random() * 2220 - 150;
     const y = random() * 1250 - 85;
@@ -161,10 +179,11 @@ function particles(id) {
     const radius = 1.5 + depth ** 4 * 5.3;
     const duration = 18 - depth * 10 + random() * 5;
     const style = drift(-(245 + 110 * random()) * (1 + depth), 120 + 145 * random(), duration, random());
-    const mote = light(id, radius * 1.9, depth > .85 ? .27 : 1);
-    out += at(x, y, `<g class="sd-space-mote" style="${style}">${mote}</g>`);
+    const mark = light(id, radius * 1.9, depth > .85 ? .27 : 1);
+    motes[quadrant(x, y)] += point(x, y, style, mark);
   }
-  return out;
+  return motes.map((marks, i) => tile(i, "dust", "mote",
+    drift(-410 - i * 63, 184 + i * 27, 16 - i * 1.8, .11 + i * .24), marks)).join("");
 }
 
 export function sky(options, id) {
@@ -174,7 +193,7 @@ export function sky(options, id) {
   const bright = new Map();
   const faint = new Map();
   let lights = "";
-  let near = "";
+  const near = [[], [], [], []];
   for (let i = 0; i < catalog.length; i += 5) {
     const m = catalog.charCodeAt(i + 4) / 20 - 2;
     const p = project(word(i) / 180, word(i + 2) / 360);
@@ -187,14 +206,17 @@ export function sky(options, id) {
     }
     const moving = m < 4.35;
     const mark = star(id, m, random, moving);
-    if (moving) near += movingStar(x, y, mark, random);
-    else lights += at(x, y, mark);
+    if (moving) {
+      const depth = .76 + .48 * random();
+      const style = drift(-290 * depth, 135 * depth, 36 + 7 * random(), .44 + .07 * random());
+      near[quadrant(x, y)].push({ m, mark: point(x, y, style, mark) });
+    } else lights += at(x, y, mark);
   }
-  return `<svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">${gradients(id)}
+  const background = `<svg viewBox="0 0 1920 1080">${gradients(id)}
     <g data-layer="dust">${dust(id)}</g>
     <g data-layer="galaxies">${galaxies(project, options.width, id)}</g>
     <g data-layer="faint">${dots(faint, id, "faint")}</g>
-    <g data-layer="stars">${dots(bright, id, "stars")}${lights}${near}</g>
-    <g data-layer="dust">${particles(id)}</g>
+    <g data-layer="stars">${dots(bright, id, "stars")}${lights}</g>
   </svg>`;
+  return `<div class="sd-space-field">${background}${foreground(near)}${particles(id)}</div>`;
 }

@@ -976,7 +976,9 @@ space.update({ stars: 100, faint: 85, galaxies: 18, dust: 38 });
 Use degrees for right ascension, declination and field width (40–100). North
 is up. The view crops to fill the host. Each layer takes 0–100.
 `glow` sets halo brightness and `rays` controls the fine rays on the brightest
-stars. `twinkle` varies the light around each star independently.
+stars. `twinkle` varies the brightness of the stars. On touchscreens and in
+small backgrounds, nearby stars and dust share motion and up to twelve of the
+brightest stars twinkle independently.
 Set `galaxies`, `dust`, `twinkle` and `drift` to zero for catalog stars alone.
 Pass `playing: false` for a still sky. Use `pause()`, `play()` and `destroy()`
 on the player. Reduced motion, hidden tabs and offscreen hosts stop movement.

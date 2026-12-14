@@ -15,7 +15,10 @@ export default {
     { name: "playing", type: "option", def: "true", desc: "Pass false for a still background." },
   ],
   responsive: ["The map fills the host and crops from the center. SVG keeps star edges sharp at any resolution."],
-  motion: ["Movement pauses offscreen or when the tab is hidden. Reduced motion keeps all layers still."],
+  motion: [
+    "On touchscreens and in small backgrounds, nearby stars and dust move in groups. Up to twelve bright stars twinkle independently.",
+    "Movement pauses offscreen or when the tab is hidden. Reduced motion keeps all layers still.",
+  ],
   a11y: ["The background ignores pointer input and is hidden from assistive technology. Keep foreground content in a positioned sibling above it."],
   notes: [
     "The catalog contains 41,411 stars from <a href=\"https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=V/137D\">XHIP</a>, via <a href=\"https://github.com/ofrohn/d3-celestial\">D3-Celestial</a>. North is up and east is left.",
