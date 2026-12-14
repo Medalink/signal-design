@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.5.91 (2026-12-14)
+
+### Added
+- Explore recorded model runs by thread or date with `mountReplay`. Rotate the full layer stack, inspect an expert, follow one prediction and scrub saved tokens. The Replay example runs entirely on sample data and shows how gaps and totals-only turns appear.
+
+### Fixed
+- The AI file generator reuses shared assets across library pages. If a page stalls, the generator reports its name and retries within the validation time budget.
+- The production showcase check reopens a page when all its errors came from a temporary connection failure.
+- The overview responds to the first channel tap and composer input while the deploy animation loads. Pause becomes available once the animation is ready.
+
 ## 1.5.90 (2026-12-14)
 
 ### Fixed
