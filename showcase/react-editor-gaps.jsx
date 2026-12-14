@@ -130,7 +130,7 @@ function TreeActions() {
           ))}
         </Tree>
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <p className="sd-subtle text-sm" data-tree-actions-state>
           selected: {selected} · last action: {last}
         </p>
