@@ -3850,6 +3850,17 @@
    "html": "<div class=\"grid gap-4 sm:grid-cols-2\">\n  <figure class=\"relative h-56 border border-line overflow-hidden\">\n    <canvas class=\"sd-rain absolute inset-0 w-full h-full\" data-sd-rain=\"\" aria-hidden=\"true\"></canvas>\n    <figcaption class=\"absolute left-3 bottom-3 m-0 sd-badge\" style=\"background: var(--sd-canvas)\">Glyphs</figcaption>\n  </figure>\n  <figure class=\"relative h-56 border border-line overflow-hidden\">\n    <canvas class=\"sd-rain absolute inset-0 w-full h-full\" data-sd-rain=\"\" data-sd-rain-style=\"squares\" data-sd-rain-skip=\".rain-skip-demo\" aria-hidden=\"true\"></canvas>\n    <div class=\"rain-skip-demo absolute inset-x-8 top-8 p-3 border border-line text-sm sd-muted\" style=\"background: var(--sd-canvas)\">The rain skips this box: <code>data-sd-rain-skip</code></div>\n    <figcaption class=\"absolute left-3 bottom-3 m-0 sd-badge\" style=\"background: var(--sd-canvas)\">Squares</figcaption>\n  </figure>\n</div>\n\n<div class=\"sd-actions\">\n  <button class=\"sd-btn\" data-sd-rain-toggle=\"\">Animate rain</button>\n  <button class=\"sd-btn\" data-demo-busy=\"\">Run a 6s job</button>\n</div>"
   },
   {
+   "id": "space-background",
+   "section": "Effects",
+   "title": "Star map",
+   "classes": [],
+   "attributes": [],
+   "usage": "",
+   "js": "Run the example script after the HTML is in place.",
+   "html": "<div id=\"night\" style=\"position: relative; aspect-ratio: 16 / 9; min-height: 16rem\"></div>",
+   "script": "import { mountSpace } from \"signal-design/space\";\n\nconst space = mountSpace(document.getElementById(\"night\"));\nspace.update({ dust: 20, drift: 35 });"
+  },
+  {
    "id": "effects-ornaments-and-border-glow",
    "section": "Effects",
    "title": "Ornaments and border glow",
