@@ -545,7 +545,7 @@ function layGlints(el, glints, color, style, edgeWidth) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(g);
   });
-  let html = "";
+  while (box.firstElementChild) box.firstElementChild.remove();
   for (const [key, list] of groups) {
     const [corner, n] = key.split("|");
     const edge = EDGES.has(corner);
@@ -562,16 +562,24 @@ function layGlints(el, glints, color, style, edgeWidth) {
       )
       .join("");
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges"><g${transform}>${rects}</g></svg>`;
-    // Placed like the ornament: on the border box, so outside the border by its width.
-    const place =
-      corner === "center"
-        ? `left:${(W - w) / 2 - bl - underStart}px;top:${(H - h) / 2 - bt}px`
-        : `${flipX ? `right:${-br - underEnd}px` : `left:${-bl - underStart}px`};${flipY ? `bottom:${-bb - underBottom}px` : `top:${-bt}px`}`;
     const rhythm = GLINT_RHYTHMS[n];
     const delay = (list[0].begin % rhythm).toFixed(1);
-    html += `<i style="${place};width:${w}px;height:${h}px;background-image:url(&quot;data:image/svg+xml,${encodeURIComponent(svg)}&quot;);animation-duration:${rhythm}s;animation-delay:-${delay}s"></i>`;
+    const node = box.appendChild(document.createElement("i"));
+    Object.assign(node.style, {
+      width: `${w}px`,
+      height: `${h}px`,
+      backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
+      animationDuration: `${rhythm}s`,
+      animationDelay: `-${delay}s`,
+    });
+    if (corner === "center") {
+      node.style.left = `${(W - w) / 2 - bl - underStart}px`;
+      node.style.top = `${(H - h) / 2 - bt}px`;
+    } else {
+      node.style[flipX ? "right" : "left"] = `${flipX ? -br - underEnd : -bl - underStart}px`;
+      node.style[flipY ? "bottom" : "top"] = `${flipY ? -bb - underBottom : -bt}px`;
+    }
   }
-  box.innerHTML = html;
 }
 
 // Seconds per glint cycle for the three groups: unrelated lengths, so the
