@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 1.5.90 (2026-12-14)
+
+### Fixed
+- The React editor’s Restore chapters button wraps below the selection when the row runs out of room on a narrow screen.
+- The built Charts page loads its gallery, including live feed controls and formatter examples. The component wall and tree samples support keyboard selection and expansion.
+- Menu due dates and reminders, event responses, welcome labels, emoji search and heatgrid details now respond in the examples.
+- Chat search now takes you to the matching channel or member. The thread example opens the selected conversation and keeps a separate draft for each thread.
+- Host details, mode selection, roster groups, the manuscript controls and the cutout count now respond in the showcase.
+
 ## 1.5.89 (2026-12-14)
 
 ### Changed
