@@ -10,8 +10,8 @@
     }
     .rp [hidden], dialog [hidden] { display: none !important; }
     .rp .sd-rail-home { background: none; box-shadow: none; }
-    .rp .rail-end { margin-block-start: auto; }
-    .rp .sd-rail-list { padding-block: 16px; }
+    .rp .sd-rail-list { padding-block: 16px 8px; }
+    .rp .sd-rail-tools { padding-block: 0 16px; gap: 8px; }
     .rp-header, .rp-from, .rp-header-actions, .rp-overview, .rp-key, .rp-camera, .rp-viewbar, .rp-controls, .rp-transport, .rp-speed, .rp-line, .rp-queue {
       display: flex;
       align-items: center;
@@ -306,7 +306,7 @@
     }
     @media (max-width: 47.99rem) {
       .rp-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 10px var(--pad); gap: 8px; }
-      .rp .sd-rail .sd-rail-list { padding: 0; }
+      .rp .sd-rail :is(.sd-rail-list, .sd-rail-tools) { flex: 1; min-width: 0; gap: 0; padding: 0; }
       .rp .sd-rail .sd-rail-item { margin: 0; font-size: var(--text-sm); }
       [data-rp="open-range"] { width: 100%; }
       [data-rp="history"] .sd-dialog-body { gap: 14px; }
