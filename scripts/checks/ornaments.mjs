@@ -14,15 +14,15 @@ const UNCHANGED = {
   "shapes dust 31 200 600 true false 0.14 0.12": "e4677cae36990674",
   "shapes dust 51 200 200 false true 0.2 0.18": "38709f500770617e",
   "glints blocks": "353ee667870c1d49",
-  "paint ink [] size=null edges=false": "d14acd8fa25a1bf8",
-  "paint ink [br] size=null edges=false": "d14acd8fa25a1bf8",
-  "paint ink [tl br] size=200 edges=true": "00abac966ad28f8e",
-  "paint ink [bottom] size=null edges=false": "a87091cfe8144c61",
-  "paint ink [center] size=null edges=false": "41bf463ab95ab173",
-  "paint paper [tr bl] size=null edges=false": "971e933d3dc212bd",
-  "paint paper [tl tr bl br] size=200 edges=false": "ff5f97767da487ad",
-  "paint ink sd-empty": "0b7e3553aed69b53",
-  "paint paper sd-empty": "682eecebfdc2c7fa",
+  "paint ink [] size=null edges=false": "9e37080aa6ccf2dc",
+  "paint ink [br] size=null edges=false": "9e37080aa6ccf2dc",
+  "paint ink [tl br] size=200 edges=true": "09bc967021518513",
+  "paint ink [bottom] size=null edges=false": "01f0c581aa09cb01",
+  "paint ink [center] size=null edges=false": "721b1b8b5178061b",
+  "paint paper [tr bl] size=null edges=false": "f47e08a3f564bfd2",
+  "paint paper [tl tr bl br] size=200 edges=false": "19d7852665f9438c",
+  "paint ink sd-empty": "cd08f006e278965f",
+  "paint paper sd-empty": "6669ee62fe6b66c9",
 };
 // Reduced motion drops the sparkle, which changes the painted image.
 const UNCHANGED_REDUCED = {
@@ -59,6 +59,15 @@ export default async function checkOrnaments(page, where, fail) {
             .slice(0, 8)
             .map((b) => b.toString(16).padStart(2, "0"))
             .join("");
+        const glintLayerMarkup = (el) => {
+          const layer = el.querySelector(".sd-glints")?.cloneNode(true);
+          if (!layer) return null;
+          for (const node of layer.querySelectorAll("i")) {
+            const declarations = [...node.style].sort().map((property) => `${property}:${node.style.getPropertyValue(property)}`);
+            node.setAttribute("style", declarations.join(";"));
+          }
+          return layer.outerHTML;
+        };
         const holder = document.createElement("div");
         holder.style.cssText = "position:fixed;left:0;top:0;width:700px;z-index:99999";
         document.body.append(holder);
@@ -94,14 +103,14 @@ export default async function checkOrnaments(page, where, fail) {
           const wrap = themed(theme);
           const el = make(wrap, { "data-sd-ornaments": value, ...(size ? { "data-sd-ornaments-size": size } : {}), ...(edges ? { "data-sd-edges": "" } : {}) });
           paintOrnaments(el);
-          seen[`paint ${theme} [${value}] size=${size} edges=${edges}`] = await hash(el.style.cssText + "|" + (el.querySelector(".sd-glints")?.outerHTML ?? "no-layer"));
+          seen[`paint ${theme} [${value}] size=${size} edges=${edges}`] = await hash(el.style.cssText + "|" + (glintLayerMarkup(el) ?? "no-layer"));
           wrap.remove();
         }
         for (const theme of ["ink", "paper"]) {
           const wrap = themed(theme);
           wrap.innerHTML = '<div class="sd-empty" style="width:500px;height:260px">x</div>';
           paintOrnaments(wrap.firstElementChild);
-          seen[`paint ${theme} sd-empty`] = await hash(wrap.firstElementChild.style.cssText + "|" + (wrap.firstElementChild.querySelector(".sd-glints")?.outerHTML ?? ""));
+          seen[`paint ${theme} sd-empty`] = await hash(wrap.firstElementChild.style.cssText + "|" + (glintLayerMarkup(wrap.firstElementChild) ?? ""));
           wrap.remove();
         }
         for (const [key, want] of Object.entries(unchanged)) assert(seen[key] === want, `dust or blocks changed: ${key} is ${seen[key]}, was ${want}`);
