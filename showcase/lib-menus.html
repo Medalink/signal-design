@@ -18,13 +18,23 @@
           <button role="menuitem" data-demo-toast="Reminder set for later today"><kbd>1</kbd> later today</button>
           <button role="menuitem" data-demo-toast="Reminder set for tomorrow 09:00"><kbd>2</kbd> tomorrow 09:00</button>
           <button role="menuitem" data-demo-toast="Reminder set for Monday"><kbd>3</kbd> Monday</button>
-          <button role="menuitem"><kbd>4</kbd> custom…</button>
+          <button role="menuitem" data-sd-open="custom-reminder"><kbd>4</kbd> custom…</button>
         </div>
       </div>
+      <dialog class="sd-dialog sd-dialog-sm" id="custom-reminder" aria-labelledby="reminder-title">
+        <header class="sd-dialog-head"><span id="reminder-title">Custom reminder</span></header>
+        <form class="sd-dialog-body" id="reminder-form" method="dialog">
+          <label class="sd-field"><span class="sd-field-label">Remind me at</span><input class="sd-input" type="datetime-local" required autofocus></label>
+        </form>
+        <footer class="sd-dialog-foot">
+          <button class="sd-btn sd-btn-ghost" data-sd-close>Cancel</button>
+          <button class="sd-btn sd-btn-primary" type="submit" form="reminder-form">Set reminder</button>
+        </footer>
+      </dialog>
       <div popover id="row-menu" class="sd-popover" data-sd-align="end">
         <div class="sd-menu" role="menu" aria-label="Item actions">
-          <button role="menuitem">Open <span class="sd-menu-hint">o</span></button>
-          <button role="menuitem">Copy link <span class="sd-menu-hint">c</span></button>
+          <button role="menuitem" data-show-due>Open <span class="sd-menu-hint">o</span></button>
+          <button role="menuitem" data-sd-copy>Copy link <span class="sd-menu-hint">c</span></button>
           <button role="menuitemradio" aria-checked="true">Due this week</button>
           <button role="menuitemradio" aria-checked="false">Due next week</button>
           <hr class="sd-menu-sep">

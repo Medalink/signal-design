@@ -8,6 +8,7 @@ import { decorLevel, hotkeys, mountCountdown, mountFeed, mountJson, mountNet, to
 import { mountVoicePreview } from "../voice-preview.js";
 import { mountTableSort } from "../sort-demo.js";
 import { mountToolbar } from "../toolbar-demo.js";
+import { mountTreeDemo } from "../tree-demo.js";
 import { DEPLOY_QUEUE, ME, messageHtml } from "../home-data.js";
 import { markScrollers } from "./home-scrollers.js";
 
@@ -303,6 +304,7 @@ export function mountWall() {
   mountConversation();
   mountVoicePreview(document.querySelector('.wall-tile[data-page="voice"] .sd-voice'));
   mountToolbar(document.querySelector('.wall-tile[data-page="toolbar"] .sd-toolbar'));
+  mountTreeDemo(document.querySelector('.wall-tile[data-page="tree"] [role="tree"]'));
   mountTableSort(document.querySelector('.wall-tile[data-page="stats"] .sd-table'));
   mountLevel();
   mountJsonTile();

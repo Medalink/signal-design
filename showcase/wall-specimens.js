@@ -257,7 +257,11 @@ const SPECIMENS = {
       <li role="treeitem" aria-level="2" aria-selected="false" tabindex="-1"><div class="sd-tree-row" style="--level: 1"><span class="sd-tree-toggle" data-leaf aria-hidden="true"></span><span class="sd-tree-label">The long way round</span></div></li>
     </ul>
   </li>
-  <li role="treeitem" aria-level="1" aria-expanded="false" aria-selected="false" tabindex="-1"><div class="sd-tree-row" style="--level: 0"><span class="sd-tree-toggle" aria-hidden="true"></span><span class="sd-tree-label">Part two</span><span class="sd-tree-meta">3</span></div></li>
+  <li role="treeitem" aria-level="1" aria-expanded="false" aria-selected="false" tabindex="-1"><div class="sd-tree-row" style="--level: 0"><span class="sd-tree-toggle" aria-hidden="true"></span><span class="sd-tree-label">Part two</span><span class="sd-tree-meta">3</span></div>
+    <ul class="sd-tree-group" role="group" hidden>
+      ${["Lisbon", "The ferry", "Notes"].map((label) => `<li role="treeitem" aria-level="2" aria-selected="false" tabindex="-1"><div class="sd-tree-row" style="--level: 1"><span class="sd-tree-toggle" data-leaf aria-hidden="true"></span><span class="sd-tree-label">${label}</span></div></li>`).join("")}
+    </ul>
+  </li>
 </ul>`,
 
   /* ---- Status ---- */

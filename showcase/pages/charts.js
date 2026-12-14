@@ -4,7 +4,8 @@ import { mountPie, mountLinkGraph, mountSalesTrend } from "../../src/js/index.js
 
 mountLibrary();
 // After mountLibrary(), which snapshots each block's markup before these scripts fill it.
-await import("./charts-gallery.js");
+const { mountChartGallery } = await import("./charts-gallery.js");
+mountChartGallery();
 
 let seed = 7;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);

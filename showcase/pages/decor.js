@@ -1,5 +1,6 @@
 import { decorColor } from "../../src/js/decor.js";
 import { mountLibrary } from "../library.js";
+import { mountTreeDemo } from "../tree-demo.js";
 
 mountLibrary();
 
@@ -130,6 +131,7 @@ exitToggle.addEventListener("click", () => {
 });
 
 const tree = byId("decor-tree");
+mountTreeDemo(tree);
 new MutationObserver(() => {
   const selected = tree.querySelector('[role="treeitem"][aria-selected="true"] > .sd-tree-row');
   const current = tree.querySelector("[data-sd-decor]");
