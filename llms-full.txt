@@ -7269,7 +7269,7 @@ Classes: none
 Run the example script after the HTML is in place.
 
 ```html
-<div id="night" style="position: relative; aspect-ratio: 16 / 9; min-height: 16rem"></div>
+<div id="night" style="position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 16rem"></div>
 ```
 
 ```js

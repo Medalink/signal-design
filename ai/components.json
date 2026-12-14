@@ -3857,7 +3857,7 @@
    "attributes": [],
    "usage": "",
    "js": "Run the example script after the HTML is in place.",
-   "html": "<div id=\"night\" style=\"position: relative; aspect-ratio: 16 / 9; min-height: 16rem\"></div>",
+   "html": "<div id=\"night\" style=\"position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 16rem\"></div>",
    "script": "import { mountSpace } from \"signal-design/space\";\n\nconst space = mountSpace(document.getElementById(\"night\"));\nspace.update({ dust: 20, drift: 35 });"
   },
   {
