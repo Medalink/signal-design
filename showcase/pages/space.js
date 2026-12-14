@@ -1,4 +1,5 @@
 import { mountSpace, SPACE_DEFAULTS } from "../../src/js/space/index.js";
+import { openDialog } from "../../src/js/dialog.js";
 import { mountLibrary } from "../library.js";
 
 mountLibrary();
@@ -8,12 +9,14 @@ const player = mountSpace(host);
 const region = document.getElementById("sky-region");
 const motion = document.getElementById("sky-motion");
 const full = document.getElementById("sky-full");
+const viewport = document.getElementById("sky-viewport");
+const sky = host.querySelector(".sd-space");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const controls = document.getElementById("space-controls");
 const sliders = document.getElementById("sky-layers");
 const labels = {
-  stars: "Bright stars", faint: "Faint stars", dust: "Near dust",
-  galaxies: "Galaxies", twinkle: "Twinkle", drift: "Sky drift",
+  glow: "Glow", rays: "Rays", twinkle: "Twinkle", drift: "Sky drift",
+  stars: "Bright stars", faint: "Faint stars", dust: "Dust", galaxies: "Galaxies",
 };
 let playing = true;
 
@@ -43,7 +46,7 @@ function showRegion() {
   const [ra, dec] = region.value.split(",").map(Number);
   player.update({ ra, dec });
   const galaxies = document.getElementById("sky-galaxies");
-  galaxies.disabled = !host.querySelector('[data-layer="galaxies"] ellipse');
+  galaxies.disabled = !sky.querySelector('[data-layer="galaxies"] ellipse');
   sliders.querySelector('output[for="sky-galaxies"]').value = galaxies.disabled ? "Out of view" : galaxies.value + "%";
 }
 
@@ -59,6 +62,11 @@ function reset() {
   syncMotion();
 }
 
+function fillViewport() {
+  viewport.prepend(sky);
+  openDialog(viewport);
+}
+
 region.addEventListener("change", showRegion);
 motion.addEventListener("click", () => {
   playing = !playing;
@@ -67,13 +75,14 @@ motion.addEventListener("click", () => {
 });
 reduced.addEventListener("change", syncMotion);
 document.getElementById("sky-reset").addEventListener("click", reset);
-full.hidden = !document.fullscreenEnabled;
+viewport.addEventListener("close", () => host.prepend(sky));
 full.addEventListener("click", async () => {
+  if (!document.fullscreenEnabled) return fillViewport();
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     await host.requestFullscreen();
   } catch {
-    full.hidden = true;
+    fillViewport();
   }
 });
 host.addEventListener("click", () => {

@@ -1,4 +1,4 @@
 order: 767
 row: Space background
 
-`mountSpace(host, options)` from `signal-design/space` fills a positioned host with a black SVG sky. Choose `ra`, `dec` and `width` in degrees. Set `stars`, `faint`, `dust`, `galaxies`, `twinkle` and `drift` from 0 to 100. The player has `update`, `play`, `pause` and `destroy`.
+`mountSpace(host, options)` from `signal-design/space` fills a positioned host with a black SVG sky. Choose `ra`, `dec` and `width` in degrees. Set `stars`, `faint`, `dust`, `galaxies`, `glow`, `rays`, `twinkle` and `drift` from 0 to 100. The player has `update`, `play`, `pause` and `destroy`.

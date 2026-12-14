@@ -12,7 +12,7 @@
       space.update({ dust: 20, drift: 35 });
     </script>
   </div>
-  <div id="space-controls" class="grid gap-5">
+  <div id="space-controls" class="@container grid gap-5">
     <div class="flex flex-wrap gap-3 items-center">
       <label class="sd-field-label" for="sky-region">Sky region</label>
       <select id="sky-region" style="width: auto">
@@ -28,7 +28,12 @@
       <button type="button" class="sd-btn" id="sky-full">Full sky</button>
       <span class="sd-fps" data-sd-fps><b>--</b> FPS</span>
     </div>
-    <div id="sky-layers" class="grid gap-x-6 gap-y-3" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr))"></div>
+    <div id="sky-layers" class="grid gap-x-4 gap-y-3 @min-[18rem]:grid-cols-2 @2xl:grid-cols-4 @2xl:gap-x-6"></div>
   </div>
+  <dialog id="sky-viewport" class="sd-dialog" aria-label="Full sky" style="height: 100dvh; max-width: none; max-height: none">
+    <form method="dialog">
+      <button type="submit" class="absolute inset-0 size-full" aria-label="Exit full sky"></button>
+    </form>
+  </dialog>
 </body>
 </html>

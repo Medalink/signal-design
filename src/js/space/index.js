@@ -1,8 +1,9 @@
-import { gradients, sky } from "./sky.js";
+import { sky } from "./sky.js";
 
 export const SPACE_DEFAULTS = Object.freeze({
   ra: 18, dec: 46, width: 72,
-  stars: 100, faint: 85, dust: 38, galaxies: 18, twinkle: 65, drift: 55,
+  stars: 100, faint: 85, dust: 38, galaxies: 18,
+  glow: 88, rays: 90, twinkle: 85, drift: 55,
   playing: true,
 });
 
@@ -43,21 +44,19 @@ export function mountSpace(host, options = {}) {
   function update(patch) {
     const next = settings(state ?? SPACE_DEFAULTS, patch);
     if (!state || next.ra !== state.ra || next.dec !== state.dec || next.width !== state.width) {
-      const { dust, ...layers } = sky(next, id);
-      const view = 'viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"';
-      const map = Object.entries(layers).map(([key, marks]) =>
-        `<g data-layer="${key}">${marks}</g>`).join("");
-      root.innerHTML = `<svg ${view}>${gradients(id)}${map}</svg><svg ${view} data-layer="dust">${dust}</svg>`;
+      root.innerHTML = sky(next, id);
     }
     state = next;
     for (const layer of root.querySelectorAll("[data-layer]")) {
-      const key = layer.dataset.layer;
-      const level = key === "twinkle" ? state.stars * state.twinkle / 100 : state[key];
-      if (key === "twinkle") layer.style.fillOpacity = .35 * level / 100;
-      else layer.style.opacity = level / 100;
+      const level = state[layer.dataset.layer];
+      layer.style.setProperty("--strength", String(level / 100));
       layer.style.display = level === 0 ? "none" : "";
     }
-    root.style.setProperty("--sd-space-drift", String(state.drift / 100));
+    for (const key of ["drift", "twinkle", "glow", "rays"]) {
+      root.style.setProperty("--sd-space-" + key, String(state[key] / 100));
+    }
+    root.toggleAttribute("data-drift", state.drift > 0);
+    root.toggleAttribute("data-twinkle", state.twinkle > 0);
     sync();
   }
 

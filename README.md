@@ -969,19 +969,23 @@ Give the host a size and position it. The background ignores pointer events.
 import { mountSpace } from "signal-design/space";
 
 const space = mountSpace(document.getElementById("night"), { ra: 18, dec: 46, width: 72 });
-space.update({ stars: 100, faint: 85, galaxies: 18, dust: 38, twinkle: 65, drift: 55 });
+space.update({ glow: 88, rays: 90, twinkle: 85, drift: 55 });
+space.update({ stars: 100, faint: 85, galaxies: 18, dust: 38 });
 ```
 
 Use degrees for right ascension, declination and field width (40–100). North
-is up. The view crops to fill the host. Each layer takes 0–100. Set
-`galaxies`, `dust`, `twinkle` and `drift` to zero for catalog stars alone.
+is up. The view crops to fill the host. Each layer takes 0–100.
+`glow` sets halo brightness and `rays` controls the fine rays on the brightest
+stars. `twinkle` varies the light around each star independently.
+Set `galaxies`, `dust`, `twinkle` and `drift` to zero for catalog stars alone.
 Pass `playing: false` for a still sky. Use `pause()`, `play()` and `destroy()`
 on the player. Reduced motion, hidden tabs and offscreen hosts stop movement.
 
 The separate import (also `dist/space.js`) includes 41,411 star positions and
 apparent magnitudes from [XHIP](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=V/137D)
 via [D3-Celestial](https://github.com/ofrohn/d3-celestial)
-([license](src/js/space/LICENSE.txt)). Dust and parallax are artistic.
+([license](src/js/space/LICENSE.txt)). The sky is monochrome. Glow, rays,
+dust and depth are artistic.
 The four galaxies appear only in their part of the sky.
 
 ## Digital rain

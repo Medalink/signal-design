@@ -2,7 +2,7 @@ import { XHIP } from "./stars.js";
 
 const rad = Math.PI / 180;
 const fixed = (n) => Math.round(n * 10) / 10;
-const visible = (x, y, pad = 112) => x > -pad && x < 1920 + pad && y > -pad && y < 1080 + pad;
+const visible = (x, y, pad = 160) => x > -pad && x < 1920 + pad && y > -pad && y < 1080 + pad;
 let catalog;
 
 function projection({ ra, dec, width }) {
@@ -22,16 +22,22 @@ function projection({ ra, dec, width }) {
   };
 }
 
-function gradient(id, stops) {
-  const parts = stops.map(([offset, opacity]) =>
-    `<stop offset="${offset}" stop-color="currentColor" stop-opacity="${opacity}"/>`);
+function gradient(id, stops, control, start = 0) {
+  const parts = stops.map(([offset, alpha]) => {
+    const opacity = control && offset >= start ? `calc(${alpha} * var(--sd-space-${control}))` : alpha;
+    return `<stop offset="${offset}" stop-color="currentColor" stop-opacity="${opacity}"/>`;
+  });
   return `<radialGradient id="${id}">${parts.join("")}</radialGradient>`;
 }
 
-export function gradients(id) {
+function gradients(id) {
   const soft = gradient(id, [[0, 1], [.28, .67], [.6, .2], [1, 0]]);
-  const halo = gradient(id + "-halo", [[0, 1], [.05, .89], [.13, .37], [.25, .11], [.5, .023], [1, 0]]);
-  return `<defs>${soft}${halo}</defs>`;
+  const halo = gradient(id + "-halo", [
+    [0, 1], [.035, 1], [.057, .91], [.081, .74], [.14, .46],
+    [.24, .23], [.38, .105], [.55, .046], [.78, .015], [1, 0],
+  ], "glow", .081);
+  const ray = gradient(id + "-ray", [[0, 1], [.15, .91], [.3, .51], [.5, .16], [.75, .035], [1, 0]], "rays");
+  return `<defs>${soft}${halo}${ray}</defs>`;
 }
 
 function ellipse(id, x, y, w, h, angle, opacity) {
@@ -57,29 +63,108 @@ function galaxies(project, width, id) {
   return out;
 }
 
-function dust(id) {
-  let seed = 712107;
-  const random = () => {
+function randomSequence(seed) {
+  return () => {
     seed ^= seed << 13;
     seed ^= seed >>> 17;
     seed ^= seed << 5;
     return (seed >>> 0) / 4294967296;
   };
-  let out = "";
-  const margin = 192;
-  for (let i = 0; i < 240; i++) {
-    const radius = 1.4 + random() ** 4 * 9;
-    const x = random() * (1920 + 2 * margin) - margin;
-    const y = random() * (1080 + 2 * margin) - margin;
-    out += ellipse(id, x, y, radius, radius, 0, fixed(.08 + random() * .18));
-  }
-  return out;
 }
 
-function dots(groups) {
-  return [...groups].map(([size, path]) =>
-    `<path fill="none" stroke="currentColor" stroke-width="${size}" stroke-opacity="${Math.min(1, size)}" stroke-linecap="round" d="${path}"/>`
+function at(x, y, marks) {
+  return `<g transform="translate(${fixed(x)} ${fixed(y)})">${marks}</g>`;
+}
+
+function light(id, radius, opacity) {
+  return `<circle r="${fixed(radius)}" fill="url(#${id})" opacity="${opacity}"/>`;
+}
+
+function rays(id, span, angle, burst) {
+  const beam = (length, width, turn, opacity) => ellipse(id + "-ray", 0, 0, span * length, width, angle + turn, opacity);
+  const strength = burst ? 1 : .34;
+  const cross = beam(1, 1.2, 0, strength) + beam(.89, 1.1, 90, strength);
+  if (!burst) return cross;
+  return cross + beam(.46, .8, 45, .35) + beam(.46, .8, -45, .35);
+}
+
+function star(id, m, random, moving) {
+  const power = Math.min(1, (5.25 - m) / 4) ** 1.4;
+  const size = 8 + power * (10 + 5 * random());
+  const halo = id + "-halo";
+  const peak = m < 2.7;
+  const angle = 9 + fixed(2 * random());
+  let marks = light(halo, size, 1);
+  if (peak) marks += rays(id, size * 1.25, angle, false);
+  if (moving) {
+    const duration = (peak ? 5 : 2.5) + random() * (peak ? 5 : 4);
+    const timing = phase(duration, random());
+    const flash = peak ? rays(id, size * 2.2, angle, true) : "";
+    marks += `<g data-pulse="${peak ? "flare" : "spark"}" style="${timing}">${light(halo, size * 1.4, 1)}${flash}</g>`;
+  }
+  return `<g class="sd-space-star">${marks}</g>`;
+}
+
+function phase(duration, offset) {
+  return `animation-duration:${fixed(duration)}s;animation-delay:-${fixed(duration * offset)}s`;
+}
+
+function drift(dx, dy, duration, offset) {
+  return `--dx:${fixed(dx)}px;--dy:${fixed(dy)}px;${phase(duration, offset)}`;
+}
+
+function movingStar(x, y, mark, random) {
+  const depth = .76 + .48 * random();
+  const style = drift(-290 * depth, 135 * depth, 36 + 7 * random(), .44 + .07 * random());
+  return at(x, y, `<g class="sd-space-glide" style="${style}">${mark}</g>`);
+}
+
+function dot(groups, size, x, y) {
+  const weight = fixed(size);
+  groups.set(weight, (groups.get(weight) ?? "") + `M${fixed(x)} ${fixed(y)}h.05`);
+}
+
+function dots(groups, id, layer) {
+  const point = `${id}-${layer}-point`;
+  const halo = `<defs><marker id="${point}" markerWidth="4" markerHeight="4" refX="2" refY="2">
+    <circle cx="2" cy="2" r="1.85" fill="url(#${id})"/>
+  </marker></defs>`;
+  return halo + [...groups].map(([size, path]) =>
+    `<path fill="none" stroke="currentColor" stroke-linecap="round" style="--point:url(#${point});--size:${size}px;--alpha:${Math.min(1, fixed(size * .43))}" d="${path}"/>`
   ).join("");
+}
+
+function dust(id) {
+  const random = randomSequence(712107);
+  const specks = new Map();
+  let clouds = "";
+  for (let i = 0; i < 14; i++) {
+    const x = random() * 2200 - 130;
+    const y = 120 + .42 * x + (random() - .5) * 420;
+    const size = 50 + 160 * random();
+    clouds += ellipse(id, x, y, size * 2.2, size * .84, 26, .035 + fixed(.07 * random()));
+    for (let j = 0; j < 56; j++) {
+      const d = (random() + random() + random() - 1.5) * size * 1.6;
+      dot(specks, .5 + random() * 1.06, x + d, y + d * .47 + (random() + random() - 1) * size * .75);
+    }
+  }
+  return clouds + dots(specks, id, "dust");
+}
+
+function particles(id) {
+  const random = randomSequence(517033);
+  let out = "";
+  for (let i = 0; i < 80; i++) {
+    const x = random() * 2220 - 150;
+    const y = random() * 1250 - 85;
+    const depth = random();
+    const radius = 1.5 + depth ** 4 * 5.3;
+    const duration = 18 - depth * 10 + random() * 5;
+    const style = drift(-(245 + 110 * random()) * (1 + depth), 120 + 145 * random(), duration, random());
+    const mote = light(id, radius * 1.9, depth > .85 ? .27 : 1);
+    out += at(x, y, `<g class="sd-space-mote" style="${style}">${mote}</g>`);
+  }
+  return out;
 }
 
 export function sky(options, id) {
@@ -88,30 +173,28 @@ export function sky(options, id) {
   const project = projection(options);
   const bright = new Map();
   const faint = new Map();
-  const pulses = ["", "", ""];
-  let light = "";
+  let lights = "";
+  let near = "";
   for (let i = 0; i < catalog.length; i += 5) {
+    const m = catalog.charCodeAt(i + 4) / 20 - 2;
     const p = project(word(i) / 180, word(i + 2) / 360);
     if (!p || !visible(...p)) continue;
     const [x, y] = p;
-    const mag = catalog.charCodeAt(i + 4) / 20 - 2;
-    const size = fixed(Math.min(6, .52 + 5.9 * .69 ** mag));
-    const group = mag < 6 ? bright : faint;
-    group.set(size, (group.get(size) ?? "") + `M${x} ${y}h.15`);
-    if (mag >= 5.4) continue;
-    const r = size * (mag < 2 ? 11 : 6);
-    light += ellipse(id + "-halo", x, y, r, r, 0, .86);
-    if (mag >= 4.4) continue;
-    pulses[i % 3] += ellipse(id, x, y, 4 * size, 4 * size, 0, 1);
-    if (mag >= 2.75) continue;
-    const length = fixed(size * 5.6);
-    light += `<path transform="translate(${x} ${y}) rotate(12)" opacity=".52" d="M-${length} 0L0 -.65 ${length} 0 0 .65Z M0 -${length}L-.65 0 0 ${length} .65 0Z"/>`;
+    const random = randomSequence((i + 1) * 2654435761);
+    if (m >= 5.25) {
+      dot(m < 6 ? bright : faint, .58 + (8.2 - m) * .38 + .78 * random(), x, y);
+      continue;
+    }
+    const moving = m < 4.35;
+    const mark = star(id, m, random, moving);
+    if (moving) near += movingStar(x, y, mark, random);
+    else lights += at(x, y, mark);
   }
-  return {
-    galaxies: galaxies(project, options.width, id),
-    faint: dots(faint),
-    stars: light + dots(bright),
-    twinkle: pulses.map((marks) => `<g>${marks}</g>`).join(""),
-    dust: dust(id),
-  };
+  return `<svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">${gradients(id)}
+    <g data-layer="dust">${dust(id)}</g>
+    <g data-layer="galaxies">${galaxies(project, options.width, id)}</g>
+    <g data-layer="faint">${dots(faint, id, "faint")}</g>
+    <g data-layer="stars">${dots(bright, id, "stars")}${lights}${near}</g>
+    <g data-layer="dust">${particles(id)}</g>
+  </svg>`;
 }

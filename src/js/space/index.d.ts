@@ -6,6 +6,8 @@ export interface SpaceOptions {
   faint?: number;
   dust?: number;
   galaxies?: number;
+  glow?: number;
+  rays?: number;
   twinkle?: number;
   drift?: number;
   playing?: boolean;
