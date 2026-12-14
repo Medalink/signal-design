@@ -14,7 +14,7 @@ function routes(entries, model) {
   });
 }
 
-function layers(frame, model) {
+function layers(frame, model, windows) {
   const byIndex = new Map();
   for (const row of frame.layers ?? []) {
     if (!validCount(row.layer) || row.layer >= model.nLayer || byIndex.has(row.layer)) {
@@ -29,7 +29,7 @@ function layers(frame, model) {
     if (dense && experts.length) throw new Error("A dense layer cannot also have routed experts.");
     return {
       layer, experts, dense, missing: !row,
-      kind: row?.kind || (row ? "Layer" : "Not recorded"),
+      kind: row?.kind || (row ? "Layer" : windows ? "Outside window" : "Not recorded"),
       residNorm: measured(row?.residNorm) ? row.residNorm : null,
     };
   });
@@ -58,8 +58,8 @@ export function prepareRun(source) {
     if (typeof frame.text !== "string" || !validCount(frame.step) || (i && frame.step <= frames[i - 1].step)) {
       throw new Error("Provide text and strictly increasing step numbers for playback.");
     }
-    if (missingBefore(frames, i)) gaps += frame.step - frames[i - 1].step - 1;
-    const rows = hasLayers ? layers(frame, model) : [];
+    if (!source.windows && missingBefore(frames, i)) gaps += frame.step - frames[i - 1].step - 1;
+    const rows = hasLayers ? layers(frame, model, source.windows) : [];
     for (const row of rows) {
       maxExperts = Math.max(maxExperts, row.experts.length);
       maxNorm = Math.max(maxNorm, row.residNorm ?? 0);
@@ -85,7 +85,7 @@ export function prepareRun(source) {
 
   return {
     ...source, model, tokens, messages, views, timed, gaps, maxExperts, maxNorm, hasLayers,
-    absent: hasLayers ? model.nLayer * tokens.length - seen : 0,
+    absent: hasLayers && !source.windows ? model.nLayer * tokens.length - seen : 0,
     rate: duration ? 1000 * tokens.length / duration : null,
   };
 }

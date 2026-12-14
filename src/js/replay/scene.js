@@ -1,4 +1,4 @@
-import { amount, clamp, contextCounts, count, expertName, piece } from "./format.js";
+import { amount, clamp, contextCounts, count, expertName, piece, strongLayer } from "./format.js";
 
 const mix = (a, b, t) => a + (b - a) * t;
 const between = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
@@ -192,7 +192,7 @@ function drawing(ctx, w, h, cam, colors, state, expansion) {
   }
 
   function panelColor(i) {
-    return token.layers[i].kind === model.kinds[1] ? fg : secondary;
+    return strongLayer(run, token.layers[i]) ? fg : secondary;
   }
 
   const { edge, side } = colors;
@@ -290,7 +290,7 @@ function drawing(ctx, w, h, cam, colors, state, expansion) {
     });
     function bank(i) {
       const p = faces[i];
-      const alt = token.layers[i].kind === model.kinds[1];
+      const alt = strongLayer(run, token.layers[i]);
       const ink = panelColor(i);
       const end = i === layer + 1 || i === 0;
       const light = token.layers[i].missing ? .16 : alt ? .96 : .43;
@@ -484,7 +484,7 @@ function drawing(ctx, w, h, cam, colors, state, expansion) {
     if (here.missing || (!routed && !here.dense)) {
       const panel = plate(0, 0, 0, 1.32, 1.72, muted, .54);
       caption(panel(.5, 0), "Layer " + (layer + 1), -1, fg, 0, true);
-      caption(panel(.5, 1), here.missing ? "Layer not recorded" : "No routes saved", 1, muted, 0, true);
+      caption(panel(.5, 1), here.missing ? here.kind : "No routes saved", 1, muted, 0, true);
       return;
     }
     const left = -2.43, right = 2.43;

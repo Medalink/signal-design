@@ -61,7 +61,8 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
       const title = expert ? `${expertName(expert.id)} · ${amount(expert)}` : `Layer ${slice.layer + 1} · ${slice.kind}`;
       const value = expert ? `${hit.rank + 1} of ${slice.experts.length}` :
         slice.residNorm != null ? "Residual norm " + fixed(slice.residNorm) : slice.experts.length + " saved experts";
-      tip.replaceChildren(title, field("span", value));
+      tip.replaceChildren(title);
+      if (!slice.missing) tip.append(field("span", value));
       tip.style.left = clamp(x + 14, 2, scene.clientWidth - tip.offsetWidth - 2) + "px";
       tip.style.top = clamp(y - tip.offsetHeight - 12, 2, scene.clientHeight - tip.offsetHeight - 2) + "px";
     },
@@ -138,10 +139,16 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
     setView(view === "model" ? "model" : "layer");
   }
 
+  function focusRecordedLayer() {
+    const rows = run.tokens[index].layers;
+    if (rows[layer].missing) layer = Math.max(0, rows.findIndex(row => !row.missing));
+  }
+
   function showToken(i) {
     previewRank = null;
     if (i !== index) rank = null;
     index = clamp(i, 0, run.tokens.length - 1);
+    if (run.windows && run.hasLayers) focusRecordedLayer();
     strip.update(index);
     if (view === "layer") presentation.select(view, run.tokens[index], layer);
     update();
@@ -278,9 +285,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial }) {
     index = Math.max(0, run.tokens.findIndex(token => token.step === start));
     layer = clamp(layer, 0, Math.max(0, run.model.nLayer - 1));
     if (first && run.hasLayers) layer = Math.min(17, run.model.nLayer - 1);
-    if (run.hasLayers && run.tokens[index].layers[layer].missing) {
-      layer = Math.max(0, run.tokens[index].layers.findIndex(row => !row.missing));
-    }
+    if (run.hasLayers) focusRecordedLayer();
     if ((!run.tokens.length || !run.hasLayers) && shell.hasAttribute("data-focus")) focusMode(false);
     shell.toggleAttribute("data-empty", !run.tokens.length);
     presentation.set(run);

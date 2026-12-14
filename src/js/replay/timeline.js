@@ -26,7 +26,8 @@ export function timeline(el, seek, signal) {
   const strip = el("tokens");
   const scrub = el("scrub");
   const speed = el("speed");
-  let tokens = [], index = 0, start = 0, unit, bins, current;
+  let tokens = [], index = 0, start = 0, unit, bins, current, windows;
+  const position = i => windows ? i + 1 : tokens[i].step;
   const bin = i => Math.floor(i * bins / tokens.length);
   const active = () => strip.children[index - start];
 
@@ -44,13 +45,13 @@ export function timeline(el, seek, signal) {
       const button = field("button");
       const key = start + n;
       button.tabIndex = -1;
-      if (missingBefore(tokens, key)) {
+      if (!windows && missingBefore(tokens, key)) {
         button.dataset.gap = "";
         button.append(field("span", "… "));
       }
       if (text.startsWith(" ")) button.append(field("span", "·"));
       button.append(piece(text));
-      button.setAttribute("aria-label", `${unit} ${step}, ${piece(text)}`);
+      button.setAttribute("aria-label", `${windows ? "Window ID" : unit} ${step}, ${piece(text)}`);
       button.onclick = () => seek(key);
       return button;
     }));
@@ -65,7 +66,8 @@ export function timeline(el, seek, signal) {
     scrub.replaceChildren();
     el("position").replaceChildren();
     if (!tokens.length) return;
-    unit = run.windows ? "Window" : "Token";
+    windows = run.windows;
+    unit = windows ? "Window" : "Token";
     strip.setAttribute("aria-label", run.windows ? "Route windows" : "Output tokens");
     scrub.setAttribute("aria-label", "Seek to " + unit.toLowerCase());
     el("forward").setAttribute("aria-label", "Next " + unit.toLowerCase());
@@ -80,7 +82,7 @@ export function timeline(el, seek, signal) {
     for (const [i, token] of tokens.entries()) {
       const sample = samples[bin(i)];
       if (token.stepMs != null) sample.peak = Math.max(sample.peak ?? 0, token.stepMs);
-      sample.gap ||= missingBefore(tokens, i);
+      sample.gap ||= !windows && missingBefore(tokens, i);
     }
     const peak = Math.max(1, ...samples.map(s => s.peak));
     scrub.replaceChildren(...samples.map(s => {
@@ -89,8 +91,8 @@ export function timeline(el, seek, signal) {
       bar.toggleAttribute("data-gap", s.gap);
       return bar;
     }));
-    scrub.setAttribute("aria-valuemin", tokens[0].step);
-    scrub.setAttribute("aria-valuemax", tokens.at(-1).step);
+    scrub.setAttribute("aria-valuemin", position(0));
+    scrub.setAttribute("aria-valuemax", position(tokens.length - 1));
     windowAt(0);
   }
 
@@ -117,12 +119,12 @@ export function timeline(el, seek, signal) {
       current = next;
     }
     scrub.style.setProperty("--progress", (i + .5) / tokens.length);
-    scrub.setAttribute("aria-valuenow", token.step);
+    scrub.setAttribute("aria-valuenow", position(i));
     const timing = token.stepMs == null ? "" : `, ${fixed(token.stepMs)} milliseconds`;
-    scrub.setAttribute("aria-valuetext", `${unit} ${token.step}, ${piece(token.text)}${timing}`);
-    const span = tokens.at(-1).step - tokens[0].step + 1;
-    const suffix = tokens[0].step !== 1 || span !== tokens.length ? ` · ${count(tokens.length)} saved` : " " + unit.toLowerCase() + "s";
-    el("position").replaceChildren(field("b", count(token.step)), " / " + count(tokens.at(-1).step), field("span", suffix, "rp-unit"));
+    scrub.setAttribute("aria-valuetext", `${unit} ${position(i)}, ${piece(token.text)}${timing}`);
+    const last = position(tokens.length - 1);
+    const suffix = position(0) !== 1 || last !== tokens.length ? ` · ${count(tokens.length)} saved` : " " + unit.toLowerCase() + "s";
+    el("position").replaceChildren(field("b", count(position(i))), " / " + count(last), field("span", suffix, "rp-unit"));
     el("back").disabled = i === 0;
     el("forward").disabled = i === tokens.length - 1;
   }

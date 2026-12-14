@@ -54,8 +54,9 @@ export const runs = [
     answer: "A few steps are missing here. Follow the recorded steps to the end.",
   },
   {
-    model: spark, thread: "routes", title: "Decode windows", date: "2026-12-11", time: "09:44", seed: 103,
-    source: "Sample routes", windows: true, note: "Each window lists the saved expert IDs. Counts include repeated selections.",
+    model: { modelDesc: "TensorFold", host: spark.host, nLayer: 5, nExpert: 64 },
+    thread: "routes", title: "Decode windows", date: "2026-12-11", time: "09:44", seed: 103,
+    source: "Sample routes", windows: true, note: "This example uses four layers for prompt and decode windows. Multi-token prediction (MTP) uses layer 5. Hits include repeated selections.",
   },
   {
     model: gpu, thread: "output", title: "Read saved output", date: "2026-12-10", time: "16:03", seed: 59,
@@ -101,11 +102,12 @@ function sampleDrafts(tokens) {
 export function sampleTokens(run) {
   if (run.windows) return Array.from({ length: 18 }, (_, step) => {
     const random = generator(run.seed + step);
-    const layers = Array.from({ length: run.model.nLayer }, (_, layer) => ({
-      layer, kind: "Decode",
-      experts: layer < run.model.dense ? [] : routes(run.model, random).map(({ id }) => ({ id, hits: 1 + Math.floor(random() * 5) })),
+    const kind = step === 0 ? "Prompt" : step % 4 === 3 ? "MTP" : "Decode";
+    const layers = (kind === "MTP" ? [4] : [0, 1, 2, 3]).map(layer => ({
+      layer, kind,
+      experts: routes(run.model, random).map(({ id }) => ({ id, hits: 1 + Math.floor(random() * 5) })),
     }));
-    return { step, text: "W" + step, layers };
+    return { step, text: `W${step} · ${kind}`, layers };
   });
   if (!run.answer) return [];
   const words = run.answer.match(/ ?[\w]+|[^\w\s]/g);

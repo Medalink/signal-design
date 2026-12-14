@@ -5,6 +5,7 @@ export const runDate = date => new Date(date + "T12:00:00").toLocaleDateString("
 export const piece = text => text === "" ? "∅" : text.trim() || (text.includes("\n") ? "↵" : "␣");
 export const expertName = id => "E" + String(id).padStart(3, "0");
 export const amount = expert => expert.hits != null ? `×${count(expert.hits)}` : percent(expert.weight);
+export const strongLayer = (run, row) => run.windows ? !row.missing : row.kind === run.model.kinds[1];
 export const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 export const pressed = (button, value) => button.setAttribute("aria-pressed", String(value));
 export function field(tag, text, className) {

@@ -1,4 +1,4 @@
-import { amount, contextCounts, count, expertName, field, fixed, percent, piece, pressed, runDate } from "./format.js";
+import { amount, contextCounts, count, expertName, field, fixed, percent, piece, pressed, runDate, strongLayer } from "./format.js";
 
 function showFields(node, entries) {
   node.replaceChildren(...entries.filter(([, v]) => v != null).flatMap(([name, value]) => [field("dt", name), field("dd", value)]));
@@ -33,7 +33,7 @@ export function inspector(el, { preview, choose, select }) {
       [cached == null ? "Input" : "New input", input == null ? null : count(input - (cached ?? 0))],
       ["Output", output == null ? null : count(output)],
     ];
-    if (tokens.length) entries.push([run.windows ? "Windows" : "Saved steps", `${count(tokens[0].step)}–${count(tokens.at(-1).step)}`]);
+    if (tokens.length) entries.push([run.windows ? "Window IDs" : "Saved steps", `${count(tokens[0].step)}–${count(tokens.at(-1).step)}`]);
     if (run.gaps) entries.push(["Missing steps", count(run.gaps)]);
     if (run.absent) entries.push(["Missing layer records", count(run.absent)]);
     showFields(el("record"), [...entries, ...(run.details ?? [])]);
@@ -75,7 +75,7 @@ export function inspector(el, { preview, choose, select }) {
   function update(token, layer, rank) {
     const slice = token.layers[layer];
     content("word", piece(token.text));
-    content("step", (run.windows ? "Window " : "Token ") + count(token.step));
+    content("step", (run.windows ? "Window ID " : "Token ") + count(token.step));
     content("latency", token.stepMs == null ? "" : fixed(token.stepMs) + " ms");
     if (!slice) return;
     content("norm", run.maxNorm ? fixed(slice.residNorm) : "");
@@ -89,14 +89,15 @@ export function inspector(el, { preview, choose, select }) {
       const bar = bars.children[i];
       const height = s.missing ? 5 : s.residNorm == null ? (run.maxNorm ? 10 : 68) : Math.max(4, s.residNorm / run.maxNorm * 100 || 0);
       bar.style.setProperty("--h", height + "%");
-      bar.toggleAttribute("data-alt", s.kind === run.model.kinds[1]);
+      bar.toggleAttribute("data-alt", strongLayer(run, s));
       bar.toggleAttribute("data-active", i === layer);
     });
     const { experts } = slice;
     weights.hidden = matrix.hidden = !experts.length;
     el("dense").hidden = !!experts.length;
-    content("dense", slice.dense ? "Dense layer. The same feed-forward network processes every token." :
-      slice.missing ? "This layer was not recorded." : "No expert selections were saved for this layer.");
+    const absent = run.windows ? "This window covers other layers." : "This layer was not recorded.";
+    content("dense", slice.missing ? absent : slice.dense ?
+      "Dense layer. The same feed-forward network processes every token." : "No expert selections were saved for this layer.");
     const hits = experts.some(e => e.hits != null);
     const weighted = experts.some(e => e.weight != null);
     const heading = hits ? "Expert hits" : weighted ? "Routing weights" : "Experts";

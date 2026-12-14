@@ -52,11 +52,12 @@ export function views(el) {
     el("cinema").hidden = view === "messages";
     for (const button of el("views").children) pressed(button, button.dataset.view === view);
     const key = {
-      model: [
+      model: run.windows ? [["In window", "fg"], ["Selected experts", "route"]] : [
         ...model.kinds.slice(0, 2).map((kind, i) => [kind, i ? "fg" : "mixer"]),
-        [run.windows ? "Selected experts" : model.streams > 1 ? model.streams + " state streams" : "State", "route"],
+        [model.streams > 1 ? model.streams + " state streams" : "State", "route"],
       ],
-      layer: slice?.experts.length ? [["Routed", "route"], ...(model.shared ? [["Shared", "mixer"]] : [])] : [[slice?.dense ? "Dense FFN" : "No saved routes", "fg"]],
+      layer: slice?.experts.length ? [["Routed", "route"], ...(model.shared ? [["Shared", "mixer"]] : [])] :
+        [[slice?.missing ? slice.kind : slice?.dense ? "Dense FFN" : "No saved routes", "fg"]],
       draft: [["Accepted", "success"], ["Verified", "fg"], ["Pruned", "danger"]],
       context: [
         ...(run.cached != null ? [["Reused", "route"]] : []),
