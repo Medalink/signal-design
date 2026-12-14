@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.92 (2026-12-14)
+
+### Fixed
+- Replay keeps Settings and Releases at the foot of the navigation rail while the page loads and gives all four destinations equal space on phones.
+
 ## 1.5.91 (2026-12-14)
 
 ### Added
