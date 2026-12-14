@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.87 (2026-12-14)
+
+### Fixed
+- Space now drifts visibly from the first second on phone screens, including in the home catalog. Adjust Sky drift to control how far stars and foreground dust move.
+
 ## 1.5.86 (2026-12-14)
 
 ### Added
