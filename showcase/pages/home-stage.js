@@ -1,6 +1,4 @@
-/** The overview's live composition and previews. pages/home.js loads it once it knows the visit is not an old link. */
 import { getTheme, toast } from "../../src/js/index.js";
-import { mountMachineDemo } from "../machine-demo.js";
 import { CHANNELS, ME, POINTS, UPTIME_CELLS, feedHtml, history, messageHtml, plotSvg, uptimeHtml, uptimeStates } from "../home-data.js";
 
 const $ = (id) => document.getElementById(id);
@@ -236,12 +234,15 @@ const DEPLOY = {
   ],
 };
 
-function mountFlow() {
+async function mountFlow() {
+  const { mountMachineDemo } = await import("../machine-demo.js");
   const figure = $("home-machine");
   // A card has about 26 cells of room at 1280 and more on a wide screen: size the cell to what it has.
   const room = figure.clientWidth;
   const cell = Math.min(20, Math.max(11, Math.floor(room / DEPLOY.size[0])));
-  mountMachineDemo(figure, { ...DEPLOY, cell }, $("home-flow-toggle"));
+  const toggle = $("home-flow-toggle");
+  mountMachineDemo(figure, { ...DEPLOY, cell }, toggle);
+  toggle.disabled = false;
 }
 
 /* ---- Previews: frames scaled to their card, in the page's theme ------------ */
@@ -285,6 +286,11 @@ export function mountHome() {
   mountMetrics();
   mountSettings(thread);
   mountRoster();
-  mountFlow();
-  mountPreviews();
+  const examples = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    examples.disconnect();
+    void mountFlow();
+    mountPreviews();
+  }, { rootMargin: "600px 0px" });
+  examples.observe($("home-examples"));
 }

@@ -151,7 +151,7 @@ ${feedHtml(ch)}
             </section>
 
             <section class="home-cell home-flow" aria-labelledby="home-flow-h">
-              ${head("home-flow-h", doc("machine"), `<button class="sd-btn sd-btn-sm sd-btn-ghost" type="button" id="home-flow-toggle">Pause</button>`)}
+              ${head("home-flow-h", doc("machine"), `<button class="sd-btn sd-btn-sm sd-btn-ghost" type="button" id="home-flow-toggle" disabled>Pause</button>`)}
               <figure class="sd-machine" id="home-machine" aria-label="Deploy queue"><div class="sd-machine-board"></div></figure>
             </section>
 

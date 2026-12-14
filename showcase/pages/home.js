@@ -3,6 +3,7 @@ import { mountLibrary } from "../library.js";
 import { mountWave } from "./home-wave.js";
 import { mountWall } from "./home-wall.js";
 import { mountScrollers } from "./home-scrollers.js";
+import { mountHome } from "./home-stage.js";
 
 function mountCatalog() {
   const wall = document.querySelector(".home-wall");
@@ -77,7 +78,6 @@ function followOldLink() {
   return !!target;
 }
 
-// The rest loads only when this is the overview, so a redirect leaves nothing in flight.
 if (!followOldLink()) {
   // An old link followed while the overview is already open changes only the hash.
   addEventListener("hashchange", followOldLink);
@@ -87,10 +87,5 @@ if (!followOldLink()) {
   mountWave();
   mountWall();
   mountScrollers();
-  const examples = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    examples.disconnect();
-    import("./home-stage.js").then((stage) => stage.mountHome());
-  }, { rootMargin: "600px 0px" });
-  examples.observe(document.getElementById("home-examples"));
+  mountHome();
 }
