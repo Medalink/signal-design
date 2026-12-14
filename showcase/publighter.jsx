@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { mountBar } from "./viewport.js";
+import { mountReactBar } from "./viewport.js";
 import { cycleTheme, hotkeys, initKeyboard, initScrollbars, toast } from "../src/js/index.js";
 import {
   AppShell,
@@ -25,7 +25,7 @@ import { ResearchScreen } from "./publighter-research.jsx";
 import { AccountScreen, AiScreen, FONT_SIZE_DEFAULT, PublishScreen, SourcesScreen, StudioScreen } from "./publighter-screens.jsx";
 import { BOOK, BOOK_TREE, COMMENTS, DEFAULT_COLOR_MAP, EXPORTS, RECORDS, SEARCH_INDEX, SOURCES, WORD_GOAL, addNode, filterTree, flattenTreeScenes, locateNode, moveNode, removeNode, stepNode, toneOf, updateNode } from "./publighter-data.js";
 
-mountBar();
+mountReactBar();
 initScrollbars();
 initKeyboard();
 hotkeys({ "shift+t": cycleTheme });

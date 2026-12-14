@@ -15,6 +15,9 @@
  */
 import { HOME, LIBRARY, SECTIONS, byKey } from "./pages.js";
 import { getTheme, setScrollbars, setTheme } from "../src/js/index.js";
+import { onThemeClick, restoreTheme } from "../src/js/theme.js";
+import { onFontClick, restoreFont } from "../src/js/font.js";
+import { onMenuKeydown, onPopoverBeforeToggle, onPopoverClick, onPopoverToggle, repositionOpen } from "../src/js/popover.js";
 import { THEMES, settingsHtml, themeSeg } from "./settings.js";
 
 const SIZES = [
@@ -293,4 +296,21 @@ export function mountBar() {
     shown.chartColors = colors;
     setChartColors(colors, { persist: false });
   });
+}
+
+export function mountReactBar() {
+  mountBar();
+  restoreTheme(document.documentElement.dataset.theme);
+  restoreFont(document.documentElement.dataset.font);
+  const bar = document.querySelector(".vp-bar");
+  if (!bar) return;
+  bar.addEventListener("click", onThemeClick);
+  bar.addEventListener("click", onFontClick);
+  bar.addEventListener("click", onPopoverClick);
+  bar.addEventListener("beforetoggle", onPopoverBeforeToggle, true);
+  bar.addEventListener("toggle", onPopoverToggle, true);
+  bar.addEventListener("keydown", onMenuKeydown);
+  document.querySelector(".vp-dialog").addEventListener("click", onThemeClick);
+  addEventListener("scroll", repositionOpen, { passive: true, capture: true });
+  addEventListener("resize", repositionOpen, { passive: true });
 }

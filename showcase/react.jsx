@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { mountBar } from "./viewport.js";
+import { mountReactBar } from "./viewport.js";
 import { Demo } from "./react-demo.jsx";
 import { cycleTheme, hotkeys } from "../src/js/index.js";
 import {
@@ -58,7 +58,7 @@ import {
   useToast,
 } from "../src/react/index.js";
 
-mountBar();
+mountReactBar();
 hotkeys({ "shift+t": cycleTheme });
 
 const Gear = () => (

@@ -143,6 +143,7 @@ function TreeActions() {
 }
 
 function Resizable() {
+  const [chapter, setChapter] = useState(1);
   const [binder, setBinder] = useState(200);
   const [inspector, setInspector] = useState(240);
   const [dock, setDock] = useState(96);
@@ -165,7 +166,7 @@ function Resizable() {
           <ul className="mt-2 grid gap-1" data-binder-list>
             {Array.from({ length: 24 }, (_, index) => (
               <li key={index}>
-                <button className="sd-btn sd-btn-ghost sd-btn-sm w-full justify-start" type="button">
+                <button className="sd-btn sd-btn-ghost sd-btn-sm w-full justify-start" type="button" aria-pressed={chapter === index + 1} onClick={() => setChapter(index + 1)}>
                   Chapter {index + 1}
                 </button>
               </li>
@@ -174,6 +175,7 @@ function Resizable() {
         </ResizablePanel>
         <div className="min-w-0 flex-1 p-3">
           <p className="sd-label">Manuscript</p>
+          <p className="mt-2 text-base" role="status">Chapter {chapter}</p>
         </div>
         <ResizablePanel edge="start" size={inspector} onSizeChange={setInspector} minSize={160} maxSize={360} label="Resize inspector" className="border-s border-line p-3 max-sm:hidden" id="resizable-inspector">
           <p className="sd-label">Inspector</p>

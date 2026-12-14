@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { mountBar } from "./viewport.js";
+import { mountReactBar } from "./viewport.js";
 import { cycleTheme, hotkeys, initKeyboard } from "../src/js/index.js";
 import {
   AppShell,
@@ -46,7 +46,7 @@ import {
   useToast,
 } from "../src/react/index.js";
 
-mountBar();
+mountReactBar();
 initKeyboard();
 hotkeys({ "shift+t": cycleTheme });
 
