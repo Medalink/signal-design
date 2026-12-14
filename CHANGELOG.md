@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.5.86 (2026-12-14)
+
+### Added
+- `signal-design/space` draws a scalable star map on black with separate controls for bright and faint stars, dust, galaxies, twinkle and parallax.
+
+### Fixed
+- The React editor’s @Jane mention links to the Marks manuscript again. Following the link focuses the manuscript and keeps the editor open.
+
 ## 1.5.85 (2026-12-14)
 
 ### Fixed
