@@ -44,8 +44,9 @@ export function inspector(el, { preview, choose, select }) {
       button.onclick = () => select({ id, mode: "dates" });
       return button;
     }));
-    const rate = run.rate ?? run.runtime?.genTps;
-    content("rate-name", run.rate == null && rate != null ? "Server decode" : "Decode");
+    const rate = run.rate ?? run.traceTps ?? run.runtime?.genTps;
+    const label = run.rate != null ? "Decode" : run.traceTps != null ? "Trace rate" : "Server decode";
+    content("rate-name", label);
     content("rate", rate == null ? "—" : rate.toFixed(1));
     content("first", run.firstMs == null ? "—" : count(run.firstMs));
     content("cache", input && cached != null ? percent(cached / input) : "—");

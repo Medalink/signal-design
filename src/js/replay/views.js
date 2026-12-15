@@ -114,7 +114,11 @@ export function views(el) {
     scene.setAttribute("aria-label", (token ? piece(token.text) + ". " : "") + desc + selected);
   }
 
-  function waiting(snapshot) {
+  function waiting(message) {
+    const { status = "", detail, snapshot } = message ?? {};
+    if (el("wait-title").textContent !== status) content("wait-title", status);
+    const label = snapshot?.model.specs && modelLabel({ ...snapshot.model, host: undefined }, "model");
+    content("wait-detail", [detail, label].filter(Boolean).join(" · "));
     const node = el("waiting-stats");
     node.hidden = !snapshot;
     if (snapshot) metricSections(node, snapshot);

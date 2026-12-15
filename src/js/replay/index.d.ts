@@ -54,6 +54,7 @@ export interface ReplayDevice {
   id: string;
   name?: string;
   gpuPct?: number;
+  recentGpuPct?: number[];
   clockMHz?: number;
   tempC?: number;
   powerW?: number;
@@ -110,6 +111,8 @@ export interface ReplayRun {
     specs?: ReplaySpecs;
   };
   runtime?: ReplayRuntime;
+  traceObservedAt?: string;
+  traceTps?: number;
   prompt?: string;
   input?: number | null;
   cached?: number | null;

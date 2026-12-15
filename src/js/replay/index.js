@@ -55,9 +55,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
       const active = !!message;
       if (!active && el("wait").hidden) return;
       if (active && shell.hasAttribute("data-focus")) focusMode(false);
-      el("wait-title").textContent = message?.status ?? "";
-      el("wait-detail").textContent = message?.detail ?? "";
-      presentation.waiting(message?.snapshot);
+      presentation.waiting(message);
       el("wait").hidden = !active;
       if (shell.hasAttribute("data-waiting") === active) return;
       el("source").textContent = active ? live.label : run?.title ?? "Open history";

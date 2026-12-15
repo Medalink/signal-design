@@ -34,9 +34,9 @@ export function layout(root, actions) {
     </header>
 
     <div class="sd-shell-content rp-stage" data-rp="replay" id="${prefix}replay">
-      <section class="rp-wait" role="status" data-rp="wait" id="${prefix}wait" hidden>
+      <section class="rp-wait" data-rp="wait" id="${prefix}wait" hidden>
         ${icon("object")}
-        <h1 data-rp="wait-title" id="${prefix}wait-title"></h1>
+        <h1 aria-live="polite" data-rp="wait-title" id="${prefix}wait-title"></h1>
         <p data-rp="wait-detail" id="${prefix}wait-detail"></p>
         <button class="sd-btn" data-rp="stop-live" id="${prefix}stop-live">Turn off Live</button>
         <div data-rp="waiting-stats" class="rp-metrics" hidden></div>

@@ -93,6 +93,10 @@ function request(run, token) {
   ];
   if (total != null && positive(limit)) values.push([total > limit ? "Over limit" : "Available", Math.abs(limit - total)]);
   if (total != null) parts(node, values.slice(0, 3), total);
+  if (Number.isFinite(run.traceTps)) values.push(["Trace rate", run.traceTps.toFixed(1) + " tok/s"]);
+  if (Number.isFinite(Date.parse(run.traceObservedAt))) {
+    values.push(["Trace observed", new Date(run.traceObservedAt).toLocaleTimeString()]);
+  }
   rows(node, values);
   return node;
 }
@@ -179,7 +183,7 @@ function routes(run, token) {
 
 export function metricSections(node, run, token) {
   const { model, runtime } = run;
-  const [server, machines] = machineSections(runtime, block, rows);
+  const [server, machines] = machineSections(runtime, block, rows, !token && run.input == null && run.output == null);
   const sections = [
     request(run, token), server, routes(run, token), machines,
     parameters(model.specs ?? {}), weights(model), architecture(model),

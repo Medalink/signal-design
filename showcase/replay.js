@@ -58,7 +58,8 @@ async function* samples(signal) {
     for (let n = 1; n <= run.tokens.length && !signal.aborted; n++) {
       const tokens = run.tokens.slice(Math.max(0, n - 32), n);
       const runtime = run.runtime && sampleRuntime(n);
-      yield { id, run: { ...run, source: "Sample trace", tokens, output: n, runtime } };
+      const traceObservedAt = runtime && new Date(Date.parse(runtime.observedAt) + 3000).toISOString();
+      yield { id, run: { ...run, source: "Sample trace", tokens, output: n, runtime, traceObservedAt } };
       await delay(180);
     }
     if (!signal.aborted) await delay(2000);

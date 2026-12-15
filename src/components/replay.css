@@ -112,7 +112,18 @@
       overscroll-behavior: contain;
       scrollbar-gutter: stable;
     }
-    .rp-wait:has(.rp-metrics:not([hidden])) { align-content: start; }
+    .rp-wait:has(.rp-metrics:not([hidden])) {
+      align-content: start;
+      text-align: start;
+      grid-template-columns: minmax(0, 1fr) auto;
+      justify-items: start;
+      gap: 8px 16px;
+    }
+    .rp-wait:has(.rp-metrics:not([hidden])) > svg { display: none; }
+    .rp-wait:has(.rp-metrics:not([hidden])) p { max-width: none; }
+    .rp-wait:has(.rp-metrics:not([hidden])) button { grid-area: 1 / 2 / 3; margin: 0; }
+    .rp-wait .rp-metrics { grid-column: 1 / -1; }
+    .rp-wait .rp-machines { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16.5rem, 22%)), 1fr)); }
     .rp-wait .rp-metrics { text-align: start; width: 100%; padding-inline: 0; overflow: visible; }
     .rp-metrics section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .rp-metrics :is(.rp-line, .sd-kv) { overflow-wrap: anywhere; }
@@ -140,8 +151,10 @@
     }
     .rp-gauge { display: grid; gap: 4px; }
     .rp-metrics .rp-gauge .sd-meter { --h: 12px; }
-    .rp-metrics .rp-gauge:nth-child(3) .sd-meter { --tone: var(--sd-fg); }
-    .rp-metrics .rp-gauge:nth-child(4) .sd-meter { --tone: var(--sd-fg-muted); }
+    .rp-metrics .rp-gauge:nth-child(2 of .rp-gauge) .sd-meter { --tone: var(--sd-fg); }
+    .rp-metrics .rp-gauge:nth-child(3 of .rp-gauge) .sd-meter { --tone: var(--sd-fg-muted); }
+    .rp-metrics .sd-spark { --w: 100%; }
+    .rp-metrics .rp-line > span { font-size: var(--text-sm); }
     .rp-gauge strong { font-weight: 500; }
     .rp-allocation { display: flex; height: 18px; background: var(--sd-control-hover); }
     .rp-allocation i, .rp-metrics dt[data-part]::before { background: var(--part); }
@@ -413,6 +426,8 @@
       .rp-stats { gap: 16px; }
     }
     @media (max-width: 47.99rem) {
+      .rp-wait:has(.rp-metrics:not([hidden])) button { grid-area: 3 / 1; }
+      .rp-wait:has(.rp-metrics:not([hidden])) :is(h1, p) { grid-column: 1 / -1; }
       .rp-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 10px var(--pad); gap: 8px; }
       .rp .sd-rail :is(.sd-rail-list, .sd-rail-tools) { flex: 1; min-width: 0; gap: 0; padding: 0; }
       .rp .sd-rail .sd-rail-item { margin: 0; font-size: var(--text-sm); }

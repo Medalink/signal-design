@@ -1,3 +1,4 @@
+import { drawSpark } from "../inputs.js";
 import { count, field } from "./format.js";
 
 const unit = (n, suffix, precision = 1) => Number.isFinite(n) ? n.toFixed(precision) + suffix : null;
@@ -16,10 +17,26 @@ function gauge(node, label, value, limit, text) {
   node.append(group);
 }
 
+function trend(node, samples) {
+  const values = samples?.slice(-12);
+  if (!values || values.length < 2 || !values.every(Number.isFinite)) return;
+  const heading = field("div", null, "rp-line");
+  heading.append(field("span", "Last " + values.length + " readings"), field("span", "Peak " + pct(Math.max(...values))));
+  const spark = field("span", null, "sd-spark");
+  spark.dataset.min = "0";
+  spark.dataset.max = "100";
+  spark.dataset.values = values.join(",");
+  spark.setAttribute("role", "img");
+  spark.setAttribute("aria-label", "GPU utilization, oldest to newest. " + values.map(pct).join(", "));
+  drawSpark(spark);
+  node.append(heading, spark);
+}
+
 function machine(device, block, rows) {
   const node = block(device.id, device.name);
   const { gpuPct, memoryUsedGiB, memoryTotalGiB, powerW, powerLimitW } = device;
   gauge(node, "GPU", gpuPct, 100, pct(gpuPct));
+  trend(node, device.recentGpuPct);
   gauge(node, "Unified memory", memoryUsedGiB, memoryTotalGiB,
     unit(memoryUsedGiB, "") + " / " + unit(memoryTotalGiB, " GiB"));
   gauge(node, "Power", powerW, powerLimitW, unit(powerW, "") + " / " + unit(powerLimitW, " W", 0));
@@ -47,18 +64,19 @@ function serverTotals(runtime, block, rows) {
   return tokens;
 }
 
-export function machineSections(runtime, block, rows) {
+export function machineSections(runtime, block, rows, waiting) {
   if (!runtime) return [];
   const { slotsActive, slotsTotal, prefillActive, decodeActive, kvCachePct } = runtime;
   const stamp = new Date(runtime.observedAt);
   const observed = Number.isNaN(stamp.getTime()) ? null : stamp.toLocaleTimeString();
-  const node = block("Server", observed);
+  const node = block("Server sample", observed);
   const phase = [prefillActive && "Prefill", decodeActive && "Decode"].filter(Boolean).join(" + ");
   gauge(node, "Busy slots", slotsActive, slotsTotal, count(slotsActive) + " / " + count(slotsTotal));
   gauge(node, "Fullest stream", runtime.busiestStreamPct, 100, pct(runtime.busiestStreamPct));
   gauge(node, "KV pool usage", kvCachePct, 100, pct(kvCachePct));
   rows(node, [
     ["Phase", phase || (runtime.requestsRunning === 0 ? "Idle" : null)],
+    ["Context limit", waiting ? runtime.contextLength : null],
     ["Running", runtime.requestsRunning], ["Queued", runtime.requestsWaiting],
     ["Decode", tps(runtime.genTps)], ["Prefill", tps(runtime.prefillTps)],
     ["Last per stream", tps(runtime.perStreamTps)], ["Drafts accepted", pct(runtime.acceptancePct)],
@@ -67,7 +85,8 @@ export function machineSections(runtime, block, rows) {
   const totals = serverTotals(runtime, block, rows);
   if (!devices.length) return [node, totals];
   const pair = field("div", null, "rp-machines");
+  if (waiting) pair.append(node);
   pair.append(...devices);
   if (totals) pair.append(totals);
-  return [node, pair];
+  return waiting ? [pair] : [node, pair];
 }

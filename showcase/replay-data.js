@@ -33,6 +33,10 @@ export function sampleRuntime(step = 0) {
     meanFirstMs: 618.7, firstTokenSamples: 82,
     devices: [1, 2].map(i => ({
       id: "Spark 0" + i, name: "NVIDIA GB10", gpuPct: 92 + Math.sin(t + i) * 7,
+      recentGpuPct: Array.from({ length: 12 }, (_, n) => {
+        const age = 11 - n;
+        return age > 7 + t ? 4 + i : 92 + Math.sin(t + i - age) * 7;
+      }),
       memoryTotalGiB: 121.7, memoryUsedGiB: 117 - i, memoryAvailableGiB: 4.7 + i,
       tempC: 67 + i, powerW: 65 + Math.cos(t + i) * 12, powerLimitW: 120,
       clockMHz: 2090 + i * 21, rxMbps: 1040 + t + i, txMbps: 1043 + t - i, errors: 0,
@@ -98,6 +102,7 @@ export const runs = [
   {
     model: deepseek, thread: "pruning", title: "Compare expert routes", date: "2026-12-14", time: "10:06", seed: 361,
     input: 148254, cached: 120320, stepMs: 41, firstMs: 236, source: "Sample trace", runtime: sampleRuntime(),
+    traceObservedAt: "2026-12-14T16:06:03Z",
     prompt: "Why do some layers show fewer experts for the same token?",
     answer: "Each layer scores its own experts. In this example, a router picks six candidates, then keeps the strongest contributors. If four experts already account for most of the weight, the other two can drop out. Select a layer and move one token forward to compare the choices.",
   },
