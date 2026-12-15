@@ -10,6 +10,21 @@ const label = (...parts) => parts.filter(Boolean).join(" · ");
 const amount = n => n == null ? "—" : count(n);
 const percentage = n => Number.isFinite(n) ? n.toFixed(1) + "%" : "—";
 
+function intervals(buckets, width) {
+  const target = matchMedia("(pointer: coarse), (max-width: 640px)").matches ? 44 : 24;
+  const capacity = Math.max(1, Math.floor(width / target));
+  let size = Math.ceil(buckets.length / capacity);
+  while (buckets.length % size !== 0) size++;
+  const groups = [];
+  for (let i = 0; i < buckets.length; i += size) {
+    const bars = buckets.slice(i, i + size);
+    const sum = key => bars.reduce((n, b) => n + (b[key] ?? 0), 0);
+    groups.push({ start: bars[0].start, end: bars.at(-1).end, bars,
+      requests: sum("requests"), output: sum("output"), failures: sum("failures") });
+  }
+  return groups;
+}
+
 function hardware(unit) {
   const node = field("section", null, "rp-device");
   const heading = field("div", null, "rp-line");
@@ -230,33 +245,43 @@ export function createActivity({ el, signal, shell, activity, browse, select, sh
     const total = key => buckets.reduce((n, b) => n + (b[key] ?? 0), 0);
     get("total").textContent = label(count(total("requests")) + " requests", count(total("output")) + " output", count(total("failures")) + " failed");
     const high = Math.max(1, ...buckets.map(b => b[metric]));
+    const groups = intervals(buckets, plot.clientWidth);
     const focus = [...plot.children].indexOf(document.activeElement);
-    const buttons = buckets.map(b => {
-      const bar = field("button");
-      bar.type = "button";
-      const text = label(clock(b.start) + " – " + clock(b.end), count(b.requests) + " requests", count(b.output) + " output tokens", count(b.failures) + " failed");
-      bar.setAttribute("aria-label", text);
-      bar.dataset.sdTip = text;
-      pressed(bar, selected === b);
-      bar.tabIndex = -1;
-      const fill = field("i");
-      fill.style.height = 100 * b[metric] / high + "%";
-      if (!b[metric]) fill.dataset.zero = "";
-      if (b.failures && metric === "requests") {
-        const failed = field("i");
-        failed.style.height = 100 * b.failures / b.requests + "%";
-        fill.append(failed);
+    const index = focus < 0 ? groups.findIndex(g => g.start === selected?.start) : Math.floor(focus * groups.length / plot.childElementCount);
+    const buttons = groups.map((group, i) => {
+      const button = field("button");
+      button.type = "button";
+      const text = label(clock(group.start) + " – " + clock(group.end), count(group.requests) + " requests", count(group.output) + " output tokens", count(group.failures) + " failed");
+      button.setAttribute("aria-label", text);
+      button.dataset.sdTip = text;
+      const active = selected?.start === group.start && selected.end === group.end;
+      pressed(button, active);
+      button.tabIndex = i === Math.max(0, index) ? 0 : -1;
+      for (const b of group.bars) {
+        const fill = field("i");
+        fill.style.height = 100 * b[metric] / high + "%";
+        if (!b[metric]) fill.dataset.zero = "";
+        if (selected && b.start >= selected.start && b.end <= selected.end) fill.dataset.selected = "";
+        if (b.failures && metric === "requests") {
+          const failed = field("i");
+          failed.style.height = 100 * b.failures / b.requests + "%";
+          fill.append(failed);
+        }
+        button.append(fill);
       }
-      bar.append(fill);
-      bar.onclick = () => choose(selected === b ? null : b);
-      return bar;
+      button.onclick = () => choose(active ? null : group);
+      return button;
     });
-    const index = focus >= 0 && focus < buttons.length ? focus : Math.max(0, buckets.indexOf(selected));
-    buttons[index].tabIndex = 0;
     plot.replaceChildren(...buttons);
     if (focus >= 0) buttons[index].focus({ preventScroll: true });
     get("axis").replaceChildren(...[0, .25, .5, .75, 1].map(p => field("span", clock(p === 1 ? buckets.at(-1).end : buckets[Math.floor(buckets.length * p)].start))));
   }
+
+  const resize = new ResizeObserver(() => {
+    if (plot.clientWidth && timeline?.page.buckets?.length) chart();
+  });
+  resize.observe(plot);
+  signal.addEventListener("abort", () => resize.disconnect(), { once: true });
 
   plot.onkeydown = event => {
     const buttons = [...plot.children];

@@ -57,15 +57,15 @@
       min-width: 0;
       display: flex;
       align-items: end;
-      padding: 0 clamp(1px, .17vw, 3px);
+      padding: 0;
       cursor: pointer;
     }
-    .rp-histogram button > i { background: var(--route); width: 100%; min-height: 3px; }
+    .rp-histogram button > i { background: var(--route); flex: 1; min-height: 3px; margin-inline: clamp(1px, .17vw, 3px); }
     .rp-histogram button > i[data-zero] { min-height: 2px; background: var(--sd-line-strong); }
     .rp-histogram button > i > i { display: block; min-height: 2px; background: var(--sd-danger); }
     .rp-histogram button:is(:focus-visible, [aria-pressed="true"]) { background: var(--sd-control-hover); }
-    .rp-histogram button[aria-pressed="true"] > i { background: var(--sd-fg); }
-    .rp-histogram:has([aria-pressed="true"]) button[aria-pressed="false"] > i { opacity: .55; }
+    .rp-histogram button > i[data-selected] { background: var(--sd-fg); }
+    .rp-histogram:has([data-selected]) button > i:not([data-selected]) { opacity: .55; }
     .rp-request {
       display: grid;
       width: 100%;
