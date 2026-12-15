@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.103 (2026-12-15)
+
+### Fixed
+- Screen reader users can navigate to each device at the same heading level as the model and request history. The results heading keeps its heading role while announcing filter changes.
+
 ## 1.5.102 (2026-12-15)
 
 ### Fixed
