@@ -6,6 +6,7 @@
  * Under the field, a warning names the leading or trailing spaces, tabs,
  * line breaks and invisible characters in its value, with a Clean button.
  */
+import { setDescribed } from "./described-by.js";
 import { getLabel } from "./labels.js";
 
 export const WHITESPACE_RULES = Object.freeze([
@@ -56,17 +57,6 @@ function fieldOf(target) {
 }
 
 const optionsOf = (input) => ({ multiline: input.tagName === "TEXTAREA" });
-
-function describedBy(input) {
-  return (input.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
-}
-
-function setDescribed(input, id, on) {
-  const ids = describedBy(input).filter((token) => token !== id);
-  if (on) ids.push(id);
-  if (ids.length) input.setAttribute("aria-describedby", ids.join(" "));
-  else input.removeAttribute("aria-describedby");
-}
 
 function buildHint(input) {
   const hint = document.createElement("div");

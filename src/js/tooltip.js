@@ -5,6 +5,7 @@
  * or just after it closed, shows at once. Focus and touch never wait.
  * data-sd-tip-side="top|bottom|left|right" picks the side (default top).
  */
+import { setDescribed } from "./described-by.js";
 import { place } from "./position.js";
 import { leave } from "./leave.js";
 
@@ -32,16 +33,19 @@ function show(el) {
   // A manual popover paints in the top layer, above a modal dialog the trigger may sit in.
   tip.popover = "manual";
   tip.textContent = el.dataset.sdTip;
-  document.body.append(tip);
+  const repeatsName = tip.textContent === el.getAttribute("aria-label");
+  if (repeatsName) tip.setAttribute("aria-hidden", "true");
+  const landmark = tip.showPopover && el.closest("dialog, main, nav, aside, [role=dialog], [role=main], [role=navigation]");
+  (landmark || document.body).append(tip);
   tip.showPopover?.();
-  el.setAttribute("aria-describedby", tip.id);
+  if (!repeatsName) setDescribed(el, tip.id, true);
   place(tip, el, { side: el.dataset.sdTipSide || "top", align: "center" });
 }
 
 function hide() {
   cancel();
-  owner?.removeAttribute("aria-describedby");
   if (tip) {
+    setDescribed(owner, tip.id, false);
     closedAt = performance.now();
     tip.removeAttribute("id");
     tip.setAttribute("aria-hidden", "true");

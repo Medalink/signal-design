@@ -38,7 +38,7 @@ export default {
     "Point <code>aria-labelledby</code> at the dialog's title, as every demo does.",
     "Give an icon-only close button an <code>aria-label</code>. The dialog head keeps it a 32px target whatever its size class.",
     "The dialog is a native modal: the page behind is inert, and focus goes back to the control that opened it when the dialog closes.",
-    "A tooltip shows on keyboard focus as well as hover, and the JS sets <code>aria-describedby</code> on its trigger while it shows.",
+    "A tooltip appears on keyboard focus and hover. It joins the trigger's <code>aria-describedby</code> while visible unless its text already matches the trigger's <code>aria-label</code>.",
     "A tip holds plain text and takes no pointer, so put anything a user must read in the page, not in a tip.",
     "Leave the backdrop and Escape on unless the user must answer: <code>data-sd-static</code> is for that case.",
   ],
