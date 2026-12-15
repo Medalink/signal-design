@@ -222,7 +222,7 @@ export function mountLive(canvas) {
   let frame = 0;
 
   function draw(now) {
-    const ratio = Math.min(devicePixelRatio || 1, 2);
+    const ratio = Math.min(devicePixelRatio || 1, 4);
     const { width, height } = canvas.getBoundingClientRect();
     if (canvas.width !== Math.round(width * ratio)) {
       canvas.width = Math.round(width * ratio);

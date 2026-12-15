@@ -128,7 +128,7 @@ export function mountMesh(canvas) {
   let visible = true;
 
   function project() {
-    const ratio = Math.min(devicePixelRatio || 1, 2);
+    const ratio = Math.min(devicePixelRatio || 1, 4);
     const box = canvas.getBoundingClientRect();
     width = box.width;
     height = box.height;

@@ -1,9 +1,15 @@
+import { initArcs } from "../../src/js/arcs.js";
 import { initGlow } from "../../src/js/glow.js";
+import { initOrnaments } from "../../src/js/ornaments.js";
 import { mountLive } from "./live.js";
 import { mountMesh } from "./mesh.js";
+import { mountScenes } from "./scenes.js";
 
 mountMesh(document.querySelector(".mesh"));
+initOrnaments();
+initArcs();
 initGlow();
+mountScenes();
 document.querySelectorAll("[data-live]").forEach(mountLive);
 
 const menu = document.querySelector(".menu");
@@ -46,10 +52,11 @@ const defaultPrompt = message.placeholder;
 const topics = new Map();
 document.querySelectorAll("[data-prompt]").forEach((section) => {
   const title = section.querySelector("h2, h3").textContent;
+  const link = section.querySelector('a[href="#contact"]');
   const option = new Option(title);
   option.dataset.prompt = section.dataset.prompt;
   service.add(option);
-  topics.set(section.querySelector("a"), option);
+  topics.set(link, option);
 });
 
 function updateTopic() {

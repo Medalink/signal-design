@@ -46,72 +46,307 @@
       </section>
       <section class="wrap block" id="services" aria-labelledby="service-title">
         <h2 id="service-title">What we build and run</h2>
-        <div class="services">
-          <article data-prompt="Which spaces need coverage, and how many people and devices use them?">
+        <nav class="services" aria-label="Services">
+          <a class="card" href="#wireless">
             <canvas data-live="radio" aria-hidden="true"></canvas>
-            <h3>Wireless and RF</h3>
-            <p>Wi-Fi and radio links designed for coverage and capacity, from one office to a multi-building campus.</p>
-            <a class="text-link" href="#contact">Plan wireless <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <span>Wireless and RF</span>
             <span class="sd-glow" aria-hidden="true" data-sd-glow="follow"></span>
-          </article>
-          <article data-prompt="What does the network need to connect, and what is in place today?">
+          </a>
+          <a class="card" href="#design">
             <canvas data-live="topology" aria-hidden="true"></canvas>
-            <h3>Network design</h3>
-            <p>Routing and switching on Cisco, designed and proven in our lab before it reaches your site.</p>
-            <a class="text-link" href="#contact">Plan a network <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <span>Network design</span>
             <span class="sd-glow" aria-hidden="true" data-sd-glow="follow"></span>
-          </article>
-          <article data-prompt="List the models and quantities you need, or describe the setup you want.">
+          </a>
+          <a class="card" href="#hardware">
             <canvas data-live="rack" aria-hidden="true"></canvas>
-            <h3>Hardware deployment</h3>
-            <p>Switches, access points, servers and racks supplied, installed and configured. Any setup you need.</p>
-            <a class="text-link" href="#contact">Request a quote <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <span>Hardware deployment</span>
             <span class="sd-glow" aria-hidden="true" data-sd-glow="follow"></span>
-          </article>
-          <article data-prompt="What’s going wrong, where does it happen, and who is affected?">
+          </a>
+          <a class="card" href="#operations">
             <canvas data-live="terminal" aria-hidden="true"></canvas>
-            <h3>Operations and support</h3>
-            <p>Configuration, orchestration and troubleshooting that keep the network running smoothly.</p>
-            <a class="text-link" href="#contact">Ask for support <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <span>Operations and support</span>
             <span class="sd-glow" aria-hidden="true" data-sd-glow="follow"></span>
-          </article>
-          <article data-prompt="What do you need to watch, and how do you find out about problems today?">
+          </a>
+          <a class="card" href="#monitoring">
             <canvas data-live="heat" aria-hidden="true"></canvas>
-            <h3>Monitoring</h3>
-            <p>Every device watched with tooling we build ourselves, so faults are seen as they start.</p>
-            <a class="text-link" href="#contact">Discuss monitoring <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <span>Monitoring</span>
             <span class="sd-glow" aria-hidden="true" data-sd-glow="follow"></span>
-          </article>
-          <article data-prompt="What should the software do, and who will use it?">
+          </a>
+          <a class="card" href="#software">
             <canvas data-live="wireframe" aria-hidden="true"></canvas>
-            <h3>Custom software</h3>
-            <p>Apps, integrations and automation written for the way your organization works.</p>
-            <a class="text-link" href="#contact">Describe an app <svg aria-hidden="true"><use href="#out"/></svg></a>
+            <span>Custom software</span>
             <span class="sd-glow" aria-hidden="true" data-sd-glow="follow"></span>
-          </article>
+          </a>
+        </nav>
+      </section>
+      <section class="case" id="wireless" aria-labelledby="wireless-title" data-prompt="Which spaces need coverage, and how many people and devices use them?" data-sd-ornaments="tr" data-sd-ornaments-style="circuit" data-sd-ornaments-size="340">
+        <div class="wrap">
+          <div class="case-head">
+            <div>
+              <h3 id="wireless-title">Wireless and RF</h3>
+              <p>Wi-Fi and radio links designed for coverage and capacity, from one office to a multi-building campus.</p>
+              <p class="example">Example: a high school wing with 13 classrooms, a library, a cafeteria and a gym, where every student connects at once.</p>
+              <a class="text-link" href="#contact">Plan wireless <svg aria-hidden="true"><use href="#out"/></svg></a>
+            </div>
+            <div class="stats"><div class="sd-stat"><span class="sd-stat-value">22</span><span class="sd-stat-label">Access points on this floor</span></div><div class="sd-stat"><span class="sd-stat-value">−65<small>dBm</small></span><span class="sd-stat-label">Weakest signal allowed in any room</span></div><div class="sd-stat"><span class="sd-stat-value">1,200</span><span class="sd-stat-label">Devices on this floor at the busiest hour</span></div></div>
+          </div>
+          <div class="stage">
+            <figure class="sd-chart plan" aria-labelledby="plan-title">
+              <div class="sd-chart-bar">
+                <div><span class="sd-label sd-label-strong" id="plan-title">Coverage plan, first floor</span><span class="sd-status" data-tone="success">design target met</span></div>
+                <div class="sd-seg sd-seg-sm sd-seg-inline" role="group" aria-label="Band" id="band">
+                  <button type="button" data-band="2.4" aria-pressed="false">2.4 GHz</button><button type="button" data-band="5" aria-pressed="true">5 GHz</button><button type="button" data-band="6" aria-pressed="false">6 GHz</button>
+                </div>
+              </div>
+              <canvas id="coverage" role="img" aria-label="Floor plan of a school wing with 22 access points. Brighter squares are stronger signal. A client walks the corridor and moves from one access point to the next."></canvas>
+              <figcaption class="sd-meta" aria-hidden="true"><span>Roaming client</span><span id="roam-ap"></span><span id="roam-channel"></span><span id="roam-signal"></span></figcaption>
+            </figure>
+            <figure class="sd-heatgrid" style="--cols: 3" aria-labelledby="channels-title" id="channels">
+              <div class="sd-heatgrid-head">
+                <span class="sd-label sd-label-strong" id="channels-title">Radios by area and band</span>
+                <div class="sd-heatgrid-key"><span data-status="running"><i style="--v: 0.25"></i><i style="--v: 0.6"></i><i style="--v: 1"></i>In use, brighter is busier</span><span data-status="queued"><i></i>Radio off</span></div>
+              </div>
+              <div class="sd-heatgrid-board" role="table" aria-labelledby="channels-title"></div>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="case" id="design" aria-labelledby="design-title" data-prompt="What does the network need to connect, and what is in place today?" data-sd-ornaments="bl" data-sd-ornaments-style="circuit" data-sd-ornaments-size="340">
+        <div class="wrap">
+          <div class="case-head">
+            <div>
+              <h3 id="design-title">Network design</h3>
+              <p>Routing and switching on Cisco, designed and proven in our lab before it reaches your site.</p>
+              <p class="example">Example: a manufacturer joining three buildings through two core switches, tested against a failed link before any equipment ships.</p>
+              <a class="text-link" href="#contact">Plan a network <svg aria-hidden="true"><use href="#out"/></svg></a>
+            </div>
+            <div class="stats"><div class="sd-stat"><span class="sd-stat-value">3</span><span class="sd-stat-label">Buildings on one network</span></div><div class="sd-stat"><span class="sd-stat-value">2</span><span class="sd-stat-label">Core switches, either can carry the site</span></div><div class="sd-stat"><span class="sd-stat-value">0.9<small>s</small></span><span class="sd-stat-label">To move traffic off a failed link, in the lab</span></div></div>
+          </div>
+          <div class="stage">
+            <figure class="sd-machine" id="packets" aria-labelledby="packets-title">
+              <div class="sd-machine-head">
+                <span class="sd-label sd-label-strong" id="packets-title">Test traffic through the design</span>
+                <span class="sd-machine-clock">Lab run, sped up<i></i></span>
+              </div>
+              <div class="sd-machine-board" style="--board-w: 800; --board-h: 280"></div>
+            </figure>
+            <section class="sd-checklist" aria-labelledby="lab-title">
+              <div class="sd-checklist-head">
+                <span class="sd-label sd-label-strong" id="lab-title">Lab checks before shipping</span>
+                <span class="sd-meta"><span>5 passed</span><span>1 running</span></span>
+              </div>
+              <ul>
+                <li data-status="done"><i></i><b>Core link pulled</b><span>traffic moved in 0.9 s</span><span class="sd-sr-only">Passed</span></li>
+                <li data-status="done"><i></i><b>Core switch powered off</b><span>second switch took over</span><span class="sd-sr-only">Passed</span></li>
+                <li data-status="done"><i></i><b>Loop between two wall ports</b><span>port shut down</span><span class="sd-sr-only">Passed</span></li>
+                <li data-status="done"><i></i><b>Voice calls under full load</b><span>priority held</span><span class="sd-sr-only">Passed</span></li>
+                <li data-status="done"><i></i><b>Guest network to office servers</b><span>blocked</span><span class="sd-sr-only">Passed</span></li>
+                <li data-status="running" style="--value: 70"><i></i><b>Full load for 24 hours</b><span>17 h of 24</span><span class="sd-sr-only">Running</span></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section class="case" id="hardware" aria-labelledby="hardware-title" data-prompt="List the models and quantities you need, or describe the setup you want." data-sd-ornaments="tr" data-sd-ornaments-style="circuit" data-sd-ornaments-size="340">
+        <div class="wrap">
+          <div class="case-head">
+            <div>
+              <h3 id="hardware-title">Hardware deployment</h3>
+              <p>Switches, access points, servers and racks supplied, installed and configured. Any setup you need.</p>
+              <p class="example">Example: an office move where 3 racks, 14 switches and 48 access points go live in one Saturday.</p>
+              <a class="text-link" href="#contact">Request a quote <svg aria-hidden="true"><use href="#out"/></svg></a>
+            </div>
+            <div class="stats"><div class="sd-stat"><span class="sd-stat-value">3</span><span class="sd-stat-label">Racks</span></div><div class="sd-stat"><span class="sd-stat-value">14</span><span class="sd-stat-label">Switches</span></div><div class="sd-stat"><span class="sd-stat-value">48</span><span class="sd-stat-label">Access points</span></div></div>
+          </div>
+          <div class="stage">
+            <figure class="sd-schedule" style="--start: 6; --end: 20" aria-labelledby="cutover-title">
+              <div class="sd-schedule-head">
+                <span class="sd-label sd-label-strong" id="cutover-title">Cutover Saturday</span>
+                <div class="sd-schedule-legend"><span data-status="completed"><i></i>Done</span><span data-status="driving"><i></i>In progress</span><span data-status="planned"><i></i>Planned</span></div>
+              </div>
+              <div class="sd-schedule-board">
+                <div class="sd-schedule-canvas">
+                  <div class="sd-schedule-grid" aria-hidden="true"><i style="--at: 6"></i><i style="--at: 8"></i><i style="--at: 10"></i><i style="--at: 12"></i><i style="--at: 14"></i><i style="--at: 16"></i><i style="--at: 18"></i><i style="--at: 20"></i></div>
+                  <div class="sd-schedule-axis" aria-hidden="true"><span>Work</span><div><span style="--at: 6">6 a.m.</span><span style="--at: 10">10 a.m.</span><span style="--at: 14">2 p.m.</span><span style="--at: 18">6 p.m.</span></div></div>
+                  <div class="sd-schedule-row">
+                    <div class="sd-schedule-resource" id="cut-1"><b>Racks and power</b><span>3 racks</span></div>
+                    <div class="sd-schedule-track"><span class="sd-schedule-block" aria-describedby="cut-1" data-status="completed" style="--from: 6; --to: 9" tabindex="0"><span class="sd-schedule-label">Racks set and powered · 06:00–09:00 · Done</span></span></div>
+                  </div>
+                  <div class="sd-schedule-row">
+                    <div class="sd-schedule-resource" id="cut-2"><b>Cabling</b><span>312 runs</span></div>
+                    <div class="sd-schedule-track"><span class="sd-schedule-block" aria-describedby="cut-2" data-status="completed" style="--from: 7; --to: 12.5" tabindex="0"><span class="sd-schedule-label">Patch and label 312 runs · 07:00–12:30 · Done</span></span></div>
+                  </div>
+                  <div class="sd-schedule-row">
+                    <div class="sd-schedule-resource" id="cut-3"><b>Switches</b><span>14 switches</span></div>
+                    <div class="sd-schedule-track"><span class="sd-schedule-block" aria-describedby="cut-3" data-status="completed" style="--from: 9; --to: 11.5" tabindex="0"><span class="sd-schedule-label">Mount and stack · 09:00–11:30 · Done</span></span><span class="sd-schedule-block" aria-describedby="cut-3" data-status="driving" style="--from: 11.5; --to: 15" tabindex="0"><span class="sd-schedule-label">Load configuration · 11:30–15:00 · In progress</span></span></div>
+                  </div>
+                  <div class="sd-schedule-row">
+                    <div class="sd-schedule-resource" id="cut-4"><b>Access points</b><span>48 access points</span></div>
+                    <div class="sd-schedule-track"><span class="sd-schedule-block" aria-describedby="cut-4" data-status="driving" style="--from: 10; --to: 16" tabindex="0"><span class="sd-schedule-label">Hang and bring online · 10:00–16:00 · In progress</span></span></div>
+                  </div>
+                  <div class="sd-schedule-row">
+                    <div class="sd-schedule-resource" id="cut-5"><b>Servers</b><span>2 hosts</span></div>
+                    <div class="sd-schedule-track"><span class="sd-schedule-block" aria-describedby="cut-5" data-status="planned" style="--from: 14; --to: 17.5" tabindex="0"><span class="sd-schedule-label">Rack, cable and restore · 14:00–17:30 · Planned</span></span></div>
+                  </div>
+                  <div class="sd-schedule-row">
+                    <div class="sd-schedule-resource" id="cut-6"><b>Testing and handover</b><span>every port</span></div>
+                    <div class="sd-schedule-track"><span class="sd-schedule-block" aria-describedby="cut-6" data-status="planned" style="--from: 17; --to: 20" tabindex="0"><span class="sd-schedule-label">Walk every room, test every port · 17:00–20:00 · Planned</span></span></div>
+                  </div>
+                  <span class="sd-schedule-now" style="--at: 13.25" aria-hidden="true"></span>
+                </div>
+              </div>
+            </figure>
+            <div class="bench" role="group" aria-labelledby="bench-title">
+              <div class="bench-head">
+                <span class="sd-label sd-label-strong" id="bench-title">On the bench now</span>
+                <span class="sweep" id="ap-online" data-sd-sweep="progress" style="--sd-sweep: 0.6">Access points online <b class="font-data">29 of 48</b></span>
+              </div>
+              <div class="sd-hosts" style="--min: 12rem" id="bench"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="case" id="operations" aria-labelledby="operations-title" data-prompt="What’s going wrong, where does it happen, and who is affected?" data-sd-ornaments="bl" data-sd-ornaments-style="circuit" data-sd-ornaments-size="340">
+        <div class="wrap">
+          <div class="case-head">
+            <div>
+              <h3 id="operations-title">Operations and support</h3>
+              <p>Configuration, orchestration and troubleshooting that keep the network running smoothly.</p>
+              <p class="example">Example: new firmware for 46 school switches, rolled out overnight two at a time, starting with the two that matter least.</p>
+              <a class="text-link" href="#contact">Ask for support <svg aria-hidden="true"><use href="#out"/></svg></a>
+            </div>
+            <div class="stats"><div class="sd-stat"><span class="sd-stat-value">46</span><span class="sd-stat-label">Switches updated</span></div><div class="sd-stat"><span class="sd-stat-value">2</span><span class="sd-stat-label">At a time</span></div><div class="sd-stat"><span class="sd-stat-value">5:40<small>a.m.</small></span><span class="sd-stat-label">Finished, before the first bell</span></div></div>
+          </div>
+          <div class="stage">
+            <canvas class="sd-rain works" id="works" aria-hidden="true"></canvas>
+            <figure class="sd-flow" aria-labelledby="change-title" id="change">
+              <div class="sd-flow-head">
+                <span class="sd-label sd-label-strong" id="change-title"><span class="sd-arcs" data-sd-arcs data-state="work" aria-hidden="true"></span>Change 0412 · switch firmware</span>
+                <div class="sd-flow-legend"><span data-status="done"><i></i>Done</span><span data-status="running"><i></i>Running</span><span data-status="queued"><i></i>Queued</span></div>
+              </div>
+              <div class="sd-flow-board">
+                <div class="sd-flow-canvas">
+                  <div class="sd-flow-stage" role="group" aria-labelledby="chg-plan" data-status="queued">
+                    <div class="sd-flow-stage-head"><i></i><b id="chg-plan">Plan</b><span>reviewed</span><span>0/2</span></div>
+                    <div class="sd-flow-jobs"><div class="sd-flow-job" data-status="queued" data-seconds="1.2" data-result="38 lines"><i></i><b>config diff</b><span>queued</span></div><div class="sd-flow-job" data-status="queued" data-seconds="1.0" data-result="approved"><i></i><b>approval</b><span>queued</span></div></div>
+                  </div>
+                  <div class="sd-flow-stage" role="group" aria-labelledby="chg-lab" data-status="queued">
+                    <div class="sd-flow-stage-head"><i></i><b id="chg-lab">Lab</b><span>same models</span><span>0/1</span></div>
+                    <div class="sd-flow-jobs"><div class="sd-flow-job" data-status="queued" data-seconds="2.4" data-result="passed"><i></i><b>lab stack</b><span>queued</span></div></div>
+                  </div>
+                  <div class="sd-flow-stage" role="group" aria-labelledby="chg-canary" data-status="queued">
+                    <div class="sd-flow-stage-head"><i></i><b id="chg-canary">First two</b><span>watched 15 min</span><span>0/2</span></div>
+                    <div class="sd-flow-jobs"><div class="sd-flow-job" data-status="queued" data-seconds="2.6" data-result="healthy"><i></i><b>idf-1-sw1</b><span>queued</span></div><div class="sd-flow-job" data-status="queued" data-seconds="2.6" data-result="healthy"><i></i><b>idf-1-sw2</b><span>queued</span></div></div>
+                  </div>
+                  <div class="sd-flow-stage" role="group" aria-labelledby="chg-fleet" data-status="queued">
+                    <div class="sd-flow-stage-head"><i></i><b id="chg-fleet">The rest</b><span>two at a time</span><span>0/3</span></div>
+                    <div class="sd-flow-jobs"><div class="sd-flow-job" data-status="queued" data-seconds="3.4" data-result="14 of 14"><i></i><b>wing A · 14</b><span>queued</span></div><div class="sd-flow-job" data-status="queued" data-seconds="3.8" data-result="16 of 16"><i></i><b>wing B · 16</b><span>queued</span></div><div class="sd-flow-job" data-status="queued" data-seconds="3.4" data-result="14 of 14"><i></i><b>offices · 14</b><span>queued</span></div></div>
+                  </div>
+                  <div class="sd-flow-stage" role="group" aria-labelledby="chg-verify" data-status="queued">
+                    <div class="sd-flow-stage-head"><i></i><b id="chg-verify">Verify</b><span>before closing</span><span>0/2</span></div>
+                    <div class="sd-flow-jobs"><div class="sd-flow-job" data-status="queued" data-seconds="1.6" data-result="46 of 46"><i></i><b>every switch answers</b><span>queued</span></div><div class="sd-flow-job" data-status="queued" data-seconds="2.0" data-result="1,912"><i></i><b>clients back online</b><span>queued</span></div></div>
+                  </div>
+                </div>
+              </div>
+              <figcaption class="sd-meta"><span>Stops by itself if a switch does not come back</span><span id="change-state"></span></figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+      <section class="case" id="monitoring" aria-labelledby="monitoring-title" data-prompt="What do you need to watch, and how do you find out about problems today?" data-sd-ornaments="tr" data-sd-ornaments-style="circuit" data-sd-ornaments-size="340">
+        <div class="wrap">
+          <div class="case-head">
+            <div>
+              <h3 id="monitoring-title">Monitoring</h3>
+              <p>Every device watched with tooling we build ourselves, so faults are seen as they start.</p>
+              <p class="example">Example: an uplink starts dropping packets at 2:14 a.m. The alert names the link and everything that depends on it.</p>
+              <a class="text-link" href="#contact">Discuss monitoring <svg aria-hidden="true"><use href="#out"/></svg></a>
+            </div>
+            <div class="stats"><div class="sd-stat"><span class="sd-stat-value">212</span><span class="sd-stat-label">Devices watched</span></div><div class="sd-stat"><span class="sd-stat-value">10<small>s</small></span><span class="sd-stat-label">Between readings</span></div><div class="sd-stat"><span class="sd-stat-value"><span id="open-alerts">0</span></span><span class="sd-stat-label">Open alerts</span></div></div>
+          </div>
+          <div class="stage">
+            <figure class="sd-chart" style="--h: 320px" id="uplink">
+              <div class="sd-chart-bar">
+                <div><span class="sd-label sd-label-strong">Core uplink</span><span class="sd-status" data-tone="success">live</span></div>
+                <span class="sd-meta"><span>Simulated readings, one every 10 seconds</span></span>
+              </div>
+              <div class="sd-chart-plot"><canvas role="img" aria-label="Simulated bandwidth and round-trip time on the core uplink over the last 30 minutes"></canvas></div>
+            </figure>
+            <div class="watch">
+              <div class="sd-hosts" style="--min: 12rem" id="watch"></div>
+              <p class="sd-note" id="blast" data-tone="warning" hidden></p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="case" id="software" aria-labelledby="software-title" data-prompt="What should the software do, and who will use it?" data-sd-ornaments="bl" data-sd-ornaments-style="circuit" data-sd-ornaments-size="340">
+        <div class="wrap">
+          <div class="case-head">
+            <div>
+              <h3 id="software-title">Custom software</h3>
+              <p>Apps, integrations and automation written for the way your organization works.</p>
+              <p class="example">Example: a port finder for a school district help desk. Type a room, a switch or a device and see where it plugs in. Try it.</p>
+              <a class="text-link" href="#contact">Describe an app <svg aria-hidden="true"><use href="#out"/></svg></a>
+            </div>
+            <div class="stats"><div class="sd-stat"><span class="sd-stat-value">4,800</span><span class="sd-stat-label">Ports indexed</span></div><div class="sd-stat"><span class="sd-stat-value">12</span><span class="sd-stat-label">Buildings</span></div><div class="sd-stat"><span class="sd-stat-value">2</span><span class="sd-stat-label">Screens: desk and phone</span></div></div>
+          </div>
+          <div class="stage">
+            <div class="sd-device sd-device-browser">
+              <div class="sd-device-bar" aria-hidden="true"><span>ports.example-district.org</span></div>
+              <div class="sd-device-screen">
+                <div class="finder">
+                  <label class="sd-field">
+                    <span class="sd-field-label">Find a port by room, switch or device</span>
+                    <input id="finder-query" type="search" autocomplete="off" spellcheck="false">
+                  </label>
+                  <div class="sd-table-wrap">
+                    <table class="sd-table">
+                      <caption class="sd-sr-only">Matching ports</caption>
+                      <thead><tr><th scope="col">Wall jack</th><th scope="col">Switch</th><th scope="col">Port</th><th scope="col">Network</th><th scope="col">Plugged in</th><th scope="col">Link</th></tr></thead>
+                      <tbody id="finder-rows"></tbody>
+                    </table>
+                  </div>
+                  <p class="sd-meta" id="finder-count" role="status"></p>
+                </div>
+              </div>
+            </div>
+            <div class="sd-device sd-device-phone" style="--sd-device-ratio: 375 / 700">
+              <div class="sd-device-screen">
+                <div class="finder-phone">
+                  <p class="sd-label sd-label-strong" id="finder-jack"></p>
+                  <dl class="sd-kv" id="finder-facts"></dl>
+                  <button class="sd-btn" type="button" id="finder-bounce">Restart this port</button>
+                  <p class="sd-meta" id="finder-bounced" role="status"></p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
       <section class="block" id="team" aria-labelledby="team-title">
         <div class="wrap">
           <h2 id="team-title">The team</h2>
           <div class="people">
-            <article>
+            <article class="card">
               <canvas data-live="spectrum" aria-hidden="true"></canvas>
               <h3>Jason</h3>
               <p class="role">Wireless, RF and network design</p>
               <p>Jason designs large networks and the radio behind them. Cisco is his home ground, he can quote most networking specs and RFCs from memory, and he proves each design in the lab first.</p>
+              <p class="see"><a href="#wireless">Wireless and RF</a><a href="#design">Network design</a></p>
             </article>
-            <article>
+            <article class="card">
               <canvas data-live="rollout" aria-hidden="true"></canvas>
               <h3>Kyle</h3>
               <p class="role">Configuration, orchestration and operations</p>
               <p>Kyle is who you call. He configures and orchestrates the network, keeps it running smoothly and stays with a problem until it is solved.</p>
+              <p class="see"><a href="#hardware">Hardware deployment</a><a href="#operations">Operations and support</a></p>
             </article>
-            <article>
+            <article class="card">
               <canvas data-live="monitor" aria-hidden="true"></canvas>
               <h3>Eric</h3>
               <p class="role">Tooling, monitoring and custom software</p>
               <p>Eric builds the tooling and monitors everything. He writes custom apps and software when nothing off the shelf fits.</p>
+              <p class="see"><a href="#monitoring">Monitoring</a><a href="#software">Custom software</a></p>
             </article>
           </div>
         </div>
@@ -133,6 +368,22 @@
             <p>For E-Rate requests, look up IPNS, LLC under service provider identification number (SPIN) <code>143027205</code>.</p>
             <a class="text-link" href="#contact">Discuss a school project <svg aria-hidden="true"><use href="#out"/></svg></a>
           </div>
+        </div>
+        <div class="wrap erate">
+          <figure class="sd-timeline" aria-labelledby="erate-title">
+            <div class="sd-timeline-head">
+              <span class="sd-label sd-label-strong" id="erate-title">An E-Rate project for switches, Wi-Fi and cabling, month by month</span>
+            </div>
+            <div class="sd-timeline-body">
+              <div class="sd-timeline-labels"><span class="sd-timeline-label">Post Form 470</span><span class="sd-timeline-label">Bidding, 28 days at least</span><span class="sd-timeline-label">Choose a provider, file Form 471</span><span class="sd-timeline-label">Review and funding commitment</span><span class="sd-timeline-label">Installation</span><span class="sd-timeline-label">Invoicing</span></div>
+              <div class="sd-timeline-plot">
+                <div class="sd-timeline-grid" aria-hidden="true"><i style="--at: 0"></i><i style="--at: 26.7"></i><i style="--at: 46.7"></i><i style="--at: 66.7"></i><i style="--at: 100"></i></div>
+                <div class="sd-timeline-row"><span class="sd-timeline-track"><span class="sd-timeline-bar" style="--from: 0; --to: 20"><b>Sep</b><b>Nov</b></span></span></div><div class="sd-timeline-row"><span class="sd-timeline-track"><span class="sd-timeline-bar" style="--from: 6.7; --to: 26.7"><b>Oct</b><b>Dec</b></span></span></div><div class="sd-timeline-row"><span class="sd-timeline-track"><span class="sd-timeline-bar" style="--from: 26.7; --to: 46.7"><b>Jan</b><b>Mar</b></span></span></div><div class="sd-timeline-row"><span class="sd-timeline-track"><span class="sd-timeline-bar" style="--from: 46.7; --to: 66.7"><b>Apr</b><b>Jun</b></span></span></div><div class="sd-timeline-row"><span class="sd-timeline-track"><span class="sd-timeline-bar" style="--from: 66.7; --to: 86.7"><b>Jul</b><b>Sep</b></span></span></div><div class="sd-timeline-row"><span class="sd-timeline-track"><span class="sd-timeline-bar" style="--from: 80; --to: 100"><b>Sep</b><b>Nov</b></span></span></div>
+              </div>
+            </div>
+            <div class="sd-timeline-axis" aria-hidden="true"><span style="--at: 0">Sep</span><span style="--at: 26.7">Jan</span><span style="--at: 46.7">Apr</span><span style="--at: 66.7">Jul</span><span style="--at: 100">Dec</span></div>
+            <figcaption class="sd-meta"><span>Example calendar. USAC sets the filing window each year.</span></figcaption>
+          </figure>
         </div>
       </section>
       <section id="about" data-theme="ink" aria-labelledby="about-title">
