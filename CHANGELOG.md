@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.98 (2026-12-15)
+
+### Added
+- Replay can show server token totals, input reuse, draft acceptance, time to first token and the fullest stream alongside GPU readings. The header labels the server rate when per-token decode times are unavailable.
+
 ## 1.5.97 (2026-12-15)
 
 ### Added
