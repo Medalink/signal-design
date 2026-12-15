@@ -192,7 +192,7 @@ function drawing(ctx, w, h, cam, colors, state, expansion) {
   }
 
   function panelColor(i) {
-    return strongLayer(run, token.layers[i]) ? fg : secondary;
+    return token && strongLayer(run, token.layers[i]) ? fg : secondary;
   }
 
   const { edge, side } = colors;
@@ -271,17 +271,18 @@ function drawing(ctx, w, h, cam, colors, state, expansion) {
   function backbone() {
     const xAt = (i) => layerX(i, nLayer, layer);
     const focus = xAt(layer);
-    const slice = token.layers[layer];
+    const slice = token?.layers[layer];
     const tokenIn = at(entrance), tokenOut = at(exit);
     const tint = state.hover?.layer;
     const thickness = .039;
     const size = clamp(scale / 131, .59, 1.7);
-    const faces = token.layers.map(({ experts }, i) => {
+    const faces = Array.from({ length: nLayer }, (_, i) => {
       const selected = i === layer;
       const p = faceAt(xAt(i), selected ? 1.72 : 1.45, selected ? 1.65 : 1.4);
       const corners = quad(p);
       hits.push({ layer: i, corners });
-      if (fibers && state.playing && !state.reduce) {
+      if (token && fibers && state.playing && !state.reduce) {
+        const { experts } = token.layers[i];
         const progress = (xAt(i) - entrance) / (exit - entrance);
         const contacts = experts.flatMap(({ id }, j) => !selected || picked == null || j === picked ? [p(...locationOf(id))] : []);
         crossings.push({ progress, corners, contacts });
@@ -290,15 +291,16 @@ function drawing(ctx, w, h, cam, colors, state, expansion) {
     });
     function bank(i) {
       const p = faces[i];
-      const alt = strongLayer(run, token.layers[i]);
+      const row = token?.layers[i];
+      const alt = row && strongLayer(run, row);
       const ink = panelColor(i);
       const end = i === layer + 1 || i === 0;
-      const light = token.layers[i].missing ? .16 : alt ? .96 : .43;
+      const light = row?.missing ? .16 : alt ? .96 : .43;
       const depth = thickness * (alt ? 1.27 : .88);
       fill(quad(p), back, .24);
       const dot = clamp(size * 1.56, .94, 3.2);
       const step = scale < 73 ? 2 : 1;
-      for (let r = 0; !token.layers[i].missing && r < rows; r += step) {
+      for (let r = 0; !row?.missing && r < rows; r += step) {
         ctx.fillStyle = r < 3 ? fg : r < 12 ? ink : muted;
         ctx.globalAlpha = end ? .71 : alt ? .49 : .41;
         const side = dot * (r < 4 ? 1.16 : r < 12 ? 1 : .85);
@@ -330,10 +332,10 @@ function drawing(ctx, w, h, cam, colors, state, expansion) {
     }
 
     const selected = faces[layer];
-    if (slice.missing) rim(selected, muted, .95, 1.4);
-    else lattice(selected, slice.experts);
+    if (slice?.missing) rim(selected, muted, .95, 1.4);
+    else lattice(selected, slice?.experts ?? []);
 
-    for (let i = nLayer - 1; i >= 0; i--) {
+    for (let i = nLayer - 1; token && i >= 0; i--) {
       if (i === layer) continue;
       const p = faces[i];
       const { experts } = token.layers[i];
@@ -369,6 +371,13 @@ function drawing(ctx, w, h, cam, colors, state, expansion) {
           last = a;
         }
       }
+    }
+    if (!token) {
+      const kind = layer < model.dense ? "Dense" : model.nExpert ? count(model.nExpert) + " experts" : "";
+      caption(selected(0,0), ["L" + (layer + 1), kind].filter(Boolean).join(" · "), -1, accent, 0, true);
+      caption(input(0,0), "Embedding", -1, muted, -13);
+      caption(output(1,1), "Token scores", 1, muted, 16);
+      return;
     }
     const progress = (x) => (x - entrance) / (exit - entrance);
     const hub = .41;
@@ -733,7 +742,8 @@ export function createScene(canvas, { onPick, onHover, onDrag, signal }) {
   function paint(now) {
     pending = 0;
     if (resizePending) refresh();
-    if (!visible || !w || !h || !model || (!model.token && model.view !== "context")) return;
+    if (!visible || !w || !h || !model) return;
+    if (!model.token && model.view !== "context" && model.view !== "model") return;
     if (dirty || transition) {
       let expansion = model.view === "model" ? 0 : 1;
       if (transition) {

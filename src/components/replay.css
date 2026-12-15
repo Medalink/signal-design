@@ -53,8 +53,13 @@
     .rp-wait h1 { font-size: var(--text-xl); font-weight: 500; }
     .rp-wait p { max-width: 42ch; color: var(--sd-fg-muted); overflow-wrap: anywhere; }
     .rp-wait button { margin-block-start: var(--sd-space-item); }
+    [data-rp="demo"] { margin-inline-start: 8px; flex: none; }
+    .rp-demo-notice { padding: 12px var(--pad); color: var(--sd-warning); }
+    .rp-demo-notice:empty, .rp:not([data-waiting]) .rp-layer-choice { display: none; }
+    .rp-layer-choice { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); }
     .rp[data-waiting] .sd-shell-main[data-joined] > .rp-dock,
-    .rp[data-waiting] :is(.rp-header-actions, [data-rp="sample"], [data-rp="views"], .rp-stage > :not(.rp-wait)) { display: none; }
+    .rp[data-waiting] :is(.rp-header-actions, [data-rp="sample"], [data-rp="views"], .rp-key, [data-rp="follow"],
+      .rp-stage > :not(.rp-wait, .rp-world, .rp-viewbar, [data-rp="waiting-stats"])) { display: none; }
     .rp[data-waiting] .rp-from { grid-column: 1 / -1; }
     .rp-from:has(.rp-live:not([hidden])) [data-rp="source"] { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
     [data-rp="open"] { padding-inline: 10px; gap: 10px; text-align: left; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
@@ -112,19 +117,15 @@
       overscroll-behavior: contain;
       scrollbar-gutter: stable;
     }
-    .rp-wait:has(.rp-metrics:not([hidden])) {
-      align-content: start;
-      text-align: start;
-      grid-template-columns: minmax(0, 1fr) auto;
-      justify-items: start;
-      gap: 8px 16px;
+    .rp-stage:has([data-rp="waiting-stats"]:not([hidden])) {
+      .rp-wait { flex: none; padding-block: 0; gap: 6px 16px; text-align: start; justify-items: start; grid-template-columns: minmax(0, 1fr) auto; }
+      .rp-wait > svg { display: none; }
+      .rp-wait button { grid-area: 1 / 2 / 3; margin: 0; }
+      .rp-wait p { max-width: none; }
+      .rp-world { flex: 1 0 clamp(260px, 49dvh, 700px); }
+      .rp-metrics { flex: none; padding-block-start: 0; overflow: visible; }
+      .rp-machines { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16.5rem, 22%)), 1fr)); }
     }
-    .rp-wait:has(.rp-metrics:not([hidden])) > svg { display: none; }
-    .rp-wait:has(.rp-metrics:not([hidden])) p { max-width: none; }
-    .rp-wait:has(.rp-metrics:not([hidden])) button { grid-area: 1 / 2 / 3; margin: 0; }
-    .rp-wait .rp-metrics { grid-column: 1 / -1; }
-    .rp-wait .rp-machines { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16.5rem, 22%)), 1fr)); }
-    .rp-wait .rp-metrics { text-align: start; width: 100%; padding-inline: 0; overflow: visible; }
     .rp-metrics section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .rp-metrics :is(.rp-line, .sd-kv) { overflow-wrap: anywhere; }
     .rp-metrics .rp-line { gap: 8px; flex-wrap: wrap; }
@@ -414,6 +415,9 @@
       .rp-tokens button:hover, .rp-weights button:hover { background-color: var(--sd-control-hover); color: var(--sd-fg); }
       .rp-bars i:hover { opacity: 1; background: var(--sd-fg); }
     }
+    @media (max-width: 78rem) {
+      .rp-from:has([data-rp="demo"]:not([hidden])) [data-rp="sample"] { display: none; }
+    }
     @media (max-width: 64rem) {
       .rp { --pad: 16px; }
       .rp-header { gap: 8px; }
@@ -426,8 +430,15 @@
       .rp-stats { gap: 16px; }
     }
     @media (max-width: 47.99rem) {
-      .rp-wait:has(.rp-metrics:not([hidden])) button { grid-area: 3 / 1; }
-      .rp-wait:has(.rp-metrics:not([hidden])) :is(h1, p) { grid-column: 1 / -1; }
+      .rp-stage:has([data-rp="waiting-stats"]:not([hidden])) .rp-wait {
+        grid-template-columns: minmax(0, 1fr);
+        button { grid-area: auto; }
+      }
+      .rp-stage:has([data-rp="waiting-stats"]:not([hidden])) .rp-world { flex-basis: clamp(232px, min(78vw, 43dvh), 410px); }
+      .rp-layer-choice { gap: 0; }
+      .rp-layer-choice button, .rp[data-waiting] .rp-camera button { width: 36px; }
+      .rp[data-waiting] .rp-viewbar { flex-wrap: wrap; }
+      [data-rp="demo"] { margin-inline-start: 0; gap: 6px; padding-inline: 10px; }
       .rp-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 10px var(--pad); gap: 8px; }
       .rp .sd-rail :is(.sd-rail-list, .sd-rail-tools) { flex: 1; min-width: 0; gap: 0; padding: 0; }
       .rp .sd-rail .sd-rail-item { margin: 0; font-size: var(--text-sm); }

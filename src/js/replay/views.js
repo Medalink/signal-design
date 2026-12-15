@@ -26,7 +26,6 @@ export function views(el) {
     const hasTotals = run.views.includes("context");
     content("availability", run.messages.length ? "Saved messages" : hasTotals ? "Token totals only" : "Run details only");
     content("reason", run.reason || "This turn has no layer trace to replay.");
-    content("camera-keys", (run.hasLayers ? "Arrow keys select a layer. Enter opens the layer. " : "") + "Use plus and minus to zoom and R to reset the view.");
     transcript.replaceChildren();
     pieces = null;
     if (run.views.includes("messages")) {
@@ -47,6 +46,7 @@ export function views(el) {
     const { model } = run;
     const slice = token?.layers[layer];
     const showLayers = view === "model" || view === "layer";
+    content("camera-keys", (run.hasLayers ? "Arrow keys select a layer. Enter opens the layer. " : "") + "Use plus and minus to zoom and R to reset the view.");
     el("follow").hidden = !showLayers || !!run.windows || run.maxExperts > 10 || (model.streams ?? 1) > 4;
     el("world").hidden = el("viewbar").hidden = view === "messages" || view === "stats";
     el("statistics").hidden = view !== "stats";
@@ -117,13 +117,26 @@ export function views(el) {
   function waiting(message) {
     const { status = "", detail, snapshot } = message ?? {};
     if (el("wait-title").textContent !== status) content("wait-title", status);
-    const label = snapshot?.model.specs && modelLabel({ ...snapshot.model, host: undefined }, "model");
+    const label = snapshot && modelLabel({ ...snapshot.model, host: undefined }, "model");
     content("wait-detail", [detail, label].filter(Boolean).join(" · "));
     const node = el("waiting-stats");
     node.hidden = !snapshot;
     if (snapshot) metricSections(node, snapshot);
     else node.replaceChildren();
+    if (message) {
+      el("world").hidden = el("viewbar").hidden = !snapshot?.model.nLayer;
+      content("camera-keys", "Arrow keys select a layer. Use plus and minus to zoom and R to reset the view.");
+    }
   }
 
-  return { set, select, describe, waiting };
+  function architecture(model, layer) {
+    el("idle-prev").disabled = layer === 0;
+    el("idle-next").disabled = layer === model.nLayer - 1;
+    const label = `Layer ${layer + 1} of ${model.nLayer}`;
+    if (el("idle-layer").textContent !== label) content("idle-layer", label);
+    const experts = layer < model.dense ? "Dense layer" : model.nExpert ? count(model.nExpert) + " experts" : "";
+    scene.setAttribute("aria-label", [model.modelDesc, label, experts].filter(Boolean).join(". "));
+  }
+
+  return { set, select, describe, waiting, architecture };
 }

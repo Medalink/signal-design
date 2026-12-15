@@ -18,6 +18,7 @@ export function layout(root, actions) {
         </button>
         <span class="sd-badge" data-rp="sample" id="${prefix}sample" hidden></span>
         <label class="rp-live" hidden>Live<input type="checkbox" role="switch" autocomplete="off" data-rp="live" id="${prefix}live"></label>
+        <button class="sd-btn sd-btn-primary" data-rp="demo" hidden>${icon("play")}<span data-rp="demo-label">Run demo</span></button>
       </div>
       <div class="sd-seg" data-rp="views" id="${prefix}views" role="group" aria-label="Visualization">
         <button aria-pressed="true" data-view="model">Model</button>
@@ -33,13 +34,13 @@ export function layout(root, actions) {
       </div>
     </header>
 
+    <p class="rp-demo-notice" data-rp="demo-notice" role="status"></p>
     <div class="sd-shell-content rp-stage" data-rp="replay" id="${prefix}replay">
       <section class="rp-wait" data-rp="wait" id="${prefix}wait" hidden>
         ${icon("object")}
         <h1 aria-live="polite" data-rp="wait-title" id="${prefix}wait-title"></h1>
         <p data-rp="wait-detail" id="${prefix}wait-detail"></p>
         <button class="sd-btn" data-rp="stop-live" id="${prefix}stop-live">Turn off Live</button>
-        <div data-rp="waiting-stats" class="rp-metrics" hidden></div>
       </section>
       <div class="rp-overview">
         <div class="rp-heading">
@@ -67,6 +68,11 @@ export function layout(root, actions) {
         <button class="sd-btn sd-btn-icon" aria-label="Exit focus mode" data-sd-tip="Exit focus mode (Esc)" data-rp="exit" id="${prefix}exit">${icon("contract")}</button>
       </div>
       <div class="rp-viewbar" data-rp="viewbar" id="${prefix}viewbar">
+        <div class="rp-layer-choice" role="group" aria-label="Model layers">
+          <button class="sd-btn sd-btn-icon sd-btn-ghost" data-rp="idle-prev" aria-label="Previous model layer">${icon("chevron-left")}</button>
+          <span data-rp="idle-layer" aria-live="polite"></span>
+          <button class="sd-btn sd-btn-icon sd-btn-ghost" data-rp="idle-next" aria-label="Next model layer">${icon("chevron-right")}</button>
+        </div>
         <div class="rp-key" data-rp="key" id="${prefix}key"></div>
         <button data-rp="follow" id="${prefix}follow" class="sd-btn" aria-controls="${prefix}lesson" aria-expanded="false">${icon("book")}Follow token</button>
         <div class="rp-camera" role="group" aria-label="Camera">
@@ -75,6 +81,7 @@ export function layout(root, actions) {
           <button class="sd-btn sd-btn-icon sd-btn-ghost" data-rp="more" id="${prefix}more" aria-label="Zoom in" data-sd-tip="Zoom in (+)">${icon("plus")}</button>
         </div>
       </div>
+      <section data-rp="waiting-stats" class="rp-metrics" tabindex="0" aria-label="Live model and server statistics" hidden></section>
       <section data-rp="lesson" id="${prefix}lesson" hidden aria-labelledby="${prefix}lesson-title">
         <header>
           <div class="rp-pair">

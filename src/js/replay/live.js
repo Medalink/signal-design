@@ -1,13 +1,43 @@
 export function liveFeed({ el, shell, live, signal, begin, receive, wait, transport }) {
   const switches = [el("live"), el("history-live")];
   const position = el("live-position");
+  const demo = el("demo");
+  const notice = el("demo-notice");
+  let canDemo = false, running = false;
   let connection, buffered, paused = false, lastId;
+
+  function showDemo() {
+    demo.hidden = !live.demo || (!canDemo && !running);
+    demo.disabled = running || paused;
+    demo.classList.toggle("sd-btn-primary", !demo.disabled);
+    if (live.demoHint) demo.dataset.sdTip = paused ? "Resume Live to run a demo" : live.demoHint;
+    el("demo-label").textContent = running ? "Running…" : "Run demo";
+  }
+
+  async function startDemo() {
+    if (!connection || !canDemo || running || paused) return;
+    const request = connection.signal;
+    notice.textContent = "";
+    running = true;
+    showDemo();
+    try {
+      await live.demo(request);
+    } catch (error) {
+      if (!request.aborted) notice.textContent = error.message || "Demo unavailable. Try again.";
+    } finally {
+      if (!request.aborted) {
+        running = false;
+        showDemo();
+      }
+    }
+  }
 
   function state(active) {
     shell.toggleAttribute("data-live", active);
     position.hidden = !active;
     position.textContent = active ? paused ? "Paused" : "Following" : "";
     for (const input of switches) input.checked = active;
+    showDemo();
     transport();
   }
 
@@ -15,7 +45,8 @@ export function liveFeed({ el, shell, live, signal, begin, receive, wait, transp
     if (!connection) return;
     connection.abort();
     connection = buffered = lastId = undefined;
-    paused = false;
+    paused = running = canDemo = false;
+    notice.textContent = "";
     wait(null);
     state(false);
     if (message) {
@@ -25,11 +56,15 @@ export function liveFeed({ el, shell, live, signal, begin, receive, wait, transp
   }
 
   function show(update) {
+    if (canDemo !== (update.canDemo === true)) {
+      canDemo = update.canDemo === true;
+      showDemo();
+    }
     if ("status" in update) {
       wait(update);
     } else {
       if (!update.id || !update.run?.tokens?.length) throw new Error("The live feed did not supply a run ID and tokens.");
-      wait(null);
+      notice.textContent = "";
       receive(update.run, lastId !== update.id);
       lastId = update.id;
     }
@@ -69,6 +104,8 @@ export function liveFeed({ el, shell, live, signal, begin, receive, wait, transp
   }
 
   if (live) {
+    demo.onclick = startDemo;
+    if (live.demoHint) demo.setAttribute("aria-description", live.demoHint);
     const title = "Live · " + live.label;
     el("live-label").textContent = title;
     el("live").setAttribute("aria-label", title);

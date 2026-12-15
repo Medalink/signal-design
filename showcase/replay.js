@@ -37,37 +37,55 @@ function open(filter) {
   };
 }
 
+let beginDemo;
+
 async function* samples(signal) {
-  let tick, timer;
+  let tick, timer, complete;
   signal.addEventListener("abort", () => {
     clearTimeout(timer);
     tick?.();
+    complete?.();
   }, { once: true });
-  const delay = ms => new Promise(resolve => {
-    tick = resolve;
-    timer = setTimeout(resolve, ms);
+  const run = open({ mode: "thread", id: "pruning" }).at(0);
+  const { model, runtime } = run;
+  const idle = runtime => ({
+    ...runtime, slotsActive: 0, requestsRunning: 0, decodeActive: false, busiestStreamPct: 0,
+    genTps: 0, perStreamTps: 0, kvCachePct: null,
+    devices: runtime.devices.map(device => ({
+      ...device, gpuPct: 0, recentGpuPct: [0, 0, 0], powerW: 10, tempC: 44, rxMbps: 0, txMbps: 0,
+    })),
   });
-  const models = ["prefix", "pruning"].map(id => open({ mode: "thread", id }).at(0));
   let sequence = 0;
+  let update = { status: "Waiting for sample tokens", detail: model.modelDesc + " · Simulated feed", snapshot: { model, runtime: idle(runtime) } };
   while (!signal.aborted) {
-    const run = models[sequence % models.length];
-    yield { status: "Waiting for sample tokens", detail: run.model.modelDesc + " · Simulated feed",
-      snapshot: run.runtime ? { model: run.model, runtime: run.runtime } : undefined };
-    await delay(1200);
+    const start = new Promise(resolve => { tick = resolve; });
+    beginDemo = () => new Promise(resolve => {
+      complete = resolve;
+      tick();
+    });
+    yield { ...update, canDemo: true };
+    await start;
+    if (signal.aborted) return;
     const id = String(++sequence);
     for (let n = 1; n <= run.tokens.length && !signal.aborted; n++) {
       const tokens = run.tokens.slice(Math.max(0, n - 32), n);
-      const runtime = run.runtime && sampleRuntime(n);
-      const traceObservedAt = runtime && new Date(Date.parse(runtime.observedAt) + 3000).toISOString();
-      yield { id, run: { ...run, source: "Sample trace", tokens, output: n, runtime, traceObservedAt } };
-      await delay(180);
+      const runtime = sampleRuntime(n);
+      const traceObservedAt = new Date(Date.parse(runtime.observedAt) + 3000).toISOString();
+      update = { id, run: { ...run, source: "Sample trace", tokens, output: n, runtime, traceObservedAt } };
+      yield update;
+      if (signal.aborted) return;
+      await new Promise(resolve => {
+        tick = resolve;
+        timer = setTimeout(resolve, 160);
+      });
     }
-    if (!signal.aborted) await delay(2000);
+    update = { id, run: { ...update.run, source: "Last sample", runtime: idle(update.run.runtime) } };
+    complete();
   }
 }
 
 if (location.protocol !== "file:") mountBar();
 const step = sampleTokens(runs[0]).find(token => token.text.trim() === "router").step;
-const live = { label: "Sparks · Sample", connect: samples };
+const live = { label: "Sparks · Sample", connect: samples, demo: () => beginDemo(), demoHint: "Play a local sample trace" };
 mountReplay(document.body, { browse, open, live, initial: { mode: "thread", id: "prefix", step }, dates: { from: "2026-12-13", to: "2026-12-14" } });
 init({ scrollbars: savedScrollbars() });

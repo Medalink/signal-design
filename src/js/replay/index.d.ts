@@ -153,9 +153,10 @@ export interface ReplayQueue {
   at(index: number, signal: AbortSignal): Result<ReplayRun>;
 }
 
-export type ReplayLiveUpdate =
+export type ReplayLiveUpdate = { canDemo?: boolean } & (
   | { status: string; detail?: string; snapshot?: Pick<ReplayRun, "model" | "runtime"> }
-  | { id: string; run: ReplayRun };
+  | { id: string; run: ReplayRun }
+);
 
 export interface ReplayOptions {
   browse(filter: ReplaySelection & { offset: number; limit: number }, signal: AbortSignal): Result<ReplayPage>;
@@ -163,6 +164,8 @@ export interface ReplayOptions {
   live?: {
     label: string;
     connect(signal: AbortSignal): AsyncIterable<ReplayLiveUpdate>;
+    demo?(signal: AbortSignal): Result<void>;
+    demoHint?: string;
   };
   initial?: ReplaySelection & { step?: number };
   actions?: HTMLElement;

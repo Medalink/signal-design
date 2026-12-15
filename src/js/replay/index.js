@@ -24,6 +24,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
   let run, index = 0, layer = 17, rank = null, view = "model";
   let previewRank = null, playing = false, timer, started, looping = true;
   let session, pending, place = 0, advancing = false;
+  let idle, idleLayer;
 
   const history = createHistory({ el, signal, select, browse, defaults: dates ?? { from: today, to: today } });
   const strip = timeline(el, seek, signal);
@@ -51,22 +52,14 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
       if (el("history").open) el("history").close();
       el("live").focus({ preventScroll: true });
     },
-    wait(message) {
-      const active = !!message;
-      if (!active && el("wait").hidden) return;
-      if (active && shell.hasAttribute("data-focus")) focusMode(false);
-      presentation.waiting(message);
-      el("wait").hidden = !active;
-      if (shell.hasAttribute("data-waiting") === active) return;
-      el("source").textContent = active ? live.label : run?.title ?? "Open history";
-      shell.toggleAttribute("data-waiting", active);
-      setAside(shell, !active && !!run && wide.matches);
-    },
+    wait,
     receive(data, first) {
       const next = prepareRun(data);
+      const fromIdle = idle && idle.model.modelDesc === next.model.modelDesc && next.hasLayers;
+      wait(null, true);
       session = { length: 1 };
       place = 0;
-      present(next, first, next.tokens.at(-1).step, !first);
+      present(next, first, next.tokens.at(-1).step, { continuing: !first, fromIdle });
     },
   });
 
@@ -75,7 +68,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
     onPick(hit) {
       if (hit.layer != null) {
         selectLayer(hit.layer);
-        setView("layer");
+        if (!idle) setView("layer");
       } else if (hit.rank != null) {
         selectRank(hit.rank);
         if (!wide.matches && !shell.hasAttribute("data-focus")) setAside(shell, true);
@@ -86,19 +79,56 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
       tip.hidden = !hit;
       panel.highlight(hit?.rank);
       if (!hit) return;
-      const slice = run.tokens[index].layers[hit.layer ?? layer];
-      const expert = slice.experts[hit.rank];
-      const title = expert ? `${expertName(expert.id)} · ${amount(expert)}` : `Layer ${slice.layer + 1} · ${slice.kind}`;
-      const value = expert ? `${hit.rank + 1} of ${slice.experts.length}` :
-        slice.residNorm != null ? "Residual norm " + fixed(slice.residNorm) : slice.experts.length + " saved experts";
-      tip.replaceChildren(title);
-      if (!slice.missing) tip.append(field("span", value));
+      if (idle) tip.replaceChildren("Layer " + (hit.layer + 1));
+      else {
+        const slice = run.tokens[index].layers[hit.layer ?? layer];
+        const expert = slice.experts[hit.rank];
+        const title = expert ? `${expertName(expert.id)} · ${amount(expert)}` : `Layer ${slice.layer + 1} · ${slice.kind}`;
+        const value = expert ? `${hit.rank + 1} of ${slice.experts.length}` :
+          slice.residNorm != null ? "Residual norm " + fixed(slice.residNorm) : slice.experts.length + " saved experts";
+        tip.replaceChildren(title);
+        if (!slice.missing) tip.append(field("span", value));
+      }
       tip.style.left = clamp(x + 14, 2, scene.clientWidth - tip.offsetWidth - 2) + "px";
       tip.style.top = clamp(y - tip.offsetHeight - 12, 2, scene.clientHeight - tip.offsetHeight - 2) + "px";
     },
   });
 
+  function wait(message, incoming = false) {
+    const active = !!message;
+    if (!active && el("wait").hidden) return;
+    if (active && shell.hasAttribute("data-focus")) focusMode(false);
+    presentation.waiting(message);
+    const model = message?.snapshot?.model;
+    if (model?.nLayer) {
+      if (!idle || ["modelDesc", "nLayer", "nExpert", "dense"].some(k => model[k] !== idle.model[k])) {
+        idle = prepareRun({ model });
+        idleLayer = Math.min(17, model.nLayer - 1);
+        stage.reset();
+        draw();
+      }
+    } else {
+      idle = undefined;
+      if (!incoming) {
+        stage.clear();
+        if (!active && run) setView(view);
+        else el("world").hidden = el("viewbar").hidden = true;
+      }
+    }
+    el("wait").hidden = !active;
+    if (shell.hasAttribute("data-waiting") === active) return;
+    el("source").textContent = active ? live.label : run?.title ?? "Open history";
+    shell.toggleAttribute("data-waiting", active);
+    el("replay").scrollTop = 0;
+    setAside(shell, !active && !!run && wide.matches);
+  }
+
   function draw() {
+    if (idle) {
+      presentation.architecture(idle.model, idleLayer);
+      stage.update({ run: idle, layer: idleLayer, view: "model", labels: el("labels").checked, reduce: true });
+      return;
+    }
     if (!run || view === "messages" || view === "stats") return;
     const { tokens } = run;
     const gap = missingBefore(tokens, index);
@@ -164,6 +194,10 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
   }
 
   function selectLayer(next) {
+    if (idle) {
+      idleLayer = clamp(next, 0, idle.model.nLayer - 1);
+      return draw();
+    }
     if (!run?.hasLayers) return;
     pause();
     previewRank = null;
@@ -312,17 +346,17 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
     queue.append(label, previous, queuePosition(unit), ` / ${session.length} ${unit}`, next);
   }
 
-  function present(next, first, start, continuing = false) {
+  function present(next, first, start, { continuing, fromIdle } = {}) {
     if (!el("lesson").hidden) followToken(false, false);
     const keepStats = view === "stats" && feed.active && next.views.includes("stats");
-    const requested = !keepStats && (first || (!run?.hasLayers && next.hasLayers)) ? "model" : view;
+    const requested = fromIdle || (!keepStats && (first || (!run?.hasLayers && next.hasLayers))) ? "model" : view;
     if (!run) empty(false);
-    if (!continuing) stage.clear();
+    if (!continuing && !fromIdle) stage.clear();
     run = next;
     rank = previewRank = null;
     index = Math.max(0, run.tokens.findIndex(token => token.step === start));
-    layer = clamp(layer, 0, Math.max(0, run.model.nLayer - 1));
-    if (first && run.hasLayers) layer = Math.min(17, run.model.nLayer - 1);
+    const chosen = fromIdle ? idleLayer : first && run.hasLayers ? 17 : layer;
+    layer = clamp(chosen, 0, Math.max(0, run.model.nLayer - 1));
     if (run.hasLayers) focusRecordedLayer();
     if ((!run.tokens.length || !run.hasLayers) && shell.hasAttribute("data-focus")) focusMode(false);
     shell.toggleAttribute("data-empty", !run.tokens.length);
@@ -331,7 +365,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
     queueControl();
     strip.set(run, index);
     if (run.tokens.length) strip.update(index);
-    if (!continuing) stage.reset();
+    if (!continuing && !fromIdle) stage.reset();
     setView(requested);
   }
 
@@ -394,11 +428,20 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
   }
 
   function keydown(event) {
-    if (!run || shell.hasAttribute("data-waiting") || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && event.key !== "+")) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && event.key !== "+")) return;
     if (!root.contains(event.target) || document.querySelector("dialog[open]") || event.target.closest("select, input, textarea, [contenteditable]")) return;
     const focused = shell.hasAttribute("data-focus");
     const onDiagram = event.target === scene;
     const key = event.key.toLowerCase();
+    if (!el("wait").hidden) {
+      if (!idle || !onDiagram) return;
+      if (key === "arrowleft" || key === "arrowright") {
+        selectLayer(idleLayer + (key === "arrowleft" ? -1 : 1));
+        event.preventDefault();
+        return;
+      }
+      if (!["r", "+", "=", "-"].includes(key)) return;
+    } else if (!run) return;
     if (key === "escape") {
       if (focused) focusMode(false);
       else if (!el("lesson").hidden && (wide.matches || !shell.dataset.aside)) followToken(false);
@@ -442,7 +485,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
     if (action === "home") {
       event.preventDefault();
       if (!el("lesson").hidden) followToken(false, false);
-      setView("model");
+      if (el("wait").hidden) setView("model");
       stage.reset();
     }
   }, { signal });
@@ -458,6 +501,8 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
     schedule();
   };
   el("prev-layer").onclick = () => selectLayer(layer - 1);
+  el("idle-prev").onclick = () => selectLayer(idleLayer - 1);
+  el("idle-next").onclick = () => selectLayer(idleLayer + 1);
   el("next-layer").onclick = () => selectLayer(layer + 1);
   el("layer").onclick = () => {
     if (!el("lesson").hidden) followToken(false, false);
