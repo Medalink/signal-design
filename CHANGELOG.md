@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.5.97 (2026-12-15)
+
+### Added
+- Replay’s sample Live feed alternates between GLM and DeepSeek on the Sparks. Open **Compare expert routes** in History to inspect a simulated 40-layer run and see which experts remain after pruning.
+- Replay now shows context used and remaining for measured runs. Open Stats for a breakdown of selected experts, parameters, weight storage, serving capacity and GPU activity. The DeepSeek showcase uses sample measurements.
+
 ## 1.5.96 (2026-12-14)
 
 ### Added
