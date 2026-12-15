@@ -1,3 +1,11 @@
+import { initGlow } from "../../src/js/glow.js";
+import { mountLive } from "./live.js";
+import { mountMesh } from "./mesh.js";
+
+mountMesh(document.querySelector(".mesh"));
+initGlow();
+document.querySelectorAll("[data-live]").forEach(mountLive);
+
 const menu = document.querySelector(".menu");
 const form = document.querySelector("form");
 const service = form.elements.service;

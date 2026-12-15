@@ -6,12 +6,14 @@ The inquiry form prepares a draft in the visitor’s email app. The visitor send
 
 ## Business information
 
+- The team section and the service list (wireless and RF, network design, hardware deployment, operations and support, monitoring, custom software) come from the team’s own description of who does what.
 - IPNS, LLC lists its [services](http://ipnsi.com/services.html), [equipment](http://ipnsi.com/products.html), [history and K–12 focus](http://ipnsi.com/aboutus.html), and [contact address](http://ipnsi.com/contactus.html).
 - The [USAC service provider data](https://opendata.usac.org/d/idgd-8bpd) lists IPNS, LLC under SPIN 143027205 in Arnold, Missouri.
 
 ## Images and fonts
 
 - `st-louis.webp` adapts [St Louis night expblend](https://commons.wikimedia.org/wiki/File:St_Louis_night_expblend.jpg) by Daniel Schwen. The crop, color grading, sky extension, and network artwork are distributed with the photograph under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Keep the attribution and license link with the image.
-- The miniature skyline, service illustrations and school are original 3D renders. They illustrate the services and do not depict a client installation.
+- The Arch and skyline in the header (`mesh.js`) and the drawings on the service and team cards (`live.js`) are drawn in the browser. They illustrate the work and show no client network or live measurement. They stop moving for visitors who ask for reduced motion.
+- `campus.webp` is an original 3D render. It illustrates school work and does not depict a client installation.
 - The manufacturer marks identify equipment IPNS works with. Sources are [Cisco](https://commons.wikimedia.org/wiki/File:Cisco_logo_blue_2016.svg), [HP](https://commons.wikimedia.org/wiki/File:HP_logo_2025.svg), and [Extreme Networks](https://commons.wikimedia.org/wiki/File:Extreme_Networks_logo_-_new.png).
 - The build includes the SIL Open Font License notices for Geist Sans and Source Code Pro.
