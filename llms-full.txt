@@ -184,6 +184,11 @@ render it; feed levels through the `Decor` ref's `level()`.
    yourself. `init()` also wires `role="tab"` and `.sd-shell` without an
    attribute; see README "Framework-owned state" before calling it there.
 
+9. **Bottom status bars use cells.** When adding one, start with
+   [Control Plane](showcase/control-plane/bar.js) or the README “Bottom bar”.
+   Put `data-cells` on `sd-statusbar` and use direct `sd-statusbar-cell`
+   children. Keep the primary count and essential actions available on phones.
+
 ## Themes
 
 `<html data-theme="ink">` (default, near-black) · `graphite` (lighter dark) ·
@@ -327,6 +332,8 @@ it breaks:
 - `scheme`: the root `color-scheme` disagrees with the theme background (dark
   scheme on a light page, or light on a dark one), so native controls and
   scrollbars would clash.
+- `statusbar` flags a bottom status bar missing `data-cells` or direct
+  `sd-statusbar-cell` children. See the Navigation example.
 - `console`: a console error.
 - `a11y`: an accessibility violation (with `--a11y`).
 
@@ -389,7 +396,8 @@ The table of Signal parts. `AGENTS.md` ("Building pages") points here; `llms-ful
 | Need | Use |
 |---|---|
 | Reading page | `<main class="sd-page">` (720px column) or `sd-page sd-page-wide` |
-| App with navigation | Signal App Shell: `sd-shell` > `sd-rail`, `sd-sidebar`, `sd-shell-main` (`sd-shell-header` or `sd-shell-bar`, `sd-shell-content`, optional `sd-shell-dock`), `sd-shell-aside`, and an opt-in bottom bar (`sd-statusbar sd-shell-status` with `sd-statusbar-rail`, `-start`, `-end`; leave it out by default; `data-cells` on it makes each fact a raised `sd-statusbar-cell` with a small figure and its value, and `sd-statusbar-icons` holds `sd-statusbar-glyph` state icons). `sd-shell-user` (avatar, `sd-shell-user-name`, `sd-shell-user-actions`, `sd-shell-user-more`) is the signed-in user's cell under the rail and the sidebar; a joined dock's composer lines up with it. `data-align="start|center"` on `sd-shell-main` holds the page to `--shell-measure` (64rem) at the left or in the center; without it the page fills the main area. Copy the whole frame from [`showcase/chat.html`](https://github.com/Medalink/signal-design/blob/main/showcase/chat.html) in the repo (the package does not ship `showcase/`); README "Signal App Shell" lists its parts |
+| App with navigation | Signal App Shell: `sd-shell` > `sd-rail`, `sd-sidebar`, `sd-shell-main` (`sd-shell-header` or `sd-shell-bar`, `sd-shell-content`, optional `sd-shell-dock`), `sd-shell-aside`, and an optional bottom status bar (`sd-statusbar sd-shell-status` with `data-cells` and direct `sd-statusbar-cell` children). `sd-shell-user` (avatar, `sd-shell-user-name`, `sd-shell-user-actions`, `sd-shell-user-more`) is the signed-in user's cell under the rail and the sidebar; a joined dock's composer lines up with it. `data-align="start|center"` on `sd-shell-main` holds the page to `--shell-measure` (64rem) at the left or in the center; without it the page fills the main area. Copy the whole frame from [`showcase/chat.html`](https://github.com/Medalink/signal-design/blob/main/showcase/chat.html) in the repo (the package does not ship `showcase/`); README "Signal App Shell" lists its parts |
+| Bottom status bar | Use [Control Plane](https://github.com/Medalink/signal-design/blob/main/showcase/control-plane/bar.js). Put `data-cells` on `sd-statusbar` (add `sd-shell-status` in a shell) and make each fact a direct `sd-statusbar-cell` child. Use a leading `sd-spark` and count, `sd-bars` and a warning, a wide `data-grow` cell with `sd-shares`, short state labels and a final `sd-statusbar-cell sd-statusbar-icons` with labelled actions using `sd-statusbar-glyph`. Use facts available in this app. Hide secondary cells first with `data-hide="60"` or `data-hide="44"`. React uses `Statusbar` with direct `StatusSegment` children |
 | A rail of places (groups, servers) | `sd-rail-tile` (picture, initials or icon) in a 72px rail (`--shell-rail: 4.5rem`); `aria-current` (a ring that loops), `data-unread`, `data-unreachable`, `data-pending`, `data-add`, corner `sd-badge-count`; `nudgeTile(tile)` shakes one when something new arrives |
 | Resizable sidebar | `sd-sidebar-resize` (`role="separator"`, `aria-valuemin`/`max`/`now`) last in `sd-sidebar`; `data-sd-shell="resize"` for the JS, or drive `--shell-sidebar` and `aria-valuenow` from your framework |
 | Channel list | `sd-sidebar-link` rows with an icon per channel (`hash`, `megaphone`, `speaker`, `lock`, `comment` or one the group picked); `<details class="sd-sidebar-group">` for a collapsible channel group, with a `sd-count` in its `summary`; `sd-sidebar-sub` on the rows of people inside a voice channel |
@@ -2160,39 +2168,46 @@ This example uses only HTML and CSS.
 </nav>
 ```
 
-## Navigation / Status bars
+## Navigation / Bottom status bar
 
-Put the control next to the state it changes. Keep the toggle name stable so its pressed state is clear.
+Use one sd-statusbar-cell per fact in sd-statusbar with data-cells. Add sd-shell-status for a shell. Put secondary readings in data-hide cells and named icon controls in the last cell.
 
-Classes: sd-icon, sd-icon-tone, sd-status, sd-statusbar, sd-statusbar-end, sd-statusbar-rail, sd-statusbar-seg, sd-statusbar-start, sd-statusbar-value
+Classes: sd-bars, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-sm, sd-icon, sd-icon-tone, sd-shares, sd-spark, sd-statusbar, sd-statusbar-cell, sd-statusbar-glyph, sd-statusbar-icons
 
 Run the example script after the HTML is in place.
 
 ```html
-<div class="sd-statusbar">
-  <span>Team invitations</span><span class="sd-statusbar-end"><span class="sd-statusbar-value">3</span> online</span>
-</div>
-
-<div class="sd-statusbar" role="group" aria-label="Project notifications">
-  <div class="sd-statusbar-rail" style="--shell-rail: var(--sd-hit)">
-    <a class="sd-statusbar-seg" href="./lib-activity.html" aria-label="Activity inbox"><svg class="sd-icon" data-icon="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M7 15.7L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 15.7Q17 17 15.7 17L8.3 17Q7 17 7 15.7Z" fill="currentColor" fill-opacity="0.16" stroke="none"></path><path d="M7 17L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 17M4.5 17L19.5 17M10.5 17L10.5 18.36Q10.5 19.5 11.64 19.5L12.36 19.5Q13.5 19.5 13.5 18.36L13.5 17M12 4.5L12 6" vector-effect="non-scaling-stroke"></path></svg></a>
+<footer class="sd-statusbar" data-cells="" aria-label="Project status">
+  <a class="sd-statusbar-cell" href="./control-plane.html#work">
+    <span class="sd-spark" aria-hidden="true" data-tone="accent" data-values="4 6 5 9 14 12 8 7 10 13 12 11"></span>
+    <b>22 queued</b><span data-extra="">10 running</span>
+  </a>
+  <a class="sd-statusbar-cell" href="./control-plane.html#runners" data-hide="44">
+    <span class="sd-bars" aria-hidden="true"><span style="--v: 47"></span><span style="--v: 91" data-tone="warning"></span><span style="--v: 18"></span><span style="--v: 35" data-tone="danger"></span></span>
+    <span data-tone="danger">finch 80°C</span>
+  </a>
+  <a class="sd-statusbar-cell" href="./control-plane.html#scorecard" data-grow="" data-hide="60">
+    <span class="sd-shares" role="img" aria-label="Working 52%, resting 31%, held 17%"><i style="--v: 52%"></i><i style="--v: 31%" data-tone="success"></i><i style="--v: 17%" data-quiet=""></i></span>
+    <b>31% resting</b>
+  </a>
+  <button class="sd-statusbar-cell" type="button" aria-pressed="true" id="mute-alerts">
+    <span data-tone="success" role="status" id="alert-state">Alerts on</span>
+  </button>
+  <div class="sd-statusbar-cell sd-statusbar-icons">
+    <a class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" href="./lib-activity.html" aria-label="Activity inbox"><span class="sd-statusbar-glyph" data-tone="pending"><svg class="sd-icon" data-icon="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sd-icon-tone" d="M7 15.7L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 15.7Q17 17 15.7 17L8.3 17Q7 17 7 15.7Z" fill="currentColor" fill-opacity="0.16" stroke="none"></path><path d="M7 17L7 11.8Q7 10.5 7.63 9.36L8.87 7.14Q9.5 6 10.8 6L13.2 6Q14.5 6 15.13 7.14L16.37 9.36Q17 10.5 17 11.8L17 17M4.5 17L19.5 17M10.5 17L10.5 18.36Q10.5 19.5 11.64 19.5L12.36 19.5Q13.5 19.5 13.5 18.36L13.5 17M12 4.5L12 6" vector-effect="non-scaling-stroke"></path></svg></span></a>
   </div>
-  <div class="sd-statusbar-start">
-    <button class="sd-statusbar-seg" type="button" aria-pressed="false" id="mute-alerts">Mute</button>
-    <span class="sd-statusbar-seg sd-status" data-tone="success" role="status" id="alert-state">Alerts on</span>
-  </div>
-</div>
+</footer>
 ```
 
 ```js
 const mute = document.getElementById("mute-alerts");
 const alerts = document.getElementById("alert-state");
 mute.addEventListener("click", () => {
-  const muted = mute.getAttribute("aria-pressed") !== "true";
-  mute.setAttribute("aria-pressed", String(muted));
-  alerts.textContent = muted ? "Alerts off" : "Alerts on";
-  if (muted) alerts.removeAttribute("data-tone");
-  else alerts.dataset.tone = "success";
+  const on = mute.getAttribute("aria-pressed") !== "true";
+  mute.setAttribute("aria-pressed", String(on));
+  alerts.textContent = on ? "Alerts on" : "Alerts off";
+  if (on) alerts.dataset.tone = "success";
+  else alerts.removeAttribute("data-tone");
 });
 ```
 
@@ -7014,21 +7029,21 @@ This example uses only HTML and CSS.
 </div>
 ```
 
-## Editor / Status bar segments
+## Editor / Document status bar
 
-Facts about the document sit in the status bar, each set apart by its padding. A segment that does something is a button. data-tone colors the dot a segment carries, never its text.
+Give each document fact its own sd-statusbar-cell. Use a button for an action. data-tone colors the dot a segment carries, never its text.
 
-Classes: sd-dot, sd-statusbar, sd-statusbar-end, sd-statusbar-seg
+Classes: sd-dot, sd-statusbar, sd-statusbar-cell, sd-statusbar-end
 
 This example uses only HTML and CSS.
 
 ```html
-<footer class="sd-statusbar">
-  <span class="sd-statusbar-seg">1,284 words</span>
-  <span class="sd-statusbar-seg">Chapter 3 of 12</span>
-  <button type="button" class="sd-statusbar-seg" aria-controls="reading-canvas">Jump to end</button>
-  <button type="button" class="sd-statusbar-seg" aria-pressed="false">Focus mode</button>
-  <span class="sd-statusbar-seg sd-statusbar-end"><span class="sd-dot" data-tone="success" aria-hidden="true"></span>Saved</span>
+<footer class="sd-statusbar" data-cells="">
+  <span class="sd-statusbar-cell" data-hide="26">1,284 words</span>
+  <span class="sd-statusbar-cell" data-hide="44">Chapter 3 of 12</span>
+  <button type="button" class="sd-statusbar-cell" aria-controls="reading-canvas">Jump to end</button>
+  <button type="button" class="sd-statusbar-cell" aria-pressed="false">Focus mode</button>
+  <span class="sd-statusbar-cell sd-statusbar-end"><span class="sd-dot" data-tone="success" aria-hidden="true"></span>Saved</span>
 </footer>
 ```
 
