@@ -363,12 +363,10 @@
 </div>
 
 <template id="t-status">
-  <footer class="sd-statusbar sd-shell-status">
-    <div class="sd-statusbar-start">
-      <button class="sd-statusbar-seg" type="button" popovertarget="call-scenes" aria-haspopup="menu" data-sd-tip="Choose a call state to look at" data-sd-tip-side="top">Scene: <span data-call="scene-label">Not in a call</span></button>
-      <button class="sd-statusbar-seg" type="button" popovertarget="call-link-tune" aria-haspopup="dialog" data-sd-tip="Set the link the call shows" data-sd-tip-side="top">Link: <span data-call="link-label">None</span></button>
-      <button class="sd-statusbar-seg" type="button" popovertarget="update-scenes" aria-haspopup="menu" data-sd-tip="Choose an update state to look at" data-sd-tip-side="top">Update: <span data-update="scene-label">None</span></button>
-    </div>
+  <footer class="sd-statusbar sd-shell-status" data-cells aria-label="Call and update controls">
+    <button class="sd-statusbar-cell" type="button" popovertarget="call-scenes" aria-haspopup="menu" data-sd-tip="Choose a call state to look at" data-sd-tip-side="top">Scene: <span data-call="scene-label">Not in a call</span></button>
+    <button class="sd-statusbar-cell" type="button" popovertarget="call-link-tune" aria-haspopup="dialog" data-sd-tip="Set the link the call shows" data-sd-tip-side="top">Link: <span data-call="link-label">None</span></button>
+    <button class="sd-statusbar-cell" type="button" popovertarget="update-scenes" aria-haspopup="menu" data-sd-tip="Choose an update state to look at" data-sd-tip-side="top">Update: <span data-update="scene-label">None</span></button>
   </footer>
 </template>
 

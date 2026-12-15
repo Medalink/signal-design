@@ -5,7 +5,7 @@ export default {
     "Choose <code>sd-nav</code> for peer pages. Use <code>sd-sidenav</code> when the links need groups or counts.",
     "Use <code>sd-tabs</code> when each panel describes the same subject and can appear immediately.",
     "Use a breadcrumb for the path to the current page and pagination for a sequence people revisit by number.",
-    "Put site navigation in <code>sd-topbar</code> and persistent state in <code>sd-statusbar</code>.",
+    "Put site navigation in <code>sd-topbar</code>. For a bottom status bar, copy the cells below or the <a href=\"./control-plane.html\">Control plane</a> example.",
   ],
   notWhen: [
     "For a single setting such as the sort order, use a segmented control. Use a menu for a list of actions.",
@@ -24,10 +24,9 @@ export default {
     { name: "sd-sidenav", type: "class", desc: "A list of links for a side panel. <code>sd-sidenav-group</code> is a heading between lists." },
     { name: "sd-count", type: "class", desc: "A small number in a link; <code>data-tone</code> colors it." },
     { name: "sd-topbar", type: "class", desc: "A bar at least 56px tall: <code>sd-wordmark</code>, an <code>sd-nav</code>, and <code>sd-topbar-end</code> for actions." },
-    { name: "sd-statusbar", type: "class", desc: "A bar of key hints. <code>sd-statusbar-end</code> pushes one to the far edge, and <code>sd-statusbar-fixed</code> pins the bar to the bottom of the window." },
-    { name: "sd-statusbar-rail", type: "class", desc: "In an app shell's bottom bar: a cell as wide as the rail, holding one icon button or mark." },
-    { name: "sd-statusbar-start", type: "class", desc: "A group of <code>sd-statusbar-seg</code> facts and buttons at the left of the bottom bar." },
-    { name: "sd-statusbar-value", type: "class", desc: "A number in the text color beside its muted label in a segment." },
+    { name: "sd-statusbar[data-cells]", type: "class", desc: "The bottom status bar. Add <code>sd-shell-status</code> in an app shell or <code>sd-statusbar-fixed</code> to pin it to the window." },
+    { name: "sd-statusbar-cell", type: "class", desc: "One fact or control per direct child. Put the value in <code>b</code>. Use <code>data-grow</code> on the cell with a share bar or progress." },
+    { name: "sd-statusbar-icons", type: "class", desc: "The final cell groups named icon buttons with a <code>sd-statusbar-glyph</code> for each state." },
   ],
   keyboard: [
     ["Left / Right", "Moves to the previous or next tab and selects it, wrapping at the ends and skipping disabled tabs."],
@@ -53,7 +52,7 @@ export default {
     "At 40rem and narrower the top bar wraps: the nav drops to its own scrollable row under the wordmark.",
     "Below 48rem the breadcrumb shows only the current crumb, with no chevron; a trail with no current crumb stays whole.",
     "<code>sd-pagination</code> wraps its cells onto more rows.",
-    "<code>sd-statusbar</code> wraps hints that do not fit, and scrolls sideways when one still overflows.",
+    "Keep essential cells visible. Use <code>data-hide=\"60\"</code> or <code>data-hide=\"44\"</code> on secondary cells to drop them at those widths in rem. <code>data-extra</code> hides details below 36rem.",
   ],
   notes: [
     "If a page has its own URL, use a link so people can open it in a new tab. For an in-place update, use a button and announce the new content.",

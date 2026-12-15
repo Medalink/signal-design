@@ -53,7 +53,7 @@ const library = [
         { id: "pickers", title: "Combobox and tags", summary: "Combobox, tags, number input, and steps." },
       ]),
       group("Navigation", [
-        { id: "nav-bars", title: "Bars and tabs", summary: "Top bar, side navigation, tabs, pagination, and status bar." },
+        { id: "nav-bars", title: "Bars and tabs", summary: "Top bar, side navigation, tabs, pagination and the bottom status bar in cells.", find: "bottom statusbar status bar cells footer queue activity control plane" },
         { id: "menus", title: "Menus", summary: "Dropdown lists and popovers anchored to their trigger, with keyboard focus." },
         { id: "overlays", title: "Overlays", summary: "Dialogs, sheets, and drawers opened with an attribute.", find: "tooltip" },
         { id: "confirm", title: "Typed confirmation", summary: "A dialog that keeps its action disabled until the person types a phrase.", find: "delete destructive type to confirm" },

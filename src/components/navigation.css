@@ -566,10 +566,6 @@
     }
   }
 
-  /* Status bar: key hints along the bottom. It is chrome over content that
-     scrolls under it, so it takes the darkest tone and an edge shadow. Hints
-     that do not fit on one line wrap to a second rather than being cut off
-     at the edge. */
   .sd-statusbar {
     display: flex;
     flex-wrap: wrap;
@@ -610,7 +606,7 @@
     flex-shrink: 0;
     align-items: center;
   }
-  .sd-statusbar:has(> :is(.sd-statusbar-rail, .sd-statusbar-start, .sd-statusbar-end:has(> .sd-statusbar-seg))) {
+  .sd-statusbar:not([data-cells]):has(> :is(.sd-statusbar-rail, .sd-statusbar-start, .sd-statusbar-end:has(> .sd-statusbar-seg))) {
     gap: 0;
     padding: 0;
   }

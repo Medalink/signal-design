@@ -54,19 +54,19 @@
     </div>
 
     <div class="demo-block" id="manuscript-statusbar">
-      <h2 class="sd-label">Status bar segments</h2>
-      <p class="demo-usage">Facts about the document sit in the status bar, each set apart by its padding. A segment that does something is a button. <code>data-tone</code> colors the dot a segment carries, never its text.</p>
-      <footer class="sd-statusbar">
-        <span class="sd-statusbar-seg">1,284 words</span>
-        <span class="sd-statusbar-seg">Chapter 3 of 12</span>
-        <button type="button" class="sd-statusbar-seg" aria-controls="reading-canvas">Jump to end</button>
-        <button type="button" class="sd-statusbar-seg" aria-pressed="false">Focus mode</button>
-        <span class="sd-statusbar-seg sd-statusbar-end"><span class="sd-dot" data-tone="success" aria-hidden="true"></span>Saved</span>
+      <h2 class="sd-label">Document status bar</h2>
+      <p class="demo-usage">Give each document fact its own <code>sd-statusbar-cell</code>. Use a button for an action. <code>data-tone</code> colors the dot a segment carries, never its text.</p>
+      <footer class="sd-statusbar" data-cells>
+        <span class="sd-statusbar-cell" data-hide="26">1,284 words</span>
+        <span class="sd-statusbar-cell" data-hide="44">Chapter 3 of 12</span>
+        <button type="button" class="sd-statusbar-cell" aria-controls="reading-canvas">Jump to end</button>
+        <button type="button" class="sd-statusbar-cell" aria-pressed="false">Focus mode</button>
+        <span class="sd-statusbar-cell sd-statusbar-end"><span class="sd-dot" data-tone="success" aria-hidden="true"></span>Saved</span>
       </footer>
       <script type="text/plain" data-demo-react>
       import { StatusSegment } from "signal-design/react";
 
-      <footer className="sd-statusbar">
+      <footer className="sd-statusbar" data-cells>
         <StatusSegment>1,284 words</StatusSegment>
         <StatusSegment onClick={jumpToEnd}>Jump to end</StatusSegment>
         <StatusSegment pressed={focus} onClick={toggleFocus}>Focus mode</StatusSegment>

@@ -32,7 +32,7 @@ export function StatusSegment({ tone, end, pressed, href, className, children, o
   return h(
     element,
     {
-      className: cx("sd-statusbar-seg", end && "sd-statusbar-end", className),
+      className: cx("sd-statusbar-cell sd-statusbar-seg", end && "sd-statusbar-end", className),
       href,
       type: element === "button" ? "button" : undefined,
       "aria-pressed": element === "button" ? pressed : undefined,

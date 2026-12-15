@@ -61,10 +61,24 @@
     outline: 2px solid var(--sd-focus, var(--sd-primary));
     outline-offset: -2px;
   }
+  .sd-statusbar[data-cells] > button.sd-statusbar-cell[aria-pressed="true"] {
+    background: var(--sd-tone-3);
+    color: var(--sd-fg);
+  }
+  @media (forced-colors: active) {
+    .sd-statusbar[data-cells] > button.sd-statusbar-cell[aria-pressed="true"] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
   .sd-statusbar-cell > b {
     flex-shrink: 0;
     color: var(--sd-fg);
     font-weight: var(--font-weight-medium);
+  }
+  .sd-statusbar-cell > .sd-progress {
+    flex: 1 1 3rem;
+    min-width: 3rem;
   }
   .sd-statusbar-cell > [data-tone]:not(.sd-bars, .sd-shares, .sd-spark) {
     color: var(--tone);

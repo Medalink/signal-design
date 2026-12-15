@@ -36,6 +36,7 @@ import {
   SidebarPanel,
   SidebarTitle,
   Statusbar,
+  StatusSegment,
   Table,
   TableBody,
   TableCell,
@@ -269,11 +270,11 @@ function Shell() {
         </div>
       </ShellAside>
 
-      <Statusbar>
-        <span>
+      <Statusbar aria-label="Workspace status">
+        <StatusSegment data-grow="">
           <kbd>Esc</kbd> closes the drawer and the sidebar peek
-        </span>
-        <span className="sd-statusbar-end">React · no init()</span>
+        </StatusSegment>
+        <StatusSegment end data-hide="44">React · no init()</StatusSegment>
       </Statusbar>
     </AppShell>
   );

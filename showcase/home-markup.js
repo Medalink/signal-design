@@ -209,9 +209,9 @@ ${feedHtml(ch)}
           </div>
         </div>
       </div>
-      <footer class="sd-statusbar sd-shell-status">
-        <span class="sd-statusbar-seg"><span class="sd-dot" data-tone="success" aria-hidden="true"></span> Live</span>
-        <span class="sd-statusbar-end">${doc("sidebar", "Sidebar", "sd-statusbar-seg")}${doc("rail", "Rail", "sd-statusbar-seg")}</span>
+      <footer class="sd-statusbar sd-shell-status" data-cells aria-label="Workspace status">
+        <span class="sd-statusbar-cell" data-grow><span class="sd-dot" data-tone="success" aria-hidden="true"></span> Live</span>
+        ${doc("sidebar", "Sidebar", "sd-statusbar-cell")}${doc("rail", "Rail", "sd-statusbar-cell")}
       </footer>
     </div>
   </div>`;

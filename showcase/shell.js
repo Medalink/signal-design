@@ -1,5 +1,5 @@
 import { mountBar, savedScrollbars } from "./viewport.js";
-import { init, toast, setExpanded, openDialog, fps } from "../src/js/index.js";
+import { init, toast, setExpanded, openDialog, fps, drawSpark } from "../src/js/index.js";
 import { icon } from "../src/js/icons.js";
 
 mountBar();
@@ -463,6 +463,16 @@ function renderBar() {
   const troubled = up.some((c) => c.state === "unhealthy") || containers.some((c) => c.orphan);
   for (const node of footer.querySelectorAll('[data-bar="running"], [data-bar="host-dot"]')) node.dataset.tone = troubled ? "danger" : "success";
   for (const node of footer.querySelectorAll('[data-bar="live-status"]')) node.dataset.tone = live ? "success" : "pending";
+  const health = footer.querySelector('[data-bar="health"]');
+  if (health) {
+    health.textContent = troubled ? "Needs attention" : "All clear";
+    health.dataset.tone = troubled ? "danger" : "success";
+  }
+  const trend = footer.querySelector('[data-bar="trend"]');
+  if (trend) {
+    trend.dataset.values = containers[0].cpuH.map((_, i) => up.reduce((sum, c) => sum + c.cpuH[i], 0)).join(" ");
+    drawSpark(trend);
+  }
   const bar = footer.querySelector('[data-bar="job-bar"]');
   if (bar) {
     bar.style.setProperty("--value", String(jobPercent));

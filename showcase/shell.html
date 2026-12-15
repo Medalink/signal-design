@@ -135,18 +135,12 @@
 </div>
 
 <template id="bar-status">
-  <footer class="sd-statusbar sd-shell-status">
-    <div class="sd-statusbar-rail">
-      <button class="sd-statusbar-seg" type="button" popovertarget="bar-notices" aria-haspopup="menu" aria-label="Notifications, 2" data-sd-tip="Notifications" data-sd-tip-side="top"><i data-ic="bell"></i></button>
-    </div>
-    <div class="sd-statusbar-start">
-      <span class="sd-statusbar-seg sd-status" data-tone="success"><span data-bar="health">All clear<span class="max-lg:hidden"> · no outages, services healthy, no jobs running</span></span></span>
-    </div>
-    <div class="sd-statusbar-end">
-      <span class="sd-statusbar-seg"><span class="sd-badge" data-tone="success">API</span><span class="sd-badge" data-tone="success">DB</span><span class="sd-badge" data-tone="pending">Queue</span></span>
-      <span class="sd-statusbar-seg"><span class="sd-fps" data-sd-fps data-sd-tip="Frame rate" data-sd-tip-side="top"><b>--</b> FPS</span></span>
-      <span class="sd-statusbar-seg max-lg:hidden">v2.3.2</span>
-    </div>
+  <footer class="sd-statusbar sd-shell-status" data-cells aria-label="Container status">
+    <span class="sd-statusbar-cell" data-grow><span class="sd-spark" aria-hidden="true" data-tone="accent" data-bar="trend"></span><span class="sd-status" data-bar="health">All clear</span></span>
+    <span class="sd-statusbar-cell" data-hide="44"><span class="sd-badge" data-tone="success">API</span><span class="sd-badge" data-tone="success">DB</span><span class="sd-badge" data-tone="pending">Queue</span></span>
+    <span class="sd-statusbar-cell" data-hide="44"><span class="sd-fps" data-sd-fps data-sd-tip="Frame rate" data-sd-tip-side="top"><b>--</b> FPS</span></span>
+    <span class="sd-statusbar-cell" data-hide="60">v2.3.2</span>
+    <div class="sd-statusbar-cell sd-statusbar-icons"><button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" popovertarget="bar-notices" aria-haspopup="menu" aria-label="Notifications, 2" data-sd-tip="Notifications" data-sd-tip-side="top"><span class="sd-statusbar-glyph"><i data-ic="bell"></i></span></button></div>
   </footer>
   <div class="sd-popover" id="bar-notices" popover data-sd-side="top" aria-label="Notifications">
     <div class="sd-menu" role="menu" aria-label="Notifications">
@@ -159,62 +153,41 @@
 </template>
 
 <template id="bar-tools">
-  <footer class="sd-statusbar sd-shell-status">
-    <div class="sd-statusbar-start">
-      <span class="sd-statusbar-seg sd-status" data-tone="success" data-bar="live-status">Live</span>
-      <button class="sd-statusbar-seg" type="button" aria-pressed="false" data-bar-act="live"><i data-ic="pause"></i>Pause updates</button>
-      <button class="sd-statusbar-seg" type="button" aria-pressed="false" data-bar-act="expand"><i data-ic="expand"></i>Expand all</button>
-      <button class="sd-statusbar-seg" type="button" aria-pressed="false" data-bar-act="dense"><i data-ic="list-bullet"></i>Compact rows</button>
-    </div>
-    <div class="sd-statusbar-end">
-      <span class="sd-statusbar-seg"><span class="sd-fps" data-sd-fps data-sd-tip="Frame rate" data-sd-tip-side="top"><b>--</b> FPS</span></span>
-    </div>
+  <footer class="sd-statusbar sd-shell-status" data-cells aria-label="Container tools">
+    <span class="sd-statusbar-cell" data-grow><span class="sd-status" data-tone="success" data-bar="live-status">Live</span></span>
+    <button class="sd-statusbar-cell" type="button" aria-pressed="false" data-bar-act="live" aria-label="Pause updates" data-sd-tip="Pause updates" data-sd-tip-side="top"><i data-ic="pause"></i><span data-extra>Pause updates</span></button>
+    <button class="sd-statusbar-cell" type="button" aria-pressed="false" data-bar-act="expand" aria-label="Expand all" data-sd-tip="Expand all" data-sd-tip-side="top"><i data-ic="expand"></i><span data-extra>Expand all</span></button>
+    <button class="sd-statusbar-cell" type="button" aria-pressed="false" data-bar-act="dense" aria-label="Compact rows" data-sd-tip="Compact rows" data-sd-tip-side="top"><i data-ic="list-bullet"></i><span data-extra>Compact rows</span></button>
+    <span class="sd-statusbar-cell" data-hide="44"><span class="sd-fps" data-sd-fps data-sd-tip="Frame rate" data-sd-tip-side="top"><b>--</b> FPS</span></span>
   </footer>
 </template>
 
 <template id="bar-keys">
-  <footer class="sd-statusbar sd-shell-status">
-    <div class="sd-statusbar-start">
-      <button class="sd-statusbar-seg" type="button" data-bar-act="expand" data-sd-key="e"><kbd>E</kbd> Expand all</button>
-      <button class="sd-statusbar-seg" type="button" data-bar-act="live" data-sd-key="l"><kbd>L</kbd> Pause updates</button>
-      <button class="sd-statusbar-seg" type="button" data-sd-theme-cycle><kbd>Shift T</kbd> Theme</button>
-    </div>
-    <div class="sd-statusbar-end">
-      <span class="sd-statusbar-seg sd-status" data-tone="success">Connected</span>
-      <span class="sd-statusbar-seg max-lg:hidden">38 ms</span>
-    </div>
+  <footer class="sd-statusbar sd-shell-status" data-cells aria-label="Container keys">
+    <button class="sd-statusbar-cell" type="button" data-bar-act="expand" data-sd-key="e"><kbd data-extra>E</kbd> Expand all</button>
+    <button class="sd-statusbar-cell" type="button" data-bar-act="live" data-sd-key="l"><kbd data-extra>L</kbd> Pause updates</button>
+    <button class="sd-statusbar-cell" type="button" data-sd-theme-cycle><kbd data-extra>Shift T</kbd> Theme</button>
+    <span class="sd-statusbar-cell" data-grow data-hide="44"><span class="sd-status" data-tone="success">Connected</span></span>
+    <span class="sd-statusbar-cell" data-hide="44">38 ms</span>
   </footer>
 </template>
 
 <template id="bar-metrics">
-  <footer class="sd-statusbar sd-shell-status">
-    <div class="sd-statusbar-rail">
-      <span class="sd-statusbar-seg" role="img" aria-label="Host healthy"><span class="sd-dot" data-tone="success" data-bar="host-dot"></span></span>
-    </div>
-    <div class="sd-statusbar-start">
-      <span class="sd-statusbar-seg sd-status" data-tone="success" data-bar="running">0 of 0 running</span>
-      <span class="sd-statusbar-seg">CPU <span class="sd-statusbar-value" data-bar="cpu">0%</span></span>
-      <span class="sd-statusbar-seg">Memory <span class="sd-statusbar-value" data-bar="memory">0 GiB</span></span>
-      <span class="sd-statusbar-seg max-md:hidden">Orphaned <span class="sd-statusbar-value" data-bar="orphans">0</span></span>
-    </div>
-    <div class="sd-statusbar-end">
-      <span class="sd-statusbar-seg max-lg:hidden">Synced <span class="sd-statusbar-value" data-bar="synced">now</span></span>
-    </div>
+  <footer class="sd-statusbar sd-shell-status" data-cells aria-label="Container metrics">
+    <span class="sd-statusbar-cell"><span class="sd-dot" data-tone="success" data-bar="host-dot"></span><b data-bar="running">0 of 0 running</b></span>
+    <span class="sd-statusbar-cell" data-grow><span class="sd-spark" aria-hidden="true" data-tone="accent" data-bar="trend"></span>CPU <b data-bar="cpu">0%</b></span>
+    <span class="sd-statusbar-cell" data-hide="44">Memory <b data-bar="memory">0 GiB</b></span>
+    <span class="sd-statusbar-cell" data-hide="44">Orphaned <b data-bar="orphans">0</b></span>
+    <span class="sd-statusbar-cell" data-hide="60">Synced <b data-bar="synced">now</b></span>
   </footer>
 </template>
 
 <template id="bar-activity">
-  <footer class="sd-statusbar sd-shell-status">
-    <div class="sd-statusbar-rail">
-      <button class="sd-statusbar-seg" type="button" aria-pressed="false" aria-label="Pause the job" data-bar-act="job" data-sd-tip="Pause the job" data-sd-tip-side="top"><i data-ic="pause"></i></button>
-    </div>
-    <div class="sd-statusbar-start">
-      <span class="sd-statusbar-seg sd-status" data-tone="pending" data-bar="job-name">Pulling node:22-alpine</span>
-      <span class="sd-statusbar-seg"><span class="sd-progress" role="progressbar" aria-label="Job progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-bar="job-bar"></span><span class="sd-statusbar-value" data-bar="job-pct">0%</span></span>
-    </div>
-    <div class="sd-statusbar-end">
-      <span class="sd-statusbar-seg"><span class="sd-avatar-stack" role="img" aria-label="Maya, Kai and Leo are online"><span class="sd-avatar sd-avatar-sm" data-tone="success">MA</span><span class="sd-avatar sd-avatar-sm" data-tone="extra">KA</span><span class="sd-avatar sd-avatar-sm" data-tone="accent">LE</span></span>3 online</span>
-    </div>
+  <footer class="sd-statusbar sd-shell-status" data-cells aria-label="Container activity">
+    <span class="sd-statusbar-cell" data-hide="44"><span class="sd-status" data-tone="pending" data-bar="job-name">Pulling node:22-alpine</span></span>
+    <span class="sd-statusbar-cell" data-grow><span class="sd-progress" role="progressbar" aria-label="Job progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-bar="job-bar"></span><b data-bar="job-pct">0%</b></span>
+    <span class="sd-statusbar-cell" data-hide="44"><span class="sd-avatar-stack" role="img" aria-label="Maya, Kai and Leo are online"><span class="sd-avatar sd-avatar-sm" data-tone="success">MA</span><span class="sd-avatar sd-avatar-sm" data-tone="extra">KA</span><span class="sd-avatar sd-avatar-sm" data-tone="accent">LE</span></span>3 online</span>
+    <div class="sd-statusbar-cell sd-statusbar-icons"><button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" aria-pressed="false" aria-label="Pause the job" data-bar-act="job" data-sd-tip="Pause the job" data-sd-tip-side="top"><span class="sd-statusbar-glyph"><i data-ic="pause"></i></span></button></div>
   </footer>
 </template>
 

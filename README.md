@@ -391,7 +391,7 @@ for one with no sidebar.
     <div class="sd-shell-content">…</div>
   </main>
   <aside class="sd-shell-aside">…</aside>                <!-- optional -->
-  <!-- A bottom bar (<footer class="sd-statusbar sd-shell-status">) is opt-in: leave it out. See "Bottom bar". -->
+  <!-- For an optional bottom status bar, see "Bottom bar" and use data-cells. -->
   <div class="sd-shell-scrim" data-sd-shell="close"></div>
 </div>
 ```
@@ -465,56 +465,45 @@ bottom of the content instead of taking a row. In React: `ShellUser` (with
 
 ### Bottom bar
 
-The bar under the shell is opt-in and a new app starts without it. Add a
-`<footer class="sd-statusbar sd-shell-status">` as the last child before the
-scrim to turn it on. It has three compartments, each optional:
-
-| Part | Is |
-|---|---|
-| `sd-statusbar-rail` | A cell exactly as wide as the rail, content centered: one icon button or mark. It sits one tone step off the bar (`--sd-tone-1`) with an edge shadow toward it. |
-| `sd-statusbar-start` | A group at the left, after the rail cell. |
-| `sd-statusbar-end` | A group at the right. |
-
-Put `sd-statusbar-seg` parts in a group: a fact (a `span`), a button, a toggle
-(`aria-pressed`) or a link. `sd-statusbar-value` sets a number in the text
-color beside its muted label. On phones the bar keeps only `.sd-status`.
-Keep a popover outside the footer; a `[popover]` child is laid out as a segment.
+When a view needs a bottom status bar, use the raised cells from
+[Control Plane](showcase/control-plane/bar.js). Add the footer as the last
+child of the shell before the scrim. Outside a shell, omit `sd-shell-status`.
 
 ```html
-<footer class="sd-statusbar sd-shell-status">
-  <div class="sd-statusbar-rail">
-    <button class="sd-statusbar-seg" type="button" popovertarget="notices" aria-label="Notifications"><svg>…</svg></button>
-  </div>
-  <div class="sd-statusbar-start">
-    <span class="sd-statusbar-seg sd-status" data-tone="success">All clear</span>
-  </div>
-  <div class="sd-statusbar-end">
-    <span class="sd-statusbar-seg">v2.3.2</span>
+<footer class="sd-statusbar sd-shell-status" data-cells aria-label="Fleet status">
+  <a class="sd-statusbar-cell" href="#queue">
+    <span class="sd-spark" aria-hidden="true" data-tone="accent" data-values="4 6 5 9"></span>
+    <b>22 queued</b><span data-extra>10 running</span>
+  </a>
+  <a class="sd-statusbar-cell" data-hide="44" href="#hosts">
+    <span class="sd-bars" aria-hidden="true"><span style="--v: 47"></span><span style="--v: 91" data-tone="danger"></span></span>
+    <span data-tone="danger">finch 80°C</span>
+  </a>
+  <a class="sd-statusbar-cell" data-grow data-hide="60" href="#usage">
+    <span class="sd-shares" role="img" aria-label="52% working, 31% resting, 17% held">
+      <i style="--v:52%"></i><i style="--v:31%" data-tone="success"></i><i style="--v:17%" data-quiet></i>
+    </span>
+    <b>31% resting</b>
+  </a>
+  <span class="sd-statusbar-cell" data-hide="44">Private</span>
+  <div class="sd-statusbar-cell sd-statusbar-icons">
+    <a class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" href="#notices" aria-label="Notifications">
+      <span class="sd-statusbar-glyph" data-tone="pending"><svg aria-hidden="true">…</svg></span>
+    </a>
   </div>
 </footer>
 ```
 
-What goes in a compartment:
+Use the facts and actions of the current app. Make each fact a direct
+`sd-statusbar-cell` child, with a `span` for a readout, an `a` for navigation
+or a `button` for an action. Use `aria-pressed` for a toggle. Keep the main
+readout and essential actions visible as space narrows. Mark secondary cells
+with `data-hide="60"` or `data-hide="44"` to drop them at those container
+widths in rem. The `data-extra` detail drops at 36rem.
 
-```html
-<!-- toggle -->
-<button class="sd-statusbar-seg" type="button" aria-pressed="false"><svg>…</svg>Pause updates</button>
-<!-- icon button that opens a popover (the popover sits outside the footer) -->
-<button class="sd-statusbar-seg" type="button" popovertarget="notices" aria-haspopup="menu" aria-label="Notifications"><svg>…</svg></button>
-<!-- status mark with text -->
-<span class="sd-statusbar-seg sd-status" data-tone="success">Connected</span>
-<!-- readout: frame rate, count, version -->
-<span class="sd-statusbar-seg"><span class="sd-fps" data-sd-fps><b>--</b> FPS</span></span>
-<span class="sd-statusbar-seg">CPU <span class="sd-statusbar-value">1.7%</span></span>
-<span class="sd-statusbar-seg">v2.3.2</span>
-<!-- key hint that runs its key (hidden on touch screens) -->
-<button class="sd-statusbar-seg" type="button" data-sd-key="e"><kbd>E</kbd> Expand all</button>
-<!-- small service badges -->
-<span class="sd-statusbar-seg"><span class="sd-badge" data-tone="success">API</span><span class="sd-badge" data-tone="pending">Queue</span></span>
-```
-
-The shell demo (`showcase/shell.html`) has a "Bottom bar" control with five
-variations to copy from: status line, tools, key hints, metrics and activity.
+[Navigation](showcase/lib-nav-bars.html#navigation-status) shows the working
+bar. The [shell demo](showcase/shell.html) includes status, tools, keyboard
+hints, metrics and activity.
 
 ### Resizable sidebar
 
@@ -1907,7 +1896,7 @@ The parts a document editor is built from, in CSS and as React components:
 
 - `Toolbar` (`sd-toolbar`) is one tab stop; arrows, Home and End move between its buttons, and a disabled button is skipped. `ToolbarButton` is a toggle when it has `pressed`. A row wider than its container scrolls inside itself; `ToolbarMore` is the menu for the actions you fold away yourself, since only you know which they are.
 - `Manuscript` (`sd-manuscript` around `sd-manuscript-page`) is the page: `measure` sets its width (default 40rem, about 66 characters) and it shrinks with its container. `face="reading"` sets it in Literata (see Fonts) and `face="mono"` in Source Code Pro. `ref` reaches the page and `wrapRef` the scroller around it (`wrapClassName` styles it), for scroll position and typewriter scrolling. Put your editor's content element inside it; headings, quotes and lists are styled.
-- `StatusSegment` (`sd-statusbar-seg`) is a fact in the status bar: text, a button with `onClick`, a toggle with `pressed`, or a link with `href`; `tone` adds a status dot. In an App Shell the bar is `Statusbar` (opt-in; a shell has none until you render one), with `StatusbarRail`, `StatusbarStart` and `StatusbarEnd` for its compartments and `StatusbarValue` for a readout; it keeps only `.sd-status` on phones; anywhere else use `<footer className="sd-statusbar">`.
+- `Statusbar` renders the optional bottom bar with `data-cells`. Use a direct `StatusSegment` for each fact. It renders a `sd-statusbar-cell` with text, a button with `onClick`, a toggle with `pressed`, or a link with `href`. Pass `tone` for a status dot. See [Bottom bar](#bottom-bar) for the order of cells, figures and actions.
 
 - `Mark` (`sd-mark` with `data-mark`) is a span of text something is attached to: `comment`, `insert`, `delete`, `mention`, `entity`, `find` (a match of the search) or `check` (a match of a spelling, grammar or style check). It is a `mark`, `ins` or `del` element by kind, a link with `href`, and a button with `onClick`; `active` is the open comment or the current find or check match (`aria-current`) and `resolved` a settled comment. A find match is a grey fill and a check match a dashed underline; the current one adds an outline and a heavier line, so it shows without telling colors apart. Color means something: an insertion is green and a deletion pink, as in `sd-diff`, the open comment is the accent, a mention takes `--who`; comments and entities are grey. Fills and underlines wrap across lines.
 - `GutterBlock` (`sd-gutter-block`) is a block of the page (`as` is its element, default `div`) that carries a `GutterMarker` (`sd-gutter-marker`), a square button in the margin level with the block's first line, for what is attached to the block as a whole. The marker's props are `marker`: `label` (its accessible name, required), `count` or children as its content, `kind="suggestion"` for a dashed edge, `active` for the open one (`aria-current`: a heavier edge and a tint of the accent) and `resolved` for a settled one (faint). `side="start"` puts it in the leading margin. It sits in the page's side padding, centered in it, so the text keeps its width; the padding is 6vw between 16px and 72px, and the marker (24px) shrinks to fit when the padding is narrower.

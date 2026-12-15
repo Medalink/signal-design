@@ -29,8 +29,8 @@ function EditorChrome() {
   <ToolbarMore><MenuItem>Clear formatting</MenuItem></ToolbarMore>
 </Toolbar>
 <Manuscript measure="38rem" face="reading" wrapRef={scroller}><h1>Chapter one</h1><p>…</p></Manuscript>
-<footer className="sd-statusbar">
-  <StatusSegment>1,284 words</StatusSegment>
+<footer className="sd-statusbar" data-cells="">
+  <StatusSegment data-hide="26">1,284 words</StatusSegment>
   <StatusSegment onClick={() => scroller.current.scrollTo({ top: scroller.current.scrollHeight })}>Jump to end</StatusSegment>
   <StatusSegment pressed={focus} onClick={toggleFocus}>Focus</StatusSegment>
   <StatusSegment end tone="success">Saved</StatusSegment>
@@ -84,9 +84,9 @@ function EditorChrome() {
           <h2>The long way round</h2>
           <p>By noon the fog had lifted from the water and left the far shore standing there as if it had been moved in the night.</p>
         </Manuscript>
-        <footer className="sd-statusbar">
-          <StatusSegment>1,284 words</StatusSegment>
-          <StatusSegment>Chapter 3 of 12</StatusSegment>
+        <footer className="sd-statusbar" data-cells="">
+          <StatusSegment data-hide="26">1,284 words</StatusSegment>
+          <StatusSegment data-hide="44">Chapter 3 of 12</StatusSegment>
           <StatusSegment onClick={() => scroller.current.scrollTo({ top: scroller.current.scrollHeight })}>Jump to end</StatusSegment>
           <StatusSegment pressed={focus} onClick={() => setFocus(!focus)}>
             Focus mode

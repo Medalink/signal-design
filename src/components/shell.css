@@ -13,7 +13,7 @@
    *       <div class="sd-shell-content">…</div>
    *     </main>
    *     <aside class="sd-shell-aside">…</aside>          optional
-   *     <footer class="sd-statusbar sd-shell-status">…</footer>
+   *     <footer class="sd-statusbar sd-shell-status" data-cells><span class="sd-statusbar-cell">…</span></footer>
    *     <div class="sd-shell-scrim" data-sd-shell="close"></div>
    *   </div>
    *
@@ -1367,8 +1367,8 @@
       padding: 0 8px 8px;
     }
     /* Phones keep only the live status line. */
-    .sd-shell-status > :not(.sd-status, .sd-statusbar-start, .sd-statusbar-end:has(> .sd-status)),
-    .sd-shell-status > :is(.sd-statusbar-start, .sd-statusbar-end) > :not(.sd-status) {
+    .sd-shell-status:not([data-cells]) > :not(.sd-status, .sd-statusbar-start, .sd-statusbar-end:has(> .sd-status)),
+    .sd-shell-status:not([data-cells]) > :is(.sd-statusbar-start, .sd-statusbar-end) > :not(.sd-status) {
       display: none;
     }
     /* The top bar already names the page, so its crumb chip would say it

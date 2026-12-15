@@ -7,7 +7,7 @@
  */
 
 /** Every rule the gate checks, by the name a finding, --skip and data-sd-check-ignore use. */
-export const RULES = ["corners", "shadows", "type", "color", "nav-color", "primary", "label", "hover", "overflow", "shift", "fonts", "console", "a11y", "target", "transition", "zoom", "scheme"];
+export const RULES = ["corners", "shadows", "type", "color", "nav-color", "primary", "label", "hover", "overflow", "shift", "fonts", "console", "a11y", "target", "transition", "zoom", "scheme", "statusbar"];
 
 /** The smallest hit area, in px, the target rule accepts on a fine pointer and on a coarse one (WCAG 2.5.8 and the phone pass). */
 export const TARGET_MIN = 24;
@@ -59,6 +59,14 @@ export function sweep(elements) {
     const shadow = getComputedStyle(probe).boxShadow;
     probe.remove();
     allowed.set(holder, new Set(shadow === "none" ? [] : shadow.split(/,(?![^(]*\))/).map((p) => p.trim())));
+  }
+  for (const bar of document.querySelectorAll(".sd-statusbar, .sd-shell-status, .sd-statusbar-fixed")) {
+    if (ignored(bar, "statusbar")) continue;
+    const cells = bar.querySelectorAll(":scope > :not(script, style, template)");
+    if (bar.matches(".sd-statusbar[data-cells]") && cells.length && [...cells].every((cell) => cell.matches(".sd-statusbar-cell"))) continue;
+    const message = `statusbar: ${describe(bar)}: use sd-statusbar with data-cells and direct sd-statusbar-cell children (see Navigation, Bottom status bar)`;
+    bad.push(message);
+    elements?.push([message, bar]);
   }
   for (const el of document.querySelectorAll("body *")) {
     const skipCorners = ignored(el, "corners");

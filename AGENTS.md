@@ -184,6 +184,11 @@ render it; feed levels through the `Decor` ref's `level()`.
    yourself. `init()` also wires `role="tab"` and `.sd-shell` without an
    attribute; see README "Framework-owned state" before calling it there.
 
+9. **Bottom status bars use cells.** When adding one, start with
+   [Control Plane](showcase/control-plane/bar.js) or the README “Bottom bar”.
+   Put `data-cells` on `sd-statusbar` and use direct `sd-statusbar-cell`
+   children. Keep the primary count and essential actions available on phones.
+
 ## Themes
 
 `<html data-theme="ink">` (default, near-black) · `graphite` (lighter dark) ·
@@ -327,6 +332,8 @@ it breaks:
 - `scheme`: the root `color-scheme` disagrees with the theme background (dark
   scheme on a light page, or light on a dark one), so native controls and
   scrollbars would clash.
+- `statusbar` flags a bottom status bar missing `data-cells` or direct
+  `sd-statusbar-cell` children. See the Navigation example.
 - `console`: a console error.
 - `a11y`: an accessibility violation (with `--a11y`).
 

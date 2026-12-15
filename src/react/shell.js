@@ -277,8 +277,8 @@ export const ShellUserName = ({ className, ...props }) => {
 };
 export const ShellUserActions = ({ className, ...props }) => h("div", { className: cx("sd-shell-user-actions", className), ...props });
 /** The optional bottom bar. A shell has none until you render one. */
-export const Statusbar = ({ className, ...props }) => h("footer", { className: cx("sd-statusbar sd-shell-status", className), ...props });
-export const StatusbarRail = ({ className, ...props }) => h("div", { className: cx("sd-statusbar-rail", className), ...props });
-export const StatusbarStart = ({ className, ...props }) => h("div", { className: cx("sd-statusbar-start", className), ...props });
-export const StatusbarEnd = ({ className, ...props }) => h("div", { className: cx("sd-statusbar-end", className), ...props });
+export const Statusbar = ({ className, ...props }) => h("footer", { className: cx("sd-statusbar sd-shell-status", className), ...props, "data-cells": "" });
+export const StatusbarRail = ({ className, ...props }) => h("div", { className: cx("sd-statusbar-cell sd-statusbar-rail", className), ...props });
+export const StatusbarStart = ({ className, ...props }) => h("div", { className: cx("sd-statusbar-cell sd-statusbar-start", className), ...props });
+export const StatusbarEnd = ({ className, ...props }) => h("div", { className: cx("sd-statusbar-cell sd-statusbar-end", className), ...props });
 export const StatusbarValue = ({ className, ...props }) => h("span", { className: cx("sd-statusbar-value", className), ...props });

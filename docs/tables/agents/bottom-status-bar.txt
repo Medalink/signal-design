@@ -1,0 +1,4 @@
+order: 21
+row: Bottom status bar
+
+Use [Control Plane](https://github.com/Medalink/signal-design/blob/main/showcase/control-plane/bar.js). Put `data-cells` on `sd-statusbar` (add `sd-shell-status` in a shell) and make each fact a direct `sd-statusbar-cell` child. Use a leading `sd-spark` and count, `sd-bars` and a warning, a wide `data-grow` cell with `sd-shares`, short state labels and a final `sd-statusbar-cell sd-statusbar-icons` with labelled actions using `sd-statusbar-glyph`. Use facts available in this app. Hide secondary cells first with `data-hide="60"` or `data-hide="44"`. React uses `Statusbar` with direct `StatusSegment` children

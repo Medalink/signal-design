@@ -148,16 +148,6 @@
     border-block-start: 1px solid var(--sd-line);
   }
 
-  /*
-   * Status bar segments: facts about the document in the status bar, each
-   * set apart by its padding. A segment that does something is a button. data-tone
-   * colors the dot a segment can carry, never the text.
-   *   <footer class="sd-statusbar">
-   *     <span class="sd-statusbar-seg">1,284 words</span>
-   *     <button class="sd-statusbar-seg" type="button">Chapter 3</button>
-   *     <span class="sd-statusbar-seg sd-statusbar-end"><span class="sd-dot" data-tone="success"></span> Saved</span>
-   *   </footer>
-   */
   .sd-statusbar-seg {
     align-self: stretch;
     gap: 8px;
@@ -168,7 +158,7 @@
     font: inherit;
     text-decoration: none;
   }
-  .sd-statusbar:has(> .sd-statusbar-seg) {
+  .sd-statusbar:not([data-cells]):has(> .sd-statusbar-seg) {
     padding: 0;
     row-gap: 0;
   }

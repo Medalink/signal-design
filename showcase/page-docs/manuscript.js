@@ -17,7 +17,7 @@ export default {
     { name: "--measure", type: "token", def: "40rem", desc: "The page width, set on the page. It shrinks with its container." },
     { name: "data-face", type: "attribute", desc: "<code>reading</code> sets the page in the reading face (Literata) with real italics and a semibold for strong text. <code>mono</code> sets it in Source Code Pro. Without it the page takes the interface face." },
     { name: "sd-reading", type: "class", desc: "The same reading face on any element that is not a manuscript page." },
-    { name: "sd-statusbar-seg", type: "class", desc: "A fact in the status bar. A button or link gains hover and <code>aria-pressed</code> states. <code>sd-statusbar-end</code> pushes it to the far side." },
+    { name: "sd-statusbar-cell", type: "class", desc: "A direct child of <code>sd-statusbar[data-cells]</code>. Use a button for an action and a link for a destination. <code>sd-statusbar-end</code> pushes it to the far side." },
     { name: "Manuscript, StatusSegment", type: "function", desc: "The React components. <code>measure</code> and <code>face</code> set the page; <code>wrapRef</code> reaches the scroller." },
   ],
   a11y: [

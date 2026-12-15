@@ -128,7 +128,7 @@ for (const url of urls) {
       if (faces.length && faces.some((f) => !f.endsWith("loaded"))) report(where, `fonts: not loaded: ${faces.join(" ")}`);
       if (!faces.length) report(where, "fonts: Source Code Pro is not loaded (is signal-design's CSS on the page?)");
     }
-    if (!skip.has("corners") || !skip.has("shadows")) {
+    if (!skip.has("corners") || !skip.has("shadows") || !skip.has("statusbar")) {
       const found = (await page.evaluate(sweep)).filter((b) => !skip.has(b.slice(0, b.indexOf(":"))));
       for (const b of found.slice(0, 20)) report(where, b);
     }

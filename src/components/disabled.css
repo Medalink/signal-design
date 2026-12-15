@@ -30,6 +30,7 @@
     .sd-item,
     .sd-sidebar-link,
     .sd-gutter-marker,
+    .sd-statusbar-cell,
     .sd-statusbar-seg
   ),
   [aria-disabled="true"]:is(
@@ -50,6 +51,7 @@
     .sd-item,
     .sd-sidebar-link,
     .sd-gutter-marker,
+    .sd-statusbar-cell,
     .sd-statusbar-seg
   ) {
     color: var(--sd-fg-faint);
@@ -76,6 +78,7 @@
     .sd-item,
     .sd-sidebar-link,
     .sd-gutter-marker,
+    .sd-statusbar-cell,
     .sd-statusbar-seg
   ) :not(svg, svg *, img, .sd-avatar, .sd-avatar *, .sd-badge, .sd-badge-count, .sd-count, [data-tone], [data-tone] *),
   [aria-disabled="true"]:is(
@@ -96,6 +99,7 @@
     .sd-item,
     .sd-sidebar-link,
     .sd-gutter-marker,
+    .sd-statusbar-cell,
     .sd-statusbar-seg
   ) :not(svg, svg *, img, .sd-avatar, .sd-avatar *, .sd-badge, .sd-badge-count, .sd-count, [data-tone], [data-tone] *) {
     color: var(--sd-fg-faint);
@@ -124,6 +128,7 @@
     .sd-item,
     .sd-sidebar-link,
     .sd-gutter-marker,
+    .sd-statusbar-cell,
     .sd-statusbar-seg,
     .sd-flow-job,
     .sd-tabs > button
@@ -146,6 +151,7 @@
     .sd-item,
     .sd-sidebar-link,
     .sd-gutter-marker,
+    .sd-statusbar-cell,
     .sd-statusbar-seg,
     .sd-flow-job,
     .sd-tabs > button
@@ -168,6 +174,7 @@
     .sd-item,
     .sd-sidebar-link,
     .sd-gutter-marker,
+    .sd-statusbar-cell,
     .sd-statusbar-seg,
     .sd-flow-job,
     .sd-tabs > button
@@ -190,6 +197,7 @@
     .sd-item,
     .sd-sidebar-link,
     .sd-gutter-marker,
+    .sd-statusbar-cell,
     .sd-statusbar-seg,
     .sd-flow-job,
     .sd-tabs > button

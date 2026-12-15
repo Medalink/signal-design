@@ -819,7 +819,7 @@ export function ShellBar(props: ComponentProps<"header">): ReactElement;
 export function ShellContent(props: ComponentProps<"div">): ReactElement;
 export function ShellDock(props: ComponentProps<"div">): ReactElement;
 export function ShellAside(props: ComponentProps<"aside">): ReactElement;
-/** The optional bottom bar. A shell has none until you render one. */
+/** The optional bottom bar in cells. Use StatusSegment for each direct child. */
 export function Statusbar(props: ComponentProps<"footer">): ReactElement;
 /** The cell as wide as the rail, content centered: one icon button or mark. */
 export interface ShellUserProps extends ComponentProps<"div"> {
@@ -903,7 +903,7 @@ interface StatusSegmentBase extends Omit<ComponentProps<"button">, "type" | "dis
 export type StatusSegmentProps =
   | (StatusSegmentBase & { href?: undefined; disabled?: boolean | undefined } & ({ onClick: MouseEventHandler<HTMLButtonElement> } | { pressed: boolean }))
   | (StatusSegmentBase & { disabled?: never | undefined });
-/** A fact in the status bar: text, or a button with `onClick` or `pressed`, or a link with `href`. */
+/** A status bar cell. Use `onClick` or `pressed` for a button and `href` for a link. */
 export function StatusSegment(props: StatusSegmentProps): ReactElement;
 
 /* ---- Marks and hover card ---------------------------------------------- */

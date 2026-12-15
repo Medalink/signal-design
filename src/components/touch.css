@@ -206,9 +206,9 @@
   @media (pointer: coarse) {
     :is(.sd-btn, .sd-pill, .sd-marker-end, [role="menuitem"], .sd-rail-item) > :is(kbd, .sd-kbd),
     .sd-rail-item > span:has(> :is(kbd, .sd-kbd):only-child),
-    .sd-statusbar > :has(> :is(kbd, .sd-kbd)):not(.sd-statusbar-end),
+    .sd-statusbar > :has(> :is(kbd, .sd-kbd)):not(.sd-statusbar-end, button, a),
     .sd-statusbar-start > span:has(> :is(kbd, .sd-kbd)),
-    .sd-statusbar-seg:is(button, a) > :is(kbd, .sd-kbd) {
+    :is(.sd-statusbar-seg, .sd-statusbar-cell):is(button, a) > :is(kbd, .sd-kbd) {
       display: none;
     }
   }
