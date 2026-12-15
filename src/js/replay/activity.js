@@ -91,7 +91,7 @@ function preview(canvas, slider, signal) {
   slider.oninput = () => draw(slider.valueAsNumber - 1);
   canvas.ondblclick = stage.reset;
   return (model, recording) => {
-    const signature = model?.nLayer && [model.modelDesc, model.nLayer, model.nExpert, recording?.id].join("/");
+    const signature = model?.nLayer && [model.modelDesc, model.nLayer, model.nExpert, recording?.id, recording?.token?.step].join("/");
     if (signature === current) return;
     current = signature;
     if (!signature) {
@@ -216,7 +216,9 @@ export function createActivity({ el, signal, shell, activity, browse, select, sh
     get("preview").hidden = !diagram?.nLayer;
     get("model").textContent = capture ? "Saved · " + capture.title : "Model architecture";
     get("play").hidden = !recording || !capture && recording.model.modelDesc !== diagram.modelDesc;
-    get("play").onclick = () => select({ mode: "recordings", id: recording.id });
+    get("play").onclick = () => select({
+      mode: "recordings", id: recording.id, previewLayer: get("layer").valueAsNumber - 1,
+    }, recording.token?.step);
     draw(diagram, capture);
   }
 

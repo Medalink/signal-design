@@ -376,7 +376,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live,
     }
   }
 
-  function present(next, first, start, { continuing, fromIdle } = {}) {
+  function present(next, first, start, { continuing, fromIdle, previewLayer } = {}) {
     if (!el("lesson").hidden) followToken(false, false);
     const keepStats = view === "stats" && feed.active && next.views.includes("stats");
     const requested = fromIdle || (!keepStats && (first || (!run?.hasLayers && next.hasLayers))) ? "model" : view;
@@ -385,9 +385,9 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live,
     run = next;
     rank = previewRank = null;
     index = Math.max(0, run.tokens.findIndex(token => token.step === start));
-    const chosen = fromIdle ? idleLayer : first && run.hasLayers ? 17 : layer;
+    const chosen = previewLayer ?? (fromIdle ? idleLayer : first && run.hasLayers ? 17 : layer);
     layer = clamp(chosen, 0, Math.max(0, run.model.nLayer - 1));
-    if (run.hasLayers) focusRecordedLayer();
+    if (run.hasLayers && previewLayer == null) focusRecordedLayer();
     if ((!run.tokens.length || !run.hasLayers) && shell.hasAttribute("data-focus")) focusMode(false);
     shell.toggleAttribute("data-empty", !run.tokens.length);
     presentation.set(run);
@@ -427,7 +427,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live,
         if (!wide.matches) setAside(shell, false);
       }
       started = performance.now();
-      present(next, !!selection, start);
+      present(next, !!selection, start, { previewLayer: selection?.previewLayer });
       transport();
       if (playing) schedule();
       return true;
