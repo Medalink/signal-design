@@ -222,6 +222,94 @@
    "description": "On a <span class=\"sd-glow\">: flashes when this key is pressed anywhere, typing included (display only). Same key form as data-sd-key."
   },
   {
+   "name": "data-sd-particles",
+   "description": "Trace a host or its arc rings with particles. Use always (default), hover (also keyboard focus, touch and busy) or busy (aria-busy=true)."
+  },
+  {
+   "name": "data-sd-particles-path",
+   "description": "Choose edge (default), bottom, line, svg, text or silhouette. Arc rings and SVG shapes supply their own geometry. Line follows aria-valuenow on a progress bar."
+  },
+  {
+   "name": "data-sd-particles-render",
+   "description": "Replace the source artwork with particles (replace, default) or keep the artwork visible behind them (overlay)."
+  },
+  {
+   "name": "data-sd-particles-motion",
+   "description": "Choose trail (default), assemble, wave or scatter. Trail and assemble scatter and regroup on artwork changes. Assemble then rests until the next change."
+  },
+  {
+   "name": "data-sd-particles-density",
+   "description": "Particle density multiplier, 0.1 to 4. Default 1.6."
+  },
+  {
+   "name": "data-sd-particles-speed",
+   "description": "Particle clock multiplier, -4 to 4. Negative runs in reverse. Default 1."
+  },
+  {
+   "name": "data-sd-particles-size",
+   "description": "Particle size in CSS pixels, 0.5 to 5. Default 1.7."
+  },
+  {
+   "name": "data-sd-particles-spread",
+   "description": "Scatter distance in CSS pixels, 0 to 80. Default 18."
+  },
+  {
+   "name": "data-sd-particles-glow",
+   "description": "Intensity of the light around particles, 0 to 3. Default 1.4. Zero switches the glow off."
+  },
+  {
+   "name": "data-sd-particles-halo",
+   "description": "Light radius in CSS pixels, 0 to 64. Default 14."
+  },
+  {
+   "name": "data-sd-particles-aura",
+   "description": "Strength of the wide, soft light beyond the halo, 0 to 2. Default 1. Zero leaves only the tight glow."
+  },
+  {
+   "name": "data-sd-particles-pulse",
+   "description": "Strength of the light that travels along the trail, 0 to 3. Default 0.25."
+  },
+  {
+   "name": "data-sd-particles-sparks",
+   "description": "Amount of loose sparks, 0 to 3. Default 0.25."
+  },
+  {
+   "name": "data-sd-particles-radius",
+   "description": "How far the pointer reaches in CSS pixels, 0 to 240. Default 86."
+  },
+  {
+   "name": "data-sd-particles-repulsion",
+   "description": "How strongly the pointer pushes nearby particles away, 0 to 4. Default 1.2."
+  },
+  {
+   "name": "data-sd-particles-attraction",
+   "description": "How strongly the pointer draws in particles, 0 to 4. Default 0.65."
+  },
+  {
+   "name": "data-sd-particles-trail",
+   "description": "Fraction of the path occupied by the tail, 0 to 1. Default 0.48."
+  },
+  {
+   "name": "data-sd-particles-lifetime",
+   "description": "Particle life in milliseconds at normal speed, 100 to 6000. Default 1500."
+  },
+  {
+   "name": "data-sd-particles-reassembly",
+   "description": "Time for scattered particles to gather back in milliseconds, 80 to 3000. Default 700."
+  },
+  {
+   "name": "data-sd-particles-opacity",
+   "description": "Particle opacity, 0 to 1. Default 1."
+  },
+  {
+   "name": "data-sd-particles-seed",
+   "description": "Seed for repeatable particle placement, 0 to 65535. Default 1."
+  },
+  {
+   "name": "data-sd-particles-paused",
+   "description": "Hold the particles at their current positions until the attribute is removed."
+  },
+  {
    "name": "data-sd-rain",
    "description": "Turns a <canvas class=\"sd-rain\"> into the digital rain backdrop."
   },

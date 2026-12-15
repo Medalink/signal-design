@@ -429,6 +429,7 @@ The table of Signal parts. `AGENTS.md` ("Building pages") points here; `llms-ful
 | Ornaments | `data-sd-ornaments="<placement> <style>"`: dust by default; a style word draws art instead: `contours` (fiction), `lattice` (research), `waveform` (blogs, notes), `dashed` (empty, planned), `book` (the hero), `stack` (manuscripts). Placements `tl tr bl br top bottom center`, `data-sd-ornaments-size`, `data-sd-ornaments-seed`. Faint, behind content |
 | Edge glow | `<span class="sd-glow" aria-hidden="true" data-sd-glow="<modes>">` as the last child of any part lights its edge (void elements: on the wrapper). Color: `--glow`, else the part's `data-tone`, else accent. Modes `hover` `follow` `keys` `press` `progress` `breathe`; `aria-busy="true"` on the part runs a light round the edge. `--glow-progress`, `--glow-reach`; `sd-glow-saturated` on the span draws the line in the pure color. `data-sd-glow-key="k"` flashes on a key; `initGlow()`, `flashGlow(part)`. Not `data-sd-edges` |
 | Cutout | `class="sd-cutout" data-cutout="<corner> [round] [out]"` on a part cuts its corner away around a child `<… class="sd-cutout-mark">` (a check, count, status dot, avatar or icon), with a gap all round. Corners `top-start` `top-end` `bottom-start` `bottom-end`. A square mark sits flush in the part's corner and the cut is concentric with it; `round` cuts half a circle around a round mark and curves back out to each edge; `out` hangs a square mark half past the edge, for a small control (a button, chip, pill or tile), whose label then keeps clear of the cut. The mark is 1.5em, so the cut scales with the part's text; set `--cutout-size` for another size and the rest follows: the gap is a sixth of it (3px at least) and the curves come from the two. `--cutout-gap`, `--cutout-width`/`--cutout-height`, `--cutout-inset`, `--cutout-radius` (the mark's corner), `--cutout-round` (the curve into the edge) and `--cutout-border` (the part's border width) replace one length each; they do not inherit, so set them on the part itself. Read `--cutout-reach` and `--cutout-reach-block` on the part or its children for how far the cut runs along each edge (`padding-inline-end: var(--cutout-reach)` on a title beside it). `sd-cutout-check` shows the part's own pressed, checked or selected state, filled `accent` when it is on. The part paints as usual (its fill, border, corners and shadow) and the corner is clipped out of it, so a see-through mark shows the part's fill behind it, the shadow stops at the cut, and anything else of the part that reaches into the cut corner is clipped. A cut `sd-option` takes `--sd-radius-control` on its other corners, and its 2px `accent` edge follows the cut when it is chosen. A 1px border follows the cut on a button, chip, pill, note, callout and poll option |
+| Particle lines | `data-sd-particles="hover"` traces a control on hover, keyboard focus, touch or `aria-busy="true"`. Use `busy` for loading alone, or leave the value empty to show it at once. Set `data-sd-particles-motion` to `trail` (default), `assemble`, `wave` or `scatter`. Trail and Assemble scatter and regroup when the artwork changes. Assemble then rests. Set `data-sd-particles-path` to `edge`, `bottom`, `line`, `svg`, `text` or `silhouette`. Arc rings use their own paths. Set `data-sd-particles-glow="0"` to turn off the steady light or `data-sd-particles-render="overlay"` to keep the artwork visible. Set `--sd-particles-color` and `--sd-particles-bleed`. `mountParticles(host, options)` returns `update(options)`, `burst()` and `destroy()`. React has `useParticles(ref, options)` and `<Arcs particles />`. Try the Particle playground under Examples |
 | React app | `signal-design/react`: `Button`, `Field` + `Input`, `Dialog`, `Menu`, `Tabs`, `ToastProvider`, `Table`, `AppShell` with `Rail`, `Sidebar` and `ShellMain`; editor parts `Toolbar`, `ToolbarButton`, `Manuscript`, `StatusSegment`, `Mark`, `Spoiler`, `ContentWarning`, `HoverCard`, `Tree`, `Combobox`, `CommandPalette`, `RadioGroup`, `SegmentedControl`, `MenuItemCheckbox`; props are the state (`open`/`onOpenChange`, `value`/`onValueChange`, `pressed`/`onPressedChange`); also `Icon`, `Art` (a living subject with a shared editor), `GutterBlock` (a margin marker for a block), `HoverCardHost` (a hover card for a trigger React does not render), `ResizablePanel`, `WeightedBar`, `Tree` row `actions` (keys, not buttons inside the treeitem), `Sheet side="bottom"` |
 | JS | `signal-design/dev` `mountInspector()` (opt-in dev panel: live theme and font switch, scans the page for the check rules and outlines offenders; not in `init()`) |
 <!-- /doc-table:agents -->
@@ -1631,12 +1632,12 @@ Keep the label stable when aria-pressed changes. Set aria-busy during a request 
 
 Classes: sd-actions, sd-btn
 
-Run the example script after the HTML is in place.
+Call init() from signal-design/js for data-sd-particles. Run the example script after the HTML is in place.
 
 ```html
 <div class="sd-actions">
   <button type="button" class="sd-btn" id="pin" aria-pressed="true">Pin</button>
-  <button type="button" class="sd-btn" id="sync">Sync</button>
+  <button type="button" class="sd-btn" id="sync" data-sd-particles="hover">Sync</button>
   <button type="button" class="sd-btn" aria-busy="true" aria-disabled="true">Exporting</button>
   <button type="button" class="sd-btn" disabled="">Archive</button>
 </div>
@@ -3124,6 +3125,7 @@ Call init() from signal-design/js for data-sd-arcs · data-sd-seg.
     <div class="sd-cluster">
       <label class="sd-check"><input type="checkbox" role="switch" id="arcs-measured"><span class="sd-check-text">Send value</span></label>
       <label class="sd-check"><input type="checkbox" role="switch" id="arcs-paused"><span class="sd-check-text">Paused</span></label>
+      <label class="sd-check"><input type="checkbox" role="switch" id="arcs-particles"><span class="sd-check-text">Particles</span></label>
     </div>
     <div class="sd-field">
       <p class="sd-field-label" id="arcs-style-label">Line style</p>
@@ -7677,6 +7679,522 @@ Call init() from signal-design/js for data-sd-glow.
     </div>
   </div>
 </div>
+```
+
+## Effects / Arc and waveform
+
+
+
+Classes: sd-actions, sd-arcs, sd-btn, sd-btn-ghost, sd-btn-sm, sd-code, sd-code-head, sd-fps
+
+Call init() from signal-design/js for data-sd-fps · data-sd-particles · data-sd-particles-path · data-sd-arcs. Run the example script after the HTML is in place.
+
+```html
+<a class="sd-btn sd-btn-sm" href="./particles.html">Open particle playground <span aria-hidden="true">↗</span></a>
+
+<div class="particle-studio">
+  <div class="particle-stage">
+    <span class="sd-fps" data-sd-fps=""><b>–</b> FPS</span>
+    <span class="particle-quiet">System settings hide particles</span>
+    <div class="particle-instrument" aria-hidden="true">
+      <div data-sd-particles="" data-sd-particles-path="svg">
+        <svg viewBox="0 0 320 180" fill="none" stroke="currentColor" preserveAspectRatio="none"><path d="M0 90 H30 C58 90 62 68 80 68 S102 121 127 121 S150 32 179 32 S207 140 234 140 S262 90 290 90 H320"></path></svg>
+      </div>
+      <span class="sd-arcs" data-sd-arcs="" data-sd-particles="" data-state="wait" data-cuts="2"></span>
+      <div data-sd-particles="" data-sd-particles-path="svg">
+        <svg viewBox="0 0 320 180" fill="none" stroke="currentColor" preserveAspectRatio="none"><path d="M0 90 H32 C60 90 60 49 82 49 S110 154 135 154 S163 28 190 28 S212 115 239 115 S258 90 290 90 H320"></path></svg>
+      </div>
+    </div>
+    <div class="sd-actions">
+      <button type="button" id="particle-shape" class="sd-btn" data-sd-particles="hover">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M1 10h4l3-7 4 14 3-7h4"></path></svg>Reshape
+      </button>
+      <button type="button" id="particle-burst" class="sd-btn" data-sd-particles="hover">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 1v5m0 8v5M1 10h5m8 0h5M4 4l3 3m6 6 3 3M4 16l3-3m6-6 3-3"></path></svg>Burst
+      </button>
+      <button type="button" id="particle-pause" class="sd-btn" data-sd-particles="hover" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7 3v14m6-14v14" stroke-width="3"></path></svg>Pause
+      </button>
+    </div>
+  </div>
+  <div class="particle-controls"></div>
+  <div class="sd-code">
+    <div class="sd-code-head">
+      <span>Options</span>
+      <div class="sd-actions">
+        <button class="sd-btn sd-btn-ghost sd-btn-sm" type="button" id="particle-current">Reset</button>
+        <button class="sd-btn sd-btn-sm" type="button" id="particle-copy">Copy options</button>
+      </div>
+    </div>
+    <pre id="particle-options" tabindex="0" aria-label="Particle options"></pre>
+  </div>
+</div>
+```
+
+```js
+import { init, mountParticles } from "signal-design/js";
+
+init();
+const particleMotions = ["trail","assemble","wave","scatter"];
+const particleRanges = {
+  "density": [
+    0.1,
+    4,
+    1.6
+  ],
+  "size": [
+    0.5,
+    5,
+    1.7
+  ],
+  "spread": [
+    0,
+    80,
+    18
+  ],
+  "speed": [
+    -4,
+    4,
+    1
+  ],
+  "opacity": [
+    0,
+    1,
+    1
+  ],
+  "seed": [
+    0,
+    65535,
+    1
+  ],
+  "radius": [
+    0,
+    240,
+    86
+  ],
+  "attraction": [
+    0,
+    4,
+    0.65
+  ],
+  "repulsion": [
+    0,
+    4,
+    1.2
+  ],
+  "trail": [
+    0,
+    1,
+    0.48
+  ],
+  "lifetime": [
+    100,
+    6000,
+    1500
+  ],
+  "reassembly": [
+    80,
+    3000,
+    700
+  ],
+  "glow": [
+    0,
+    3,
+    1.4
+  ],
+  "halo": [
+    0,
+    64,
+    14
+  ],
+  "aura": [
+    0,
+    2,
+    1
+  ],
+  "pulse": [
+    0,
+    3,
+    0.25
+  ],
+  "sparks": [
+    0,
+    3,
+    0.25
+  ]
+};
+function mountParticleControls(update, reset) {
+  const byId = (id) => document.getElementById(`particle-${id}`);
+  document.querySelector(".particle-controls").innerHTML = `
+    <div class="sd-field">
+      <span class="sd-field-label" id="particle-motion-label">Motion</span>
+      <div class="sd-seg sd-seg-wrap" data-sd-seg role="group" aria-labelledby="particle-motion-label" id="particle-motion">
+        ${particleMotions.map((name, index) =>
+          `<button type="button" value="${name}" aria-pressed="${!index}">${name[0].toUpperCase() + name.slice(1)}</button>`).join("")}
+      </div>
+    </div>
+    <div class="sd-field">
+      <label class="sd-field-label" for="particle-color">Color</label>
+      <div class="particle-color">
+        <select id="particle-color">
+          <option value="pending">Gold</option>
+          <option value="accent">Accent</option>
+          <option value="fg">Monochrome</option>
+          <option value="success">Success</option>
+          <option value="extra">Extra</option>
+          <option value="danger">Danger</option>
+          <option value="warning">Warning</option>
+          <option value="custom">Custom</option>
+        </select>
+        <input id="particle-picker" type="color" aria-label="Custom color">
+      </div>
+    </div>
+    <div id="particle-group" class="sd-seg" data-sd-seg role="group" aria-label="Particle settings">
+      <button type="button" value="appearance" aria-pressed="true">Appearance</button>
+      <button type="button" value="light" aria-pressed="false">Light</button>
+      <button type="button" value="interaction" aria-pressed="false">Interaction</button>
+    </div>
+    <div id="particle-sliders">
+      <div data-settings="light" inert>
+        <div class="sd-field">
+          <label class="sd-field-label" for="particle-lighting">Lighting</label>
+          <select id="particle-lighting">
+            <option value="steady">Steady</option>
+            <option value="flare">Traveling flare</option>
+            <option value="loose">Loose sparks</option>
+            <option value="off">Off</option>
+            <option value="custom" disabled>Custom</option>
+          </select>
+        </div>
+      </div>
+      <div data-settings="interaction" inert></div>
+      <div data-settings="appearance">
+        <div class="sd-field">
+          <label class="sd-field-label" for="particle-seed">Seed</label>
+          <div class="particle-seed">
+            <button type="button" class="sd-btn sd-btn-icon" id="particle-prev" aria-label="Previous seed">−</button>
+            <input type="number" min="0" max="65535" step="1" value="1" id="particle-seed">
+            <button type="button" class="sd-btn sd-btn-icon" id="particle-next" aria-label="Next seed">+</button>
+            <button type="button" class="sd-btn" id="particle-random">Random</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  const controls = [
+    ["speed", "Speed", 0.1, "×"],
+    ["density", "Density", 0.1, "×"],
+    ["spread", "Spread", 1, " px"],
+    ["size", "Particle size", 0.1, " px"],
+    ["opacity", "Opacity", 1, "%"],
+    ["glow", "Glow intensity", 0.01, "×", "light"],
+    ["halo", "Halo radius", 1, " px", "light"],
+    ["aura", "Aura", 0.05, "×", "light"],
+    ["pulse", "Pulse strength", 0.05, "×", "light"],
+    ["sparks", "Sparks", 0.05, "×", "light"],
+    ["radius", "Pointer radius", 1, " px", "interaction"],
+    ["repulsion", "Repulsion", 0.05, "×", "interaction"],
+    ["attraction", "Attraction", 0.05, "×", "interaction"],
+    ["trail", "Trail length", 1, "%", "interaction"],
+    ["lifetime", "Lifetime", 50, " ms", "interaction"],
+    ["reassembly", "Reassembly time", 20, " ms", "interaction"],
+  ];
+  const lights = controls.filter((entry) => entry[4] === "light").map(([name]) => name);
+  const lighting = byId("lighting");
+  const presets = {
+    steady: lights.map((name) => particleRanges[name][2]),
+    flare: [1, 28, 1.3, 1.6, 1.3],
+    loose: [0.74, 12, 0.8, 1, 2.95],
+    off: [0, 0, 0, 0, 0],
+  };
+  const panels = byId("sliders").children;
+  for (const [name, label, step, unit, group = "appearance"] of controls) {
+    const [min, max, value] = particleRanges[name].map((v) => unit === "%" ? v * 100 : v);
+    const panel = byId("sliders").querySelector(`[data-settings="${group}"]`);
+    const field = document.createElement("div");
+    field.className = "sd-field";
+    field.innerHTML = `
+      <div class="sd-field-label">
+        <label for="particle-${name}">${label}</label>
+        <output id="particle-${name}-value" for="particle-${name}"></output>
+      </div>
+      <input type="range" id="particle-${name}" min="${min}" max="${max}" step="${step}" value="${value}">`;
+    if (group === "appearance") panel.lastElementChild.before(field);
+    else panel.append(field);
+  }
+  const seed = byId("seed");
+  const choose = byId("motion");
+  const tone = byId("color");
+  const picker = byId("picker");
+  const output = byId("options");
+  if (picker.type !== "color") {
+    picker.type = "text";
+    picker.maxLength = 7;
+    picker.pattern = "#[a-fA-F0-9]{6}";
+    picker.required = true;
+    picker.setAttribute("aria-label", "Custom hex color");
+  }
+  let swatch;
+
+  function apply() {
+    const options = { motion: choose.querySelector('[aria-pressed="true"]').value };
+    for (const [name, , , unit] of controls) {
+      const slider = byId(name);
+      const value = slider.valueAsNumber;
+      options[name] = unit === "%" ? value / 100 : value;
+      byId(`${name}-value`).value = value + unit;
+      slider.setAttribute("aria-valuetext", value + unit);
+    }
+    options.seed = Math.min(65535, Math.max(0, Math.round(seed.valueAsNumber || 0)));
+    lighting.value = Object.keys(presets).find((key) => lights.every((name, i) => options[name] === presets[key][i])) ?? "custom";
+    options.color = tone.value === "custom" ? swatch : `var(--sd-${tone.value})`;
+    update(options);
+    output.textContent = JSON.stringify(options).replaceAll('":', '": ').replaceAll(',"', ', "');
+  }
+
+  function changeSeed(value) {
+    seed.value = (value + 65536) % 65536;
+    apply();
+  }
+
+  function syncPicker() {
+    if (tone.value === "custom") return;
+    const value = getComputedStyle(tone).getPropertyValue(`--sd-${tone.value}`).trim();
+    picker.value = value.length === 4 ? value.replace(/[0-9a-f]/gi, "$&$&") : value;
+    swatch = picker.value;
+  }
+
+  function panel() {
+    const value = byId("group").querySelector('[aria-pressed="true"]').value;
+    for (const group of panels) group.inert = group.dataset.settings !== value;
+  }
+  byId("group").addEventListener("change", panel);
+  panel();
+  byId("sliders").addEventListener("input", (event) => {
+    if (event.target.type === "range") apply();
+  });
+  lighting.addEventListener("change", () => {
+    lights.forEach((name, i) => { byId(name).value = presets[lighting.value][i]; });
+    apply();
+  });
+  choose.addEventListener("change", apply);
+  document.addEventListener("sd:theme", syncPicker);
+  tone.addEventListener("change", syncPicker);
+  tone.addEventListener("change", apply);
+  picker.addEventListener("input", () => {
+    if (!picker.validity.valid) return;
+    swatch = picker.value;
+    tone.value = "custom";
+    apply();
+  });
+  picker.addEventListener("blur", () => {
+    if (!picker.validity.valid) picker.value = swatch;
+  });
+  seed.addEventListener("change", () => changeSeed(Math.round(Math.min(65535, Math.max(0, seed.valueAsNumber || 0)))));
+  byId("prev").addEventListener("click", () => changeSeed(Number(seed.value) - 1));
+  byId("next").addEventListener("click", () => changeSeed(Number(seed.value) + 1));
+  byId("random").addEventListener("click", () => changeSeed(Math.floor(Math.random() * 65536)));
+  byId("current").addEventListener("click", () => {
+    for (const [name] of controls) byId(name).value = byId(name).defaultValue;
+    seed.value = seed.defaultValue;
+    tone.selectedIndex = 0;
+    syncPicker();
+    reset();
+    choose.querySelector("button").click();
+  });
+  const copy = byId("copy");
+  let copied;
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(output.textContent);
+      copy.textContent = "Copied";
+    } catch {
+      const details = output.closest("details");
+      if (details) details.open = true;
+      output.focus();
+      getSelection().selectAllChildren(output);
+      copy.textContent = "Selected";
+    }
+    clearTimeout(copied);
+    copied = setTimeout(() => (copy.textContent = "Copy options"), 1600);
+  });
+  syncPicker();
+  apply();
+}
+
+function mountParticleStudio() {
+  const byId = (id) => document.getElementById(`particle-${id}`);
+  const studio = document.querySelector(".particle-studio");
+  const instrument = studio.querySelector(".particle-instrument");
+  const arc = instrument.querySelector(".sd-arcs");
+  const paths = [...instrument.querySelectorAll("path")];
+  const parts = [...instrument.children].map((node) => mountParticles(node));
+  const layers = (selector) => [...document.querySelectorAll(selector)].map((node) => mountParticles(node));
+  const actions = layers(".particle-stage button, .particle-transfer [data-sd-particles]");
+  const buttons = layers(".particle-hover [data-sd-particles]");
+  const states = layers(".particle-jobs [data-sd-particles]");
+  const pause = byId("pause");
+  const shapes = [
+    paths.map((path) => path.getAttribute("d")),
+    ["M0 90 H30 Q58 90 80 38 T126 90 T172 90 T218 90 T264 90 Q280 90 320 90",
+      "M0 90 H42 C64 90 81 120 104 120 S125 36 153 36 S196 120 215 120 S247 90 285 90 H320"],
+    ["M0 90 H52 L77 90 99 56 120 125 142 25 163 151 187 54 213 90 H320",
+      "M0 90 H58 L84 90 106 47 128 148 150 24 172 132 195 70 218 90 H320"],
+  ];
+  let shape = 0;
+
+  mountParticleControls((options) => {
+    studio.style.setProperty("--sd-particles-color", options.color);
+    for (const part of [...parts, ...actions]) part.update(options);
+    const { motion, color, ...appearance } = options;
+    for (const state of states) state.update(appearance);
+    for (const button of buttons) button.update({ color, ...appearance });
+  }, () => {
+    hold(false);
+    reshape(0);
+  });
+
+  function reshape(index) {
+    shape = index;
+    paths.forEach((path, i) => path.setAttribute("d", shapes[index][i]));
+    arc.dataset.cuts = [2, 3, 4][index];
+    arc.dataset.state = ["wait", "think", "work"][index];
+  }
+
+  function hold(paused) {
+    pause.setAttribute("aria-pressed", String(paused));
+    arc.toggleAttribute("data-paused", paused);
+    for (const part of parts) part.update({ paused });
+  }
+
+  byId("shape").addEventListener("click", () => {
+    hold(false);
+    reshape((shape + 1) % shapes.length);
+  });
+  byId("burst").addEventListener("click", () => {
+    hold(false);
+    for (const part of parts) part.burst();
+  });
+  pause.addEventListener("click", () => hold(pause.getAttribute("aria-pressed") !== "true"));
+}
+
+mountParticleStudio();
+```
+
+## Effects / Hover and focus
+
+
+
+Classes: sd-actions, sd-btn, sd-btn-lg
+
+Call init() from signal-design/js for data-sd-particles · data-sd-particles-motion · data-sd-particles-path. Run the example script after the HTML is in place.
+
+```html
+<div class="sd-actions particle-hover">
+  <button class="sd-btn sd-btn-lg" type="button" data-sd-particles="hover">Trail</button>
+  <button class="sd-btn sd-btn-lg" type="button" data-sd-particles="hover" data-sd-particles-motion="assemble">Assemble</button>
+  <button class="sd-btn sd-btn-lg" type="button" data-sd-particles="hover" data-sd-particles-motion="wave">Wave</button>
+  <button class="sd-btn sd-btn-lg" type="button" data-sd-particles="hover" data-sd-particles-motion="scatter">Scatter</button>
+  <a href="./lib-arcs.html" data-sd-particles="hover" data-sd-particles-path="bottom">Arc rings</a>
+</div>
+```
+
+```js
+import { init, mountParticles } from "signal-design/js";
+init();
+for (const button of document.querySelectorAll(".particle-hover button")) {
+  button.addEventListener("click", () => mountParticles(button).burst());
+}
+```
+
+## Effects / Loading states
+
+
+
+Classes: sd-actions, sd-arcs, sd-btn, sd-btn-ghost, sd-btn-primary, sd-field, sd-field-label, sd-progress, sd-progress-label
+
+Call init() from signal-design/js for data-sd-arcs · data-sd-particles · data-sd-particles-motion · data-sd-particles-path. Run the example script after the HTML is in place.
+
+```html
+<div class="particle-jobs">
+  <div><span class="sd-arcs" data-sd-arcs="" data-state="wait" data-sd-particles="" data-tone="pending" aria-hidden="true"></span>Waiting</div>
+  <div><span class="sd-arcs" data-sd-arcs="" data-state="think" data-sd-particles="" data-sd-particles-motion="wave" data-tone="accent" aria-hidden="true"></span>Thinking</div>
+  <div><span class="sd-arcs" data-sd-arcs="" data-state="work" data-sd-particles="" data-sd-particles-motion="scatter" data-tone="accent" aria-hidden="true"></span>Working</div>
+  <div><span class="sd-arcs" data-sd-arcs="" data-state="done" data-sd-particles="" data-tone="success" aria-hidden="true"></span>Done</div>
+</div>
+
+<form class="particle-transfer">
+  <label class="sd-field">
+    <span class="sd-field-label">File name</span>
+    <input id="particle-file" type="text" value="Report.csv" required="" data-sd-particles="hover" data-sd-particles-path="bottom">
+  </label>
+  <div class="sd-progress-label">
+    <span id="particle-status" role="status">Ready to export</span>
+    <span id="particle-percent">0%</span>
+  </div>
+  <div class="sd-progress" id="particle-progress" data-tone="accent" role="progressbar" aria-label="Report export" aria-valuenow="0" data-sd-particles="busy" data-sd-particles-path="line"></div>
+  <div class="sd-actions">
+    <button class="sd-btn sd-btn-primary" id="particle-export" data-sd-particles="hover" type="submit">Simulate export</button>
+    <button class="sd-btn sd-btn-ghost" id="particle-stop" type="button" disabled="">Cancel</button>
+  </div>
+</form>
+```
+
+```js
+import { init } from "signal-design/js";
+
+init();
+function mountParticleExport() {
+  const byId = (id) => document.getElementById(`particle-${id}`);
+  const run = byId("export");
+  const cancel = byId("stop");
+  const progress = byId("progress");
+  const file = byId("file");
+  const visible = new IntersectionObserver((entries) => {
+    for (const entry of entries) entry.target.toggleAttribute("data-paused", entry.intersectionRatio < 0.5);
+  }, { threshold: 0.5 });
+  document.querySelectorAll(".particle-jobs .sd-arcs").forEach((arc) => visible.observe(arc));
+  let timer;
+  function show(value, state) {
+    const busy = timer !== undefined;
+    if (run.ariaBusy !== String(busy)) {
+      run.ariaBusy = progress.ariaBusy = String(busy);
+      cancel.disabled = !busy;
+      file.readOnly = busy;
+    }
+    const label = byId("status");
+    if (label.textContent !== state) label.textContent = state;
+    byId("percent").textContent = `${value}%`;
+    progress.setAttribute("aria-valuenow", value);
+    progress.style.setProperty("--value", value);
+    progress.dataset.tone = value === 100 ? "success" : "accent";
+  }
+  function stop(value, state) {
+    clearInterval(timer);
+    timer = undefined;
+    if (document.activeElement === cancel) run.focus({ preventScroll: true });
+    show(value, state);
+  }
+  run.form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (timer !== undefined) return;
+    const name = file.value.trim();
+    if (!name) {
+      show(0, "Enter a file name");
+      file.focus();
+      return;
+    }
+    let value = 0;
+    timer = setInterval(() => {
+      value += 2;
+      if (value === 100) return stop(value, "Export complete");
+      show(value, value < 70 ? `Preparing ${name}` : `Writing ${name}`);
+    }, 100);
+    show(0, `Preparing ${name}`);
+  });
+  cancel.addEventListener("click", () => stop(0, "Export canceled"));
+}
+
+mountParticleExport();
 ```
 
 ## Effects / A cut around a check
