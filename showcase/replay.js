@@ -47,9 +47,10 @@ async function* samples(signal) {
     tick = resolve;
     timer = setTimeout(resolve, ms);
   });
-  const run = open({ mode: "thread", id: "prefix" }).at(0);
+  const models = ["prefix", "pruning"].map(id => open({ mode: "thread", id }).at(0));
   let sequence = 0;
   while (!signal.aborted) {
+    const run = models[sequence % models.length];
     yield { status: "Waiting for sample tokens", detail: run.model.modelDesc + " · Simulated feed" };
     await delay(1200);
     const id = String(++sequence);
@@ -64,6 +65,6 @@ async function* samples(signal) {
 
 if (location.protocol !== "file:") mountBar();
 const step = sampleTokens(runs[0]).find(token => token.text.trim() === "router").step;
-const live = { label: "GLM on Sparks · Sample", connect: samples };
+const live = { label: "Sparks · Sample", connect: samples };
 mountReplay(document.body, { browse, open, live, initial: { mode: "thread", id: "prefix", step }, dates: { from: "2026-12-13", to: "2026-12-14" } });
 init({ scrollbars: savedScrollbars() });

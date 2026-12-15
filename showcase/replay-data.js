@@ -8,6 +8,11 @@ export const gpu = {
   nLayer: 40, nExpert: 256, dense: 0, streams: 4, shared: true, kinds: ["GDN", "Sparse attention"],
 };
 
+const deepseek = {
+  modelDesc: "DeepSeek-V4.1-Flash-1214", host: spark.host, precision: "EXL3", engine: "TensorFold",
+  nLayer: 40, nExpert: 384, dense: 0, shared: true, kinds: ["MoE"], top: 6,
+};
+
 export const runs = [
   {
     model: spark, thread: "prefix", title: "Prefix cache reuse", date: "2026-12-14", time: "10:42", seed: 278,
@@ -63,9 +68,15 @@ export const runs = [
     source: "Sample tokens", stepMs: 9.6, textOnly: true,
     answer: "These are the pieces the model produced. The recording has no layer data.",
   },
+  {
+    model: deepseek, thread: "pruning", title: "Compare expert routes", date: "2026-12-14", time: "10:06", seed: 361,
+    input: 1254, cached: 320, stepMs: 41, firstMs: 236, source: "Sample trace",
+    prompt: "Why do some layers show fewer experts for the same token?",
+    answer: "Each layer scores its own experts. In this example, a router picks six candidates, then keeps the strongest contributors. If four experts already account for most of the weight, the other two can drop out. Select a layer and move one token forward to compare the choices.",
+  },
 ];
 
-const layerKind = (model, i) => model.kinds[Number((i + 1) % 4 === 0)];
+const layerKind = (model, i) => model.kinds[Number((i + 1) % 4 === 0)] ?? model.kinds[0];
 const piece = text => text.trim() || "␣";
 
 function generator(seed) {
@@ -78,10 +89,14 @@ function generator(seed) {
 
 function routes(model, random) {
   const selected = new Set();
-  while (selected.size < 8) selected.add(Math.floor(random() * model.nExpert));
-  const weights = Array.from(selected, (id) => ({ id, weight: 0.18 + random() ** 2 }));
-  const total = weights.reduce((sum, e) => sum + e.weight, 0);
-  return weights.map(({ id, weight }) => ({ id, weight: weight / total })).sort((a, b) => b.weight - a.weight);
+  while (selected.size < (model.top ?? 8)) selected.add(Math.floor(random() * model.nExpert));
+  const weights = Array.from(selected, id => ({ id, weight: 0.18 + random() ** 2 })).sort((a, b) => b.weight - a.weight);
+  let total = weights.reduce((sum, e) => sum + e.weight, 0);
+  if (model === deepseek) {
+    const threshold = total * 0.85;
+    while (total - weights.at(-1).weight >= threshold) total -= weights.pop().weight;
+  }
+  return weights.map(({ id, weight }) => ({ id, weight: weight / total }));
 }
 
 function sampleDrafts(tokens) {
