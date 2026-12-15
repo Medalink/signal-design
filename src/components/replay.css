@@ -132,7 +132,7 @@
     .rp-metrics .sd-kv dd { text-align: end; }
     .rp-machines {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16.5rem, 28%)), 1fr));
       grid-column: 1 / -1;
       gap: var(--pad);
       padding-block: 20px;

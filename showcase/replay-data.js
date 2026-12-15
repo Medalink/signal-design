@@ -27,7 +27,10 @@ export function sampleRuntime(step = 0) {
     observedAt: new Date(Date.UTC(2026, 11, 14, 16, 6, t)).toISOString(), contextLength: 1048576,
     slotsActive: 3, slotsTotal: 8, requestsRunning: 3, requestsWaiting: 0, genTps: 34 + Math.sin(t),
     prefillTps: 0, prefillActive: false, decodeActive: true, kvCachePct: 28.7 + t / 100,
-    acceptancePct: 63.4,
+    busiestStreamPct: 14.1, perStreamTps: 11.35, acceptancePct: 63.4,
+    totalPromptTokens: 1483620, totalCachedTokens: 1103270, totalOutputTokens: 23570 + step,
+    mtpDraftedTotal: 18640 + t * 12, mtpAcceptedTotal: 11818 + t * 8, decodeRoundsTotal: 6236 + t * 4,
+    meanFirstMs: 618.7, firstTokenSamples: 82,
     devices: [1, 2].map(i => ({
       id: "Spark 0" + i, name: "NVIDIA GB10", gpuPct: 92 + Math.sin(t + i) * 7,
       memoryTotalGiB: 121.7, memoryUsedGiB: 117 - i, memoryAvailableGiB: 4.7 + i,

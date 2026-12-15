@@ -44,7 +44,9 @@ export function inspector(el, { preview, choose, select }) {
       button.onclick = () => select({ id, mode: "dates" });
       return button;
     }));
-    content("rate", run.rate == null ? "—" : run.rate.toFixed(1));
+    const rate = run.rate ?? run.runtime?.genTps;
+    content("rate-name", run.rate == null && rate != null ? "Server decode" : "Decode");
+    content("rate", rate == null ? "—" : rate.toFixed(1));
     content("first", run.firstMs == null ? "—" : count(run.firstMs));
     content("cache", input && cached != null ? percent(cached / input) : "—");
     for (const id of ["rate", "first", "cache"]) el(id).closest("div").hidden = el(id).textContent === "—";

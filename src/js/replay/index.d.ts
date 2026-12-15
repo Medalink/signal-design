@@ -77,6 +77,16 @@ export interface ReplayRuntime {
   prefillTps?: number;
   acceptancePct?: number;
   kvCachePct?: number;
+  busiestStreamPct?: number;
+  perStreamTps?: number;
+  totalPromptTokens?: number;
+  totalCachedTokens?: number;
+  totalOutputTokens?: number;
+  meanFirstMs?: number;
+  firstTokenSamples?: number;
+  mtpDraftedTotal?: number;
+  mtpAcceptedTotal?: number;
+  decodeRoundsTotal?: number;
   prefillActive?: boolean;
   decodeActive?: boolean;
   devices?: ReplayDevice[];

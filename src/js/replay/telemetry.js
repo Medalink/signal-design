@@ -32,6 +32,21 @@ function machine(device, block, rows) {
   return node;
 }
 
+function serverTotals(runtime, block, rows) {
+  const { totalPromptTokens: input, totalCachedTokens: prefix, totalOutputTokens: output,
+    mtpDraftedTotal: drafted, mtpAcceptedTotal: accepted, firstTokenSamples, decodeRoundsTotal } = runtime;
+  if ([input, prefix, output, drafted, accepted, firstTokenSamples, decodeRoundsTotal].every(n => n == null)) return;
+  const tokens = block("Server totals", output == null ? null : count(output) + " output");
+  if (input > 0 && prefix != null) gauge(tokens, "Reused input", prefix, input, pct(100 * prefix / input));
+  if (drafted > 0 && accepted != null) gauge(tokens, "Drafts accepted", accepted, drafted, pct(100 * accepted / drafted));
+  rows(tokens, [
+    ["Input tokens", input], ["Cached tokens", prefix],
+    ["Draft proposals", drafted], ["Accepted", accepted], ["Decode rounds", decodeRoundsTotal],
+    ["Mean first token", unit(runtime.meanFirstMs, " ms", 0)], ["Timed requests", firstTokenSamples],
+  ]);
+  return tokens;
+}
+
 export function machineSections(runtime, block, rows) {
   if (!runtime) return [];
   const { slotsActive, slotsTotal, prefillActive, decodeActive, kvCachePct } = runtime;
@@ -40,16 +55,19 @@ export function machineSections(runtime, block, rows) {
   const node = block("Server", observed);
   const phase = [prefillActive && "Prefill", decodeActive && "Decode"].filter(Boolean).join(" + ");
   gauge(node, "Busy slots", slotsActive, slotsTotal, count(slotsActive) + " / " + count(slotsTotal));
+  gauge(node, "Fullest stream", runtime.busiestStreamPct, 100, pct(runtime.busiestStreamPct));
   gauge(node, "KV pool usage", kvCachePct, 100, pct(kvCachePct));
   rows(node, [
     ["Phase", phase || (runtime.requestsRunning === 0 ? "Idle" : null)],
     ["Running", runtime.requestsRunning], ["Queued", runtime.requestsWaiting],
     ["Decode", tps(runtime.genTps)], ["Prefill", tps(runtime.prefillTps)],
-    ["Drafts accepted", pct(runtime.acceptancePct)],
+    ["Last per stream", tps(runtime.perStreamTps)], ["Drafts accepted", pct(runtime.acceptancePct)],
   ]);
   const devices = runtime.devices?.map(device => machine(device, block, rows)) ?? [];
-  if (!devices.length) return [node];
+  const totals = serverTotals(runtime, block, rows);
+  if (!devices.length) return [node, totals];
   const pair = field("div", null, "rp-machines");
   pair.append(...devices);
+  if (totals) pair.append(totals);
   return [node, pair];
 }

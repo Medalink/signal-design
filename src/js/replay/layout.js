@@ -47,7 +47,7 @@ export function layout(root, actions) {
           <p data-rp="hardware" id="${prefix}hardware"></p>
         </div>
         <dl class="rp-stats">
-          <div><dt>Decode</dt><dd><span data-rp="rate" id="${prefix}rate"></span> <small>tok/s</small></dd></div>
+          <div><dt data-rp="rate-name">Decode</dt><dd><span data-rp="rate" id="${prefix}rate"></span> <small>tok/s</small></dd></div>
           <div><dt>First token</dt><dd><span data-rp="first" id="${prefix}first"></span> <small>ms</small></dd></div>
           <div><dt>Cache hit</dt><dd data-rp="cache" id="${prefix}cache"></dd></div>
         </dl>
