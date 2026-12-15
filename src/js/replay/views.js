@@ -1,4 +1,5 @@
 import { amount, contextCounts, count, expertName, field, piece, pressed } from "./format.js";
+import { capacity, metricSections, modelLabel } from "./stats.js";
 
 const swatches = {
   mixer: "var(--mixer)", route: "var(--route)", fg: "var(--sd-fg)",
@@ -47,9 +48,10 @@ export function views(el) {
     const slice = token?.layers[layer];
     const showLayers = view === "model" || view === "layer";
     el("follow").hidden = !showLayers || !!run.windows || run.maxExperts > 10 || (model.streams ?? 1) > 4;
-    el("world").hidden = el("viewbar").hidden = view === "messages";
+    el("world").hidden = el("viewbar").hidden = view === "messages" || view === "stats";
+    el("statistics").hidden = view !== "stats";
     transcript.hidden = view !== "messages";
-    el("cinema").hidden = view === "messages";
+    el("cinema").hidden = el("world").hidden;
     for (const button of el("views").children) pressed(button, button.dataset.view === view);
     const key = {
       model: run.windows ? [["In window", "fg"], ["Selected experts", "route"]] : [
@@ -64,7 +66,7 @@ export function views(el) {
         ...(run.input != null ? [[run.cached == null ? "Input" : "New input", "fg"]] : []),
         ...(run.output != null || run.firstStep != null ? [["Output", "mixer"]] : []),
       ],
-      messages: [],
+      messages: [], stats: [],
     }[view];
     el("key").replaceChildren(...key.map(([name, color]) => {
       const item = field("span");
@@ -74,18 +76,20 @@ export function views(el) {
       return item;
     }));
     const title = {
-      model: model.modelDesc, layer: `Layer ${layer + 1} · ${slice?.kind}`,
+      model: model.modelDesc, stats: model.modelDesc, layer: `Layer ${layer + 1} · ${slice?.kind}`,
       draft: "Speculative decoding", context: run.cached == null ? "Token counts" : "Context reuse",
       messages: run.messages.length ? "Messages" : run.tokens.length ? "Recorded tokens" : "Run details",
     }[view];
     content("model", title);
-    content("hardware", [
-      view === "model" ? null : model.modelDesc, model.host, model.precision,
-      view === "model" ? `${model.nLayer} layers` : null,
-    ].filter(Boolean).join(" · "));
+    content("hardware", modelLabel(model, view));
   }
 
   function describe(view, token, layer, rank, index) {
+    capacity(el, run, token);
+    if (view === "stats") {
+      metricSections(el("statistics"), run, token);
+      return;
+    }
     if (view === "messages") {
       if (pieces) {
         const start = Math.max(0, index - 120);
@@ -110,5 +114,12 @@ export function views(el) {
     scene.setAttribute("aria-label", (token ? piece(token.text) + ". " : "") + desc + selected);
   }
 
-  return { set, select, describe };
+  function waiting(snapshot) {
+    const node = el("waiting-stats");
+    node.hidden = !snapshot;
+    if (snapshot) metricSections(node, snapshot);
+    else node.replaceChildren();
+  }
+
+  return { set, select, describe, waiting };
 }

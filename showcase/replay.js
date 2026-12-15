@@ -1,6 +1,6 @@
 import { init, mountReplay } from "../src/js/index.js";
 import { mountBar, savedScrollbars } from "./viewport.js";
-import { runs, sampleTokens } from "./replay-data.js";
+import { runs, sampleRuntime, sampleTokens } from "./replay-data.js";
 
 function groups({ mode, from, to, host, query = "" }) {
   const dates = mode === "dates";
@@ -51,12 +51,14 @@ async function* samples(signal) {
   let sequence = 0;
   while (!signal.aborted) {
     const run = models[sequence % models.length];
-    yield { status: "Waiting for sample tokens", detail: run.model.modelDesc + " · Simulated feed" };
+    yield { status: "Waiting for sample tokens", detail: run.model.modelDesc + " · Simulated feed",
+      snapshot: run.runtime ? { model: run.model, runtime: run.runtime } : undefined };
     await delay(1200);
     const id = String(++sequence);
     for (let n = 1; n <= run.tokens.length && !signal.aborted; n++) {
       const tokens = run.tokens.slice(Math.max(0, n - 32), n);
-      yield { id, run: { ...run, source: "Sample trace", tokens, output: n } };
+      const runtime = run.runtime && sampleRuntime(n);
+      yield { id, run: { ...run, source: "Sample trace", tokens, output: n, runtime } };
       await delay(180);
     }
     if (!signal.aborted) await delay(2000);

@@ -57,6 +57,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
       if (active && shell.hasAttribute("data-focus")) focusMode(false);
       el("wait-title").textContent = message?.status ?? "";
       el("wait-detail").textContent = message?.detail ?? "";
+      presentation.waiting(message?.snapshot);
       el("wait").hidden = !active;
       if (shell.hasAttribute("data-waiting") === active) return;
       el("source").textContent = active ? live.label : run?.title ?? "Open history";
@@ -100,7 +101,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
   });
 
   function draw() {
-    if (!run || view === "messages") return;
+    if (!run || view === "messages" || view === "stats") return;
     const { tokens } = run;
     const gap = missingBefore(tokens, index);
     const input = gap ? "Uncaptured" : index ? piece(tokens[index - 1].text) :
@@ -147,9 +148,11 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
 
   function setView(next) {
     if (!run) return;
+    const previous = view;
     view = run.views.includes(next) ? next : run.views[0];
-    if (view === "messages") stage.clear();
+    if (view === "messages" || view === "stats") stage.clear();
     presentation.select(view, run.tokens[index], layer);
+    if (view === "stats" && previous !== view) el("statistics").scrollTop = 0;
     el("replay").scrollTop = 0;
     update();
   }
@@ -313,7 +316,8 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
 
   function present(next, first, start, continuing = false) {
     if (!el("lesson").hidden) followToken(false, false);
-    const requested = first || (!run?.hasLayers && next.hasLayers) ? "model" : view;
+    const keepStats = view === "stats" && feed.active && next.views.includes("stats");
+    const requested = !keepStats && (first || (!run?.hasLayers && next.hasLayers)) ? "model" : view;
     if (!run) empty(false);
     if (!continuing) stage.clear();
     run = next;
@@ -383,7 +387,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
   }
 
   function focusMode(active) {
-    if (active && (!run?.tokens.length || view === "messages")) return;
+    if (active && (!run?.tokens.length || view === "messages" || view === "stats")) return;
     if (active && !el("lesson").hidden) followToken(false);
     shell.toggleAttribute("data-focus", active);
     pressed(el("cinema"), active);

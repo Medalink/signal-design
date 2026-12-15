@@ -24,6 +24,7 @@ export function layout(root, actions) {
         <button aria-pressed="false" data-view="layer">Layer</button>
         <button aria-pressed="false" data-view="draft" hidden>Drafts</button>
         <button aria-pressed="false" data-view="context">Context</button>
+        <button aria-pressed="false" data-view="stats" hidden>Stats</button>
         <button aria-pressed="false" data-view="messages" hidden>Messages</button>
       </div>
       <div class="rp-header-actions">
@@ -38,6 +39,7 @@ export function layout(root, actions) {
         <h1 data-rp="wait-title" id="${prefix}wait-title"></h1>
         <p data-rp="wait-detail" id="${prefix}wait-detail"></p>
         <button class="sd-btn" data-rp="stop-live" id="${prefix}stop-live">Turn off Live</button>
+        <div data-rp="waiting-stats" class="rp-metrics" hidden></div>
       </section>
       <div class="rp-overview">
         <div class="rp-heading">
@@ -50,6 +52,13 @@ export function layout(root, actions) {
           <div><dt>Cache hit</dt><dd data-rp="cache" id="${prefix}cache"></dd></div>
         </dl>
       </div>
+      <div class="rp-capacity" data-rp="capacity" hidden>
+        <span data-rp="capacity-label">Context</span>
+        <div class="sd-meter" data-rp="capacity-track" role="meter" aria-label="Context used" aria-valuemin="0"></div>
+        <span data-rp="capacity-count"></span>
+        <strong data-rp="capacity-pct"></strong>
+      </div>
+      <section class="rp-metrics" data-rp="statistics" tabindex="0" aria-label="Model and runtime statistics" hidden></section>
       <section class="rp-transcript" data-rp="transcript" id="${prefix}transcript" aria-label="Saved messages" hidden></section>
       <div class="rp-world" data-rp="world" id="${prefix}world">
         <canvas data-rp="scene" id="${prefix}scene" role="img" aria-label="Interactive model layers" tabindex="0" aria-describedby="${prefix}camera-keys"></canvas>

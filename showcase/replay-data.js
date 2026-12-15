@@ -11,7 +11,31 @@ export const gpu = {
 const deepseek = {
   modelDesc: "DeepSeek-V4.1-Flash-1214", host: spark.host, precision: "EXL3", engine: "TensorFold",
   nLayer: 40, nExpert: 384, dense: 0, shared: true, kinds: ["MoE"], top: 6,
+  specs: {
+    bpw: 2.92, maxContext: 1048576, headBits: 6, draftBits: 4, codebook: "mul1", quantizerVersion: "1.7.1",
+    parameters: 763205318994, routedParameters: 543581798400, sharedParameters: 1415577600,
+    draftParameters: 14225362146, visionParameters: 485268480, engramParameters: 196613849600,
+    parametersPerExpert: 35389440, hiddenSize: 5120, vocabulary: 129280, attentionHeads: 64, kvHeads: 1,
+    headDim: 512, expertWidth: 2304, expertsPerToken: 6, sharedExperts: 1, draftLayers: 3,
+    weightBytes: 212843367044, engramBytes: 202758032400, weightFiles: 41, matrices: 47887,
+  },
 };
+
+export function sampleRuntime(step = 0) {
+  const t = Math.floor(step / 6);
+  return {
+    observedAt: new Date(Date.UTC(2026, 11, 14, 16, 6, t)).toISOString(), contextLength: 1048576,
+    slotsActive: 3, slotsTotal: 8, requestsRunning: 3, requestsWaiting: 0, genTps: 34 + Math.sin(t),
+    prefillTps: 0, prefillActive: false, decodeActive: true, kvCachePct: 28.7 + t / 100,
+    acceptancePct: 63.4,
+    devices: [1, 2].map(i => ({
+      id: "Spark 0" + i, name: "NVIDIA GB10", gpuPct: 92 + Math.sin(t + i) * 7,
+      memoryTotalGiB: 121.7, memoryUsedGiB: 117 - i, memoryAvailableGiB: 4.7 + i,
+      tempC: 67 + i, powerW: 65 + Math.cos(t + i) * 12, powerLimitW: 120,
+      clockMHz: 2090 + i * 21, rxMbps: 1040 + t + i, txMbps: 1043 + t - i, errors: 0,
+    })),
+  };
+}
 
 export const runs = [
   {
@@ -70,7 +94,7 @@ export const runs = [
   },
   {
     model: deepseek, thread: "pruning", title: "Compare expert routes", date: "2026-12-14", time: "10:06", seed: 361,
-    input: 1254, cached: 320, stepMs: 41, firstMs: 236, source: "Sample trace",
+    input: 148254, cached: 120320, stepMs: 41, firstMs: 236, source: "Sample trace", runtime: sampleRuntime(),
     prompt: "Why do some layers show fewer experts for the same token?",
     answer: "Each layer scores its own experts. In this example, a router picks six candidates, then keeps the strongest contributors. If four experts already account for most of the weight, the other two can drop out. Select a layer and move one token forward to compare the choices.",
   },

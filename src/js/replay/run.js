@@ -80,6 +80,7 @@ export function prepareRun(source) {
   if (hasLayers) views.push("model", "layer");
   if (drafts) views.push("draft");
   if (hasContext) views.push("context");
+  if (model.specs || source.runtime) views.push("stats");
   if (!hasLayers && tokens.length) views.unshift("messages");
   else if (messages.length || !views.length) views.push("messages");
 

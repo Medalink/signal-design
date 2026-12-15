@@ -21,6 +21,67 @@ export interface ReplayToken {
   };
 }
 
+export interface ReplaySpecs {
+  parameters?: number;
+  routedParameters?: number;
+  sharedParameters?: number;
+  draftParameters?: number;
+  visionParameters?: number;
+  engramParameters?: number;
+  parametersPerExpert?: number;
+  maxContext?: number;
+  bpw?: number;
+  headBits?: number;
+  draftBits?: number;
+  hiddenSize?: number;
+  vocabulary?: number;
+  attentionHeads?: number;
+  kvHeads?: number;
+  headDim?: number;
+  expertWidth?: number;
+  expertsPerToken?: number;
+  sharedExperts?: number;
+  draftLayers?: number;
+  weightBytes?: number;
+  engramBytes?: number;
+  weightFiles?: number;
+  matrices?: number;
+  codebook?: string;
+  quantizerVersion?: string;
+}
+
+export interface ReplayDevice {
+  id: string;
+  name?: string;
+  gpuPct?: number;
+  clockMHz?: number;
+  tempC?: number;
+  powerW?: number;
+  powerLimitW?: number;
+  memoryTotalGiB?: number;
+  memoryUsedGiB?: number;
+  memoryAvailableGiB?: number;
+  rxMbps?: number;
+  txMbps?: number;
+  errors?: number;
+}
+
+export interface ReplayRuntime {
+  observedAt: string;
+  contextLength?: number;
+  slotsActive?: number;
+  slotsTotal?: number;
+  requestsRunning?: number;
+  requestsWaiting?: number;
+  genTps?: number;
+  prefillTps?: number;
+  acceptancePct?: number;
+  kvCachePct?: number;
+  prefillActive?: boolean;
+  decodeActive?: boolean;
+  devices?: ReplayDevice[];
+}
+
 export interface ReplayRun {
   title: string;
   source: string;
@@ -36,7 +97,9 @@ export interface ReplayRun {
     dense?: number;
     shared?: boolean;
     streams?: number;
+    specs?: ReplaySpecs;
   };
+  runtime?: ReplayRuntime;
   prompt?: string;
   input?: number | null;
   cached?: number | null;
@@ -78,7 +141,7 @@ export interface ReplayQueue {
 }
 
 export type ReplayLiveUpdate =
-  | { status: string; detail?: string }
+  | { status: string; detail?: string; snapshot?: Pick<ReplayRun, "model" | "runtime"> }
   | { id: string; run: ReplayRun };
 
 export interface ReplayOptions {
