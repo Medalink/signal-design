@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.5.108 (2026-12-15)
+
+### Changed
+- Update vite from 8.4.0 to 8.4.1
+- Update playwright from 1.65.1 to 1.65.2
+- Update chart.js from 4.6.2 to 4.6.3
+- Update @fontsource/source-code-pro from 5.3.1 to 5.3.2
+
 ## 1.5.107 (2026-12-15)
 
 ### Added
