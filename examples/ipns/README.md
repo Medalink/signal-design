@@ -12,5 +12,6 @@ The inquiry form prepares a draft in the visitor’s email app. The visitor send
 ## Images and fonts
 
 - `st-louis.webp` adapts [St Louis night expblend](https://commons.wikimedia.org/wiki/File:St_Louis_night_expblend.jpg) by Daniel Schwen. The crop, color grading, sky extension, and network artwork are distributed with the photograph under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Keep the attribution and license link with the image.
-- `network.webp` is a color-adjusted [patch panel photograph](https://images.unsplash.com/photo-1544197150-b99a580bb7a8) from [Unsplash](https://unsplash.com/license).
+- The miniature skyline, service illustrations and school are original 3D renders. They illustrate the services and do not depict a client installation.
+- The manufacturer marks identify equipment IPNS works with. Sources are [Cisco](https://commons.wikimedia.org/wiki/File:Cisco_logo_blue_2016.svg), [HP](https://commons.wikimedia.org/wiki/File:HP_logo_2025.svg), and [Extreme Networks](https://commons.wikimedia.org/wiki/File:Extreme_Networks_logo_-_new.png).
 - The build includes the SIL Open Font License notices for Geist Sans and Source Code Pro.

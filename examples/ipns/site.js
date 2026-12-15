@@ -7,7 +7,11 @@ const email = document.querySelector("#email");
 const manual = document.querySelector("#manual");
 const navigation = document.querySelector("#navigation");
 
-form.hidden = false;
+const dialog = document.querySelector("dialog");
+const address = form.querySelector(".destination a");
+address.href = email.href;
+address.textContent = email.textContent;
+dialog.querySelector("#close").addEventListener("click", () => dialog.close());
 
 menu.addEventListener("click", () => {
   const opening = menu.getAttribute("aria-expanded") !== "true";
@@ -30,21 +34,44 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+const defaultPrompt = message.placeholder;
+const topics = new Map();
+document.querySelectorAll("[data-prompt]").forEach((section) => {
+  const title = section.querySelector("h2, h3").textContent;
+  const option = new Option(title);
+  option.dataset.prompt = section.dataset.prompt;
+  service.add(option);
+  topics.set(section.querySelector("a"), option);
+});
+
+function updateTopic() {
+  message.placeholder = service.selectedOptions[0].dataset.prompt || defaultPrompt;
+  resetFeedback();
+}
+
+service.addEventListener("change", updateTopic);
 document.querySelectorAll('a[href="#contact"]').forEach((link) => {
-  link.addEventListener("click", () => {
-    const name = link.closest("details")?.querySelector("summary span").textContent;
-    if (name) service.value = name;
-    if (link.closest("#schools")) service.value = "K–12 and E-Rate";
-    resetFeedback();
+  link.setAttribute("aria-haspopup", "dialog");
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    const topic = topics.get(link);
+    if (topic) topic.selected = true;
+    else if (!message.value && !form.elements.organization.value) service.selectedIndex = 0;
+    updateTopic();
+    dialog.showModal();
   });
 });
 
 function inquiry() {
-  return ["Hello IPNS,", "", "I’d like to discuss my project with your team.", "", message.value.trim()].join("\r\n");
+  const organization = form.elements.organization.value.trim();
+  const intro = organization ? "I’m writing on behalf of " + organization.replace(/\.$/, "") + "." : "";
+  const request = message.value.trim() || "Could we arrange a time to talk about our network?";
+  return ["Hello IPNS,", intro, request].filter(Boolean).join("\r\n\r\n");
 }
 
 function resetFeedback() {
   manual.hidden = true;
+  manual.querySelector("textarea").value = "";
   status.textContent = "";
 }
 
@@ -54,7 +81,7 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   const subject = encodeURIComponent("IPNS — " + service.value);
   location.href = email.href + "?subject=" + subject + "&body=" + encodeURIComponent(inquiry());
-  status.textContent = "Send the draft in your email app. If it didn’t open, copy the inquiry and email " + email.textContent.trim() + ".";
+  status.textContent = "If your email app didn’t open, use Copy inquiry to paste the message into webmail.";
 });
 
 document.querySelector("#copy").addEventListener("click", async () => {

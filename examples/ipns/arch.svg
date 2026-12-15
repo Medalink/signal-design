@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 44" fill="none">
   <defs>
-    <linearGradient id="fiber" x1="0" y1="1" x2=".8" y2=".1">
-      <stop stop-color="#3687ff"/>
-      <stop offset="1" stop-color="#7deaff"/>
+    <linearGradient id="steel" x2=".65" y2="1">
+      <stop stop-color="#659dff"/>
+      <stop offset=".55" stop-color="#255ef0"/>
+      <stop offset="1" stop-color="#1541c5"/>
     </linearGradient>
   </defs>
-  <path d="M3 41C10 14 18 3 28 3S46 14 53 41M12 41C17 22 23 13 29 13S42 22 47 41M21 41C24 30 28 24 32 24S39 30 42 41" stroke="url(#fiber)" stroke-width="4.3" />
+  <path fill="url(#steel)" fill-rule="evenodd" d="M0 42 16 10Q20 2 28 2H40Q33 2 29 10L13 42ZM18 42 31 16Q35 8 42 8H54Q48 8 44 16L31 42Z"/>
+  <path fill="#15379c" d="m36 42 9-18 10 18z"/>
 </svg>
