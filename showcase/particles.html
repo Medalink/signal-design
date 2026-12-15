@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-theme="ink" data-page="particles">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Particle playground · Signal</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./particles.js"></script>
+</head>
+<body>
+<a class="sd-skip" href="#main">Skip to content</a>
+
+<main class="particle-page" id="main" tabindex="-1">
+  <header class="particle-heading">
+    <h1 class="sd-display">Particle playground</h1>
+    <a href="./lib-particles.html" class="sd-btn sd-btn-ghost">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" stroke="currentColor" stroke-width="1.5" fill="none"><path d="m6 5-5 5 5 5m8-10 5 5-5 5m-2-13-4 16"/></svg>
+      Component docs
+    </a>
+  </header>
+
+  <div class="particle-workspace">
+    <section class="particle-stage" aria-label="Live preview">
+      <div class="particle-stage-bar">
+        <div class="sd-seg" id="particle-target" data-sd-seg role="group" aria-label="Preview shape">
+          <button type="button" value="line" aria-pressed="true">Line</button>
+          <button type="button" value="arc" aria-pressed="false">Arc</button>
+          <button type="button" value="text" aria-pressed="false">Text</button>
+          <button type="button" value="shape" aria-pressed="false">Shape</button>
+        </div>
+        <label class="sd-check" id="particle-compare">
+          <input id="particle-average-toggle" type="checkbox" checked>
+          <span class="sd-check-text">Moving average</span>
+        </label>
+        <span class="sd-fps" data-sd-fps><b>–</b> FPS</span>
+        <span id="particle-paused" role="status" hidden>Paused</span>
+        <span class="particle-quiet">System settings hide particles</span>
+      </div>
+      <div class="particle-art">
+        <div data-preview="line" aria-hidden="true">
+          <div id="particle-average" data-sd-particles data-sd-particles-path="svg" data-sd-particles-motion="assemble">
+            <svg viewBox="0 0 800 320" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.5"><polyline/></svg>
+          </div>
+          <div id="particle-line" data-sd-particles data-sd-particles-path="svg">
+            <svg viewBox="0 0 800 320" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="0,245 80,220 150,240 325,160 515,196 800,70"/>
+            </svg>
+          </div>
+          <div class="particle-times">
+            <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+          </div>
+        </div>
+        <span class="sd-arcs" aria-hidden="true" id="particle-arc" data-preview="arc" data-sd-arcs data-sd-particles data-state="wait" data-cuts="2" hidden></span>
+        <div id="particle-letters" aria-hidden="true" data-preview="text" data-sd-particles data-sd-particles-path="text" hidden><span>Signal</span></div>
+        <div id="particle-symbol" data-preview="shape" aria-hidden="true" data-sd-particles data-sd-particles-path="svg" hidden>
+          <svg viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="2"><path/></svg>
+        </div>
+        <div data-preview="mark" aria-hidden="true" hidden>
+          <span id="particle-mark" data-sd-particles data-sd-particles-path="silhouette"></span>
+        </div>
+        <div id="particle-image" data-preview="image" hidden>
+          <img id="particle-cutout" alt="" data-sd-particles data-sd-particles-path="silhouette">
+        </div>
+      </div>
+      <div class="particle-tools">
+        <label id="particle-type" class="sd-field" hidden>
+          <span class="sd-field-label">Text</span>
+          <input id="particle-word" maxlength="64" value="Signal" autocomplete="off" spellcheck="false" dir="auto">
+        </label>
+        <div id="particle-import" hidden>
+          <label class="sd-btn particle-upload">Choose image<input class="sd-sr-only" id="particle-file-picker" type="file" accept="image/png,image/webp"></label>
+          <span role="status" id="particle-image-status">Use a transparent PNG or WebP</span>
+        </div>
+        <div class="sd-actions">
+          <button type="button" id="particle-shape" class="sd-btn" data-sd-particles="hover">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M1 10h4l3-7 4 14 3-7h4"/></svg><span id="particle-next-label">New data</span>
+          </button>
+          <button type="button" id="particle-burst" class="sd-btn" data-sd-particles="hover">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 1v5m0 8v5M1 10h5m8 0h5M4 4l3 3m6 6 3 3M4 16l3-3m6-6 3-3"/></svg>Burst
+          </button>
+          <button type="button" id="particle-pause" class="sd-btn" data-sd-particles="hover" aria-pressed="false" aria-label="Pause animation">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7 3v14m6-14v14" stroke-width="3"/></svg><span>Pause</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="particle-settings" aria-label="Particle settings">
+      <div class="particle-controls"></div>
+      <div class="sd-actions">
+        <button type="button" class="sd-btn sd-btn-ghost" id="particle-current">Reset</button>
+        <button type="button" class="sd-btn" id="particle-copy">Copy options</button>
+      </div>
+    </section>
+  </div>
+
+  <section id="particles-loading" aria-labelledby="particle-loading-title">
+    <h2 id="particle-loading-title" class="sd-title">Loading states</h2>
+    <div class="particle-loading-row">
+      <div class="particle-jobs" aria-label="Loading states" role="group">
+        <div><span class="sd-arcs" data-sd-arcs data-state="wait" data-sd-particles data-tone="pending" aria-hidden="true"></span>Waiting</div>
+        <div><span class="sd-arcs" data-sd-arcs data-state="think" data-sd-particles data-sd-particles-motion="wave" data-tone="accent" aria-hidden="true"></span>Thinking</div>
+        <div><span class="sd-arcs" data-sd-arcs data-state="work" data-sd-particles data-sd-particles-motion="scatter" data-tone="accent" aria-hidden="true"></span>Working</div>
+        <div><span class="sd-arcs" data-sd-arcs data-state="done" data-sd-particles data-tone="success" aria-hidden="true"></span>Done</div>
+      </div>
+      <form class="particle-transfer">
+        <label class="sd-field">
+          <span class="sd-field-label">File name</span>
+          <input id="particle-file" type="text" value="Report.csv" required data-sd-particles="hover" data-sd-particles-path="bottom">
+        </label>
+        <div class="sd-progress-label">
+          <span id="particle-status" role="status">Ready to export</span>
+          <span id="particle-percent">0%</span>
+        </div>
+        <div class="sd-progress" id="particle-progress" data-tone="accent" role="progressbar" aria-label="Report export" aria-valuenow="0" data-sd-particles="busy" data-sd-particles-path="line"></div>
+        <div class="sd-actions">
+          <button class="sd-btn sd-btn-primary" id="particle-export" data-sd-particles="hover" type="submit">Simulate export</button>
+          <button class="sd-btn sd-btn-ghost" id="particle-stop" type="button" disabled>Cancel</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <details class="particle-usage">
+    <summary>Use these settings</summary>
+    <div class="sd-code">
+      <div class="sd-code-head"><span id="particle-example-label">Line</span><button type="button" class="sd-btn sd-btn-sm" data-sd-copy="#particle-example">Copy HTML</button></div>
+      <pre id="particle-example" tabindex="0" aria-labelledby="particle-example-label"></pre>
+    </div>
+    <div class="sd-code">
+      <div class="sd-code-head">Particle options</div>
+      <pre id="particle-options" tabindex="0" aria-label="Particle options"></pre>
+    </div>
+    <div class="sd-code">
+      <div class="sd-code-head">Hover on a button<button type="button" class="sd-btn sd-btn-sm" data-sd-copy="#particle-snippet">Copy HTML</button></div>
+      <pre id="particle-snippet" tabindex="0" aria-label="Button HTML"></pre>
+    </div>
+  </details>
+</main>
+</body>
+</html>

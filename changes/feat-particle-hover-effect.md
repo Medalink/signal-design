@@ -1,0 +1,4 @@
+### Added
+- Particle lines follow an element's edge, underline, progress, SVG, text, silhouette or arc rings. Use `data-sd-particles="hover"` for hover, keyboard focus and touch, or `busy` for loading. The particles scatter around the pointer and gather into the new shape as the data changes.
+- The Particle playground under Examples starts with Trail and steady light. Adjust glow, halo, aura and sparks. Switch to Assemble to let particles come to rest, or try Wave and Scatter. Change the chart data, upload a transparent image locally, simulate an export and copy the settings or HTML.
+- Arc rings accept `data-sd-particles` in HTML and `particles` in React. The Arc rings playground has a Particles switch. React's `useParticles(ref, options)` adds the same effect to a button or any other element.

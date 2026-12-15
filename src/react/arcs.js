@@ -6,15 +6,17 @@
  */
 import { createElement as h, useEffect, useRef } from "react";
 import { ARC_STATES, mountArcs } from "../js/arcs.js";
+import { useParticles } from "./particles.js";
 import { getLabel } from "../js/labels.js";
 import { cx } from "./util.js";
 
-export function Arcs({ state = "wait", lines, cuts, value, active, paused, line, colors, sweep, sweepMode, tone, size = "md", label, className, style, ...props }) {
+export function Arcs({ state = "wait", lines, cuts, value, active, paused, line, colors, sweep, sweepMode, particles, tone, size = "md", label, className, style, ...props }) {
   const ref = useRef(null);
   useEffect(() => {
     const mount = mountArcs(ref.current);
     return () => mount.destroy();
   }, []);
+  useParticles(ref, particles ?? false);
   const known = ARC_STATES.includes(state) ? state : "wait";
   const measured = known === "progress" && value != null;
   const painted = colors?.length || sweep?.length;

@@ -5,7 +5,7 @@
  */
 import type { IconName } from "../js/icons.js";
 import type { ArtCue, ArtEditorOptions, ArtHandle, ArtId, ArtName, ArtOptions } from "../js/art/index.js";
-import type { ArcLine, ArcState, ArcSweep, DecorOptions, PlaceAnchor, PredictDetail } from "../js/index.js";
+import type { ArcLine, ArcState, ArcSweep, DecorOptions, ParticleOptions, PlaceAnchor, PredictDetail } from "../js/index.js";
 import type { ComponentProps, ElementType, HTMLAttributes, MouseEvent, MouseEventHandler, ReactElement, ReactNode, Ref, SyntheticEvent } from "react";
 
 export type Tone = "accent" | "success" | "danger" | "warning" | "pending" | "extra" | "neutral";
@@ -115,6 +115,7 @@ export interface ArcsProps extends Omit<ComponentProps<"span">, "children"> {
   sweep?: readonly string[] | undefined;
   /** How the `sweep` moves. Default `pinned`. */
   sweepMode?: ArcSweep | undefined;
+  particles?: boolean | Omit<ParticleOptions, "path" | "mask"> | undefined;
   tone?: Tone | undefined;
   /** `sm` sits beside text (1.25em), `lg` is 160px. Default 48px. */
   size?: "sm" | "md" | "lg" | undefined;
@@ -123,6 +124,8 @@ export interface ArcsProps extends Omit<ComponentProps<"span">, "children"> {
 }
 /** Arc rings. `role="status"`, or a `progressbar` for `progress` with a `value`. */
 export function Arcs(props: ArcsProps): ReactElement;
+
+export function useParticles(ref: { readonly current: HTMLElement | SVGElement | null }, options?: boolean | ParticleOptions): void;
 
 /* ---- Row decorator ------------------------------------------------------ */
 

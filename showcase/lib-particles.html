@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <div class="demo-block" id="particles-playground">
+    <h2 class="sd-label">Arc and waveform</h2>
+    <a class="sd-btn sd-btn-sm" href="./particles.html">Open particle playground <span aria-hidden="true">↗</span></a>
+    <div class="particle-studio">
+      <div class="particle-stage">
+        <span class="sd-fps" data-sd-fps><b>–</b> FPS</span>
+        <span class="particle-quiet">System settings hide particles</span>
+        <div class="particle-instrument" aria-hidden="true">
+          <div data-sd-particles data-sd-particles-path="svg">
+            <svg viewBox="0 0 320 180" fill="none" stroke="currentColor" preserveAspectRatio="none"><path d="M0 90 H30 C58 90 62 68 80 68 S102 121 127 121 S150 32 179 32 S207 140 234 140 S262 90 290 90 H320"/></svg>
+          </div>
+          <span class="sd-arcs" data-sd-arcs data-sd-particles data-state="wait" data-cuts="2"></span>
+          <div data-sd-particles data-sd-particles-path="svg">
+            <svg viewBox="0 0 320 180" fill="none" stroke="currentColor" preserveAspectRatio="none"><path d="M0 90 H32 C60 90 60 49 82 49 S110 154 135 154 S163 28 190 28 S212 115 239 115 S258 90 290 90 H320"/></svg>
+          </div>
+        </div>
+        <div class="sd-actions">
+          <button type="button" id="particle-shape" class="sd-btn" data-sd-particles="hover">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M1 10h4l3-7 4 14 3-7h4"/></svg>Reshape
+          </button>
+          <button type="button" id="particle-burst" class="sd-btn" data-sd-particles="hover">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 1v5m0 8v5M1 10h5m8 0h5M4 4l3 3m6 6 3 3M4 16l3-3m6-6 3-3"/></svg>Burst
+          </button>
+          <button type="button" id="particle-pause" class="sd-btn" data-sd-particles="hover" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7 3v14m6-14v14" stroke-width="3"/></svg>Pause
+          </button>
+        </div>
+      </div>
+      <div class="particle-controls"></div>
+      <div class="sd-code">
+        <div class="sd-code-head">
+          <span>Options</span>
+          <div class="sd-actions">
+            <button class="sd-btn sd-btn-ghost sd-btn-sm" type="button" id="particle-current">Reset</button>
+            <button class="sd-btn sd-btn-sm" type="button" id="particle-copy">Copy options</button>
+          </div>
+        </div>
+        <pre id="particle-options" tabindex="0" aria-label="Particle options"></pre>
+      </div>
+    </div>
+    <script type="text/plain" data-demo-js></script>
+  </div>
+
+  <div class="demo-block" id="particles-hover">
+    <h2 class="sd-label">Hover and focus</h2>
+    <div class="sd-actions particle-hover">
+      <button class="sd-btn sd-btn-lg" type="button" data-sd-particles="hover">Trail</button>
+      <button class="sd-btn sd-btn-lg" type="button" data-sd-particles="hover" data-sd-particles-motion="assemble">Assemble</button>
+      <button class="sd-btn sd-btn-lg" type="button" data-sd-particles="hover" data-sd-particles-motion="wave">Wave</button>
+      <button class="sd-btn sd-btn-lg" type="button" data-sd-particles="hover" data-sd-particles-motion="scatter">Scatter</button>
+      <a href="./lib-arcs.html" data-sd-particles="hover" data-sd-particles-path="bottom">Arc rings</a>
+    </div>
+    <script type="text/plain" data-demo-js>
+import { init, mountParticles } from "signal-design/js";
+init();
+for (const button of document.querySelectorAll(".particle-hover button")) {
+  button.addEventListener("click", () => mountParticles(button).burst());
+}
+    </script>
+    <script type="text/plain" data-demo-react>
+import { useRef } from "react";
+import { Button, useParticles } from "signal-design/react";
+
+export function SaveButton({ busy, onSave }) {
+  const ref = useRef(null);
+  useParticles(ref, { trigger: "hover" });
+  return <Button ref={ref} busy={busy} onClick={() => !busy && onSave()}>Save</Button>;
+}
+    </script>
+  </div>
+
+  <div class="demo-block" id="particles-loading">
+    <h2 class="sd-label">Loading states</h2>
+    <div class="particle-jobs">
+      <div><span class="sd-arcs" data-sd-arcs data-state="wait" data-sd-particles data-tone="pending" aria-hidden="true"></span>Waiting</div>
+      <div><span class="sd-arcs" data-sd-arcs data-state="think" data-sd-particles data-sd-particles-motion="wave" data-tone="accent" aria-hidden="true"></span>Thinking</div>
+      <div><span class="sd-arcs" data-sd-arcs data-state="work" data-sd-particles data-sd-particles-motion="scatter" data-tone="accent" aria-hidden="true"></span>Working</div>
+      <div><span class="sd-arcs" data-sd-arcs data-state="done" data-sd-particles data-tone="success" aria-hidden="true"></span>Done</div>
+    </div>
+    <form class="particle-transfer">
+      <label class="sd-field">
+        <span class="sd-field-label">File name</span>
+        <input id="particle-file" type="text" value="Report.csv" required data-sd-particles="hover" data-sd-particles-path="bottom">
+      </label>
+      <div class="sd-progress-label">
+        <span id="particle-status" role="status">Ready to export</span>
+        <span id="particle-percent">0%</span>
+      </div>
+      <div class="sd-progress" id="particle-progress" data-tone="accent" role="progressbar" aria-label="Report export" aria-valuenow="0" data-sd-particles="busy" data-sd-particles-path="line"></div>
+      <div class="sd-actions">
+        <button class="sd-btn sd-btn-primary" id="particle-export" data-sd-particles="hover" type="submit">Simulate export</button>
+        <button class="sd-btn sd-btn-ghost" id="particle-stop" type="button" disabled>Cancel</button>
+      </div>
+    </form>
+    <script type="text/plain" data-demo-js></script>
+    <script type="text/plain" data-demo-react>
+import { Arcs } from "signal-design/react";
+
+export function Loading() {
+  return <Arcs state="work" particles label="Exporting report" />;
+}
+    </script>
+  </div>
+</body>
+</html>

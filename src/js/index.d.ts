@@ -654,6 +654,40 @@ export function mountArcs(host: HTMLElement): ArcsMount;
 /** Mounts every `[data-sd-arcs]` under `root`, then the ones added later. `init()` calls it. */
 export function initArcs(root?: ParentNode): void;
 
+export interface ParticleOptions {
+  trigger?: "always" | "hover" | "busy";
+  motion?: "assemble" | "trail" | "wave" | "scatter";
+  path?: "edge" | "bottom" | "line" | "svg" | "text" | "silhouette";
+  render?: "replace" | "overlay";
+  mask?: (context: CanvasRenderingContext2D, width: number, height: number) => void;
+  radius?: number;
+  attraction?: number;
+  repulsion?: number;
+  trail?: number;
+  lifetime?: number;
+  reassembly?: number;
+  glow?: number;
+  halo?: number;
+  aura?: number;
+  pulse?: number;
+  sparks?: number;
+  color?: string;
+  density?: number;
+  speed?: number;
+  size?: number;
+  spread?: number;
+  opacity?: number;
+  seed?: number;
+  paused?: boolean;
+}
+export interface ParticleMount {
+  update(options: ParticleOptions): void;
+  burst(): void;
+  destroy(): void;
+}
+export function mountParticles(host: HTMLElement | SVGElement, options?: ParticleOptions): ParticleMount;
+export function initParticles(root?: ParentNode): void;
+
 /* Row decorators */
 export type DecorKind = "embers" | "march" | "snow" | "rain" | "circuit" | "confetti" | "mesh" | "leaves" | "sparkles" | "dapple" | "voice";
 /** Every kind, in the order the library lists them. */

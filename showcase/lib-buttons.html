@@ -62,7 +62,7 @@
       <h2 class="sd-label">Pressed, busy and disabled</h2>
       <div class="sd-actions">
         <button type="button" class="sd-btn" id="pin" aria-pressed="true">Pin</button>
-        <button type="button" class="sd-btn" id="sync">Sync</button>
+        <button type="button" class="sd-btn" id="sync" data-sd-particles="hover">Sync</button>
         <button type="button" class="sd-btn" aria-busy="true" aria-disabled="true">Exporting</button>
         <button type="button" class="sd-btn" disabled>Archive</button>
       </div>
@@ -81,12 +81,14 @@
       });
       </script>
       <script type="text/plain" data-demo-react>
-      import { Button } from "signal-design/react";
-      import { useEffect, useState } from "react";
+      import { Button, useParticles } from "signal-design/react";
+      import { useEffect, useRef, useState } from "react";
 
       export default function ProjectActions() {
         const [pinned, setPinned] = useState(true);
         const [syncing, setSyncing] = useState(false);
+        const sync = useRef(null);
+        useParticles(sync, { trigger: "hover" });
 
         useEffect(() => {
           if (!syncing) return;
@@ -97,8 +99,8 @@
         return (
           <div className="sd-actions">
             <Button aria-pressed={pinned} onClick={() => setPinned(!pinned)}>Pin</Button>
-            <Button busy={syncing} aria-disabled={syncing}
-              onClick={() => setSyncing(true)}>Sync</Button>
+            <Button ref={sync} busy={syncing} aria-disabled={syncing}
+              onClick={() => !syncing && setSyncing(true)}>Sync</Button>
             <Button busy aria-disabled="true">Exporting</Button>
             <Button disabled>Archive</Button>
           </div>

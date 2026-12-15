@@ -55,6 +55,7 @@ import {
   Tooltip,
   VoiceNote,
   buttonClass,
+  useParticles,
   useToast,
 } from "../src/react/index.js";
 
@@ -70,13 +71,18 @@ const Gear = () => (
 
 function Buttons() {
   const [busy, setBusy] = useState(false);
+  const saveButton = useRef(null);
+  useParticles(saveButton, { trigger: "hover" });
   return (
     <Demo
       id="react-buttons"
       title="Buttons"
-      code={`<Button variant="primary">Approve</Button>
+      code={`const saveButton = useRef(null);
+useParticles(saveButton, { trigger: "hover" });
+
+<Button variant="primary">Approve</Button>
 <Button tone="danger">Reject</Button>
-<Button size="sm" busy={busy} onClick={save}>Save</Button>
+<Button ref={saveButton} size="sm" busy={busy} onClick={save}>Save</Button>
 <IconButton label="Settings"><Gear /></IconButton>
 <a className={buttonClass({ variant: "ghost" })} href="/docs">Docs</a>`}
     >
@@ -92,9 +98,11 @@ function Buttons() {
         <Button size="sm">Small</Button>
         <Button size="lg">Large</Button>
         <Button
+          ref={saveButton}
           size="sm"
           busy={busy}
           onClick={() => {
+            if (busy) return;
             setBusy(true);
             setTimeout(() => setBusy(false), 1200);
           }}
@@ -176,6 +184,7 @@ function Status() {
 <Avatar name="Ada Lovelace" status="online" />
 <AvatarStack><Avatar name="Ada Lovelace" /><Avatar name="Grace Hopper" /></AvatarStack>
 <Arcs state="parallel" active={2} />
+<Arcs state="wait" tone="accent" particles />
 <Arcs state="think" line="squares" sweep={["var(--sd-accent)", "var(--sd-extra)", "var(--sd-danger)"]} sweepMode="ride" />`}
     >
       <div className="sd-cluster">
@@ -199,6 +208,7 @@ function Status() {
         <Avatar name="Sam Kim" size="lg" tone="warning" status="away" />
         <Avatar name="Tess Park" size="xl" tone="accent" status="busy" />
         <Arcs state="parallel" active={2} />
+        <Arcs state="wait" tone="accent" particles />
         <Arcs state="progress" value={64} size="sm" />
         <Arcs state="think" line="squares" sweep={["var(--sd-accent)", "var(--sd-extra)", "var(--sd-danger)"]} sweepMode="ride" />
         <AvatarStack aria-label="Four collaborators">

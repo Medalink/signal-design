@@ -25,6 +25,7 @@ export default {
     { name: "data-line", type: "attribute", def: "flat", desc: "<code>flat</code>, <code>bold</code>, <code>hairline</code>, <code>squares</code>, <code>cells</code>, <code>ticks</code> or <code>taper</code>. An unknown or missing value is <code>flat</code>. Each style sets its own stroke and ring pitch, so the ring count that fits differs: <code>hairline</code> fits 6 rings from 96px." },
     { name: "data-sweep", type: "attribute", def: "pinned", desc: "How <code>--sd-arcs-sweep</code> moves. <code>pinned</code>: the gradient stays put and the arcs travel through it. <code>spin</code>: the gradient turns at the pace of the outer ring. <code>ride</code>: each ring's gradient turns with that ring's arcs, so every arc keeps its colors." },
     { name: "data-paused", type: "attribute", desc: "The clock coasts to a stop on the current frame. Removing it eases back up." },
+    { name: "data-sd-particles", type: "attribute", desc: "Add Trail to the moving arcs, following each ring’s color and visible segments. Use <code>data-sd-particles-motion</code> to choose <code>wave</code> or <code>scatter</code>. The effect stops when the state reaches <code>done</code>." },
     { name: "data-tone", type: "attribute", desc: "Any tone. It colors the arcs through <code>--tone</code>." },
     { name: "mountArcs(host)", type: "function", desc: "Mounts one host without <code>init()</code> and returns <code>{ destroy() }</code>. Mounting twice returns the same handle." },
     { name: "initArcs(root)", type: "function", desc: "Mounts every <code>[data-sd-arcs]</code> under <code>root</code>, and the ones added later. A mount whose host leaves the document is destroyed. <code>init()</code> calls it." },
@@ -62,6 +63,7 @@ export default {
     "The host's width and height never change when the engine mounts, so a loader beside text causes no layout shift.",
   ],
   related: [
+    "particles",
     "feedback",
     "level",
     "messages",

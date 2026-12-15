@@ -1,0 +1,56 @@
+export default {
+  usage: `&lt;button class="sd-btn" data-sd-particles="hover"&gt;Sync&lt;/button&gt;
+&lt;span class="sd-display" style="display: inline-block" data-sd-particles data-sd-particles-path="text"&gt;Signal&lt;/span&gt;
+&lt;img src="mark.png" alt="" data-sd-particles="hover" data-sd-particles-path="silhouette"&gt;
+&lt;span class="sd-arcs" data-sd-arcs data-sd-particles
+  data-state="work" role="status" aria-label="Syncing"&gt;&lt;/span&gt;`,
+  when: [
+    "Light a control's edge on hover and keyboard focus.",
+    "Show work in progress on the part that started it. Put the status in words beside the animation.",
+    "Build an SVG or a word out of particles. Change the path or text and the particles gather into the new shape.",
+    "Try the <a href=\"./particles.html\">Particle playground</a> to adjust the steady light, scatter a line and copy the HTML.",
+  ],
+  api: [
+    { name: "data-sd-particles", type: "attribute", def: "always", desc: "An empty value shows the particles at once. Set <code>hover</code> for pointer, keyboard focus, touch and busy, or <code>busy</code> for <code>aria-busy=\"true\"</code> alone." },
+    { name: "data-sd-particles-motion", type: "attribute", def: "trail", desc: "Trail leaves a fading tail. On SVG, text and silhouettes, particles gather on arrival and scatter when the artwork changes. Assemble settles into a still line between changes. Wave lifts particles in a moving band. Scatter spreads them along the full path." },
+    { name: "data-sd-particles-path", type: "attribute", def: "edge", desc: "Choose <code>edge</code>, <code>bottom</code>, <code>line</code> through the center, <code>svg</code> for the shapes in an SVG, <code>text</code> for letters or <code>silhouette</code> for an outline. A line on a progress bar follows its ARIA value. Arc rings and SVG elements provide their own paths." },
+    { name: "data-sd-particles-render", type: "attribute", def: "replace", desc: "Build the artwork from particles while active. Use <code>overlay</code> to keep the original visible too. The edge, bottom and line paths always leave the host visible." },
+    { name: "data-sd-particles-speed", type: "attribute", def: "1", desc: "Particle speed from −4 to 4. Negative values reverse the motion. Zero holds the clock." },
+    { name: "data-sd-particles-density", type: "attribute", def: "1.6", desc: "Density from 0.1 to 4, up to 8,192 particles per element shared across all its rings." },
+    { name: "data-sd-particles-spread", type: "attribute", def: "18", desc: "Distance from the path in CSS pixels, 0 to 80. Hover and bursts push particles farther." },
+    { name: "data-sd-particles-size", type: "attribute", def: "1.7", desc: "Particle size in CSS pixels, 0.5 to 5." },
+    { name: "data-sd-particles-opacity", type: "attribute", def: "1", desc: "Opacity from 0 to 1." },
+    { name: "data-sd-particles-seed", type: "attribute", def: "1", desc: "A repeatable starting pattern from 0 to 65,535." },
+    { name: "data-sd-particles-glow", type: "attribute", def: "1.4", desc: "Light intensity from 0 to 3. Zero turns off the glow." },
+    { name: "data-sd-particles-halo", type: "attribute", def: "14", desc: "Light radius from 0 to 64 CSS pixels. Edges and underlines limit it to 14 to keep labels legible." },
+    { name: "data-sd-particles-aura", type: "attribute", def: "1", desc: "Strength of the wide, soft light beyond the halo, from 0 to 2. It fades out before the edge of the canvas, so give the host <code>--sd-particles-bleed</code> to let it spread." },
+    { name: "data-sd-particles-pulse", type: "attribute", def: "0.25", desc: "How much brighter the leading particles, pointer and bursts become, from 0 to 3." },
+    { name: "data-sd-particles-sparks", type: "attribute", def: "0.25", desc: "Amount of loose sparks, from 0 to 3." },
+    { name: "data-sd-particles-radius", type: "attribute", def: "86", desc: "Pointer reach from 0 to 240 CSS pixels. Zero turns off the local force." },
+    { name: "data-sd-particles-repulsion", type: "attribute", def: "1.2", desc: "How strongly the pointer pushes nearby particles away, from 0 to 4." },
+    { name: "data-sd-particles-attraction", type: "attribute", def: "0.65", desc: "How strongly the pointer pulls particles in from farther away, from 0 to 4." },
+    { name: "data-sd-particles-trail", type: "attribute", def: "0.48", desc: "Fraction of the path behind the moving head, from 0 to 1." },
+    { name: "data-sd-particles-lifetime", type: "attribute", def: "1500", desc: "One particle life at normal speed, from 100 to 6,000 milliseconds." },
+    { name: "data-sd-particles-reassembly", type: "attribute", def: "700", desc: "Time for particles to return after the pointer leaves, from 80 to 3,000 milliseconds. A full breakup and return on an always-visible artwork takes twice this long." },
+    { name: "data-sd-particles-paused", type: "attribute", desc: "Hold the current particles. Use <code>data-paused</code> on arc rings to hold the rings too." },
+    { name: "--sd-particles-color", type: "token", desc: "A Signal role or a person's color. Defaults to the part's tone, then accent. Arc rings follow their own palette or sweep." },
+    { name: "--sd-particles-bleed", type: "token", def: "0px", desc: "Space to draw outside a control. Allow that much room around the part and keep overflow visible." },
+    { name: "initParticles()", type: "function", desc: "Wires current and future elements. <code>init()</code> calls it after <code>initArcs()</code>." },
+    { name: "mountParticles(host, options)", type: "function", desc: "Paste the copied options as the second argument. Drop the <code>data-sd-particles-</code> prefix for each option. Set <code>trigger</code> to <code>always</code>, <code>hover</code> or <code>busy</code> and <code>color</code> to a CSS color." },
+    { name: "mask(ctx, width, height)", type: "function", desc: "Supply a drawing callback in the options for a custom silhouette. Paint the shape in CSS pixels, for example <code>mask(ctx, w, h) { ctx.fillRect(0, 0, w, h) }</code>. Transparent regions become cutouts." },
+    { name: "update(options), burst(), destroy()", type: "function", desc: "Change individual options, scatter particles once, or remove the layer and its listeners." },
+    { name: "useParticles(ref, options)", type: "React", desc: "Pass a ref to an element or Button. Use the same options as <code>mountParticles</code>, or pass <code>false</code> to remove the effect. The hook handles cleanup." },
+  ],
+  a11y: [
+    "Particles ignore clicks and stay out of the accessibility tree. Keep the native focus ring and provide a text status. Guard busy actions against a second submission.",
+    "Reduced motion and forced colors hide the particles. A completed arc settles into closed rings.",
+  ],
+  notes: [
+    "For a manually mounted arc, call <code>mountArcs(host)</code> first. In React, use <code>&lt;Arcs particles /&gt;</code> or <code>&lt;Arcs particles={{ motion: 'wave' }} /&gt;</code>.",
+    "For inputs and images the layer sits beside the control. Put it on a wrapper if the layout depends on the exact child order.",
+    "Silhouette reads transparency from images, canvases and video frames. Use a transparent image from the same origin or one with permission to read pixels. An opaque image produces a rectangle. Unreadable sources keep their original artwork.",
+    "Silhouette also reads a CSS polygon, path, circle or ellipse. For a different outline, supply a mask callback.",
+    "Frame rate follows the browser and display. The counter samples animation callbacks on this page.",
+  ],
+  related: ["arcs", "buttons", "feedback", "glow", "decor"],
+};

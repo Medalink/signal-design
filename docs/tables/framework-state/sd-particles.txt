@@ -1,0 +1,3 @@
+order: 135.5
+
+| Particle lines | `aria-busy`, `data-tone`, `--sd-particles-color` and `--sd-particles-bleed` | `data-sd-particles` | Call `mountParticles(host, options)` after mounting the host, `update(options)` for changes and `destroy()` on teardown. In React, use `useParticles(ref, options)` or `<Arcs particles />`. The Particle playground under Examples has controls for light, motion and pointer response. |

@@ -354,6 +354,7 @@ const MOTION_LIST = ARC_STATES.map((name) => MOTIONS[name]);
 
 const mounts = new Map();
 const fromDocument = new Set();
+export const arcSurfaces = new WeakMap();
 
 function milliseconds(style, name, fallback) {
   const raw = style.getPropertyValue(name).trim();
@@ -407,6 +408,7 @@ export function mountArcs(host) {
   let last = 0;
   let colorUntil = 0;
   let destroyed = false;
+  let particles;
   const geometry = { s: 0, dpr: 1, stroke: 1, pitch: 3, reach: 0.5, outer: 0 };
   const shape = { tail: 0, length: 0, dir: 1, closed: false, rot: 0 };
   const paint = { colors: "", sweep: "", size: 0, dpr: 1, host: "", nth: [], stops: null, gradient: null, turning: null, matrix: null };
@@ -420,10 +422,11 @@ export function mountArcs(host) {
     LINES[want.line].size(s, dpr, geometry);
     const { pitch } = geometry;
     const outer = s / 2 - geometry.reach;
-    geometry.outer = outer;
     let count = 0;
     while (count < MAX_LINES && outer - count * pitch >= s * FLOOR) count++;
     fit = Math.max(1, count);
+    const room = outer - Math.max(0, rings.x - 1) * pitch - s * FLOOR;
+    geometry.outer = particles ? outer - Math.min(s * 0.09, Math.max(0, room)) : outer;
   }
 
   function mixed(a, b, t) {
@@ -700,6 +703,17 @@ export function mountArcs(host) {
     const litFrom = clamp01(p.litFrom);
     const litTo = clamp01(p.litTo);
     const flat = p.tail < 1e-3;
+    if (particles?.level && close < 1 && litTo > litFrom) {
+      const start = (j * seg) / 2 + p.turn + (dir * gap) / 2;
+      const useColor = !paint.gradient && !paint.nth.length;
+      if (useColor) ctx.fillStyle = mixProbe.color;
+      particles.ring(ctx, c, r, start, dir * length, cuts, j, p, alpha * (1 - close), shape.rot);
+      if (useColor) ctx.fillStyle = paint.host;
+      if (particles.options.render !== "overlay" && particles.options.opacity) {
+        alpha *= 1 - particles.level * (1 - close);
+        if (alpha < 0.004) return;
+      }
+    }
     shape.dir = dir;
     if (flat && close >= 0.985 && p.span >= 0.999) {
       shape.closed = true;
@@ -791,8 +805,9 @@ export function mountArcs(host) {
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
     last = now;
     advance(dt);
+    particles?.step(dt, want.paused, ARC_STATES[want.state] === "done", Math.ceil(rings.x) * (shownCuts + fadingCuts));
     draw();
-    if (settled(now)) last = 0;
+    if (settled(now) && !particles?.running) last = 0;
     else schedule();
   }
 
@@ -870,11 +885,21 @@ export function mountArcs(host) {
       reducedQuery.removeEventListener("change", onReduced);
       schemeQuery.removeEventListener("change", onWake);
       dprQuery.removeEventListener("change", onDpr);
+      particles?.destroy();
+      arcSurfaces.delete(host);
       canvas.remove();
       mounts.delete(host);
       fromDocument.delete(host);
     },
   };
+  arcSurfaces.set(host, {
+    canvas,
+    wake,
+    attach(layer) {
+      particles = layer;
+      wake();
+    },
+  });
   mounts.set(host, handle);
   return handle;
 }

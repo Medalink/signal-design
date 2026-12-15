@@ -45,6 +45,7 @@ export default {
     { name: "data-tone", type: "attribute", def: "unset", desc: "success, danger, warning, pending, or accent, on plain and primary buttons." },
     { name: "aria-pressed", type: "ARIA", def: "unset", desc: "Marks a toggle as on or off without changing its name." },
     { name: "aria-busy", type: "ARIA", def: "false", desc: "Marks work in progress. Guard the action against repeated clicks while it runs." },
+    { name: "data-sd-particles", type: "attribute", desc: "Use <code>hover</code> to trace the edge on hover, keyboard focus, touch and while busy. Use <code>busy</code> to limit the effect to work in progress." },
     { name: "sd-kbd", type: "class", desc: "A key look for any element, inside a button or beside it." },
   ],
   keyboard: [
@@ -62,6 +63,7 @@ export default {
     "Busy marks stay inside the button, so the label and its neighbors stay in place.",
   ],
   related: [
+    "particles",
     "choices",
     "menus",
     "surfaces",

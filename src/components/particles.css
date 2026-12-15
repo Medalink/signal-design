@@ -1,0 +1,32 @@
+@layer components {
+  :where(:has(> canvas.sd-particles):not(dialog, [popover])) {
+    position: relative;
+  }
+  canvas.sd-particles {
+    --_bleed: var(--sd-particles-bleed, 0px);
+    position: absolute;
+    inset: calc(-1 * var(--_bleed));
+    display: block;
+    inline-size: calc(100% + 2 * var(--_bleed));
+    block-size: calc(100% + 2 * var(--_bleed));
+    max-width: none;
+    pointer-events: none;
+    color: var(--sd-particles-color, var(--glow, var(--tone, var(--sd-accent))));
+  }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    [data-sd-particles-source="art"] {
+      opacity: 0;
+    }
+    [data-sd-particles-source="text"] {
+      -webkit-text-fill-color: transparent;
+    }
+  }
+  .sd-arcs > canvas {
+    color: var(--sd-particles-color, inherit);
+  }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    canvas.sd-particles {
+      display: none;
+    }
+  }
+}

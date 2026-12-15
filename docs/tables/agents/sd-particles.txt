@@ -1,0 +1,4 @@
+order: 796
+row: Particle lines
+
+`data-sd-particles="hover"` traces a control on hover, keyboard focus, touch or `aria-busy="true"`. Use `busy` for loading alone, or leave the value empty to show it at once. Set `data-sd-particles-motion` to `trail` (default), `assemble`, `wave` or `scatter`. Trail and Assemble scatter and regroup when the artwork changes. Assemble then rests. Set `data-sd-particles-path` to `edge`, `bottom`, `line`, `svg`, `text` or `silhouette`. Arc rings use their own paths. Set `data-sd-particles-glow="0"` to turn off the steady light or `data-sd-particles-render="overlay"` to keep the artwork visible. Set `--sd-particles-color` and `--sd-particles-bleed`. `mountParticles(host, options)` returns `update(options)`, `burst()` and `destroy()`. React has `useParticles(ref, options)` and `<Arcs particles />`. Try the Particle playground under Examples

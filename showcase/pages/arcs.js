@@ -50,6 +50,7 @@ for (const [name, write] of Object.entries(sliders)) {
 }
 measured.addEventListener("change", sliders.value);
 byId("arcs-paused").addEventListener("change", (event) => attribute("data-paused", event.target.checked ? "" : null));
+byId("arcs-particles").addEventListener("change", (event) => play.toggleAttribute("data-sd-particles", event.target.checked));
 
 const host = byId("arcs-run-host");
 const text = byId("arcs-run-step");

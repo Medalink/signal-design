@@ -33,6 +33,7 @@ import { onConversationClick, onConversationInput, onConversationKeydown, onSugg
 import { initConfirm, onConfirmInput, onConfirmKeydown, onConfirmClose } from "./confirm.js";
 import { initGlobe, onGlobeClick } from "./globe.js";
 import { initArcs } from "./arcs.js";
+import { initParticles } from "./particles.js";
 import { initDecor } from "./decor.js";
 import { initDeck } from "./deck.js";
 import { onInputHintInput, onInputHintClick, onInputHintReset, initInputHints } from "./input-hint.js";
@@ -57,6 +58,7 @@ export { mountLinkGraph } from "./linkgraph.js";
 export { mountMachine, defineKind, machineKinds } from "./machine.js";
 export { mountGlobe, getGlobe } from "./globe.js";
 export { mountArcs, initArcs, ARC_STATES, ARC_LINES } from "./arcs.js";
+export { mountParticles, initParticles } from "./particles.js";
 export { mountDecor, initDecor, decorLevel, decorMeter, decorQuality, DECOR_KINDS, DECOR_COLORS, DECOR_TEXT, DECOR_VOICES, DECOR_FATES } from "./decor.js";
 export { initDeck, goToSlide } from "./deck.js";
 export { linkQuality, linkLoad, linkEase, linkTier, LINK_TIERS } from "./link.js";
@@ -106,6 +108,7 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   initRain();
   initGlobe();
   initArcs();
+  initParticles();
   initDecor();
   initDeck();
   initFps();
