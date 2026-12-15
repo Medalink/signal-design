@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.105 (2026-12-15)
+
+### Fixed
+- Open recording keeps the layer and recorded step shown on the Sparks dashboard. Use the scrubber to inspect earlier steps, including gaps.
+
 ## 1.5.104 (2026-12-15)
 
 ### Fixed
