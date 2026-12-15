@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.100 (2026-12-15)
+
+### Added
+- `sd-replay` shows the model’s layers and expert lattice while Live waits for output. Rotate the model or select a layer before the first token. Sources can offer **Run demo** when idle. The showcase plays a local sample on request.
+
 ## 1.5.99 (2026-12-15)
 
 ### Changed
