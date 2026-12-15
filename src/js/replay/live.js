@@ -1,4 +1,4 @@
-export function liveFeed({ el, shell, live, signal, begin, receive, wait, transport }) {
+export function liveFeed({ el, shell, live, signal, begin, receive, wait, transport, onStop }) {
   const switches = [el("live"), el("history-live")];
   const position = el("live-position");
   const demo = el("demo");
@@ -41,7 +41,7 @@ export function liveFeed({ el, shell, live, signal, begin, receive, wait, transp
     transport();
   }
 
-  function stop(message) {
+  function stop(message, leaving = false) {
     if (!connection) return;
     connection.abort();
     connection = buffered = lastId = undefined;
@@ -49,6 +49,7 @@ export function liveFeed({ el, shell, live, signal, begin, receive, wait, transp
     notice.textContent = "";
     wait(null);
     state(false);
+    if (!leaving) onStop?.();
     if (message) {
       el("status").textContent = message;
       el("status").hidden = false;
@@ -128,6 +129,6 @@ export function liveFeed({ el, shell, live, signal, begin, receive, wait, transp
   return {
     get active() { return !!connection; },
     get paused() { return paused; },
-    hold, stop,
+    hold, stop: () => stop(undefined, true),
   };
 }

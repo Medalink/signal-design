@@ -175,7 +175,7 @@ const examples = {
   groups: [
     group("HTML apps", [
       { file: "shell.html", title: "App shell", summary: "A container manager in the full app frame. Rows expand to details and actions, Remove asks for confirmation, and the status bar updates live." },
-      { file: "replay.html", title: "Replay", summary: "Replay a sample thread or date range. Follow a token through a model in 3D, inspect its experts and see how much context was reused." },
+      { file: "replay.html", title: "Replay", summary: "Explore Spark activity and request history by date. Open a sample recording to follow a token through a model in 3D and inspect its experts." },
       { file: "chat.html", title: "Chat", summary: "A group channel with a rail, a resizable sidebar, and members by role. The feed holds a poll and replies. Join the greenhouse voice channel to open the call dock, and the Scene menu in the status bar switches between 27 call states." },
       { file: "form.html", title: "Form", summary: "A settings page for AI servers and command-line agents. The add-a-server form validates on blur and counts its errors." },
       { file: "models.html", title: "How models work", summary: "A slideshow that teaches how a language model's weights and context window work and how to run agents on long jobs: terms, a token strip, embeddings, attention, a network of weights, training, a next-token step and a temperature you can change, charts of a window filling and compacting, the bugs a compaction causes in a large app, an agent loop, and the habits that follow." },

@@ -11,8 +11,9 @@ import { inspector } from "./inspector.js";
 import { timeline, slider } from "./timeline.js";
 import { views } from "./views.js";
 import { liveFeed } from "./live.js";
+import { createActivity } from "./activity.js";
 
-export function mountReplay(root, { browse, open, actions, dates, initial, live }) {
+export function mountReplay(root, { browse, open, actions, dates, initial, live, activity }) {
   const ui = layout(root, actions);
   const { el, shell } = ui;
   const scope = new AbortController();
@@ -26,7 +27,8 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
   let session, pending, place = 0, advancing = false;
   let idle, idleLayer;
 
-  const history = createHistory({ el, signal, select, browse, defaults: dates ?? { from: today, to: today } });
+  const history = createHistory({ el, signal, select, browse, defaults: dates ?? { from: today, to: today }, activity });
+  const dashboard = activity && createActivity({ el, signal, shell, activity, browse, select, showHistory });
   const strip = timeline(el, seek, signal);
   const presentation = views(el);
   const panel = inspector(el, {
@@ -45,12 +47,16 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
     el, shell, live, signal, transport,
     begin() {
       pause();
+      dashboard?.close();
       pending?.abort();
       shell.removeAttribute("aria-busy");
       el("status").hidden = true;
       if (!el("lesson").hidden) followToken(false, false);
       if (el("history").open) el("history").close();
       el("live").focus({ preventScroll: true });
+    },
+    onStop: () => {
+      if (dashboard && !run && !signal.aborted) home();
     },
     wait,
     receive(data, first) {
@@ -301,7 +307,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
     input.min = "1";
     input.max = String(session.length);
     input.style.setProperty("--digits", String(input.max.length));
-    input.setAttribute("aria-label", unit === "turns" ? "Turn number" : "Run number");
+    input.setAttribute("aria-label", unit === "turns" ? "Turn number" : unit === "requests" ? "Request number" : "Run number");
     input.onfocus = () => {
       pause();
       input.select();
@@ -328,7 +334,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
     if (queue.hidden) return;
     const previous = field("button", null, "sd-btn sd-btn-ghost sd-btn-icon");
     const next = previous.cloneNode();
-    const unit = session.unit === "turns" ? "turns" : "runs";
+    const unit = session.unit === "turns" ? "turns" : session.unit === "requests" ? "requests" : "runs";
     const label = field("span", [run.date && runDate(run.date), run.time].filter(Boolean).join(", "), "rp-run-title");
     for (const [btn, sign] of [[previous, -1], [next, 1]]) {
       btn.innerHTML = icon(sign === -1 ? "chevron-left" : "chevron-right");
@@ -339,11 +345,35 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
     if (!run.tokens.length) {
       const auto = field("button", "Play · 5s", "sd-btn sd-btn-ghost");
       auto.dataset.auto = "";
-      auto.dataset.sdTip = "Show each saved turn for five seconds";
+      auto.dataset.sdTip = "Show each " + unit.slice(0, -1) + " for five seconds";
       auto.onclick = togglePlay;
       queue.append(auto);
     }
-    queue.append(label, previous, queuePosition(unit), ` / ${session.length} ${unit}`, next);
+    queue.append(label);
+    const group = activity ? field("div", null, "rp-run-numbers") : queue;
+    group.append(previous, queuePosition(unit), ` / ${session.length} ${unit}`, next);
+    if (activity) {
+      queue.append(group);
+      const range = field("input", null, "rp-run-range");
+      range.type = "range";
+      range.min = "1";
+      range.max = String(session.length);
+      range.value = String(place + 1);
+      range.setAttribute("aria-label", "Scrub through " + unit);
+      range.oninput = () => {
+        pause();
+        label.textContent = unit.slice(0, -1) + " " + range.value + " / " + range.max;
+      };
+      range.onchange = async () => {
+        const success = await load(range.valueAsNumber - 1);
+        if (!success) {
+          range.value = String(place + 1);
+          label.textContent = [run.date && runDate(run.date), run.time].filter(Boolean).join(", ");
+        }
+        if (queue.contains(document.activeElement) || document.activeElement === document.body) queue.querySelector("input[type=range]")?.focus({ preventScroll: true });
+      };
+      queue.append(range);
+    }
   }
 
   function present(next, first, start, { continuing, fromIdle } = {}) {
@@ -383,6 +413,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
     try {
       const queue = selection ? await open(selection, request) : session;
       if (request.aborted) return false;
+      if (selection && queue?.start != null) position = queue.start;
       if (!queue?.length || position < 0 || position >= queue.length) throw new Error("No saved run matches this selection.");
       const data = await queue.at(position, request);
       if (request.aborted) return false;
@@ -391,6 +422,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
       place = position;
       advancing = false;
       if (selection) {
+        dashboard?.close();
         el("history").close();
         if (!wide.matches) setAside(shell, false);
       }
@@ -471,9 +503,24 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
     setView(button.dataset.view);
   };
   for (const id of ["reduce", "labels", "fibers"]) el(id).onchange = draw;
-  function showHistory() {
+  function showHistory(mode) {
     pause();
-    history.open();
+    history.open(typeof mode === "string" ? mode : undefined);
+  }
+
+  function home() {
+    pause();
+    pending?.abort();
+    shell.removeAttribute("aria-busy");
+    if (shell.hasAttribute("data-focus")) focusMode(false);
+    if (!el("lesson").hidden) followToken(false, false);
+    feed.stop();
+    run = session = undefined;
+    stage.clear();
+    empty(true);
+    el("status").hidden = true;
+    el("replay").scrollTop = 0;
+    return dashboard.open();
   }
   root.addEventListener("click", event => {
     const opener = event.target.closest("[data-replay], [data-sd-open]");
@@ -484,6 +531,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
     if (action === "settings") openDialog(el("settings"));
     if (action === "home") {
       event.preventDefault();
+      if (dashboard) return home();
       if (!el("lesson").hidden) followToken(false, false);
       if (el("wait").hidden) setView("model");
       stage.reset();
@@ -528,7 +576,7 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
     for (const name of ["viewbar", "world", "views", "inspect"]) el(name).hidden = active;
     if (active) {
       shell.dataset.empty = "";
-      el("hardware").textContent = "Choose a thread or a date range to begin.";
+      el("hardware").textContent = "Open history to choose a run.";
       el("transcript").hidden = false;
       const choose = field("button", "Open history", "sd-btn sd-btn-primary");
       choose.onclick = showHistory;
@@ -537,10 +585,11 @@ export function mountReplay(root, { browse, open, actions, dates, initial, live 
     } else setAside(shell, wide.matches);
   }
   empty(true);
-  const ready = initial ? select(initial, initial.step) : Promise.resolve(false);
-  if (!initial) showHistory();
+  const ready = initial ? select(initial, initial.step) : dashboard ? home() : Promise.resolve(false);
+  if (!initial && !dashboard) showHistory();
   return {
-    ready, select, pause() { pause(); feed.hold(); }, showHistory, refresh: history.refresh,
+    ready, select, pause() { pause(); feed.hold(); }, showHistory,
+    refresh() { return el("history").open ? history.refresh() : dashboard?.refresh(); },
     destroy() {
       pause();
       pending?.abort();

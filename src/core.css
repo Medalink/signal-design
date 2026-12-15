@@ -60,6 +60,7 @@
 @import "./components/token-strip.css";
 @import "./components/net.css";
 @import "./components/replay.css";
+@import "./components/replay-activity.css";
 
 @import "./components/globe.css";
 @import "./components/space.css";

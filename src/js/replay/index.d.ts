@@ -129,7 +129,11 @@ export interface ReplayRun {
 }
 
 export interface ReplaySelection {
-  mode: "thread" | "dates";
+  mode: "thread" | "dates" | "requests" | "recordings";
+  start?: number;
+  end?: number;
+  bins?: number;
+  snapshot?: string;
   query?: string;
   from?: string;
   to?: string;
@@ -139,8 +143,14 @@ export interface ReplaySelection {
 
 export interface ReplayPage {
   total: number;
-  noun?: "recording" | "result";
-  items: { id: string; title: string; detail: string; date?: string; time?: string }[];
+  noun?: "recording" | "result" | "request";
+  snapshot?: string;
+  items: {
+    id: string; title: string; detail: string; date?: string; time?: string;
+    client?: string; input?: number | null; cached?: number | null; output?: number | null;
+    latencyMs?: number | null; failed?: boolean; status?: string;
+  }[];
+  buckets?: { start: number; end: number; requests: number; output: number; failures: number }[];
   hosts?: string[];
   notice?: string;
 }
@@ -149,7 +159,8 @@ type Result<T> = T | Promise<T>;
 
 export interface ReplayQueue {
   length: number;
-  unit: "turns" | "runs";
+  unit: "turns" | "runs" | "requests";
+  start?: number;
   at(index: number, signal: AbortSignal): Result<ReplayRun>;
 }
 
@@ -161,6 +172,19 @@ export type ReplayLiveUpdate = { canDemo?: boolean } & (
 export interface ReplayOptions {
   browse(filter: ReplaySelection & { offset: number; limit: number }, signal: AbortSignal): Result<ReplayPage>;
   open(selection: ReplaySelection, signal: AbortSignal): Result<ReplayQueue>;
+  activity?: {
+    label: string;
+    badge?: string;
+    interval?: number;
+    now?(): number;
+    initialMode?: "requests" | "recordings";
+    current(signal: AbortSignal): Result<{
+      title: string; subtitle?: string; observedAt?: string; notice?: string;
+      model?: ReplayRun["model"]; runtime?: ReplayRuntime;
+      units?: { id: string; state: string; device?: ReplayDevice; history?: number[]; window?: string }[];
+      recording?: { id: string; title: string; model: ReplayRun["model"]; token?: ReplayToken };
+    }>;
+  };
   live?: {
     label: string;
     connect(signal: AbortSignal): AsyncIterable<ReplayLiveUpdate>;
@@ -176,8 +200,8 @@ export interface ReplayMount {
   ready: Promise<boolean>;
   select(selection: ReplaySelection, step?: number): Promise<boolean>;
   pause(): void;
-  showHistory(): void;
-  refresh(): Promise<void> | undefined;
+  showHistory(mode?: "requests" | "recordings"): void;
+  refresh(): Promise<void | boolean> | undefined;
   destroy(): void;
 }
 

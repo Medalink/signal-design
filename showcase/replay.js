@@ -2,40 +2,88 @@ import { init, mountReplay } from "../src/js/index.js";
 import { mountBar, savedScrollbars } from "./viewport.js";
 import { runs, sampleRuntime, sampleTokens } from "./replay-data.js";
 
-function groups({ mode, from, to, host, query = "" }) {
-  const dates = mode === "dates";
-  const rows = runs.filter(({ model, date }) => (!host || host === model.host) && (!dates || (date >= from && date <= to)))
-    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  if (dates) return rows.map(run => ({ id: String(runs.indexOf(run)), queue: [run] }));
-  return Array.from(Map.groupBy(rows, item => item.thread), ([id, queue]) => ({ id, queue }))
-    .filter(({ queue }) => queue.some(({ title, thread, model }) =>
-      [title, thread, model.modelDesc, model.engine, model.host].some(s => s.toLowerCase().includes(query.toLowerCase()))))
-    .sort((a, b) => (b.queue.at(-1).date + b.queue.at(-1).time).localeCompare(a.queue.at(-1).date + a.queue.at(-1).time));
+const now = new Date("2026-12-14T11:00:00").getTime();
+const capture = runs.at(-1);
+const minute = 60000;
+const pad = value => String(value).padStart(2, "0");
+const day = at => new Date(at).toLocaleDateString("sv-SE");
+const time = at => pad(new Date(at).getHours()) + ":" + pad(new Date(at).getMinutes());
+
+function playback(run) {
+  const tokens = sampleTokens(run);
+  const messages = run.reply ? [{ role: "Request", text: run.prompt }, { role: "Response", text: run.reply }] : [];
+  const source = run.offset && !run.sparse ? `Sample · Last ${tokens.length}` : run.source;
+  return { ...run, tokens, messages, source, firstStep: run.windows ? null : 1, output: run.output ?? (run.answer ? tokens.at(-1).step : null) };
+}
+
+const requests = Array.from({ length: 288 }, (_, i) => {
+  const at = now - Math.round(2 + i * 6.3 + Math.sin(i / 7) * 34) * minute;
+  const failed = i % 23 === 6;
+  const model = i < 58 ? capture.model : runs[0].model;
+  const client = ["OpenCode", "Node", "curl", "OpenCode"][i % 4];
+  const input = failed ? null : 3840 + i * 917 % 36242;
+  const output = failed ? null : 248 + i * 97 % 1679;
+  const cached = failed ? null : Math.floor(input * (.5 + .43 * Math.cos(i)));
+  const latencyMs = failed ? 294 : 970 + output * 25;
+  const status = failed ? "Failed · 503" : "Complete";
+  return { at, id: "request-" + i, date: day(at), time: time(at), title: model.modelDesc, model, client, input, output, cached, latencyMs, status, failed,
+    detail: [client, status, failed ? "No usage recorded" : output + " output tokens"].join(" · ") };
+});
+const recordings = runs.map((run, i) => ({
+  at: new Date(run.date + "T" + run.time).getTime(), id: "recording-" + i, date: run.date, time: run.time, title: run.title,
+  detail: [run.model.modelDesc, run.model.host, run.source].join(" · "), run,
+})).sort((a, b) => b.at - a.at);
+
+function matching({ mode, from, to, start, end, host, query = "" }) {
+  const rows = mode === "recordings" ? recordings : requests;
+  return rows.filter(row => (!host || host === row.run?.model.host)
+    && (!from || row.date >= from) && (!to || row.date <= to)
+    && (start == null || row.at >= start) && (end == null || row.at < end)
+    && (row.title + " " + row.detail).toLowerCase().includes(query.toLowerCase()));
 }
 
 function browse(filter) {
-  const result = groups(filter);
-  const items = result.slice(filter.offset, filter.offset + filter.limit).map(({ id, queue }) => {
-    const { title, date, time, model, source } = queue.at(-1);
-    const scope = queue.length > 1 ? queue.length + " turns" : source;
-    return { id, title, date, time, detail: [model.modelDesc, model.host, scope].join(" · ") };
+  const rows = matching(filter);
+  const { start, end, bins, offset, limit } = filter;
+  const boundary = i => start + Math.floor(i * (end - start) / bins);
+  const buckets = bins && Array.from({ length: bins }, (_, i) => {
+    const entries = rows.filter(row => row.at >= boundary(i) && row.at < boundary(i + 1));
+    return {
+      start: boundary(i), end: boundary(i + 1), requests: entries.length, failures: entries.filter(row => row.failed).length,
+      output: entries.reduce((n, row) => n + (row.output ?? 0), 0),
+    };
   });
-  return { items, total: result.length, hosts: [...new Set(runs.map(run => run.model.host))] };
+  return { items: rows.slice(offset, offset + limit), total: rows.length, buckets, noun: "recording", hosts: [...new Set(runs.map(run => run.model.host))] };
 }
 
 function open(filter) {
-  const queue = groups(filter).filter(row => filter.id == null || filter.id === row.id).flatMap(row => row.queue);
+  const recorded = filter.mode === "recordings";
+  const queue = matching(filter).filter(row => !recorded || !filter.id || row.id === filter.id).reverse();
   return {
-    length: queue.length, unit: filter.mode === "thread" ? "turns" : "runs",
+    length: queue.length, unit: recorded ? "runs" : "requests",
+    start: filter.id ? queue.findIndex(row => row.id === filter.id) : 0,
     at(i) {
-      const run = queue[i];
-      const tokens = sampleTokens(run);
-      const messages = run.reply ? [{ role: "You", text: run.prompt }, { role: "Assistant", text: run.reply }] : [];
-      const source = run.offset && !run.sparse ? `Sample · Last ${tokens.length}` : run.source;
-      return { ...run, tokens, messages, source, firstStep: run.windows ? null : 1, output: run.output ?? (run.answer ? tokens.at(-1).step : null) };
+      const row = queue[i];
+      if (recorded) return playback(row.run);
+      return { ...row, title: row.client + " · " + row.time, source: "Sample request",
+        reason: row.failed ? "The request failed before usage was reported." : "The proxy saved counts and timing only.",
+        details: [["Client", row.client], ["Status", row.status], ["Duration", row.latencyMs.toLocaleString() + " ms"]] };
     },
   };
 }
+
+const activity = {
+  label: "Sparks", badge: "Sample", now: () => now,
+  current() {
+    const { model } = capture;
+    const runtime = { ...sampleRuntime(), observedAt: new Date(now).toISOString() };
+    return {
+      title: model.modelDesc, observedAt: runtime.observedAt, subtitle: "Decoding", model, runtime,
+      units: runtime.devices.map(device => ({ id: device.id, state: "Online", device })),
+      recording: { id: recordings.find(row => row.run === capture).id, model, title: model.modelDesc },
+    };
+  },
+};
 
 let beginDemo;
 
@@ -46,7 +94,7 @@ async function* samples(signal) {
     tick?.();
     complete?.();
   }, { once: true });
-  const run = open({ mode: "thread", id: "pruning" }).at(0);
+  const run = playback(capture);
   const { model, runtime } = run;
   const idle = runtime => ({
     ...runtime, slotsActive: 0, requestsRunning: 0, decodeActive: false, busiestStreamPct: 0,
@@ -85,7 +133,6 @@ async function* samples(signal) {
 }
 
 if (location.protocol !== "file:") mountBar();
-const step = sampleTokens(runs[0]).find(token => token.text.trim() === "router").step;
 const live = { label: "Sparks · Sample", connect: samples, demo: () => beginDemo(), demoHint: "Play a local sample trace" };
-mountReplay(document.body, { browse, open, live, initial: { mode: "thread", id: "prefix", step }, dates: { from: "2026-12-13", to: "2026-12-14" } });
+mountReplay(document.body, { browse, open, activity, live, dates: { from: "2026-12-13", to: "2026-12-14" } });
 init({ scrollbars: savedScrollbars() });

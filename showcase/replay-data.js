@@ -46,61 +46,61 @@ export function sampleRuntime(step = 0) {
 
 export const runs = [
   {
-    model: spark, thread: "prefix", title: "Prefix cache reuse", date: "2026-12-14", time: "10:42", seed: 278,
+    model: spark, title: "Prefix cache reuse", date: "2026-12-14", time: "10:42", seed: 278,
     input: 24576, cached: 22528, stepMs: 16.8, firstMs: 318, source: "Sample trace",
     prompt: "Why is the next response faster when the beginning of the prompt stays the same?",
     answer: "The engine keeps the keys and values for the shared prefix. When the next request arrives, each layer can reuse that context and process only the new tokens. The router still selects eight experts for every new token at each mixture of experts layer. A cache hit saves work during the prompt phase. It does not skip the forward pass that produces each new token.",
   },
   {
-    model: gpu, thread: "terrain", title: "Draw a terrain map", date: "2026-12-14", time: "11:08", seed: 411, drafts: true,
+    model: gpu, title: "Draw a terrain map", date: "2026-12-14", time: "11:08", seed: 411, drafts: true,
     input: 8192, cached: 4096, stepMs: 6.74, firstMs: 227, source: "Sample trace",
     prompt: "Describe how to draw a ridge with contour lines on a topographic map.",
     answer: "Begin with a grid of elevations. Choose a contour interval, then interpolate between neighboring samples to find where each line crosses a cell. Connect those crossings in order. Tight spacing marks a steep slope. Around the ridge, bend the lines downhill and separate them where the surface flattens.",
   },
   {
-    model: spark, thread: "latency", title: "Lower decode latency", date: "2026-12-13", time: "17:24", seed: 221,
+    model: spark, title: "Lower decode latency", date: "2026-12-13", time: "17:24", seed: 221,
     input: 63488, cached: 60928, stepMs: 19.1, firstMs: 740, source: "Partial sample", offset: 1248,
     prompt: "How does speculative decoding change the time between tokens?",
     answer: "The verifier checks several draft tokens together. On each step the engine keeps the matching prefix and starts the next round from the last accepted token.",
   },
   {
-    model: gpu, thread: "archive", title: "Search the archive", date: "2026-12-12", time: "15:07", seed: 22,
+    model: gpu, title: "Search the archive", date: "2026-12-12", time: "15:07", seed: 22,
     input: 12288, cached: 8192, output: 342, source: "Sample totals",
-    prompt: "Find the earliest local record for this thread.",
+    prompt: "Find the earliest local record from this model.",
   },
   {
-    model: gpu, thread: "terrain", title: "Draw a terrain map", date: "2026-12-14", time: "11:10", seed: 157, drafts: true,
+    model: gpu, title: "Draw a terrain map", date: "2026-12-14", time: "11:10", seed: 157, drafts: true,
     input: 8336, cached: 8192, stepMs: 7.12, firstMs: 89, source: "Sample trace",
     prompt: "Which way do contour lines point when the ridge meets a stream?",
     answer: "At the stream the contours bend upstream, toward higher ground. Where they cross the ridge, the bends point downhill. Look for a change in direction where the drainage meets the slope.",
   },
   {
-    model: spark, thread: "notes", title: "Compare two recordings", date: "2026-12-12", time: "10:20",
+    model: spark, title: "Compare two recordings", date: "2026-12-12", time: "10:20",
     source: "Sample messages", prompt: "Can I recover the route from the saved answer?",
     reply: "The answer preserves the words. To identify the selected experts you also need a recording from the model.",
   },
   {
-    model: spark, thread: "notes", title: "Compare two recordings", date: "2026-12-12", time: "10:21",
+    model: spark, title: "Compare two recordings", date: "2026-12-12", time: "10:21",
     source: "Sample messages", input: 2048, output: 32, prompt: "What do the totals tell me?",
     reply: "This turn used 2,048 input tokens and produced 32 output tokens. It has no saved cache split.",
   },
   {
-    model: gpu, thread: "gaps", title: "Inspect a gap", date: "2026-12-11", time: "15:06", seed: 89,
+    model: gpu, title: "Inspect a gap", date: "2026-12-11", time: "15:06", seed: 89,
     source: "Partial sample", stepMs: 6.8, offset: 108, sparse: true,
     answer: "A few steps are missing here. Follow the recorded steps to the end.",
   },
   {
     model: { modelDesc: "TensorFold", host: spark.host, nLayer: 5, nExpert: 64 },
-    thread: "routes", title: "Decode windows", date: "2026-12-11", time: "09:44", seed: 103,
+    title: "Decode windows", date: "2026-12-11", time: "09:44", seed: 103,
     source: "Sample routes", windows: true, note: "This example uses four layers for prompt and decode windows. Multi-token prediction (MTP) uses layer 5. Hits include repeated selections.",
   },
   {
-    model: gpu, thread: "output", title: "Read saved output", date: "2026-12-10", time: "16:03", seed: 59,
+    model: gpu, title: "Read saved output", date: "2026-12-10", time: "16:03", seed: 59,
     source: "Sample tokens", stepMs: 9.6, textOnly: true,
     answer: "These are the pieces the model produced. The recording has no layer data.",
   },
   {
-    model: deepseek, thread: "pruning", title: "Compare expert routes", date: "2026-12-14", time: "10:06", seed: 361,
+    model: deepseek, title: "Compare expert routes", date: "2026-12-14", time: "10:06", seed: 361,
     input: 148254, cached: 120320, stepMs: 41, firstMs: 236, source: "Sample trace", runtime: sampleRuntime(),
     traceObservedAt: "2026-12-14T16:06:03Z",
     prompt: "Why do some layers show fewer experts for the same token?",

@@ -13,6 +13,7 @@ export function layout(root, actions) {
   main.innerHTML = `
     <header class="rp-header">
       <div class="rp-from">
+        <button class="sd-btn sd-btn-ghost sd-btn-icon" hidden data-rp="return" data-replay="home" aria-label="Back to activity">${icon("chevron-left")}</button>
         <button class="sd-btn sd-btn-ghost" data-rp="open" id="${prefix}open" data-sd-open="${prefix}history" aria-haspopup="dialog">
           ${icon("comment")}<span data-rp="source" id="${prefix}source">Open history</span>${icon("chevron-down")}
         </button>
@@ -36,6 +37,7 @@ export function layout(root, actions) {
 
     <p class="rp-demo-notice" data-rp="demo-notice" role="status"></p>
     <div class="sd-shell-content rp-stage" data-rp="replay" id="${prefix}replay">
+      <section class="rp-activity" data-rp="activity" hidden></section>
       <section class="rp-wait" data-rp="wait" id="${prefix}wait" hidden>
         ${icon("object")}
         <h1 aria-live="polite" data-rp="wait-title" id="${prefix}wait-title"></h1>
@@ -258,7 +260,7 @@ export function layout(root, actions) {
       for (const element of [...side, ...dialogs]) element.remove();
       root.classList.remove("sd-replay");
       shell.classList.remove("rp");
-      for (const key of ["follow", "focus", "empty", "aside"]) delete shell.dataset[key];
+      for (const key of ["follow", "focus", "empty", "aside", "activity", "waiting", "live"]) delete shell.dataset[key];
       delete main.dataset.joined;
       main.replaceChildren();
     },
