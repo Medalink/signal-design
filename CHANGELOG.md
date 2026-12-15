@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.99 (2026-12-15)
+
+### Changed
+- Replay shows the time of the server sample alongside the trace time. The GPU panels can show recent readings, and hardware and model statistics fit together while waiting for output.
+
 ## 1.5.98 (2026-12-15)
 
 ### Added
