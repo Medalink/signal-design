@@ -221,7 +221,7 @@ export function layout(root, actions) {
       <select data-rp="machine" id="${prefix}machine"><option value="all">All hardware</option></select>
     </div>
     <div>
-      <div class="rp-line"><h3 data-rp="matches" id="${prefix}matches" role="status"></h3><button class="sd-btn sd-btn-sm sd-btn-ghost" data-rp="clear" id="${prefix}clear">Reset filters</button></div>
+      <div class="rp-line"><h3 data-rp="matches" id="${prefix}matches" aria-live="polite" aria-atomic="true"></h3><button class="sd-btn sd-btn-sm sd-btn-ghost" data-rp="clear" id="${prefix}clear">Reset filters</button></div>
       <div data-rp="results" id="${prefix}results"></div>
       <button type="button" class="sd-btn" data-rp="more-results" id="${prefix}more-results" hidden>Show more</button>
     </div>

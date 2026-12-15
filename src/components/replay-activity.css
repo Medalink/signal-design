@@ -13,9 +13,9 @@
       font-size: var(--text-base);
       overflow-wrap: anywhere;
     }
-    .rp-activity :is(h2, h3, strong) { font-weight: 500; }
+    .rp-activity :is(h2, strong) { font-weight: 500; }
     .rp-activity h2 { font-size: var(--text-lg); }
-    .rp-activity :is(h3, .rp-heading p, .rp-status) { font-size: var(--text-base); }
+    .rp-activity :is(.rp-heading p, .rp-status) { font-size: var(--text-base); }
     .rp-activity :is(.rp-line > span, .sd-btn, .sd-seg > button, .rp-device p, .rp-readings dt) { font-size: var(--text-sm); }
     .rp-activity .rp-status { margin-block: 12px; }
     .rp-activity .rp-line { flex-wrap: wrap; gap: 8px 14px; }
@@ -27,7 +27,7 @@
     .rp-summary > :empty, .rp-device p:empty { display: none; }
     .rp-units { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); }
     .rp-device { display: grid; align-content: start; gap: 6px; }
-    .rp-device h3 { font-family: var(--sd-font-data); }
+    .rp-device h2 { font-family: var(--sd-font-data); font-size: var(--text-base); }
     .rp-device p, .rp-readings dt, .rp-device-rate { color: var(--sd-fg-muted); }
     .rp-device-rate { display: flex; flex-wrap: wrap; align-items: baseline; font-size: var(--text-sm); gap: 6px; }
     .rp-device-rate strong { color: var(--sd-fg); font-size: var(--text-2xl); font-weight: 500; line-height: 1.2; }

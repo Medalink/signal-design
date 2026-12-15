@@ -28,7 +28,7 @@ function intervals(buckets, width) {
 function hardware(unit) {
   const node = field("section", null, "rp-device");
   const heading = field("div", null, "rp-line");
-  heading.append(field("h3", unit.id), field("span", unit.state));
+  heading.append(field("h2", unit.id), field("span", unit.state));
   node.append(heading);
   const device = unit.device;
   if (!device) return node;
