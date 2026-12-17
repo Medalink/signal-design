@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.117 (2026-12-17)
+
+### Fixed
+- Atlas searches unread passages in the background and shows a partial count until the read finishes. Set `completeSearch: false` to search only text already loaded.
+
 ## 1.5.116 (2026-12-17)
 
 ### Fixed
