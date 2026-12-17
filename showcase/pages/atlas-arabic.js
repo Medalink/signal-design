@@ -75,8 +75,12 @@ export const arabicManuscript = {
   sections: manuscript.sections.map((section, i) => ({
     ...section, title: chapters[i], shortTitle: "الفصل " + number(i + 1),
     group: "الجزء " + number(Math.floor(i / 2) + 1),
-    units: section.units.map((unit, j) => ({ ...unit, reference: scenes[i][j], label: number(j + 1) })),
+    units: section.units.map((unit, j) => ({
+      ...unit, reference: scenes[i][j], label: number(j + 1),
+      text: unit.id === "sc-1-2" ? undefined : unit.text, length: unit.text?.length,
+    })),
   })),
+  resolveText: () => ({ status: "هذا المقطع غير موجود في هذه الطبعة" }),
   links: manuscript.links.map(link => {
     const { label } = layers.find(layer => layer.id === link.layerId);
     return { ...link, predicate: label, label };

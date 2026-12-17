@@ -1,5 +1,5 @@
 import { contains, labelBackground, mapSections, microText, occupied, paintLabel } from "./atlas-paint.js";
-import { element, passageLabel, setPassageText } from "./atlas-controls.js";
+import { element, isolated, passageLabel, setPassageText } from "./atlas-controls.js";
 import { atlasScale, clamp } from "./atlas-layout.js";
 import { icon } from "./icons.js";
 
@@ -25,7 +25,7 @@ function rail(host, unit, state) {
   targets.sort((a, b) => links.weight[b] - links.weight[a]);
   const target = i => units[links.from[i] === unit.index ? links.to[i] : links.from[i]];
   const count = index.number(targets.length);
-  const name = index.t("linksFrom", targets.length, reference(unit));
+  const name = index.t("linksFrom", targets.length, isolated(reference(unit)));
   const rail = element("div", "sd-atlas-reader-rail");
   const total = element("span", "sd-atlas-reader-count", count);
   const mark = target => {
@@ -37,8 +37,9 @@ function rail(host, unit, state) {
     rail.append(total);
     for (const i of targets) {
       const other = target(i);
-      const link = button("link", reference(other), () => host.select({ unit: other }));
-      link.title = reference(other);
+      const label = isolated(reference(other));
+      const link = button("link", label, () => host.select({ unit: other }));
+      link.title = label;
       link.append(mark(other));
       rail.append(link);
     }
@@ -92,8 +93,21 @@ function readingPane(host) {
   function setTitle(unit, block) {
     const section = sectionOf(index, unit);
     const name = section.count === block.count ? section.shortTitle ?? section.title : section.title + " " + block.chapter;
-    title.replaceChildren(passageLabel(unit, name));
-    title.title = section.count === block.count ? section.title : title.textContent;
+    title.replaceChildren(passageLabel(name));
+    title.title = isolated(section.count === block.count ? section.title : name);
+  }
+  function renderText({ unit, passage, body }, text, translating = false) {
+    const status = host.statusOf(unit);
+    const changed = setPassageText(body, unit, text, status);
+    if (!changed && !translating) return false;
+    if (status === "host") {
+      passage.setAttribute("aria-label", isolated(reference(unit)) + ", " + text);
+      passage.removeAttribute("aria-description");
+    } else {
+      passage.removeAttribute("aria-label");
+      if (!unit.reference) passage.setAttribute("aria-description", isolated(reference(unit)));
+    }
+    return changed;
   }
   function translate() {
     pane.setAttribute("aria-label", index.t("sequentialReading"));
@@ -103,11 +117,10 @@ function readingPane(host) {
     if (!rows.length) return;
     const { unit } = rows[0];
     setTitle(unit, blocks[unitBlock[unit.index]]);
-    for (const { unit, passage, number, body } of rows) {
-      const status = host.statusOf(unit);
-      setPassageText(body, unit, status ? index.t(status) : textOf(unit), status);
-      number.textContent = unit.label;
-      if (!unit.reference) passage.setAttribute("aria-description", reference(unit));
+    for (const row of rows) {
+      const status = host.statusOf(row.unit);
+      renderText(row, status === "loading" || status === "unavailable" ? index.t(status) : textOf(row.unit), true);
+      row.number.textContent = row.unit.label;
     }
     filter = null;
   }
@@ -124,15 +137,15 @@ function readingPane(host) {
     for (const item of units.slice(start, end)) {
       const node = element("div", "sd-atlas-reader-row");
       const passage = button("passage", null, () => select({ unit: item }));
-      const body = element("span", "sd-atlas-reader-text", item.text ?? index.t("loading"));
-      if (item.text != null) body.dir = item.dir;
+      const body = element("span", "sd-atlas-reader-text");
+      setPassageText(body, item, item.text ?? index.t("loading"), item.text == null ? "loading" : null);
       const number = element("span", "sd-atlas-reader-number", item.label);
-      if (!item.reference) passage.setAttribute("aria-description", reference(item));
+      if (!item.reference) passage.setAttribute("aria-description", isolated(reference(item)));
       passage.onpointerenter = () => { hovered = item; schedule(); };
       passage.onpointerleave = () => { hovered = null; schedule(); };
       const copy = element("span", "sd-atlas-reader-copy");
       if (item.reference) {
-        const ref = passageLabel(item, item.reference);
+        const ref = passageLabel(item.reference);
         ref.className = "sd-atlas-reader-reference";
         copy.append(ref);
       }
@@ -164,7 +177,7 @@ function readingPane(host) {
       (node.offsetTop < topBefore + height * 1.5 && node.offsetTop + node.offsetHeight > topBefore - height / 2)));
     let changed = false;
     for (const row of rows) {
-      const { unit, node, passage, body } = row;
+      const { unit, node, passage } = row;
       if (refresh) {
         row.rail?.remove();
         row.rail = null;
@@ -178,7 +191,7 @@ function readingPane(host) {
         row.rail = rail(host, unit, state);
         node.append(row.rail);
       }
-      if (setPassageText(body, unit, textOf(unit), host.statusOf(unit))) changed = true;
+      if (renderText(row, textOf(unit))) changed = true;
     }
     if (jump || ((changed || resized) && keepCentered)) {
       const offset = Math.max(0, (scroll.clientHeight - selected.node.offsetHeight) / 2);

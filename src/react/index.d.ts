@@ -10,7 +10,7 @@ import type { ArcLine, ArcState, ArcSweep, DecorOptions, ParticleOptions, PlaceA
 import type { ComponentProps, ElementType, HTMLAttributes, MouseEvent, MouseEventHandler, ReactElement, ReactNode, Ref, SyntheticEvent } from "react";
 
 export type { TelemetryStats };
-export type { AtlasController, AtlasLanguage, AtlasStrings } from "../js/atlas.js";
+export type { AtlasController, AtlasLanguage, AtlasStrings, AtlasTextStatus } from "../js/atlas.js";
 export type Tone = "accent" | "success" | "danger" | "warning" | "pending" | "extra" | "neutral";
 
 export interface DeviceProps extends ComponentProps<"div"> {

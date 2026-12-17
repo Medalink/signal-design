@@ -1,4 +1,4 @@
-import { contains, glow, labelBackground, leaderLine, overlaps, strokeAt, wrappedWords, paintLabel } from "./atlas-paint.js";
+import { contains, glow, labelBackground, overlaps, strokeAt, wrappedWords, paintLabel } from "./atlas-paint.js";
 import { clamp } from "./atlas-layout.js";
 
 const weight = items => items.reduce((total, item) => total + item.size, 0);
@@ -367,29 +367,34 @@ function* focusLinks(ctx, shelf, { focus, tokens }) {
     if ((i & 31) === 31) yield;
   }
   ctx.globalAlpha = 1;
-  function tick(p, anchor) {
+  shelf.ticks = [];
+  shelf.tickBoxes = [];
+  function tick(unit, anchor) {
+    const p = shelf.point(unit);
     const ink = anchor ? tokens["chart-drop"] : tokens.accent;
-    if (anchor || !dense) {
+    const compact = dense && !anchor;
+    if (!compact) {
+      shelf.ticks.push({ ...p, unit });
       ctx.globalAlpha = tokens.light ? 0.34 : 0.82;
       glow(ctx, p.x, p.y, anchor ? 16 : 10, ink);
       ctx.globalAlpha = 1;
     }
-    if (dense && !anchor) {
-      ctx.fillStyle = tokens.accent;
-      ctx.fillRect(p.x - 1.5, p.y - 0.7, 3, 1.4);
-      return;
-    }
-    ctx.fillStyle = tokens.canvas;
-    ctx.fillRect(p.x - 5, p.y - 2, 10, 4);
+    const w = compact ? 3 : 10, h = compact ? 1.4 : 4;
+    const box = { x: p.x - w / 2, y: p.y - h / 2, w, h };
+    if (anchor) shelf.anchorBox = { x: p.x - 9, y: p.y - 6, w: 18, h: 12 };
+    else shelf.tickBoxes.push(box);
+    ctx.fillStyle = compact ? tokens.accent : tokens.canvas;
+    ctx.fillRect(box.x, box.y, w, h);
+    if (compact) return;
     ctx.fillStyle = anchor ? ink : tokens.fg;
     ctx.fillRect(p.x - 4, p.y - 1, 8, 2);
     if (anchor) outline(ctx, { x: p.x - 8, y: p.y - 5, w: 16, h: 10 }, ink, 2);
   }
   for (const [i, { unit }] of focus.neighbors.entries()) {
-    tick(shelf.point(unit), false);
+    tick(unit, false);
     if ((i & 255) === 255) yield;
   }
-  tick(origin, true);
+  tick(focus.anchor, true);
 }
 
 function labels(ctx, shelf, host, frame) {
@@ -397,16 +402,51 @@ function labels(ctx, shelf, host, frame) {
   const font = tokens["font-sans"];
   const { counts, blocks, headings } = shelf;
   const occupied = [];
-  const near = (x, y, w, h) => occupied.some(b => overlaps(b, { x, y, w, h }, 1));
+  const ticks = focus ? shelf.tickBoxes ?? [] : [];
+  const near = (x, y, w, h) => {
+    const close = b => overlaps(b, { x, y, w, h }, 1);
+    return occupied.some(close) || ticks.some(close);
+  };
   ctx.textBaseline = "middle";
   shelf.headers = [];
-  function tag(x, y, w, text, ink, fill, block) {
-    const rect = { x, y, w, h: 17, block };
+  function tag(x, y, w, text, ink, fill, block, { h = 17, dx = 3, dy = 9 } = {}) {
+    const rect = { x, y, w, h, block };
     labelBackground(ctx, rect, fill);
     ctx.fillStyle = ink;
-    paintLabel(ctx, text, x + 3, y + 9);
+    paintLabel(ctx, text, x + dx, y + dy);
     occupied.push(rect);
     if (block) shelf.headers.push(rect);
+  }
+  function countSpot(block, w, h, gap) {
+    const left = Math.max(0, block.x) + gap, right = Math.min(width, block.x + block.w) - gap - w;
+    const top = Math.max(0, block.y) + gap, bottom = Math.min(height - 24, block.y + block.h) - gap - h;
+    if (right < left || bottom < top) return;
+    const xs = new Set([right, left]);
+    const edges = [{ start: -Infinity, end: Infinity, y: top, delta: 0 }];
+    const blocked = ticks.length + 1;
+    function avoid(box, cost) {
+      if (!overlaps(block, box)) return;
+      const start = box.x - gap - w, end = box.x + box.w + gap;
+      if (end > left && end < right) xs.add(end);
+      edges.push({ start, end, y: box.y - gap - h, delta: cost },
+        { start, end, y: box.y + box.h + gap, delta: -cost });
+    }
+    for (const box of occupied) avoid(box, blocked);
+    for (const box of ticks) avoid(box, 1);
+    edges.sort((a, b) => a.y - b.y || a.delta - b.delta);
+    let best;
+    for (const x of xs) {
+      let covered = 0;
+      for (const { start, end, y, delta } of edges) {
+        if (y > bottom) break;
+        if (x <= start || x >= end) continue;
+        covered += delta;
+        if (y < top || delta > 0 || covered >= (best?.covered ?? blocked)) continue;
+        best = { x, y, covered };
+        if (!covered) return best;
+      }
+    }
+    return best;
   }
   for (const { x, y, w, label, group, division, band } of headings) {
     const ink = division ? tokens.fg : host.groupColor(group);
@@ -420,35 +460,7 @@ function labels(ctx, shelf, host, frame) {
       ctx.fillRect(x, y + band - Math.min(3, band), w, Math.min(2, band));
     }
   }
-  if (focus) {
-    const targets = denseFocus(focus) ? [] : focus.neighbors.map(({ unit }) => unit);
-    targets.push(focus.anchor);
-    shelf.ticks = targets.map(unit => ({ ...shelf.point(unit), unit }));
-    for (const p of shelf.ticks) occupied.push({ x: p.x - 5, y: p.y - 2, w: 10, h: 4 });
-    ctx.font = "600 12px " + font;
-    for (const [block, count] of counts) {
-      const text = host.index.number(count);
-      const w = Math.ceil(ctx.measureText(text).width) + 6;
-      const ink = block === shelf.of(focus.anchor) ? tokens["chart-drop"] : tokens.accent;
-      const right = block.x + block.w - w - 2, left = block.x + 2;
-      const top = block.y + 2, bottom = block.y + block.h - 19;
-      const free = (x, y) => x > 0 && y > 0 && x + w < width && y < height - 42 && !near(x, y, w, 17);
-      const corners = [[right, top], [right, bottom], [left, top], [left, bottom]];
-      let spot = corners.find(([x, y]) => free(x, y));
-      if (!spot) {
-        const { x, y } = block.center;
-        const offsets = [-1, 1, 0, -2, 2, -3, 3];
-        for (const dy of offsets) {
-          const tx = offsets.map(dx => x - w / 2 + dx * (w + 2)).find(px => free(px, y - 8 + dy * 19));
-          if (tx == null) continue;
-          spot = [tx, y - 8 + dy * 19];
-          leaderLine(ctx, x, y, tx + w / 2, spot[1] + 8, ink);
-          break;
-        }
-      }
-      if (spot) tag(spot[0], spot[1], w, text, tokens.fg, tokens.raised, block);
-    }
-  }
+  if (focus && shelf.anchorBox) occupied.push(shelf.anchorBox);
   for (const block of blocks) {
     const { x, y, w, h, section } = block;
     if (h < 24) continue;
@@ -473,6 +485,24 @@ function labels(ctx, shelf, host, frame) {
       if (tw > w - 12 || top < y || block.pick(x, top) !== unit || near(x + 6, top, tw, 17)) continue;
       tag(x + 6, top, tw, unit.reference, ink, tokens.canvas);
     }
+  }
+  if (!focus || !shelf.ready) return;
+  ctx.font = "600 14px " + font;
+  for (const [block, count] of [...counts].sort((a, b) => b[1] - a[1])) {
+    const text = host.index.number(count);
+    const metrics = ctx.measureText(text);
+    const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = metrics;
+    const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = metrics;
+    let best;
+    for (const [pad, gap] of [[2, 1], [1, 1], [1, 0]]) {
+      const w = Math.ceil(left + right) + pad * 2;
+      const h = Math.ceil(ascent + descent) + pad * 2;
+      const spot = countSpot(block, w, h, gap);
+      if (!spot || best && spot.covered >= best.covered) continue;
+      best = { ...spot, w, h, dx: left + pad, dy: ascent + pad };
+      if (!spot.covered) break;
+    }
+    if (best) tag(best.x, best.y, best.w, text, tokens.fg, tokens.raised, block, best);
   }
 }
 

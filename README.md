@@ -182,6 +182,22 @@ Inline translation callbacks use the latest props on the next draw. Changing
 only a callback identity does not trigger a draw. When `locale` is omitted,
 React checks the document language on each render before exposing the ref.
 
+For a unit without inline text, `resolveText(sectionId, position)` can return
+a string, `null`, `undefined` or an `AtlasTextStatus` such as
+`{ status: "Not in this edition" }`, directly or in a promise. A status
+uses the interface direction and muted type. Atlas keeps the unit's declared
+length, excludes the message from search and highlights, and never retries
+it while the language and spec stay the same. A blank or non-string status
+works like `null` and shows the reference. A rejected read shows “Text
+unavailable” and can retry on a later visit.
+
+Atlas cannot translate a host message. Have the resolver read your current
+language, switch that language first, then call `atlas.setLanguage({ strings, locale })`.
+Atlas requests visible statuses again and reloads the rest on their next
+read. If the resolver captures a translation, pass a new function in
+`atlas.update({ ...spec, resolveText: translatedResolver })` when you switch.
+Passing the same spec or a shallow copy with unchanged fields has no effect.
+
 Await `atlas.whenSettled()` for `{ view, ms }`, or listen for the bubbling
 `sd:atlas-settle` event (React `onSettle`). Atlas reports elapsed milliseconds
 from the reader action or host call that started the drawing through the
@@ -199,8 +215,10 @@ and log one warning per key.
 Set `dir="rtl"` on the Atlas element or an ancestor to mirror the controls,
 legend, reading panel and reader. Canvas geometry and corpus order stay
 left to right. Canvas labels follow their own text direction without moving
-their anchors. Loading and unavailable messages follow the interface direction.
-Passage text and references use the section's `dir`, then
+their anchors. References, section and chapter titles, and each end of a link
+heading are isolated. Their first strong character sets their direction.
+Loading, unavailable and host messages follow the interface direction.
+Only passage body text uses the section's `dir`, then
 the spec's `dir`, then `"auto"`. Use `"ltr"` or `"rtl"` to override automatic
 direction, including in the readable Wall and Heat views. With `"auto"`,
 the first strong character sets the passage direction even after digits or

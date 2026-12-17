@@ -4,12 +4,14 @@ export interface AtlasUnit {
   id: string;
   chapter?: number | string;
   label?: string;
+  /** Isolated label whose first strong character sets its direction. */
   reference?: string;
   text?: string;
   length?: number;
 }
 export type AtlasDirection = "ltr" | "rtl" | "auto";
 export interface AtlasSection {
+  /** Passage body direction. Titles and references determine their own direction. */
   dir?: AtlasDirection;
   id: string;
   title: string;
@@ -133,7 +135,13 @@ export interface AtlasPreset {
   sweep?: boolean;
   view?: AtlasTarget;
 }
+/** Final interface message for a passage with no text in this edition. */
+export interface AtlasTextStatus {
+  status: string;
+}
+type AtlasText = string | AtlasTextStatus | null | undefined;
 export interface AtlasSpec {
+  /** Default passage body direction, overridable per section. */
   dir?: AtlasDirection;
   title: string;
   columns?: number;
@@ -143,7 +151,8 @@ export interface AtlasSpec {
   links?: AtlasLink[] | AtlasLinkTable;
   presets?: AtlasPreset[];
   initialView?: AtlasTarget;
-  resolveText?(sectionId: string, position: number): string | null | undefined | Promise<string | null | undefined>;
+  /** A status is excluded from search. Read the current language here or replace the resolver with update(). */
+  resolveText?(sectionId: string, position: number): AtlasText | Promise<AtlasText>;
 }
 export interface AtlasCamera { x: number; y: number; zoom: number }
 export interface AtlasFilter { view: AtlasView; activeLayers: string[]; showLinks: boolean; search: string; preset: string | null }
@@ -173,6 +182,7 @@ export interface AtlasSettle {
 export interface AtlasController {
   /** Waits for visible text and drawing. Rejects on paint failure or destruction. */
   whenSettled(): Promise<AtlasSettle>;
+  /** Keeps loaded text and requests host statuses again when read. */
   setLanguage(language?: AtlasLanguage): void;
   update(spec: AtlasSpec): void;
   setView(id: AtlasView): void;

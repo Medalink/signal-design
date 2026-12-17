@@ -1,5 +1,5 @@
 import { buildAtlasIndex, clamp } from "./atlas-layout.js";
-import { atlasControls, element, setPassageText } from "./atlas-controls.js";
+import { atlasControls, element } from "./atlas-controls.js";
 import { atlasFocus, atlasSelection, restoreSelection } from "./atlas-focus.js";
 import { atlasLayer } from "./atlas-layer.js";
 import { atlasTokens, groupPalette } from "./atlas-paint.js";
@@ -9,6 +9,10 @@ import { atlasLanguage } from "./atlas-strings.js";
 export { atlasStrings } from "./atlas-strings.js";
 
 const mounts = new WeakMap();
+
+function hasStatus(value) {
+  return typeof value?.status === "string" && value.status.trim().length > 0;
+}
 
 function watchText(promise, done) {
   Promise.resolve(promise).then(value => done?.(value), () => done?.(null, true));
@@ -39,6 +43,7 @@ export function mountAtlas(root, spec, options = {}) {
   const scheme = matchMedia("(prefers-color-scheme: light)");
   const instances = new Map(), resolved = new Map(), pointers = new Map();
   const cameras = new Map(), pending = new Map();
+  const statuses = new Map();
   const failed = new Map(), waiters = new Set(), waitingText = new Set();
   let frame = 0;
   let started, settled;
@@ -105,12 +110,14 @@ export function mountAtlas(root, spec, options = {}) {
 
   function statusOf(unit) {
     if (unit.text != null || resolved.has(unit)) return null;
+    if (statuses.has(unit)) return "host";
     return failed.has(unit) ? "unavailable" : "loading";
   }
 
   function textOf(unit, retry = false) {
     if (unit.text != null) return unit.text;
     if (resolved.has(unit)) return resolved.get(unit) ?? reference(unit);
+    if (statuses.has(unit)) return statuses.get(unit);
     if (pending.has(unit)) return t("loading");
     if (!retry && failed.get(unit) >= frame - 1) {
       failed.set(unit, frame);
@@ -124,18 +131,29 @@ export function mountAtlas(root, spec, options = {}) {
       text = Promise.reject(error);
     }
     const store = value => {
-      resolved.set(unit, value);
-      return value ?? reference(unit);
+      if (hasStatus(value)) {
+        statuses.set(unit, value.status);
+        return value.status;
+      }
+      const passage = typeof value === "string" ? value : null;
+      if (passage === null) unit.dir = "auto";
+      resolved.set(unit, passage);
+      return passage ?? reference(unit);
     };
     if (text?.then) {
+      const languageAtRead = currentLanguage;
       const done = (value, unavailable = false) => {
         if (!pending.delete(unit)) return;
+        if (languageAtRead !== currentLanguage && hasStatus(value)) {
+          ui.texts.get(unit)?.(textOf(unit));
+          if (waitingText.has(unit)) schedule();
+          return;
+        }
         if (unavailable) failed.set(unit, frame);
         const content = unavailable ? t("unavailable") : store(value);
-        const el = ui.texts.get(unit);
-        if (el) setPassageText(el, unit, content, unavailable);
+        ui.texts.get(unit)?.(content);
         const query = state.search.trim().toLowerCase();
-        if (!unavailable && query && !paintFailure && !searchFrame && content.toLowerCase().includes(query)) {
+        if (query && !paintFailure && !searchFrame && resolved.get(unit)?.toLowerCase().includes(query)) {
           searchFrame = requestAnimationFrame(() => filterChanged(false));
           if (settled) invalidate();
         }
@@ -485,6 +503,7 @@ export function mountAtlas(root, spec, options = {}) {
     for (const entry of instances.values()) entry.view.destroy();
     instances.clear();
     resolved.clear();
+    statuses.clear();
     for (const detach of pending.values()) detach();
     pending.clear();
     waitingText.clear();
@@ -503,6 +522,7 @@ export function mountAtlas(root, spec, options = {}) {
     if (signal.aborted) return;
     invalidate();
     currentLanguage = atlasLanguage(next);
+    statuses.clear();
     index.translatePassages();
     ui.translate(index);
     ui.setLabel(label ?? spec.title);

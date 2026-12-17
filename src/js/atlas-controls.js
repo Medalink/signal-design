@@ -7,16 +7,23 @@ export function element(tag, className, text) {
   return node;
 }
 
-export function passageLabel(unit, text) {
+export function isolated(text) {
+  return "\u2068" + text + "\u2069";
+}
+
+export function passageLabel(text) {
   const label = document.createElement("bdi");
-  label.dir = unit.dir;
   label.textContent = text;
   return label;
 }
 
 export function setPassageText(node, unit, text, status) {
   const dir = status ? null : unit.dir;
-  if (node.textContent === text && node.getAttribute("dir") === dir) return false;
+  if (node.textContent === text && node.getAttribute("dir") === dir && node.getAttribute("data-status") === status) return false;
+  if (status) node.dataset.status = status;
+  else node.removeAttribute("data-status");
+  if (status === "host") node.title = text;
+  else node.removeAttribute("title");
   if (dir) node.dir = dir;
   else node.removeAttribute("dir");
   node.textContent = text;
@@ -128,7 +135,7 @@ export function atlasControls(root, views, actions) {
       toggles.get(layer.id).lastChild.dataset.total = number(layer.hits.length + layer.spans.length);
     }
     index.emptySections.forEach((section, i) => {
-      groups.children[index.groups.length + i].textContent = t("emptySection", section.title);
+      groups.children[index.groups.length + i].textContent = t("emptySection", isolated(section.title));
     });
   }
 
@@ -186,7 +193,7 @@ export function atlasControls(root, views, actions) {
   }
 
   function setLabel(label) {
-    canvas.setAttribute("aria-label", t("canvas", label, picker.selectedOptions[0].text));
+    canvas.setAttribute("aria-label", t("canvas", isolated(label), picker.selectedOptions[0].text));
   }
 
   function activate(view, instance, pane) {
@@ -200,14 +207,14 @@ export function atlasControls(root, views, actions) {
   const texts = new Map();
   function selectionTitle({ sections, links, units }, { selection, anchor, units: selected }) {
     const title = sections.get(anchor.sectionId).title;
-    const ref = unit => passageLabel(unit, actions.reference(unit));
-    if (selection.type === "section") return [passageLabel(anchor, title)];
+    const ref = unit => passageLabel(actions.reference(unit));
+    if (selection.type === "section") return [passageLabel(title)];
     if (selection.type === "block") {
       const whole = selected.length === sections.get(anchor.sectionId).count;
-      return [passageLabel(anchor, whole ? title : title + " " + anchor.chapter)];
+      return [passageLabel(whole ? title : title + " " + anchor.chapter)];
     }
     if (selection.type === "span") {
-      if (selection.label != null) return [passageLabel(anchor, selection.label)];
+      if (selection.label != null) return [passageLabel(selection.label)];
       return [ref(anchor), " – ", ref(selected.at(-1))];
     }
     if (selection.type === "link") return [ref(anchor), root.matches(":dir(rtl)") ? " ← " : " → ", ref(units[links.to[selection.linkIndex]])];
@@ -226,16 +233,24 @@ export function atlasControls(root, views, actions) {
     }
     function passage(unit, preserveFailure) {
       const text = element("span", "sd-atlas-excerpt");
-      setPassageText(text, unit, actions.textOf(unit, preserveFailure), actions.statusOf(unit));
-      texts.set(unit, text);
+      function render(content) {
+        const status = actions.statusOf(unit);
+        setPassageText(text, unit, content, status);
+        if (unit !== focus.anchor) return;
+        const name = status === "host" ? isolated(actions.reference(unit)) + ", " + content : spokenTitle;
+        const message = t("announcement", name, total);
+        if (announcement.textContent !== message) announcement.textContent = message;
+      }
+      render(actions.textOf(unit, preserveFailure));
+      texts.set(unit, render);
       return text;
     }
     const heading = element("div", "sd-atlas-heading");
     const title = element("strong", "sd-atlas-title");
-    title.append(...selectionTitle(index, focus));
+    const parts = selectionTitle(index, focus);
+    const spokenTitle = parts.map(part => typeof part === "string" ? part : isolated(part.textContent)).join("");
+    title.append(...parts);
     const total = focus.neighbors.length;
-    const message = t("announcement", title.textContent, total);
-    if (announcement.textContent !== message) announcement.textContent = message;
     heading.append(title, read, iconButton("close", t("close"), actions.clear));
     inspector.append(heading, passage(focus.anchor, translating));
     if (!total) return;
@@ -254,7 +269,7 @@ export function atlasControls(root, views, actions) {
         const { unit, linkIndex, weight } = focus.neighbors[offset];
         const row = button("", () => actions.follow(unit), "sd-atlas-relation");
         const ref = element("span", "sd-atlas-reference");
-        ref.append(passageLabel(unit, actions.reference(unit)));
+        ref.append(passageLabel(actions.reference(unit)));
         const label = index.links.predicateOf(linkIndex) ?? index.links.labelOf(linkIndex);
         if (label) ref.append(" · ", element("span", "sd-atlas-predicate", label));
         const score = element("span", "sd-atlas-weight", number(weight));

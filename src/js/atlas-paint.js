@@ -124,6 +124,7 @@ export function readingColumn(ctx, state, col, left, width, opacity, center, box
   const size = 16 + Math.max(0, camera.zoom - 7.5) * 0.25;
   const leading = size * 1.55;
   const font = "400 " + size + "px " + tokens["font-reading"];
+  const statusFont = "400 " + size + "px " + tokens["font-sans"];
   const last = Math.min(index.rows, index.units.length - col * index.rows);
   const pivot = Math.min(Math.floor(camera.y), last - 1);
   ctx.save();
@@ -135,11 +136,12 @@ export function readingColumn(ctx, state, col, left, width, opacity, center, box
   const interfaceDir = getComputedStyle(ctx.canvas).direction;
   function measure(row) {
     const unit = index.at(col, row);
-    ctx.font = font;
     const text = textOf(unit);
+    const status = state.statusOf(unit);
+    ctx.font = status ? statusFont : font;
     const lines = wrap(ctx, text, width - 38);
     const block = lines.length * leading + 10 + (unit.heading ? 30 : 0) + (unit.position === 0 ? 36 : 0);
-    return { unit, text, lines, block };
+    return { unit, text, lines, block, status };
   }
 
   const rows = [measure(pivot)];
@@ -159,7 +161,7 @@ export function readingColumn(ctx, state, col, left, width, opacity, center, box
   }
   top = Math.min(top, 24);
   for (let row = first; row < last && top < height; row++) {
-    const { unit, text, lines, block } = rows[row - first] ?? measure(row);
+    const { unit, text, lines, block, status } = rows[row - first] ?? measure(row);
     let y = top;
     if (unit.position === 0) {
       const section = index.sections.get(unit.sectionId);
@@ -180,17 +182,17 @@ export function readingColumn(ctx, state, col, left, width, opacity, center, box
     ctx.font = "500 14px " + tokens["font-mono"];
     ctx.fillStyle = selection?.unit === unit ? tokens.accent : tokens["fg-muted"];
     paintLabel(ctx, unit.label, left, y + 18, 30);
-    ctx.font = font;
-    const dir = state.statusOf(unit) ? interfaceDir : unit.dir;
+    ctx.font = status ? statusFont : font;
+    const dir = status ? interfaceDir : unit.dir;
     const rtl = (dir === "auto" ? textDirection(text) : dir) === "rtl";
     const origin = rtl ? left + width - 2 : left + 36;
     ctx.direction = rtl ? "rtl" : "ltr";
     ctx.textAlign = rtl ? "right" : "left";
-    const matches = terms.get(unit) ?? [];
+    const matches = status ? [] : terms.get(unit) ?? [];
     const lower = text.toLowerCase();
     let start = 0;
     for (const line of lines) {
-      ctx.fillStyle = tokens.fg;
+      ctx.fillStyle = status ? tokens["fg-muted"] : tokens.fg;
       ctx.fillText(line, origin, y + 18);
       highlights: for (const { term, layerId } of matches) {
         for (let at = lower.indexOf(term); at >= 0 && at < start + line.length; at = lower.indexOf(term, at + term.length)) {
