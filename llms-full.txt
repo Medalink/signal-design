@@ -184,10 +184,11 @@ render it; feed levels through the `Decor` ref's `level()`.
    yourself. `init()` also wires `role="tab"` and `.sd-shell` without an
    attribute; see README "Framework-owned state" before calling it there.
 
-9. **Bottom status bars use cells.** When adding one, start with
-   [Control Plane](showcase/control-plane/bar.js) or the README “Bottom bar”.
-   Put `data-cells` on `sd-statusbar` and use direct `sd-statusbar-cell`
-   children. Keep the primary count and essential actions available on phones.
+9. **Bottom status bars use cells.** The default App Shell includes the
+   [Control Plane](showcase/control-plane/bar.js) bottom bar. Put
+   `<footer class="sd-statusbar sd-shell-status" data-cells>` before the scrim
+   with direct `sd-statusbar-cell` children. Omit it when there is no persistent
+   status. Keep the primary count and essential actions available on phones.
 
 ## Themes
 
@@ -241,7 +242,8 @@ Place `sd-shell-bar` above `sd-shell-content` in `sd-shell-main`. The bar and
 optional dock use tone 1 and edge shadows. The content fills the remaining
 space in tone 2. In a frameless desktop app, put `sd-titlebar` first in
 `sd-shell`, with `sd-titlebar-nav` for app commands and `sd-window-controls`
-at the end. The rail and title bar use tone 0.
+at the end. For CPU, memory and FPS, put `sd-titlebar-telemetry` before
+the window controls. The rail and title bar use tone 0.
 
 Mark status with words and a `data-tone` role. Mark the current location with `aria-current`.
 Use `sd-desktop-only` / `sd-phone-only` (split at 768px) for chrome that changes on phones.
@@ -403,13 +405,13 @@ The table of Signal parts. `AGENTS.md` ("Building pages") points here; `llms-ful
 | Need | Use |
 |---|---|
 | Reading page | `<main class="sd-page">` (720px column) or `sd-page sd-page-wide` |
-| App with navigation | Start with the [Signal App Shell](https://github.com/Medalink/signal-design/blob/main/showcase/shell.html). Put `sd-rail`, optional `sd-sidebar`, `sd-shell-main` and optional `sd-shell-aside` in `sd-shell`. The main area joins the top navigation (`sd-shell-bar` or `sd-shell-header` for breadcrumbs), `sd-shell-content` and optional `sd-shell-dock` edge to edge. `data-align="start|center"` on the main area limits the content to `--shell-measure` (64rem). The bar stays full width. The dock's composer aligns with `sd-shell-user` under the rail and sidebar (`sd-shell-user-name`, `sd-shell-user-actions`, `sd-shell-user-more`). An optional bottom bar uses `sd-statusbar sd-shell-status` with `data-cells` and direct `sd-statusbar-cell` children. In React use `AppShell`, `ShellMain`, `ShellBar`, `ShellContent` and `ShellDock` |
+| App with navigation | Start with the [Signal App Shell](https://github.com/Medalink/signal-design/blob/main/showcase/shell.html). Put `sd-rail`, optional `sd-sidebar`, `sd-shell-main` and optional `sd-shell-aside` in `sd-shell`. The main area joins the top navigation (`sd-shell-bar` or `sd-shell-header` for breadcrumbs), `sd-shell-content` and optional `sd-shell-dock` edge to edge. `data-align="start|center"` on the main area limits the content to `--shell-measure` (64rem). The bar stays full width. The dock's composer aligns with `sd-shell-user` under the rail and sidebar (`sd-shell-user-name`, `sd-shell-user-actions`, `sd-shell-user-more`). The default App Shell includes the Control Plane bottom bar. Put `<footer class="sd-statusbar sd-shell-status" data-cells>` with direct `sd-statusbar-cell` children before the scrim. Omit it when there is no persistent status. In React use `AppShell`, `ShellMain`, `ShellBar`, `ShellContent`, `ShellDock` and `Statusbar` |
 | Bottom status bar | Use [Control Plane](https://github.com/Medalink/signal-design/blob/main/showcase/control-plane/bar.js). Put `data-cells` on `sd-statusbar` (add `sd-shell-status` in a shell) and make each fact a direct `sd-statusbar-cell` child. Use a leading `sd-spark` and count, `sd-bars` and a warning, a wide `data-grow` cell with `sd-shares`, short state labels and a final `sd-statusbar-cell sd-statusbar-icons` with labelled actions using `sd-statusbar-glyph`. Use facts available in this app. Hide secondary cells first with `data-hide="60"` or `data-hide="44"`. React uses `Statusbar` with direct `StatusSegment` children |
 | A rail of places (groups, servers) | `sd-rail-tile` (picture, initials or icon) in a 72px rail (`--shell-rail: 4.5rem`); `aria-current` (a ring that loops), `data-unread`, `data-unreachable`, `data-pending`, `data-add`, corner `sd-badge-count`; `nudgeTile(tile)` shakes one when something new arrives |
 | Resizable sidebar | `sd-sidebar-resize` (`role="separator"`, `aria-valuemin`/`max`/`now`) last in `sd-sidebar`; `data-sd-shell="resize"` for the JS, or drive `--shell-sidebar` and `aria-valuenow` from your framework |
 | Channel list | `sd-sidebar-link` rows with an icon per channel (`hash`, `megaphone`, `speaker`, `lock`, `comment` or one the group picked); `<details class="sd-sidebar-group">` for a collapsible channel group, with a `sd-count` in its `summary`; `sd-sidebar-sub` on the rows of people inside a voice channel |
 | Reorder a list | `data-sd-sort="name"` on each list and `data-sd-sorting` on an ancestor while the edit mode is on (set and remove it yourself), or `data-sd-sort-drag` there so a drag turns the mode on and fires `sd:sortstart`; listen for `sd:sort` and save the order. Items move by drag, by click then click, and by keyboard |
-| Desktop window chrome | Put `sd-titlebar` first in `sd-shell` with `role="region" aria-label="Window" data-tauri-drag-region`. Group `sd-titlebar-mark`, `sd-titlebar-brand` and `sd-titlebar-nav` with `sd-titlebar-btn` controls in `sd-titlebar-start`. Finish `sd-titlebar-end` with `sd-window-controls` (`data-sd-window`). Add `data-desktop-only hidden` to show the bar only in Tauri. Enable `app.withGlobalTauri` for `data-desktop-only` and dragging from child elements. In React use `Titlebar` with `desktopOnly`, `TitlebarStart`, `TitlebarBrand`, `TitlebarNav`, `TitlebarEnd`, `TitlebarMetric` and `WindowControls`. Do not call `init()` on pages that use React `Titlebar` |
+| Desktop window chrome | Put `sd-titlebar` first in `sd-shell` with `role="region" aria-label="Window" data-tauri-drag-region`. Group `sd-titlebar-mark`, `sd-titlebar-brand` and `sd-titlebar-nav` with `sd-titlebar-btn` controls in `sd-titlebar-start`. In `sd-titlebar-end`, put `sd-titlebar-telemetry` before `sd-window-controls` (`data-sd-window`). Its button shows CPU, memory and FPS. Link it with `aria-describedby` to a `role="tooltip"` card with `popover="manual"`. `data-sd-telemetry` polls `runtime_stats` in Tauri. Use `manual` with `updateTelemetry()` or `fps-only` for frame rate alone. Add `data-desktop-only hidden` to show the bar only in Tauri. Enable `app.withGlobalTauri` for `data-desktop-only` and dragging from child elements. In React use `Titlebar` with `desktopOnly`, `TitlebarStart`, `TitlebarBrand`, `TitlebarNav`, `TitlebarEnd`, `TitlebarTelemetry` and `WindowControls`. Do not call `init()` on pages that use React `Titlebar` |
 | Buttons | `sd-btn` + `sd-btn-primary` (one per view) / `sd-btn-ghost` / `sd-btn-link`, sizes `-sm` `-lg` `-icon` `-block` |
 | Icons | `sd-icon-text` > `sd-icon` + text; icons are sized to the text's cap height (`1.5cap`) and scale with it; the set of line icons is `icon(name)` from `signal-design/js/icons` (React `<Icon name>`), never a hand-copied path or another icon library |
 | Forms | `sd-field` > `sd-field-label` + control + `sd-field-hint`; inputs are styled unclassed, `sd-input-hint` (`data-sd-input-hint="whitespace"` on an input or textarea warns about hidden spaces and zero-width characters with a Clean button; React `Input` and `Textarea` take `whitespaceHint` instead) |
@@ -6735,11 +6737,11 @@ This example uses only HTML and CSS.
 
 ## App shell / Title bar and header bar
 
-Drag the title bar to move a frameless Tauri window. The toolbar opens app commands. The bar below it holds the current channel and its actions. Use data-desktop-only hidden on the title bar to show it only in Tauri. Buttons and links stay clickable. Mark other interactive areas with data-no-drag.
+Drag the title bar to move a frameless Tauri window. The toolbar opens app commands. The bar below it holds the current channel and its actions. Hover over the metrics or focus them to inspect the process. The frame rate is live. The other values are examples. Use data-desktop-only hidden on the title bar to show it only in Tauri. Buttons and links stay clickable. Mark other interactive areas with data-no-drag.
 
-Classes: sd-avatar, sd-badge-count, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-primary, sd-btn-sm, sd-composer, sd-composer-row, sd-desktop-only, sd-icon-btn, sd-icon-maximize, sd-icon-restore, sd-item, sd-item-body, sd-item-end, sd-item-sub, sd-item-title, sd-menu, sd-popover, sd-popover-body, sd-popover-head, sd-popover-panel, sd-shell-bar, sd-shell-bar-center, sd-shell-bar-end, sd-shell-bar-title, sd-shell-content, sd-shell-dock, sd-shell-main, sd-status, sd-titlebar, sd-titlebar-brand, sd-titlebar-btn, sd-titlebar-end, sd-titlebar-mark, sd-titlebar-metric, sd-titlebar-nav, sd-titlebar-start, sd-window-controls
+Classes: sd-avatar, sd-badge-count, sd-btn, sd-btn-ghost, sd-btn-icon, sd-btn-primary, sd-btn-sm, sd-composer, sd-composer-row, sd-desktop-only, sd-icon-btn, sd-icon-maximize, sd-icon-restore, sd-item, sd-item-body, sd-item-end, sd-item-sub, sd-item-title, sd-menu, sd-popover, sd-popover-body, sd-popover-head, sd-popover-panel, sd-shell-bar, sd-shell-bar-center, sd-shell-bar-end, sd-shell-bar-title, sd-shell-content, sd-shell-dock, sd-shell-main, sd-status, sd-titlebar, sd-titlebar-brand, sd-titlebar-btn, sd-titlebar-end, sd-titlebar-mark, sd-titlebar-metric, sd-titlebar-nav, sd-titlebar-start, sd-titlebar-telemetry, sd-titlebar-telemetry-card, sd-titlebar-telemetry-trigger, sd-window-controls
 
-Call init() from signal-design/js for data-sd-window · data-sd-autogrow · popovertarget (placement, menu keys).
+Call init() from signal-design/js for data-sd-telemetry · data-sd-t · data-sd-window · data-sd-autogrow · popovertarget (placement, menu keys).
 
 ```html
 <div>
@@ -6753,8 +6755,26 @@ Call init() from signal-design/js for data-sd-window · data-sd-autogrow · popo
       </div>
     </div>
     <div class="sd-titlebar-end">
-      <span class="sd-titlebar-metric">CPU <b>3%</b></span>
-      <span class="sd-titlebar-metric">MEM <b>182 MB</b></span>
+      <div class="sd-titlebar-telemetry" data-sd-telemetry="manual">
+        <button class="sd-titlebar-telemetry-trigger" type="button" aria-describedby="demo-runtime">
+          <span class="sd-titlebar-metric">CPU <b data-sd-t="cpu">3%</b></span>
+          <span class="sd-titlebar-metric">MEM <b data-sd-t="mem">182M</b></span>
+          <span class="sd-titlebar-metric">FPS <b data-sd-t="fps">--</b></span>
+        </button>
+        <div class="sd-titlebar-telemetry-card" id="demo-runtime" popover="manual" role="tooltip">
+          <dl>
+            <dt>CPU</dt><dd data-sd-t="cpu">3%</dd>
+            <dt>Resident Memory</dt><dd data-sd-t="resident">182 MB</dd>
+            <dt>Virtual Memory</dt><dd data-sd-t="virtual">1.2 GB</dd>
+            <dt>FPS Average</dt><dd data-sd-t="fpsAvg">--</dd>
+            <dt>FPS Low</dt><dd data-sd-t="fpsLow">--</dd>
+            <dt>Threads</dt><dd data-sd-t="threads">24</dd>
+            <dt>Uptime</dt><dd data-sd-t="uptime">1h 12m 4s</dd>
+            <dt>Read I/O</dt><dd data-sd-t="read">48 MB</dd>
+            <dt>Write I/O</dt><dd data-sd-t="write">6 MB</dd>
+          </dl>
+        </div>
+      </div>
       <div class="sd-window-controls">
         <button data-sd-window="minimize" aria-label="Minimize"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M1 6.5h10"></path></svg></button>
         <button data-sd-window="maximize" aria-label="Maximize"><svg class="sd-icon-maximize" viewBox="0 0 12 12" fill="none" stroke="currentColor"><rect x="1.5" y="1.5" width="9" height="9"></rect></svg><svg class="sd-icon-restore" viewBox="0 0 12 12" fill="none" stroke="currentColor"><rect x="1.5" y="3.5" width="7" height="7"></rect><path d="M3.5 3.5v-2h7v7h-2"></path></svg></button>

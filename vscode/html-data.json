@@ -158,6 +158,14 @@
    "description": "Title bar window button: minimize, maximize or close (Tauri window API, else an sd:window event)."
   },
   {
+   "name": "data-sd-telemetry",
+   "description": "Title bar runtime metrics. Use a Tauri command (default runtime_stats), manual or fps-only."
+  },
+  {
+   "name": "data-sd-t",
+   "description": "Telemetry value slot: cpu, mem, fps, resident, virtual, fpsAvg, fpsLow, threads, uptime, read or write."
+  },
+  {
    "name": "data-sd-ornaments",
    "description": "Ornaments painted as the background. Placements br (default), tl, tr, bl, top, bottom, center or none; add one style word (contours, lattice, waveform, dashed, book or stack) to draw art instead of the dust; space-separated."
   },
