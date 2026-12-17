@@ -20,6 +20,8 @@ export const atlasStrings = Object.freeze({
   weight: "Link weight",
   loading: "Loading…",
   unavailable: "Text unavailable",
+  searching: (n, format) => "Searching… " + format(n) + " so far",
+  readMatches: (n, format) => "In text read so far: " + format(n),
   noMatches: "0 matches",
   matches: (n, format) => format(n) + (n === 1 ? " match" : " matches"),
   linkedPassages: (n, format) => "Linked passages (" + format(n) + ")",

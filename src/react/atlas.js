@@ -16,7 +16,7 @@ function useAtlasEvent(ref, name, callback, field) {
   }, [ref, name, enabled, field]);
 }
 
-export function Atlas({ ref: handle, spec, view, views, label, preset, strings, locale, chartTheme, onSelect, onView, onViewMode, onFilter, onSettle, className, ...props }) {
+export function Atlas({ ref: handle, spec, view, views, label, preset, completeSearch, strings, locale, chartTheme, onSelect, onView, onViewMode, onFilter, onSettle, className, ...props }) {
   const ref = useRef(null);
   const controller = useRef(null);
   const translations = useRef(strings);
@@ -50,13 +50,13 @@ export function Atlas({ ref: handle, spec, view, views, label, preset, strings, 
   useAtlasEvent(ref, "filter", controlled(activePreset, onFilter, "preset"));
   useLayoutEffect(() => { translations.current = strings; });
   useLayoutEffect(() => {
-    const atlas = mountAtlas(ref.current, spec, { view, views: offered?.split(","), label, preset, ...language() });
+    const atlas = mountAtlas(ref.current, spec, { view, views: offered?.split(","), label, preset, completeSearch, ...language() });
     controller.current = { atlas, spec, languageKey: languageKey(), syncing: false };
     return () => {
       atlas.destroy();
       controller.current = null;
     };
-  }, [offered]);
+  }, [offered, completeSearch]);
   useLayoutEffect(() => {
     const mounted = controller.current;
     const key = languageKey();
@@ -64,7 +64,7 @@ export function Atlas({ ref: handle, spec, view, views, label, preset, strings, 
     mounted.atlas.setLanguage(language());
     mounted.languageKey = key;
   });
-  useImperativeHandle(handle, () => controller.current.atlas, [offered]);
+  useImperativeHandle(handle, () => controller.current.atlas, [offered, completeSearch]);
   useLayoutEffect(() => {
     const mounted = controller.current;
     if (mounted && spec !== mounted.spec) {

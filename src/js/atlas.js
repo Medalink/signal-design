@@ -4,6 +4,7 @@ import { atlasFocus, atlasSelection, restoreSelection } from "./atlas-focus.js";
 import { atlasLayer } from "./atlas-layer.js";
 import { atlasTokens, groupPalette } from "./atlas-paint.js";
 import { atlasViews } from "./atlas-views.js";
+import { readForSearch } from "./atlas-search.js";
 import { atlasLanguage } from "./atlas-strings.js";
 
 export { atlasStrings } from "./atlas-strings.js";
@@ -48,6 +49,7 @@ export function mountAtlas(root, spec, options = {}) {
   let frame = 0;
   let started, settled;
   let searchFrame = 0;
+  let searchRead, firstVisible, lazyCount;
   let label = options.label;
   let instance, tokens, focus, series, preset, linkFilter, linkPreference;
   let raf = 0, visible = true, moved = false, scanning = null, revision = 0;
@@ -108,6 +110,49 @@ export function mountAtlas(root, spec, options = {}) {
     return (section.shortTitle ?? section.title) + " " + unit.chapter + ":" + unit.label;
   }
 
+  function searchCount() {
+    const partial = lazyCount && (options.completeSearch === false || pending.size);
+    ui.searchCount(state, searchRead ? "searching" : partial ? "readMatches" : null);
+  }
+
+  function textReceived(unit) {
+    if (state.query && !paintFailure && !searchFrame && resolved.get(unit)?.toLowerCase().includes(state.query)) {
+      searchFrame = requestAnimationFrame(() => filterChanged(false));
+      if (settled) invalidate();
+    }
+    searchRead?.answered(unit);
+    if (!searchRead && !pending.size && !searchFrame && state.query) searchCount();
+    if (waitingText.has(unit)) schedule();
+  }
+
+  function stopSearch() {
+    searchRead?.stop();
+    searchRead = null;
+  }
+
+  function startSearch(retry = false) {
+    stopSearch();
+    if (!state.search.trim() || !lazyCount) return;
+    if (options.completeSearch === false) {
+      if (retry) for (const unit of failed.keys()) textOf(unit, true);
+      return;
+    }
+    if (resolved.size + statuses.size + (retry ? 0 : failed.size) === lazyCount) return;
+    const retries = retry ? new Set(failed.keys()) : null;
+    const view = camera();
+    const anchor = firstVisible ?? focus?.anchor ?? (view?.zoom > 1 ? index.at(view.x, view.y) : index.units[0]);
+    const start = index.blocks[index.unitBlock[anchor.index]].start;
+    searchRead = readForSearch(index, start, unit => {
+      if (unit.text != null || resolved.has(unit) || statuses.has(unit)) return false;
+      if (failed.has(unit) && !retries?.has(unit)) return false;
+      textOf(unit, true);
+      return pending.has(unit);
+    }, () => {
+      searchRead = null;
+      if (!searchFrame) searchCount();
+    });
+  }
+
   function statusOf(unit) {
     if (unit.text != null || resolved.has(unit)) return null;
     if (statuses.has(unit)) return "host";
@@ -145,24 +190,24 @@ export function mountAtlas(root, spec, options = {}) {
       const done = (value, unavailable = false) => {
         if (!pending.delete(unit)) return;
         if (languageAtRead !== currentLanguage && hasStatus(value)) {
-          ui.texts.get(unit)?.(textOf(unit));
+          if (state.query || ui.texts.has(unit)) {
+            const content = textOf(unit);
+            ui.texts.get(unit)?.(content);
+          }
           if (waitingText.has(unit)) schedule();
           return;
         }
         if (unavailable) failed.set(unit, frame);
         const content = unavailable ? t("unavailable") : store(value);
         ui.texts.get(unit)?.(content);
-        const query = state.search.trim().toLowerCase();
-        if (query && !paintFailure && !searchFrame && resolved.get(unit)?.toLowerCase().includes(query)) {
-          searchFrame = requestAnimationFrame(() => filterChanged(false));
-          if (settled) invalidate();
-        }
-        if (waitingText.has(unit)) schedule();
+        textReceived(unit);
       };
       pending.set(unit, watchText(text, done));
       return t("loading");
     }
-    return store(text);
+    const content = store(text);
+    if (state.query) textReceived(unit);
+    return content;
   }
 
   function invalidate() {
@@ -264,6 +309,7 @@ export function mountAtlas(root, spec, options = {}) {
     }
     frame++;
     waitingText.clear();
+    firstVisible = null;
     cache.begin(width, height, ratio, revision);
     ctx.save();
     try {
@@ -310,6 +356,7 @@ export function mountAtlas(root, spec, options = {}) {
     pointers.clear();
     state.hover = null;
     frame++;
+    firstVisible = null;
     state.view = view.id;
     if (!instances.has(view.id)) {
       const pane = element("div", "sd-atlas-pane");
@@ -320,7 +367,10 @@ export function mountAtlas(root, spec, options = {}) {
           select({ unit });
           ui.focusLink();
         },
-        waitForText(unit) { if (pending.has(unit)) waitingText.add(unit); },
+        waitForText(unit) {
+          firstVisible ??= unit;
+          if (pending.has(unit)) waitingText.add(unit);
+        },
         tokens: () => tokens,
         groupColor: id => state.groups.get(id)?.ink ?? tokens["chart-1"],
         groupStyle: id => state.groups.get(id)?.css ?? "var(--sd-chart-1)",
@@ -423,6 +473,7 @@ export function mountAtlas(root, spec, options = {}) {
     }
     Object.assign(state, { query, marks, found, terms, totals, counts: totals });
     ui.filters(state, series);
+    searchCount();
     layoutChanged = true;
     ui.counts(state);
     if (state.selection && linksChanged) {
@@ -440,11 +491,11 @@ export function mountAtlas(root, spec, options = {}) {
   }
 
   function setSearch(value) {
-    const starting = !state.search.trim() && value.trim();
+    if (signal.aborted) return;
+    const starting = !state.search.trim();
     state.search = value;
-    if (starting) {
-      for (const unit of failed.keys()) textOf(unit, true);
-    }
+    if (!value.trim()) stopSearch();
+    else if (starting) startSearch(true);
     if (state.selection) select(null);
     filterChanged();
   }
@@ -465,6 +516,7 @@ export function mountAtlas(root, spec, options = {}) {
     series = index.layers.filter(layer => state.activeLayers.includes(layer.id));
     linkPreference = undefined;
     state.search = "";
+    stopSearch();
     if (state.selection) select(null);
     filterChanged(notify);
     flyTo(preset?.view ?? spec.initialView ?? { mode: "overview" }, { duration });
@@ -499,6 +551,7 @@ export function mountAtlas(root, spec, options = {}) {
   }
 
   function releaseViews() {
+    stopSearch();
     cache.cancel();
     for (const entry of instances.values()) entry.view.destroy();
     instances.clear();
@@ -513,6 +566,7 @@ export function mountAtlas(root, spec, options = {}) {
   }
 
   function populate() {
+    lazyCount = spec.resolveText ? index.units.reduce((n, unit) => n + (unit.text == null), 0) : 0;
     ui.populate(index, spec.presets ?? []);
     refreshTheme();
     activate(views.find(v => v.id === state.view));
@@ -528,6 +582,7 @@ export function mountAtlas(root, spec, options = {}) {
     ui.setLabel(label ?? spec.title);
     for (const { view } of instances.values()) view.translate?.();
     ui.inspect(index, focus, true);
+    startSearch();
     filterChanged(false);
   }
 
@@ -555,6 +610,7 @@ export function mountAtlas(root, spec, options = {}) {
     const offered = new Set(fallback ? [] : series.map(layer => layer.id));
     series = index.layers.filter(layer => offered.has(layer.id) || !preset?.activeLayers || preset.activeLayers.includes(layer.id));
     state.activeLayers = series.filter(layer => !offered.has(layer.id) || state.activeLayers.includes(layer.id)).map(layer => layer.id);
+    startSearch();
     filterChanged(false);
     lastCamera = camera();
     const current = describe(selection);

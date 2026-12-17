@@ -132,7 +132,7 @@ export interface AtlasProps extends Omit<ComponentProps<"div">, "children" | "re
   spec: AtlasSpec;
   /** Receives the controller after language and number formatting updates. */
   ref?: Ref<AtlasController> | undefined;
-  /** Fires after visible text and drawing finish. */
+  /** Fires after visible text and drawing finish, even during background search. Later matches can settle again. */
   onSettle?: ((result: AtlasSettle) => void) | undefined;
   onViewMode?: ((view: AtlasView) => void) | undefined;
   chartTheme?: "mono" | "spectrum" | undefined;

@@ -87,10 +87,11 @@ export function atlasControls(root, views, actions) {
     if (event.key === "Enter") actions.openResult();
   };
   const status = element("span", "sd-atlas-status");
-  status.setAttribute("role", "status");
+  const result = element("span", "sd-sr-only");
+  result.setAttribute("role", "status");
   const searchField = element("div", "sd-atlas-search-field");
   const searchLabel = field("", search);
-  searchField.append(searchLabel, status);
+  searchField.append(searchLabel, status, result);
   const tools = element("div", "sd-atlas-tools");
   const zoomButtons = new Map();
   function zoomControls() {
@@ -178,12 +179,21 @@ export function atlasControls(root, views, actions) {
     translate(index);
   }
 
+  function searchCount({ query, found }, partial) {
+    const text = !query ? "" : partial ? t(partial, found.size) : found.size ? t("matches", found.size) : t("noMatches");
+    if (status.textContent !== text) {
+      status.textContent = text;
+      status.title = text;
+    }
+    const message = partial === "searching" ? "" : text;
+    status.setAttribute("aria-hidden", String(!!message));
+    if (result.textContent !== message) result.textContent = message;
+  }
+
   function filters(state, series) {
     preset.value = state.preset ?? "";
     preset.title = preset.selectedOptions[0]?.text ?? "";
     if (search.value !== state.search) search.value = state.search;
-    status.textContent = !state.query ? "" : state.found.size ? t("matches", state.found.size) : t("noMatches");
-    status.title = status.textContent;
     links.setAttribute("aria-pressed", String(state.showLinks));
     const buttons = series.map(layer => {
       const toggle = toggles.get(layer.id);
@@ -307,5 +317,5 @@ export function atlasControls(root, views, actions) {
   function focusLink() {
     inspector.querySelector(".sd-atlas-relation")?.focus();
   }
-  return { canvas, populate, translate, filters, counts, activate, setLabel, inspect, texts, groupColors, focusLink };
+  return { canvas, populate, translate, filters, searchCount, counts, activate, setLabel, inspect, texts, groupColors, focusLink };
 }

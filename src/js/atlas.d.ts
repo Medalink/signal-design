@@ -90,6 +90,8 @@ export type AtlasStrings = Record<AtlasView, string> & {
   weight: string;
   loading: string;
   unavailable: string;
+  searching: (count: number, format: AtlasNumber) => string;
+  readMatches: (count: number, format: AtlasNumber) => string;
   noMatches: string;
   matches: (count: number, format: AtlasNumber) => string;
   linkedPassages: (count: number, format: AtlasNumber) => string;
@@ -120,6 +122,8 @@ export interface AtlasLanguage {
   locale?: string;
 }
 export interface AtlasOptions extends AtlasLanguage {
+  /** Search unread text in the background by default. False limits searches to loaded text and labels the count as partial. */
+  completeSearch?: boolean;
   view?: AtlasView;
   views?: readonly AtlasView[];
   label?: string;
@@ -151,7 +155,11 @@ export interface AtlasSpec {
   links?: AtlasLink[] | AtlasLinkTable;
   presets?: AtlasPreset[];
   initialView?: AtlasTarget;
-  /** A status is excluded from search. Read the current language here or replace the resolver with update(). */
+  /**
+   * Search requests missing units in chapter order. Share a chapter promise across calls.
+   * After five seconds a pending batch stops blocking search. Late answers still count.
+   * A status is excluded from search. Read the current language here or replace the resolver with update().
+   */
   resolveText?(sectionId: string, position: number): AtlasText | Promise<AtlasText>;
 }
 export interface AtlasCamera { x: number; y: number; zoom: number }
@@ -176,11 +184,14 @@ export interface AtlasState extends AtlasFilter {
 }
 export interface AtlasSettle {
   view: AtlasView;
-  /** Milliseconds from the action or host call through the final draw, including visible text reads and search updates. */
+  /** Milliseconds through the final draw, including visible text reads. Background search may still be reading. */
   ms: number;
 }
 export interface AtlasController {
-  /** Waits for visible text and drawing. Rejects on paint failure or destruction. */
+  /**
+   * Like sd:atlas-settle, waits for the drawing and its visible text. A later match can trigger another draw and settle.
+   * Rejects on paint failure or destruction.
+   */
   whenSettled(): Promise<AtlasSettle>;
   /** Keeps loaded text and requests host statuses again when read. */
   setLanguage(language?: AtlasLanguage): void;

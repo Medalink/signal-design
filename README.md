@@ -191,6 +191,24 @@ it while the language and spec stay the same. A blank or non-string status
 works like `null` and shows the reference. A rejected read shows “Text
 unavailable” and can retry on a later visit.
 
+A nonempty search reads missing text in the background by default.
+Atlas starts at the visible chapter, follows reading order and wraps to the
+beginning. It asks for one chapter at a time in batches of up to 192 units.
+Use `unit.chapter` or `chapterBreaks` to group passages. Cache the chapter
+promise before starting I/O and return the requested unit from it. Keep the
+result for later calls and evict rejected promises so a later search can retry.
+Visible passages and selections can request text independently at any time.
+
+The `searching` count shows matches so far. Only the final result is announced.
+A rejected read counts as finished and retries once on the next search after
+clearing. After five seconds Atlas moves past an unanswered batch and keeps
+the count partial (`readMatches`) until the missing answers arrive. Clearing
+the query stops new search requests and keeps the text already read. Changing
+the query reuses the same read. For a corpus too large to load, pass
+`completeSearch: false` (React `completeSearch={false}`) to search only the
+text already read and show `readMatches` throughout. References, identifiers,
+layer terms and link labels remain searchable in both modes.
+
 Atlas cannot translate a host message. Have the resolver read your current
 language, switch that language first, then call `atlas.setLanguage({ strings, locale })`.
 Atlas requests visible statuses again and reloads the rest on their next
@@ -203,9 +221,10 @@ Await `atlas.whenSettled()` for `{ view, ms }`, or listen for the bubbling
 from the reader action or host call that started the drawing through the
 last layout, animation, sweep and progressive paint. This includes time
 spent waiting for visible passage text in Reader and zoomed Wall and Heat,
-even when that text updates the search results. Failed reads count as
-finished. Inspector-only reads can
-finish later. A settled view resolves immediately. Hidden views
+even when that text updates the search results. Background search does not
+hold the drawing open. A later match can cause a new draw and settle.
+Failed reads count as finished. Inspector-only reads can finish later.
+A settled view resolves immediately. Hidden views
 wait for rendering to resume. Destroying the controller rejects pending
 waits with `AbortError` and detaches outstanding text reads. The host can
 still finish those reads. A drawing failure rejects current and later waits

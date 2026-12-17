@@ -29,6 +29,8 @@ export const arabicStrings = {
   weight: "وزن الرابط",
   loading: "جارٍ التحميل…",
   unavailable: "النص غير متاح",
+  searching: (n, format) => "جارٍ البحث… " + format(n) + " حتى الآن",
+  readMatches: (n, format) => "في النص المقروء حتى الآن: " + format(n),
   noMatches: "لا توجد نتائج",
   matches: (n, format) => "عدد النتائج " + format(n),
   linkedPassages: (n, format) => "المقاطع المرتبطة (" + format(n) + ")",
