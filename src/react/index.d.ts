@@ -769,7 +769,7 @@ export interface ShellToggleProps extends ComponentProps<"button"> {
 /** A button that toggles part of the shell and keeps `aria-expanded` current. */
 export function ShellToggle(props: ShellToggleProps): ReactElement;
 
-export interface TitlebarProps extends ComponentProps<"header"> {
+export interface TitlebarProps extends ComponentProps<"div"> {
   desktopOnly?: boolean | undefined;
 }
 export function Titlebar(props: TitlebarProps): ReactElement;

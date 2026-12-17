@@ -181,7 +181,7 @@ export function Titlebar({ className, desktopOnly, hidden, onMouseDown, onDouble
 
   const action = (name, bar) => windowAction(name, bar, sync);
   return h(
-    "header",
+    "div",
     {
       role: "region",
       "aria-label": "Window",

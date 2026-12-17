@@ -616,7 +616,7 @@ you hold). The app keeps the state and the "seen once" flag.
 For a frameless desktop window, set Tauri's `decorations` to `false`. Put the title bar first in `sd-shell`.
 
 ```html
-<header class="sd-titlebar" data-tauri-drag-region role="region" aria-label="Window">
+<div class="sd-titlebar" data-tauri-drag-region role="region" aria-label="Window">
   <div class="sd-titlebar-start">
     <svg class="sd-titlebar-mark" aria-hidden="true">…</svg>
     <span class="sd-titlebar-brand"><b>Acme</b></span>
@@ -634,7 +634,7 @@ For a frameless desktop window, set Tauri's `decorations` to `false`. Put the ti
       <button data-sd-window="close" aria-label="Close">…</button>
     </div>
   </div>
-</header>
+</div>
 ```
 
 With `app.withGlobalTauri` enabled, drag the bar by the brand, metrics or
