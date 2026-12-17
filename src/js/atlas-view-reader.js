@@ -62,6 +62,7 @@ function readingPane(host) {
   const heading = element("div", "sd-atlas-reader-heading");
   const title = element("strong", "sd-atlas-reader-title");
   const links = element("span", "sd-atlas-reader-label", index.t("links"));
+  links.title = links.textContent;
   const scroll = element("div", "sd-atlas-reader-scroll");
   const rows = [];
   let selection, filter, theme, hovered, keepCentered;
@@ -111,7 +112,7 @@ function readingPane(host) {
   }
   function translate() {
     pane.setAttribute("aria-label", index.t("sequentialReading"));
-    links.textContent = index.t("links");
+    links.title = links.textContent = index.t("links");
     previous.setAttribute("aria-label", index.t("previous"));
     next.setAttribute("aria-label", index.t("next"));
     if (!rows.length) return;
@@ -167,6 +168,7 @@ function readingPane(host) {
     const refresh = filter !== state.linkVisible || theme !== tokens;
     const show = state.showLinks && index.links.count > 0;
     if (refresh) links.hidden = !show;
+    if (show) scroll.style.setProperty("--atlas-rail-width", links.offsetWidth + "px");
     filter = state.linkVisible;
     theme = tokens;
     selection = state.selection;

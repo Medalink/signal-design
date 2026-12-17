@@ -30,15 +30,15 @@ export function setPassageText(node, unit, text, status) {
   return true;
 }
 
-function button(label, action, className = "sd-btn sd-btn-sm") {
-  const node = element("button", className, label);
+function button(action, className = "sd-btn sd-btn-sm") {
+  const node = element("button", className);
   node.type = "button";
   node.onclick = action;
   return node;
 }
 
 function iconButton(name, label, action) {
-  const node = button("", action, "sd-btn sd-btn-icon sd-btn-sm");
+  const node = button(action, "sd-btn sd-btn-icon sd-btn-sm");
   node.innerHTML = icon(name);
   node.title = label;
   node.setAttribute("aria-label", label);
@@ -48,6 +48,22 @@ function iconButton(name, label, action) {
 function field(label, control) {
   const node = element("label", "sd-field");
   node.append(element("span", "sd-field-label", label), control);
+  return node;
+}
+
+function setOptions(select, options) {
+  select.replaceChildren(...options);
+  if ("HTMLSelectedContentElement" in window) {
+    const value = element("button", "sd-atlas-value");
+    value.type = "button";
+    value.append(document.createElement("selectedcontent"));
+    select.prepend(value);
+  }
+}
+
+function label(text) {
+  const node = element("span", "sd-atlas-label", text);
+  node.title = text;
   return node;
 }
 
@@ -61,7 +77,6 @@ export function atlasControls(root, views, actions) {
   const { t, number } = actions;
   const picker = element("select", "sd-atlas-picker");
   picker.onchange = () => actions.setView(picker.value);
-  for (const view of views) picker.add(new Option("", view.id));
   const preset = element("select", "sd-atlas-preset");
   preset.onchange = () => actions.applyPreset(preset.value);
   const presetField = field("", preset);
@@ -102,13 +117,13 @@ export function atlasControls(root, views, actions) {
   const body = element("div", "sd-atlas-body");
   const inspector = element("div", "sd-atlas-inspector");
   inspector.setAttribute("role", "region");
-  const read = button("", actions.read);
+  const read = button(actions.read);
   const groups = element("div", "sd-atlas-groups");
   const groupKeys = new Map();
   const legend = element("div", "sd-atlas-legend");
-  const links = button("", actions.toggleLinks);
+  const links = button(actions.toggleLinks);
   const linkCount = element("span", "sd-atlas-count");
-  const sweep = button("", actions.sweep);
+  const sweep = button(actions.sweep);
   const toggles = new Map();
   stage.append(canvas);
   const announcement = element("span", "sd-sr-only");
@@ -118,7 +133,7 @@ export function atlasControls(root, views, actions) {
   root.replaceChildren(tools, body, groups, legend, announcement);
 
   function translate(index) {
-    for (const option of picker.options) option.text = t(option.value);
+    setOptions(picker, views.map(({ id }) => new Option(t(id), id, false, id === picker.value)));
     viewField.firstChild.textContent = t("view");
     presetField.firstChild.textContent = t("preset");
     searchLabel.firstChild.textContent = t("search");
@@ -127,36 +142,35 @@ export function atlasControls(root, views, actions) {
       control.setAttribute("aria-label", control.title);
     }
     inspector.setAttribute("aria-label", t("selectedPassage"));
-    read.textContent = t("read");
-    sweep.textContent = t("sweep");
-    links.replaceChildren(t("links"), linkCount);
+    read.replaceChildren(label(t("read")));
+    sweep.replaceChildren(label(t("sweep")));
+    links.replaceChildren(label(t("links")), linkCount);
     linkCount.textContent = number(index.links.count);
     for (const layer of index.layers) {
       toggles.get(layer.id).lastChild.dataset.total = number(layer.hits.length + layer.spans.length);
     }
     index.emptySections.forEach((section, i) => {
-      groups.children[index.groups.length + i].textContent = t("emptySection", isolated(section.title));
+      groups.children[index.groups.length + i].replaceChildren(label(t("emptySection", isolated(section.title))));
     });
   }
 
   function populate(index, presets) {
-    preset.replaceChildren(...presets.map(item => new Option(item.label, item.id)));
+    setOptions(preset, presets.map(item => new Option(item.label, item.id)));
     presetField.hidden = !presets.length;
     groups.replaceChildren();
     groupKeys.clear();
     for (const group of index.groups) {
-      const entry = element("span", "sd-atlas-group", group.label);
+      const entry = element("span", "sd-atlas-group");
       const key = swatch();
       groupKeys.set(group.id, key);
-      entry.prepend(key);
+      entry.append(key, label(group.label));
       groups.append(entry);
     }
     for (let i = 0; i < index.emptySections.length; i++) groups.append(element("span", "sd-atlas-group"));
     toggles.clear();
     for (const layer of index.layers) {
-      const toggle = button(layer.label, () => actions.toggleLayer(layer.id));
-      toggle.prepend(swatch(layer.tone ?? "chart-" + layer.slot));
-      toggle.append(element("span", "sd-atlas-count"));
+      const toggle = button(() => actions.toggleLayer(layer.id));
+      toggle.append(swatch(layer.tone ?? "chart-" + layer.slot), label(layer.label), element("span", "sd-atlas-count"));
       toggles.set(layer.id, toggle);
     }
     legend.replaceChildren();
@@ -166,6 +180,7 @@ export function atlasControls(root, views, actions) {
 
   function filters(state, series) {
     preset.value = state.preset ?? "";
+    preset.title = preset.selectedOptions[0]?.text ?? "";
     if (search.value !== state.search) search.value = state.search;
     status.textContent = !state.query ? "" : state.found.size ? t("matches", state.found.size) : t("noMatches");
     status.title = status.textContent;
@@ -193,7 +208,8 @@ export function atlasControls(root, views, actions) {
   }
 
   function setLabel(label) {
-    canvas.setAttribute("aria-label", t("canvas", isolated(label), picker.selectedOptions[0].text));
+    picker.title = picker.selectedOptions[0].text;
+    canvas.setAttribute("aria-label", t("canvas", isolated(label), picker.title));
   }
 
   function activate(view, instance, pane) {
@@ -250,6 +266,7 @@ export function atlasControls(root, views, actions) {
     const parts = selectionTitle(index, focus);
     const spokenTitle = parts.map(part => typeof part === "string" ? part : isolated(part.textContent)).join("");
     title.append(...parts);
+    title.title = spokenTitle;
     const total = focus.neighbors.length;
     heading.append(title, read, iconButton("close", t("close"), actions.clear));
     inspector.append(heading, passage(focus.anchor, translating));
@@ -257,17 +274,18 @@ export function atlasControls(root, views, actions) {
     const list = element("div", "sd-atlas-relations");
     inspector.append(element("strong", "sd-atlas-total", t("linkedPassages", total)), list);
     let offset = 0;
-    const more = button(t("showMore"), () => {
+    const more = button(() => {
       const first = list.childElementCount;
       append();
       list.children[first]?.focus();
     });
+    more.append(label(t("showMore")));
     inspector.append(more);
     function append(count = 8, preserveFailure = false) {
       const end = Math.min(offset + count, total);
       for (; offset < end; offset++) {
         const { unit, linkIndex, weight } = focus.neighbors[offset];
-        const row = button("", () => actions.follow(unit), "sd-atlas-relation");
+        const row = button(() => actions.follow(unit), "sd-atlas-relation");
         const ref = element("span", "sd-atlas-reference");
         ref.append(passageLabel(actions.reference(unit)));
         const label = index.links.predicateOf(linkIndex) ?? index.links.labelOf(linkIndex);
