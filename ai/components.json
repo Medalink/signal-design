@@ -2580,6 +2580,160 @@
    "html": "<div class=\"max-w-[14rem]\">\n  <canvas class=\"sd-globe\" data-sd-globe=\"spin\" data-sd-globe-view=\"10,60,1\" aria-label=\"Spinning land globe\"></canvas>\n</div>"
   },
   {
+   "id": "atlas-bible",
+   "section": "Data",
+   "title": "Bible passages and cross-references",
+   "classes": [
+    "sd-atlas"
+   ],
+   "attributes": [],
+   "usage": "King James Version, 31,102 verses. OpenBible.info cross references, CC BY 4.0. Link weights are votes.",
+   "js": "This example uses only HTML and CSS.",
+   "html": "<div class=\"sd-atlas empty:min-h-[calc(68vh+14rem)]\" aria-label=\"Bible explorer\" role=\"region\"></div>"
+  },
+  {
+   "id": "atlas-library",
+   "section": "Data",
+   "title": "Brindle Cross",
+   "classes": [
+    "sd-atlas"
+   ],
+   "attributes": [],
+   "usage": "Scene openings from Publighter, linked by characters, places and objects.",
+   "js": "This example uses only HTML and CSS.",
+   "html": "<div class=\"sd-atlas empty:min-h-[calc(68vh+14rem)]\" aria-label=\"Manuscript explorer\" role=\"region\"></div>"
+  },
+  {
+   "id": "atlas-wall-example",
+   "section": "Atlas views",
+   "title": "Brindle Cross",
+   "classes": [
+    "sd-atlas"
+   ],
+   "attributes": [],
+   "usage": "",
+   "js": "Run the example script after the HTML is in place.",
+   "html": "<div class=\"sd-atlas\" data-atlas-view=\"wall\" aria-label=\"Text wall\" role=\"region\"></div>",
+   "script": "mountAtlas(root, spec, { views: [\"wall\"] });"
+  },
+  {
+   "id": "atlas-arcs-example",
+   "section": "Atlas views",
+   "title": "Brindle Cross",
+   "classes": [
+    "sd-atlas"
+   ],
+   "attributes": [],
+   "usage": "",
+   "js": "Run the example script after the HTML is in place.",
+   "html": "<div class=\"sd-atlas\" data-atlas-view=\"arcs\" aria-label=\"Arc diagram\" role=\"region\"></div>",
+   "script": "mountAtlas(root, spec, { views: [\"arcs\"] });"
+  },
+  {
+   "id": "atlas-bundle-example",
+   "section": "Atlas views",
+   "title": "Brindle Cross",
+   "classes": [
+    "sd-atlas"
+   ],
+   "attributes": [],
+   "usage": "",
+   "js": "Run the example script after the HTML is in place.",
+   "html": "<div class=\"sd-atlas\" data-atlas-view=\"bundle\" aria-label=\"Bundled links\" role=\"region\"></div>",
+   "script": "mountAtlas(root, spec, { views: [\"bundle\"] });"
+  },
+  {
+   "id": "atlas-ring-example",
+   "section": "Atlas views",
+   "title": "Brindle Cross",
+   "classes": [
+    "sd-atlas"
+   ],
+   "attributes": [],
+   "usage": "",
+   "js": "Run the example script after the HTML is in place.",
+   "html": "<div class=\"sd-atlas\" data-atlas-view=\"ring\" aria-label=\"Radial ring\" role=\"region\"></div>",
+   "script": "mountAtlas(root, spec, { views: [\"ring\"] });"
+  },
+  {
+   "id": "atlas-matrix-example",
+   "section": "Atlas views",
+   "title": "Brindle Cross",
+   "classes": [
+    "sd-atlas"
+   ],
+   "attributes": [],
+   "usage": "",
+   "js": "Run the example script after the HTML is in place.",
+   "html": "<div class=\"sd-atlas\" data-atlas-view=\"matrix\" aria-label=\"Chapter matrix\" role=\"region\"></div>",
+   "script": "mountAtlas(root, spec, { views: [\"matrix\"] });"
+  },
+  {
+   "id": "atlas-shelf-example",
+   "section": "Atlas views",
+   "title": "Brindle Cross",
+   "classes": [
+    "sd-atlas"
+   ],
+   "attributes": [],
+   "usage": "",
+   "js": "Run the example script after the HTML is in place.",
+   "html": "<div class=\"sd-atlas\" data-atlas-view=\"shelf\" aria-label=\"Shelf by group\" role=\"region\"></div>",
+   "script": "mountAtlas(root, spec, { views: [\"shelf\"] });"
+  },
+  {
+   "id": "atlas-constellation-example",
+   "section": "Atlas views",
+   "title": "Brindle Cross",
+   "classes": [
+    "sd-atlas"
+   ],
+   "attributes": [],
+   "usage": "",
+   "js": "Run the example script after the HTML is in place.",
+   "html": "<div class=\"sd-atlas\" data-atlas-view=\"constellation\" aria-label=\"Constellation\" role=\"region\"></div>",
+   "script": "mountAtlas(root, spec, { views: [\"constellation\"] });"
+  },
+  {
+   "id": "atlas-flow-example",
+   "section": "Atlas views",
+   "title": "Brindle Cross",
+   "classes": [
+    "sd-atlas"
+   ],
+   "attributes": [],
+   "usage": "",
+   "js": "Run the example script after the HTML is in place.",
+   "html": "<div class=\"sd-atlas\" data-atlas-view=\"flow\" aria-label=\"Flow\" role=\"region\"></div>",
+   "script": "mountAtlas(root, spec, { views: [\"flow\"] });"
+  },
+  {
+   "id": "atlas-reader-example",
+   "section": "Atlas views",
+   "title": "Brindle Cross",
+   "classes": [
+    "sd-atlas"
+   ],
+   "attributes": [],
+   "usage": "",
+   "js": "Run the example script after the HTML is in place.",
+   "html": "<div class=\"sd-atlas\" data-atlas-view=\"reader\" aria-label=\"Map and reader\" role=\"region\"></div>",
+   "script": "mountAtlas(root, spec, { views: [\"reader\"] });"
+  },
+  {
+   "id": "atlas-heat-example",
+   "section": "Atlas views",
+   "title": "Brindle Cross",
+   "classes": [
+    "sd-atlas"
+   ],
+   "attributes": [],
+   "usage": "",
+   "js": "Run the example script after the HTML is in place.",
+   "html": "<div class=\"sd-atlas\" data-atlas-view=\"heat\" aria-label=\"Heat\" role=\"region\"></div>",
+   "script": "mountAtlas(root, spec, { views: [\"heat\"] });"
+  },
+  {
    "id": "conversation-messages",
    "section": "Conversation",
    "title": "Messages",
