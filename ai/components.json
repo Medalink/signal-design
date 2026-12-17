@@ -2601,7 +2601,19 @@
    "attributes": [],
    "usage": "Scene openings from Publighter, linked by characters, places and objects.",
    "js": "This example uses only HTML and CSS.",
-   "html": "<div class=\"sd-atlas empty:min-h-[calc(68vh+14rem)]\" aria-label=\"Manuscript explorer\" role=\"region\"></div>"
+   "html": "<div class=\"h-[42rem]\">\n  <div class=\"sd-atlas\" data-fill=\"\" aria-label=\"Manuscript explorer\" role=\"region\"></div>\n</div>"
+  },
+  {
+   "id": "atlas-arabic",
+   "section": "Data",
+   "title": "Brindle Cross in an Arabic interface",
+   "classes": [
+    "sd-atlas"
+   ],
+   "attributes": [],
+   "usage": "",
+   "js": "This example uses only HTML and CSS.",
+   "html": "<div class=\"sd-atlas empty:min-h-[calc(68vh+14rem)]\" lang=\"ar\" dir=\"rtl\" aria-label=\"تصفّح مخطوطة بريندل كروس\" role=\"region\"></div>"
   },
   {
    "id": "atlas-wall-example",
