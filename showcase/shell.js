@@ -18,6 +18,8 @@ const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 const WSL_MEMORY = 45.9 * 1024;
+const WINDOWS_MEMORY_GIB = 63.8;
+const MAX_CONTAINER_CPU = 1.2;
 const WSL_CPUS = 32;
 const now = Date.now();
 const runtime = $("[data-sd-telemetry]");
@@ -403,7 +405,7 @@ function tick() {
   updateTelemetry(runtime, stats);
   advanceJob();
   for (const c of containers.filter(isUp)) {
-    c.cpu = bounded(c.cpu + jitter(0.08), 0.1, 1.2);
+    c.cpu = bounded(c.cpu + jitter(0.08), 0.1, MAX_CONTAINER_CPU);
     c.mem = bounded(c.mem + jitter(c.mem * 0.012), 64, 2048);
     c.cpuH = [...c.cpuH.slice(1), c.cpu];
     c.memH = [...c.memH.slice(1), c.mem];
@@ -457,10 +459,13 @@ function renderBar() {
   const footer = mounted.footer;
   if (!footer) return;
   const up = containers.filter(isUp);
+  const memory = up.reduce((sum, container) => sum + container.mem, 0);
+  const status = mounted.name === "status";
   const text = {
-    running: `${up.length} of ${containers.length} running`,
+    running: status ? `${up.length} running` : `${up.length} of ${containers.length} running`,
+    total: `${containers.length} total`,
     cpu: fmtCpu(up.reduce((sum, c) => sum + c.cpu, 0)),
-    memory: fmtMem(up.reduce((sum, c) => sum + c.mem, 0)),
+    memory: fmtMem(memory),
     orphans: String(containers.filter((c) => c.orphan).length),
     synced: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
     "live-status": live ? "Live" : "Paused",
@@ -468,13 +473,54 @@ function renderBar() {
     "job-pct": `${jobPercent}%`,
   };
   for (const [key, value] of Object.entries(text)) for (const node of footer.querySelectorAll(`[data-bar="${key}"]`)) node.textContent = value;
-  const troubled = up.some((c) => c.state === "unhealthy") || containers.some((c) => c.orphan);
-  for (const node of footer.querySelectorAll('[data-bar="running"], [data-bar="host-dot"]')) node.dataset.tone = troubled ? "danger" : "success";
   for (const node of footer.querySelectorAll('[data-bar="live-status"]')) node.dataset.tone = live ? "success" : "pending";
-  const health = footer.querySelector('[data-bar="health"]');
-  if (health) {
-    health.textContent = troubled ? "Needs attention" : "All clear";
-    health.dataset.tone = troubled ? "danger" : "success";
+  if (mounted.name === "metrics") {
+    const troubled = containers.some((container) => container.state === "unhealthy" || container.orphan);
+    for (const node of footer.querySelectorAll('[data-bar="running"], [data-bar="host-dot"]')) node.dataset.tone = troubled ? "danger" : "success";
+  }
+  if (status) {
+    const loads = up.sort((left, right) => sorters.state(left, right) || right.cpu - left.cpu).slice(0, 6);
+    const worst = loads[0];
+    const unhealthy = worst?.state === "unhealthy";
+    const health = footer.querySelector('[data-bar="health"]');
+    if (unhealthy) {
+      health.textContent = `${worst.id} unhealthy`;
+      health.dataset.tone = "danger";
+    } else if (worst?.cpu >= 1) {
+      health.textContent = `${worst.id} ${fmtCpu(worst.cpu)} CPU`;
+      health.dataset.tone = "warning";
+    } else {
+      health.textContent = `Windows ${fmtCpu(winCpu)} CPU`;
+      health.dataset.tone = "success";
+    }
+    const bars = footer.querySelector('[data-bar="load-bars"]');
+    bars.replaceChildren(...loads.map((container) => {
+      const bar = document.createElement("span");
+      bar.style.setProperty("--v", Math.max(18, Math.round(100 * container.cpu / MAX_CONTAINER_CPU)));
+      if (container.state === "unhealthy") bar.dataset.tone = "danger";
+      else if (container.cpu >= 1) bar.dataset.tone = "warning";
+      return bar;
+    }));
+
+    const available = Math.min(WSL_MEMORY - memory, (WINDOWS_MEMORY_GIB - winMem) * 1024);
+    const used = 100 * memory / WSL_MEMORY;
+    const free = 100 * available / WSL_MEMORY;
+    const other = 100 - used - free;
+    const shares = footer.querySelector('[data-bar="mem-shares"]');
+    shares.setAttribute("aria-label", `WSL memory: ${used.toFixed(1)}% containers, ${free.toFixed(1)}% free, ${other.toFixed(1)}% unavailable on Windows`);
+    for (const [key, value] of Object.entries({ used, free, other })) shares.querySelector(`[data-bar="share-${key}"]`).style.setProperty("--v", `${value}%`);
+    footer.querySelector('[data-bar="mem-free"]').textContent = `${Math.round(free)}% free`;
+
+    const bell = footer.querySelector('[data-bar="bell"]');
+    bell.dataset.tone = unhealthy ? "warning" : "pending";
+    bell.toggleAttribute("data-alert", unhealthy);
+    const glyph = footer.querySelector('[data-bar="live-glyph"]');
+    const symbol = live ? "pause" : "play";
+    if (glyph.firstElementChild.dataset.icon !== symbol) glyph.innerHTML = icon(symbol);
+    if (live) glyph.dataset.tone = "accent";
+    else delete glyph.dataset.tone;
+    glyph.parentElement.dataset.sdTip = live ? "Pause updates" : "Resume updates";
+    footer.querySelector('[data-bar-act="expand"]').dataset.sdTip = expandAll.textContent;
   }
   const trend = footer.querySelector('[data-bar="trend"]');
   if (trend) {
@@ -487,7 +533,7 @@ function renderBar() {
     bar.style.setProperty("--value", String(jobPercent));
     bar.setAttribute("aria-valuenow", String(jobPercent));
   }
-  const pressed = { live: !live, expand: allOpen(), dense, job: jobPaused };
+  const pressed = { live: status ? live : !live, expand: allOpen(), dense, job: jobPaused };
   for (const [act, value] of Object.entries(pressed)) {
     for (const button of footer.querySelectorAll(`[data-bar-act="${act}"][aria-pressed]`)) button.setAttribute("aria-pressed", String(value));
   }
@@ -505,7 +551,7 @@ function setBar(name) {
     const extras = [...fragment.children].filter((el) => el !== footer);
     shell.insertBefore(footer, shell.querySelector(".sd-shell-scrim"));
     document.body.append(...extras);
-    mounted = { footer, extras };
+    mounted = { name, footer, extras };
     if (footer.querySelector("[data-sd-fps]")) {
       for (const b of footer.querySelectorAll("[data-sd-fps] > b")) b.textContent = String(fps.value || "--");
       fps.subscribe(() => {})();

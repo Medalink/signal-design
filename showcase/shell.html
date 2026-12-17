@@ -163,11 +163,19 @@
 
 <template id="bar-status">
   <footer class="sd-statusbar sd-shell-status" data-cells aria-label="Container status">
-    <span class="sd-statusbar-cell" data-grow><span class="sd-spark" aria-hidden="true" data-tone="accent" data-bar="trend"></span><span class="sd-status" data-bar="health">All clear</span></span>
-    <span class="sd-statusbar-cell" data-hide="44"><span class="sd-badge" data-tone="success">API</span><span class="sd-badge" data-tone="success">DB</span><span class="sd-badge" data-tone="pending">Queue</span></span>
-    <span class="sd-statusbar-cell" data-hide="44"><span class="sd-fps" data-sd-fps data-sd-tip="Frame rate" data-sd-tip-side="top"><b>--</b> FPS</span></span>
-    <span class="sd-statusbar-cell" data-hide="60">v2.3.2</span>
-    <div class="sd-statusbar-cell sd-statusbar-icons"><button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" popovertarget="bar-notices" aria-haspopup="menu" aria-label="Notifications, 2" data-sd-tip="Notifications" data-sd-tip-side="top"><span class="sd-statusbar-glyph"><i data-ic="bell"></i></span></button></div>
+    <span class="sd-statusbar-cell"><span class="sd-spark" aria-hidden="true" data-tone="accent" data-bar="trend"></span><b data-bar="running">5 running</b><span data-extra data-bar="total">7 total</span></span>
+    <span class="sd-statusbar-cell" data-hide="44"><span class="sd-bars" aria-hidden="true" data-bar="load-bars"></span><span data-bar="health">1 unhealthy</span></span>
+    <span class="sd-statusbar-cell" data-grow data-hide="60">
+      <span class="sd-shares" role="img" aria-label="Memory share" data-bar="mem-shares"><i data-bar="share-used" style="--v: 6%"></i><i data-bar="share-free" style="--v: 84%" data-tone="success"></i><i data-bar="share-other" style="--v: 10%" data-quiet></i></span>
+      <b data-bar="mem-free">84% free</b>
+    </span>
+    <span class="sd-statusbar-cell" data-hide="60"><span data-tone="accent">wsl</span><span data-tone="extra">v2.3.2</span></span>
+    <div class="sd-statusbar-cell sd-statusbar-icons">
+      <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" popovertarget="bar-notices" aria-haspopup="menu" aria-label="Notifications, 2" data-sd-tip="Notifications" data-sd-tip-side="top"><span class="sd-statusbar-glyph" data-bar="bell"><i data-ic="bell"></i></span></button>
+      <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" data-bar-act="expand" aria-pressed="false" aria-label="Expand all" data-sd-tip="Expand all" data-sd-tip-side="top"><span class="sd-statusbar-glyph"><i data-ic="expand"></i></span></button>
+      <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" data-sd-theme-cycle aria-label="Next theme" data-sd-tip="Next theme" data-sd-tip-side="top"><span class="sd-statusbar-glyph"><i data-ic="theme"></i></span></button>
+      <button class="sd-btn sd-btn-ghost sd-btn-icon sd-btn-sm" type="button" data-bar-act="live" aria-pressed="true" aria-label="Live updates" data-sd-tip="Pause updates" data-sd-tip-side="top"><span class="sd-statusbar-glyph" data-bar="live-glyph" data-tone="accent"><i data-ic="pause"></i></span></button>
+    </div>
   </footer>
   <div class="sd-popover" id="bar-notices" popover data-sd-side="top" aria-label="Notifications">
     <div class="sd-menu" role="menu" aria-label="Notifications">
