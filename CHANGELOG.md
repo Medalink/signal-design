@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.5.112 (2026-12-17)
+
+### Changed
+- Watcher's default status bar shows running containers, CPU load, health alerts and free WSL memory in the Control Plane layout.
+
+### Added
+- Explore books and manuscripts with `sd-atlas` from `signal-design/atlas` and React `Atlas`. Zoom from the text wall into a passage, follow ranked connections and keep the same selection, filters and search across views. Supply labelled links or typed columns for large collections.
+
 ## 1.5.111 (2026-12-17)
 
 ### Changed
