@@ -26,7 +26,7 @@ import { initGlow } from "./glow.js";
 import { initScrollTabs } from "./scrolltabs.js";
 import { initKeyboard } from "./keyboard.js";
 import { initRelativeTime } from "./reltime.js";
-import { onWindowClick, onWindowDblClick, initWindow } from "./window.js";
+import { onWindowClick, onWindowDblClick, onWindowMouseDown, initWindow } from "./window.js";
 import { onListboxInput, onListboxKeydown, onListboxClick, initPalettes } from "./listbox.js";
 import { onInputsKeydown, onInputsClick, onInputsInput, onShortcutsKey, initInputs } from "./inputs.js";
 import { onConversationClick, onConversationInput, onConversationKeydown, onSuggestClick, onContextMenu, onContextMenuKey, onPressDown, onPressMove, onPressUp, onPressTouchEnd, initConversation } from "./conversation.js";
@@ -195,5 +195,6 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   document.addEventListener("dragstart", onSortDragstart);
   document.addEventListener("touchend", onPressTouchEnd, { passive: false });
   document.addEventListener("contextmenu", onContextMenu);
+  document.addEventListener("mousedown", onWindowMouseDown);
   document.addEventListener("dblclick", onWindowDblClick);
 }

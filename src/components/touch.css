@@ -184,7 +184,11 @@
       position: relative;
       z-index: 1;
     }
-    .sd-titlebar:has(.sd-window-controls) {
+    .sd-titlebar-btn {
+      min-width: var(--sd-hit);
+      min-height: var(--sd-hit);
+    }
+    .sd-titlebar:has(.sd-window-controls, .sd-titlebar-btn) {
       height: var(--sd-hit);
     }
     .sd-table :is(td, th) > a:only-child::after {

@@ -181,7 +181,6 @@ export async function checkShowcaseBar(browser, base, name) {
   await page.keyboard.press("Escape");
   // The bar holds no theme seg of its own: theme lives in its settings, so a mock app's own theme button is the only one in view.
   expect(!(await page.evaluate(() => document.querySelector(".vp-bar > :not([popover]) [data-sd-theme], .vp-bar > [data-sd-theme]"))), "the example bar shows no theme seg of its own");
-  // The rain toggle appears where the page has a rain canvas; the doc pages above have none.
   await page.click('.vp-bar [popovertarget="vp-settings"]');
   await page.waitForFunction(() => document.getElementById("vp-settings").matches(":popover-open"), null, { timeout: 2000 });
   await page.click('#vp-settings [data-sd-theme="paper"]');
@@ -192,7 +191,7 @@ export async function checkShowcaseBar(browser, base, name) {
     fonts: document.querySelectorAll("#vp-settings [data-sd-font]").length,
     themes: document.querySelectorAll("#vp-settings [data-sd-theme]").length,
   }));
-  expect(barPanel.rain && barPanel.fonts === 4 && barPanel.themes === 4, `the example bar's settings come from the shared builder ${JSON.stringify(barPanel)}`);
+  expect(!barPanel.rain && barPanel.fonts === 4 && barPanel.themes === 4, `the example bar's settings come from the shared builder ${JSON.stringify(barPanel)}`);
   await page.keyboard.press("Escape");
 
   // The width frame is modal, so its header carries the theme and the framed page follows it.

@@ -787,7 +787,7 @@ async function checkPage(page, where, name, pageName, url, width, theme) {
       if (gone.row || gone.removed !== "4") fail(where, `confirmed Remove did not remove ${JSON.stringify(gone)}`);
     }
     if (width === 375 && theme === "ink") {
-      await page.click('.sd-shell-topbar [data-sd-shell="drawer"]');
+      await page.click('#shell [data-sd-shell="drawer"]');
       const s = await state();
       if (!("drawer" in s) || !s.mainInert) fail(where, `drawer did not open with the page inert ${JSON.stringify(s)}`);
       await page.click(".sd-shell-scrim", { position: { x: 360, y: 400 } });

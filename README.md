@@ -359,12 +359,12 @@ makes it an image with that name, and an unknown name throws. In React,
 
 ## Signal App Shell
 
-A full app frame: an optional title bar, a 96px icon rail, a 288px sidebar
-with collapsible groups, a breadcrumb header (or a solid header bar), the page,
-an optional dock, an optional right panel and an optional status bar. On
-phones a top bar replaces the rail, and the rail and sidebar open together as
-a drawer. See `showcase/chat.html` for the whole frame and `showcase/shell.html`
-for one with no sidebar.
+Start with [the container manager](showcase/shell.html) or
+[the React shell](showcase/react-shell.jsx). The rail and optional desktop
+title bar use tone 0. The top navigation bar, sidebar, right panel and dock
+use tone 1 with edge shadows. The page fills the remaining space in tone 2.
+Cards and fields use tone 3. On phones the rail and sidebar open in a drawer.
+[Chat](showcase/chat.html) adds a composer and a signed-in user.
 
 ```html
 <div class="sd-shell">
@@ -387,7 +387,10 @@ for one with no sidebar.
     </div>
   </aside>
   <main class="sd-shell-main">
-    <div class="sd-shell-header">…breadcrumb…</div>
+    <header class="sd-shell-bar">
+      <div class="sd-shell-bar-title"><b>All items</b></div>
+      <div class="sd-shell-bar-end">…actions…</div>
+    </header>
     <div class="sd-shell-content">…</div>
   </main>
   <aside class="sd-shell-aside">…</aside>                <!-- optional -->
@@ -396,13 +399,13 @@ for one with no sidebar.
 </div>
 ```
 
-`sd-rail-home` is the rail's head cell: as tall as the sidebar head and the bar
-(`--shell-head`), in the content tone, with the same edge shadow under it. It
-is a link home, or a `<div>` that holds the rail's first `sd-rail-tile`.
+`sd-rail-home` holds a home link or the first `sd-rail-tile`. It shares the
+rail background and matches the height of the sidebar head and top navigation
+bar (`--shell-head`).
 
 On phones the top bar can end with `sd-shell-topbar-end` (a status or actions,
 after `sd-shell-topbar-label`). Mark the header's `sd-shell-header-end`
-`sd-desktop-only` and the header drops out on phones, with its gap.
+`sd-desktop-only` and the breadcrumb header drops out on phones.
 On short screens the whole rail scrolls so the tools leave room for the links.
 
 For a shell with no sidebar, `data-phone-nav="bottom"` on `sd-shell` keeps the
@@ -417,13 +420,8 @@ bar's menu button.
 | `data-sd-shell="drawer"` | Opens the phone drawer and makes the page inert behind it. At 48rem and wider the drawer closes and the page becomes interactive again. |
 | `data-sd-shell="resize"` on a `.sd-sidebar-resize` | Drag, arrow keys (16px, Shift 64px), Home and End resize the sidebar between `aria-valuemin` and `aria-valuemax`; Escape cancels a drag. The width is remembered per sidebar `id`. |
 
-The page sits inset in two lighter boxes (`--sd-container`), a header bar and
-the content, with a gap where the shell background shows. Put a rain canvas
-first in the shell to fill that gap:
-
-```html
-<canvas class="sd-rain" data-sd-rain aria-hidden="true"></canvas>
-```
+To use a single bar at every width, put the drawer button in
+`sd-shell-bar-title` with `sd-phone-only` and omit `sd-shell-topbar`.
 
 ### User cell
 
@@ -457,8 +455,8 @@ keeps only the avatar and that button. `data-folded` on the cell folds it from
 your own code, for an app that measures the name. On phones the cell sits at the
 bottom of the drawer.
 
-In a `data-joined` main, a dock that holds a composer lines up with the cell:
-the composer is `--shell-foot` tall and fills the bottom of the main area, its
+On desktop, a dock that holds a composer lines up with the cell.
+The composer is `--shell-foot` tall and fills the bottom of the main area, its
 buttons are 36px, and the typing line (`sd-composer-status`) floats over the
 bottom of the content instead of taking a row. In React: `ShellUser` (with
 `folded`), `ShellUserName` and `ShellUserActions`.
@@ -615,12 +613,18 @@ you hold). The app keeps the state and the "seen once" flag.
 
 ### Title bar and window controls
 
-For frameless desktop windows (Tauri with `decorations: false`). Put it first in
-the shell; it takes the top row and is a drag region.
+For a frameless desktop window, set Tauri's `decorations` to `false`. Put the title bar first in `sd-shell`.
 
 ```html
-<header class="sd-titlebar" data-tauri-drag-region>
-  <span class="sd-titlebar-brand"><b>ACME</b></span>
+<header class="sd-titlebar" data-tauri-drag-region role="region" aria-label="Window">
+  <div class="sd-titlebar-start">
+    <svg class="sd-titlebar-mark" aria-hidden="true">…</svg>
+    <span class="sd-titlebar-brand"><b>Acme</b></span>
+    <div class="sd-titlebar-nav">
+      <button class="sd-titlebar-btn" type="button" popovertarget="view" aria-haspopup="menu">View</button>
+      <a class="sd-titlebar-btn" href="/help">Help</a>
+    </div>
+  </div>
   <div class="sd-titlebar-end">
     <span class="sd-titlebar-metric">CPU <b>3%</b></span>
     <div class="sd-window-controls">
@@ -633,17 +637,27 @@ the shell; it takes the top row and is a drag region.
 </header>
 ```
 
-With Tauri (`withGlobalTauri: true`) the buttons call the window API, a double
-click toggles maximize, and `data-maximized` swaps the icon. Without Tauri they
-fire `sd:window` with `detail.action` for you to handle. On macOS
-(`data-platform="mac"`, set by `init()`) the custom buttons hide and the brand
-leaves room for the native ones.
+With `app.withGlobalTauri` enabled, drag the bar by the brand, metrics or
+empty space. Double-click to maximize or restore. Buttons, links and form
+controls stay interactive. Add `data-no-drag` to other interactive areas.
+The maximize button tracks the native window and swaps its icon and label.
+On macOS, the bar leaves room for native controls and hides the custom ones.
+
+Without Tauri, the buttons emit `sd:window` with `detail.action`. For a shared
+web and desktop app, add `data-desktop-only hidden` to the bar. `init()` shows
+it only when the Tauri window API is available.
+
+In React 19, use `Titlebar` with `TitlebarStart`, `TitlebarBrand`,
+`TitlebarNav`, `TitlebarEnd` and `TitlebarMetric`. Put `WindowControls` last in
+`TitlebarEnd`. Pass `desktopOnly` to `Titlebar` to hide it in browsers.
+`WindowControls` accepts an `onAction` handler for `minimize`, `maximize`
+and `close` if the host handles its own window commands.
 
 ### Header bar and dock
 
-The solid alternative to the floating crumb bars, and a box below the content
-for a composer or a footer toolbar. Both sit a gap apart from the content and
-the rain skips them.
+Put page navigation and actions in `sd-shell-bar`. Use `sd-shell-header`
+with `sd-shell-crumbs` and `sd-shell-header-end` for breadcrumbs and actions.
+The content scrolls between the header and the optional dock.
 
 ```html
 <main class="sd-shell-main">
@@ -655,21 +669,14 @@ the rain skips them.
         <svg>…</svg><span class="sd-badge-count" data-tone="danger">2</span></button>
     </div>
   </header>
-  <div class="sd-shell-content" data-sd-ornaments data-sd-edges>…</div>
-  <div class="sd-shell-dock" data-sd-ornaments data-sd-edges>…composer…</div>
+  <div class="sd-shell-content">…</div>
+  <div class="sd-shell-dock">…composer…</div>
 </main>
 ```
 
-`data-flush` on the dock rests it on the bottom of the window: the shell gap
-under it and its bottom border go, and its bridges still tie it to the content.
-
-`data-joined` on `sd-shell-main` makes the bar, the content and the dock one
-surface, for a page that reads as one column, such as a conversation: no gap
-and no bridges, an edge shadow under the bar in line with the sidebar and aside
-heads and one over the dock, and the dock's contents inset 16px (8px on phones).
-A composer in a joined dock is a filled field, with the typing line over it. A split
-`sd-shell-header` joins the same way: its crumbs and actions lose their boxes
-and sit in one bar.
+The bar, content and dock sit flush by default. Existing `data-joined`
+and `data-flush` attributes are optional. In React use `ShellBar`,
+`ShellContent` and `ShellDock` inside `ShellMain`.
 
 #### Page alignment
 
@@ -686,13 +693,10 @@ it to a measure instead, so it does not stretch across a wide window:
 <main class="sd-shell-main" data-align="center">…</main>
 ```
 
-The header or bar, the content and the dock move together, so the bridges
-still meet the content. `--shell-measure` is 64rem (`--container-wide`); set it on `sd-shell` or
-`sd-shell-main` to change it (`style="--shell-measure: 56rem"`). A window
-narrower than the measure, and every phone, shows the page full width. In a
-`data-joined` main the surface still fills the area and the bar stays full
-width; the content and the dock's contents take the measure inside it. In
-React: `<ShellMain align="center">`.
+The bar stays full width. The content and the dock's contents take the
+measure inside the main area. Set `--shell-measure` on `sd-shell` or
+`sd-shell-main` to override the default 64rem (`--container-wide`). Phones
+and narrower windows use the full width. In React use `<ShellMain align="center">`.
 
 A count in `sd-icon-btn` sits after the icon, so it never covers the glyph.
 

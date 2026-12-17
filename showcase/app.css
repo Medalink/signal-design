@@ -1126,10 +1126,6 @@
     height: auto;
     min-height: 0;
   }
-  .home-shell .sd-shell-main {
-    --shell-gap: 0px;
-    padding: 0;
-  }
   .home-account {
     display: flex;
     align-items: center;

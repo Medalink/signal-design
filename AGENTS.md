@@ -70,7 +70,7 @@ render it; feed levels through the `Decor` ref's `level()`.
    `--sd-radius-round` (a radio). Tailwind's `rounded-xs` resolves to
    `mark` and `rounded-sm` to `rounded-4xl` to `control`. What holds or
    divides content stays square: cards, tiles, panels, menus and their items,
-   popovers, dialogs, sheets, toasts, code blocks, the shell's content box and
+   popovers, dialogs, sheets, toasts, code blocks, the shell's content and
    bars, the sidebar, the rail, tables and their rows, list rows, dividers,
    progress tracks, a slider and its thumb, charts. Small marks stay square too (`sd-dot`,
    `sd-status`, the presence square, the `sd-typing` squares). No radius of
@@ -92,7 +92,7 @@ render it; feed levels through the `Decor` ref's `level()`.
    title row, then its content straight on the page) inside a `sd-regions`. What
    sits above a region takes an elevation step, each a soft two-layer shadow
    tuned per theme, with no rim and no hairline: `--sd-shadow-1` a resting card (filled with `--sd-card`),
-   `-2` a card under the pointer and the shell's content box, `-3` a menu,
+   `-2` a card under the pointer, `-3` a menu,
    popover, tooltip or toast, `-4` a dialog or sheet. Flow jobs use the card steps
    over a dotted board. Plain buttons, chips and pills use `--sd-shadow-control`. Tailwind's `shadow-sm` to
    `shadow-2xl` resolve to these steps. Where a bar or panel meets what
@@ -235,6 +235,13 @@ to compare live parts. Find a pattern by `title` or `classes` in
 `ai/components.json` and start from its HTML.
 
 The table of parts, one row per need (app shell, buttons, forms, overlays, lists, chat, data, art, React), is in [`docs/building-pages.md`](docs/building-pages.md). Read it before choosing markup.
+
+Start an app with the edge-to-edge frame in [App Shell](showcase/shell.html).
+Place `sd-shell-bar` above `sd-shell-content` in `sd-shell-main`. The bar and
+optional dock use tone 1 and edge shadows. The content fills the remaining
+space in tone 2. In a frameless desktop app, put `sd-titlebar` first in
+`sd-shell`, with `sd-titlebar-nav` for app commands and `sd-window-controls`
+at the end. The rail and title bar use tone 0.
 
 Mark status with words and a `data-tone` role. Mark the current location with `aria-current`.
 Use `sd-desktop-only` / `sd-phone-only` (split at 768px) for chrome that changes on phones.

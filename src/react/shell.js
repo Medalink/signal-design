@@ -9,8 +9,12 @@
 import { createContext, createElement as h, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { chain, cx, mergeRefs, useControllable, useIsomorphicLayoutEffect } from "./util.js";
 import { CURRENT_DRAWER_ITEM, PHONE, watchStructure } from "../js/shell-structure.js";
+import { getLabel } from "../js/labels.js";
+import { onWindowDblClick, onWindowMouseDown, readMaximized, tauriWindow, windowAction, windowPlatform } from "../js/window.js";
+import { Icon } from "./icons.js";
 
 const ShellContext = createContext(null);
+const WindowContext = createContext(null);
 
 /** The shell's state and setters, for a control that is not one of the parts below. */
 export function useShell() {
@@ -155,6 +159,68 @@ export function ShellToggle({ target, pinLabel = "Pin sidebar open", collapseLab
     ...props,
     onClick: chain(onClick, toggle),
   });
+}
+
+export function Titlebar({ className, desktopOnly, hidden, onMouseDown, onDoubleClick, children, ...props }) {
+  const [platform, setPlatform] = useState();
+  const [desktop, setDesktop] = useState(false);
+  const [maximized, setMaximized] = useState(false);
+  const sync = useCallback(async () => {
+    const max = await readMaximized();
+    if (max !== undefined) setMaximized(max);
+  }, []);
+
+  useIsomorphicLayoutEffect(() => {
+    setPlatform(windowPlatform());
+    if (!tauriWindow()) return;
+    setDesktop(true);
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, [sync]);
+
+  const action = (name, bar) => windowAction(name, bar, sync);
+  return h(
+    "header",
+    {
+      role: "region",
+      "aria-label": "Window",
+      "data-platform": platform,
+      ...props,
+      className: cx("sd-titlebar", className),
+      hidden: hidden || (desktopOnly && !desktop),
+      "data-desktop-only": desktopOnly ? "" : undefined,
+      "data-tauri-drag-region": "",
+      "data-maximized": maximized ? "" : undefined,
+      onMouseDown: chain(onMouseDown, onWindowMouseDown),
+      onDoubleClick: chain(onDoubleClick, (event) => onWindowDblClick(event, action)),
+    },
+    h(WindowContext.Provider, { value: { maximized, action } }, children),
+  );
+}
+
+export const TitlebarStart = ({ className, ...props }) => h("div", { className: cx("sd-titlebar-start", className), ...props });
+export const TitlebarBrand = ({ className, ...props }) => h("span", { className: cx("sd-titlebar-brand", className), ...props });
+export const TitlebarNav = ({ className, ...props }) => h("div", { className: cx("sd-titlebar-nav", className), ...props });
+export const TitlebarEnd = ({ className, ...props }) => h("div", { className: cx("sd-titlebar-end", className), ...props });
+export const TitlebarMetric = ({ className, ...props }) => h("span", { className: cx("sd-titlebar-metric", className), ...props });
+
+export function WindowControls({ className, onAction, minimizeLabel = "Minimize", maximizeLabel = getLabel("window.maximize"), restoreLabel = getLabel("window.restore"), closeLabel = "Close", ...props }) {
+  const { maximized, action = windowAction } = useContext(WindowContext) ?? {};
+  const button = (name, label, ...icons) => h("button", {
+    type: "button",
+    "aria-label": label,
+    onClick: (event) => onAction ? onAction(name) : action(name, event.currentTarget.closest(".sd-titlebar")),
+  }, ...icons);
+  return h(
+    "div",
+    { className: cx("sd-window-controls", className), ...props },
+    button("minimize", minimizeLabel, h(Icon, { name: "minimize" })),
+    button("maximize", maximized ? restoreLabel : maximizeLabel,
+      h(Icon, { name: "maximize", className: "sd-icon-maximize" }),
+      h(Icon, { name: "restore", className: "sd-icon-restore" })),
+    button("close", closeLabel, h(Icon, { name: "close" })),
+  );
 }
 
 export const ShellTopbar = ({ className, ...props }) => h("header", { className: cx("sd-shell-topbar", className), ...props });

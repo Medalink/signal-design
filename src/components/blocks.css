@@ -332,10 +332,17 @@
      One :where() per surface, not one list: the browser indexes each by its
      class, so it is not tried on every element. Keep new surfaces separate. */
   :where(.sd-rail),
+  :where(.sd-shell-topbar),
+  :where(.sd-titlebar) {
+    --sd-ring: var(--sd-tone-0);
+  }
   :where(.sd-sidebar),
   :where(.sd-shell-aside),
-  :where(.sd-shell-topbar),
-  :where(.sd-titlebar),
+  :where(.sd-shell-header),
+  :where(.sd-shell-bar),
+  :where(.sd-shell-dock) {
+    --sd-ring: var(--sd-tone-1);
+  }
   :where(.sd-statusbar),
   :where(.sd-composer),
   :where(.sd-message[data-mention]),
@@ -370,11 +377,7 @@
   :where(.sd-living-table) {
     --sd-ring: var(--sd-canvas);
   }
-  :where(.sd-shell-content),
-  :where(.sd-shell-crumbs),
-  :where(.sd-shell-header-end),
-  :where(.sd-shell-bar),
-  :where(.sd-shell-dock) {
+  :where(.sd-shell-content) {
     --sd-ring: var(--sd-container);
   }
   :where(dialog),

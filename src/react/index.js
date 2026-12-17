@@ -63,6 +63,13 @@ export { CommandPalette } from "./command.js";
 export { ToastProvider, useToast } from "./toast.js";
 export {
   AppShell,
+  Titlebar,
+  TitlebarStart,
+  TitlebarBrand,
+  TitlebarNav,
+  TitlebarEnd,
+  TitlebarMetric,
+  WindowControls,
   ShellToggle,
   ShellTopbar,
   Rail,

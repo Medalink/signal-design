@@ -9,7 +9,7 @@
    *     <nav class="sd-rail">…</nav>
    *     <aside class="sd-sidebar">…</aside>
    *     <main class="sd-shell-main">
-   *       <div class="sd-shell-header">…</div>
+   *       <header class="sd-shell-bar">…</header>
    *       <div class="sd-shell-content">…</div>
    *     </main>
    *     <aside class="sd-shell-aside">…</aside>          optional
@@ -33,7 +33,6 @@
     --shell-aside: 18rem;
     --shell-head: 4rem;
     --shell-status: 2.25rem;
-    --shell-gap: clamp(12px, 1.8vw, 28px);
     --shell-measure: var(--container-wide);
     --shell-foot: 4rem;
     position: relative;
@@ -100,8 +99,8 @@
     place-items: center;
     flex-shrink: 0;
     height: var(--shell-head, 4rem);
-    background: var(--sd-container);
-    box-shadow: var(--sd-edge-below);
+    background: none;
+    box-shadow: none;
     color: var(--sd-fg);
     transition: background-color var(--sd-motion-fast) var(--ease-out);
   }
@@ -119,7 +118,7 @@
     flex-direction: column;
     gap: 8px;
     min-height: 0;
-    padding-block: 4px 8px;
+    padding-block: 16px 8px;
     overflow-y: auto;
     scrollbar-width: none;
   }
@@ -147,8 +146,8 @@
     display: flex;
     flex-shrink: 0;
     flex-direction: column;
-    gap: 2px;
-    padding-block: 8px;
+    gap: 8px;
+    padding-block: 0 16px;
   }
 
   /* A section: icon over a short label. */
@@ -485,6 +484,7 @@
     flex-direction: column;
     width: var(--shell-sidebar);
     min-height: 0;
+    box-shadow: var(--sd-edge-right);
     background: var(--sd-tone-1);
   }
   .sd-shell[data-sidebar="collapsed"] > .sd-sidebar {
@@ -737,84 +737,32 @@
 
   /* ---- Main ------------------------------------------------------- */
 
-  /*
-   * The page sits inset in two lighter boxes, a header bar and the content,
-   * with a gap around them where the shell background (and the rain) shows.
-   */
   .sd-shell-main {
     z-index: 1;
     display: flex;
     flex-direction: column;
     min-width: 0;
-    gap: var(--shell-gap);
     min-height: 0;
-    padding: var(--shell-gap);
+    gap: 0;
+    padding: 0;
+    background: var(--sd-container);
   }
-  /*
-   * Header: two bars above the content, the crumb bar fading out to the
-   * right and the action bar fading out to the left. A ladder bridge (two
-   * rails and a square node) drops from each bar's outer end to the content.
-   *   <div class="sd-shell-header">
-   *     <div class="sd-shell-crumbs">[» pin] <ol class="sd-breadcrumb">…</ol></div>
-   *     <div class="sd-shell-header-end">…actions…</div>
-   *   </div>
-   */
-  .sd-shell-header {
+  .sd-shell-header,
+  .sd-shell-bar {
     position: relative;
+    z-index: 1;
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
     min-width: 0;
+    min-height: var(--shell-head, 4rem);
+    background: var(--sd-tone-1);
+    box-shadow: var(--sd-edge-below);
   }
-  /* Bridges: a short ladder that ties a bar to the content box across the
-     gap, under the header (or header bar) and over the dock. */
-  .sd-shell-header::before,
-  .sd-shell-header::after,
-  .sd-shell-main > .sd-shell-bar::before,
-  .sd-shell-main > .sd-shell-bar::after,
-  .sd-shell-main > .sd-shell-dock::before,
-  .sd-shell-main > .sd-shell-dock::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    width: 11px;
-    height: var(--shell-gap);
-    background-color: var(--sd-fg-faint);
-    -webkit-mask:
-      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1'%20height='1'%3E%3Crect%20width='1'%20height='1'/%3E%3C/svg%3E") left top / 1px 100% no-repeat,
-      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1'%20height='1'%3E%3Crect%20width='1'%20height='1'/%3E%3C/svg%3E") right top / 1px 100% no-repeat,
-      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='11'%20height='11'%3E%3Cpath%20d='M0%200h11v11H0z%20M1%201v9h9V1z'%20fill-rule='evenodd'/%3E%3Crect%20x='4'%20y='4'%20width='3'%20height='3'/%3E%3C/svg%3E") center / 11px 11px no-repeat;
-    mask:
-      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1'%20height='1'%3E%3Crect%20width='1'%20height='1'/%3E%3C/svg%3E") left top / 1px 100% no-repeat,
-      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1'%20height='1'%3E%3Crect%20width='1'%20height='1'/%3E%3C/svg%3E") right top / 1px 100% no-repeat,
-      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='11'%20height='11'%3E%3Cpath%20d='M0%200h11v11H0z%20M1%201v9h9V1z'%20fill-rule='evenodd'/%3E%3Crect%20x='4'%20y='4'%20width='3'%20height='3'/%3E%3C/svg%3E") center / 11px 11px no-repeat;
-    pointer-events: none;
-  }
-  /* Each bridge sits under the outer item of its bar: border 1px + bar
-     padding 6px + half a 32px crumb, minus half the bridge's 11px. */
-  .sd-shell-header::before {
-    left: 17.5px;
-  }
-  .sd-shell-header::after {
-    right: 17.5px;
-  }
-  /* Header bar and dock: under the bar's first icon and last button. */
-  .sd-shell-main > .sd-shell-bar::before,
-  .sd-shell-main > .sd-shell-dock::before {
-    left: 19px;
-  }
-  .sd-shell-main > .sd-shell-bar::after,
-  .sd-shell-main > .sd-shell-dock::after {
-    right: 19px;
-  }
-  /* The dock's bridges go up to the content. Its border is painted on the
-     box, so they start 1px out. */
-  .sd-shell-main > .sd-shell-dock::before,
-  .sd-shell-main > .sd-shell-dock::after {
-    top: auto;
-    bottom: calc(100% + 1px);
+  .sd-shell-header {
+    justify-content: space-between;
+    padding-inline: 12px 10px;
   }
   .sd-shell-crumbs,
   .sd-shell-header-end {
@@ -824,7 +772,6 @@
     align-items: center;
     gap: 8px;
     min-height: 2.75rem;
-    background: var(--sd-container);
   }
   /* Crumb bar: as wide as its crumbs, fading out past the last one. */
   .sd-shell-crumbs {
@@ -851,119 +798,37 @@
   .sd-shell[data-sidebar="collapsed"] .sd-shell-pin {
     display: inline-flex;
   }
-  /* Action bar: the mirror image, fading out to the left. */
   .sd-shell-header-end {
     flex-shrink: 0;
-    padding: 4px 6px 4px 4rem;
-    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 4rem), transparent);
-    mask-image: linear-gradient(to left, #000 calc(100% - 4rem), transparent);
-  }
-  @media (hover: hover) {
-    .sd-shell-header-end > .sd-btn:not(:hover, .sd-btn-primary),
-    .sd-shell-crumbs > .sd-btn:not(:hover) {
-      --btn-bg: var(--sd-container);
-    }
-  }
-  @media (hover: none) {
-    .sd-shell-header-end > .sd-btn:not(.sd-btn-primary),
-    .sd-shell-crumbs > .sd-btn {
-      --btn-bg: var(--sd-container);
-    }
   }
   .sd-shell-content {
+    --shell-inset: clamp(20px, 2.1vw, 40px);
     flex: 1;
     min-height: 0;
-    padding: 24px 24px 48px;
+    padding: clamp(20px, 2.1vw, 32px) var(--shell-inset) 48px;
     overflow-y: auto;
     /* Its own GPU scrolling layer. Without it Chrome keeps LCD text on this
        box and repaints the whole main area on every scroll frame. */
     will-change: scroll-position;
-    border: 1px solid transparent;
-    background: var(--sd-container);
-    box-shadow: var(--sd-shadow-2);
-  }
-
-  /* Dock: a box below the content, a gap apart, for a composer or a
-     footer toolbar. <div class="sd-shell-dock">…</div> */
-  .sd-shell-dock {
-    position: relative;
-    flex-shrink: 0;
-    padding: 12px;
-    background: var(--sd-container);
-  }
-  /* A flush dock rests on the bottom of the window: no gap under it.
-     <div class="sd-shell-dock" data-flush> */
-  .sd-shell-main[data-has-flush-dock] {
-    padding-bottom: 0;
-  }
-
-  /* Joined: the header bar, the content and the dock become one surface,
-     for a page that reads as one column, like a conversation. No gap and no
-     bridges; hairlines divide the parts, and the bar's line runs on from the
-     sidebar and aside heads. The dock insets its contents in the surface, so
-     data-flush changes nothing here. <main class="sd-shell-main" data-joined> */
-  .sd-shell-main[data-joined] {
-    gap: 0;
-    padding: 0;
-    background: var(--sd-container);
-  }
-  .sd-shell-main[data-joined] > :is(.sd-shell-bar, .sd-shell-content, .sd-shell-dock) {
     border: 0;
+    background: var(--sd-container);
     box-shadow: none;
   }
-  .sd-shell-main[data-joined] > .sd-shell-bar {
+  .sd-shell-dock {
+    --shell-inset: 16px;
+    position: relative;
     z-index: 1;
-    min-height: var(--shell-head, 4rem);
-    box-shadow: var(--sd-edge-below);
-  }
-  .sd-shell-main[data-joined] > .sd-shell-dock {
-    z-index: 1;
-    padding: 12px 16px;
-    background: var(--sd-container);
+    flex-shrink: 0;
+    padding: 12px var(--shell-inset);
+    background: var(--sd-tone-1);
     box-shadow: var(--sd-edge-above);
-  }
-  /* A split header joins as one bar: the crumbs and the actions lose their
-     boxes, and the actions their fade, so they take no more room than in
-     the bar. The crumbs keep theirs for a trail that runs out of room. */
-  .sd-shell-main[data-joined] > .sd-shell-header {
-    min-height: var(--shell-head, 4rem);
-    z-index: 1;
-    padding-inline: 10px 2px;
-    background: var(--sd-container);
-    box-shadow: var(--sd-edge-below);
-  }
-  .sd-shell-main[data-joined] > .sd-shell-header > :is(.sd-shell-crumbs, .sd-shell-header-end) {
-    border: 0;
-    background: none;
-  }
-  .sd-shell-main[data-joined] > .sd-shell-header > .sd-shell-header-end {
-    padding-inline-start: 6px;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .sd-shell-main[data-joined] > :is(.sd-shell-header, .sd-shell-bar, .sd-shell-dock)::before,
-  .sd-shell-main[data-joined] > :is(.sd-shell-header, .sd-shell-bar, .sd-shell-dock)::after {
-    content: none;
   }
 
   @media (min-width: 48rem) {
-    .sd-shell-main:is([data-align="start"], [data-align="center"]):not([data-joined]) > :is(.sd-shell-header, .sd-shell-bar, .sd-shell-content, .sd-shell-dock) {
-      width: 100%;
-      max-width: var(--shell-measure);
-    }
-    .sd-shell-main[data-align="center"]:not([data-joined]) > :is(.sd-shell-header, .sd-shell-bar, .sd-shell-content, .sd-shell-dock) {
-      align-self: center;
-    }
-    .sd-shell-main[data-joined] > .sd-shell-content {
-      --shell-inset: 24px;
-    }
-    .sd-shell-main[data-joined] > .sd-shell-dock {
-      --shell-inset: 16px;
-    }
-    .sd-shell-main[data-joined][data-align="center"] > :is(.sd-shell-content, .sd-shell-dock) {
+    .sd-shell-main[data-align="center"] > :is(.sd-shell-content, .sd-shell-dock) {
       padding-inline: max(var(--shell-inset), (100% - var(--shell-measure)) / 2);
     }
-    .sd-shell-main[data-joined][data-align="start"] > :is(.sd-shell-content, .sd-shell-dock) {
+    .sd-shell-main[data-align="start"] > :is(.sd-shell-content, .sd-shell-dock) {
       padding-inline-end: max(var(--shell-inset), 100% - var(--shell-measure) - var(--shell-inset));
     }
   }
@@ -1161,38 +1026,38 @@
       grid-area: user;
       display: flex;
     }
-    .sd-shell[data-has-user] > .sd-shell-main[data-joined] > .sd-shell-dock:has(> .sd-composer) {
+    .sd-shell[data-has-user] > .sd-shell-main > .sd-shell-dock:has(> .sd-composer) {
       padding: 0;
       box-shadow: none;
     }
-    .sd-shell[data-has-user] > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer-status {
+    .sd-shell[data-has-user] > .sd-shell-main > .sd-shell-dock > .sd-composer-status {
       position: absolute;
       inset-inline: 0;
       bottom: 100%;
       background: none;
       pointer-events: none;
     }
-    .sd-shell[data-has-user] > .sd-shell-main[data-joined][data-has-composer-status] > .sd-shell-content {
+    .sd-shell[data-has-user] > .sd-shell-main[data-has-composer-status] > .sd-shell-content {
       padding-block-end: 36px;
     }
-    .sd-shell[data-has-user] > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer {
+    .sd-shell[data-has-user] > .sd-shell-main > .sd-shell-dock > .sd-composer {
       min-height: var(--shell-foot);
       padding: calc((var(--shell-foot) - 36px) / 2) 12px calc((var(--shell-foot) - 36px) / 2 - 1px);
       border-block-end-color: transparent;
       border-radius: 0;
       box-shadow: var(--sd-edge-above);
     }
-    .sd-shell[data-has-user] > .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer > .sd-composer-reply {
+    .sd-shell[data-has-user] > .sd-shell-main > .sd-shell-dock > .sd-composer > .sd-composer-reply {
       border-radius: 0;
     }
   }
   @media (min-width: 48rem) and (pointer: fine) {
-    .sd-shell[data-has-user] > .sd-shell-main[data-joined] > .sd-shell-dock .sd-composer-row > .sd-btn-icon.sd-btn-icon {
+    .sd-shell[data-has-user] > .sd-shell-main > .sd-shell-dock .sd-composer-row > .sd-btn-icon.sd-btn-icon {
       width: 36px;
       min-width: 36px;
       height: 36px;
     }
-    .sd-shell[data-has-user] > .sd-shell-main[data-joined] > .sd-shell-dock .sd-composer-row > .sd-btn-icon > svg {
+    .sd-shell[data-has-user] > .sd-shell-main > .sd-shell-dock .sd-composer-row > .sd-btn-icon > svg {
       width: 22px;
       height: 22px;
     }
@@ -1357,24 +1222,12 @@
     .sd-shell[data-aside="open"] .sd-shell-scrim {
       display: block;
     }
-    .sd-shell {
-      --shell-gap: 8px;
-    }
-    .sd-shell-content {
-      padding: 24px 16px 40px;
-    }
-    .sd-shell-main[data-joined] > .sd-shell-dock {
-      padding: 0 8px 8px;
-    }
     /* Phones keep only the live status line. */
     .sd-shell-status:not([data-cells]) > :not(.sd-status, .sd-statusbar-start, .sd-statusbar-end:has(> .sd-status)),
     .sd-shell-status:not([data-cells]) > :is(.sd-statusbar-start, .sd-statusbar-end) > :not(.sd-status) {
       display: none;
     }
-    /* The top bar already names the page, so its crumb chip would say it
-       twice: the chip and the bridge under it go, the actions stay. */
-    .sd-shell[data-has-topbar-label] .sd-shell-crumbs,
-    .sd-shell[data-has-topbar-label] .sd-shell-header::before {
+    .sd-shell[data-has-topbar-label] .sd-shell-crumbs {
       display: none;
     }
     .sd-shell[data-has-topbar-label] .sd-shell-header {
@@ -1518,6 +1371,7 @@
    * shortens its metrics instead of running over the brand.
    */
   .sd-titlebar {
+    --window-button: 46px;
     position: relative;
     z-index: 60;
     display: grid;
@@ -1525,9 +1379,71 @@
     align-items: center;
     height: 2.25rem;
     background: var(--sd-tone-0);
+    box-shadow: var(--sd-edge-below);
     user-select: none;
     -webkit-user-select: none;
     container-type: inline-size;
+  }
+  .sd-titlebar:not([data-platform="mac"]):has(.sd-window-controls) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(calc(3 * var(--window-button)), 1fr);
+  }
+  .sd-titlebar[hidden] {
+    display: none;
+  }
+  .sd-titlebar-mark,
+  .sd-titlebar-mark > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--sd-fg);
+  }
+  .sd-titlebar-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sd-titlebar > .sd-titlebar-nav {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .sd-titlebar-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 28px;
+    padding-inline: 8px;
+    border: 0;
+    background: none;
+    color: var(--sd-fg-subtle);
+    font: inherit;
+    font-size: var(--text-2xs);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
+  }
+  .sd-titlebar-btn > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .sd-titlebar-btn:focus-visible {
+    outline-offset: -2px;
+  }
+  @media (hover: hover) {
+    .sd-titlebar-btn:hover:where(:not(:disabled, [aria-disabled="true"], [aria-busy="true"])) {
+      background: var(--sd-raised);
+      color: var(--sd-fg);
+    }
+  }
+  .sd-titlebar-btn:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-expanded="true"]) {
+    background: var(--sd-raised);
+    color: var(--sd-fg);
   }
   .sd-titlebar-brand {
     grid-row: 1;
@@ -1562,7 +1478,7 @@
   }
   /* A brand inside the start group is the app's name at the left edge. */
   .sd-titlebar-start > .sd-titlebar-brand {
-    padding-inline: 0;
+    padding-inline: 0 8px;
   }
   /* Laid out from the right: the last child (the window controls) first, then
      each one before it while it fits. One that does not fit wraps to a second
@@ -1596,18 +1512,19 @@
     white-space: nowrap;
   }
   @container (max-width: 32rem) {
+    .sd-titlebar-start:has(.sd-titlebar-nav) > .sd-titlebar-brand,
     .sd-titlebar-metric {
+      display: none;
+    }
+  }
+  @container (max-width: 17rem) {
+    .sd-titlebar-start:has(.sd-titlebar-nav) > .sd-titlebar-mark {
       display: none;
     }
   }
   @container (max-width: 24rem) {
     .sd-titlebar:not([data-platform="mac"]):has(.sd-window-controls) > .sd-titlebar-brand {
       display: none;
-    }
-    .sd-titlebar-end:has(.sd-window-controls) {
-      grid-column: 1 / -1;
-      justify-self: end;
-      width: max-content;
     }
   }
   .sd-titlebar-metric b {
@@ -1623,7 +1540,7 @@
   .sd-window-controls > :is(button, span) {
     display: grid;
     place-items: center;
-    width: 46px;
+    width: var(--window-button, 46px);
     height: 100%;
     border: 0;
     background: none;
@@ -1642,7 +1559,7 @@
     }
   }
   @media (hover: hover) {
-    .sd-window-controls > button[data-sd-window="close"]:hover {
+    .sd-window-controls > button:is([data-sd-window="close"], :has(> [data-icon="close"])):hover {
       background: var(--sd-danger);
       color: #ffffff;
     }
@@ -1683,24 +1600,8 @@
     padding-inline-end: 8px;
   }
 
-  /* ---- Header bar: a solid header above the content, a gap apart ------ */
-  /*
-   * An alternative to the floating crumb and action bars.
-   *   <header class="sd-shell-bar">
-   *     <div class="sd-shell-bar-title"><svg>…</svg><b>general</b><span>Team chat</span></div>
-   *     <div class="sd-shell-bar-center">…</div>
-   *     <div class="sd-shell-bar-end"><button class="sd-icon-btn">…</button></div>
-   *   </header>
-   */
   .sd-shell-bar {
-    position: relative;
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 12px;
-    min-height: 3.5rem;
-    padding: 0 8px 0 16px;
-    background: var(--sd-container);
+    padding: 10px clamp(16px, 2vw, 32px);
     container-type: inline-size;
   }
   /* The center item only shows when the bar is wide enough to keep it clear. */

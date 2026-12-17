@@ -21,7 +21,6 @@ import { createRainRenderer } from "./rain/renderer.js";
 
 const KEY = "sd-rain"; // "on" | "off" | null (follow busy state)
 const SHELL_SKIP = ".sd-shell-content, .sd-shell-crumbs, .sd-shell-header-end, .sd-shell-bar, .sd-shell-dock";
-const FADE = 64; // the header bars fade over their last 4rem; rain shows through there
 
 /** Rectangles, relative to the canvas, that opaque elements cover. */
 function measureHoles(canvas) {
@@ -33,14 +32,7 @@ function measureHoles(canvas) {
     .filter((el) => el.offsetParent !== null)
     .map((el) => {
       const r = el.getBoundingClientRect();
-      let x = r.left - origin.left;
-      let w = r.width;
-      if (el.matches(".sd-shell-crumbs")) w -= FADE;
-      if (el.matches(".sd-shell-header-end")) {
-        x += FADE;
-        w -= FADE;
-      }
-      return [Math.round(x), Math.round(r.top - origin.top), Math.max(0, Math.round(w)), Math.round(r.height)];
+      return [Math.round(r.left - origin.left), Math.round(r.top - origin.top), Math.round(r.width), Math.round(r.height)];
     })
     .filter(([, , w, h]) => w > 0 && h > 0);
 }

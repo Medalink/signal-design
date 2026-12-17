@@ -9,9 +9,6 @@
       font-variant-numeric: tabular-nums;
     }
     .rp [hidden], dialog [hidden] { display: none !important; }
-    .rp .sd-rail-home { background: none; box-shadow: none; }
-    .rp .sd-rail-list { padding-block: 16px 8px; }
-    .rp .sd-rail-tools { padding-block: 0 16px; gap: 8px; }
     .rp-header, .rp-from, .rp-header-actions, .rp-overview, .rp-key, .rp-camera, .rp-viewbar, .rp-controls, .rp-transport, .rp-speed, .rp-line, .rp-queue {
       display: flex;
       align-items: center;

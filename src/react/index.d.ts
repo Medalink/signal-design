@@ -769,6 +769,24 @@ export interface ShellToggleProps extends ComponentProps<"button"> {
 /** A button that toggles part of the shell and keeps `aria-expanded` current. */
 export function ShellToggle(props: ShellToggleProps): ReactElement;
 
+export interface TitlebarProps extends ComponentProps<"header"> {
+  desktopOnly?: boolean | undefined;
+}
+export function Titlebar(props: TitlebarProps): ReactElement;
+export function TitlebarStart(props: ComponentProps<"div">): ReactElement;
+export function TitlebarBrand(props: ComponentProps<"span">): ReactElement;
+export function TitlebarNav(props: ComponentProps<"div">): ReactElement;
+export function TitlebarEnd(props: ComponentProps<"div">): ReactElement;
+export function TitlebarMetric(props: ComponentProps<"span">): ReactElement;
+export interface WindowControlsProps extends Omit<ComponentProps<"div">, "children"> {
+  onAction?: ((action: "minimize" | "maximize" | "close") => void) | undefined;
+  minimizeLabel?: string | undefined;
+  maximizeLabel?: string | undefined;
+  restoreLabel?: string | undefined;
+  closeLabel?: string | undefined;
+}
+export function WindowControls(props: WindowControlsProps): ReactElement;
+
 export function ShellTopbar(props: ComponentProps<"header">): ReactElement;
 export function Rail(props: ComponentProps<"nav">): ReactElement;
 export function RailHome(props: ComponentProps<"a">): ReactElement;

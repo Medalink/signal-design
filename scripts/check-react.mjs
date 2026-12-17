@@ -283,6 +283,9 @@ export async function checkReactSsr() {
   loop.self = loop;
   const tree = h(sd.ToastProvider, null,
     h(sd.AppShell, { defaultSection: "a" },
+      h(sd.Titlebar, { desktopOnly: true },
+        h(sd.TitlebarStart, null, h(sd.TitlebarBrand, null, "App"), h(sd.TitlebarNav, null, "View")),
+        h(sd.TitlebarEnd, null, h(sd.TitlebarMetric, null, "CPU"), h(sd.WindowControls))),
       h(sd.ShellTopbar, null, "top"),
       h(sd.Rail, null, h(sd.RailHome, { href: "/" }, "home"), h(sd.RailList, null,
         h(sd.RailItem, { section: "a" }, "A"),

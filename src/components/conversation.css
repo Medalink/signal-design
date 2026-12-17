@@ -1920,16 +1920,7 @@
   .sd-composer-status > .sd-typing {
     font-size: inherit;
   }
-  /* In a dock: one box in the composer's tone, the status line over the
-     composer. */
-  .sd-shell-dock:has(> .sd-composer) {
-    padding: 0;
-    background: var(--sd-card);
-  }
-  /* In a joined main the dock is part of the surface: the composer is its
-     own tone-3 box and the typing line sits over it, unboxed, its squares
-     still on the + icon's left edge. */
-  .sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer-status {
+  .sd-shell-dock > .sd-composer-status {
     padding-inline-start: 17px;
   }
   .sd-composer-hint {

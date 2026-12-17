@@ -24,10 +24,9 @@ import {
   RailTools,
   ShellAside,
   ShellContent,
-  ShellHeader,
+  ShellBar,
   ShellMain,
   ShellToggle,
-  ShellTopbar,
   Sidebar,
   SidebarBody,
   SidebarGroup,
@@ -43,7 +42,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Titlebar,
+  TitlebarBrand,
+  TitlebarEnd,
+  TitlebarMetric,
+  TitlebarNav,
+  TitlebarStart,
   ToastProvider,
+  WindowControls,
   useToast,
 } from "../src/react/index.js";
 
@@ -122,15 +128,20 @@ function Shell() {
 
   return (
     <AppShell defaultSection="projects" id="shell">
-      <ShellTopbar>
-        <ShellToggle target="drawer" className="sd-btn sd-btn-ghost sd-btn-icon" aria-label="Open navigation" aria-controls="shell-rail">
-          <Icon name="menu" />
-        </ShellToggle>
-        <a href="./index.html" className="sd-wordmark">
-          Scribe
-        </a>
-        <span className="sd-shell-topbar-label">{page}</span>
-      </ShellTopbar>
+      <Titlebar className="sd-desktop-only">
+        <TitlebarStart>
+          <span className="sd-titlebar-mark"><Icon name="projects" /></span>
+          <TitlebarBrand><b>Scribe</b></TitlebarBrand>
+          <TitlebarNav>
+            <button type="button" className="sd-titlebar-btn" onClick={() => cycleTheme()}>Theme</button>
+            <a className="sd-titlebar-btn" href="./lib-window.html">Help</a>
+          </TitlebarNav>
+        </TitlebarStart>
+        <TitlebarEnd>
+          <TitlebarMetric>Open <b>{items.length}</b></TitlebarMetric>
+          <WindowControls />
+        </TitlebarEnd>
+      </Titlebar>
 
       <Rail id="shell-rail" aria-label="Sections">
         <RailHome href="./index.html" aria-label="Scribe home">
@@ -184,21 +195,17 @@ function Shell() {
       </Sidebar>
 
       <ShellMain id="main" tabIndex={-1}>
-        <ShellHeader className="@container">
-          <div className="sd-shell-crumbs">
-            <ShellToggle target="sidebar" className="sd-btn sd-btn-icon sd-btn-sm sd-shell-pin">
+        <ShellBar>
+          <div className="sd-shell-bar-title">
+            <ShellToggle target="drawer" className="sd-icon-btn sd-phone-only" aria-label="Open navigation" aria-controls="shell-rail">
+              <Icon name="menu" />
+            </ShellToggle>
+            <ShellToggle target="sidebar" className="sd-icon-btn sd-shell-pin sd-desktop-only">
               <Icon name="collapse" />
             </ShellToggle>
-            <ol className="sd-breadcrumb" aria-label="Breadcrumb">
-              <li>
-                <a href="./index.html">Scribe</a>
-              </li>
-              <li>
-                <span aria-current="page">{page}</span>
-              </li>
-            </ol>
+            <b>{page}</b>
           </div>
-          <div className="sd-shell-header-end">
+          <div className="sd-shell-bar-end">
             <Menu>
               <MenuTrigger>
                 <IconButton label="JD — Account" size="sm" variant="ghost">
@@ -215,7 +222,7 @@ function Shell() {
               <span className="sd-desktop-only @max-[27rem]:hidden">Details</span>
             </ShellToggle>
           </div>
-        </ShellHeader>
+        </ShellBar>
 
         <ShellContent>
           <div className="max-w-column">

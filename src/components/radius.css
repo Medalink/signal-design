@@ -28,6 +28,7 @@
   :where(.sd-rail-tile),
   :where(.sd-rail-item),
   :where(.sd-toolbar-btn),
+  :where(.sd-titlebar-btn),
   :where(.sd-flow-job),
   :where(.sd-tooltip),
   :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="hidden"])),
@@ -61,16 +62,6 @@
     border-radius: inherit;
   }
   :where(.sd-composer-reply) {
-    border-radius: var(--sd-radius-control) var(--sd-radius-control) 0 0;
-  }
-  :where(.sd-shell-dock > .sd-composer),
-  :where(.sd-shell-dock > .sd-composer > .sd-composer-reply) {
-    border-radius: 0;
-  }
-  :where(.sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer) {
-    border-radius: var(--sd-radius-control);
-  }
-  :where(.sd-shell-main[data-joined] > .sd-shell-dock > .sd-composer > .sd-composer-reply) {
     border-radius: var(--sd-radius-control) var(--sd-radius-control) 0 0;
   }
 }

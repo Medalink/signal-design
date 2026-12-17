@@ -27,8 +27,8 @@ const probe = (page) =>
       library,
       viewport: window.innerWidth,
       bareCrumbs: shown(host.querySelector("[data-test-crumbs]")),
-      bareBridge: getComputedStyle(header, "::before").display,
-      actionsAtEnd: Math.round(end.right) === Math.round(header.getBoundingClientRect().right),
+      bareBridge: getComputedStyle(header, "::before").content,
+      actionsAtEnd: Math.round(end.right) === Math.round(header.getBoundingClientRect().right - parseFloat(getComputedStyle(header).paddingRight)),
     };
     host.remove();
     return out;

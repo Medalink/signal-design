@@ -27,6 +27,10 @@
       .sd-shell { --shell-status: 0px; }
       .sd-shell > .sd-shell-status { display: none; }
     }
+    @media (max-width: 22rem) {
+      .sd-shell-bar-title { gap: 4px; }
+      .sd-shell-bar-title > svg { display: none; }
+    }
     .chat-incoming-text { display: grid; flex: 1; gap: 2px; min-width: 0; color: var(--sd-fg); }
     .chat-incoming-text b { color: color-mix(in srgb, var(--who, var(--sd-extra)) 70%, var(--sd-fg)); font-weight: var(--font-weight-medium); }
     .chat-incoming-text > span + span { color: var(--sd-fg-muted); }
@@ -158,8 +162,7 @@
   </div>
 
   <!-- Main -->
-  <!-- Joined: the channel header, the feed and the composer are one surface. -->
-  <main class="sd-shell-main" id="main" tabindex="-1" data-joined>
+  <main class="sd-shell-main" id="main" tabindex="-1">
     <h1 class="sd-sr-only">Garden Club: plans</h1>
     <!-- Channel header. On phones this is the only bar under the showcase bar: it carries the drawer button. -->
     <header class="sd-shell-bar">

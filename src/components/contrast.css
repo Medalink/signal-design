@@ -36,6 +36,7 @@
       .sd-nav :is(a, button):is([aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"]),
       .sd-sidenav :is(a, button):is([aria-current]:not([aria-current="false"]), [aria-selected="true"]),
       .sd-sidebar-link[aria-current]:not([aria-current="false"]),
+      .sd-titlebar-btn:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-expanded="true"]),
       .sd-rail-item:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]),
       .sd-item:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]),
       .sd-menu :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], .sd-menu-item):is(:focus, [data-active]),

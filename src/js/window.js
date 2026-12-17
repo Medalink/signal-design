@@ -15,47 +15,65 @@
  */
 import { getLabel } from "./labels.js";
 
-function platform() {
+const interactive = "button, a, input, select, textarea, summary, [role='button'], [role='menuitem'], [role='tab'], [data-sd-window], [data-no-drag]";
+
+export function windowPlatform() {
   const p = (navigator.userAgentData?.platform || navigator.platform || navigator.userAgent).toLowerCase();
   if (p.includes("mac")) return "mac";
   if (p.includes("win")) return "windows";
   return "linux";
 }
 
-function tauriWindow() {
+export function tauriWindow() {
   const api = window.__TAURI__?.window;
   return api?.getCurrentWindow?.() ?? null;
 }
 
+export async function readMaximized() {
+  return tauriWindow()?.isMaximized().catch(() => undefined);
+}
+
 async function syncMaximized(bar) {
-  const win = tauriWindow();
-  if (!win) return;
-  const max = await win.isMaximized().catch(() => undefined);
+  const max = await readMaximized();
   if (max === undefined) return;
   bar.toggleAttribute("data-maximized", max);
   bar.querySelector('[data-sd-window="maximize"]')?.setAttribute("aria-label", getLabel(max ? "window.restore" : "window.maximize"));
 }
 
-export async function windowAction(action, bar = document.querySelector(".sd-titlebar")) {
+export async function windowAction(action, bar = document.querySelector(".sd-titlebar"), sync = syncMaximized) {
   const win = tauriWindow();
   if (win) {
     if (action === "minimize") await win.minimize();
     else if (action === "maximize") await win.toggleMaximize();
     else if (action === "close") await win.close();
-    if (bar) syncMaximized(bar);
+    if (bar) await sync(bar);
     return;
   }
   (bar ?? document).dispatchEvent(new CustomEvent("sd:window", { bubbles: true, detail: { action } }));
 }
 
-export function onWindowClick(event) {
-  const button = event.target.closest("[data-sd-window]");
+export function onWindowClick({ target }) {
+  if (!(target instanceof Element)) return;
+  const button = target.closest("[data-sd-window]");
   if (button) windowAction(button.dataset.sdWindow, button.closest(".sd-titlebar"));
 }
 
-export function onWindowDblClick(event) {
-  const bar = event.target.closest(".sd-titlebar");
-  if (bar && !event.target.closest("button, a, input, [data-sd-window]")) windowAction("maximize", bar);
+export async function onWindowMouseDown({ button, detail, target }) {
+  if (!(target instanceof Element)) return;
+  if (button !== 0 || detail !== 1 || target.hasAttribute("data-tauri-drag-region")) return;
+  if (!target.closest(".sd-titlebar[data-tauri-drag-region]") || target.closest(interactive)) return;
+  try {
+    await tauriWindow()?.startDragging();
+  } catch (error) {
+    console.warn("Could not drag the Tauri window", error);
+  }
+}
+
+export function onWindowDblClick({ target }, action = windowAction) {
+  if (!(target instanceof Element)) return;
+  if (target.hasAttribute("data-tauri-drag-region") && tauriWindow()) return;
+  const bar = target.closest(".sd-titlebar");
+  if (bar && !target.closest(interactive)) action("maximize", bar);
 }
 
 function onWindowResize() {
@@ -66,7 +84,8 @@ export function initWindow(root = document) {
   const bars = root.querySelectorAll(".sd-titlebar");
   if (!bars.length) return;
   for (const bar of bars) {
-    if (!bar.dataset.platform) bar.dataset.platform = platform();
+    if (bar.hasAttribute("data-desktop-only")) bar.hidden = !tauriWindow();
+    if (!bar.dataset.platform) bar.dataset.platform = windowPlatform();
     syncMaximized(bar);
   }
   if (window.__TAURI__) window.addEventListener("resize", onWindowResize);
