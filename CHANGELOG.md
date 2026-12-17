@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.110 (2026-12-17)
+
+### Changed
+- React Titlebar is a div so its Window region role is valid
+
 ## 1.5.109 (2026-12-17)
 
 ### Changed
