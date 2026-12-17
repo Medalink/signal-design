@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 1.5.115 (2026-12-17)
+
+### Added
+- Atlas accepts a final `{ status: string }` from `resolveText` for a passage without text. The message follows the interface direction and stays out of search and highlights.
+
+### Fixed
+- Atlas isolates references, section and chapter titles and each end of a link heading. Labels follow their own first strong character even when passage text reads in the other direction.
+- `sd-atlas` Shelf now draws 14px link counts inside their blocks, clear of labels and the selected passage. In crowded blocks, counts cover as few passage ticks as possible and disappear only when there is no room.
+
 ## 1.5.114 (2026-12-17)
 
 ### Added
