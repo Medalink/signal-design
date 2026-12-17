@@ -394,7 +394,10 @@ Cards and fields use tone 3. On phones the rail and sidebar open in a drawer.
     <div class="sd-shell-content">…</div>
   </main>
   <aside class="sd-shell-aside">…</aside>                <!-- optional -->
-  <!-- For an optional bottom status bar, see "Bottom bar" and use data-cells. -->
+  <footer class="sd-statusbar sd-shell-status" data-cells>
+    <span class="sd-statusbar-cell" data-grow>All changes saved</span>
+    <span class="sd-statusbar-cell" data-hide="44">v2.3.2</span>
+  </footer>
   <div class="sd-shell-scrim" data-sd-shell="close"></div>
 </div>
 ```
@@ -463,9 +466,9 @@ bottom of the content instead of taking a row. In React: `ShellUser` (with
 
 ### Bottom bar
 
-When a view needs a bottom status bar, use the raised cells from
-[Control Plane](showcase/control-plane/bar.js). Add the footer as the last
-child of the shell before the scrim. Outside a shell, omit `sd-shell-status`.
+The default App Shell includes the [Control Plane](showcase/control-plane/bar.js)
+bottom status bar. Put the footer just before the scrim. Omit it when the app
+has no persistent status. Outside a shell, omit `sd-shell-status`.
 
 ```html
 <footer class="sd-statusbar sd-shell-status" data-cells aria-label="Fleet status">
@@ -626,7 +629,26 @@ For a frameless desktop window, set Tauri's `decorations` to `false`. Put the ti
     </div>
   </div>
   <div class="sd-titlebar-end">
-    <span class="sd-titlebar-metric">CPU <b>3%</b></span>
+    <div class="sd-titlebar-telemetry" data-sd-telemetry>
+      <button class="sd-titlebar-telemetry-trigger" type="button" aria-describedby="runtime">
+        <span class="sd-titlebar-metric">CPU <b data-sd-t="cpu">--</b></span>
+        <span class="sd-titlebar-metric">MEM <b data-sd-t="mem">--</b></span>
+        <span class="sd-titlebar-metric">FPS <b data-sd-t="fps">--</b></span>
+      </button>
+      <div class="sd-titlebar-telemetry-card" id="runtime" popover="manual" role="tooltip">
+        <dl>
+          <dt>CPU</dt><dd data-sd-t="cpu">--</dd>
+          <dt>Resident Memory</dt><dd data-sd-t="resident">--</dd>
+          <dt>Virtual Memory</dt><dd data-sd-t="virtual">--</dd>
+          <dt>FPS Average</dt><dd data-sd-t="fpsAvg">--</dd>
+          <dt>FPS Low</dt><dd data-sd-t="fpsLow">--</dd>
+          <dt>Threads</dt><dd data-sd-t="threads">--</dd>
+          <dt>Uptime</dt><dd data-sd-t="uptime">--</dd>
+          <dt>Read I/O</dt><dd data-sd-t="read">--</dd>
+          <dt>Write I/O</dt><dd data-sd-t="write">--</dd>
+        </dl>
+      </div>
+    </div>
     <div class="sd-window-controls">
       <button data-sd-window="minimize" aria-label="Minimize">…</button>
       <button data-sd-window="maximize" aria-label="Maximize">
@@ -637,7 +659,7 @@ For a frameless desktop window, set Tauri's `decorations` to `false`. Put the ti
 </div>
 ```
 
-With `app.withGlobalTauri` enabled, drag the bar by the brand, metrics or
+With `app.withGlobalTauri` enabled, drag the bar by the brand or
 empty space. Double-click to maximize or restore. Buttons, links and form
 controls stay interactive. Add `data-no-drag` to other interactive areas.
 The maximize button tracks the native window and swaps its icon and label.
@@ -648,10 +670,44 @@ web and desktop app, add `data-desktop-only hidden` to the bar. `init()` shows
 it only when the Tauri window API is available.
 
 In React 19, use `Titlebar` with `TitlebarStart`, `TitlebarBrand`,
-`TitlebarNav`, `TitlebarEnd` and `TitlebarMetric`. Put `WindowControls` last in
+`TitlebarNav`, `TitlebarEnd` and `TitlebarTelemetry`. Put `WindowControls` last in
 `TitlebarEnd`. Pass `desktopOnly` to `Titlebar` to hide it in browsers.
 `WindowControls` accepts an `onAction` handler for `minimize`, `maximize`
 and `close` if the host handles its own window commands.
+
+### Runtime telemetry
+
+Hover over the metrics, focus the button or click it to inspect process usage.
+Escape closes the card. The button hides at title bar widths of 36rem or less.
+Use `TitlebarMetric` for individual readouts.
+
+`init()` calls `initTelemetry()` on elements with `data-sd-telemetry`.
+In Tauri, the attribute names the command to poll every two seconds through
+`window.__TAURI__.core.invoke`. An empty attribute selects `runtime_stats`.
+Return a `TelemetryStats` object with the fields below. Use `null` for unavailable
+readings. A zero thread count also displays as unavailable.
+
+For app data, set `data-sd-telemetry="manual"` and pass each reading to
+`updateTelemetry`. Use `fps-only` to skip process polling and omit the process
+fields from your HTML. The browser samples one second of frames every four
+seconds, then samples continuously while the card is open. FPS Low reflects
+the longest frame in the sample. Hidden tabs pause sampling and polling.
+
+```js
+import { updateTelemetry } from "signal-design/js";
+
+const stats = {
+  cpuPercent: 3.2, residentBytes: 190840832, virtualBytes: 1288490189,
+  threads: 24, uptimeSecs: 4324, readBytes: 50331648, writeBytes: 6291456,
+};
+updateTelemetry(document.querySelector("[data-sd-telemetry]"), stats);
+```
+
+For a dynamic title bar, call `mountTelemetry(wrap, { command })` and call
+the returned function on removal. In React 19, render
+`<TitlebarTelemetry stats={stats} />` for app data or
+`<TitlebarTelemetry command="runtime_stats" />` for Tauri. The component
+manages its own subscription. You can pass `className` and a button `label`.
 
 ### Header bar and dock
 

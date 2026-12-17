@@ -69,6 +69,7 @@ export {
   TitlebarNav,
   TitlebarEnd,
   TitlebarMetric,
+  TitlebarTelemetry,
   WindowControls,
   ShellToggle,
   ShellTopbar,

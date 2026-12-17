@@ -18,9 +18,12 @@ import { getLabel } from "./labels.js";
 const WINDOW_MS = 1000;
 const REST_MS = 3000;
 const listeners = new Set();
+const inspecting = new Set();
 let rafId = null;
 let restId = null;
 let lastTime = 0;
+let previousFrame = 0;
+let longestFrame = 0;
 let frameCount = 0;
 let current = 0;
 
@@ -40,20 +43,29 @@ function paint(value) {
 }
 
 function measure(now) {
+  if (previousFrame) longestFrame = Math.max(longestFrame, now - previousFrame);
+  previousFrame = now;
   frameCount++;
   if (now - lastTime > 2 * WINDOW_MS) {
     // The page drew nothing for most of the sample (a frame scrolled away, a covered window):
     // that is a pause, not a slow page, so start a fresh sample instead of showing 0.
     lastTime = now;
     frameCount = 0;
+    longestFrame = 0;
   } else if (now - lastTime >= WINDOW_MS) {
     current = Math.round((frameCount * 1000) / (now - lastTime));
     frameCount = 0;
     lastTime = now;
     const shown = paint(current);
-    for (const fn of listeners) fn(current);
+    const low = longestFrame ? Math.min(current, Math.round(1000 / longestFrame)) : current;
+    longestFrame = 0;
+    for (const fn of listeners) fn(current, low);
     rafId = null;
     if (!shown && !listeners.size) return;
+    if (inspecting.size) {
+      rafId = requestAnimationFrame(measure);
+      return;
+    }
     // Rest, then take the next sample.
     restId = setTimeout(() => {
       restId = null;
@@ -67,6 +79,7 @@ function measure(now) {
 function start() {
   if (rafId !== null || restId !== null || document.hidden) return;
   lastTime = performance.now();
+  previousFrame = longestFrame = 0;
   frameCount = 0;
   rafId = requestAnimationFrame(measure);
 }
@@ -78,14 +91,30 @@ function stop() {
   restId = null;
 }
 
+export function inspectFps(listener, active) {
+  if (!active) return inspecting.delete(listener);
+  inspecting.add(listener);
+  clearTimeout(restId);
+  restId = null;
+  start();
+}
+
+export function subscribeFrames(fn) {
+  initFps();
+  listeners.add(fn);
+  start();
+  return () => {
+    inspecting.delete(fn);
+    listeners.delete(fn);
+  };
+}
+
 export const fps = {
   get value() {
     return current;
   },
   subscribe(fn) {
-    listeners.add(fn);
-    start();
-    return () => listeners.delete(fn);
+    return subscribeFrames((value) => fn(value));
   },
 };
 

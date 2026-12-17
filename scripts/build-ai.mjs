@@ -103,6 +103,8 @@ const ATTRIBUTES = {
   "data-sd-shell": "App shell control: sidebar (pin/collapse), aside (right panel), drawer (phones), close, or resize (on a .sd-sidebar-resize separator: drag, arrow keys, Home and End set the sidebar width between aria-valuemin and aria-valuemax, remembered per sidebar id).",
   "data-sd-section": "On a rail item: shows the sidebar panel with the same data-section.",
   "data-sd-window": "Title bar window button: minimize, maximize or close (Tauri window API, else an sd:window event).",
+  "data-sd-telemetry": "Title bar runtime metrics. Use a Tauri command (default runtime_stats), manual or fps-only.",
+  "data-sd-t": "Telemetry value slot: cpu, mem, fps, resident, virtual, fpsAvg, fpsLow, threads, uptime, read or write.",
   "data-sd-ornaments": "Ornaments painted as the background. Placements br (default), tl, tr, bl, top, bottom, center or none; add one style word (contours, lattice, waveform, dashed, book or stack) to draw art instead of the dust; space-separated.",
   "data-sd-ornaments-size": "Ornament size in px (default 340).",
   "data-sd-ornaments-seed": "Seed for the art styles contours, lattice and waveform: a number or any text, so each item gets its own picture.",

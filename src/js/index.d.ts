@@ -921,6 +921,19 @@ export const rain: {
   busy(isBusy: boolean): void;
 };
 
+export interface TelemetryStats {
+  cpuPercent?: number | null;
+  residentBytes?: number | null;
+  virtualBytes?: number | null;
+  threads?: number | null;
+  uptimeSecs?: number | null;
+  readBytes?: number | null;
+  writeBytes?: number | null;
+}
+export function initTelemetry(root?: ParentNode): void;
+export function mountTelemetry(wrap: HTMLElement, options?: { command?: string | undefined }): () => void;
+export function updateTelemetry(wrap: HTMLElement, stats: TelemetryStats): void;
+
 /* FPS */
 export const fps: {
   readonly value: number;

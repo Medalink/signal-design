@@ -1,5 +1,5 @@
 import { mountBar, savedScrollbars } from "./viewport.js";
-import { init, toast, setExpanded, openDialog, fps, drawSpark } from "../src/js/index.js";
+import { init, toast, setExpanded, openDialog, fps, drawSpark, updateTelemetry } from "../src/js/index.js";
 import { icon } from "../src/js/icons.js";
 
 mountBar();
@@ -20,6 +20,10 @@ const DAY = 24 * HOUR;
 const WSL_MEMORY = 45.9 * 1024;
 const WSL_CPUS = 32;
 const now = Date.now();
+const runtime = $("[data-sd-telemetry]");
+const MB = 1024 ** 2;
+const stats = { cpuPercent: 3, residentBytes: 182 * MB, virtualBytes: 1228 * MB, threads: 24, uptimeSecs: 4324, readBytes: 48 * MB, writeBytes: 6 * MB };
+updateTelemetry(runtime, stats);
 
 const series = (base, spread) => Array.from({ length: 24 }, (_, i) => Math.max(0, base + Math.sin(i * 1.7) * spread + (i % 5) * spread * 0.1));
 
@@ -393,6 +397,10 @@ const bounded = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 function tick() {
   if (!live) return;
+  stats.cpuPercent = bounded(stats.cpuPercent + jitter(1), 1, 8);
+  stats.residentBytes = bounded(stats.residentBytes + jitter(MB), 170 * MB, 198 * MB);
+  stats.uptimeSecs = 4324 + Math.floor((Date.now() - now) / 1000);
+  updateTelemetry(runtime, stats);
   advanceJob();
   for (const c of containers.filter(isUp)) {
     c.cpu = bounded(c.cpu + jitter(0.08), 0.1, 1.2);
@@ -470,7 +478,8 @@ function renderBar() {
   }
   const trend = footer.querySelector('[data-bar="trend"]');
   if (trend) {
-    trend.dataset.values = containers[0].cpuH.map((_, i) => up.reduce((sum, c) => sum + c.cpuH[i], 0)).join(" ");
+    const history = up[0]?.cpuH ?? [0, 0];
+    trend.dataset.values = history.map((_, i) => up.reduce((sum, c) => sum + c.cpuH[i], 0)).join(" ");
     drawSpark(trend);
   }
   const bar = footer.querySelector('[data-bar="job-bar"]');
@@ -529,4 +538,4 @@ document.addEventListener("click", (event) => {
 renderGroups();
 renderTotals();
 renderRemoved();
-setBar(BARS.includes(stored) ? stored : "off");
+setBar(BARS.includes(stored) ? stored : "status");

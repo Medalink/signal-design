@@ -184,10 +184,11 @@ render it; feed levels through the `Decor` ref's `level()`.
    yourself. `init()` also wires `role="tab"` and `.sd-shell` without an
    attribute; see README "Framework-owned state" before calling it there.
 
-9. **Bottom status bars use cells.** When adding one, start with
-   [Control Plane](showcase/control-plane/bar.js) or the README “Bottom bar”.
-   Put `data-cells` on `sd-statusbar` and use direct `sd-statusbar-cell`
-   children. Keep the primary count and essential actions available on phones.
+9. **Bottom status bars use cells.** The default App Shell includes the
+   [Control Plane](showcase/control-plane/bar.js) bottom bar. Put
+   `<footer class="sd-statusbar sd-shell-status" data-cells>` before the scrim
+   with direct `sd-statusbar-cell` children. Omit it when there is no persistent
+   status. Keep the primary count and essential actions available on phones.
 
 ## Themes
 
@@ -241,7 +242,8 @@ Place `sd-shell-bar` above `sd-shell-content` in `sd-shell-main`. The bar and
 optional dock use tone 1 and edge shadows. The content fills the remaining
 space in tone 2. In a frameless desktop app, put `sd-titlebar` first in
 `sd-shell`, with `sd-titlebar-nav` for app commands and `sd-window-controls`
-at the end. The rail and title bar use tone 0.
+at the end. For CPU, memory and FPS, put `sd-titlebar-telemetry` before
+the window controls. The rail and title bar use tone 0.
 
 Mark status with words and a `data-tone` role. Mark the current location with `aria-current`.
 Use `sd-desktop-only` / `sd-phone-only` (split at 768px) for chrome that changes on phones.

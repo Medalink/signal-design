@@ -277,7 +277,7 @@ export function mountBar() {
     // Judged on the way down: a Signal tooltip removes itself on this same Esc before the bubble phase.
     let closes = false;
     addEventListener("keydown", (e) => {
-      closes = e.key === "Escape" && !e.isComposing && !document.querySelector('[role="tooltip"], :popover-open, dialog[open]');
+      closes = e.key === "Escape" && !e.isComposing && !document.querySelector('[role="tooltip"]:not([popover]), :popover-open, dialog[open]');
     }, true);
     addEventListener("keydown", (e) => {
       if (closes && !e.defaultPrevented) window.parent.postMessage({ sdClose: true }, location.origin);

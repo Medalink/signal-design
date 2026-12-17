@@ -48,6 +48,7 @@ import {
   TitlebarMetric,
   TitlebarNav,
   TitlebarStart,
+  TitlebarTelemetry,
   ToastProvider,
   WindowControls,
   useToast,
@@ -121,6 +122,9 @@ const items = [
   { n: 24, team: "Sales", title: "Send the renewal quote", tone: "danger" },
 ];
 
+const MB = 1024 ** 2;
+const runtime = { cpuPercent: 3, residentBytes: 182 * MB, virtualBytes: 1228 * MB, threads: 24, uptimeSecs: 4324, readBytes: 48 * MB, writeBytes: 6 * MB };
+
 function Shell() {
   const toast = useToast();
   const [page, setPage] = useState("All items");
@@ -139,6 +143,7 @@ function Shell() {
         </TitlebarStart>
         <TitlebarEnd>
           <TitlebarMetric>Open <b>{items.length}</b></TitlebarMetric>
+          <TitlebarTelemetry stats={runtime} />
           <WindowControls />
         </TitlebarEnd>
       </Titlebar>

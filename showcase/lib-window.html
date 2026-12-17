@@ -22,8 +22,26 @@
             </div>
           </div>
           <div class="sd-titlebar-end">
-            <span class="sd-titlebar-metric">CPU <b>3%</b></span>
-            <span class="sd-titlebar-metric">MEM <b>182 MB</b></span>
+            <div class="sd-titlebar-telemetry" data-sd-telemetry="manual">
+              <button class="sd-titlebar-telemetry-trigger" type="button" aria-describedby="demo-runtime">
+                <span class="sd-titlebar-metric">CPU <b data-sd-t="cpu">3%</b></span>
+                <span class="sd-titlebar-metric">MEM <b data-sd-t="mem">182M</b></span>
+                <span class="sd-titlebar-metric">FPS <b data-sd-t="fps">--</b></span>
+              </button>
+              <div class="sd-titlebar-telemetry-card" id="demo-runtime" popover="manual" role="tooltip">
+                <dl>
+                  <dt>CPU</dt><dd data-sd-t="cpu">3%</dd>
+                  <dt>Resident Memory</dt><dd data-sd-t="resident">182 MB</dd>
+                  <dt>Virtual Memory</dt><dd data-sd-t="virtual">1.2 GB</dd>
+                  <dt>FPS Average</dt><dd data-sd-t="fpsAvg">--</dd>
+                  <dt>FPS Low</dt><dd data-sd-t="fpsLow">--</dd>
+                  <dt>Threads</dt><dd data-sd-t="threads">24</dd>
+                  <dt>Uptime</dt><dd data-sd-t="uptime">1h 12m 4s</dd>
+                  <dt>Read I/O</dt><dd data-sd-t="read">48 MB</dd>
+                  <dt>Write I/O</dt><dd data-sd-t="write">6 MB</dd>
+                </dl>
+              </div>
+            </div>
             <div class="sd-window-controls">
               <button data-sd-window="minimize" aria-label="Minimize"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M1 6.5h10"/></svg></button>
               <button data-sd-window="maximize" aria-label="Maximize"><svg class="sd-icon-maximize" viewBox="0 0 12 12" fill="none" stroke="currentColor"><rect x="1.5" y="1.5" width="9" height="9"/></svg><svg class="sd-icon-restore" viewBox="0 0 12 12" fill="none" stroke="currentColor"><rect x="1.5" y="3.5" width="7" height="7"/><path d="M3.5 3.5v-2h7v7h-2"/></svg></button>
@@ -56,6 +74,7 @@
         <div class="sd-popover-head">Attention <button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" popovertarget="demo-attention" popovertargetaction="hide" aria-label="Close">×</button></div>
         <div class="sd-popover-body"><a class="sd-item" href="./lib-activity.html" data-unread><span class="sd-avatar" data-tone="accent">TP</span><span class="sd-item-body"><span class="sd-item-title">Taylor mentioned you</span><span class="sd-item-sub">can you take the copy?</span></span><span class="sd-item-end">10:05</span></a></div>
       </div>
+      <p class="demo-usage">Hover over the metrics or focus them to inspect the process. The frame rate is live. The other values are examples.</p>
       <p class="demo-usage">Use <code>data-desktop-only hidden</code> on the title bar to show it only in Tauri. Buttons and links stay clickable. Mark other interactive areas with <code>data-no-drag</code>.</p>
     </div>
 </body>

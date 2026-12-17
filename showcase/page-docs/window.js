@@ -2,15 +2,19 @@
 export default {
   when: [
     "A frameless desktop window needs a draggable title bar with app commands and window controls.",
-    "An app needs a rail and a top navigation bar above the scrolling page. Add a sidebar, details panel or bottom status bar as needed.",
+    "An app needs a rail and a top navigation bar above the scrolling page. The default shell includes the Control Plane bottom bar. Omit it when there is no persistent status.",
     "A composer or footer toolbar stays below the scrolling content in <code>sd-shell-dock</code>.",
   ],
   notWhen: [
     "A normal page in a browser tab: the browser already has a title bar, so skip <code>sd-titlebar</code>.",
     "A page with one column and no navigation: use <code>sd-page</code> (see Layout).",
   ],
-  usage: "&lt;div class=\"sd-titlebar\" role=\"region\" aria-label=\"Window\" data-tauri-drag-region&gt;\n  &lt;div class=\"sd-titlebar-start\"&gt;\n    &lt;svg class=\"sd-titlebar-mark\" aria-hidden=\"true\"&gt;…&lt;/svg&gt;\n    &lt;span class=\"sd-titlebar-brand\"&gt;&lt;b&gt;Acme&lt;/b&gt;&lt;/span&gt;\n    &lt;div class=\"sd-titlebar-nav\"&gt;\n      &lt;button class=\"sd-titlebar-btn\" type=\"button\" popovertarget=\"view\" aria-haspopup=\"menu\"&gt;View&lt;/button&gt;\n    &lt;/div&gt;\n  &lt;/div&gt;\n  &lt;div class=\"sd-titlebar-end\"&gt;\n    &lt;div class=\"sd-window-controls\"&gt;\n      &lt;button data-sd-window=\"minimize\" aria-label=\"Minimize\"&gt;…&lt;/button&gt;\n      &lt;button data-sd-window=\"maximize\" aria-label=\"Maximize\"&gt;…&lt;/button&gt;\n      &lt;button data-sd-window=\"close\" aria-label=\"Close\"&gt;…&lt;/button&gt;\n    &lt;/div&gt;\n  &lt;/div&gt;\n&lt;/div&gt;\n&lt;main class=\"sd-shell-main\"&gt;\n  &lt;header class=\"sd-shell-bar\"&gt;\n    &lt;div class=\"sd-shell-bar-title\"&gt;&lt;b&gt;Projects&lt;/b&gt;&lt;/div&gt;\n    &lt;div class=\"sd-shell-bar-end\"&gt;…&lt;/div&gt;\n  &lt;/header&gt;\n  &lt;div class=\"sd-shell-content\"&gt;…&lt;/div&gt;\n&lt;/main&gt;",
+  usage: "&lt;div class=\"sd-titlebar\" role=\"region\" aria-label=\"Window\" data-tauri-drag-region&gt;\n  &lt;div class=\"sd-titlebar-start\"&gt;\n    &lt;svg class=\"sd-titlebar-mark\" aria-hidden=\"true\"&gt;…&lt;/svg&gt;\n    &lt;span class=\"sd-titlebar-brand\"&gt;&lt;b&gt;Acme&lt;/b&gt;&lt;/span&gt;\n    &lt;div class=\"sd-titlebar-nav\"&gt;\n      &lt;button class=\"sd-titlebar-btn\" type=\"button\" popovertarget=\"view\" aria-haspopup=\"menu\"&gt;View&lt;/button&gt;\n    &lt;/div&gt;\n  &lt;/div&gt;\n  &lt;div class=\"sd-titlebar-end\"&gt;\n    &lt;div class=\"sd-titlebar-telemetry\" data-sd-telemetry&gt;\n      &lt;button class=\"sd-titlebar-telemetry-trigger\" type=\"button\" aria-describedby=\"runtime\"&gt;\n        &lt;span class=\"sd-titlebar-metric\"&gt;CPU &lt;b data-sd-t=\"cpu\"&gt;--&lt;/b&gt;&lt;/span&gt;\n        &lt;span class=\"sd-titlebar-metric\"&gt;MEM &lt;b data-sd-t=\"mem\"&gt;--&lt;/b&gt;&lt;/span&gt;\n        &lt;span class=\"sd-titlebar-metric\"&gt;FPS &lt;b data-sd-t=\"fps\"&gt;--&lt;/b&gt;&lt;/span&gt;\n      &lt;/button&gt;\n      &lt;div class=\"sd-titlebar-telemetry-card\" id=\"runtime\" popover=\"manual\" role=\"tooltip\"&gt;\n        &lt;dl&gt;\n          &lt;dt&gt;CPU&lt;/dt&gt;&lt;dd data-sd-t=\"cpu\"&gt;--&lt;/dd&gt;\n          &lt;dt&gt;Resident Memory&lt;/dt&gt;&lt;dd data-sd-t=\"resident\"&gt;--&lt;/dd&gt;\n          &lt;dt&gt;Virtual Memory&lt;/dt&gt;&lt;dd data-sd-t=\"virtual\"&gt;--&lt;/dd&gt;\n          &lt;dt&gt;FPS Average&lt;/dt&gt;&lt;dd data-sd-t=\"fpsAvg\"&gt;--&lt;/dd&gt;\n          &lt;dt&gt;FPS Low&lt;/dt&gt;&lt;dd data-sd-t=\"fpsLow\"&gt;--&lt;/dd&gt;\n          &lt;dt&gt;Threads&lt;/dt&gt;&lt;dd data-sd-t=\"threads\"&gt;--&lt;/dd&gt;\n          &lt;dt&gt;Uptime&lt;/dt&gt;&lt;dd data-sd-t=\"uptime\"&gt;--&lt;/dd&gt;\n          &lt;dt&gt;Read I/O&lt;/dt&gt;&lt;dd data-sd-t=\"read\"&gt;--&lt;/dd&gt;\n          &lt;dt&gt;Write I/O&lt;/dt&gt;&lt;dd data-sd-t=\"write\"&gt;--&lt;/dd&gt;\n        &lt;/dl&gt;\n      &lt;/div&gt;\n    &lt;/div&gt;\n    &lt;div class=\"sd-window-controls\"&gt;\n      &lt;button data-sd-window=\"minimize\" aria-label=\"Minimize\"&gt;…&lt;/button&gt;\n      &lt;button data-sd-window=\"maximize\" aria-label=\"Maximize\"&gt;…&lt;/button&gt;\n      &lt;button data-sd-window=\"close\" aria-label=\"Close\"&gt;…&lt;/button&gt;\n    &lt;/div&gt;\n  &lt;/div&gt;\n&lt;/div&gt;\n&lt;main class=\"sd-shell-main\"&gt;\n  &lt;header class=\"sd-shell-bar\"&gt;\n    &lt;div class=\"sd-shell-bar-title\"&gt;&lt;b&gt;Projects&lt;/b&gt;&lt;/div&gt;\n    &lt;div class=\"sd-shell-bar-end\"&gt;…&lt;/div&gt;\n  &lt;/header&gt;\n  &lt;div class=\"sd-shell-content\"&gt;…&lt;/div&gt;\n&lt;/main&gt;",
   api: [
+    { name: "sd-titlebar-telemetry", type: "class", desc: "Place the CPU, memory and FPS button just before the window controls. Link it to the manual popover with <code>aria-describedby</code>." },
+    { name: "data-sd-telemetry", type: "attribute", desc: "Set a Tauri command name (default <code>runtime_stats</code>) to poll every two seconds. Use <code>manual</code> for app data or <code>fps-only</code> to skip polling. Sampling pauses in hidden tabs." },
+    { name: "updateTelemetry(wrap, stats)", type: "function", desc: "Supply <code>cpuPercent</code>, <code>residentBytes</code>, <code>virtualBytes</code>, <code>threads</code>, <code>uptimeSecs</code>, <code>readBytes</code> and <code>writeBytes</code>. The browser measures FPS." },
+    { name: "mountTelemetry(wrap, options)", type: "function", desc: "Mount one readout and keep the returned function for cleanup. <code>init()</code> calls <code>initTelemetry()</code> for marked readouts." },
     { name: "sd-titlebar", type: "class", desc: "The draggable bar, with <code>-start</code>, <code>-brand</code>, <code>-end</code> and <code>-metric</code> parts." },
     { name: "sd-titlebar-mark", type: "class", desc: "A 16px icon beside the brand." },
     { name: "sd-titlebar-nav", type: "class", desc: "Group <code>sd-titlebar-btn</code> buttons or links inside the start group or in the center of the bar." },
@@ -30,7 +34,8 @@ export default {
   ],
   keyboard: [
     ["Tab", "Moves through the window buttons and the bar's controls in order."],
-    ["Enter / Space", "Activates a window button."],
+    ["Enter / Space", "Activates a window button or shows runtime details."],
+    ["Escape", "Dismisses runtime details without moving focus."],
   ],
   a11y: [
     "Label the title bar: <code>role=\"region\" aria-label=\"Window\"</code>.",
@@ -42,12 +47,13 @@ export default {
     "Window controls and icon buttons change color in 120ms. A pressed icon responds in 80ms. Reduced motion keeps the icon still.",
   ],
   responsive: [
+    "The runtime metrics hide when the title bar is 36rem wide or narrower.",
     "A double click on an empty part of the title bar maximizes the window; clicks on buttons, links and inputs do not.",
     "On macOS the bar keeps room (78px) for the native traffic lights and hides the custom buttons.",
     "Below 48rem the sidebar moves into a drawer. It closes when the window widens to 48rem. Use <code>sd-phone-only</code> and <code>sd-desktop-only</code> for controls that change at this width.",
   ],
   notes: [
-    "In React 19 use <code>Titlebar</code> with <code>TitlebarStart</code>, <code>TitlebarBrand</code>, <code>TitlebarNav</code>, <code>TitlebarEnd</code>, <code>TitlebarMetric</code> and <code>WindowControls</code>. Pass <code>desktopOnly</code> to hide the title bar in browsers.",
+    "In React 19 use <code>Titlebar</code> with <code>TitlebarStart</code>, <code>TitlebarBrand</code>, <code>TitlebarNav</code>, <code>TitlebarEnd</code>, <code>TitlebarTelemetry</code> and <code>WindowControls</code>. Pass <code>stats</code> for app data or <code>command</code> for a Tauri command. Pass <code>desktopOnly</code> to hide the title bar in browsers.",
     "Tauri's window API is used when <code>window.__TAURI__</code> is present (<code>app.withGlobalTauri</code>); the title bar then tracks maximized state.",
     "Copy the frame from <code>showcase/shell.html</code> or <code>showcase/react-shell.jsx</code> in the repository.",
   ],

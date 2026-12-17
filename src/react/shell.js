@@ -6,10 +6,11 @@
  * closes overlays on Escape and returns focus into the drawer, so none of
  * that needs init(). Layout and breakpoints stay in the CSS.
  */
-import { createContext, createElement as h, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { createContext, createElement as h, useCallback, useContext, useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
 import { chain, cx, mergeRefs, useControllable, useIsomorphicLayoutEffect } from "./util.js";
 import { CURRENT_DRAWER_ITEM, PHONE, watchStructure } from "../js/shell-structure.js";
 import { getLabel } from "../js/labels.js";
+import { mountTelemetry, updateTelemetry } from "../js/telemetry.js";
 import { onWindowDblClick, onWindowMouseDown, readMaximized, tauriWindow, windowAction, windowPlatform } from "../js/window.js";
 import { Icon } from "./icons.js";
 
@@ -204,6 +205,40 @@ export const TitlebarBrand = ({ className, ...props }) => h("span", { className:
 export const TitlebarNav = ({ className, ...props }) => h("div", { className: cx("sd-titlebar-nav", className), ...props });
 export const TitlebarEnd = ({ className, ...props }) => h("div", { className: cx("sd-titlebar-end", className), ...props });
 export const TitlebarMetric = ({ className, ...props }) => h("span", { className: cx("sd-titlebar-metric", className), ...props });
+
+const telemetryRows = {
+  cpu: "CPU",
+  resident: "Resident Memory",
+  virtual: "Virtual Memory",
+  fpsAvg: "FPS Average",
+  fpsLow: "FPS Low",
+  threads: "Threads",
+  uptime: "Uptime",
+  read: "Read I/O",
+  write: "Write I/O",
+};
+
+export function TitlebarTelemetry({ command, stats, className, label, ref, ...props }) {
+  const wrap = useRef(null);
+  const id = useId();
+  const source = stats ? "manual" : command;
+  useIsomorphicLayoutEffect(() => mountTelemetry(wrap.current, { command: source }), [source]);
+  useIsomorphicLayoutEffect(() => {
+    if (stats !== undefined) updateTelemetry(wrap.current, stats);
+  }, [stats]);
+
+  return h("div", { ...props, ref: mergeRefs(wrap, ref), className: cx("sd-titlebar-telemetry", className) },
+    h("button", { className: "sd-titlebar-telemetry-trigger", type: "button", "aria-label": label, "aria-describedby": id },
+      ["cpu", "mem", "fps"].map((key) => h(TitlebarMetric, { key }, key.toUpperCase(), " ", h("b", { "data-sd-t": key }, "--"))),
+    ),
+    h("div", { className: "sd-titlebar-telemetry-card", id, popover: "manual", role: "tooltip" },
+      h("dl", null, Object.entries(telemetryRows).flatMap(([key, title]) => [
+        h("dt", { key: title }, title),
+        h("dd", { key, "data-sd-t": key }, "--"),
+      ])),
+    ),
+  );
+}
 
 export function WindowControls({ className, onAction, minimizeLabel = "Minimize", maximizeLabel = getLabel("window.maximize"), restoreLabel = getLabel("window.restore"), closeLabel = "Close", ...props }) {
   const { maximized, action = windowAction } = useContext(WindowContext) ?? {};

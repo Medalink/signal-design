@@ -252,9 +252,9 @@ export async function checkShowcaseBar(browser, base, name) {
   await page.frameLocator(".vp-dialog iframe").locator('[data-bar-choice] [value="status"]').click();
   await page.frameLocator(".vp-dialog iframe").locator("#main").focus();
   await page.frameLocator(".vp-dialog iframe").locator("[data-sd-tip]").first().hover();
-  await frame.waitForSelector('[role="tooltip"]', { timeout: 2000 });
+  await frame.waitForSelector('.sd-tooltip[role="tooltip"]', { timeout: 2000 });
   await page.keyboard.press("Escape");
-  await frame.waitForFunction(() => !document.querySelector('[role="tooltip"]'), null, { timeout: 2000 });
+  await frame.waitForFunction(() => !document.querySelector('.sd-tooltip[role="tooltip"]'), null, { timeout: 2000 });
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => document.querySelector(".vp-dialog").open), "Esc that hides a tooltip in the frame leaves the frame open");
   // A pointer left over the trigger shows the tooltip again whenever the layout under it changes.

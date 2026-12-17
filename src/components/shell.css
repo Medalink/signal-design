@@ -1390,12 +1390,18 @@
   .sd-titlebar[hidden] {
     display: none;
   }
-  .sd-titlebar-mark,
-  .sd-titlebar-mark > svg {
+  .sd-titlebar-mark {
+    display: inline-grid;
+    place-items: center;
     flex: none;
     width: 16px;
     height: 16px;
     color: var(--sd-fg);
+  }
+  .sd-titlebar-mark > svg {
+    display: block;
+    width: 16px;
+    height: 16px;
   }
   .sd-titlebar-nav {
     display: inline-flex;
@@ -1530,6 +1536,95 @@
   .sd-titlebar-metric b {
     color: var(--sd-fg-subtle);
     font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .sd-titlebar-telemetry {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    flex: none;
+    height: 100%;
+  }
+  @container (max-width: 36rem) {
+    .sd-titlebar-telemetry {
+      display: none;
+    }
+  }
+  @container (width > 36rem) {
+    .sd-titlebar-start:has(+ .sd-titlebar-end > .sd-titlebar-telemetry) {
+      max-width: calc(100cqi - 24rem);
+    }
+    .sd-titlebar-start + .sd-titlebar-end:has(> .sd-titlebar-telemetry) {
+      justify-self: end;
+      width: max(100%, 24rem);
+    }
+  }
+  .sd-titlebar-telemetry-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 100%;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-2xs);
+    cursor: default;
+    white-space: nowrap;
+  }
+  @media (hover: hover) {
+    .sd-titlebar-telemetry-trigger:hover {
+      background: var(--sd-raised);
+    }
+  }
+  .sd-titlebar-telemetry-trigger:focus-visible {
+    outline-offset: -2px;
+  }
+  .sd-titlebar-telemetry-trigger > .sd-titlebar-metric {
+    padding-inline: 4px;
+    color: var(--sd-fg-subtle);
+    font-family: var(--sd-font-mono);
+    font-size: var(--text-2xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .sd-titlebar-telemetry-trigger > .sd-titlebar-metric b {
+    min-width: 3ch;
+    color: var(--sd-fg);
+    font-weight: 400;
+  }
+  .sd-titlebar-telemetry-trigger [data-sd-t="mem"] {
+    min-width: 5ch;
+  }
+  .sd-titlebar-telemetry-card {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 12px 14px;
+    min-inline-size: 16.5rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--sd-overlay);
+    box-shadow: var(--sd-shadow-4);
+    color: var(--sd-fg);
+    font-size: var(--text-2xs);
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .sd-titlebar-telemetry-card > dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 24px;
+    margin: 0;
+  }
+  .sd-titlebar-telemetry-card dt {
+    color: var(--sd-fg-muted);
+  }
+  .sd-titlebar-telemetry-card dd {
+    margin: 0;
+    color: var(--sd-fg);
+    text-align: end;
+    font-family: var(--sd-font-mono);
     font-variant-numeric: tabular-nums;
   }
   .sd-window-controls {

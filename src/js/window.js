@@ -15,7 +15,7 @@
  */
 import { getLabel } from "./labels.js";
 
-const interactive = "button, a, input, select, textarea, summary, [role='button'], [role='menuitem'], [role='tab'], [data-sd-window], [data-no-drag]";
+const interactive = "button, a, input, select, textarea, summary, [role='button'], [role='menuitem'], [role='tab'], [popover], [data-sd-window], [data-no-drag]";
 
 export function windowPlatform() {
   const p = (navigator.userAgentData?.platform || navigator.platform || navigator.userAgent).toLowerCase();

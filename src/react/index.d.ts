@@ -5,9 +5,10 @@
  */
 import type { IconName } from "../js/icons.js";
 import type { ArtCue, ArtEditorOptions, ArtHandle, ArtId, ArtName, ArtOptions } from "../js/art/index.js";
-import type { ArcLine, ArcState, ArcSweep, DecorOptions, ParticleOptions, PlaceAnchor, PredictDetail } from "../js/index.js";
+import type { ArcLine, ArcState, ArcSweep, DecorOptions, ParticleOptions, PlaceAnchor, PredictDetail, TelemetryStats } from "../js/index.js";
 import type { ComponentProps, ElementType, HTMLAttributes, MouseEvent, MouseEventHandler, ReactElement, ReactNode, Ref, SyntheticEvent } from "react";
 
+export type { TelemetryStats };
 export type Tone = "accent" | "success" | "danger" | "warning" | "pending" | "extra" | "neutral";
 
 export interface DeviceProps extends ComponentProps<"div"> {
@@ -778,6 +779,12 @@ export function TitlebarBrand(props: ComponentProps<"span">): ReactElement;
 export function TitlebarNav(props: ComponentProps<"div">): ReactElement;
 export function TitlebarEnd(props: ComponentProps<"div">): ReactElement;
 export function TitlebarMetric(props: ComponentProps<"span">): ReactElement;
+export interface TitlebarTelemetryProps extends Omit<ComponentProps<"div">, "children"> {
+  command?: string | undefined;
+  stats?: TelemetryStats | undefined;
+  label?: string | undefined;
+}
+export function TitlebarTelemetry(props: TitlebarTelemetryProps): ReactElement;
 export interface WindowControlsProps extends Omit<ComponentProps<"div">, "children"> {
   onAction?: ((action: "minimize" | "maximize" | "close") => void) | undefined;
   minimizeLabel?: string | undefined;
