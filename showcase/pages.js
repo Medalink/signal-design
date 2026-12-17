@@ -8,6 +8,7 @@
  * the rail and sidebar show them: section, then group, then page.
  */
 
+import { atlasLabels } from "../src/js/atlas-labels.js";
 import { MOVED } from "./moved.js";
 
 /** The overview: the hero and a card for every other page. */
@@ -89,7 +90,12 @@ const library = [
         { id: "machine", title: "Machine", summary: "A live state machine from one JSON spec: stations, wires, and tokens that travel, wait, fold, and land." },
         { id: "net", title: "Network of weights", summary: "Layers of units joined by a line for every weight, with a pass that lights the layers in turn.", find: "neural network model weights parameters layers nodes edges diagram" },
         { id: "globe", title: "Globe", summary: "A globe of points and routes you can turn, zoom, and select from." },
+        { id: "atlas", title: "Atlas", summary: "Explore an ordered text, search its passages and follow weighted links.", find: "corpus bible graph explorer text map relationships cross references sweep" },
       ]),
+      group("Atlas views", Object.entries(atlasLabels).map(([id, label]) => ({
+        id: "atlas-" + id, title: label, atlasView: id, script: "pages/atlas-specimen.js",
+        summary: "Brindle Cross in the " + label.toLowerCase() + " view.",
+      }))),
     ],
   },
   {

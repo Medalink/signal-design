@@ -2323,6 +2323,37 @@
     overflow-x: auto;
   }
 
+  html[data-page^="lib-atlas"] {
+    .doc-grid { grid-template-columns: minmax(0, var(--doc-article-max)); }
+    .doc-toc-rail { display: none; }
+    .doc-canvas { padding: 12px; }
+    @media (min-width: 64rem) {
+      &:has(body[data-doc-nav="open"]) { overflow: hidden; }
+      .doc-body { padding-inline-start: 0; }
+      .doc-main { padding-inline: 24px; }
+      .doc-menu-btn, .doc-sidebar-close { display: inline-flex; }
+      .doc-sidebar-close { align-self: flex-end; }
+      .doc-sidebar {
+        display: none;
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 30;
+        height: auto;
+        padding: 16px;
+        background: var(--sd-canvas);
+        box-shadow: var(--sd-shadow-4);
+      }
+      body[data-doc-nav="open"] .doc-sidebar { display: flex; }
+    }
+    @container atlas (min-width: 66rem) {
+      .sd-atlas-reader-pane { flex-basis: 28rem; }
+      .sd-atlas-body:not(:has(.sd-atlas-reader-pane)):has(.sd-atlas-inspector:not([hidden])) {
+        grid-template-columns: minmax(0, 1fr) 22rem;
+      }
+      .sd-atlas-body:has(.sd-atlas-reader-pane) { grid-template-columns: minmax(0, 1fr); }
+    }
+  }
+
   #art-editor {
     container: art-demo / inline-size;
   }

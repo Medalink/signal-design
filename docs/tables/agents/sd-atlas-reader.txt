@@ -1,0 +1,4 @@
+order: 738.09
+row: Atlas · Map and reader
+
+`mountAtlas(root, spec, { views: ["reader"] })` · React `<Atlas spec={spec} views={["reader"]} />`

@@ -1,0 +1,4 @@
+order: 738.03
+row: Atlas · Bundled links
+
+`mountAtlas(root, spec, { views: ["bundle"] })` · React `<Atlas spec={spec} views={["bundle"]} />`

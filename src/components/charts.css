@@ -30,6 +30,7 @@
   .sd-flow,
   .sd-heatgrid,
   .sd-checklist,
+  .sd-atlas,
   .sd-machine,
   .sd-machine-chain,
   .sd-linkgraph {
@@ -112,6 +113,7 @@
   .sd-flow:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
   .sd-heatgrid:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
   .sd-checklist:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
+  .sd-atlas:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
   .sd-machine:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
   .sd-machine-chain:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *),
   .sd-linkgraph:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *) {
@@ -170,6 +172,7 @@
   .sd-flow:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="paper"], [data-theme="paper"] *, [data-theme="light"], [data-theme="light"] *),
   .sd-heatgrid:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="paper"], [data-theme="paper"] *, [data-theme="light"], [data-theme="light"] *),
   .sd-checklist:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="paper"], [data-theme="paper"] *, [data-theme="light"], [data-theme="light"] *),
+  .sd-atlas:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="paper"], [data-theme="paper"] *, [data-theme="light"], [data-theme="light"] *),
   .sd-machine:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="paper"], [data-theme="paper"] *, [data-theme="light"], [data-theme="light"] *),
   .sd-machine-chain:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="paper"], [data-theme="paper"] *, [data-theme="light"], [data-theme="light"] *) {
     --sd-chart-down: #15803d;
@@ -213,6 +216,7 @@
     .sd-flow:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="auto"], [data-theme="auto"] *),
     .sd-heatgrid:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="auto"], [data-theme="auto"] *),
     .sd-checklist:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="auto"], [data-theme="auto"] *),
+    .sd-atlas:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="auto"], [data-theme="auto"] *),
     .sd-machine:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="auto"], [data-theme="auto"] *),
     .sd-machine-chain:is([data-chart-theme="spectrum"], [data-chart-theme="spectrum"] *):is([data-theme="auto"], [data-theme="auto"] *) {
       --sd-chart-down: #15803d;

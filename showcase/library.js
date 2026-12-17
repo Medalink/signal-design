@@ -267,11 +267,12 @@ function wireSidebar() {
   const outside = document.querySelectorAll(".sd-skip, .doc-topbar, #main");
   const isOpen = () => document.body.dataset.docNav === "open";
   const open = (on, fromTouch = false) => {
-    const restore = isOpen() && !desktop.matches;
+    const drawer = toggle.getClientRects().length > 0;
+    const restore = isOpen() && drawer;
     if (on) document.body.dataset.docNav = "open";
     else delete document.body.dataset.docNav;
     toggle.setAttribute("aria-expanded", String(on));
-    sidebar.inert = !desktop.matches && !on;
+    sidebar.inert = drawer && !on;
     for (const element of outside) element.inert = on;
     if (on) (fromTouch ? close : filter).focus({ preventScroll: true });
     else if (restore) toggle.focus({ preventScroll: true });

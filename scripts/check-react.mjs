@@ -323,6 +323,7 @@ export async function checkReactSsr() {
           h(sd.ArtEditor, { name: "router" }),
           h(sd.Arcs, { state: "progress", value: 64, size: "sm", tone: "success" }),
           h(sd.Arcs, { state: "bogus" }),
+          h(sd.Atlas, { spec: { title: "Book", sections: [{ id: "opening", title: "Opening", unitCount: 10 }] } }),
           h(sd.Arcs, { state: "think", line: "taper", colors: ["var(--sd-accent)", "var(--sd-extra)"], sweep: ["var(--sd-accent)", "var(--sd-danger)"], sweepMode: "spin" }),
           h("a", { className: "sd-sidebar-link", href: "#decor", "aria-current": "page" }, "Ships", h(sd.Decor, { kind: "snow", color: "spectrum", direction: "rtl", tempo: 2, density: 1.5, className: "extra", style: { "--sd-decor-color": "var(--sd-extra)" } })),
           h("a", { className: "sd-sidebar-link", href: "#decor" }, "Plain", h(sd.Decor, { text: "front" })),

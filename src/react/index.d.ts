@@ -4,6 +4,7 @@
  * accepted and passed through.
  */
 import type { IconName } from "../js/icons.js";
+import type { AtlasSpec, AtlasController, AtlasOptions, AtlasView, AtlasCamera, AtlasFilter, AtlasSelection } from "../js/atlas.js";
 import type { ArtCue, ArtEditorOptions, ArtHandle, ArtId, ArtName, ArtOptions } from "../js/art/index.js";
 import type { ArcLine, ArcState, ArcSweep, DecorOptions, ParticleOptions, PlaceAnchor, PredictDetail, TelemetryStats } from "../js/index.js";
 import type { ComponentProps, ElementType, HTMLAttributes, MouseEvent, MouseEventHandler, ReactElement, ReactNode, Ref, SyntheticEvent } from "react";
@@ -125,6 +126,17 @@ export interface ArcsProps extends Omit<ComponentProps<"span">, "children"> {
 }
 /** Arc rings. `role="status"`, or a `progressbar` for `progress` with a `value`. */
 export function Arcs(props: ArcsProps): ReactElement;
+
+export interface AtlasProps extends Omit<ComponentProps<"div">, "children" | "ref" | "onSelect">, AtlasOptions {
+  spec: AtlasSpec;
+  ref?: Ref<AtlasController> | undefined;
+  onViewMode?: ((view: AtlasView) => void) | undefined;
+  chartTheme?: "mono" | "spectrum" | undefined;
+  onSelect?: ((selection: AtlasSelection | null) => void) | undefined;
+  onView?: ((camera: AtlasCamera & { view: AtlasView }) => void) | undefined;
+  onFilter?: ((filter: AtlasFilter) => void) | undefined;
+}
+export function Atlas(props: AtlasProps): ReactElement;
 
 export function useParticles(ref: { readonly current: HTMLElement | SVGElement | null }, options?: boolean | ParticleOptions): void;
 

@@ -140,8 +140,30 @@ importing from `src/`. It exports the same API as `signal-design/js`:
 </script>
 ```
 
-`pnpm build:js` regenerates `dist/signal.js` (the charts entry is not
-bundled; its Chart.js peer stays external).
+`pnpm build:js` generates `dist/signal.js` and the optional `dist/atlas.js`.
+Charts use the separate `signal-design/charts` entry and its Chart.js peer.
+
+## Atlas
+
+Import the explorer on pages that display a collection. Atlas styles come
+with Signal CSS. For a vendored copy, import `mountAtlas` from `./dist/atlas.js`.
+
+```js
+import { mountAtlas } from "signal-design/atlas";
+
+const atlas = mountAtlas(document.querySelector("#book"), {
+  title: "Field notes",
+  sections: [{ id: "spring", title: "Spring", units: [
+    { id: "a", text: "Swifts returned on the seventh." },
+    { id: "b", text: "The swifts nested under the eaves." },
+  ] }],
+  links: { from: [0], to: [1] },
+}, { views: ["wall", "arcs"] });
+```
+
+Leave out `views` to offer all ten diagrams. The React `Atlas` component
+from `signal-design/react` takes the same spec and options as props. Its
+ref exposes the controller. See [the view list](docs/building-pages.md).
 
 The CSS and JS avoid Chromium-only features, so they behave the same in
 WebView2 (Windows), WKWebView (macOS) and WebKitGTK (Linux).

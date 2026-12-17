@@ -49,6 +49,14 @@
     },
     "./js/*": "./src/js/*.js",
     "./fonts/*": "./src/fonts/*",
+    "./atlas": {
+      "types": "./src/js/atlas.d.ts",
+      "default": "./src/js/atlas.js"
+    },
+    "./dist/atlas.js": {
+      "types": "./src/js/atlas.d.ts",
+      "default": "./dist/atlas.js"
+    },
     "./charts": {
       "types": "./src/js/charts/index.d.ts",
       "default": "./src/js/charts/index.js"

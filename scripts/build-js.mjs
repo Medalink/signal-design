@@ -8,6 +8,7 @@ const { version } = JSON.parse(readFileSync(new URL("package.json", root), "utf8
 await build({
   entryPoints: {
     signal: fileURLToPath(new URL("src/js/index.js", root)),
+    atlas: fileURLToPath(new URL("src/js/atlas.js", root)),
     space: fileURLToPath(new URL("src/js/space/index.js", root)),
     art: fileURLToPath(new URL("src/js/art/index.js", root)),
   },

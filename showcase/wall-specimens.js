@@ -395,6 +395,14 @@ const SPECIMENS = {
 
   globe: () => `<div style="width: min(100%, 208px); margin-inline: auto"><canvas class="sd-globe" data-sd-globe="spin" data-sd-globe-view="28,-30,1" aria-label="World land globe"></canvas></div>`,
 
+  atlas: () => `<div class="sd-atlas">
+  <div class="sd-panel sd-atlas-inspector">
+    <strong class="sd-atlas-title">Genesis 1:1</strong>
+    <p class="sd-atlas-excerpt">In the beginning God created the heaven and the earth.</p>
+    <a class="sd-btn sd-btn-sm" href="./lib-atlas.html">Explore passages</a>
+  </div>
+</div>`,
+
   /* ---- Conversation ---- */
   messages: () => `<div class="wall-feed">
   <article class="sd-message" style="--who: var(--sd-extra)"><time class="sd-message-time" datetime="09:42">09:42</time><div class="sd-message-body"><div class="sd-message-text"><b class="sd-message-author">Alex</b><span class="sd-message-tag">Lead</span>The new icon set is ready.</div><div class="sd-reactions"><button data-sd-reaction aria-pressed="true"><span>👍</span><b>3</b></button><button data-sd-reaction aria-pressed="false"><span>👀</span><b>1</b></button></div></div></article>
@@ -713,6 +721,9 @@ init();</code></pre>
 export const WIDTH = { "living-tables": 2, timeline: 2, schedule: 3, flow: 3, machine: 2, composer: 2, stats: 2, broadcast: 2 };
 
 export const specimen = (page) => {
+  if (page.atlasView) {
+    return `<div class="sd-atlas empty:min-h-[34rem]" data-wall-atlas="${page.atlasView}" data-chart-theme="spectrum" style="--atlas-height: 16rem"></div>`;
+  }
   const make = SPECIMENS[page.id];
   if (!make) throw new Error(`wall specimens: no specimen for "${page.id}"`);
   return ns(make(), page.id);

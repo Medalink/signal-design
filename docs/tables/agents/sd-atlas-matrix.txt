@@ -1,0 +1,4 @@
+order: 738.05
+row: Atlas · Chapter matrix
+
+`mountAtlas(root, spec, { views: ["matrix"] })` · React `<Atlas spec={spec} views={["matrix"]} />`

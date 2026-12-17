@@ -1,0 +1,4 @@
+order: 738.08
+row: Atlas · Flow
+
+`mountAtlas(root, spec, { views: ["flow"] })` · React `<Atlas spec={spec} views={["flow"]} />`

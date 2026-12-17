@@ -1,0 +1,4 @@
+order: 738.07
+row: Atlas · Constellation
+
+`mountAtlas(root, spec, { views: ["constellation"] })` · React `<Atlas spec={spec} views={["constellation"]} />`

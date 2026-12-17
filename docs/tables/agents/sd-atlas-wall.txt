@@ -1,0 +1,4 @@
+order: 738.01
+row: Atlas · Text wall
+
+`mountAtlas(root, spec, { views: ["wall"] })` · React `<Atlas spec={spec} views={["wall"]} />`

@@ -1,0 +1,4 @@
+order: 738.02
+row: Atlas · Arc diagram
+
+`mountAtlas(root, spec, { views: ["arcs"] })` · React `<Atlas spec={spec} views={["arcs"]} />`

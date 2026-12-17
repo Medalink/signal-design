@@ -50,7 +50,7 @@ export const ICONS = [
 const current = (on) => (on ? ' aria-current="page"' : "");
 
 /** The module a page loads: the overview's, the page's own `pages/<id>.js`, or the shared mount. */
-export const scriptOf = (page) => (page === HOME ? "pages/home.js" : existsSync(resolve(dir, `pages/${page.id}.js`)) ? `pages/${page.id}.js` : "mount.js");
+export const scriptOf = (page) => page.script ?? (page === HOME ? "pages/home.js" : existsSync(resolve(dir, `pages/${page.id}.js`)) ? `pages/${page.id}.js` : "mount.js");
 
 /**
  * The uiarc-style doc sidebar body: one section label per library section

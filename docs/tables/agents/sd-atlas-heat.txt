@@ -1,0 +1,4 @@
+order: 738.10
+row: Atlas · Heat
+
+`mountAtlas(root, spec, { views: ["heat"] })` · React `<Atlas spec={spec} views={["heat"]} />`

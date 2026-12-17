@@ -1,0 +1,4 @@
+order: 738.04
+row: Atlas · Radial ring
+
+`mountAtlas(root, spec, { views: ["ring"] })` · React `<Atlas spec={spec} views={["ring"]} />`

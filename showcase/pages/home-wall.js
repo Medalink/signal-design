@@ -308,6 +308,14 @@ export function mountWall() {
   mountTableSort(document.querySelector('.wall-tile[data-page="stats"] .sd-table'));
   mountLevel();
   mountJsonTile();
+  for (const root of document.querySelectorAll("[data-wall-atlas]")) {
+    whenVisible(root, async (signal) => {
+      const [{ mountAtlas }, { manuscript }] = await Promise.all([import("../../src/js/atlas.js"), import("./atlas-manuscript.js")]);
+      if (signal.aborted) return;
+      const atlas = mountAtlas(root, manuscript, { views: [root.dataset.wallAtlas] });
+      signal.addEventListener("abort", () => atlas.destroy());
+    });
+  }
   mountNetTile();
   mountOwned();
   mountPredict();

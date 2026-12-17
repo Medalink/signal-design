@@ -1,0 +1,4 @@
+order: 738
+row: Data
+
+`sd-atlas` (explore an ordered corpus with grouped sections, layers and weighted links. Use `mountAtlas(root, spec, { view, views })` from `signal-design/atlas` or React `Atlas`. Use section offsets for labelled links or global zero-based unit indices for the `from` and `to` columns of an `AtlasLinkTable`. `setView()` keeps the selection, search and layers. The reading panel ranks distinct linked passages by their strongest connection. The Bible example uses OpenBible.info cross references, CC BY 4.0)
