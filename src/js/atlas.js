@@ -1,11 +1,19 @@
 import { buildAtlasIndex, clamp } from "./atlas-layout.js";
-import { atlasControls, element } from "./atlas-controls.js";
+import { atlasControls, element, setPassageText } from "./atlas-controls.js";
 import { atlasFocus, atlasSelection, restoreSelection } from "./atlas-focus.js";
 import { atlasLayer } from "./atlas-layer.js";
 import { atlasTokens, groupPalette } from "./atlas-paint.js";
 import { atlasViews } from "./atlas-views.js";
+import { atlasLanguage } from "./atlas-strings.js";
+
+export { atlasStrings } from "./atlas-strings.js";
 
 const mounts = new WeakMap();
+
+function watchText(promise, done) {
+  Promise.resolve(promise).then(value => done?.(value), () => done?.(null, true));
+  return () => { done = null; };
+}
 
 export function getAtlas(root) {
   return mounts.get(root);
@@ -16,14 +24,24 @@ export function mountAtlas(root, spec, options = {}) {
   if (!views.length || views.includes(undefined)) throw new RangeError("Atlas needs at least one valid view");
   const initial = options.view ?? views[0].id;
   if (!views.some(v => v.id === initial)) throw new RangeError("Unknown Atlas view " + initial);
-  let index = buildAtlasIndex(spec);
+  let currentLanguage = atlasLanguage(options);
+  const language = {
+    t: (key, ...args) => currentLanguage.t(key, ...args),
+    number: value => currentLanguage.number(value),
+    compact: value => currentLanguage.compact(value),
+  };
+  const { t, number } = language;
+  let index = buildAtlasIndex(spec, language);
   mounts.get(root)?.destroy();
   const events = new AbortController();
   const { signal } = events;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const scheme = matchMedia("(prefers-color-scheme: light)");
   const instances = new Map(), resolved = new Map(), pointers = new Map();
-  const cameras = new Map(), pending = new Set();
+  const cameras = new Map(), pending = new Map();
+  const failed = new Map(), waiters = new Set(), waitingText = new Set();
+  let frame = 0;
+  let started, settled;
   let searchFrame = 0;
   let label = options.label;
   let instance, tokens, focus, series, preset, linkFilter, linkPreference;
@@ -32,7 +50,8 @@ export function mountAtlas(root, spec, options = {}) {
   const state = { view: initial, activeLayers: [], showLinks: true, search: "", preset: null, selection: null, hover: null, progress: 1 };
   const cache = atlasLayer(schedule, reduced);
   const ui = atlasControls(root, views, {
-    setView, setSearch, applyPreset, zoomBy, reset, sweep, textOf, reference,
+    t, number, setView, setSearch, applyPreset, zoomBy, reset, sweep, reference, statusOf,
+    textOf: (unit, translating) => translating && failed.has(unit) ? t("unavailable") : textOf(unit, !instance?.showing?.(unit)),
     toggleLinks: () => setShowLinks(!state.showLinks),
     toggleLayer(id) {
       const active = new Set(state.activeLayers);
@@ -84,39 +103,73 @@ export function mountAtlas(root, spec, options = {}) {
     return (section.shortTitle ?? section.title) + " " + unit.chapter + ":" + unit.label;
   }
 
-  function textOf(unit) {
+  function statusOf(unit) {
+    if (unit.text != null || resolved.has(unit)) return null;
+    return failed.has(unit) ? "unavailable" : "loading";
+  }
+
+  function textOf(unit, retry = false) {
     if (unit.text != null) return unit.text;
-    if (resolved.has(unit)) return resolved.get(unit);
-    if (pending.has(unit)) return "Loading…";
-    const text = spec.resolveText?.(unit.sectionId, unit.position);
+    if (resolved.has(unit)) return resolved.get(unit) ?? reference(unit);
+    if (pending.has(unit)) return t("loading");
+    if (!retry && failed.get(unit) >= frame - 1) {
+      failed.set(unit, frame);
+      return t("unavailable");
+    }
+    failed.delete(unit);
+    let text;
+    try {
+      text = spec.resolveText?.(unit.sectionId, unit.position);
+    } catch (error) {
+      text = Promise.reject(error);
+    }
     const store = value => {
-      const content = value ?? reference(unit);
-      resolved.set(unit, content);
-      return content;
+      resolved.set(unit, value);
+      return value ?? reference(unit);
     };
     if (text?.then) {
-      pending.add(unit);
-      const done = value => {
+      const done = (value, unavailable = false) => {
         if (!pending.delete(unit)) return;
-        const content = store(value);
+        if (unavailable) failed.set(unit, frame);
+        const content = unavailable ? t("unavailable") : store(value);
         const el = ui.texts.get(unit);
-        if (el) el.textContent = content;
-        if (state.search && !searchFrame) {
+        if (el) setPassageText(el, unit, content, unavailable);
+        const query = state.search.trim().toLowerCase();
+        if (!unavailable && query && !paintFailure && !searchFrame && content.toLowerCase().includes(query)) {
           searchFrame = requestAnimationFrame(() => filterChanged(false));
+          if (settled) invalidate();
         }
-        schedule();
+        if (waitingText.has(unit)) schedule();
       };
-      text.then(done, () => done("Text unavailable"));
-      return "Loading…";
+      pending.set(unit, watchText(text, done));
+      return t("loading");
     }
     return store(text);
   }
 
-  function schedule() {
-    if (!raf && visible && !document.hidden && !signal.aborted && !paintFailed) raf = requestAnimationFrame(tick);
+  function invalidate() {
+    started = performance.now();
+    settled = null;
+    schedule();
   }
 
-  let hoverFocus, paintFailed;
+  function whenSettled() {
+    if (signal.aborted) return Promise.reject(signal.reason);
+    if (paintFailure) return Promise.reject(paintFailure.error);
+    if (settled && fillHeight !== undefined && root.clientHeight !== fillHeight) {
+      layoutChanged = true;
+      invalidate();
+    }
+    if (settled && (instance.pending || resized(canvas.clientWidth, canvas.clientHeight))) invalidate();
+    if (settled) return Promise.resolve(settled);
+    return new Promise((resolve, reject) => waiters.add({ resolve, reject }));
+  }
+
+  function schedule() {
+    if (!raf && visible && !document.hidden && !signal.aborted && !paintFailure) raf = requestAnimationFrame(tick);
+  }
+
+  let hoverFocus, paintFailure;
   function preview() {
     const hover = state.hover;
     if (!hover || !state.showLinks) return null;
@@ -127,15 +180,39 @@ export function mountAtlas(root, spec, options = {}) {
     return hoverFocus;
   }
 
+  function resized(w, h) {
+    const ratio = Math.min(devicePixelRatio, 2);
+    return w !== width || h !== height || canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio);
+  }
+
+  let layoutChanged = true, fillHeight;
+  function fit() {
+    layoutChanged = false;
+    if (!root.hasAttribute("data-fill")) return;
+    const top = root.scrollTop;
+    root.removeAttribute("data-scrolling");
+    fillHeight = root.clientHeight;
+    if (root.scrollHeight > fillHeight) {
+      root.setAttribute("data-scrolling", "");
+      root.scrollTop = top;
+    }
+  }
+
   function measure() {
+    if (layoutChanged) fit();
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     const ratio = Math.min(devicePixelRatio, 2);
-    if (w !== width || h !== height || canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+    if (resized(w, h)) {
+      if (settled) {
+        started = performance.now();
+        settled = null;
+      }
       width = w;
       height = h;
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
+      ctx.textAlign = "left";
       instance.resize(width, height);
     }
     return ratio;
@@ -143,7 +220,23 @@ export function mountAtlas(root, spec, options = {}) {
 
   function tick(now) {
     raf = 0;
-    if (!visible || document.hidden || signal.aborted || paintFailed) return;
+    if (!visible || document.hidden || signal.aborted || paintFailure) return;
+    try {
+      paint(now);
+    } catch (error) {
+      paintFailure = { error };
+      cancelAnimationFrame(searchFrame);
+      searchFrame = 0;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      cache.cancel();
+      for (const waiter of waiters) waiter.reject(error);
+      waiters.clear();
+      throw error;
+    }
+  }
+
+  function paint(now) {
     const ratio = measure();
     if (!ratio) return;
     if (scanning !== null) {
@@ -151,6 +244,8 @@ export function mountAtlas(root, spec, options = {}) {
       if (state.progress === 1) scanning = null;
       else schedule();
     }
+    frame++;
+    waitingText.clear();
     cache.begin(width, height, ratio, revision);
     ctx.save();
     try {
@@ -158,10 +253,6 @@ export function mountAtlas(root, spec, options = {}) {
       ctx.fillStyle = tokens.canvas;
       ctx.fillRect(0, 0, width, height);
       instance.paint(ctx, { index, state, focus, tokens, width, height, now, get hoverFocus() { return preview(); } });
-    } catch (error) {
-      paintFailed = true;
-      cache.cancel();
-      throw error;
     } finally {
       ctx.restore();
       cache.end();
@@ -182,18 +273,36 @@ export function mountAtlas(root, spec, options = {}) {
       lastCamera = next;
       emit("view", next);
     }
+    if (waitingText.size && settled) {
+      settled = null;
+      started = performance.now();
+    }
+    if (!settled && !raf && !searchFrame && !waitingText.size && !instance.pending && !signal.aborted) {
+      settled = { view: state.view, ms: performance.now() - started };
+      for (const waiter of waiters) waiter.resolve(settled);
+      waiters.clear();
+      emit("settle", settled);
+    }
   }
 
   function activate(view) {
-    paintFailed = false;
+    paintFailure = null;
+    invalidate();
     cache.cancel();
     pointers.clear();
     state.hover = null;
+    frame++;
     state.view = view.id;
     if (!instances.has(view.id)) {
       const pane = element("div", "sd-atlas-pane");
       const host = {
-        index, pane, textOf, reference, select, schedule, layer: cache.layer, reduced,
+        index, pane, textOf, statusOf, reference, select, layer: cache.layer, reduced,
+        schedule, invalidate,
+        openLinks(unit) {
+          select({ unit });
+          ui.focusLink();
+        },
+        waitForText(unit) { if (pending.has(unit)) waitingText.add(unit); },
         tokens: () => tokens,
         groupColor: id => state.groups.get(id)?.ink ?? tokens["chart-1"],
         groupStyle: id => state.groups.get(id)?.css ?? "var(--sd-chart-1)",
@@ -206,6 +315,7 @@ export function mountAtlas(root, spec, options = {}) {
     const entry = instances.get(view.id);
     instance = entry.view;
     ui.activate(view, instance, entry.pane);
+    layoutChanged = true;
     ui.setLabel(label ?? spec.title);
     width = height = 0;
     measure();
@@ -214,7 +324,6 @@ export function mountAtlas(root, spec, options = {}) {
       cameras.delete(view.id);
     }
     lastCamera = null;
-    schedule();
   }
 
   function setView(id) {
@@ -226,15 +335,17 @@ export function mountAtlas(root, spec, options = {}) {
   }
 
   function select(target) {
+    invalidate();
     state.selection = atlasSelection(index, target);
     state.hover = null;
     focus = atlasFocus(index, state.selection, state.linkVisible);
     ui.inspect(index, focus);
+    layoutChanged = true;
     emit("select", { selection: describe(state.selection) });
-    schedule();
   }
 
   function filterChanged(notify = true) {
+    if (notify) invalidate();
     state.hover = hoverFocus = null;
     cancelAnimationFrame(searchFrame);
     searchFrame = 0;
@@ -292,15 +403,16 @@ export function mountAtlas(root, spec, options = {}) {
       if (!terms.has(mark.unit)) terms.set(mark.unit, []);
       terms.get(mark.unit).push({ term: mark.term.toLowerCase(), layerId: mark.layerId });
     }
-    Object.assign(state, { marks, found, terms, totals, counts: totals });
+    Object.assign(state, { query, marks, found, terms, totals, counts: totals });
     ui.filters(state, series);
+    layoutChanged = true;
     ui.counts(state);
     if (state.selection && linksChanged) {
       focus = atlasFocus(index, state.selection, state.linkVisible);
       ui.inspect(index, focus);
     }
-    if (notify) emit("filter", filters());
     schedule();
+    if (notify) emit("filter", filters());
   }
 
   function setLayers(ids) {
@@ -310,7 +422,11 @@ export function mountAtlas(root, spec, options = {}) {
   }
 
   function setSearch(value) {
+    const starting = !state.search.trim() && value.trim();
     state.search = value;
+    if (starting) {
+      for (const unit of failed.keys()) textOf(unit, true);
+    }
     if (state.selection) select(null);
     filterChanged();
   }
@@ -345,7 +461,7 @@ export function mountAtlas(root, spec, options = {}) {
       state.counts = new Map();
       ui.counts(state);
     }
-    schedule();
+    invalidate();
   }
 
   function reset() { instance.camera?.reset(); }
@@ -361,7 +477,7 @@ export function mountAtlas(root, spec, options = {}) {
     state.colors = new Map(index.layers.map(layer => [layer.id, tokens[layer.tone ?? "chart-" + layer.slot]]));
     state.groups = groupPalette(index.groups, tokens);
     ui.groupColors(state.groups);
-    schedule();
+    invalidate();
   }
 
   function releaseViews() {
@@ -369,7 +485,10 @@ export function mountAtlas(root, spec, options = {}) {
     for (const entry of instances.values()) entry.view.destroy();
     instances.clear();
     resolved.clear();
+    for (const detach of pending.values()) detach();
     pending.clear();
+    waitingText.clear();
+    failed.clear();
     cancelAnimationFrame(searchFrame);
     searchFrame = 0;
   }
@@ -380,10 +499,22 @@ export function mountAtlas(root, spec, options = {}) {
     activate(views.find(v => v.id === state.view));
   }
 
+  function setLanguage(next) {
+    if (signal.aborted) return;
+    invalidate();
+    currentLanguage = atlasLanguage(next);
+    index.translatePassages();
+    ui.translate(index);
+    ui.setLabel(label ?? spec.title);
+    for (const { view } of instances.values()) view.translate?.();
+    ui.inspect(index, focus, true);
+    filterChanged(false);
+  }
+
   function update(next) {
     if (signal.aborted || next === spec || Object.keys(next).length === Object.keys(spec).length
       && Object.keys(next).every(key => next[key] === spec[key])) return;
-    const nextIndex = buildAtlasIndex(next);
+    const nextIndex = buildAtlasIndex(next, language);
     const previous = describe(state.selection);
     const selection = restoreSelection(nextIndex, previous);
     for (const [id, { view }] of instances) {
@@ -421,85 +552,95 @@ export function mountAtlas(root, spec, options = {}) {
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.hypot(b.x - a.x, b.y - a.y) };
   }
 
-  canvas.addEventListener("pointerdown", event => {
-    if (event.button !== 0) return;
-    canvas.setPointerCapture(event.pointerId);
-    pointers.set(event.pointerId, point(event));
-    moved = pointers.size > 1;
-    instance.camera?.stop?.();
-  }, { signal });
-  canvas.addEventListener("pointermove", event => {
-    const p = point(event);
-    if (!pointers.has(event.pointerId)) {
-      if (!pointers.size) {
-        state.hover = atlasSelection(index, instance.pick(p.x, p.y));
-        schedule();
-      }
-      return;
-    }
-    const before = gesture();
-    if (!moved && Math.hypot(p.x - before.x, p.y - before.y) < 4) return;
-    moved = true;
-    pointers.set(event.pointerId, p);
-    const after = gesture();
-    if (before.distance) zoomBy(after.distance / before.distance, after.x, after.y);
-    pan(after.x - before.x, after.y - before.y);
-  }, { signal });
-  canvas.addEventListener("pointerup", event => {
-    if (!pointers.delete(event.pointerId) || moved) return;
-    const p = point(event);
-    select(instance.pick(p.x, p.y));
-  }, { signal });
-  canvas.addEventListener("lostpointercapture", event => pointers.delete(event.pointerId), { signal });
-  canvas.addEventListener("pointerleave", () => { state.hover = null; schedule(); }, { signal });
-  canvas.addEventListener("dblclick", () => {
-    if (camera()?.zoom >= 7.5) reset();
-    else if (focus) flyTo({ mode: "read", ...focus.anchor });
-  }, { signal });
-  canvas.addEventListener("wheel", event => {
-    if (!instance.camera) return;
-    event.preventDefault();
-    const p = point(event);
-    zoomBy(Math.exp(-event.deltaY * (event.deltaMode ? 0.045 : 0.002)), p.x, p.y);
-  }, { signal, passive: false });
-  canvas.addEventListener("keydown", event => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-    const arrows = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] };
-    if (Object.hasOwn(arrows, event.key)) {
-      const [x, y] = arrows[event.key];
-      if (camera()?.zoom > 1) pan(x, y);
-      else {
-        const i = focus ? focus.anchor.index - Math.sign(x + y) : 0;
-        select({ unit: index.units[clamp(i, 0, index.units.length - 1)] });
-      }
-    } else if (event.key === "Enter") select(state.hover ?? instance.pick(width / 2, height / 2) ?? { unit: index.units[0] });
-    else if (event.key === "Escape") select(null);
-    else if (event.key === "0") reset();
-    else if (event.key === "+" || event.key === "=") zoomBy(1.4);
-    else if (event.key === "-") zoomBy(1 / 1.4);
-    else return;
-    event.preventDefault();
-  }, { signal });
-
   const themes = new MutationObserver(refreshTheme);
-  for (let el = root; el; el = el.parentElement) {
-    themes.observe(el, { attributes: true, attributeFilter: ["data-theme", "data-chart-theme", "data-font", "style", "class"] });
-  }
-  const size = new ResizeObserver(schedule);
-  size.observe(canvas);
+  const size = new ResizeObserver(() => {
+    layoutChanged = true;
+    schedule();
+  });
   const intersection = new IntersectionObserver(entries => {
     visible = entries.at(-1).isIntersecting;
     schedule();
   });
-  intersection.observe(canvas.parentElement);
-  document.addEventListener("visibilitychange", schedule, { signal });
-  window.addEventListener("resize", schedule, { signal });
-  reduced.addEventListener("change", schedule, { signal });
-  scheme.addEventListener("change", refreshTheme, { signal });
-  document.fonts.addEventListener("loadingdone", schedule, { signal });
+
+  function connect() {
+    canvas.addEventListener("pointerdown", event => {
+      if (event.button !== 0) return;
+      canvas.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId, point(event));
+      moved = pointers.size > 1;
+      instance.camera?.stop?.();
+    }, { signal });
+    canvas.addEventListener("pointermove", event => {
+      const p = point(event);
+      if (!pointers.has(event.pointerId)) {
+        if (!pointers.size) {
+          state.hover = atlasSelection(index, instance.pick(p.x, p.y));
+          schedule();
+        }
+        return;
+      }
+      const before = gesture();
+      if (!moved && Math.hypot(p.x - before.x, p.y - before.y) < 4) return;
+      moved = true;
+      pointers.set(event.pointerId, p);
+      const after = gesture();
+      if (before.distance) zoomBy(after.distance / before.distance, after.x, after.y);
+      pan(after.x - before.x, after.y - before.y);
+    }, { signal });
+    canvas.addEventListener("pointerup", event => {
+      if (!pointers.delete(event.pointerId) || moved) return;
+      const p = point(event);
+      select(instance.pick(p.x, p.y));
+    }, { signal });
+    canvas.addEventListener("lostpointercapture", event => pointers.delete(event.pointerId), { signal });
+    canvas.addEventListener("pointerleave", () => { state.hover = null; schedule(); }, { signal });
+    canvas.addEventListener("dblclick", () => {
+      if (camera()?.zoom >= 7.5) reset();
+      else if (focus) flyTo({ mode: "read", ...focus.anchor });
+    }, { signal });
+    canvas.addEventListener("wheel", event => {
+      if (!instance.camera) return;
+      event.preventDefault();
+      const p = point(event);
+      zoomBy(Math.exp(-event.deltaY * (event.deltaMode ? 0.045 : 0.002)), p.x, p.y);
+    }, { signal, passive: false });
+    canvas.addEventListener("keydown", event => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const arrows = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] };
+      if (Object.hasOwn(arrows, event.key)) {
+        const [x, y] = arrows[event.key];
+        if (camera()?.zoom > 1) pan(x, y);
+        else {
+          const i = focus ? focus.anchor.index - Math.sign(x + y) : 0;
+          select({ unit: index.units[clamp(i, 0, index.units.length - 1)] });
+        }
+      } else if (event.key === "Enter") select(state.hover ?? instance.pick(width / 2, height / 2) ?? { unit: index.units[0] });
+      else if (event.key === "Escape") select(null);
+      else if (event.key === "0") reset();
+      else if (event.key === "+" || event.key === "=") zoomBy(1.4);
+      else if (event.key === "-") zoomBy(1 / 1.4);
+      else return;
+      event.preventDefault();
+    }, { signal });
+
+    for (let el = root; el; el = el.parentElement) {
+      themes.observe(el, { attributes: true, attributeFilter: ["data-theme", "data-chart-theme", "data-font", "style", "class"] });
+    }
+    size.observe(canvas);
+    if (root.hasAttribute("data-fill")) {
+      size.observe(root);
+      for (const child of root.children) size.observe(child);
+    }
+    intersection.observe(root.hasAttribute("data-fill") ? root : canvas.parentElement);
+    document.addEventListener("visibilitychange", schedule, { signal });
+    window.addEventListener("resize", schedule, { signal });
+    reduced.addEventListener("change", schedule, { signal });
+    scheme.addEventListener("change", refreshTheme, { signal });
+    document.fonts.addEventListener("loadingdone", schedule, { signal });
+  }
 
   const controller = {
-    update, setView, setLayers, setSearch, setShowLinks, sweep, flyTo, zoomBy, reset, select,
+    update, whenSettled, setLanguage, setView, setLayers, setSearch, setShowLinks, sweep, flyTo, zoomBy, reset, select,
     applyPreset(id, duration) { applyPreset(id, duration); },
     setLabel(next) {
       label = next;
@@ -509,19 +650,28 @@ export function mountAtlas(root, spec, options = {}) {
     destroy() {
       if (signal.aborted) return;
       events.abort();
+      for (const waiter of waiters) waiter.reject(signal.reason);
+      waiters.clear();
       size.disconnect();
       themes.disconnect();
       intersection.disconnect();
       cancelAnimationFrame(raf);
       releaseViews();
       mounts.delete(root);
+      root.removeAttribute("data-scrolling");
       root.replaceChildren();
     },
   };
-  ui.inspect(index, null);
-  populate();
-  applyPreset(options.preset ?? spec.presets?.[0]?.id, 0, false);
-  lastCamera = camera();
-  mounts.set(root, controller);
-  return controller;
+  try {
+    connect();
+    ui.inspect(index, null);
+    populate();
+    applyPreset(options.preset ?? spec.presets?.[0]?.id, 0, false);
+    lastCamera = camera();
+    mounts.set(root, controller);
+    return controller;
+  } catch (error) {
+    controller.destroy();
+    throw error;
+  }
 }

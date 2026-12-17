@@ -1,4 +1,4 @@
-import { channels as sampleChannels, fitText } from "./atlas-paint.js";
+import { channels as sampleChannels, fitText, paintLabel } from "./atlas-paint.js";
 import { clamp } from "./atlas-layout.js";
 
 function ramp(ctx, tokens, x, width) {
@@ -195,7 +195,7 @@ function drawAxis(ctx, host, frame, view, targets) {
       const left = clamp((x + end - w) / 2, 5, width - w - 5);
       if (end - x < w * 0.28 || w > width - 10 || names.some(box => left < box.x + box.w + 12 && left + w + 12 > box.x)) continue;
       ctx.fillStyle = hover?.unit.sectionId === s.id ? tokens.fg : tokens["fg-muted"];
-      ctx.fillText(label, left, band + 25);
+      paintLabel(ctx, label, left, band + 25);
       const box = { x: left, y: band + 13, w, h: 24, item: { type: "section", unit: s.anchor } };
       targets.push(box);
       names.push(box);
@@ -214,7 +214,7 @@ function drawAxis(ctx, host, frame, view, targets) {
       if (end - x < w * 0.6 || left < last || left + w > width) continue;
       last = left + w + 12;
       ctx.fillStyle = tokens["fg-muted"];
-      ctx.fillText(first.division, left, band + 61);
+      paintLabel(ctx, first.division, left, band + 61);
     }
   }
   const track = band - 16;
@@ -274,7 +274,7 @@ function drawAxis(ctx, host, frame, view, targets) {
     ctx.translate(left, band + 36);
     ctx.rotate(angle);
     ctx.fillStyle = hover?.unit === unit ? tokens.fg : tokens["fg-muted"];
-    ctx.fillText(text, 0, 0);
+    paintLabel(ctx, text, 0, 0);
     ctx.restore();
     targets.push({ x: left, y: band + 36, w, angle, item: { type: "unit", unit } });
   }
@@ -359,8 +359,10 @@ function paint(ctx, host, frame, view, cached, preview) {
   if (hover) {
     const section = sectionList[unitSection[hover.unit.index]];
     const name = section.shortTitle ?? section.title;
+    const endpoint = i => "\u2068" + host.reference(units[i]) + "\u2069";
+    const rtl = ctx.canvas.matches(":dir(rtl)");
     const title = highlight != null && state.linkVisible(highlight)
-      ? host.reference(units[links.from[highlight]]) + " → " + host.reference(units[links.to[highlight]])
+      ? (rtl ? "\u200f" : "\u200e") + endpoint(links.from[highlight]) + (rtl ? " ← " : " → ") + endpoint(links.to[highlight])
       : hover.type === "section" ? name : hover.type === "block" ? name + " " + hover.unit.chapter
       : hover.label ?? host.reference(hover.unit);
     ctx.font = "600 16px " + tokens["font-sans"];
@@ -368,18 +370,18 @@ function paint(ctx, host, frame, view, cached, preview) {
     ctx.fillStyle = tokens.canvas;
     ctx.fillRect(inset - 4, 6, ctx.measureText(caption).width + 8, 24);
     ctx.fillStyle = tokens.fg;
-    ctx.fillText(caption, inset, 22);
+    paintLabel(ctx, caption, inset, 22);
   } else if (!focus && state.showLinks && cached.visible && width - inset * 2 > 190) {
     ctx.font = "500 14px " + tokens["font-sans"];
     ctx.fillStyle = tokens["fg-muted"];
     const x = width - inset - 158;
-    ctx.fillText("Distance in characters", x, 22);
+    paintLabel(ctx, index.t("distance"), x, 22, 158);
     ctx.fillStyle = ramp(ctx, tokens, x, 158);
     ctx.fillRect(x, 38, 158, 5);
     ctx.fillStyle = tokens["fg-muted"];
-    const end = index.charStart.at(-1).toLocaleString();
-    ctx.fillText("0", x, 59);
-    ctx.fillText(end, width - inset - ctx.measureText(end).width, 59);
+    const end = index.number(index.charStart.at(-1));
+    paintLabel(ctx, index.number(0), x, 59);
+    paintLabel(ctx, end, width - inset - ctx.measureText(end).width, 59);
   }
 
   return (x, y) => {
@@ -432,10 +434,11 @@ export const arcsView = {
       center = clamp(x, 0.5 / zoom, 1 - 0.5 / zoom);
       clearTimeout(timer);
       timer = gesture ? setTimeout(() => { timer = null; host.schedule(); }, 120) : null;
-      host.schedule();
+      host.invalidate();
     }
     function reset() { move(0.5, 1); }
     return {
+      get pending() { return !!timer; },
       camera: {
         reset,
         snapshot: () => ({ x: center, y: 0, zoom }),

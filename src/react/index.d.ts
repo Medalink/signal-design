@@ -4,12 +4,13 @@
  * accepted and passed through.
  */
 import type { IconName } from "../js/icons.js";
-import type { AtlasSpec, AtlasController, AtlasOptions, AtlasView, AtlasCamera, AtlasFilter, AtlasSelection } from "../js/atlas.js";
+import type { AtlasSpec, AtlasController, AtlasOptions, AtlasView, AtlasCamera, AtlasFilter, AtlasSettle, AtlasSelection } from "../js/atlas.js";
 import type { ArtCue, ArtEditorOptions, ArtHandle, ArtId, ArtName, ArtOptions } from "../js/art/index.js";
 import type { ArcLine, ArcState, ArcSweep, DecorOptions, ParticleOptions, PlaceAnchor, PredictDetail, TelemetryStats } from "../js/index.js";
 import type { ComponentProps, ElementType, HTMLAttributes, MouseEvent, MouseEventHandler, ReactElement, ReactNode, Ref, SyntheticEvent } from "react";
 
 export type { TelemetryStats };
+export type { AtlasController, AtlasLanguage, AtlasStrings } from "../js/atlas.js";
 export type Tone = "accent" | "success" | "danger" | "warning" | "pending" | "extra" | "neutral";
 
 export interface DeviceProps extends ComponentProps<"div"> {
@@ -129,7 +130,10 @@ export function Arcs(props: ArcsProps): ReactElement;
 
 export interface AtlasProps extends Omit<ComponentProps<"div">, "children" | "ref" | "onSelect">, AtlasOptions {
   spec: AtlasSpec;
+  /** Receives the controller after language and number formatting updates. */
   ref?: Ref<AtlasController> | undefined;
+  /** Fires after visible text and drawing finish. */
+  onSettle?: ((result: AtlasSettle) => void) | undefined;
   onViewMode?: ((view: AtlasView) => void) | undefined;
   chartTheme?: "mono" | "spectrum" | undefined;
   onSelect?: ((selection: AtlasSelection | null) => void) | undefined;

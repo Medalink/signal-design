@@ -1,4 +1,4 @@
-import { contains, glow, labelBackground, leaderLine, occupied } from "./atlas-paint.js";
+import { contains, glow, labelBackground, leaderLine, occupied, paintLabel } from "./atlas-paint.js";
 import { visitPairs } from "./atlas-graph.js";
 import { clamp } from "./atlas-layout.js";
 
@@ -23,19 +23,28 @@ function graphNodes({ index, reference }) {
     const unit = units[start], section = sectionList[unitSection[start]];
     const title = section.shortTitle ?? section.title;
     const end = start + (type === "unit" ? 1 : item.count);
-    let name = type === "unit" ? reference(unit) : type === "block" ? title + " " + item.chapter : title;
     const target = { type, unit };
     if (type === "span") {
-      name = reference(unit) + " – " + reference(units[end - 1]);
       Object.assign(target, { id: "range/" + start, start, end: end - 1 });
     }
     return {
-      i, section, cluster: groups.get(section.group) ?? title, name, degree: 0,
+      i, section, cluster: groups.get(section.group) ?? title, degree: 0,
+      name: "",
       target, start, end,
       x: 0, y: 0, vx: 0, vy: 0, fx: 0, fy: 0, mass: 0,
     };
   });
-  return { type, nodes, lookup, ranked: nodes.slice() };
+  function translate() {
+    for (const node of nodes) {
+      const { section, target, end, i } = node;
+      const title = section.shortTitle ?? section.title;
+      if (type === "span") node.name = reference(target.unit) + " – " + reference(units[end - 1]);
+      else if (type === "unit") node.name = reference(target.unit);
+      else node.name = type === "block" ? title + " " + source[i].chapter : title;
+    }
+  }
+  translate();
+  return { type, nodes, lookup, translate, ranked: nodes.slice() };
 }
 
 function sizeNodes(graph, degree) {
@@ -307,11 +316,11 @@ function highlights(ctx, graph, { state, index, tokens, focus }) {
     for (const color of colors) {
       ctx.beginPath();
       const end = angle + turn / colors.size;
-      ctx.arc(p.sx, p.sy, p.r + (dense ? 1.6 : 4), angle, dense && !state.search ? angle + (end - angle) * 0.31 : end);
+      ctx.arc(p.sx, p.sy, p.r + (dense ? 1.6 : 4), angle, dense && !state.query ? angle + (end - angle) * 0.31 : end);
       angle = end;
       ctx.lineWidth = dense ? 1.2 : 2.5;
       ctx.strokeStyle = color;
-      ctx.globalAlpha = focus ? 0.12 : state.search || !dense ? 1 : 0.6;
+      ctx.globalAlpha = focus ? 0.12 : state.query || !dense ? 1 : 0.6;
       ctx.stroke();
     }
   }
@@ -493,7 +502,7 @@ function annotate(ctx, boxes, tokens) {
     ctx.globalAlpha = 1;
     ctx.fillStyle = b.color;
     ctx.textAlign = "center";
-    b.lines.forEach((text, i) => ctx.fillText(text, b.x + b.w / 2, b.y + b.h / 2 + (i - (b.lines.length - 1) / 2) * 16));
+    b.lines.forEach((text, i) => paintLabel(ctx, text, b.x + b.w / 2, b.y + b.h / 2 + (i - (b.lines.length - 1) / 2) * 16));
   }
 }
 
@@ -531,12 +540,12 @@ export const constellationView = {
     let settled = false, ready = false, labels = [], destination;
     let width = 1, height = 1, lastLabels, picking;
     let view = { x: 0.5, y: 0.5, zoom: 1 };
-    function move(x, y, zoom) {
+    function move(x, y, zoom, redraw = host.invalidate) {
       destination = null;
       zoom = clamp(zoom, 1, 24);
       const margin = 0.5 / zoom;
       view = { x: clamp(x, margin, 1 - margin), y: clamp(y, margin, 1 - margin), zoom };
-      host.schedule();
+      redraw();
     }
     const camera = {
       snapshot: () => ({ ...view }),
@@ -551,11 +560,12 @@ export const constellationView = {
       flyTo(target) {
         if (target.mode === "overview") return camera.reset();
         destination = { node: nodes[lookup(host.index.locate(target).index)], zoom: target.zoom ?? 8 };
-        host.schedule();
+        host.invalidate();
       },
     };
     return {
       camera,
+      translate() { graph.translate(); lastLabels = null; },
       resize(w, h) { width = w; height = h; lastLabels = null; },
       paint(ctx, frame) {
         const { focus, tokens } = frame;
@@ -573,7 +583,7 @@ export const constellationView = {
         project(graph, host, frame, view);
         if (settled && destination) {
           const { node, zoom } = destination;
-          move(node.u, node.v, zoom);
+          move(node.u, node.v, zoom, host.schedule);
           project(graph, host, frame, view);
         }
         ctx.globalAlpha = focus ? 0.14 : 1;
@@ -590,7 +600,7 @@ export const constellationView = {
         }
         ctx.globalAlpha = 1;
         if (!settled) return;
-        if (ready || frame.state.progress < 1 || frame.state.search) highlights(ctx, graph, frame);
+        if (ready || frame.state.progress < 1 || frame.state.query) highlights(ctx, graph, frame);
         const active = spotlight(ctx, graph, frame);
         picking = frame.state.showLinks && (focus || ready || !host.reduced.matches)
           ? { drawn: active.drawn, focused: !!focus, visible: frame.state.linkVisible } : null;

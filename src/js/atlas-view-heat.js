@@ -1,4 +1,4 @@
-import { colorRamp, contains, glowSprite, labelBackground, microText, occupied, overlaps, readingColumn, readingPoint, wordMarks } from "./atlas-paint.js";
+import { colorRamp, contains, glowSprite, labelBackground, microText, occupied, overlaps, readingColumn, readingPoint, wordMarks, paintLabel } from "./atlas-paint.js";
 import { atlasScale, clamp } from "./atlas-layout.js";
 import { wallCamera } from "./atlas-wall-camera.js";
 
@@ -186,9 +186,9 @@ function legend(ctx, frame, data) {
   ctx.fillRect(0, height - 48, width, 48);
   if (focus) {
     const labels = [
-      [100, "Selected"],
-      [78, focus.neighbors.length.toLocaleString() + " direct"],
-      [30, second.toLocaleString() + " two hops"],
+      [100, frame.index.t("selected")],
+      [78, frame.index.t("directCount", focus.neighbors.length)],
+      [30, frame.index.t("twoHopsCount", second)],
     ];
     const spaces = labels.map(([, label]) => ctx.measureText(label).width + 16);
     const gap = (width - 28 - spaces.reduce((sum, w) => sum + w, 0)) / 2;
@@ -198,20 +198,20 @@ function legend(ctx, frame, data) {
       ctx.fillStyle = colors[value];
       ctx.fillRect(x, y - 4, 9, 9);
       ctx.fillStyle = tokens["fg-muted"];
-      ctx.fillText(label, x + 16, y);
+      paintLabel(ctx, label, x + 16, y);
       x += spaces[i] + Math.max(gap, 6);
     }
   } else {
-    const title = "Links per unit";
+    const title = frame.index.t("linksPerUnit");
     const compact = width < ctx.measureText(title).width + 126;
     const start = compact ? 14 : 30 + ctx.measureText(title).width;
     const w = width - start - 16;
     ctx.fillStyle = tokens["fg-muted"];
-    if (!compact) ctx.fillText(title, 14, y);
-    ctx.fillText(min.toLocaleString(), start, y + 10);
+    if (!compact) paintLabel(ctx, title, 14, y);
+    paintLabel(ctx, frame.index.number(min), start, y + 10);
     if (min !== max) {
       ctx.textAlign = "right";
-      ctx.fillText(max.toLocaleString(), width - 16, y + 10);
+      paintLabel(ctx, frame.index.number(max), width - 16, y + 10);
       ctx.textAlign = "left";
     }
     for (let i = 0; i < 101; i++) {
@@ -239,7 +239,7 @@ function callouts(ctx, frame, layout, data) {
     const single = section.count === block.count;
     const primary = focus?.anchor === unit;
     const title = (section.shortTitle ?? section.title) + (single || !data.max ? "" : " " + block.chapter);
-    const total = count ? count.toLocaleString() : "";
+    const total = count ? frame.index.number(count) : "";
     const w = Math.ceil(ctx.measureText(title).width + ctx.measureText(total).width) + (count ? 25 : 14);
     const h = 25;
     if (w > width - 10) continue;
@@ -260,9 +260,9 @@ function callouts(ctx, frame, layout, data) {
     targets.push(box);
     labelBackground(ctx, box, tokens.canvas);
     ctx.fillStyle = tokens.fg;
-    ctx.fillText(title, box.x + 7, box.y + h / 2);
+    paintLabel(ctx, title, box.x + 7, box.y + h / 2);
     ctx.fillStyle = tokens["fg-muted"];
-    ctx.fillText(total, box.x + w - 7 - ctx.measureText(total).width, box.y + h / 2);
+    paintLabel(ctx, total, box.x + w - 7 - ctx.measureText(total).width, box.y + h / 2);
     ctx.fillStyle = primary ? tokens.fg : tokens["chart-5"];
     const r = primary ? 4 : 2;
     if (count || primary) ctx.fillRect(x - r, y - r, r * 2, r * 2);
@@ -342,7 +342,7 @@ export const heatView = {
           for (let col = 0; col < index.columns; col++) {
             const x = left(col);
             if (Math.min(width, x + w) - Math.max(0, x) <= 36) continue;
-            readingColumn(ctx, { ...state, index, tokens, camera: view, height, textOf: host.textOf }, col, x, w, reading, anchor, boxes);
+            readingColumn(ctx, { ...state, index, tokens, camera: view, height, textOf: host.textOf, statusOf: host.statusOf, waitForText: host.waitForText }, col, x, w, reading, anchor, boxes);
           }
         }
         const highlight = state.hover?.unit ?? (reading ? focus?.anchor : null);
@@ -354,7 +354,7 @@ export const heatView = {
           ctx.globalAlpha = 1;
           if (!reading && data.levels && box.x + box.w > 0 && box.x < width && box.y + box.h > 0 && box.y < height) {
             const n = data.levels[highlight.index];
-            const value = focus ? ["", "Two hops", "Direct", "Selected"][n] : n + (n === 1 ? " link" : " links");
+            const value = focus ? n ? frame.index.t(["", "twoHops", "direct", "selected"][n]) : "" : frame.index.t("linkCount", n);
             const text = host.reference(highlight) + (value ? "  ·  " + value : "");
             ctx.font = "500 14px " + tokens["font-sans"];
             ctx.textBaseline = "middle";
@@ -372,11 +372,11 @@ export const heatView = {
             ctx.fillStyle = tokens.raised;
             ctx.fillRect(x, top, tw, 26);
             ctx.fillStyle = tokens.fg;
-            ctx.fillText(text, x + 8, top + 13, tw - 16);
+            paintLabel(ctx, text, x + 8, top + 13, tw - 16);
           }
         }
         projection = {
-          world, centerY: reading === 1 ? world(width / 2, anchor).y : view.y,
+          world, boxes, centerY: reading === 1 ? world(width / 2, anchor).y : view.y,
           pick(x, y) {
             const target = targets.find(t => contains(t, x, y));
             if (target) return { type: "unit", unit: target.unit };
@@ -389,6 +389,7 @@ export const heatView = {
         };
         camera.project(projection);
       },
+      showing(unit) { return projection?.boxes.has(unit); },
       pick(x, y) { return projection?.pick(x, y) ?? null; },
       destroy() { data = projection = null; },
     };

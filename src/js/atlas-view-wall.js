@@ -1,4 +1,4 @@
-import { columnPanel, contains, glowSprite, labelBackground, leaderLine, mapSections, microText, occupied, readingColumn, readingPoint, strokeAt, wordMarks } from "./atlas-paint.js";
+import { columnPanel, contains, glowSprite, labelBackground, leaderLine, mapSections, microText, occupied, readingColumn, readingPoint, strokeAt, wordMarks, paintLabel } from "./atlas-paint.js";
 import { atlasScale, clamp } from "./atlas-layout.js";
 import { wallCamera } from "./atlas-wall-camera.js";
 
@@ -61,7 +61,7 @@ function paintWall(ctx, frame, host, camera, sprites) {
         if (strong) leaderLine(ctx, x, y, clamp(x, box.x, box.x + tw), box.y + 12, ink, tokens.canvas);
         labelBackground(ctx, box, tokens.canvas);
         ctx.fillStyle = strong ? tokens.fg : tokens["fg-muted"];
-        ctx.fillText(text, box.x + 6, box.y + 12);
+        paintLabel(ctx, text, box.x + 6, box.y + 12);
         labels.push(box);
         targets.push(box);
         return;
@@ -78,7 +78,7 @@ function paintWall(ctx, frame, host, camera, sprites) {
     }
     if (reading < 1 && (!dense || camera.zoom !== 1)) microText(ctx, index, col, x, oy, w, row, height, tokens, camera.zoom, targets);
     if (reading && Math.min(width, x + w) - Math.max(0, x) > 36) {
-      readingColumn(ctx, { ...state, index, tokens, camera, height, textOf: host.textOf }, col, x, w, reading, anchor, boxes);
+      readingColumn(ctx, { ...state, index, tokens, camera, height, textOf: host.textOf, statusOf: host.statusOf, waitForText: host.waitForText }, col, x, w, reading, anchor, boxes);
     }
   }
   const passed = mark => state.progress >= 1 || mark.unit.index < index.units.length * state.progress;
@@ -129,7 +129,7 @@ function paintWall(ctx, frame, host, camera, sprites) {
       const x = Math.min(width - tw - 5, left(division.sections[0].anchor.col));
       const box = { x, y: 0, w: tw, h: 18 };
       if (x < 0 || occupied(labels, box, 3) || oy < 18) continue;
-      ctx.fillText(division.label, x, 14);
+      paintLabel(ctx, division.label, x, 14);
       labels.push(box);
     }
   }
@@ -236,7 +236,7 @@ function paintWall(ctx, frame, host, camera, sprites) {
     const unit = index.at(p.x, p.y);
     return { type: "unit", unit };
   }
-  return { pick, world, centerY: reading === 1 ? world(width / 2, anchor).y : camera.y };
+  return { pick, world, boxes, centerY: reading === 1 ? world(width / 2, anchor).y : camera.y };
 }
 
 export const wallView = {
@@ -253,6 +253,7 @@ export const wallView = {
         projection = paintWall(ctx, frame, host, view, sprites);
         camera.project(projection);
       },
+      showing(unit) { return projection?.boxes.has(unit); },
       pick(x, y) { return projection?.pick(x, y) ?? null; },
       destroy() { sprites.clear(); },
     };

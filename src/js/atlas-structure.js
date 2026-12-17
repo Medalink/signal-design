@@ -1,3 +1,5 @@
+import { paintLabel } from "./atlas-paint.js";
+
 export function structureView(id, label) {
   return {
     id, label,
@@ -24,7 +26,7 @@ export function structureView(id, label) {
             const title = section.shortTitle ?? section.title;
             if (height >= 28 && ctx.measureText(title).width <= width - 16) {
               ctx.fillStyle = selected || state.hover?.unit.sectionId === section.id ? tokens.fg : tokens["fg-muted"];
-              ctx.fillText(title, x + 8, y + height / 2 + 1);
+              paintLabel(ctx, title, x + 8, y + height / 2 + 1);
             }
           }
         },

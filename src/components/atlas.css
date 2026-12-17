@@ -35,9 +35,22 @@
     gap: 4px;
   }
   .sd-atlas-search-field {
-    position: relative;
-    min-width: 0;
+    display: grid;
+    grid-template-columns: max-content minmax(2rem, 1fr);
+    align-items: baseline;
+    gap: 4px 8px;
+    min-width: min-content;
     flex: 1 1 12rem;
+  }
+  .sd-atlas-search-field .sd-field { display: contents; }
+  .sd-atlas-search { grid-area: 2 / 1 / auto / -1; }
+  .sd-atlas-status {
+    text-align: end;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: var(--text-2xs);
+    color: var(--sd-fg-muted);
   }
   .sd-atlas-tools :is(select, input) {
     width: 100%;
@@ -45,6 +58,7 @@
     height: 36px;
     font-size: var(--text-2xs);
   }
+  .sd-atlas-tools select:dir(rtl) { background-position: left 10px center; }
   .sd-atlas-tools .sd-field-label,
   .sd-atlas-group,
   .sd-atlas-total,
@@ -53,16 +67,6 @@
     color: var(--sd-fg-muted);
   }
   @container atlas (width > 36rem) {
-    .sd-atlas-status.sd-sr-only {
-      top: 0;
-      inset-inline-end: 0;
-      clip-path: none;
-      width: auto;
-      height: auto;
-      margin: 0;
-      font-size: var(--text-2xs);
-      color: var(--sd-fg-muted);
-    }
     .sd-atlas-body > .sd-atlas-zoom { display: none; }
   }
   .sd-atlas-zoom { gap: 4px; }
@@ -83,6 +87,58 @@
     display: flex;
     min-width: 0;
     height: var(--atlas-height);
+  }
+  .sd-atlas[data-fill] {
+    flex: 1 1 0%;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    padding: 4px;
+    scroll-padding: 4px;
+    overflow: auto;
+  }
+  .sd-atlas[data-fill] .sd-atlas-body {
+    flex: 1 1 var(--atlas-height);
+    min-height: min-content;
+    grid-auto-rows: minmax(12rem, 1fr);
+  }
+  .sd-atlas[data-fill] > :is(.sd-atlas-tools, .sd-atlas-groups, .sd-atlas-legend) {
+    flex-shrink: 0;
+  }
+  .sd-atlas[data-fill] :is(.sd-atlas-stage, .sd-atlas-inspector) {
+    contain: size;
+    min-height: 0;
+    height: auto;
+  }
+  .sd-atlas[data-fill] .sd-atlas-inspector {
+    max-height: none;
+  }
+  @container atlas (max-width: 36rem) {
+    .sd-atlas[data-fill] .sd-atlas-body:has(> .sd-atlas-zoom:not([hidden])) {
+      grid-template-rows: minmax(12rem, 1fr) auto;
+    }
+  }
+  .sd-atlas[data-fill] :is(.sd-atlas-groups, .sd-atlas-legend) {
+    max-height: calc(6rem + 8px);
+    margin: -4px;
+    padding: 4px;
+    scroll-padding: 4px;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .sd-atlas[data-fill][data-scrolling] :is(.sd-atlas-groups, .sd-atlas-legend, .sd-atlas-inspector) {
+    max-height: none;
+    overflow: visible;
+  }
+  .sd-atlas[data-fill][data-scrolling] .sd-atlas-body:has(.sd-atlas-inspector:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+  .sd-atlas[data-fill][data-scrolling] .sd-atlas-stage { min-height: 12rem; }
+  .sd-atlas[data-fill][data-scrolling] .sd-atlas-inspector {
+    contain: none;
+    min-height: min-content;
   }
   .sd-atlas-pane {
     min-width: 0;
@@ -133,7 +189,14 @@
     text-align: end;
     margin-inline-start: auto;
   }
+  .sd-atlas[data-fill] .sd-atlas-count::before {
+    content: attr(data-total);
+    display: block;
+    height: 0;
+    visibility: hidden;
+  }
   .sd-atlas-inspector {
+    position: relative;
     min-width: 0;
     max-height: var(--atlas-height);
     overflow: auto;
@@ -148,6 +211,7 @@
   }
   .sd-atlas-excerpt {
     display: block;
+    text-align: start;
     font: 400 18px/1.55 var(--sd-font-reading);
     overflow-wrap: anywhere;
     margin-top: 6px;
@@ -215,7 +279,8 @@
   .sd-atlas-reader-heading {
     display: flex;
     align-items: center;
-    padding: 4px 10px 4px 4px;
+    padding: 4px;
+    padding-inline-end: 10px;
     gap: 4px;
   }
   .sd-atlas-reader-title {
@@ -243,6 +308,7 @@
     display: grid;
     place-items: center;
   }
+  :is(.sd-atlas-reader-back, .sd-atlas-reader-next):dir(rtl) svg { transform: scaleX(-1); }
   .sd-atlas-reader-label {
     font-size: var(--text-2xs);
     color: var(--sd-fg-muted);
@@ -279,10 +345,17 @@
   }
   .sd-atlas-reader-reference {
     display: block;
+    text-align: start;
     font: 600 15px/1.5 var(--sd-font-sans);
     margin-bottom: 4px;
   }
+  .sd-atlas-reader-copy {
+    flex: 1;
+    min-width: 0;
+  }
   .sd-atlas-reader-text {
+    display: block;
+    text-align: start;
     font: 400 18px/1.55 var(--sd-font-reading);
     overflow-wrap: anywhere;
     user-select: text;
@@ -330,30 +403,6 @@
   @media (pointer: fine) and (min-width: 768px) {
     .sd-atlas-reader-pane .sd-atlas-reader-rail > .sd-atlas-reader-link { min-height: 24px; }
   }
-  .sd-atlas-reader-list {
-    margin: auto;
-    background: var(--sd-tone-3);
-    color: var(--sd-fg);
-    box-shadow: var(--sd-shadow-3);
-    width: min(32rem, 90vw);
-    max-height: 55vh;
-    overflow: auto;
-    padding: 12px;
-  }
-  .sd-atlas-reader-list:popover-open {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  }
-  .sd-atlas-reader-caption {
-    grid-column: 1 / -1;
-    padding: 8px;
-    font-size: var(--text-base);
-    font-weight: 600;
-  }
-  .sd-atlas-reader-list .sd-atlas-reader-link {
-    justify-content: start;
-    padding: 4px 8px;
-  }
   @media (hover: hover) {
     .sd-atlas-reader-pane button:enabled:hover { background: var(--sd-tone-2); }
   }
@@ -363,6 +412,9 @@
     }
   }
   @container atlas (max-width: 40rem) {
+    .sd-atlas[data-fill] .sd-atlas-body:has(.sd-atlas-reader-pane) {
+      grid-template-rows: minmax(25rem, 1fr);
+    }
     .sd-atlas-stage:has(.sd-atlas-reader-pane) { flex-direction: column; }
     .sd-atlas-canvas:has(+ .sd-atlas-reader-pane) {
       min-height: 0;

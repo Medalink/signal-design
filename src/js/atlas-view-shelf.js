@@ -1,4 +1,4 @@
-import { contains, glow, labelBackground, leaderLine, overlaps, strokeAt, wrappedWords } from "./atlas-paint.js";
+import { contains, glow, labelBackground, leaderLine, overlaps, strokeAt, wrappedWords, paintLabel } from "./atlas-paint.js";
 import { clamp } from "./atlas-layout.js";
 
 const weight = items => items.reduce((total, item) => total + item.size, 0);
@@ -404,7 +404,7 @@ function labels(ctx, shelf, host, frame) {
     const rect = { x, y, w, h: 17, block };
     labelBackground(ctx, rect, fill);
     ctx.fillStyle = ink;
-    ctx.fillText(text, x + 3, y + 9);
+    paintLabel(ctx, text, x + 3, y + 9);
     occupied.push(rect);
     if (block) shelf.headers.push(rect);
   }
@@ -427,7 +427,7 @@ function labels(ctx, shelf, host, frame) {
     for (const p of shelf.ticks) occupied.push({ x: p.x - 5, y: p.y - 2, w: 10, h: 4 });
     ctx.font = "600 12px " + font;
     for (const [block, count] of counts) {
-      const text = count.toLocaleString();
+      const text = host.index.number(count);
       const w = Math.ceil(ctx.measureText(text).width) + 6;
       const ink = block === shelf.of(focus.anchor) ? tokens["chart-drop"] : tokens.accent;
       const right = block.x + block.w - w - 2, left = block.x + 2;
@@ -483,19 +483,19 @@ function footer(ctx, shelf, host, { width, height, tokens, focus, state }) {
   let status = "";
   if (hover?.type === "link") status = hover.label ?? host.reference(hover.unit);
   else if (hover) status = hover.type === "section" ? shelf.of(hover.unit).section.title : host.reference(hover.unit);
-  else if (!focus && shelf.total > shelf.shown) status = shelf.shown.toLocaleString() + " of " + shelf.total.toLocaleString() + " links shown";
+  else if (!focus && shelf.total > shelf.shown) status = host.index.t("linksShown", shelf.shown, shelf.total);
   const tw = ctx.measureText(status).width;
-  if (tw < width - 12) ctx.fillText(status, 7, height - 13);
+  if (tw < width - 12) paintLabel(ctx, status, 7, height - 13);
   if (!focus && shelf.total && width > tw + 262) {
-    const title = "Links per passage";
-    const max = String(shelf.colors.length - 1) + "+";
+    const title = host.index.t("linksPerPassage");
+    const max = host.index.number(shelf.colors.length - 1) + "+";
     const right = width - ctx.measureText(max).width - 10;
     const left = right - 80;
     const start = left - ctx.measureText(title).width - 24;
     if (start < tw + 16) return;
-    ctx.fillText(title, start, height - 13);
-    ctx.fillText("0", left - 14, height - 13);
-    ctx.fillText(max, right + 4, height - 13);
+    paintLabel(ctx, title, start, height - 13);
+    paintLabel(ctx, host.index.number(0), left - 14, height - 13);
+    paintLabel(ctx, max, right + 4, height - 13);
     const ramp = ctx.createLinearGradient(left, 0, right, 0);
     shelf.colors.forEach((color, i) => ramp.addColorStop(i / (shelf.colors.length - 1), color));
     ctx.fillStyle = ramp;

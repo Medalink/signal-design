@@ -1,6 +1,6 @@
 import { atlasScale, clamp } from "./atlas-layout.js";
 
-export function wallCamera({ index, reduced, schedule }, scaleFor = atlasScale) {
+export function wallCamera({ index, reduced, schedule, invalidate }, scaleFor = atlasScale) {
   let width = 0, height = 0, projection;
   let camera = { x: index.columns / 2, y: index.rows / 2, zoom: 1, anim: null };
 
@@ -26,7 +26,7 @@ export function wallCamera({ index, reduced, schedule }, scaleFor = atlasScale) 
     };
     if (duration > 0 && !reduced.matches && (zoom !== camera.zoom || to.x !== camera.x || to.y !== camera.y)) camera.anim = { from: view(), to, t0: performance.now(), dur: duration };
     else camera = { ...to, anim: null };
-    schedule();
+    invalidate();
   }
 
   function flyTo(target, { duration = 750 } = {}) {

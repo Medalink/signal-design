@@ -1,5 +1,5 @@
-import { contains, labelBackground, mapSections, microText, occupied } from "./atlas-paint.js";
-import { element } from "./atlas-controls.js";
+import { contains, labelBackground, mapSections, microText, occupied, paintLabel } from "./atlas-paint.js";
+import { element, passageLabel, setPassageText } from "./atlas-controls.js";
 import { atlasScale, clamp } from "./atlas-layout.js";
 import { icon } from "./icons.js";
 
@@ -20,12 +20,12 @@ function rail(host, unit, state) {
   const { links, linksOf, units } = index;
   const targets = [];
   for (const i of linksOf(unit.index)) {
-    if (!state.linkVisible(i)) continue;
-    targets.push(units[links.from[i] === unit.index ? links.to[i] : links.from[i]]);
+    if (state.linkVisible(i)) targets.push(i);
   }
-  targets.sort((a, b) => a.index - b.index);
-  const count = targets.length.toLocaleString();
-  const name = count + (targets.length === 1 ? " link" : " links") + " from " + reference(unit);
+  targets.sort((a, b) => links.weight[b] - links.weight[a]);
+  const target = i => units[links.from[i] === unit.index ? links.to[i] : links.from[i]];
+  const count = index.number(targets.length);
+  const name = index.t("linksFrom", targets.length, reference(unit));
   const rail = element("div", "sd-atlas-reader-rail");
   const total = element("span", "sd-atlas-reader-count", count);
   const mark = target => {
@@ -33,36 +33,22 @@ function rail(host, unit, state) {
     dot.style.backgroundColor = groupStyle(sectionOf(index, target).group);
     return dot;
   };
-  function destination(target, list) {
-    const label = reference(target);
-    const link = button("link", label, () => {
-      list?.hidePopover();
-      host.select({ unit: target });
-    });
-    link.title = label;
-    link.append(mark(target));
-    if (list) link.append(label);
-    return link;
-  }
   if (targets.length <= 3) {
-    rail.append(total, ...targets.map(target => destination(target)));
+    rail.append(total);
+    for (const i of targets) {
+      const other = target(i);
+      const link = button("link", reference(other), () => host.select({ unit: other }));
+      link.title = reference(other);
+      link.append(mark(other));
+      rail.append(link);
+    }
     return rail;
   }
-  const open = button("open", name, null);
+  const open = button("open", name, () => host.openLinks(unit));
   const dots = element("span", "sd-atlas-reader-marks");
-  for (const target of targets) dots.append(mark(target));
+  for (const i of targets.slice(0, 27)) dots.append(mark(target(i)));
   open.append(total, dots);
-  const list = element("div", "sd-atlas-reader-list");
-  list.popover = "auto";
-  list.setAttribute("role", "group");
-  list.setAttribute("aria-label", name);
-  open.popoverTargetElement = list;
-  list.onbeforetoggle = event => {
-    if (event.newState !== "open" || list.childElementCount) return;
-    list.append(element("strong", "sd-atlas-reader-caption", name));
-    for (const target of targets) list.append(destination(target, list));
-  };
-  rail.append(open, list);
+  rail.append(open);
   return rail;
 }
 
@@ -71,26 +57,31 @@ function readingPane(host) {
   const { units, blocks, unitBlock } = index;
   pane.classList.add("sd-atlas-reader-pane");
   pane.setAttribute("role", "region");
-  pane.setAttribute("aria-label", "Sequential reading");
+  pane.setAttribute("aria-label", index.t("sequentialReading"));
   const heading = element("div", "sd-atlas-reader-heading");
   const title = element("strong", "sd-atlas-reader-title");
-  const links = element("span", "sd-atlas-reader-label", "Links");
+  const links = element("span", "sd-atlas-reader-label", index.t("links"));
   const scroll = element("div", "sd-atlas-reader-scroll");
   const rows = [];
   let selection, filter, theme, hovered, keepCentered;
   function move(i) {
     if (units[i]) select({ unit: units[i] });
   }
-  const previous = button("back", "Previous passages", () => move(rows[0].unit.index - 1));
-  const next = button("next", "Next passages", () => move(rows.at(-1).unit.index + 1));
+  const previous = button("back", index.t("previous"), () => move(rows[0].unit.index - 1));
+  const next = button("next", index.t("next"), () => move(rows.at(-1).unit.index + 1));
   previous.innerHTML = icon("chevron-left");
   next.innerHTML = icon("chevron-right");
   heading.append(previous, title, next, links);
   pane.append(heading, scroll);
-  scroll.onscroll = schedule;
-  scroll.onwheel = scroll.ontouchstart = () => { keepCentered = false; };
+  let paintedTop = 0;
+  const scrolled = () => scroll.scrollTop !== paintedTop;
+  scroll.onscroll = () => { if (scrolled()) host.invalidate(); };
+  scroll.ontouchstart = () => { keepCentered = false; };
+  scroll.onwheel = () => {
+    keepCentered = false;
+    host.invalidate();
+  };
   pane.onkeydown = event => {
-    if (event.target.closest(".sd-atlas-reader-list")) return;
     const current = rows.find(row => row.node.contains(event.target));
     if (event.key === "Escape") select(null);
     else if (current && event.key === "ArrowDown") move(current.unit.index + 1);
@@ -98,14 +89,34 @@ function readingPane(host) {
     else return;
     event.preventDefault();
   };
+  function setTitle(unit, block) {
+    const section = sectionOf(index, unit);
+    const name = section.count === block.count ? section.shortTitle ?? section.title : section.title + " " + block.chapter;
+    title.replaceChildren(passageLabel(unit, name));
+    title.title = section.count === block.count ? section.title : title.textContent;
+  }
+  function translate() {
+    pane.setAttribute("aria-label", index.t("sequentialReading"));
+    links.textContent = index.t("links");
+    previous.setAttribute("aria-label", index.t("previous"));
+    next.setAttribute("aria-label", index.t("next"));
+    if (!rows.length) return;
+    const { unit } = rows[0];
+    setTitle(unit, blocks[unitBlock[unit.index]]);
+    for (const { unit, passage, number, body } of rows) {
+      const status = host.statusOf(unit);
+      setPassageText(body, unit, status ? index.t(status) : textOf(unit), status);
+      number.textContent = unit.label;
+      if (!unit.reference) passage.setAttribute("aria-description", reference(unit));
+    }
+    filter = null;
+  }
   function page(unit) {
     const block = blocks[unitBlock[unit.index]];
-    const section = sectionOf(index, unit);
     const pageSize = 32;
     const start = block.start + Math.floor((unit.index - block.start) / pageSize) * pageSize;
     const end = Math.min(start + pageSize, block.start + block.count);
-    title.textContent = section.count === block.count ? section.shortTitle ?? section.title : section.title + " " + block.chapter;
-    title.title = section.count === block.count ? section.title : title.textContent;
+    setTitle(unit, block);
     previous.disabled = !start;
     next.disabled = end === units.length;
     scroll.replaceChildren();
@@ -113,17 +124,22 @@ function readingPane(host) {
     for (const item of units.slice(start, end)) {
       const node = element("div", "sd-atlas-reader-row");
       const passage = button("passage", null, () => select({ unit: item }));
-      const body = element("span", "sd-atlas-reader-text", item.text ?? "Loading…");
+      const body = element("span", "sd-atlas-reader-text", item.text ?? index.t("loading"));
+      if (item.text != null) body.dir = item.dir;
       const number = element("span", "sd-atlas-reader-number", item.label);
       if (!item.reference) passage.setAttribute("aria-description", reference(item));
       passage.onpointerenter = () => { hovered = item; schedule(); };
       passage.onpointerleave = () => { hovered = null; schedule(); };
       const copy = element("span", "sd-atlas-reader-copy");
-      if (item.reference) copy.append(element("span", "sd-atlas-reader-reference", item.reference));
+      if (item.reference) {
+        const ref = passageLabel(item, item.reference);
+        ref.className = "sd-atlas-reader-reference";
+        copy.append(ref);
+      }
       copy.append(body);
       passage.append(number, copy);
       node.append(passage);
-      rows.push({ unit: item, node, passage, body });
+      rows.push({ unit: item, node, passage, body, number });
       scroll.append(node);
     }
     hovered = null;
@@ -143,9 +159,9 @@ function readingPane(host) {
     selection = state.selection;
     const selected = rows.find(row => row.unit === current);
     const topBefore = scroll.scrollTop, height = scroll.clientHeight;
-    const nearby = new Set(rows.filter(({ node, unit }) => jump
-      ? Math.abs(unit.index - current.index) <= 5
-      : node.offsetTop < topBefore + height * 1.5 && node.offsetTop + node.offsetHeight > topBefore - height / 2));
+    const nearby = new Set(rows.filter(({ node, unit }) =>
+      (jump && Math.abs(unit.index - current.index) <= 5) ||
+      (node.offsetTop < topBefore + height * 1.5 && node.offsetTop + node.offsetHeight > topBefore - height / 2)));
     let changed = false;
     for (const row of rows) {
       const { unit, node, passage, body } = row;
@@ -162,11 +178,7 @@ function readingPane(host) {
         row.rail = rail(host, unit, state);
         node.append(row.rail);
       }
-      const text = textOf(unit);
-      if (body.textContent !== text) {
-        body.textContent = text;
-        changed = true;
-      }
+      if (setPassageText(body, unit, textOf(unit), host.statusOf(unit))) changed = true;
     }
     if (jump || ((changed || resized) && keepCentered)) {
       const offset = Math.max(0, (scroll.clientHeight - selected.node.offsetHeight) / 2);
@@ -175,11 +187,18 @@ function readingPane(host) {
     }
     if (jump || changed) schedule();
     const top = scroll.scrollTop, bottom = top + scroll.clientHeight;
+    paintedTop = top;
     const visible = rows.filter(({ node }) => node.offsetTop < bottom && node.offsetTop + node.offsetHeight > top);
+    const viewport = scroll.getBoundingClientRect();
+    for (const { unit, body } of visible) {
+      if (host.statusOf(unit) !== "loading") continue;
+      const bounds = body.getBoundingClientRect();
+      if (bounds.top < viewport.bottom && bounds.bottom > viewport.top) host.waitForText(unit);
+    }
     if (!visible.includes(selected)) keepCentered = false;
     return { first: visible[0]?.unit ?? current, last: visible.at(-1)?.unit ?? current, hovered };
   }
-  return { update, destroy() { pane.replaceChildren(); pane.onkeydown = null; } };
+  return { update, translate, scrolled, showing: unit => rows.some(row => row.unit === unit), destroy() { pane.replaceChildren(); pane.onkeydown = null; } };
 }
 
 function* visibleLinks(index, { linkVisible, showLinks }) {
@@ -324,11 +343,12 @@ function overlays(ctx, host, frame, layout, viewport) {
   }
   ctx.lineWidth = 1;
   ctx.globalAlpha = 0.86;
+  const edge = host.pane.offsetLeft < host.pane.previousElementSibling.offsetLeft ? 0 : 1;
   for (const end of [0, 1]) {
     const b = end ? boxes.at(-1) : boxes[firstBox];
     ctx.beginPath();
-    ctx.moveTo(b.x + b.w * (stacked ? end : 1), b.y + b.h * (stacked ? 1 : end));
-    ctx.lineTo(stacked ? end * width : width, stacked ? height : end * height);
+    ctx.moveTo(b.x + b.w * (stacked ? end : edge), b.y + b.h * (stacked ? 1 : end));
+    ctx.lineTo((stacked ? end : edge) * width, stacked ? height : end * height);
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
@@ -349,7 +369,7 @@ function overlays(ctx, host, frame, layout, viewport) {
     if (box.y + box.h > height - 4 || occupied(boxes, box, 3)) return;
     labelBackground(ctx, box, tokens.canvas);
     ctx.fillStyle = color;
-    ctx.fillText(name, box.x + 6, box.y + 11);
+    paintLabel(ctx, name, box.x + 6, box.y + 11);
     boxes.push(box);
     labels.push(box);
   }
@@ -404,6 +424,7 @@ export const readerView = {
     }
     return {
       camera: null,
+      get pending() { return reader.scrolled(); },
       resize(width, height) {
         layout = wallLayout(host.index, width, height);
         pick = null;
@@ -415,6 +436,8 @@ export const readerView = {
         pick = overlays(ctx, host, frame, layout, viewport);
       },
       pick(x, y) { return pick?.(x, y) ?? null; },
+      translate: reader.translate,
+      showing: reader.showing,
       destroy: reader.destroy,
     };
   },

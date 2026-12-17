@@ -165,6 +165,57 @@ Leave out `views` to offer all ten diagrams. The React `Atlas` component
 from `signal-design/react` takes the same spec and options as props. Its
 ref exposes the controller. See [the view list](docs/building-pages.md).
 
+Pass `strings` and a BCP 47 `locale` to `mountAtlas` or React `Atlas`.
+Import `atlasStrings` from `signal-design/atlas` for the complete English
+defaults. Missing entries keep their defaults. Check a complete translation
+with `satisfies AtlasStrings` or a partial one with `satisfies Partial<AtlasStrings>`.
+Count callbacks receive raw numbers for plural rules and a final number
+formatter, as in `matches: (n, format) => format(n) + " Treffer"`.
+Numbers use the document language unless you supply a locale. Supply
+translated titles, references, labels and predicates in the spec.
+
+Call `atlas.setLanguage({ strings, locale })` to replace the translations and
+number format while keeping the view, filters, selection, camera and loaded
+text. Call `atlas.setLanguage()` or pass `{}` to restore the defaults.
+React updates these props in place.
+Inline translation callbacks use the latest props on the next draw. Changing
+only a callback identity does not trigger a draw. When `locale` is omitted,
+React checks the document language on each render before exposing the ref.
+
+Await `atlas.whenSettled()` for `{ view, ms }`, or listen for the bubbling
+`sd:atlas-settle` event (React `onSettle`). Atlas reports elapsed milliseconds
+from the reader action or host call that started the drawing through the
+last layout, animation, sweep and progressive paint. This includes time
+spent waiting for visible passage text in Reader and zoomed Wall and Heat,
+even when that text updates the search results. Failed reads count as
+finished. Inspector-only reads can
+finish later. A settled view resolves immediately. Hidden views
+wait for rendering to resume. Destroying the controller rejects pending
+waits with `AbortError` and detaches outstanding text reads. The host can
+still finish those reads. A drawing failure rejects current and later waits
+until a view change or spec update. Invalid translations fall back to English
+and log one warning per key.
+
+Set `dir="rtl"` on the Atlas element or an ancestor to mirror the controls,
+legend, reading panel and reader. Canvas geometry and corpus order stay
+left to right. Canvas labels follow their own text direction without moving
+their anchors. Loading and unavailable messages follow the interface direction.
+Passage text and references use the section's `dir`, then
+the spec's `dir`, then `"auto"`. Use `"ltr"` or `"rtl"` to override automatic
+direction, including in the readable Wall and Heat views. With `"auto"`,
+the first strong character sets the passage direction even after digits or
+punctuation. Search underlines the full matching line for right-to-left
+and mixed text to preserve the shapes and order of the letters.
+
+Add `data-fill` to the Atlas root (React `<Atlas data-fill="" spec={spec} />`)
+inside a parent with a definite height to fill the available space, including
+the remainder of a flex column, with an independently scrolling reading panel.
+When the parent height is automatic, Atlas falls back to its default height.
+When the explorer itself needs to scroll, the legend and group list expand
+and the reading panel stacks below the drawing at its full height.
+For absolute positioning with insets, position a wrapper around Atlas.
+In an intrinsic-width flex row, give Atlas an explicit width.
+
 The CSS and JS avoid Chromium-only features, so they behave the same in
 WebView2 (Windows), WKWebView (macOS) and WebKitGTK (Linux).
 

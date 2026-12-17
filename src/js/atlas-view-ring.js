@@ -1,4 +1,4 @@
-import { channels, strokeAt } from "./atlas-paint.js";
+import { channels, strokeAt, paintLabel } from "./atlas-paint.js";
 import { clamp } from "./atlas-layout.js";
 
 const turn = 2 * Math.PI;
@@ -263,7 +263,7 @@ function labels(ctx, ring, frame, active, colors) {
         ctx.save();
         ctx.translate(r * c, r * s);
         ctx.rotate(mid + (radial ? c < 0 ? Math.PI : 0 : s > 0 ? -Math.PI / 2 : Math.PI / 2));
-        ctx.fillText(text, 0, 0);
+        paintLabel(ctx, text, 0, 0);
         ctx.restore();
         used.push({ mid, spread, section, c, s, r, extent, half: radial ? 9 : w / 2 });
         break place;
@@ -434,7 +434,7 @@ export const ringView = {
         }
         const preview = frame.hoverFocus?.links;
         const scene = overlay(ctx, frame, ring, colors, largeFocus, preview, targets.sparse);
-        if (state.search && !focus && state.found.size <= ring.radius) {
+        if (state.query && !focus && state.found.size <= ring.radius) {
           for (const unit of state.found) {
             scene.landings.push(unit);
             const t = ring.angle[unit.index];

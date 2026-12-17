@@ -28,6 +28,7 @@ export function atlasLayer(schedule, reduced) {
         bitmap.width = Math.round(width * ratio);
         bitmap.height = Math.round(height * ratio);
         ctx = bitmap.getContext("2d", { willReadFrequently: true });
+        ctx.direction = "ltr";
         ctx.scale(ratio, ratio);
         pass = draw(ctx);
       }

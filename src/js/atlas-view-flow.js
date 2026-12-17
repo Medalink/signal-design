@@ -1,4 +1,4 @@
-import { channels, columnPanel, contains, fitText, labelBackground, occupied, sampledWords, strokeAt } from "./atlas-paint.js";
+import { channels, columnPanel, contains, fitText, labelBackground, occupied, sampledWords, strokeAt, paintLabel } from "./atlas-paint.js";
 import { clamp } from "./atlas-layout.js";
 
 function wallLayout(index, width, height) {
@@ -235,22 +235,22 @@ function headings(ctx, frame, layout, counts) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const labels = split
-    ? [index.divisions[0].label, "Crossing", index.divisions.length > 2 ? "Other divisions" : index.divisions[1].label]
-    : ["From", "", "To"];
+    ? [index.divisions[0].label, index.t("crossing"), index.divisions.length > 2 ? index.t("otherDivisions") : index.divisions[1].label]
+    : [index.t("from"), "", index.t("to")];
   for (let i = 0; i < 3; i++) {
     const x = width * (0.5 + (i - 1) * 0.33);
     const max = width * 0.33 - 5;
     ctx.fillStyle = tokens.fg;
     ctx.font = (room ? "600 17px " : "600 14px ") + tokens["font-sans"];
     const title = fitText(ctx, labels[i], max);
-    ctx.fillText(title, x, 17);
+    paintLabel(ctx, title, x, 17);
     if (!split && i !== 1) continue;
     ctx.fillStyle = tokens["fg-muted"];
     ctx.font = "500 14px " + tokens["font-mono"];
-    const n = counts[i].toLocaleString();
-    const count = n + (counts[i] === 1 ? " link" : " links");
-    const plain = ctx.measureText(n).width <= max ? n : counts[i].toLocaleString(undefined, { notation: "compact" });
-    ctx.fillText((room || !split) && ctx.measureText(count).width <= max ? count : plain, x, split ? 39 : 17);
+    const n = index.number(counts[i]);
+    const count = index.t("linkCount", counts[i]);
+    const plain = ctx.measureText(n).width <= max ? n : index.compact(counts[i]);
+    paintLabel(ctx, (room || !split) && ctx.measureText(count).width <= max ? count : plain, x, split ? 39 : 17);
   }
 }
 
@@ -420,7 +420,7 @@ function paint(ctx, host, layout, frame, counts, paths, preview) {
     labelBackground(ctx, { x, y, w, h: 22 }, tokens.canvas);
     ctx.textAlign = "center";
     ctx.fillStyle = hot || landing ? tokens.fg : tokens["fg-muted"];
-    ctx.fillText(name, x + w / 2, y + 11);
+    paintLabel(ctx, name, x + w / 2, y + 11);
     labels.push({ x, y, w, h: 22, right, item: { type: "section", unit: section.anchor } });
   }
   return (x, y) => {

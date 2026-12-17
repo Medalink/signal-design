@@ -2346,11 +2346,11 @@
       body[data-doc-nav="open"] .doc-sidebar { display: flex; }
     }
     @container atlas (min-width: 66rem) {
-      .sd-atlas-reader-pane { flex-basis: 28rem; }
-      .sd-atlas-body:not(:has(.sd-atlas-reader-pane)):has(.sd-atlas-inspector:not([hidden])) {
+      .sd-atlas:not([data-fill]) .sd-atlas-reader-pane { flex-basis: 28rem; }
+      .sd-atlas:not([data-fill]) .sd-atlas-body:not(:has(.sd-atlas-reader-pane)):has(.sd-atlas-inspector:not([hidden])) {
         grid-template-columns: minmax(0, 1fr) 22rem;
       }
-      .sd-atlas-body:has(.sd-atlas-reader-pane) { grid-template-columns: minmax(0, 1fr); }
+      .sd-atlas:not([data-fill]) .sd-atlas-body:has(.sd-atlas-reader-pane) { grid-template-columns: minmax(0, 1fr); }
     }
   }
 

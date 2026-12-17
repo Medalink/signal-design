@@ -1,4 +1,4 @@
-import { contains, glow, labelBackground, leaderLine, microText, occupied, overlaps, strokeAt } from "./atlas-paint.js";
+import { contains, glow, labelBackground, leaderLine, microText, occupied, overlaps, strokeAt, paintLabel } from "./atlas-paint.js";
 import { atlasScale, clamp } from "./atlas-layout.js";
 
 function projection(index, width, height) {
@@ -239,7 +239,7 @@ function paint(ctx, frame, host, layout) {
       }
       labelBackground(ctx, box, tokens.canvas);
       ctx.fillStyle = main ? tokens.fg : tokens["fg-muted"];
-      ctx.fillText(text, box.x + 6, box.y + 12);
+      paintLabel(ctx, text, box.x + 6, box.y + 12);
       labels.push(box);
       return;
     }
@@ -251,7 +251,7 @@ function paint(ctx, frame, host, layout) {
   for (const mark of state.marks) {
     if (mark.unit.index >= state.progress * index.units.length) continue;
     ctx.fillStyle = state.colors.get(mark.layerId) ?? tokens.accent;
-    ctx.globalAlpha = focus ? 0.18 : mark.callout || state.search ? 0.86 : 0.56;
+    ctx.globalAlpha = focus ? 0.18 : mark.callout || state.query ? 0.86 : 0.56;
     if (mark.type === "span") {
       for (const { unit, size } of mark.parts) {
         const x = left(unit.col), y = top(unit), h = Math.max(3, row * size);

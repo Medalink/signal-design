@@ -8,7 +8,9 @@ export interface AtlasUnit {
   text?: string;
   length?: number;
 }
+export type AtlasDirection = "ltr" | "rtl" | "auto";
 export interface AtlasSection {
+  dir?: AtlasDirection;
   id: string;
   title: string;
   shortTitle?: string;
@@ -66,7 +68,56 @@ export interface AtlasLinkTable {
   kind?: string;
 }
 export type AtlasView = "wall" | "arcs" | "bundle" | "ring" | "matrix" | "shelf" | "constellation" | "flow" | "reader" | "heat";
-export interface AtlasOptions {
+type AtlasNumber = (value: number) => string;
+export type AtlasStrings = Record<AtlasView, string> & {
+  view: string;
+  preset: string;
+  search: string;
+  zoomOut: string;
+  zoomIn: string;
+  fit: string;
+  read: string;
+  close: string;
+  showMore: string;
+  sweep: string;
+  links: string;
+  previous: string;
+  next: string;
+  sequentialReading: string;
+  selectedPassage: string;
+  weight: string;
+  loading: string;
+  unavailable: string;
+  noMatches: string;
+  matches: (count: number, format: AtlasNumber) => string;
+  linkedPassages: (count: number, format: AtlasNumber) => string;
+  announcement: (name: string, count: number, format: AtlasNumber) => string;
+  canvas: (name: string, view: string) => string;
+  emptySection: (name: string) => string;
+  chapter: (name: string) => string;
+  linksFrom: (count: number, name: string, format: AtlasNumber) => string;
+  linkCount: (count: number, format: AtlasNumber) => string;
+  from: string;
+  to: string;
+  crossing: string;
+  otherDivisions: string;
+  linksPerUnit: string;
+  selected: string;
+  direct: string;
+  twoHops: string;
+  directCount: (count: number, format: AtlasNumber) => string;
+  twoHopsCount: (count: number, format: AtlasNumber) => string;
+  distance: string;
+  linksShown: (shown: number, total: number, format: AtlasNumber) => string;
+  linksPerPassage: string;
+  linksPerCell: string;
+};
+export const atlasStrings: Readonly<AtlasStrings>;
+export interface AtlasLanguage {
+  strings?: Partial<AtlasStrings>;
+  locale?: string;
+}
+export interface AtlasOptions extends AtlasLanguage {
   view?: AtlasView;
   views?: readonly AtlasView[];
   label?: string;
@@ -83,6 +134,7 @@ export interface AtlasPreset {
   view?: AtlasTarget;
 }
 export interface AtlasSpec {
+  dir?: AtlasDirection;
   title: string;
   columns?: number;
   sections: AtlasSection[];
@@ -113,7 +165,15 @@ export interface AtlasState extends AtlasFilter {
   selection: AtlasSelection | null;
   progress: number;
 }
+export interface AtlasSettle {
+  view: AtlasView;
+  /** Milliseconds from the action or host call through the final draw, including visible text reads and search updates. */
+  ms: number;
+}
 export interface AtlasController {
+  /** Waits for visible text and drawing. Rejects on paint failure or destruction. */
+  whenSettled(): Promise<AtlasSettle>;
+  setLanguage(language?: AtlasLanguage): void;
   update(spec: AtlasSpec): void;
   setView(id: AtlasView): void;
   setLabel(label?: string): void;
@@ -136,12 +196,14 @@ export function getAtlas(root: HTMLElement): AtlasController | undefined;
 
 declare global {
   interface HTMLElementEventMap {
+    "sd:atlas-settle": CustomEvent<AtlasSettle>;
     "sd:atlas-view": CustomEvent<AtlasCamera & { view: AtlasView }>;
     "sd:atlas-viewmode": CustomEvent<{ view: AtlasView }>;
     "sd:atlas-filter": CustomEvent<AtlasFilter>;
     "sd:atlas-select": CustomEvent<{ view: AtlasView; selection: AtlasSelection | null }>;
   }
   interface DocumentEventMap {
+    "sd:atlas-settle": CustomEvent<AtlasSettle>;
     "sd:atlas-view": CustomEvent<AtlasCamera & { view: AtlasView }>;
     "sd:atlas-viewmode": CustomEvent<{ view: AtlasView }>;
     "sd:atlas-filter": CustomEvent<AtlasFilter>;

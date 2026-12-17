@@ -1,8 +1,10 @@
+import { atlasLanguage } from "./atlas-strings.js";
 import { atlasGraph } from "./atlas-graph.js";
 
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
-export function buildAtlasIndex(spec) {
+export function buildAtlasIndex(spec, language = atlasLanguage({})) {
+  const { number } = language;
   const sections = new Map();
   const units = [], blocks = [], sectionList = [], emptySections = [];
   const unitIds = new Set();
@@ -19,27 +21,30 @@ export function buildAtlasIndex(spec) {
     if (!Number.isInteger(count) || count < 0) throw new RangeError("Invalid unit count for Atlas section " + section.id);
     const breaks = new Set(section.chapterBreaks);
     let chapter = 1;
-    let verse = 0;
+    let previousChapter;
     const ids = new Map();
     for (let position = 0; position < count; position++) {
       const source = section.units?.[position];
       if (position && breaks.has(position)) chapter++;
       chapter = source?.chapter ?? chapter;
-      const heading = !position || units.at(-1).chapter !== chapter;
+      const heading = !position || previousChapter !== chapter;
       if (heading) {
-        verse = 0;
-        blocks.push({ index: blocks.length, section: sectionList.length, sectionId: section.id, chapter, start: units.length, count: 0 });
+        previousChapter = chapter;
+        blocks.push({
+          index: blocks.length, section: sectionList.length, sectionId: section.id, start: units.length, count: 0,
+          sourceChapter: chapter, chapter: typeof chapter === "number" ? number(chapter) : chapter,
+        });
       }
-      blocks.at(-1).count++;
-      verse++;
+      const block = blocks.at(-1);
+      block.count++;
       const unitId = source?.id ?? section.id + "/" + position;
       if (unitIds.has(unitId)) throw new RangeError("Duplicate Atlas unit id " + unitId);
       unitIds.add(unitId);
       ids.set(unitId, position);
       units.push({
-        index: units.length, sectionId: section.id, unitId, position, chapter, heading,
-        label: source?.label ?? String(verse), reference: source?.reference, text: source?.text,
-        length: source?.length ?? source?.text?.length ?? 80,
+        index: units.length, sectionId: section.id, unitId, position, chapter: block.chapter, heading,
+        dir: section.dir ?? spec.dir ?? "auto", label: source?.label ?? number(block.count),
+        reference: source?.reference, text: source?.text, length: source?.length ?? source?.text?.length ?? 80,
       });
     }
     const { id, title, shortTitle, division } = section;
@@ -68,8 +73,24 @@ export function buildAtlasIndex(spec) {
   units.forEach((unit, i) => {
     unit.col = Math.floor(i / rows);
     unit.row = i % rows;
-    Object.freeze(unit);
+    Object.seal(unit);
   });
+
+  function translatePassages() {
+    for (const block of blocks) {
+      const value = block.sourceChapter;
+      if (typeof value === "number") block.chapter = number(value);
+    }
+    for (const section of spec.sections) {
+      const { start, count } = sections.get(section.id);
+      for (let position = 0; position < count; position++) {
+        const unit = units[start + position];
+        const block = blocks[unitBlock[unit.index]];
+        unit.chapter = block.chapter;
+        unit.label = section.units?.[position]?.label ?? number(unit.index - block.start + 1);
+      }
+    }
+  }
 
   function locate({ sectionId, unitId, position = 0 }) {
     const s = sections.get(sectionId);
@@ -143,7 +164,7 @@ export function buildAtlasIndex(spec) {
   const graph = atlasGraph(spec.links, { units, sectionList, blocks, layers, locate: storedPoint, unitBlock, unitSection });
   const bySize = [...sectionList].sort((a, b) => b.count - a.count);
   return Object.freeze(Object.assign(graph, {
-    blocks, unitBlock, unitSection, sectionList, emptySections, groups: [...groups.values()], divisions: [...divisions.values()],
+    ...language, translatePassages, blocks, unitBlock, unitSection, sectionList, emptySections, groups: [...groups.values()], divisions: [...divisions.values()],
     sections, units: Object.freeze(units), rows, columns, locate, bySize: Object.freeze(bySize),
     layers: Object.freeze(layers),
     at: (col, row) => units[clamp(Math.floor(col) * rows + clamp(Math.floor(row), 0, rows - 1), 0, units.length - 1)],

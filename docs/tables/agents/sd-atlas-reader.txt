@@ -1,4 +1,4 @@
 order: 738.09
 row: Atlas · Map and reader
 
-`mountAtlas(root, spec, { views: ["reader"] })` · React `<Atlas spec={spec} views={["reader"]} />`
+`mountAtlas(root, spec, { views: ["reader"] })` · React `<Atlas spec={spec} views={["reader"]} />`. The rail counts all links and shows up to 27 marks by weight. Open the count to browse distinct linked passages in the reading panel.

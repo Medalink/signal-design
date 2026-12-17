@@ -74,8 +74,8 @@ export function microText(ctx, index, col, x, y, width, pitch, height, tokens, z
       ctx.globalAlpha = 1;
       ctx.fillStyle = tokens.fg;
       ctx.font = "500 14px " + tokens["font-sans"];
-      ctx.fillText(section.shortTitle ?? section.title, x, top + 14, showChapter ? width - 22 : width);
-      if (showChapter) ctx.fillText(String(unit.chapter), x + width - 18, top + 14, 18);
+      paintLabel(ctx, section.shortTitle ?? section.title, x, top + 14, showChapter ? width - 22 : width);
+      if (showChapter) paintLabel(ctx, unit.chapter, x + width - 18, top + 14, 18);
       if (pitch < 20) targets.push({ x, y: top, w: width, h: 20, item: { type: "section", unit } });
       textStart = top + 20;
     }
@@ -100,6 +100,25 @@ export function microText(ctx, index, col, x, y, width, pitch, height, tokens, z
   ctx.globalAlpha = 1;
 }
 
+const bidiText = /[\u0590-\u08ff\u200f\u202b\u202e\u2067\u2068\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u;
+
+let directionProbe;
+function textDirection(text) {
+  if (!bidiText.test(text)) return "ltr";
+  if (!directionProbe) {
+    directionProbe = document.createElement("span");
+    directionProbe.dir = "auto";
+  }
+  directionProbe.textContent = text;
+  return directionProbe.matches(":dir(rtl)") ? "rtl" : "ltr";
+}
+
+export function paintLabel(ctx, text, x, y, maxWidth) {
+  ctx.direction = textDirection(text);
+  if (maxWidth == null) ctx.fillText(text, x, y);
+  else ctx.fillText(text, x, y, maxWidth);
+}
+
 export function readingColumn(ctx, state, col, left, width, opacity, center, boxes) {
   const { index, tokens, camera, height, textOf, terms, selection } = state;
   const size = 16 + Math.max(0, camera.zoom - 7.5) * 0.25;
@@ -113,6 +132,7 @@ export function readingColumn(ctx, state, col, left, width, opacity, center, box
   ctx.clip();
   ctx.globalAlpha = opacity;
 
+  const interfaceDir = getComputedStyle(ctx.canvas).direction;
   function measure(row) {
     const unit = index.at(col, row);
     ctx.font = font;
@@ -145,38 +165,51 @@ export function readingColumn(ctx, state, col, left, width, opacity, center, box
       const section = index.sections.get(unit.sectionId);
       ctx.fillStyle = tokens.fg;
       ctx.font = "600 23px " + tokens["font-sans"];
-      ctx.fillText(section.title, left, y + 26, width);
+      paintLabel(ctx, section.title, left, y + 26, width);
       y += 36;
     }
     if (unit.heading) {
       ctx.fillStyle = tokens["fg-muted"];
       ctx.font = "italic 16px " + tokens["font-reading"];
-      ctx.fillText("Chapter " + unit.chapter, left, y + 20);
+      paintLabel(ctx, index.t("chapter", unit.chapter), left, y + 20);
       y += 30;
     }
-    boxes.set(unit, { x: left, y: top, w: width, h: block, bodyY: y, bodyHeight: lines.length * leading });
+    const bodyHeight = lines.length * leading;
+    if (y < height && y + bodyHeight > 0) state.waitForText(unit);
+    boxes.set(unit, { x: left, y: top, w: width, h: block, bodyY: y, bodyHeight });
     ctx.font = "500 14px " + tokens["font-mono"];
     ctx.fillStyle = selection?.unit === unit ? tokens.accent : tokens["fg-muted"];
-    ctx.fillText(unit.label, left, y + 18, 30);
+    paintLabel(ctx, unit.label, left, y + 18, 30);
     ctx.font = font;
+    const dir = state.statusOf(unit) ? interfaceDir : unit.dir;
+    const rtl = (dir === "auto" ? textDirection(text) : dir) === "rtl";
+    const origin = rtl ? left + width - 2 : left + 36;
+    ctx.direction = rtl ? "rtl" : "ltr";
+    ctx.textAlign = rtl ? "right" : "left";
     const matches = terms.get(unit) ?? [];
     const lower = text.toLowerCase();
     let start = 0;
     for (const line of lines) {
       ctx.fillStyle = tokens.fg;
-      ctx.fillText(line, left + 36, y + 18);
-      for (const { term, layerId } of matches) {
+      ctx.fillText(line, origin, y + 18);
+      highlights: for (const { term, layerId } of matches) {
         for (let at = lower.indexOf(term); at >= 0 && at < start + line.length; at = lower.indexOf(term, at + term.length)) {
           if (at + term.length <= start) continue;
-          const from = Math.max(0, at - start);
-          const x = left + 36 + ctx.measureText(line.slice(0, from)).width;
           ctx.fillStyle = state.colors.get(layerId) ?? tokens.accent;
+          if (rtl || bidiText.test(line)) {
+            const length = ctx.measureText(line).width;
+            ctx.fillRect(rtl ? origin - length : origin, y + 22, length, 2);
+            break highlights;
+          }
+          const from = Math.max(0, at - start);
+          const x = origin + ctx.measureText(line.slice(0, from)).width;
           ctx.fillText(line.slice(from, at + term.length - start), x, y + 18);
         }
       }
       start += line.length + 1;
       y += leading;
     }
+    ctx.textAlign = "left";
     top += block;
   }
   ctx.restore();

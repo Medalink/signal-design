@@ -1,4 +1,4 @@
-import { channels, contains, fitText, labelBackground, leaderLine, occupied } from "./atlas-paint.js";
+import { channels, contains, fitText, labelBackground, leaderLine, occupied, paintLabel } from "./atlas-paint.js";
 import { pairKey, visitPairs } from "./atlas-graph.js";
 import { clamp } from "./atlas-layout.js";
 
@@ -11,7 +11,7 @@ function gridCamera(host, axis, size) {
     const edge = size / (2 * zoom);
     x = clamp(cx, edge, size - edge);
     y = clamp(cy, edge, size - edge);
-    host.schedule();
+    host.invalidate();
   }
   function reset() { move(0, 0, 1); }
   return {
@@ -159,7 +159,7 @@ function axes(ctx, frame, host, grid, axis, selected, name) {
       if (horizontal) ctx.scale(-1, 1);
       ctx.textAlign = horizontal ? "left" : "right";
       ctx.fillStyle = strong ? tokens.fg : tokens["fg-muted"];
-      ctx.fillText(title, 0, 0);
+      paintLabel(ctx, title, 0, 0);
       ctx.restore();
       labels.push(pos);
     }
@@ -251,21 +251,21 @@ function annotations(ctx, frame, grid, pairs, name, selected, pointer) {
   if (pairs.ramp && height - top - side > 75 && side >= 100) {
     const y = top + side + 42;
     ctx.fillStyle = tokens["fg-muted"];
-    ctx.fillText("Links per cell", left, y - 17);
+    paintLabel(ctx, frame.index.t("linksPerCell"), left, y - 17);
     for (let i = 0; i < pairs.ramp.length; i++) {
       ctx.fillStyle = pairs.ramp[i];
       ctx.fillRect(left + i * side / 128, y, side / 128 + 0.5, 6);
     }
     ctx.fillStyle = tokens["fg-muted"];
-    ctx.fillText("0", left, y + 20);
+    paintLabel(ctx, frame.index.number(0), left, y + 20);
     ctx.textAlign = "right";
-    ctx.fillText(pairs.max.toLocaleString(), left + side, y + 20);
+    paintLabel(ctx, frame.index.number(pairs.max), left + side, y + 20);
     ctx.textAlign = "left";
   }
   ctx.save();
   const limit = clamp(Math.floor(side / (selected == null ? 108 : 72)), 2, 8);
   for (const [rank, { a, b, value }] of rows.slice(0, limit).entries()) {
-    const caption = selected == null ? name(a, side < 400 || step > 8) + " · " + name(b, side < 400 || step > 8) : name(b, side < 300) + "  " + value;
+    const caption = selected == null ? name(a, side < 400 || step > 8) + " · " + name(b, side < 400 || step > 8) : name(b, side < 300) + "  " + frame.index.number(value);
     const number = selected == null ? 22 : 0;
     const full = Math.ceil(ctx.measureText(caption).width) + 12 + number;
     let placed;
@@ -303,12 +303,12 @@ function annotations(ctx, frame, grid, pairs, name, selected, pointer) {
       ctx.fillRect(start, y, 3, 22);
       ctx.fillStyle = tokens.fg;
       ctx.textAlign = "center";
-      ctx.fillText(String(rank + 1), start + 11, y + 11);
+      paintLabel(ctx, frame.index.number(rank + 1), start + 11, y + 11);
     }
     if (w > number) {
       ctx.textAlign = "left";
       ctx.fillStyle = tokens.fg;
-      ctx.fillText(caption, x + 6 + (sign > 0 ? number : 0), y + 11);
+      paintLabel(ctx, caption, x + 6 + (sign > 0 ? number : 0), y + 11);
     }
   }
   ctx.restore();
@@ -316,7 +316,7 @@ function annotations(ctx, frame, grid, pairs, name, selected, pointer) {
     const { row, col, x, y } = pointer;
     const px = centerX(col), py = centerY(row);
     const count = frame.state.showLinks ? pairs.count?.(row, col) : 0;
-    const label = [name(row), name(col), count == null ? "…" : count.toLocaleString() + (count === 1 ? " link" : " links")];
+    const label = [name(row), name(col), count == null ? "…" : frame.index.t("linkCount", count)];
     const lines = ctx.measureText(label.join("  ·  ")).width > width - 22 ? label : [label.join("  ·  ")];
     const w = Math.min(width - 6, Math.ceil(Math.max(...lines.map(line => ctx.measureText(line).width))) + 16);
     const h = lines.length * 19 + 8;
@@ -327,7 +327,7 @@ function annotations(ctx, frame, grid, pairs, name, selected, pointer) {
     ctx.fillStyle = tokens.raised;
     ctx.fillRect(tx, ty, w, h);
     ctx.fillStyle = tokens.fg;
-    lines.forEach((line, i) => ctx.fillText(line, tx + 8, ty + 14 + i * 19, w - 16));
+    lines.forEach((line, i) => paintLabel(ctx, line, tx + 8, ty + 14 + i * 19, w - 16));
   }
   return (x, y) => {
     if (!inside(x, y)) return null;
