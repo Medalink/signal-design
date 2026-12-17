@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.5.113 (2026-12-17)
+
+### Fixed
+- Atlas reader passage buttons now use the visible number, reference and passage text as their accessible name, including when the text loads later.
+- The ten single-view Atlas showcase pages reserve the explorer's height before it mounts, so the page no longer shifts while fonts load.
+
 ## 1.5.112 (2026-12-17)
 
 ### Changed
