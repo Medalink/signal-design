@@ -6,7 +6,7 @@ import { icon } from "./icons.js";
 function button(name, label, action) {
   const node = element("button", "sd-atlas-reader-" + name);
   node.type = "button";
-  node.setAttribute("aria-label", label);
+  if (label != null) node.setAttribute("aria-label", label);
   node.onclick = action;
   return node;
 }
@@ -112,10 +112,10 @@ function readingPane(host) {
     rows.length = 0;
     for (const item of units.slice(start, end)) {
       const node = element("div", "sd-atlas-reader-row");
-      const passage = button("passage", reference(item), () => select({ unit: item }));
+      const passage = button("passage", null, () => select({ unit: item }));
       const body = element("span", "sd-atlas-reader-text", item.text ?? "Loading…");
       const number = element("span", "sd-atlas-reader-number", item.label);
-      if (item.text != null) passage.setAttribute("aria-label", reference(item) + ". " + item.text);
+      if (!item.reference) passage.setAttribute("aria-description", reference(item));
       passage.onpointerenter = () => { hovered = item; schedule(); };
       passage.onpointerleave = () => { hovered = null; schedule(); };
       const copy = element("span", "sd-atlas-reader-copy");
@@ -165,7 +165,6 @@ function readingPane(host) {
       const text = textOf(unit);
       if (body.textContent !== text) {
         body.textContent = text;
-        passage.setAttribute("aria-label", reference(unit) + ". " + text);
         changed = true;
       }
     }
