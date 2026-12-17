@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 1.5.111 (2026-12-17)
+
+### Changed
+- Watcher shows the Control Plane status bar by default and keeps your saved choice.
+
+### Added
+- Inspect CPU, memory, frame rate and process details in the desktop title bar with `sd-titlebar-telemetry` or React's `TitlebarTelemetry`.
+
+### Fixed
+- Watcher's title bar and rail use the same geometric mark. The title bar centers the icon beside the app name.
+
 ## 1.5.110 (2026-12-17)
 
 ### Changed
