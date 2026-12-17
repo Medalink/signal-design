@@ -5756,7 +5756,7 @@ Classes: sd-atlas
 Run the example script after the HTML is in place.
 
 ```html
-<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="wall" aria-label="Text wall" role="region"></div>
+<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="wall" aria-label="Manuscript explorer" role="region"></div>
 ```
 
 ```js
@@ -5772,7 +5772,7 @@ Classes: sd-atlas
 Run the example script after the HTML is in place.
 
 ```html
-<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="arcs" aria-label="Arc diagram" role="region"></div>
+<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="arcs" aria-label="Manuscript explorer" role="region"></div>
 ```
 
 ```js
@@ -5788,7 +5788,7 @@ Classes: sd-atlas
 Run the example script after the HTML is in place.
 
 ```html
-<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="bundle" aria-label="Bundled links" role="region"></div>
+<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="bundle" aria-label="Manuscript explorer" role="region"></div>
 ```
 
 ```js
@@ -5804,7 +5804,7 @@ Classes: sd-atlas
 Run the example script after the HTML is in place.
 
 ```html
-<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="ring" aria-label="Radial ring" role="region"></div>
+<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="ring" aria-label="Manuscript explorer" role="region"></div>
 ```
 
 ```js
@@ -5820,7 +5820,7 @@ Classes: sd-atlas
 Run the example script after the HTML is in place.
 
 ```html
-<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="matrix" aria-label="Chapter matrix" role="region"></div>
+<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="matrix" aria-label="Manuscript explorer" role="region"></div>
 ```
 
 ```js
@@ -5836,7 +5836,7 @@ Classes: sd-atlas
 Run the example script after the HTML is in place.
 
 ```html
-<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="shelf" aria-label="Shelf by group" role="region"></div>
+<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="shelf" aria-label="Manuscript explorer" role="region"></div>
 ```
 
 ```js
@@ -5852,7 +5852,7 @@ Classes: sd-atlas
 Run the example script after the HTML is in place.
 
 ```html
-<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="constellation" aria-label="Constellation" role="region"></div>
+<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="constellation" aria-label="Manuscript explorer" role="region"></div>
 ```
 
 ```js
@@ -5868,7 +5868,7 @@ Classes: sd-atlas
 Run the example script after the HTML is in place.
 
 ```html
-<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="flow" aria-label="Flow" role="region"></div>
+<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="flow" aria-label="Manuscript explorer" role="region"></div>
 ```
 
 ```js
@@ -5884,7 +5884,7 @@ Classes: sd-atlas
 Run the example script after the HTML is in place.
 
 ```html
-<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="reader" aria-label="Map and reader" role="region"></div>
+<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="reader" aria-label="Manuscript explorer" role="region"></div>
 ```
 
 ```js
@@ -5900,7 +5900,7 @@ Classes: sd-atlas
 Run the example script after the HTML is in place.
 
 ```html
-<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="heat" aria-label="Heat" role="region"></div>
+<div class="sd-atlas empty:min-h-[calc(68vh+14rem)]" data-atlas-view="heat" aria-label="Manuscript explorer" role="region"></div>
 ```
 
 ```js
