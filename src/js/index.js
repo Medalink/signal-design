@@ -33,7 +33,7 @@ import { onInputsKeydown, onInputsClick, onInputsInput, onShortcutsKey, initInpu
 import { onConversationClick, onConversationInput, onConversationKeydown, onSuggestClick, onContextMenu, onContextMenuKey, onPressDown, onPressMove, onPressUp, onPressTouchEnd, initConversation } from "./conversation.js";
 import { initConfirm, onConfirmInput, onConfirmKeydown, onConfirmClose } from "./confirm.js";
 import { initGlobe, onGlobeClick } from "./globe.js";
-import { onPinmap } from "./pinmap.js";
+import { onPinmap, onPinmapControl } from "./pinmap.js";
 import { initArcs } from "./arcs.js";
 import { initParticles } from "./particles.js";
 import { initDecor } from "./decor.js";
@@ -141,6 +141,7 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
     onShellClick(event);
     onRainClick(event);
     onGlobeClick(event);
+    onPinmapControl(event);
     onPinmap(event);
     onConversationClick(event);
     onListboxClick(event);
@@ -179,6 +180,9 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   document.addEventListener("pointerout", onTipOut);
   document.addEventListener("focusin", onTipOver);
   document.addEventListener("focusout", onTipOut);
+  for (const type of ["wheel", "pointerdown", "sd:pinmap-zoom"]) {
+    document.addEventListener(type, hideTooltip, { passive: true, capture: true });
+  }
   for (const type of ["dragover", "dragleave", "drop"]) document.addEventListener(type, onDrag);
   addEventListener("scroll", () => (repositionOpen(), hideTooltip()), { passive: true, capture: true });
   addEventListener("resize", repositionOpen, { passive: true });
@@ -198,6 +202,9 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, onPressUp);
   document.addEventListener("pointerdown", onSortPointerdown);
   document.addEventListener("pointerdown", onPinmap);
+  document.addEventListener("dblclick", onPinmap);
+  document.addEventListener("focusin", onPinmap);
+  document.addEventListener("wheel", onPinmap, { passive: false });
   document.addEventListener("pointermove", onSortPointermove);
   for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, onSortPointerup);
   document.addEventListener("dragstart", onSortDragstart);

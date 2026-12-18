@@ -1126,7 +1126,16 @@ export interface PinmapPosition extends PinmapSelection {
 export interface PinmapOptions {
   mode?: "select" | "manual" | "calibrate";
 }
+export interface PinmapZoom {
+  scale: number;
+  tx: number;
+  ty: number;
+  min: number;
+  max: number;
+}
 export interface PinmapMount {
+  setZoom(scale: number): void;
+  resetZoom(): void;
   destroy(): void;
 }
 export function mountPinmap(root: HTMLElement, options?: PinmapOptions): PinmapMount;
@@ -1145,6 +1154,7 @@ declare global {
     "sd:pinmap-select": CustomEvent<PinmapSelection>;
     "sd:pinmap-move": CustomEvent<PinmapPosition>;
     "sd:pinmap-change": CustomEvent<PinmapPosition>;
+    "sd:pinmap-zoom": CustomEvent<PinmapZoom>;
     "sd:predict": CustomEvent<PredictDetail>;
     "sd:sort": CustomEvent<SortDetail>;
     "sd:sortstart": CustomEvent<{ item: HTMLElement }>;
@@ -1162,6 +1172,7 @@ declare global {
     "sd:pinmap-select": CustomEvent<PinmapSelection>;
     "sd:pinmap-move": CustomEvent<PinmapPosition>;
     "sd:pinmap-change": CustomEvent<PinmapPosition>;
+    "sd:pinmap-zoom": CustomEvent<PinmapZoom>;
     "sd:theme": CustomEvent<{ theme: Theme }>;
     "sd:font": CustomEvent<{ font: Font }>;
     "sd:shell": CustomEvent<{ sidebar: "pinned" | "collapsed"; aside: "open" | "closed"; drawer: boolean; section?: string; width?: number }>;

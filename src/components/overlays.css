@@ -156,9 +156,6 @@
     padding: 14px 16px;
   }
 
-  /* Tooltip: plain text, positioned by the JS. React's Tooltip makes it a
-     manual popover so it paints above a modal dialog; inset, margin and
-     overflow undo the browser's popover box. */
   .sd-tooltip {
     position: fixed;
     inset: auto;
@@ -197,6 +194,43 @@
   /* A tip that lingers (closeDelay) takes the pointer, so it can be read and selected. */
   .sd-tooltip[data-hoverable]:not([data-leaving]) {
     pointer-events: auto;
+  }
+
+  .sd-tooltip.sd-tooltip-rich {
+    border-radius: 0;
+    max-width: min(22rem, calc(100vw - 16px));
+    padding: 12px 14px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: var(--text-base);
+  }
+  .sd-tip-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sd-space-item);
+  }
+  .sd-tip-title {
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+  }
+  .sd-tip-meta {
+    font-size: var(--text-2xs);
+    color: var(--sd-fg-muted);
+  }
+  .sd-tip-media {
+    max-width: 72px;
+    max-height: 72px;
+    object-fit: contain;
+  }
+  .sd-tip-body {
+    margin-block-start: 6px;
+    color: var(--sd-fg-muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sd-tooltip.sd-tooltip-rich {
+      transition: none;
+    }
   }
 
   /* Command panel: a centered dialog for search and quick choices. */

@@ -1,4 +1,4 @@
 order: 150
 row: Overlays
 
-`<dialog class="sd-dialog">` + `data-sd-open`; `popover` + `.sd-popover`; `data-sd-tip`; `toast()`
+`<dialog class="sd-dialog">` + `data-sd-open`; `popover` + `.sd-popover`; `data-sd-tip` for text or `data-sd-tip-for` with a template or hidden element ID for noninteractive content (`sd-tip-head`, `sd-tip-title`, `sd-tip-meta`, `sd-tip-media`, `sd-tip-body`); `toast()`

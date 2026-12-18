@@ -25,6 +25,8 @@ function cancel() {
 function show(el) {
   if (owner === el) return;
   hide();
+  const source = el.dataset.sdTipFor && document.getElementById(el.dataset.sdTipFor);
+  if (!source && !el.hasAttribute("data-sd-tip")) return;
   owner = el;
   tip = document.createElement("div");
   tip.className = "sd-tooltip";
@@ -32,7 +34,14 @@ function show(el) {
   tip.setAttribute("role", "tooltip");
   // A manual popover paints in the top layer, above a modal dialog the trigger may sit in.
   tip.popover = "manual";
-  tip.textContent = el.dataset.sdTip;
+  if (source) {
+    tip.classList.add("sd-tooltip-rich");
+    if (source instanceof HTMLTemplateElement) tip.append(source.content.cloneNode(true));
+    else for (const child of source.childNodes) tip.append(child.cloneNode(true));
+    for (const node of tip.querySelectorAll("[id]")) node.removeAttribute("id");
+  } else {
+    tip.textContent = el.dataset.sdTip;
+  }
   const repeatsName = tip.textContent === el.getAttribute("aria-label");
   if (repeatsName) tip.setAttribute("aria-hidden", "true");
   const landmark = tip.showPopover && el.closest("dialog, main, nav, aside, [role=dialog], [role=main], [role=navigation]");
@@ -55,7 +64,7 @@ function hide() {
 }
 
 export function onTipOver(event) {
-  const el = event.target.closest?.("[data-sd-tip]");
+  const el = event.target.closest?.("[data-sd-tip], [data-sd-tip-for]");
   if (!el) {
     cancel();
     if (owner && !owner.contains(event.target)) hide();

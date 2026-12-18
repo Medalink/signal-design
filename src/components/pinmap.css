@@ -1,4 +1,21 @@
 @layer components {
+  .sd-pinmap-layout {
+    display: grid;
+    gap: var(--sd-space-block);
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 56rem) {
+    .sd-pinmap-layout {
+      grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 1fr);
+    }
+    .sd-pinmap-aside {
+      position: sticky;
+      top: var(--sd-space-block);
+      max-height: calc(100dvh - 8rem);
+      overflow-y: auto;
+    }
+  }
   .sd-pinmap {
     position: relative;
     isolation: isolate;
@@ -7,6 +24,40 @@
     border-radius: 0;
     background: var(--sd-tone-1);
     user-select: none;
+  }
+  .sd-pinmap-canvas, .sd-pinmap-stage {
+    position: relative;
+  }
+  [data-sd-pinmap][data-sd-pinmap-zoom] {
+    overflow: clip;
+    & .sd-pinmap-stage {
+      overflow: hidden;
+      max-height: var(--pinmap-max-h, calc(100dvh - 14rem));
+    }
+    & .sd-pinmap-stage:has(> .sd-pinmap-layer) {
+      display: grid;
+      grid-template-rows: max-content;
+      & > :is(.sd-pinmap-img, .sd-pinmap-layer) {
+        position: relative;
+        grid-area: 1 / 1;
+      }
+    }
+    & .sd-pinmap-canvas,
+    & > :is(.sd-pinmap-img, .sd-pinmap-layer),
+    & .sd-pinmap-stage > :is(.sd-pinmap-img, .sd-pinmap-layer) {
+      transform-origin: 0 0;
+      transform: translate(var(--pinmap-tx, 0px), var(--pinmap-ty, 0px)) scale(var(--pinmap-scale, 1));
+    }
+    & .sd-pinmap-spot {
+      zoom: calc(1 / var(--pinmap-scale, 1));
+    }
+    &[data-pannable] {
+      cursor: grab;
+      touch-action: none;
+    }
+    &[data-pannable]:active {
+      cursor: grabbing;
+    }
   }
   .sd-pinmap-img {
     display: block;
