@@ -102,6 +102,10 @@
    "description": "Tooltip text shown on hover and focus."
   },
   {
+   "name": "data-sd-tip-for",
+   "description": "ID of a template or hidden element whose contents appear in a rich tooltip."
+  },
+  {
    "name": "data-sd-tip-side",
    "description": "Tooltip side: top, bottom, left or right."
   },
@@ -332,6 +336,22 @@
   {
    "name": "data-sd-rain-toggle",
    "description": "Button that turns the rain on or off (remembered)."
+  },
+  {
+   "name": "data-sd-pinmap-zoom",
+   "description": "Enable wheel and keyboard zoom, drag to pan and double-click to reset on a pin map."
+  },
+  {
+   "name": "data-sd-pinmap-zoom-in",
+   "description": "Zoom in on the pin map named by aria-controls."
+  },
+  {
+   "name": "data-sd-pinmap-zoom-out",
+   "description": "Zoom out on the pin map named by aria-controls."
+  },
+  {
+   "name": "data-sd-pinmap-zoom-reset",
+   "description": "Restore the pin map named by aria-controls to its original scale and position."
   },
   {
    "name": "data-sd-pinmap",
