@@ -334,6 +334,10 @@
    "description": "Button that turns the rain on or off (remembered)."
   },
   {
+   "name": "data-sd-pinmap",
+   "description": "Selects an image region or point. Use manual for app-owned selection or calibrate to move and resize spots."
+  },
+  {
    "name": "data-sd-globe",
    "description": "Mounts sd-globe on a canvas; the value \"spin\" starts the 6 deg/s eastward spin."
   },
