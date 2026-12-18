@@ -33,6 +33,7 @@ import { onInputsKeydown, onInputsClick, onInputsInput, onShortcutsKey, initInpu
 import { onConversationClick, onConversationInput, onConversationKeydown, onSuggestClick, onContextMenu, onContextMenuKey, onPressDown, onPressMove, onPressUp, onPressTouchEnd, initConversation } from "./conversation.js";
 import { initConfirm, onConfirmInput, onConfirmKeydown, onConfirmClose } from "./confirm.js";
 import { initGlobe, onGlobeClick } from "./globe.js";
+import { onPinmap } from "./pinmap.js";
 import { initArcs } from "./arcs.js";
 import { initParticles } from "./particles.js";
 import { initDecor } from "./decor.js";
@@ -58,6 +59,7 @@ export { mountReplay } from "./replay/index.js";
 export { mountLinkGraph } from "./linkgraph.js";
 export { mountMachine, defineKind, machineKinds } from "./machine.js";
 export { mountGlobe, getGlobe } from "./globe.js";
+export { mountPinmap } from "./pinmap.js";
 export { mountArcs, initArcs, ARC_STATES, ARC_LINES } from "./arcs.js";
 export { mountParticles, initParticles } from "./particles.js";
 export { mountDecor, initDecor, decorLevel, decorMeter, decorQuality, DECOR_KINDS, DECOR_COLORS, DECOR_TEXT, DECOR_VOICES, DECOR_FATES } from "./decor.js";
@@ -139,6 +141,7 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
     onShellClick(event);
     onRainClick(event);
     onGlobeClick(event);
+    onPinmap(event);
     onConversationClick(event);
     onListboxClick(event);
     onWindowClick(event);
@@ -150,6 +153,7 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   });
   document.addEventListener("keydown", (event) => {
     onSortKeydown(event);
+    onPinmap(event);
     onListboxKeydown(event);
     onConfirmKeydown(event);
     onInputsKeydown(event);
@@ -193,6 +197,7 @@ export function init({ theme = true, font = true, scrollbars = "auto", themeKey 
   document.addEventListener("pointermove", onPressMove, { passive: true });
   for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, onPressUp);
   document.addEventListener("pointerdown", onSortPointerdown);
+  document.addEventListener("pointerdown", onPinmap);
   document.addEventListener("pointermove", onSortPointermove);
   for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, onSortPointerup);
   document.addEventListener("dragstart", onSortDragstart);

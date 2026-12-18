@@ -147,6 +147,7 @@ const ATTRIBUTES = {
   "data-sd-rain-style": "Rain style: glyphs (default) or squares.",
   "data-sd-rain-skip": "Selector for elements that cover the rain, so it skips drawing under them.",
   "data-sd-rain-toggle": "Button that turns the rain on or off (remembered).",
+  "data-sd-pinmap": "Selects an image region or point. Use manual for app-owned selection or calibrate to move and resize spots.",
   "data-sd-globe": "Mounts sd-globe on a canvas; the value \"spin\" starts the 6 deg/s eastward spin.",
   "data-sd-globe-view": "Start view \"lat,lon,zoom\" (zoom 1 fits the sphere in the canvas).",
   "data-sd-globe-static": "Turns interaction off; the canvas becomes role=img.",

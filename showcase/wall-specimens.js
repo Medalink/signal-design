@@ -393,6 +393,7 @@ const SPECIMENS = {
   <div class="sd-machine-board" style="--board-w: ${DEPLOY_QUEUE.size[0] * DEPLOY_QUEUE.cell}; --board-h: ${DEPLOY_QUEUE.size[1] * DEPLOY_QUEUE.cell}"></div>
 </figure>`,
 
+  pinmap: () => element(readFileSync(resolve(import.meta.dirname, "lib-pinmap.html"), "utf8"), /<figure class="sd-pinmap"/),
   globe: () => `<div style="width: min(100%, 208px); margin-inline: auto"><canvas class="sd-globe" data-sd-globe="spin" data-sd-globe-view="28,-30,1" aria-label="World land globe"></canvas></div>`,
 
   atlas: () => `<div class="sd-atlas">

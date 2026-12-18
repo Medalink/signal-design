@@ -1,0 +1,164 @@
+@layer components {
+  .sd-pinmap {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+    background: var(--sd-tone-1);
+    user-select: none;
+  }
+  .sd-pinmap-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .sd-pinmap-layer {
+    position: absolute;
+    inset: 0;
+  }
+  .sd-pinmap-spot {
+    --pin-hit: 24px;
+    --pin-color: var(--tone, var(--sd-fg));
+    --pin-fill: 12%;
+    position: absolute;
+    left: calc(var(--x) + var(--w, 0%) / 2);
+    top: calc(var(--y) + var(--h, 0%) / 2);
+    translate: -50% -50%;
+    width: var(--w, 24px);
+    height: var(--h, 24px);
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    container-type: inline-size;
+    border: 1px solid var(--pin-color);
+    background-color: color-mix(in srgb, var(--pin-color) var(--pin-fill), transparent);
+    color: var(--sd-fg);
+    cursor: pointer;
+    transition-property: background-color, border-color;
+    transition-duration: var(--sd-motion-fast);
+    transition-timing-function: var(--sd-ease-out, var(--ease-out));
+  }
+  .sd-pinmap-spot::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    min-width: var(--pin-hit);
+    min-height: var(--pin-hit);
+  }
+  @media (pointer: coarse), (max-width: 767px) {
+    .sd-pinmap-spot {
+      --pin-hit: var(--sd-hit);
+    }
+  }
+  .sd-pinmap-spot[data-empty] {
+    --pin-color: var(--sd-fg-muted);
+    --pin-fill: 6%;
+    border-style: dashed;
+  }
+  .sd-pinmap-spot[data-changed] {
+    --pin-fill: 24%;
+  }
+  .sd-pinmap-spot[data-changed] .sd-pinmap-pin {
+    text-decoration: underline 2px;
+    text-underline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .sd-pinmap-spot:hover {
+      --pin-fill: 30%;
+    }
+  }
+  .sd-pinmap-spot:is([aria-pressed="true"], [aria-current="true"]) {
+    --pin-fill: 28%;
+    border-color: var(--sd-accent);
+    outline: 2px solid var(--sd-accent);
+    outline-offset: 1px;
+    z-index: 1;
+  }
+  .sd-pinmap-spot:focus-visible {
+    outline: 2px solid var(--sd-fg);
+    outline-offset: 3px;
+    z-index: 2;
+  }
+  .sd-pinmap-pin, .sd-pinmap-label {
+    background: var(--sd-canvas);
+    font-size: var(--text-2xs);
+    line-height: 20px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .sd-pinmap-pin {
+    min-width: 20px;
+    padding-inline: 3px;
+    border-radius: var(--sd-radius-mark);
+    color: var(--pin-color);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .sd-pinmap-label {
+    display: none;
+    padding-inline: 4px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    max-width: calc(100% - 36px);
+  }
+  @container (min-width: 96px) {
+    .sd-pinmap-label {
+      display: block;
+    }
+  }
+  .sd-pinmap-handle {
+    display: none;
+  }
+  .sd-pinmap:is([data-calibrating], [data-sd-pinmap="calibrate"]) {
+    & .sd-pinmap-spot {
+      cursor: move;
+      touch-action: none;
+    }
+    & .sd-pinmap-handle[data-handle="se"] {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      translate: 50% 50%;
+      width: var(--pin-hit);
+      height: var(--pin-hit);
+      z-index: 1;
+      cursor: nwse-resize;
+    }
+    & .sd-pinmap-handle[data-handle="se"]::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      background: var(--sd-fg);
+      outline: 2px solid var(--sd-canvas);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sd-pinmap-spot {
+      transition: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .sd-pinmap-spot:is([aria-pressed="true"], [aria-current="true"]) {
+      forced-color-adjust: none;
+      transition: none;
+      border-color: Highlight;
+      background-color: Highlight;
+      outline-color: Highlight;
+      & :is(.sd-pinmap-pin, .sd-pinmap-label) {
+        background-color: Highlight;
+        color: HighlightText;
+      }
+      &:focus-visible {
+        outline-color: CanvasText;
+      }
+    }
+  }
+}

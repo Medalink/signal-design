@@ -1113,6 +1113,24 @@ export function cleanWhitespace(value: string, options?: { multiline?: boolean }
 /** Wires `[data-sd-input-hint]` fields under `root`, checking values already filled in. `init()` calls it. */
 export function initInputHints(root?: ParentNode): void;
 
+export interface PinmapSelection {
+  id: string;
+  spot: HTMLButtonElement;
+}
+export interface PinmapPosition extends PinmapSelection {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+export interface PinmapOptions {
+  mode?: "select" | "manual" | "calibrate";
+}
+export interface PinmapMount {
+  destroy(): void;
+}
+export function mountPinmap(root: HTMLElement, options?: PinmapOptions): PinmapMount;
+
 /* Events the library dispatches */
 declare global {
   interface HTMLElementEventMap {
@@ -1124,6 +1142,9 @@ declare global {
     "sd:globe-select": CustomEvent<{ id: string | null; point: GlobePoint | null }>;
     "sd:globe-hover": CustomEvent<{ id: string | null; point: GlobePoint | null }>;
     "sd:globe-view": CustomEvent<GlobeView>;
+    "sd:pinmap-select": CustomEvent<PinmapSelection>;
+    "sd:pinmap-move": CustomEvent<PinmapPosition>;
+    "sd:pinmap-change": CustomEvent<PinmapPosition>;
     "sd:predict": CustomEvent<PredictDetail>;
     "sd:sort": CustomEvent<SortDetail>;
     "sd:sortstart": CustomEvent<{ item: HTMLElement }>;
@@ -1138,6 +1159,9 @@ declare global {
     "sd:globe-select": CustomEvent<{ id: string | null; point: GlobePoint | null }>;
     "sd:globe-hover": CustomEvent<{ id: string | null; point: GlobePoint | null }>;
     "sd:globe-view": CustomEvent<GlobeView>;
+    "sd:pinmap-select": CustomEvent<PinmapSelection>;
+    "sd:pinmap-move": CustomEvent<PinmapPosition>;
+    "sd:pinmap-change": CustomEvent<PinmapPosition>;
     "sd:theme": CustomEvent<{ theme: Theme }>;
     "sd:font": CustomEvent<{ font: Font }>;
     "sd:shell": CustomEvent<{ sidebar: "pinned" | "collapsed"; aside: "open" | "closed"; drawer: boolean; section?: string; width?: number }>;

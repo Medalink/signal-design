@@ -65,6 +65,7 @@
 @import "./components/globe.css";
 @import "./components/atlas.css";
 @import "./components/space.css";
+@import "./components/pinmap.css";
 @import "./components/arcs.css";
 @import "./components/particles.css";
 @import "./components/decor.css";

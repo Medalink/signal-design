@@ -89,6 +89,7 @@ const library = [
         { id: "checklist", title: "Checklist", summary: "A list of steps with a state each, in mono or spectrum.", find: "steps todo progress" },
         { id: "machine", title: "Machine", summary: "A live state machine from one JSON spec: stations, wires, and tokens that travel, wait, fold, and land." },
         { id: "net", title: "Network of weights", summary: "Layers of units joined by a line for every weight, with a pass that lights the layers in turn.", find: "neural network model weights parameters layers nodes edges diagram" },
+        { id: "pinmap", title: "Pin map", summary: "Select, move and resize points and regions on a responsive image.", find: "hotspots annotations diagram floorplan hardware" },
         { id: "globe", title: "Globe", summary: "A globe of points and routes you can turn, zoom, and select from." },
         { id: "atlas", title: "Atlas", summary: "Explore an ordered text, search its passages and follow weighted links.", find: "corpus bible graph explorer text map relationships cross references sweep" },
       ]),

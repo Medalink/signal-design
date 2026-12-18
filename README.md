@@ -1807,6 +1807,7 @@ These classes work with CSS alone once you render their state:
 | Class | Render this | Leave out | You handle |
 |---|---|---|---|
 | `sd-seg` | `aria-pressed` on each button | `data-sd-seg` | Clicks; the `change` event is gone. |
+| `sd-pinmap` | `aria-pressed` on each spot | `data-sd-pinmap` | Handle clicks, or use `data-sd-pinmap="manual"` for `sd:pinmap-select` without ARIA writes. During calibration let Signal write the geometry and save `sd:pinmap-change`. |
 | `sd-expand` + its trigger | `data-open` on the panel, `aria-expanded` and `aria-controls` on the trigger | `data-sd-toggle` | Clicks. |
 | `sd-shell` | `data-sidebar="collapsed"`, `data-aside="open"`, `data-drawer`, `data-peek`, `--shell-sidebar` | `data-sd-shell`, `data-sd-section` | Toggles, Escape, `inert` on `.sd-shell-main` while the drawer is open, focus. |
 | `sd-rail-item`, `sd-sidebar-link`, `sd-nav`, `sd-sidenav`, `sd-breadcrumb`, `sd-pagination`, `sd-item`, `sd-message` | `aria-current`, `aria-selected`, `aria-expanded` | `data-sd-section` | Routing. |

@@ -1,0 +1,3 @@
+order: 15
+
+| `sd-pinmap` | `aria-pressed` on each spot | `data-sd-pinmap` | Handle clicks, or use `data-sd-pinmap="manual"` for `sd:pinmap-select` without ARIA writes. During calibration let Signal write the geometry and save `sd:pinmap-change`. |
