@@ -1075,7 +1075,7 @@ choice's accessible name.
 ## Globe
 
 A flat, square-styled globe of points and routes on a canvas: land from a
-Natural Earth 1:110m mask at 0.75 degrees, great-circle routes with `via`
+Natural Earth 1:50m mask at 0.375 degrees, great-circle routes with `via`
 waypoints, and city points you can turn, zoom, and select. Canvas 2D in a
 perspective projection — the camera sits 4.5 sphere radii out on the view
 axis, so the silhouette keeps exactly the radius the orthographic disc had —
@@ -1103,6 +1103,14 @@ globe.flyTo({ lat: 51.5, lon: -0.1 });
 Arc states: `idle` (1px subtle), `active` (2px in the arc's tone, one square
 pulse per 2.4s loop), `pending` (dashed), `cut` (dashed in the danger tone).
 Points take a tone for status; the selected point gets a `--sd-accent` outline.
+
+`atmosphere: true` draws the orbital look for a control room. A corona and limb
+light in `rimTone` surround a smoothly shaded ocean. The land is an organic
+stipple of about 27,500 points with lit 1:50m shorelines and a sparse scatter
+over water. Halos bloom like city lights, and stream particles flow as a river
+whose leading squares glow. `sweep()` lights a 22 degree band and leaves the
+land it has passed tinted. It is still built from theme tokens alone, and the
+glows add up with `lighter` on dark themes.
 
 It is interactive unless `interactive: false` or `data-sd-globe-static`: drag
 to turn, wheel and pinch to zoom, click a point to select it, arrow keys turn,

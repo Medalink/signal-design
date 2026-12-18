@@ -3,14 +3,14 @@
 <head></head>
 <body>
   <header class="demo-intro">
-    <p class="sd-lead max-w-[42rem]">A globe of points and routes drawn on a canvas: land from a Natural Earth mask at 0.75 degrees, great-circle routes, city points you can turn, zoom, and select. A perspective view lit by three flat light bands. Flat, square, and monochrome except for status tones.</p>
+    <p class="sd-lead max-w-[42rem]">A globe of points and routes drawn on a canvas: land from a Natural Earth 1:50m mask at 0.375 degrees, great-circle routes, city points you can turn, zoom, and select. A perspective view lit by three flat light bands. Flat, square, and monochrome except for status tones.</p>
     <div class="demo-intro-cols">
       <div>
         <p class="sd-label">Principles</p>
         <ul>
           <li><b class="text-fg font-semibold">Still by default.</b> The globe turns when you drag it, when <code>spin: true</code> asks for the slow eastward spin, or while <code>flyTo()</code> eases to a view. It holds still while the tab is hidden, while the canvas is off screen, and under <code>prefers-reduced-motion</code>.</li>
           <li><b class="text-fg font-semibold">Tokens, not values.</b> The sphere's three light bands, the land dots, the graticule, lines, and labels read <code>--sd-tone-0/1/3</code>, <code>--sd-fg</code>, <code>--sd-fg-subtle</code>, <code>--sd-line-control</code> and <code>--sd-line</code> from the canvas, sorted by measured luminance so every theme gets a lit upper left and a shadow crescent, and re-read when the theme changes.</li>
-          <li><b class="text-fg font-semibold">Squares, not dots.</b> Land, points, and route pulses are filled squares snapped to whole pixels. The sphere's own outline is the only round thing.</li>
+          <li><b class="text-fg font-semibold">Squares, not dots.</b> Land, points, route pulses and stream particles are filled squares snapped to whole pixels. By default the sphere's own outline is the only round thing; geodesic rings, halos and the <code>atmosphere</code> corona, limb light and glows are opt-in.</li>
           <li><b class="text-fg font-semibold">Color means something.</b> Points and arcs take a tone only for status, and the selected point takes <code>--sd-accent</code>. Everything else is the theme's greys.</li>
           <li><b class="text-fg font-semibold">The canvas is a control.</b> When interactive it is <code>role="application"</code>: drag to turn, wheel to zoom, arrow keys turn, <code>Enter</code> selects the point nearest the centre, <code>Escape</code> clears.</li>
         </ul>
@@ -38,7 +38,7 @@
 
     <div class="demo-block" id="globe-plain">
       <h2 class="sd-label">Land and graticule</h2>
-      <p class="demo-usage">The land mask at 0.75 degrees and a 30 degree graticule on the lit sphere, from one attribute. Drag to turn, scroll to zoom about the centre.</p>
+      <p class="demo-usage">The land mask sampled every 0.75 degrees and a 30 degree graticule on the lit sphere, from one attribute. Drag to turn, scroll to zoom about the centre.</p>
       <div class="max-w-[26rem]">
         <canvas class="sd-globe" data-sd-globe data-sd-globe-view="25,10,1" aria-label="World land globe"></canvas>
       </div>
@@ -130,6 +130,89 @@ for (const [id, button] of buttons) {
 }
       </script>
       <p class="demo-usage"><code>mountGlobe(canvas, { points, arcs, view })</code> from <code>signal-design/js</code> · <code>data-sd-globe-zoom</code> with <code>aria-controls</code> · <code>sd:globe-select</code> · <code>globe.select()</code>, <code>globe.flyTo()</code></p>
+    </div>
+
+    <div class="demo-block" id="globe-command">
+      <h2 class="sd-label">Threat and containment</h2>
+      <p class="demo-usage">A control-room globe: lit shorelines and a rim light, the far side seen through the sphere, a constellation mesh between relay nodes, three attack streams into one node, and a pulsing geodesic ring on it. The sweep sends a wavefront across the whole sphere from that node, then cuts its links.</p>
+      <div class="grid items-start gap-6 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
+        <figure class="m-0">
+          <canvas class="sd-globe" id="globe-command-canvas" aria-label="Threat control globe"></canvas>
+          <figcaption class="sd-actions">
+            <button class="sd-btn sd-btn-sm" type="button" id="globe-command-sweep">Run containment sweep</button>
+            <button class="sd-btn sd-btn-sm" type="button" id="globe-command-reset">Restore threat</button>
+          </figcaption>
+        </figure>
+        <div class="grid content-start gap-3">
+          <p class="sd-label">NODE-0842</p>
+          <p class="text-sm sd-muted" id="globe-command-live" aria-live="polite">Under attack from 3 links.</p>
+        </div>
+      </div>
+      <script type="text/plain" data-demo-js>
+import { mountGlobe } from "signal-design/js";
+
+const threat = { id: "node-0842", lat: -9, lon: -62, label: "NODE-0842", tone: "danger", size: 7, halo: true, showLabel: true };
+const relays = [
+  { id: "relay-boston", lat: 42.4, lon: -71.1 },
+  { id: "relay-dakar", lat: 14.7, lon: -17.4 },
+  { id: "relay-lisbon", lat: 38.7, lon: -9.1 },
+  { id: "relay-reykjavik", lat: 64.1, lon: -21.9 },
+  { id: "relay-bogota", lat: 4.7, lon: -74.1 },
+  { id: "relay-recife", lat: -8.1, lon: -34.9 },
+  { id: "relay-luanda", lat: -8.8, lon: 13.2 },
+  { id: "relay-santiago", lat: -33.4, lon: -70.7 },
+  { id: "relay-mexico", lat: 19.4, lon: -99.1 },
+];
+const sources = [
+  { id: "source-lagos", lat: 6.5, lon: 3.4, tone: "danger" },
+  { id: "source-madrid", lat: 40.4, lon: -3.7, tone: "danger" },
+  { id: "source-miami", lat: 25.8, lon: -80.2, tone: "danger" },
+];
+const mesh = [
+  ["relay-boston", "relay-reykjavik"], ["relay-reykjavik", "relay-lisbon"], ["relay-lisbon", "relay-dakar"],
+  ["relay-dakar", "relay-recife"], ["relay-recife", "relay-luanda"], ["relay-boston", "relay-bogota"],
+  ["relay-bogota", "relay-santiago"], ["relay-mexico", "relay-bogota"], ["relay-mexico", "relay-boston"],
+  ["relay-recife", "relay-santiago"], ["relay-dakar", "relay-luanda"], ["relay-lisbon", "relay-boston"],
+].map(([from, to]) => ({ id: `${from}-${to}`, from, to, style: "mesh" }));
+
+function scene(contained) {
+  return {
+    points: [{ ...threat, tone: contained ? "success" : "danger" }, ...relays, ...sources],
+    arcs: [
+      ...mesh,
+      ...sources.map((s) => ({ id: `${s.id}-stream`, from: s.id, to: threat.id, style: "stream", tone: "danger", state: contained ? "cut" : "idle" })),
+    ],
+    rings: [{ id: "threat-ring", lat: threat.lat, lon: threat.lon, radiusDeg: 9, tone: contained ? "success" : "danger", pulse: !contained, halo: !contained, dashed: contained }],
+  };
+}
+
+const canvas = document.getElementById("globe-command-canvas");
+const globe = mountGlobe(canvas, { ...scene(false), view: { lat: 12, lon: -40 }, atmosphere: true, backside: true, borders: true, cities: true, graticule: false });
+
+const sweepButton = document.getElementById("globe-command-sweep");
+const live = document.getElementById("globe-command-live");
+sweepButton.addEventListener("click", () => {
+  if (sweepButton.getAttribute("aria-busy") === "true") return;
+  sweepButton.setAttribute("aria-busy", "true");
+  live.textContent = "Isolating NODE-0842.";
+  globe.sweep({
+    lat: threat.lat,
+    lon: threat.lon,
+    tone: "success",
+    onComplete() {
+      globe.update(scene(true));
+      sweepButton.removeAttribute("aria-busy");
+      live.textContent = "NODE-0842 isolated: 3 links cut.";
+    },
+  });
+});
+document.getElementById("globe-command-reset").addEventListener("click", () => {
+  if (sweepButton.getAttribute("aria-busy") === "true") return;
+  globe.update(scene(false));
+  live.textContent = "Under attack from 3 links.";
+});
+      </script>
+      <p class="demo-usage"><code>mountGlobe(canvas, { atmosphere, backside, borders, cities, rings })</code> · arcs with <code>style: "mesh"</code> or <code>"stream"</code> · <code>globe.sweep({ lat, lon, tone, onComplete })</code> · <code>globe.project(id)</code>, <code>globe.geometry()</code> for DOM callouts</p>
     </div>
 
     <div class="demo-block" id="globe-spin">

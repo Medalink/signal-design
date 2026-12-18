@@ -583,6 +583,12 @@ export interface GlobePoint {
   lon: number;
   label?: string;
   tone?: GlobeTone;
+  /** Side of the square in CSS pixels. Default 5; hover adds 2, selection 4. */
+  size?: number;
+  /** A soft glow behind the square in its tone; with atmosphere, a brighter two-layer bloom like a city light seen from orbit. */
+  halo?: boolean;
+  /** true always draws the canvas label, false never does (for a DOM callout placed with project()). Default: when selected, hovered or the end of an active route. */
+  showLabel?: boolean;
 }
 export interface GlobeArc {
   id: string;
@@ -592,6 +598,55 @@ export interface GlobeArc {
   via?: [lat: number, lon: number][];
   tone?: GlobeTone;
   state?: "idle" | "active" | "pending" | "cut";
+  /** "route" (default) as before; "mesh" a fine translucent constellation line, also seen through the sphere with backside; "stream" a river of squares travelling from `from` to `to` in three lanes that spread mid-arc and meet at both ends (with atmosphere the leading ones glow), a faint dashed line when cut. */
+  style?: "route" | "mesh" | "stream";
+  /** Stream density: 8 squares for each, at most 240. Default 6. */
+  particles?: number;
+  /** Stream speed: 1 crosses the arc in exactly 2.4s on a flat globe; with atmosphere each particle's pace varies by up to 4% either way. Default 1. */
+  speed?: number;
+}
+/** A geodesic circle on the surface: a true spherical cap, foreshortened as the globe turns. */
+export interface GlobeRing {
+  id: string;
+  lat: number;
+  lon: number;
+  /** Angular radius in degrees. Default 8, clamped to 0.5..90. */
+  radiusDeg?: number;
+  /** Default accent. */
+  tone?: GlobeTone;
+  /** A ripple that grows out of the centre and fades over 2.4s. Off under reduced motion. */
+  pulse?: boolean;
+  dashed?: boolean;
+  /** A glow and a square core at the centre. */
+  halo?: boolean;
+}
+export interface GlobeSweepOptions {
+  /** Where the wavefront starts. Default 0, 0. */
+  lat?: number;
+  lon?: number;
+  /** Default success. */
+  tone?: GlobeTone;
+  /** Milliseconds to cross the sphere. Default 1600. */
+  duration?: number;
+  /** Called when the wavefront reaches the far side, at once under reduced motion. Not called after destroy(). */
+  onComplete?: () => void;
+}
+/** CSS pixels from the canvas's top left. */
+export interface GlobeProjected {
+  x: number;
+  y: number;
+  /** False when the point is on the far side. */
+  visible: boolean;
+  /** View-space depth: 1 faces the viewer, a point is visible above 1/4.5. */
+  z: number;
+}
+/** CSS pixels: the sphere's centre and radius within the canvas. */
+export interface GlobeGeometry {
+  cx: number;
+  cy: number;
+  radius: number;
+  width: number;
+  height: number;
 }
 export interface GlobeView {
   lat: number;
@@ -603,10 +658,29 @@ export interface GlobeOptions {
   points?: GlobePoint[];
   arcs?: GlobeArc[];
   view?: Partial<GlobeView>;
-  /** 6 degrees per second eastward; stops while dragged, hidden, off screen, or under reduced motion. */
+  rings?: GlobeRing[];
+  /** spinRate degrees per second eastward; stops while dragged, hidden, off screen, or under reduced motion. */
   spin?: boolean;
+  /** Degrees per second for spin. Default 6. */
+  spinRate?: number;
+  /** The sphere's radius at zoom 1 as a share of half the canvas's smaller side. Default 0.92, clamped to 0.3..1. */
+  radiusScale?: number;
   /** 30 degree graticule on the front hemisphere. Default true. */
   graticule?: boolean;
+  /** The orbital look: a corona and limb light in rimTone around a smoothly shaded ocean, land as an organic stipple with lit 1:50m shorelines, sparse ocean points, bloomed halos, and a 22 degree sweep band that tints the land it has passed. Default false. */
+  atmosphere?: boolean;
+  /** The rim's tone. Default null: --sd-fg. */
+  rimTone?: GlobeTone | null;
+  /** Far-side land (its shorelines with atmosphere) and mesh arcs, faint, through the sphere. Default false. */
+  backside?: boolean;
+  /** Shoreline dots in --sd-fg over a dimmer interior on the flat globe; the atmosphere globe always lights its shorelines. Default false. */
+  coast?: boolean;
+  /** Natural Earth 1:50m country borders as fine --sd-fg lines on the front hemisphere, in the sweep tone inside a sweep's band (with atmosphere, everywhere the sweep has passed). Default false. */
+  borders?: boolean;
+  /** The 640 most populous Natural Earth places as --sd-fg lights on the front hemisphere, sized by log population; on dark themes each glows and the 76 largest metros bloom. Lights inside a sweep's band take its tone. Default false. */
+  cities?: boolean;
+  /** false draws no canvas labels, for hosts that place DOM callouts with project(). Default true. */
+  autoLabels?: boolean;
   /** Drag to rotate, wheel and pinch to zoom, click and keyboard to select. Default true. */
   interactive?: boolean;
   selected?: string | null;
@@ -624,6 +698,13 @@ export interface GlobeMount {
   reset(): void;
   zoomBy(factor: number): void;
   select(id: string | null): void;
+  /** Where a point is now, in CSS pixels, or null for an unknown id. Call it from sd:globe-view to keep a callout on its point. */
+  project(id: string): GlobeProjected | null;
+  projectLatLon(lat: number, lon: number): GlobeProjected;
+  /** The sphere's centre and radius in CSS pixels, to align rings drawn around it. */
+  geometry(): GlobeGeometry;
+  /** A wavefront from lat/lon across the whole sphere, lighting the land in a 14 degree band behind it (22 with atmosphere, which also tints the land it has passed). A new sweep finishes the one running. */
+  sweep(options?: GlobeSweepOptions): void;
   destroy(): void;
 }
 /** Mount a globe on a canvas. */

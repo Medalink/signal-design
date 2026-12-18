@@ -1,0 +1,85 @@
+/**
+ * Country borders for sd-globe: Natural Earth 1:50m land boundary lines
+ * (public domain, https://www.naturalearthdata.com), every class kept
+ * (international, disputed, indefinite, lines of control).
+ *
+ * Regenerate: node scripts/build-globe-features.mjs <boundary_lines_land.geojson> <populated_places.geojson>
+ *
+ * 383 lines, simplified with Douglas-Peucker at 0.15 degrees and
+ * quantized to 1/50 degree. Each line is its point count, then its first
+ * point and the deltas to each next one, lon before lat, every number a zigzag
+ * LEB128 varint, as one base64 string.
+ */
+export const BORDER_QUANT = 50;
+export const BORDER_LINES = 383;
+export const BORDERS = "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";
+
+const RAD = Math.PI / 180;
+const MAX_STEP = 1.5;
+
+/**
+ * The lines as [lon, lat] degree pairs, one Float64Array per line. Throws
+ * when a number is cut short or a point falls off the globe.
+ */
+export function decodeBorderLines(data = BORDERS) {
+  const raw = atob(data);
+  let i = 0;
+  const next = () => {
+    let n = 0, scale = 1, byte;
+    do {
+      if (i >= raw.length) throw new Error("borders: truncated number");
+      if (scale > 2 ** 28) throw new Error("borders: number too long");
+      byte = raw.charCodeAt(i++);
+      n += (byte & 0x7f) * scale;
+      scale *= 128;
+    } while (byte & 0x80);
+    return n % 2 ? -(n + 1) / 2 : n / 2;
+  };
+  const lines = [];
+  while (i < raw.length) {
+    const count = next();
+    if (count < 2) throw new Error(`borders: line ${lines.length} has ${count} points`);
+    if (count * 2 > raw.length - i) throw new Error(`borders: line ${lines.length} claims ${count} points in ${raw.length - i} bytes`);
+    const line = new Float64Array(count * 2);
+    let x = 0, y = 0;
+    for (let k = 0; k < count; k++) {
+      x += next();
+      y += next();
+      const lon = x / BORDER_QUANT, lat = y / BORDER_QUANT;
+      if (Math.abs(lon) > 180 || Math.abs(lat) > 90) throw new Error(`borders: point ${lon},${lat} is off the globe`);
+      line[k * 2] = lon;
+      line[k * 2 + 1] = lat;
+    }
+    lines.push(line);
+  }
+  if (lines.length !== BORDER_LINES) throw new Error(`borders: ${lines.length} of ${BORDER_LINES} lines decoded`);
+  return lines;
+}
+
+/**
+ * The lines on the unit sphere, x, y, z per point, split so no step spans
+ * more than MAX_STEP degrees of arc. Splits run evenly in lat and lon, so a
+ * long straight border follows its parallel instead of cutting under the
+ * surface. Line k is points
+ * [starts[k], starts[k + 1]).
+ */
+export function decodeBorders(data = BORDERS) {
+  const vecs = [];
+  const starts = [0];
+  const push = (lon, lat) => {
+    const la = lat * RAD, lo = lon * RAD, c = Math.cos(la);
+    vecs.push(c * Math.cos(lo), Math.sin(la), c * Math.sin(lo));
+  };
+  for (const line of decodeBorderLines(data)) {
+    push(line[0], line[1]);
+    for (let k = 2; k < line.length; k += 2) {
+      const lon0 = line[k - 2], lat0 = line[k - 1], lon1 = line[k], lat1 = line[k + 1];
+      const widest = lat0 * lat1 <= 0 ? 1 : Math.max(Math.cos(lat0 * RAD), Math.cos(lat1 * RAD));
+      const arc = Math.hypot(lat1 - lat0, (lon1 - lon0) * widest);
+      const steps = Math.max(1, Math.ceil(arc / MAX_STEP));
+      for (let s = 1; s <= steps; s++) push(lon0 + ((lon1 - lon0) * s) / steps, lat0 + ((lat1 - lat0) * s) / steps);
+    }
+    starts.push(vecs.length / 3);
+  }
+  return { vecs: new Float32Array(vecs), starts: new Uint32Array(starts) };
+}

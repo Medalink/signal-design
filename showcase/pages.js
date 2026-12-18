@@ -192,6 +192,7 @@ const examples = {
       { file: "ship.html", title: "Continuous flow", summary: "A live state machine: changes ship to main, roll out in stages, and failures queue a new agent run. Swap in another machine or edit its spec." },
       { file: "knowledge.html", title: "Blood, DNA and RNA", summary: "A world of short stories about blood, DNA and RNA to drag and zoom: 3D renders, photos, numbers and questions at three depths, linked to each other. Pick one to read its story and follow its links." },
       { file: "atlas.html", title: "Network atlas", summary: "A globe of a sample fibre network. Pick two cities to trace the route and its latency, then cut a link to see traffic reroute." },
+      { file: "security.html", title: "Security operations", summary: "A horsem4n threat control room built around an enhanced globe: 24-hour activity dial, dot-matrix shield, live threat isolation with a geodesic sweep, regional origins, response sequence, and notable events." },
       { file: "particles.html", title: "Particle playground", summary: "Scatter a line, arc, word or silhouette with the pointer. Adjust the motion, try a loading state and copy the settings." },
       { file: "charts.html", title: "Charts", summary: "A monitoring screen with CPU and memory plots against a limit line. Below them, a per-container table and database facts." },
       { file: "stream.html", title: "Stream", summary: "A Twitch overlay package: starting soon, in game, BRB, and ending scenes with live alerts, ready for OBS." },
