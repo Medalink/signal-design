@@ -59,8 +59,9 @@ function measure(now) {
     const shown = paint(current);
     const low = longestFrame ? Math.min(current, Math.round(1000 / longestFrame)) : current;
     longestFrame = 0;
-    for (const fn of listeners) fn(current, low);
     rafId = null;
+    for (const fn of listeners) fn(current, low);
+    if (rafId !== null || restId !== null) return;
     if (!shown && !listeners.size) return;
     if (inspecting.size) {
       rafId = requestAnimationFrame(measure);
@@ -76,8 +77,12 @@ function measure(now) {
   rafId = requestAnimationFrame(measure);
 }
 
+function wanted() {
+  return listeners.size > 0 || inspecting.size > 0 || document.querySelector("[data-sd-fps]") !== null;
+}
+
 function start() {
-  if (rafId !== null || restId !== null || document.hidden) return;
+  if (rafId !== null || restId !== null || document.hidden || !wanted()) return;
   lastTime = performance.now();
   previousFrame = longestFrame = 0;
   frameCount = 0;
@@ -106,6 +111,7 @@ export function subscribeFrames(fn) {
   return () => {
     inspecting.delete(fn);
     listeners.delete(fn);
+    if (!wanted()) stop();
   };
 }
 
@@ -126,6 +132,6 @@ export function initFps(root = document) {
   watching = true;
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stop();
-    else if (document.querySelector("[data-sd-fps]") || listeners.size) start();
+    else start();
   });
 }
