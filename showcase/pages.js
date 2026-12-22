@@ -182,6 +182,7 @@ const examples = {
   id: "examples", title: "Examples", label: "Examples", icon: "pages",
   groups: [
     group("HTML apps", [
+      { file: "defense.html", title: "Defense feed", summary: "A fixed network map with live event logs, telemetry, checks and source health. Connect a feed or watch a sample home network." },
       { file: "shell.html", title: "App shell", summary: "A container manager in the full app frame. Rows expand to details and actions, Remove asks for confirmation, and the status bar updates live." },
       { file: "replay.html", title: "Replay", summary: "Explore Spark activity and request history by date. Open a sample recording to follow a token through a model in 3D and inspect its experts." },
       { file: "chat.html", title: "Chat", summary: "A group channel with a rail, a resizable sidebar, and members by role. The feed holds a poll and replies. Join the greenhouse voice channel to open the call dock, and the Scene menu in the status bar switches between 27 call states." },

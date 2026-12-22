@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" data-theme="ink" data-page="defense">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Defense feed</title>
+  <script>
+    if (window === window.top) document.documentElement.classList.add("has-vp-bar");
+    try { const t = localStorage.getItem("sd-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <link rel="stylesheet" href="./app.css">
+  <style>
+    .has-vp-bar body:not(:has(.vp-bar)) { padding-top: var(--vp-bar-h); }
+    .def-app {
+      height: calc(100dvh - var(--vp-bar-h, 0px));
+      display: grid;
+      grid-template-rows: auto auto minmax(0,1fr) auto;
+      background: var(--sd-tone-0);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .def-header, .def-strip, .def-steps, .def-info, .def-filter, .def-title, .def-source, .def-saved {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .def-app :is(h1, h2, p, ol) { margin: 0; }
+    .def-header { padding: 10px 18px; }
+    .def-header h1 { font-size: 23px; font-weight: 600; letter-spacing: var(--tracking-tight); }
+    .def-header svg, .def-colored { color: var(--tone); }
+    .def-header time { margin-inline-start: auto; font-size: 18px; }
+    .def-strip { justify-content: space-between; background: var(--sd-tone-1); padding-inline: 16px; }
+    .def-steps { gap: 4px; }
+    .def-steps li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      color: var(--sd-fg-muted);
+      font-weight: 500;
+    }
+    .def-steps li::before { content: ""; width: 7px; height: 7px; background: var(--sd-fg-faint); }
+    .def-steps li[aria-current] {
+      color: var(--tone);
+      background: color-mix(in srgb, var(--tone) 10%, var(--sd-tone-1));
+      border-bottom: 2px solid var(--tone);
+      padding-bottom: 8px;
+    }
+    .def-steps li[aria-current]::before { background: var(--tone); }
+    .def-muted, .def-info, .def-count, .def-log time, .def-source time { color: var(--sd-fg-muted); }
+    .def-board {
+      display: grid;
+      grid-template-columns: minmax(260px, 24fr) minmax(0, 47fr) minmax(314px, 29fr);
+      gap: 6px;
+      padding: 6px;
+      min-height: 0;
+    }
+    .def-wing {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      overflow-y: auto;
+    }
+    .def-wing:first-of-type { grid-area: 1 / 1; }
+    .def-panel { background: var(--sd-tone-2); min-width: 0; padding: 10px 14px 12px; }
+    .def-title { gap: 9px; margin-bottom: 8px; }
+    .def-title h2 { font-weight: 600; font-size: 16px; letter-spacing: var(--tracking-tight); }
+    .def-index { color: var(--sd-fg-subtle); font-size: 13px; }
+    .def-count { margin-inline-start: auto; font-size: 13px; white-space: nowrap; }
+    .def-cut, .def-log span, .def-title h2, .def-source span { min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+    .def-source { gap: 8px; min-height: 24px; }
+    .def-source .sd-dot { flex-shrink: 0; }
+    .def-source .def-name { flex: 1; }
+    .def-source time { width: 44px; text-align: end; font-size: 13px; }
+    .def-source .def-colored { width: 72px; text-align: end; }
+    .def-stream { padding-inline: 16px 80px; color: var(--sd-fg-muted); }
+    .def-source-error { padding-inline-start: 16px; font-size: 13px; overflow-wrap: anywhere; }
+    .def-kv { gap: 8px 12px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+    .def-kv dd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .def-app .sd-bars { flex: 1; min-width: 0; justify-content: flex-end; gap: 2px; height: 22px; padding: 0; border: 0; overflow: hidden; }
+    .def-app .sd-bars > span { flex: none; width: 3px; }
+    .def-map { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; min-width: 0; min-height: 0; background: var(--sd-tone-1); }
+    .def-info { padding: 14px 16px; justify-content: space-between; }
+    .def-info b { font-weight: 500; color: var(--sd-fg); }
+    .def-info .sd-bars { max-width: 100px; }
+    .def-info .def-stats { margin-inline-start: auto; text-align: end; }
+    .def-canvas { width: 100%; height: 100%; min-height: 0; touch-action: pan-y; cursor: pointer; }
+    .def-canvas:focus-visible { outline: 2px solid var(--sd-fg); outline-offset: -3px; }
+    .def-callout { margin: 12px 16px 16px; padding: 10px 14px; background: var(--sd-tone-3); border-inline-start: 3px solid var(--tone); }
+    .def-callout p { font-size: 16px; font-weight: 500; overflow-wrap: anywhere; max-height: 4.5em; overflow: auto; }
+    .def-filter { flex-wrap: wrap; padding: 12px 16px; background: var(--sd-tone-2); }
+    .def-filter input { flex: 1; min-width: 80px; }
+    .def-filter .sd-field-label { margin: 0; }
+    .def-selected { max-width: calc(100% - 32px); margin-inline: 16px; }
+    .def-log { display: grid; grid-template-columns: 56px minmax(0, .84fr) minmax(0, 1.35fr) minmax(0, .68fr); gap: 7px; align-items: center; min-height: 24px; }
+    .def-log time { font-size: 13px; }
+    .def-log span:last-child { text-align: end; }
+    .def-scroll {
+      height: min(calc(var(--rows) * 24px), max(120px, round(down, 25dvh - 104px, 24px)));
+      overflow: auto;
+      overflow-anchor: none;
+    }
+    .def-code { counter-reset: line; margin: 0; padding: 0; background: transparent; font: 14px/1.35 var(--sd-font-mono); overflow: auto; max-height: 14rem; }
+    .def-code span::before { content: counter(line); display: inline-block; width: 2.5em; color: var(--sd-fg-subtle); }
+    .def-code span { counter-increment: line; display: block; }
+    .def-checks { --cols: 20; --gap: 4px; margin-bottom: 8px; max-height: 154px; overflow: auto; }
+    .def-checks i { background: color-mix(in srgb, var(--tone) 72%, var(--sd-tone-2)); }
+    .def-checks i[data-tone="danger"] { background: var(--tone); }
+    .def-saved { justify-content: space-between; padding-block: 4px; }
+    .def-fields { display: grid; gap: 16px; }
+    .def-fields label { display: grid; gap: 6px; }
+    .def-fields .sd-field-label { margin: 0; }
+    .def-fields input, .def-fields select { width: 100%; }
+    @media (prefers-reduced-motion: no-preference) {
+      .def-log:first-child time { animation: def-arrive var(--sd-motion-enter) var(--sd-ease-enter); }
+      @keyframes def-arrive { from { color: var(--sd-fg); } }
+    }
+    @media (forced-colors: active) {
+      .def-steps li[aria-current] { background: Highlight; color: HighlightText; }
+    }
+    @media (max-width: 63.99rem) {
+      .def-app { height: auto; grid-template-rows: auto; }
+      .def-board { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .def-map { grid-column: 1 / -1; height: min(82dvh, 760px); min-height: 560px; }
+      .def-wing:first-of-type { grid-area: auto; }
+      .def-wing { overflow: visible; }
+      .def-scroll { height: min(calc(var(--rows) * 24px), 240px); }
+      .def-strip .def-muted { display: none; }
+    }
+    @media (max-width: 43rem) {
+      .def-board { grid-template-columns: minmax(0, 1fr); }
+      .def-header { padding: 10px 12px; gap: 8px; flex-wrap: wrap; }
+      .def-header h1 { font-size: 20px; }
+      .def-header time { display: none; }
+      .def-header .sd-btn { margin-inline-start: auto; }
+      .def-strip { padding: 0; }
+      .def-steps { width: 100%; justify-content: space-around; gap: 0; }
+      .def-steps li { padding: 10px 6px; gap: 6px; }
+      .def-info, .def-filter { padding: 10px; gap: 8px; }
+      .def-info .sd-bars { max-width: 54px; }
+      .def-map { height: 560px; }
+      .def-app .sd-btn, .def-app input, .def-fields :is(input,select,button) { min-height: 44px; }
+      .def-filter label { flex-basis: 44px; }
+      .def-filter input { flex-basis: calc(100% - 60px); }
+      .def-filter .sd-btn { margin-inline-start: auto; }
+      .def-header .sd-badge { order: 3; }
+      .def-app .sd-statusbar[data-cells] { flex-wrap: wrap; height: auto; }
+      .def-app .sd-statusbar[data-cells] > .sd-statusbar-cell { flex: 1 1 auto; min-height: 36px; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <a class="sd-skip" href="#main">Skip to content</a>
+  <main class="def-app" id="main" tabindex="-1">
+    <header class="def-header">
+      <svg id="shield" width="26" height="28" viewBox="0 0 26 28" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M13 2 23 6V14Q23 21 13 26Q3 21 3 14V6Z"/><path d="M6 14h4l2-5 3 9 2-4h3"/>
+      </svg>
+      <h1>Defense feed</h1>
+      <span class="sd-badge" id="mode"></span>
+      <time class="font-data" id="clock"></time>
+      <button class="sd-btn" data-sd-open="connect">Connect a source</button>
+    </header>
+    <div class="def-strip">
+      <ol class="def-steps" aria-label="Current posture">
+        <li data-tone="success">Clear</li><li data-tone="accent">Watch</li><li data-tone="warning">Elevated</li><li data-tone="danger">Critical</li>
+      </ol>
+      <span class="def-muted" id="scope"></span>
+    </div>
+    <div class="def-board">
+      <section class="def-map" aria-label="Network topology">
+        <div class="def-info">
+          <b id="pool"></b><span class="sd-bars" id="activity" aria-hidden="true"></span>
+          <span class="def-stats" id="stats"></span>
+        </div>
+        <canvas class="def-canvas" id="graph" tabindex="0" role="img" aria-label="Network map" aria-describedby="keys"></canvas>
+        <div>
+          <span class="sd-sr-only" id="keys">Use the arrow keys to explore nodes, Enter to select, and Escape to clear.</span>
+          <span class="sd-sr-only" aria-live="polite" id="focus"></span>
+          <button class="sd-btn def-selected" id="clear" hidden><span class="def-cut" id="selection"></span> ×</button>
+          <div class="def-callout" id="callout">
+            <span class="def-colored" id="alert"></span>
+            <p id="headline"></p>
+          </div>
+        </div>
+        <div class="def-filter">
+          <label class="sd-field-label" for="filter">Filter</label>
+          <input class="sd-input" type="search" id="filter" maxlength="512">
+          <span class="def-muted" id="matches"></span>
+          <button class="sd-btn" aria-pressed="true" id="follow">Follow</button>
+        </div>
+      </section>
+      <aside class="def-wing" aria-label="Feed health" id="health" tabindex="0"></aside>
+      <aside class="def-wing" aria-label="Event logs" id="logs" tabindex="0"></aside>
+    </div>
+    <footer class="sd-statusbar sd-shell-status" data-cells>
+      <span class="sd-statusbar-cell"><span id="status"></span></span>
+      <span class="sd-statusbar-cell" id="rate"></span>
+      <span class="sd-statusbar-cell" data-grow id="live"></span>
+      <span class="sd-statusbar-cell"><span class="sd-fps" data-sd-fps><b>--</b> FPS</span></span>
+    </footer>
+  </main>
+  <dialog class="sd-dialog sd-dialog-sm" id="connect" aria-labelledby="connect-title">
+    <header class="sd-dialog-head"><span id="connect-title">Connect a source</span></header>
+    <form id="source-form">
+      <div class="sd-dialog-body def-fields">
+        <label><span class="sd-field-label">Label</span><input class="sd-input" name="label" required maxlength="80" autofocus></label>
+        <label><span class="sd-field-label">URL</span><input class="sd-input" name="url" required type="url" placeholder="https://example.org/feed"></label>
+        <label><span class="sd-field-label">Transport</span>
+          <select class="sd-select" name="transport">
+            <option value="sse">Server-sent events</option><option value="ws">WebSocket</option>
+            <option value="ndjson">NDJSON</option><option value="poll">JSON array every 5 seconds</option>
+          </select>
+        </label>
+        <div><h2 class="sd-field-label">Current sources</h2><div id="saved"></div></div>
+        <p role="alert" id="error" class="text-danger" hidden></p>
+      </div>
+      <footer class="sd-dialog-foot">
+        <button class="sd-btn" type="button" data-sd-close>Close</button>
+        <button class="sd-btn sd-btn-primary">Add source</button>
+      </footer>
+    </form>
+  </dialog>
+  <script type="module" src="./defense.js"></script>
+</body>
+</html>
