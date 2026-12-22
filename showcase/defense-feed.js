@@ -109,8 +109,10 @@ function stripAddress(value) {
   }
   const zone = s.indexOf("%");
   if (zone >= 0) {
-    if (!s.slice(0, zone).includes(":")) return "";
-    s = s.slice(0, zone);
+    const host = s.slice(0, zone);
+    const first = host.indexOf(":");
+    if (first < 0 || host.indexOf(":", first + 1) < 0) return "";
+    return host;
   }
   const firstColon = s.indexOf(":");
   if (firstColon >= 0 && firstColon === s.lastIndexOf(":")) {

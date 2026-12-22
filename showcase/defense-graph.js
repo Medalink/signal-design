@@ -479,7 +479,7 @@ export function mountGraph(canvas, { onSelect, onFocus, onView, paused = () => f
     }
 
     const flashAge = now - hubFlash.at;
-    if (flashAge < haloMs && !reduced.matches) {
+    if (haloMs > 0 && flashAge >= 0 && flashAge < haloMs && !reduced.matches) {
       const p = flashAge / haloMs;
       ctx.strokeStyle = ink[roles[posture]];
       ctx.globalAlpha = (1 - p) * 0.55;
@@ -673,7 +673,7 @@ export function mountGraph(canvas, { onSelect, onFocus, onView, paused = () => f
     for (let i = packets.length - 1; i >= 0; i--) {
       const p = packets[i];
       const totalMs = (p.hops.length - p.seg) * hopMs;
-      if (now - p.segStart >= totalMs) {
+      if (hopMs <= 0 || now - p.segStart >= totalMs) {
         packets.splice(i, 1);
       } else {
         while (p.seg < p.hops.length && now - p.segStart >= hopMs) {
@@ -686,6 +686,25 @@ export function mountGraph(canvas, { onSelect, onFocus, onView, paused = () => f
   }
 
   function advancePackets(now) {
+    if (hopMs <= 0) {
+      for (let i = packets.length - 1; i >= 0; i--) {
+        const p = packets[i];
+        for (let s = p.seg; s < p.hops.length; s++) {
+          const landed = p.hops[s][1];
+          if (landed === HUB) {
+            if (now - hubFlash.at > haloMs * 0.4 || p.level >= hubFlash.level) {
+              hubFlash.at = now;
+              hubFlash.level = p.level;
+            }
+          } else if (nodes.has(landed)) {
+            const entry = ensureActivity(landed);
+            entry.times[p.level] = entry.at = now;
+          }
+        }
+        packets.splice(i, 1);
+      }
+      return;
+    }
     for (let i = packets.length - 1; i >= 0; i--) {
       const p = packets[i];
       while (p.seg < p.hops.length && now - p.segStart >= hopMs) {
@@ -742,7 +761,7 @@ export function mountGraph(canvas, { onSelect, onFocus, onView, paused = () => f
       const entry = activity.get(node.id);
       const r = entry ? readRate(entry, now) : 0;
       const haloAge = entry ? now - entry.at : Infinity;
-      const haloActive = haloAge < haloMs;
+      const haloActive = haloMs > 0 && haloAge >= 0 && haloAge < haloMs;
       const recentLevel = entry ? entry.times.findLastIndex((at) => at !== undefined && now - at < haloMs) : -1;
       const sevRank = Math.max(severities.indexOf(node.state), recentLevel);
       const item = {
@@ -823,7 +842,7 @@ export function mountGraph(canvas, { onSelect, onFocus, onView, paused = () => f
     drawHub(postColor, now, dt);
 
     if (!isPaused) advancePackets(now);
-    if (!reduced.matches && packets.length) {
+    if (!reduced.matches && hopMs > 0 && packets.length) {
       const trails = new Map();
       const heads = new Map();
       for (let i = 0; i < packets.length; i++) {
@@ -880,7 +899,7 @@ export function mountGraph(canvas, { onSelect, onFocus, onView, paused = () => f
 
       item.hitHalf = (size + 3) * 0.5;
       if (item.haloActive) {
-        const u = reduced.matches ? 0.35 : item.haloAge / haloMs;
+        const u = reduced.matches || haloMs <= 0 ? 0.35 : item.haloAge / haloMs;
         const hSize = size + 8 + u * 16;
         ctx.globalAlpha = (1 - u) * 0.72;
         ctx.strokeStyle = item.sevColor;
@@ -1125,16 +1144,25 @@ export function mountGraph(canvas, { onSelect, onFocus, onView, paused = () => f
         if (id && collapsed[collapsed.length - 1] !== id) collapsed.push(id);
       }
       if (!collapsed.length) return;
-      const hops = [];
+      let best = [];
+      let run = [];
       for (let i = 0; i < collapsed.length - 1; i++) {
         const from = collapsed[i];
         const to = collapsed[i + 1];
-        if (nodes.has(from) && nodes.has(to)) hops.push([from, to]);
+        if (nodes.has(from) && nodes.has(to)) {
+          run.push([from, to]);
+          if (run.length >= best.length) best = run;
+        } else {
+          run = [];
+        }
       }
       const last = collapsed[collapsed.length - 1];
-      if (last && nodes.has(last)) hops.push([last, HUB]);
+      if (last && nodes.has(last)) {
+        run.push([last, HUB]);
+        if (run.length >= best.length) best = run;
+      }
+      const hops = best;
       if (!hops.length) return;
-      const travelMs = hops.length * hopMs;
       if (age <= RATE_WINDOW_MS) {
         const touched = new Set();
         for (const [from, to] of hops) {
@@ -1152,6 +1180,15 @@ export function mountGraph(canvas, { onSelect, onFocus, onView, paused = () => f
           entry.count++;
         }
       }
+      if (hopMs <= 0) {
+        if (age <= RATE_WINDOW_MS) {
+          hubFlash.at = arrivedAt;
+          hubFlash.level = level;
+        }
+        schedule();
+        return;
+      }
+      const travelMs = hops.length * hopMs;
       if (age > travelMs) return;
       if (reduced.matches) {
         hubFlash.at = arrivedAt;
