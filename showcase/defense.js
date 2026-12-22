@@ -224,15 +224,17 @@ function logRow(record) {
   return row;
 }
 function fillRow(row, record) {
-  const subject = record.subject || "—";
+  const subject = record.subject || (record.from && record.to ? record.from + " → " + record.to : "—");
   const result = record.status || record.severity;
   const [time, name, title, verdict] = row.children;
   write(time, times.format(record.at));
   write(name, subject);
   write(title, record.title);
   write(verdict, result);
-  verdict.dataset.tone = tones[record.severity];
-  row.dataset.sdTip = [subject, record.title, result].join(" · ");
+  const tone = tones[record.severity];
+  if (verdict.dataset.tone !== tone) verdict.dataset.tone = tone;
+  const tip = [subject, record.title, result].join(" · ");
+  if (row.dataset.sdTip !== tip) row.dataset.sdTip = tip;
 }
 
 function logs(dirtyStreams) {
@@ -263,14 +265,15 @@ function logs(dirtyStreams) {
     if (reset) body.replaceChildren();
     if (!matches.length) body.replaceChildren(element("div", "def-muted", "No matching events"));
     const head = reset ? -1 : matches.indexOf(view.first);
+    const limit = Math.min(40, matches.length);
     if (head > 4) {
-      for (const [i, row] of [...body.children].slice(0, matches.length).entries()) fillRow(row, matches[i]);
+      const countToFill = Math.min(limit, body.childElementCount);
+      for (let i = 0; i < countToFill; i++) fillRow(body.children[i], matches[i]);
     } else if (head > 0) {
       body.prepend(...matches.slice(0, head).map(logRow));
     } else if (matches.length && head !== 0) {
       body.replaceChildren(...matches.slice(0, 4).map(logRow));
     }
-    const limit = Math.min(40, matches.length);
     while (body.childElementCount > limit && limit) body.lastChild.remove();
     Object.assign(view, { first: matches[0], count: matches.length, query, id: selected?.id, rows: matches.slice(0, limit) });
     if (body.childElementCount < limit) schedule();
@@ -285,14 +288,48 @@ function select(node) {
   logs();
 }
 const graph = mountGraph($("graph"), {
-  onFocus: (name) => write($("focus"), name), onSelect: select, paused: () => !!frozen,
+  onFocus: (name) => write($("focus"), name),
+  onSelect: select,
+  onView: ({ az, el }) => write($("turn"), "Az " + az + "° · El " + el + "°"),
+  paused: () => !!frozen,
 });
+const checkSeverity = { fail: "high", warn: "medium", pass: "info", pending: "info", unknown: "info" };
 
-function scene() {
+function pulsePath(record, stream) {
+  if (record.type === "event") {
+    if (record.from && record.to) return [record.from, record.to, stream];
+    if (record.subject) return [record.subject, stream];
+    if (record.source) return [record.source, stream];
+  }
+  return [stream];
+}
+
+function pulseSeverity(record) {
+  if (record.type === "check") return checkSeverity[record.state] ?? "info";
+  if (record.type === "doc") return "info";
+  return record.severity ?? "info";
+}
+
+function computeStreamRates(now) {
+  const rates = new Map();
+  for (const source of store.sources.values()) {
+    for (const [key, entry] of source.streams) {
+      rates.set(key, (rates.get(key) ?? 0) + rate(entry, now));
+    }
+  }
+  return rates;
+}
+
+function scene(now = clock()) {
   const nodes = frozen?.nodes ?? [...store.nodes.values()];
   const links = frozen?.links ?? [...store.links.values()];
-  graph.setScene({ nodes, links, selected: selected?.id });
+  const streams = frozen?.streams ?? [...store.streams.keys()];
+  const streamRates = frozen?.streamRates ?? computeStreamRates(now);
+  graph.setScene({ nodes, links, streams, streamRates, selected: selected?.id });
   write($("stats"), count(nodes.length, "node") + " · " + count(links.length, "link"));
+  if (!frozen) {
+    write($("traffic"), "In " + rate(store.traffic.inbound, now).toFixed(1) + "/s · Out " + rate(store.traffic.outbound, now).toFixed(1) + "/s");
+  }
   $("graph").setAttribute("aria-label", "Network map with " + count(nodes.length, "node") + " and " + count(store.sources.size, "source"));
 }
 
@@ -301,19 +338,23 @@ function render() {
   const now = clock();
   const dirty = new Set();
   const dirtyStreams = new Set();
+  const pendingPulses = [];
+  const prevRev = store.topologyRev;
   if (pendingStatuses.size) {
-    for (const statusRecord of pendingStatuses.values()) {
-      store.apply(statusRecord, now);
+    for (const { record: statusRecord, arrivedAt } of pendingStatuses.values()) {
+      store.apply(statusRecord, arrivedAt);
       dirty.add("status");
     }
     pendingStatuses.clear();
   }
-  for (const record of queue) {
-    const stream = store.apply(record, now);
+  for (const { record, arrivedAt, wallAt } of queue) {
+    const stream = store.apply(record, arrivedAt);
     dirty.add(record.type);
     if (stream) {
-      dirtyStreams.add(stream);
-      graph.pulse(record.subject || record.source, stream, record.severity);
+      if (record.type === "event") dirtyStreams.add(stream);
+      pendingPulses.push([pulsePath(record, stream), pulseSeverity(record), wallAt]);
+    } else if (record.type === "check" && record.source) {
+      pendingPulses.push([[record.source], pulseSeverity(record), wallAt]);
     }
   }
   queue.length = 0;
@@ -324,7 +365,10 @@ function render() {
     if (offset + 4 < rows.length) schedule();
   }
   if (frozen) return;
+  const topologyChanged = store.topologyRev !== prevRev;
   const refresh = !lastUpdate || now - lastUpdate >= 1000;
+  if (topologyChanged || refresh || dirty.has("status")) scene(now);
+  for (const [path, severity, wallAt] of pendingPulses) graph.pulse(path, severity, wallAt);
   if (refresh || dirty.has("status")) {
     lastUpdate = now;
     const { level, alert } = store.posture(now);
@@ -349,7 +393,6 @@ function render() {
     write($("pool"), count(store.streams.size, "stream"));
     write($("scope"), count(store.checks.size, "check") + " · " + count(store.metrics.size, "metric"));
     renderHealth(now);
-    scene();
   }
   if (dirty.has("metric") || refresh) renderMetrics();
   if (dirty.has("check") || !panels.has("checks")) renderChecks();
@@ -364,13 +407,14 @@ function schedule() {
   if (!frame) frame = requestAnimationFrame(render);
 }
 function enqueue(record) {
+  const arrivedAt = clock();
   if (record.type === "status") {
-    pendingStatuses.set(record.id, record);
+    pendingStatuses.set(record.id, { record, arrivedAt });
     schedule();
     return;
   }
   if (queue.length >= 4096) queue.shift();
-  queue.push(record);
+  queue.push({ record, arrivedAt, wallAt: performance.now() });
   schedule();
 }
 
@@ -395,6 +439,7 @@ function start() {
   pendingStatuses.clear();
   $("activity").replaceChildren();
   store = createStore();
+  graph.reset();
   lastUpdate = frozen = null;
   $("follow").setAttribute("aria-pressed", "true");
   $("health").replaceChildren();
@@ -406,6 +451,7 @@ function start() {
   for (const source of sources.length ? sources : [sample]) {
     const options = {
       onRecord: enqueue, signal: connection.signal,
+      onClock: (fn) => { clock = fn; },
       onStatus: (status, error) => enqueue({ type: "status", id: source.id, label: source.label, status, error }),
     };
     if (source === sample) clock = playSample(options);
@@ -452,6 +498,8 @@ $("clear").addEventListener("click", () => {
 $("follow").addEventListener("click", () => {
   frozen = frozen ? null : {
     nodes: [...store.nodes.values()], links: [...store.links.values()],
+    streams: [...store.streams.keys()],
+    streamRates: computeStreamRates(clock()),
     logs: new Map([...store.streams.values()].map((s) => [s, s.events.slice()])),
   };
   if (!frozen) {

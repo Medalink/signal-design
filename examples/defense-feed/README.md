@@ -83,7 +83,7 @@ The board normalizes incoming lines itself. These six JSON shapes map directly t
 - `state` (check): `pass | fail | warn | pending | unknown`
 - `kind` (node): `host | network | sensor | service | external`
 
-Any other JSON object or plain text line is treated as an `event`. A feed that resends events, such as a polled endpoint returning its current list, should give each event a stable `id`, because events without one are shown each time they arrive.
+Any other JSON object or plain text line is treated as an `event`. A feed that resends events, such as a polled endpoint returning its current list, should give each event a stable `id`, because events without one are shown each time they arrive. `from` and `to` on an event draw its path on the map, and untyped records take them from `src_ip` and `dest_ip`. A public address counts as external (not private, loopback, link-local, carrier-grade NAT, multicast, unspecified or broadcast), which is what makes a flow count as in or out.
 
 ## Connect in the board
 

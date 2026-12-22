@@ -4,6 +4,8 @@ const aliases = {
   title: ["title", "message", "msg", "MESSAGE", "signature", "alert.signature", "rule.description", "full_log"],
   severity: ["severity", "level", "priority", "log.level", "rule.level", "alert.severity", "PRIORITY"],
   subject: ["subject", "host", "hostname", "agent.name", "_HOSTNAME", "src_ip", "dest_ip"],
+  from: ["from", "src_ip", "source.ip", "SRC"],
+  to: ["to", "dest_ip", "destination.ip", "DST"],
   at: ["at", "timestamp", "time", "@timestamp", "ts", "__REALTIME_TIMESTAMP"],
 };
 const encoder = new TextEncoder();
@@ -68,6 +70,108 @@ function parseTime(raw) {
   return Number.isFinite(ms) && Math.abs(ms) <= maxDateMs ? ms : Date.now();
 }
 
+function parseIpv4(raw) {
+  const parts = raw.split(".");
+  if (parts.length !== 4) return null;
+  const octets = [];
+  for (const part of parts) {
+    if (!/^(?:0|[1-9]\d{0,2})$/.test(part)) return null;
+    const n = Number(part);
+    if (n > 255) return null;
+    octets.push(n);
+  }
+  return octets;
+}
+
+function isNonPublicIpv4([a, b, c, d]) {
+  return a === 0
+    || a === 10
+    || (a === 100 && b >= 64 && b <= 127)
+    || a === 127
+    || (a === 172 && b >= 16 && b <= 31)
+    || (a === 192 && b === 168)
+    || (a === 169 && b === 254)
+    || (a >= 224 && a <= 239)
+    || (a === 255 && b === 255 && c === 255 && d === 255);
+}
+
+function stripAddress(value) {
+  let s = value.trim();
+  if (s.startsWith("[")) {
+    const close = s.indexOf("]");
+    if (close < 0) return "";
+    const rest = s.slice(close + 1);
+    if (rest && (!/^:\d{1,5}$/.test(rest) || Number(rest.slice(1)) > 65535)) return "";
+    s = s.slice(1, close);
+    const zone = s.indexOf("%");
+    if (zone >= 0) s = s.slice(0, zone);
+    return s.includes(":") ? s : "";
+  }
+  const zone = s.indexOf("%");
+  if (zone >= 0) {
+    if (!s.slice(0, zone).includes(":")) return "";
+    s = s.slice(0, zone);
+  }
+  const firstColon = s.indexOf(":");
+  if (firstColon >= 0 && firstColon === s.lastIndexOf(":")) {
+    const portPart = s.slice(firstColon + 1);
+    if (/^\d{1,5}$/.test(portPart) && Number(portPart) <= 65535) {
+      s = s.slice(0, firstColon);
+    }
+  }
+  return s;
+}
+
+function parseIpv6(raw) {
+  if (!raw.includes(":")) return null;
+  const halves = raw.split("::");
+  if (halves.length > 2) return null;
+  const parseSide = (side) => {
+    if (!side) return [];
+    const tokens = side.split(":");
+    const out = [];
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i];
+      if (i === tokens.length - 1 && token.includes(".")) {
+        const v4 = parseIpv4(token);
+        if (!v4) return null;
+        out.push((v4[0] << 8) | v4[1], (v4[2] << 8) | v4[3]);
+      } else {
+        if (!/^[0-9a-fA-F]{1,4}$/.test(token)) return null;
+        out.push(parseInt(token, 16));
+      }
+    }
+    return out;
+  };
+  const left = parseSide(halves[0]);
+  if (!left) return null;
+  if (halves.length === 1) return left.length === 8 ? left : null;
+  const right = parseSide(halves[1]);
+  if (!right || left.length + right.length > 7) return null;
+  return [...left, ...Array(8 - left.length - right.length).fill(0), ...right];
+}
+
+export function isPublicIp(value) {
+  if (typeof value !== "string" || !value || value.length > 128) return false;
+  const addr = stripAddress(value);
+  if (!addr || addr.length > 45) return false;
+  const v4 = parseIpv4(addr);
+  if (v4) return !isNonPublicIpv4(v4);
+  const v6 = parseIpv6(addr);
+  if (!v6) return false;
+  const [h0, h1, h2, h3, h4, h5, h6, h7] = v6;
+  if (h0 === 0 && h1 === 0 && h2 === 0 && h3 === 0 && h4 === 0 && h5 === 0 && h6 === 0 && (h7 === 0 || h7 === 1)) return false;
+  if ((h0 & 0xfe00) === 0xfc00) return false;
+  if ((h0 & 0xffc0) === 0xfe80) return false;
+  if ((h0 & 0xff00) === 0xff00) return false;
+  if (h0 === 0 && h1 === 0 && h2 === 0 && h3 === 0 && h4 === 0 && h5 === 0xffff) {
+    return !isNonPublicIpv4([(h6 >> 8) & 0xff, h6 & 0xff, (h7 >> 8) & 0xff, h7 & 0xff]);
+  }
+  return true;
+}
+
+const kindFor = (id) => isPublicIp(id) ? "external" : "host";
+
 function pick(data, key) {
   for (const path of aliases[key]) {
     const value = data[path] ?? path.split(".").reduce((obj, k) => obj?.[k], data);
@@ -123,7 +227,8 @@ export function normalize(raw, source) {
       const fields = plainObject(data.fields)
         ? Object.values(data.fields).slice(0, 24).map(text)
         : [];
-      return { ...base, type: "event", stream, id, from, to, fields,
+      return { ...base, type: "event", stream, id,
+        from: text(read("from")), to: text(read("to")), fields,
         at: parseTime(read("at")), title: text(read("title") ?? line),
         subject: text(read("subject")), severity: choice(read("severity"), severities), status: text(data.status) };
     }
@@ -164,15 +269,20 @@ export function createStore() {
   const links = new Map();
   const recent = new Map();
   const panels = new Map();
+  const traffic = { inbound: { bins: [], last: 0 }, outbound: { bins: [], last: 0 } };
+  let topologyRev = 0;
 
   function node(id, kind, label = id, explicit) {
     if (!id) return;
     const old = nodes.get(id);
+    const next = explicit ?? old ?? { id, kind, label, state: "info" };
     nodes.delete(id);
-    nodes.set(id, explicit ?? old ?? { id, kind, label, state: "info" });
+    nodes.set(id, next);
+    if (!old || next !== old) topologyRev++;
     if (nodes.size <= 200) return;
     const victim = [...nodes.values()].find((n) => !sources.has(n.id) && !streams.has(n.id));
     nodes.delete(victim.id);
+    topologyRev++;
     for (const [key, link] of links) {
       if (link.from === victim.id || link.to === victim.id) links.delete(key);
     }
@@ -181,7 +291,11 @@ export function createStore() {
   function link(from, to, explicit) {
     if (!from || !to || from === to) return;
     const key = JSON.stringify([from, to]);
-    put(links, key, explicit ?? links.get(key) ?? { from, to, state: "info" }, 1200);
+    const old = links.get(key);
+    const next = explicit ?? old ?? { from, to, state: "info" };
+    const evicted = !old && links.size >= 1200;
+    put(links, key, next, 1200);
+    if (!old || next !== old || evicted) topologyRev++;
   }
 
   function streamFor(name) {
@@ -190,6 +304,7 @@ export function createStore() {
     if (streams.has(key)) return streams.get(key);
     const stream = { key, name: key === otherKey ? "Other" : key, events: [], seenIds: new Set() };
     streams.set(key, stream);
+    topologyRev++;
     return stream;
   }
 
@@ -227,12 +342,19 @@ export function createStore() {
     switch (record.type) {
       case "event": {
         const { subject, severity, from, to } = record;
-        node(subject, "host");
-        link(subject, stream.key);
+        if (subject) {
+          node(subject, kindFor(subject));
+          link(subject, stream.key);
+        }
         if (from && to) {
-          node(from, "host");
-          node(to, "host");
+          node(from, kindFor(from));
+          node(to, kindFor(to));
           link(from, to);
+          link(to, stream.key);
+          const fromExternal = nodes.get(from)?.kind === "external";
+          const toExternal = nodes.get(to)?.kind === "external";
+          if (fromExternal && !toExternal) seen(traffic.inbound, now, true);
+          else if (!fromExternal && toExternal) seen(traffic.outbound, now, true);
         }
         if (!stream.events.length) panels.set(stream, "log");
         stream.events.unshift(record);
@@ -249,21 +371,21 @@ export function createStore() {
         if (history.length > 60) history.shift();
         if (!metrics.has(key) && metrics.size >= 40) metrics.delete(metrics.keys().next().value);
         metrics.set(key, { ...record, history });
-        break;
+        return stream?.key;
       }
       case "check":
         put(checks, record.id, record, 400);
-        break;
+        return stream?.key;
       case "doc":
         if (!docs.has(stream.key)) panels.set({ stream }, "doc");
         docs.set(stream.key, record);
-        break;
+        return stream?.key;
       case "node":
         node(record.id, record.kind, record.label, record);
         break;
       case "link":
-        node(record.from, "host");
-        node(record.to, "host");
+        node(record.from, kindFor(record.from));
+        node(record.to, kindFor(record.to));
         link(record.from, record.to, record);
         break;
     }
@@ -281,5 +403,5 @@ export function createStore() {
     return { level, alert };
   }
 
-  return { apply, posture, sources, streams, metrics, checks, docs, nodes, links, panels };
+  return { apply, posture, sources, streams, metrics, checks, docs, nodes, links, panels, traffic, get topologyRev() { return topologyRev; } };
 }

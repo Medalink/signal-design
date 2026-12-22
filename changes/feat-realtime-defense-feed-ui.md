@@ -1,0 +1,3 @@
+### Changed
+- Defense feed (`showcase/defense.html`): replaced the flat network map with a rotating 3D canvas scene that places sensors, internal hosts and external addresses on three sphere shells, morphs the ambient cloud with posture and the hub polyhedron with per-stream event rate, and animates every incoming record as a packet travelling along its real path into the hub.
+- Defense feed (`showcase/defense-feed.js`): normalized `from` and `to` aliases (`src_ip`, `source.ip`, `SRC`, `dest_ip`, `destination.ip`, `DST`), classified public IP addresses as `external` unless overridden by an explicit `node` record, and tracked 10 s inbound and outbound rates shown alongside node, link and azimuth/elevation readouts.

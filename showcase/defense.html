@@ -81,11 +81,12 @@
     .def-app .sd-bars { flex: 1; min-width: 0; justify-content: flex-end; gap: 2px; height: 22px; padding: 0; border: 0; overflow: hidden; }
     .def-app .sd-bars > span { flex: none; width: 3px; }
     .def-map { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; min-width: 0; min-height: 0; background: var(--sd-tone-1); }
-    .def-info { padding: 14px 16px; justify-content: space-between; }
+    .def-info { padding: 12px 16px; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
     .def-info b { font-weight: 500; color: var(--sd-fg); }
     .def-info .sd-bars { max-width: 100px; }
-    .def-info .def-stats { margin-inline-start: auto; text-align: end; }
-    .def-canvas { width: 100%; height: 100%; min-height: 0; touch-action: pan-y; cursor: pointer; }
+    .def-meta { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: flex-end; font-size: 13px; }
+    .def-canvas { width: 100%; height: 100%; min-height: 0; touch-action: pan-y; cursor: grab; }
+    .def-canvas:active { cursor: grabbing; }
     .def-canvas:focus-visible { outline: 2px solid var(--sd-fg); outline-offset: -3px; }
     .def-callout { margin: 12px 16px 16px; padding: 10px 14px; background: var(--sd-tone-3); border-inline-start: 3px solid var(--tone); }
     .def-callout p { font-size: 16px; font-weight: 500; overflow-wrap: anywhere; max-height: 4.5em; overflow: auto; }
@@ -172,11 +173,15 @@
       <section class="def-map" aria-label="Network topology">
         <div class="def-info">
           <b id="pool"></b><span class="sd-bars" id="activity" aria-hidden="true"></span>
-          <span class="def-stats" id="stats"></span>
+          <span class="def-meta font-data">
+            <span id="traffic"></span>
+            <span id="stats"></span>
+            <span id="turn"></span>
+          </span>
         </div>
         <canvas class="def-canvas" id="graph" tabindex="0" role="img" aria-label="Network map" aria-describedby="keys"></canvas>
         <div>
-          <span class="sd-sr-only" id="keys">Use the arrow keys to explore nodes, Enter to select, and Escape to clear.</span>
+          <span class="sd-sr-only" id="keys">Use the arrow keys to explore nodes, Enter to select, Escape to clear, and Shift plus arrow keys to turn the map.</span>
           <span class="sd-sr-only" aria-live="polite" id="focus"></span>
           <button class="sd-btn def-selected" id="clear" hidden><span class="def-cut" id="selection"></span> ×</button>
           <div class="def-callout" id="callout">
