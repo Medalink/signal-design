@@ -157,7 +157,7 @@
     "axe-core": "4.14.1",
     "chart.js": "4.6.3",
     "esbuild": "^0.28.2",
-    "playwright": "^1.65.2",
+    "playwright": "^1.66.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwindcss": "^4.3.5",
