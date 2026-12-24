@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Rarity-edged item slots, comparison tooltips, keyboard- and pointer-driven bags, rotating equipment staging, loot rolls, vendor trading, currency counters and crafting casts.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-items-rarity">
+    <h2 class="sd-label">Item rarities</h2>
+    <div class="flex flex-wrap gap-6" id="items-rarity-row" style="min-height: 76px"></div>
+    <p class="demo-usage">Rarity colors only the inset edge and name, never the slot fill. Legendary and mythic slots pass a diagonal light sweep across their inner surface.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-items-states">
+    <h2 class="sd-label">Slot marks and states</h2>
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-4 gap-y-5" id="items-states-grid" style="min-height: 172px"></div>
+    <p class="demo-usage">Every mark pairs a distinct corner shape with a screen-reader word: square for new, hollow box for bound, top bar for equipped and triangle for upgrade.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-items-tooltip">
+    <h2 class="sd-label">Item tooltip and comparison</h2>
+    <div class="flex flex-wrap items-center gap-2 pb-3">
+      <button type="button" class="sd-btn sd-btn-sm" id="btn-tip-mode" aria-pressed="true">Show comparison</button>
+      <button type="button" class="sd-btn sd-btn-sm" id="btn-tip-req" aria-pressed="false">Unmet requirement</button>
+    </div>
+    <div id="items-tooltip-host" style="min-height: 224px"></div>
+    <p class="demo-usage">Tooltips sit on opaque <code>sd-game-tooltip</code> layers with <code>--sd-shadow-3</code>. Comparing against the equipped item lists signed stat differences in success or danger.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-items-bag">
+    <h2 class="sd-label">Bag</h2>
+    <div class="sd-game-bag" id="bag-host" role="region" aria-label="Inventory bag">
+      <div class="sd-game-bag-bar">
+        <div class="sd-field sd-game-bag-search">
+          <label class="sd-field-label sd-sr-only" for="bag-search-input">Search items</label>
+          <input class="sd-input sd-control-sm" id="bag-search-input" type="search" placeholder="Search name, rarity or slot" autocomplete="off">
+        </div>
+        <span class="sd-game-bag-count" aria-live="polite">0 of 24 free</span>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-bag-sort">Sort</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-bag-loot">Add drop</button>
+      </div>
+      <div class="sd-game-bag-grid" role="group" aria-label="Bag slots" id="bag-grid" style="min-height: 210px">
+        <template data-bag-slot>
+          <button type="button" class="sd-game-item"></button>
+        </template>
+      </div>
+      <div class="sd-game-bag-actions">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-bag-equip">Equip</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-bag-split">Split stack</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-bag-sell">Sell</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-tone="danger" id="btn-bag-destroy">Destroy</button>
+      </div>
+      <p class="sd-game-bag-status" id="bag-status" aria-live="polite">Focus any slot. Press Space to lift, arrows to move, Space to place, or drag between slots.</p>
+    </div>
+    <p class="demo-usage">Fed live from the raid simulator's loot events. Sorting glides items on the compositor via <code>captureBagPositions</code> and <code>animateBagSort</code>. Split and destroy open Signal dialogs.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-items-equip">
+    <h2 class="sd-label">Equipment</h2>
+    <div class="sd-game-equip" id="equip-host">
+      <div class="sd-game-equip-col" data-side="left" id="equip-col-left"></div>
+      <div class="sd-game-equip-stage">
+        <canvas class="sd-game-equip-canvas" id="equip-figure" aria-label="Equipped character figure"></canvas>
+        <div class="sd-game-equip-ilvl">
+          <span>Item level</span>
+          <strong data-equip-ilvl>0.0</strong>
+        </div>
+      </div>
+      <div class="sd-game-equip-col" data-side="right" id="equip-col-right"></div>
+      <div class="sd-game-equip-stats" aria-label="Total equipment stats">
+        <div class="sd-game-equip-stat"><span>Power</span><span class="sd-game-equip-stat-val" data-equip-stat="Power">0</span></div>
+        <div class="sd-game-equip-stat"><span>Crit</span><span class="sd-game-equip-stat-val" data-equip-stat="Crit">0</span></div>
+        <div class="sd-game-equip-stat"><span>Haste</span><span class="sd-game-equip-stat-val" data-equip-stat="Haste">0</span></div>
+        <div class="sd-game-equip-stat"><span>Grit</span><span class="sd-game-equip-stat-val" data-equip-stat="Grit">0</span></div>
+        <div class="sd-game-equip-stat"><span>Resolve</span><span class="sd-game-equip-stat-val" data-equip-stat="Resolve">0</span></div>
+      </div>
+    </div>
+    <p class="demo-usage">Click or press Enter on any worn slot to return it to the bag. Equipping from the bag moves the item into place, updates the figure rim color and ticks the changed stats.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-items-connect">
+    <h2 class="sd-label">Equip preview and travel</h2>
+    <div class="grid gap-6 md:grid-cols-2 items-start">
+      <div class="sd-game-equip" id="connect-equip-host" style="grid-template-columns: 1fr; width: 100%; max-width: 24rem">
+        <div class="flex flex-wrap gap-3" id="connect-equip-slots"></div>
+        <p class="sd-game-equip-preview" data-equip-preview-label aria-live="polite" style="text-align: start"></p>
+        <div class="sd-game-equip-stats" style="grid-template-columns: repeat(4, minmax(0, 1fr))">
+          <div class="sd-game-equip-stat"><span>Power</span><span class="sd-game-equip-stat-val" data-equip-stat="Power">0</span></div>
+          <div class="sd-game-equip-stat"><span>Crit</span><span class="sd-game-equip-stat-val" data-equip-stat="Crit">0</span></div>
+          <div class="sd-game-equip-stat"><span>Haste</span><span class="sd-game-equip-stat-val" data-equip-stat="Haste">0</span></div>
+          <div class="sd-game-equip-stat"><span>Resolve</span><span class="sd-game-equip-stat-val" data-equip-stat="Resolve">0</span></div>
+        </div>
+      </div>
+      <div class="grid gap-3">
+        <div class="sd-game-bag-grid" id="connect-bag-grid" role="group" aria-label="Sample bag items" style="--_bag-cols: 4">
+          <template data-bag-slot>
+            <button type="button" class="sd-game-item"></button>
+          </template>
+        </div>
+        <span class="sd-game-bag-count" id="connect-bag-count">0 of 4 free</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-connect-preview-wep">Preview weapon</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-connect-preview-trk">Preview trinket</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-connect-equip">Equip</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-connect-unequip">Unequip weapon</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-connect-clear">Clear</button>
+        </div>
+      </div>
+    </div>
+    <p class="demo-usage">Hover or focus an equippable slot to draw <code>showItemLink</code> and preview stat differences with <code>renderEquipPreview</code>. Click or press Enter to fly items with <code>flyItem</code> and count changed stats in accent. Use <code>renderEquipPreview(host, item, { equipped, deltas })</code> and <code>flyItem(fromEl, toEl, item)</code>.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-items-loot">
+    <h2 class="sd-label">Loot window and roll</h2>
+    <div class="flex flex-wrap items-start gap-6">
+      <div class="sd-game-loot" id="loot-host" role="region" aria-label="Boss loot window">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-semibold text-fg">Kethar, Iron Cantor</span>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-loot-refill">New corpse</button>
+        </div>
+        <ul class="sd-game-loot-list"></ul>
+        <template data-loot-row>
+          <li class="sd-game-loot-row">
+            <button type="button" class="sd-game-item" data-size="compact"></button>
+            <div class="sd-game-loot-info">
+              <span class="sd-game-loot-name"></span>
+              <span class="sd-game-loot-meta"></span>
+            </div>
+            <button type="button" class="sd-btn sd-btn-sm" data-loot-take>Take</button>
+          </li>
+        </template>
+        <div class="sd-game-loot-foot">
+          <span class="text-2xs font-data text-fg-muted" data-loot-count>0 items remaining</span>
+          <button type="button" class="sd-btn sd-btn-primary sd-btn-sm" data-loot-all>Take all</button>
+        </div>
+      </div>
+
+      <div class="sd-game-loot-roll" id="roll-host" role="region" aria-label="Loot roll">
+        <div class="sd-game-loot-roll-head">
+          <button type="button" class="sd-game-item" data-size="compact"></button>
+          <div class="sd-game-loot-info">
+            <span class="sd-game-loot-name"></span>
+            <span class="sd-game-loot-meta"></span>
+          </div>
+          <span class="text-2xs font-data text-fg-muted" data-roll-time>15.0 s</span>
+        </div>
+        <div class="sd-game-loot-roll-timer" role="progressbar" aria-label="Roll time remaining"></div>
+        <div class="sd-game-loot-roll-actions">
+          <button type="button" class="sd-btn sd-btn-sm" data-roll-choice="need" aria-pressed="false">Need</button>
+          <button type="button" class="sd-btn sd-btn-sm" data-roll-choice="greed" aria-pressed="false">Greed</button>
+          <button type="button" class="sd-btn sd-btn-sm" data-roll-choice="pass" aria-pressed="false">Pass</button>
+          <button type="button" class="sd-btn sd-btn-sm ms-auto" id="btn-roll-restart">Next roll</button>
+        </div>
+        <ul class="sd-game-loot-roll-results"></ul>
+        <template data-roll-row>
+          <li class="sd-game-loot-roll-row">
+            <span data-roll-unit></span>
+            <span class="sd-badge" data-roll-tag></span>
+            <span class="sd-game-loot-roll-num"></span>
+          </li>
+        </template>
+      </div>
+    </div>
+    <p class="demo-usage">Taken items pop straight into the bag. Choose Need, Greed or Pass before the timer drains to trigger the party roll count-up and winner highlight.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-items-vendor">
+    <h2 class="sd-label">Vendor</h2>
+    <div class="sd-game-vendor" id="vendor-host" role="region" aria-label="Foundry quartermaster">
+      <div class="sd-game-vendor-head">
+        <div class="sd-tabs" role="tablist" aria-label="Vendor views">
+          <button type="button" role="tab" data-vendor-tab="goods" aria-selected="true" aria-controls="vendor-goods-panel">Goods</button>
+          <button type="button" role="tab" data-vendor-tab="buyback" aria-selected="false" aria-controls="vendor-buyback-panel">Buy-back</button>
+        </div>
+        <span data-vendor-purse></span>
+      </div>
+      <div id="vendor-goods-panel" role="tabpanel" data-vendor-panel="goods">
+        <ul class="sd-game-vendor-list"></ul>
+        <template data-vendor-row>
+          <li class="sd-game-vendor-row">
+            <button type="button" class="sd-game-item" data-size="compact"></button>
+            <div class="sd-game-loot-info">
+              <span class="sd-game-loot-name"></span>
+              <span class="sd-game-loot-meta"></span>
+            </div>
+            <div class="sd-game-vendor-price-wrap">
+              <span data-vendor-price></span>
+              <span class="sd-game-vendor-reason" hidden></span>
+            </div>
+            <button type="button" class="sd-btn sd-btn-sm" data-vendor-action>Buy</button>
+          </li>
+        </template>
+      </div>
+      <div id="vendor-buyback-panel" role="tabpanel" data-vendor-panel="buyback" hidden>
+        <ul class="sd-game-vendor-list"></ul>
+        <template data-vendor-row>
+          <li class="sd-game-vendor-row">
+            <button type="button" class="sd-game-item" data-size="compact"></button>
+            <div class="sd-game-loot-info">
+              <span class="sd-game-loot-name"></span>
+              <span class="sd-game-loot-meta"></span>
+            </div>
+            <div class="sd-game-vendor-price-wrap">
+              <span data-vendor-price></span>
+              <span class="sd-game-vendor-reason" hidden></span>
+            </div>
+            <button type="button" class="sd-btn sd-btn-sm" data-vendor-action>Buy back</button>
+          </li>
+        </template>
+      </div>
+    </div>
+    <p class="demo-usage">Selling from the bag populates Buy-back and credits your purse. Unaffordable goods mark the price in danger with the missing amount.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-items-currency">
+    <h2 class="sd-label">Currency</h2>
+    <div class="flex flex-wrap items-center gap-6">
+      <span class="sd-game-currency" id="currency-demo"></span>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-coin-gain">+12g 45s</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-coin-spend">−6g 80s</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-coin-sync">Sync purse</button>
+      </div>
+    </div>
+    <p class="demo-usage">Tabular numerals paired with square denomination marks (gold, silver, copper). Numbers count smoothly on change with a brief success or danger tone.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-items-craft">
+    <h2 class="sd-label">Crafting</h2>
+    <div class="sd-game-craft" id="craft-host" role="region" aria-label="Foundry forge">
+      <div class="sd-game-craft-recipes" role="group" aria-label="Recipes"></div>
+      <template data-craft-recipe>
+        <button type="button" class="sd-game-craft-recipe" aria-pressed="false">
+          <span class="sd-dot" aria-hidden="true"></span>
+          <span data-recipe-name></span>
+        </button>
+      </template>
+      <div class="sd-game-craft-detail">
+        <div class="sd-game-craft-head">
+          <button type="button" class="sd-game-item" data-craft-output></button>
+          <div class="sd-game-loot-info">
+            <span class="sd-game-loot-name" data-craft-name></span>
+            <span class="sd-game-loot-meta" data-craft-meta></span>
+          </div>
+        </div>
+        <ul class="sd-game-craft-mats"></ul>
+        <template data-craft-mat>
+          <li class="sd-game-craft-mat">
+            <span class="flex items-center gap-2"><span class="sd-dot" aria-hidden="true"></span><span data-mat-name></span></span>
+            <span class="sd-game-craft-mat-count"></span>
+          </li>
+        </template>
+        <div class="sd-game-bar" data-size="cast" data-craft-cast role="progressbar" aria-label="Crafting progress" hidden>
+          <span class="sd-game-bar-label">Crafting</span>
+          <span class="sd-game-bar-value">0.0 s</span>
+        </div>
+        <div class="sd-game-craft-foot">
+          <button type="button" class="sd-btn sd-btn-sm" data-craft-action>Craft</button>
+          <button type="button" class="sd-btn sd-btn-sm" data-craft-cancel hidden>Cancel</button>
+          <button type="button" class="sd-btn sd-btn-sm ms-auto" id="btn-craft-restock">Restock reagents</button>
+          <span class="text-2xs text-danger" data-craft-reason hidden></span>
+        </div>
+      </div>
+    </div>
+    <p class="demo-usage">Crafting runs as a Signal game cast bar. When it finishes, reagents are spent, the output slot flashes and pops, and the crafted item enters the bag.</p>
+  </div>
+
+  <dialog class="sd-dialog sd-dialog-sm" id="dlg-split" aria-labelledby="dlg-split-title">
+    <header class="sd-dialog-head">
+      <h3 class="sd-dialog-title" id="dlg-split-title">Split stack</h3>
+      <button type="button" class="sd-icon-btn" data-sd-close aria-label="Close">×</button>
+    </header>
+    <form class="sd-dialog-body sd-form" id="form-split">
+      <p class="m-0 text-2xs text-fg-muted" id="split-item-summary"></p>
+      <div class="sd-field">
+        <label class="sd-field-label" for="split-amount">Amount to move</label>
+        <input class="sd-input" id="split-amount" type="number" min="1" value="1" required>
+      </div>
+      <div class="sd-dialog-foot p-0">
+        <button type="button" class="sd-btn sd-btn-sm" data-sd-close>Cancel</button>
+        <button type="submit" class="sd-btn sd-btn-sm">Split</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sd-dialog sd-dialog-sm" id="dlg-destroy" aria-labelledby="dlg-destroy-title">
+    <header class="sd-dialog-head">
+      <h3 class="sd-dialog-title" id="dlg-destroy-title">Destroy item</h3>
+      <button type="button" class="sd-icon-btn" data-sd-close aria-label="Close">×</button>
+    </header>
+    <form class="sd-dialog-body sd-form" id="form-destroy">
+      <p class="m-0 text-2xs text-fg-muted">This removes <span class="sd-confirm-phrase" id="destroy-item-name"></span> permanently.</p>
+      <div class="sd-field">
+        <label class="sd-field-label" for="destroy-confirm-input">Type <span class="sd-confirm-phrase" id="destroy-phrase"></span> to confirm</label>
+        <input class="sd-input" id="destroy-confirm-input" type="text" autocomplete="off" required>
+      </div>
+      <div class="sd-dialog-foot p-0">
+        <button type="button" class="sd-btn sd-btn-sm" data-sd-close>Cancel</button>
+        <button type="submit" class="sd-btn sd-btn-sm" data-tone="danger" id="btn-destroy-submit" disabled>Destroy</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

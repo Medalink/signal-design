@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Procedural topographic minimaps, bearing compass, fog-veiled world map, world-anchored objective markers, live quest tracker and zone announcements.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-map-arena">
+    <h2 class="sd-label">Minimap: live encounter</h2>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+      <div class="relative flex-1 w-full min-w-0 bg-tone-0 overflow-hidden" style="aspect-ratio: 16 / 10;">
+        <canvas id="map-arena-canvas" class="block w-full h-full" aria-label="Live Sunken Bellfoundry arena"></canvas>
+        <div class="absolute left-3 top-3 sd-game-plate px-2.5 py-1.5 font-data text-3xs text-fg-muted" id="map-arena-phase">Phase 1 · Toll of Iron</div>
+      </div>
+      <div class="flex flex-col gap-3 items-start shrink-0">
+        <div class="sd-game-minimap" id="map-arena-mini" aria-label="Encounter minimap">
+          <div class="sd-game-minimap-stage">
+            <canvas class="sd-game-minimap-canvas" id="map-arena-mini-canvas"></canvas>
+            <span class="sd-game-minimap-north" id="map-arena-mini-north" aria-hidden="true">N</span>
+          </div>
+          <div class="sd-game-minimap-meta">
+            <span class="sd-game-minimap-zone" id="map-arena-mini-zone">The Sunken Bellfoundry</span>
+            <span class="sd-game-minimap-coords" id="map-arena-mini-coords">0, -5</span>
+            <span class="sd-game-minimap-clock" id="map-arena-mini-clock">00:00</span>
+          </div>
+          <div class="sd-game-minimap-controls">
+            <button type="button" class="sd-game-minimap-btn" id="btn-arena-zin" aria-label="Zoom in encounter minimap">+</button>
+            <button type="button" class="sd-game-minimap-btn" id="btn-arena-zout" aria-label="Zoom out encounter minimap">−</button>
+            <button type="button" class="sd-game-minimap-btn" id="btn-arena-lock" aria-pressed="true" aria-label="Lock north up on encounter minimap">N</button>
+            <button type="button" class="sd-game-minimap-btn ms-auto" id="btn-arena-ping" aria-label="Ping boss on minimap">Ping</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-arena-pause" aria-pressed="false">Pause</button>
+        </div>
+        <p class="font-data text-3xs text-fg-subtle m-0" id="map-arena-perf">frame: 0.00 ms · cache: 0</p>
+      </div>
+    </div>
+    <p class="demo-usage">Reads from the same live encounter as the 3D arena: boss diamond, raid blips by reaction, pillars and expanding telegraph cones, rings and slag pools.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-map-terrain">
+    <h2 class="sd-label">Minimap: open terrain and clamped objectives</h2>
+    <div class="grid gap-4 md:grid-cols-[auto_minmax(0,1fr)] items-start">
+      <div class="sd-game-minimap" id="map-terrain-mini" aria-label="Open terrain minimap">
+        <div class="sd-game-minimap-stage">
+          <canvas class="sd-game-minimap-canvas" id="map-terrain-mini-canvas"></canvas>
+          <span class="sd-game-minimap-north" id="map-terrain-mini-north" aria-hidden="true">N</span>
+        </div>
+        <div class="sd-game-minimap-meta">
+          <span class="sd-game-minimap-zone" id="map-terrain-mini-zone">Ashfall Ridge</span>
+          <span class="sd-game-minimap-coords" id="map-terrain-mini-coords">0, 0</span>
+          <span class="sd-game-minimap-clock" id="map-terrain-mini-clock">14:20</span>
+        </div>
+        <div class="sd-game-minimap-controls">
+          <button type="button" class="sd-game-minimap-btn" id="btn-terrain-zin" aria-label="Zoom in terrain minimap">+</button>
+          <button type="button" class="sd-game-minimap-btn" id="btn-terrain-zout" aria-label="Zoom out terrain minimap">−</button>
+          <button type="button" class="sd-game-minimap-btn" id="btn-terrain-lock" aria-pressed="false" aria-label="Lock north up on terrain minimap">N</button>
+          <button type="button" class="sd-game-minimap-btn ms-auto" id="btn-terrain-ping" aria-label="Drop ping on terrain minimap">Ping</button>
+        </div>
+      </div>
+      <div class="grid gap-3 max-w-column">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-terrain-lock2" aria-pressed="false">North lock: off</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-terrain-pause" aria-pressed="false">Pause walk</button>
+        </div>
+        <p class="font-data text-3xs text-fg-subtle m-0" id="map-terrain-perf">frame: 0.00 ms · cache: 0</p>
+        <p class="demo-usage">Cached marching-squares contours rendered at DPR 2 with overscan so rotation and short walks draw in a single blit. Off-map objectives clamp to the square edge as arrows.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-block sd-game" id="game-map-compass">
+    <h2 class="sd-label">Compass</h2>
+    <div class="grid gap-3 max-w-column">
+      <div class="sd-game-compass" id="map-compass" role="region" aria-label="Heading compass">
+        <div class="sd-game-compass-viewport">
+          <div class="sd-game-compass-cursor" aria-hidden="true"></div>
+          <div class="sd-game-compass-track" aria-hidden="true"></div>
+          <div class="sd-game-compass-marks" aria-hidden="true"></div>
+        </div>
+        <div class="sd-game-compass-readout">
+          <span class="sd-game-compass-bearing">000°</span>
+          <span class="sd-game-compass-target">Sunken Gate</span>
+          <span class="sd-game-compass-dist" data-tone="pending">84 m</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="sd-field flex-1 min-w-[12rem]">
+          <label class="sd-field-label" for="compass-heading">Manual heading</label>
+          <input type="range" id="compass-heading" min="0" max="359" value="42">
+        </div>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-compass-auto" aria-pressed="true">Follow walker</button>
+      </div>
+    </div>
+    <p class="demo-usage">Ticks and objective diamonds move on <code>transform</code> inside a masked horizontal tape. Outside-FOV marks clamp smoothly at each edge.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-map-worldmap">
+    <h2 class="sd-label">World map</h2>
+    <div class="grid gap-3">
+      <div class="sd-game-worldmap" id="map-world-inline" role="region" aria-label="World map">
+        <div class="sd-game-worldmap-main">
+          <div class="sd-game-worldmap-stage" role="region" tabindex="0" aria-label="Map canvas. Use arrow keys to pan, plus and minus to zoom, 0 to reset.">
+            <canvas class="sd-game-worldmap-canvas"></canvas>
+          </div>
+          <div class="sd-game-worldmap-bar">
+            <div class="sd-game-worldmap-tools">
+              <button type="button" class="sd-btn sd-btn-sm" id="btn-wm-zin">Zoom in</button>
+              <button type="button" class="sd-btn sd-btn-sm" id="btn-wm-zout">Zoom out</button>
+              <button type="button" class="sd-btn sd-btn-sm" id="btn-wm-reset">Reset</button>
+              <button type="button" class="sd-btn sd-btn-sm" id="btn-wm-fog">Reveal region</button>
+              <button type="button" class="sd-btn sd-btn-sm" id="btn-wm-route">Next route</button>
+              <button type="button" class="sd-btn sd-btn-sm" id="btn-wm-from-mini">From minimap</button>
+              <button type="button" class="sd-btn sd-btn-sm" id="btn-wm-pick-pin">Select pin</button>
+            </div>
+            <div class="sd-game-worldmap-legend">3/6 regions · 100%</div>
+          </div>
+        </div>
+        <aside class="sd-game-worldmap-side">
+          <ul class="sd-game-worldmap-list" aria-label="Regions"></ul>
+          <div class="sd-game-worldmap-detail">
+            <h3 class="sd-game-worldmap-detail-name">Sunken Bellfoundry</h3>
+            <span class="sd-status" data-field="status" data-tone="success">Discovered</span>
+            <span class="font-data text-3xs text-fg-subtle" data-field="level">Levels 60–63</span>
+            <p class="m-0 text-2xs text-fg-muted" data-field="summary"></p>
+          </div>
+        </aside>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" data-sd-game-open="worldmap-dialog">Open map window</button>
+      </div>
+    </div>
+    <dialog class="sd-game-window sd-game-worldmap-window" id="worldmap-dialog" aria-labelledby="worldmap-dialog-title">
+      <header class="sd-game-window-head" tabindex="0" aria-label="World map window, drag or use arrow keys to move">
+        <h3 class="sd-game-window-title" id="worldmap-dialog-title">World map</h3>
+        <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close world map">×</button>
+      </header>
+      <div class="sd-game-window-body">
+        <div class="sd-game-worldmap" id="map-world-win">
+          <div class="sd-game-worldmap-main">
+            <div class="sd-game-worldmap-stage" role="region" tabindex="0" aria-label="Floating world map canvas. Drag or use arrow keys to pan.">
+              <canvas class="sd-game-worldmap-canvas"></canvas>
+            </div>
+            <div class="sd-game-worldmap-bar">
+              <div class="sd-game-worldmap-tools">
+                <button type="button" class="sd-btn sd-btn-sm" id="btn-wmd-reset">Reset</button>
+                <button type="button" class="sd-btn sd-btn-sm" id="btn-wmd-fog">Reveal region</button>
+              </div>
+              <div class="sd-game-worldmap-legend">3/6 regions · 100%</div>
+            </div>
+          </div>
+          <aside class="sd-game-worldmap-side">
+            <ul class="sd-game-worldmap-list" aria-label="Regions"></ul>
+            <div class="sd-game-worldmap-detail">
+              <h4 class="sd-game-worldmap-detail-name">Sunken Bellfoundry</h4>
+              <span class="sd-status" data-field="status" data-tone="success">Discovered</span>
+              <span class="font-data text-3xs text-fg-subtle" data-field="level">Levels 60–63</span>
+              <p class="m-0 text-2xs text-fg-muted" data-field="summary"></p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </dialog>
+    <p class="demo-usage">Opening from the minimap starts at <code>minimap.getView()</code> and travels out over <code>--sd-game-motion-travel</code>. Selecting a pin draws an animated <code>accent</code> route and shows Track, which feeds live distance into the quest tracker. Labels thin out when zoomed far out and keep constant screen size.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-map-markers">
+    <h2 class="sd-label">Objective markers</h2>
+    <div class="grid gap-3">
+      <div class="relative bg-tone-0 overflow-hidden" id="map-markers-stage" style="aspect-ratio: 16 / 7; min-height: 240px;">
+        <canvas id="map-markers-canvas" class="block w-full h-full" aria-label="Arena objective marker stage"></canvas>
+        <div class="sd-game-marker-layer" id="map-marker-layer">
+          <template>
+            <div class="sd-game-marker">
+              <span class="sd-game-marker-box" aria-hidden="true">
+                <span class="sd-game-marker-arrow"></span>
+              </span>
+              <span class="sd-game-marker-meta">
+                <span class="sd-game-marker-label"></span>
+                <span class="sd-game-marker-dist"></span>
+              </span>
+            </div>
+          </template>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-mk-orbit" aria-pressed="true">Orbit off-screen marker</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-mk-urgent" aria-pressed="false">Urgent pulse</button>
+      </div>
+    </div>
+    <p class="demo-usage">Boss marker tracks the live 3D projection via <code>screenOf("boss")</code>. Targets outside the frame clamp to the edge with a rotating directional arrow.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-map-tracker">
+    <h2 class="sd-label">Quest tracker</h2>
+    <div class="grid gap-4 md:grid-cols-[auto_minmax(0,1fr)] items-start">
+      <aside class="sd-game-tracker" id="map-tracker" aria-label="Quest tracker">
+        <div class="sd-game-tracker-head">
+          <h3 class="sd-game-tracker-heading">Tracked quests</h3>
+          <span class="sd-game-tracker-count">3 tracked</span>
+        </div>
+        <ul class="sd-game-tracker-list"></ul>
+        <template data-sd-template="quest">
+          <li class="sd-game-quest">
+            <div class="sd-game-quest-head">
+              <div class="sd-game-quest-title-wrap">
+                <span class="sd-game-quest-mark" aria-hidden="true"></span>
+                <h4 class="sd-game-quest-title"></h4>
+              </div>
+              <span class="sd-game-quest-timer"></span>
+            </div>
+            <ul class="sd-game-quest-objs"></ul>
+          </li>
+        </template>
+        <template data-sd-template="objective">
+          <li class="sd-game-quest-obj">
+            <div class="sd-game-quest-obj-inner">
+              <div class="sd-game-quest-obj-row">
+                <span class="sd-game-quest-obj-text"></span>
+                <span class="sd-game-quest-obj-count"></span>
+              </div>
+              <div class="sd-game-quest-line">
+                <span class="sd-game-quest-line-fill"></span>
+              </div>
+            </div>
+          </li>
+        </template>
+      </aside>
+      <div class="grid gap-3 max-w-column">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-trk-advance">Advance</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-trk-finish">Finish objective</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-trk-add">Add quest</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-trk-reset">Reset</button>
+        </div>
+        <p class="demo-usage">Bound to the simulator's <code>quest</code> events. Changing counts tick and pop, completed lines strike through and collapse, and new quests enter from the edge.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-block sd-game" id="game-map-zone">
+    <h2 class="sd-label">Zone text</h2>
+    <div class="grid gap-3 max-w-column">
+      <div class="relative grid place-items-center bg-tone-0 overflow-hidden" style="min-height: 180px;">
+        <div class="sd-game-zone" id="map-zone-banner" role="status" aria-live="polite" data-state="visible" data-discovered="true">
+          <h3 class="sd-game-zone-title">The Sunken Bellfoundry</h3>
+          <span class="sd-game-zone-rule" aria-hidden="true"></span>
+          <p class="sd-game-zone-sub">Area discovered</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-zone-foundry">Enter Bellfoundry</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-zone-rime">Discover Rimegate</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-zone-spire">Enter Hollow Spire</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-zone-hide">Hide</button>
+      </div>
+    </div>
+    <p class="demo-usage">Typographic overlay with hard 1px text edge and a symmetrical hairline sweep. Zero box, border or blur.</p>
+  </div>
+</body>
+</html>

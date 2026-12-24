@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">A map that shows the way, the danger and your friends.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-living-map-example">
+    <h2 class="sd-label">Example</h2>
+    <div class="living-view" data-theme="ink" id="living-view">
+      <canvas id="living-canvas" role="img" aria-label="A map with contour lines and water, an arrow for you and a dashed gold path to your goal"></canvas>
+      <p class="living-fallback text-base text-fg" id="living-fallback" hidden>This browser has no WebGL2. See <a class="underline underline-offset-4" href="./lib-game-map.html">Map and tracking</a> for a version without it.</p>
+    </div>
+    <p class="living-caption text-base text-fg">Gold is where to go. Red is enemies. Blue is friends.</p>
+    <p class="sd-sr-only" id="living-words"></p>
+    <div class="living-actions" role="group" aria-label="Controls">
+      <button type="button" class="sd-btn sd-btn-sm" id="living-play" aria-pressed="true">Auto play</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-living-action="goal">New goal</button>
+    </div>
+
+    <script type="text/plain" data-demo-js>import { createLivingMap } from "signal-design/game";
+
+const map = createLivingMap(document.querySelector("canvas"), {
+  terrain: { heights, columns: 256, rows: 256, width: 800, height: 800 },
+});
+
+// Call once per frame. span is how far you can see, in map units.
+function draw(player, quest, nearby, now) {
+  map.render({
+    x: player.x,
+    y: player.y,
+    heading: player.heading,
+    span: 60,
+    goal: quest?.position,
+    units: nearby.map((unit) => ({ x: unit.x, y: unit.y, kind: unit.hostile ? "enemy" : "friend" })),
+  }, now);
+}</script>
+  </div>
+</body>
+</html>

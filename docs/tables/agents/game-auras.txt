@@ -1,0 +1,4 @@
+order: 771.05
+row: Game
+
+`sd-game-auras` + `sd-game-aura` + `sd-game-cast` (buff and debuff rows with conic duration wipes, stacks and dispel edges, plus cast and channel bars with interrupt holds and pushback trails; `renderAuras()`, `initAuras()`, `renderCast()`)

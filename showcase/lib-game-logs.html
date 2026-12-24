@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Live chat with channel tabs and idle fade, capped combat log, stacking loot and kill feeds, gliding meters, threat warnings and a sortable raid scoreboard fed by the encounter simulator.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-logs-chat">
+    <h2 class="sd-label">Chat</h2>
+    <div class="grid gap-3">
+      <div class="sd-game-chat" id="demo-chat" data-max-lines="120" data-idle-seconds="8" role="region" aria-label="Encounter chat">
+        <div class="sd-game-chat-head">
+          <div class="sd-tabs sd-game-chat-tabs" role="tablist" aria-label="Chat channels">
+            <button type="button" role="tab" data-channel="general" aria-selected="true">General</button>
+            <button type="button" role="tab" data-channel="party" aria-selected="false">Party</button>
+            <button type="button" role="tab" data-channel="raid" aria-selected="false">Raid</button>
+            <button type="button" role="tab" data-channel="whisper" aria-selected="false">Whisper</button>
+            <button type="button" role="tab" data-channel="combat" aria-selected="false">Combat</button>
+          </div>
+        </div>
+        <div class="sd-game-chat-viewport">
+          <ul class="sd-game-chat-list" id="demo-chat-list" aria-live="polite" aria-relevant="additions"></ul>
+          <button type="button" class="sd-btn sd-btn-sm sd-game-chat-jump" id="demo-chat-jump" hidden>Jump to latest</button>
+        </div>
+        <form class="sd-game-chat-compose" id="demo-chat-compose" hidden>
+          <span class="sd-game-chat-compose-channel">Say</span>
+          <input type="text" class="sd-input sd-game-chat-input" aria-label="Chat message" placeholder="Send a message" autocomplete="off">
+          <button type="submit" class="sd-btn sd-btn-sm">Send</button>
+        </form>
+        <div class="sd-game-chat-hint">
+          <button type="button" class="sd-game-chat-open-btn">Press Enter to message</button>
+          <span class="font-data" id="demo-chat-idle-state">Active</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-chat-link">Link item</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-chat-whisper">Send whisper</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-chat-idle">Fade plate</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-chat-wake">Wake</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-chat-pause" aria-pressed="false">Pause fight</button>
+      </div>
+    </div>
+    <p class="demo-usage">Scroll up to hold your reading position while new lines count inside Jump to latest. Press Enter to open the input field and Enter again to send. After eight idle seconds the plate fades and text keeps <code>--sd-game-text-edge</code>.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-logs-combat">
+    <h2 class="sd-label">Combat log</h2>
+    <div class="grid gap-3">
+      <div class="sd-game-log" id="demo-log" data-max-rows="200" role="region" aria-label="Combat log">
+        <div class="sd-game-log-head">
+          <div class="sd-seg sd-seg-wrap sd-game-log-filter" data-sd-seg role="group" aria-label="Combat log filter">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="damage" aria-pressed="false">Damage</button>
+            <button type="button" data-filter="healing" aria-pressed="false">Healing</button>
+            <button type="button" data-filter="auras" aria-pressed="false">Auras</button>
+            <button type="button" data-filter="deaths" aria-pressed="false">Deaths</button>
+          </div>
+          <span class="sd-game-log-status" role="status">0 / 200 rows</span>
+        </div>
+        <div class="sd-game-log-body" tabindex="0" aria-label="Combat log entries">
+          <ul class="sd-game-log-list"></ul>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-log-crit">Burst crit</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-log-death">Add death</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-log-clear">Clear log</button>
+      </div>
+    </div>
+    <p class="demo-usage">Hover the log or scroll up to hold rows still while incoming events queue. Capped at 200 rows with <code>contain: layout style</code> so appending never reflows rows above.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-logs-feed">
+    <h2 class="sd-label">Loot and kill feeds</h2>
+    <div class="grid gap-3">
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="grid gap-2 content-start">
+          <span class="text-2xs font-medium text-fg-subtle">Loot feed</span>
+          <div class="sd-game-feed" id="demo-feed-loot" data-align="start" data-max-rows="5" data-duration-ms="5000" role="region" aria-label="Loot feed"></div>
+        </div>
+        <div class="grid gap-2 content-start">
+          <span class="text-2xs font-medium text-fg-subtle">Kill feed</span>
+          <div class="sd-game-feed" id="demo-feed-kill" data-align="start" data-max-rows="5" data-duration-ms="5000" role="region" aria-label="Kill feed"></div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-feed-loot">Loot drop</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-feed-stack">Stack same item</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-feed-kill">Kill row</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-feed-clear">Clear feeds</button>
+      </div>
+    </div>
+    <p class="demo-usage">Rows enter from the edge and leave after five seconds. Repeating the same loot item increments its count and resets its timer instead of adding a duplicate row.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-logs-meter">
+    <h2 class="sd-label">Meters</h2>
+    <div class="grid gap-3">
+      <div class="sd-game-meter" id="demo-meter" role="region" aria-label="Encounter meters">
+        <div class="sd-game-meter-head">
+          <div class="sd-seg sd-game-meter-seg" data-sd-seg role="group" aria-label="Meter mode">
+            <button type="button" data-mode="damage" aria-pressed="true">Damage</button>
+            <button type="button" data-mode="healing" aria-pressed="false">Healing</button>
+            <button type="button" data-mode="threat" aria-pressed="false">Threat</button>
+          </div>
+          <div class="sd-game-meter-stats">
+            <span class="sd-game-meter-timer">00:00</span>
+            <span class="sd-game-meter-total">0/s · 0</span>
+          </div>
+        </div>
+        <ol class="sd-game-meter-list" aria-label="Ranked unit rows"></ol>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-meter-swap">Swap lead</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-meter-expand" aria-pressed="false">Show all 20</button>
+      </div>
+    </div>
+    <p class="demo-usage">A row overtakes the one above it only when clearly ahead (4% hysteresis), then glides on <code>transform: translateY()</code> using <code>--sd-motion-move</code> while passing above the row it overtakes. New rows mount straight at their own rank inside a clipped list, and bar shares glide via <code>transform: scaleX()</code>.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-logs-threat">
+    <h2 class="sd-label">Threat warning</h2>
+    <div class="grid gap-3">
+      <div class="sd-game-threat" id="demo-threat" data-state="safe" role="region" aria-label="Threat status">
+        <div class="sd-game-threat-head">
+          <span class="sd-game-threat-title">Threat vs tank</span>
+          <span class="sd-status sd-game-threat-status" data-tone="success">Safe</span>
+        </div>
+        <div class="sd-game-bar sd-game-threat-bar" data-reaction="friendly" data-size="party" role="meter" aria-label="Player threat percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--value: 0">
+          <span class="sd-game-bar-label">Corvin vs Braska</span>
+          <span class="sd-game-bar-value">0%</span>
+          <span class="sd-glow" aria-hidden="true" data-sd-glow="breathe"></span>
+        </div>
+        <div class="sd-game-threat-meta">You: 0 · Braska: 0 · Gap: 0</div>
+        <ul class="sd-game-threat-top" aria-label="Top threat holders"></ul>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-threat-safe">Safe (52%)</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-threat-high">High (93%)</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-threat-aggro">Aggro (104%)</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-threat-live" aria-pressed="true">Live</button>
+      </div>
+    </div>
+    <p class="demo-usage">At 90% of tank threat the state switches to warning, states "High threat" in words and lights <code>sd-glow</code>. At 100% it reports "Pulling aggro" and pulses.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-logs-score">
+    <h2 class="sd-label">Scoreboard</h2>
+    <div class="grid gap-3">
+      <div class="sd-game-score" id="demo-score" role="region" aria-label="Raid scoreboard">
+        <div class="sd-game-score-head">
+          <span class="text-2xs font-medium text-fg">Raid breakdown</span>
+          <span class="sd-game-score-summary">0 raiders · 0 deaths · 0 interrupts</span>
+        </div>
+        <div class="sd-table-wrap">
+          <table class="sd-table sd-table-hover sd-table-compact">
+            <thead>
+              <tr>
+                <th scope="col" data-sort="name" aria-sort="none"><button type="button">Unit</button></th>
+                <th scope="col" data-sort="role" aria-sort="none"><button type="button">Role</button></th>
+                <th scope="col" class="sd-num" data-sort="damage" aria-sort="descending"><button type="button">Damage</button></th>
+                <th scope="col" class="sd-num" data-sort="healing" aria-sort="none"><button type="button">Healing</button></th>
+                <th scope="col" class="sd-num" data-sort="deaths" aria-sort="none"><button type="button">Deaths</button></th>
+                <th scope="col" class="sd-num" data-sort="interrupts" aria-sort="none"><button type="button">Interrupts</button></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-score-expand" aria-pressed="false">Show all 20</button>
+      </div>
+    </div>
+    <p class="demo-usage">Uses Signal's sortable <code>sd-table</code> with <code>aria-sort</code> and tabular numerals reconciled in place by <code>data-key</code> while the fight runs.</p>
+  </div>
+</body>
+</html>

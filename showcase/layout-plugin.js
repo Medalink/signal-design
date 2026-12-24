@@ -28,6 +28,7 @@ export const ICONS = [
   symbol("shell", '<rect x="3.5" y="4.5" width="17" height="15"/><path d="M8.5 4.5v15M8.5 9.5h12"/>'),
   symbol("code", '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>'),
   symbol("pages", '<rect x="4.5" y="3.5" width="12" height="15"/><path d="M8 21.5h11.5V7"/>'),
+  symbol("game", '<rect x="3.5" y="7.5" width="17" height="10"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h1M17.5 13.5h1"/>'),
   symbol("search", '<rect x="4" y="4" width="11" height="11"/><path d="M15 15l5.5 5.5"/>'),
   symbol("menu", '<path d="M4 6h16M4 12h16M4 18h16"/>'),
   symbol("close", '<path d="M6 6l12 12M18 6L6 18"/>'),
@@ -59,7 +60,7 @@ export const scriptOf = (page) => page.script ?? (page === HOME ? "pages/home.js
  * tier the sidebar's All/Components/Examples filter shows it under. The
  * current page takes aria-current, fg emphasis and the left marker bar.
  */
-const SECTION_ICON = { foundations: "tokens", components: "inputs", patterns: "shell", scripting: "code", examples: "pages" };
+const SECTION_ICON = { foundations: "tokens", components: "inputs", patterns: "shell", game: "game", scripting: "code", examples: "pages" };
 const chevron = `<svg class="doc-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>`;
 
 function docNav(page) {

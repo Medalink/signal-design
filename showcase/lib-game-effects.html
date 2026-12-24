@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Shows what is helping you, what is hurting you and for how long.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-effects-example">
+    <h2 class="sd-label">Example</h2>
+    <div class="living-view" data-theme="ink" id="living-view">
+      <canvas id="living-canvas" role="img" aria-label="Your blue pool with green lights circling it and red thorns pointing into it"></canvas>
+      <p class="living-fallback text-base text-fg" id="living-fallback" hidden>This browser has no WebGL2. See <a class="underline underline-offset-4" href="./lib-game-auras.html">Auras and casts</a> for a version without it.</p>
+    </div>
+    <p class="living-caption text-base text-fg">Good ones circle you and their tail runs out. Bad ones are thorns that shrink.</p>
+    <p class="sd-sr-only" id="living-words"></p>
+    <div class="living-actions" role="group" aria-label="Controls">
+      <button type="button" class="sd-btn sd-btn-sm" id="living-play" aria-pressed="true">Auto play</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-living-action="good">Good</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-living-action="bad">Bad</button>
+    </div>
+
+    <script type="text/plain" data-demo-js>import { createEffectOrbits } from "signal-design/game";
+
+const orbits = createEffectOrbits(document.querySelector("canvas"));
+
+// Call once per frame. Keep the same id while an effect lasts.
+function draw(player, now) {
+  orbits.render({
+    effects: player.effects.map((effect) => ({
+      id: effect.id,
+      kind: effect.harmful ? "bad" : "good",
+      remaining: effect.left / effect.duration,
+    })),
+  }, now);
+}</script>
+  </div>
+</body>
+</html>

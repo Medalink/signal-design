@@ -1,0 +1,261 @@
+@property --value {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --absorb {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --incoming {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --segments {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --_game-trail {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --_game-edge-flash {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --_bar-color {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@layer components {
+  .sd-game-bar {
+    --_bar-color: var(--tone, var(--sd-fg-subtle));
+    --_v: clamp(0, var(--value), 1);
+    --_t: clamp(0, max(var(--_v), var(--_game-trail)), 1);
+    --_inc: clamp(0, var(--incoming), 1);
+    --_inc-end: min(1, var(--_v) + var(--_inc));
+    --_abs: clamp(0, var(--absorb), 1);
+    --_abs-start: min(var(--_v), max(0, 1 - var(--_abs)));
+    --_abs-end: min(1, var(--_v) + var(--_abs));
+    --_game-trail: var(--value);
+    --_delta: max(var(--_game-trail) - var(--_v), var(--_v) - var(--_game-trail));
+    --_bar-fill: light-dark(
+      color-mix(in srgb, var(--_bar-color) 28%, var(--sd-tone-2)),
+      color-mix(in srgb, var(--_bar-color) 46%, var(--sd-tone-0))
+    );
+    --_bar-datum: color-mix(in srgb, var(--_bar-color) 92%, var(--sd-fg) 8%);
+    --_bar-trail: light-dark(
+      color-mix(in srgb, var(--sd-fg) 22%, var(--sd-tone-2)),
+      color-mix(in srgb, var(--sd-fg) 36%, var(--sd-tone-0))
+    );
+    --_bar-trail-datum: color-mix(in srgb, var(--sd-fg) 88%, transparent);
+    --_bar-incoming: light-dark(
+      color-mix(in srgb, var(--sd-game-health) 20%, var(--sd-tone-2)),
+      color-mix(in srgb, var(--sd-game-health) 30%, var(--sd-tone-0))
+    );
+    --_bar-edge-mid: light-dark(
+      color-mix(in srgb, var(--sd-fg) 22%, var(--sd-tone-2)),
+      color-mix(in srgb, var(--sd-fg) 34%, var(--sd-tone-0))
+    );
+    --_seg-layer: linear-gradient(transparent, transparent);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    height: calc(28px * var(--sd-game-scale, 1));
+    padding-inline: 10px;
+    border: 0;
+    border-radius: 0;
+    background-color: var(--sd-game-track);
+    background-image:
+      var(--_seg-layer),
+      linear-gradient(var(--_bar-datum), var(--_bar-datum)),
+      linear-gradient(var(--_bar-trail-datum), var(--_bar-trail-datum)),
+      linear-gradient(var(--_bar-fill), var(--_bar-fill)),
+      linear-gradient(var(--_bar-incoming), var(--_bar-incoming)),
+      linear-gradient(var(--_bar-trail), var(--_bar-trail));
+    background-repeat: repeat-x, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    background-position: 0 0, 0 100%, 0 100%, 0 0, 0 0, 0 0;
+    background-size:
+      calc((100% + 1px) / max(1, var(--segments))) 100%,
+      calc(var(--_v) * 100%) 2px,
+      calc(var(--_t) * 100%) 2px,
+      calc(var(--_v) * 100%) 100%,
+      calc(var(--_inc-end) * 100%) 100%,
+      calc(var(--_t) * 100%) 100%;
+    color: var(--sd-fg);
+    font-size: var(--text-2xs);
+    line-height: 1;
+    transition:
+      --_game-trail var(--sd-game-motion-trail) var(--sd-ease-move) var(--sd-game-motion-trail-hold),
+      --_bar-color var(--sd-motion-fast) var(--ease-out);
+  }
+
+  .sd-game-bar:not([data-resource]):not([data-reaction]):not([data-school]):not([data-rarity]):not([data-tone]) {
+    --_bar-fill: light-dark(
+      color-mix(in srgb, var(--sd-fg) 22%, var(--sd-tone-2)),
+      color-mix(in srgb, var(--sd-fg) 24%, var(--sd-tone-0))
+    );
+    --_bar-datum: color-mix(in srgb, var(--sd-fg) 56%, transparent);
+  }
+
+  .sd-game-bar[data-trend="up"] {
+    transition: --_bar-color var(--sd-motion-fast) var(--ease-out);
+  }
+
+  .sd-game-bar:is([data-segmented], [style*="--segments"]) {
+    --_seg-layer: repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc(100% - 1px),
+      var(--sd-tone-0) calc(100% - 1px),
+      var(--sd-tone-0) 100%
+    );
+  }
+  .sd-game-bar[data-size="boss"]:is([data-segmented], [style*="--segments"]) {
+    --_seg-layer: repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc(100% - 2px),
+      var(--sd-tone-0) calc(100% - 2px),
+      var(--sd-tone-0) 100%
+    );
+  }
+  .sd-game-bar > .sd-glow[data-sd-glow~="breathe"] {
+    display: none;
+  }
+  .sd-game-bar[data-state="critical"] > .sd-glow {
+    display: block;
+  }
+
+  .sd-game-bar::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--_abs-start) * 100%);
+    z-index: 0;
+    width: calc(max(0, var(--_abs-end) - var(--_abs-start)) * 100%);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--sd-game-absorb) 44%, transparent) 0 1px,
+      color-mix(in srgb, var(--sd-game-absorb) 12%, transparent) 1px 6px
+    );
+    box-shadow: inset -1px 0 0 var(--sd-game-absorb);
+    pointer-events: none;
+  }
+
+  .sd-game-bar::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: max(0px, calc(var(--_v) * 100% - 2px));
+    z-index: 0;
+    width: 2px;
+    background: linear-gradient(
+      to bottom,
+      var(--sd-fg) 0 3px,
+      var(--_bar-edge-mid) 3px calc(100% - 3px),
+      var(--sd-fg) calc(100% - 3px) 100%
+    );
+    opacity: calc(clamp(0.24, var(--_delta) * 200 + var(--_game-edge-flash) + 0.24, 1) * clamp(0, var(--_v) * 1000, 1));
+    pointer-events: none;
+  }
+
+  .sd-game-bar:is([data-size="nameplate"], [data-size="resource"], [data-size="experience"])::after {
+    background: var(--sd-fg);
+  }
+
+  .sd-game-bar-label,
+  .sd-game-bar-value {
+    position: relative;
+    z-index: 1;
+    white-space: nowrap;
+    text-shadow: var(--sd-game-text-edge);
+  }
+
+  .sd-game-bar-label {
+    font-size: var(--text-2xs);
+    font-weight: var(--font-weight-medium);
+    min-width: 0;
+  }
+
+  .sd-game-bar-value {
+    margin-inline-start: auto;
+    font-family: var(--sd-font-data);
+    font-size: var(--text-2xs);
+    font-weight: var(--font-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sd-game-bar[data-state="low"] {
+    --tone: var(--sd-game-health-low);
+  }
+
+  .sd-game-bar[data-state="critical"] {
+    --tone: var(--sd-game-health-critical);
+    animation: sd-game-pulse var(--sd-game-motion-pulse) var(--sd-ease-move) infinite alternate;
+  }
+
+  .sd-game-bar[data-size="unit"] { height: calc(28px * var(--sd-game-scale, 1)); }
+  .sd-game-bar[data-size="boss"] { height: calc(32px * var(--sd-game-scale, 1)); }
+  .sd-game-bar[data-size="party"] { height: calc(24px * var(--sd-game-scale, 1)); }
+  .sd-game-bar[data-size="cast"] { height: calc(20px * var(--sd-game-scale, 1)); padding-inline: 8px; }
+  .sd-game-bar[data-size="nameplate"] { height: calc(10px * var(--sd-game-scale, 1)); padding-inline: 0; }
+  .sd-game-bar[data-size="resource"] { height: calc(8px * var(--sd-game-scale, 1)); padding-inline: 0; }
+  .sd-game-bar[data-size="experience"] { height: calc(6px * var(--sd-game-scale, 1)); padding-inline: 0; }
+
+  .sd-game-bar:is([data-size="nameplate"], [data-size="resource"], [data-size="experience"]) :is(.sd-game-bar-label, .sd-game-bar-value) {
+    display: none;
+  }
+
+  .sd-game-bar-scaled {
+    container-type: size;
+  }
+  @container (max-height: 15px) {
+    .sd-game-bar-label,
+    .sd-game-bar-value {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sd-game-bar {
+      transition: none;
+    }
+    .sd-game-bar[data-state="critical"] {
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sd-game-bar {
+      forced-color-adjust: none;
+      outline: 1px solid CanvasText;
+      background-color: Canvas;
+      background-image:
+        var(--_seg-layer),
+        linear-gradient(Highlight, Highlight);
+      background-repeat: repeat-x, no-repeat;
+      background-size:
+        calc((100% + 1px) / max(1, var(--segments))) 100%,
+        calc(var(--_v) * 100%) 100%;
+    }
+    .sd-game-bar-label,
+    .sd-game-bar-value {
+      color: CanvasText;
+      text-shadow: none;
+    }
+    .sd-game-bar::after {
+      background: CanvasText;
+    }
+  }
+}

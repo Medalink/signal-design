@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">The nine rules that govern Signal's game parts, with each deviation from Signal shown live beside its token or behavior.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-rules-list" style="--sd-game-lane-top: 72px; --sd-game-lane-edge: 16px">
+    <h2 class="sd-label">Game rule changes</h2>
+    <div class="sd-regions">
+
+      <section class="sd-region" id="rule-radius" aria-labelledby="rule-radius-h">
+        <div class="sd-region-head">
+          <h3 class="sd-region-title" id="rule-radius-h">Radius</h3>
+          <span class="sd-badge">Unchanged</span>
+        </div>
+        <p class="sd-muted max-w-column">Containers, bars, plates, windows and marks stay square; slots take <code>--sd-radius-control</code> (4px) and keycaps take <code>--sd-radius-mark</code> (2px).</p>
+        <div class="flex flex-wrap items-center gap-6 pt-2">
+          <div class="sd-game-bar max-w-[14rem]" data-resource="health" data-size="unit" role="meter" aria-label="Square bar example" aria-valuemin="0" aria-valuemax="100" aria-valuenow="74" style="--value: 0.74">
+            <span class="sd-game-bar-label">Square bar</span>
+            <span class="sd-game-bar-value">74%</span>
+          </div>
+          <div class="sd-game-plate">
+            <span class="text-2xs">Square plate</span>
+          </div>
+          <button type="button" class="sd-game-slot" data-school="frost" aria-label="Sample slot, key 1" id="rule-radius-slot">
+            <kbd class="sd-game-slot-key">1</kbd>
+          </button>
+        </div>
+      </section>
+
+      <section class="sd-region" id="rule-surface" aria-labelledby="rule-surface-h">
+        <div class="sd-region-head">
+          <h3 class="sd-region-title" id="rule-surface-h">Surface: plates, not tone steps</h3>
+          <span class="sd-badge" data-tone="pending">Changed</span>
+        </div>
+        <p class="sd-muted max-w-column">Plates (<code>--sd-game-plate</code>, translucent tone 0 with no border, radius or blur) are for parts that live on the HUD. World text uses a hard 1px <code>--sd-game-text-edge</code>. Layers that open over the HUD are opaque: tooltips use tone 1 with <code>--sd-shadow-3</code>, and windows use tone 2 with <code>--sd-shadow-4</code>.</p>
+        <div class="relative overflow-hidden bg-tone-1 p-6 grid gap-4 max-w-column" id="rule-surface-stage">
+          <div class="rule-world-grid" aria-hidden="true"></div>
+          <div class="relative z-10 grid gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <span class="sd-game-text-edge font-semibold text-fg">Kestrel Warden · Phase 2</span>
+              <span class="sd-game-text-edge font-data text-2xs text-fg">18m</span>
+            </div>
+            <div class="sd-game-bar" data-reaction="hostile" data-size="unit" role="meter" aria-label="Stage boss health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" style="--value: 0.64">
+              <span class="sd-game-bar-label">Boss</span>
+              <span class="sd-game-bar-value">64%</span>
+            </div>
+            <div class="sd-game-plate max-w-[24rem]">
+              <p class="text-2xs text-fg m-0">Running text sits on a translucent plate with no border, no corner radius and no backdrop blur.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="sd-btn sd-btn-sm" id="rule-homed-btn" data-sd-game-open="rule-homed-window" aria-expanded="false">Open homed window</button>
+              <button type="button" class="sd-btn sd-btn-sm" data-sd-game-open="rule-demo-window">Open free window</button>
+            </div>
+          </div>
+        </div>
+        <dialog class="sd-game-window" id="rule-homed-window" data-sd-game-home="rule-homed-btn" data-sd-game-lane="start" aria-labelledby="rule-homed-window-title">
+          <header class="sd-game-window-head" tabindex="0">
+            <h4 class="sd-game-window-title" id="rule-homed-window-title">Docked notes</h4>
+            <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close docked notes">×</button>
+          </header>
+          <div class="sd-game-window-body grid gap-3">
+            <p class="m-0 text-base">This window unfolds from its home button into the start lane, hides the home with <code>data-sd-game-home-open</code> while open, and folds back on close.</p>
+            <p class="m-0 text-2xs text-fg-subtle">Press Escape to fold back and return focus to the home control. Opening another window in the same lane closes this one.</p>
+          </div>
+        </dialog>
+        <dialog class="sd-game-window" id="rule-demo-window" aria-labelledby="rule-demo-window-title">
+          <header class="sd-game-window-head" tabindex="0" aria-label="Encounter notes, drag or use arrow keys to move">
+            <h4 class="sd-game-window-title" id="rule-demo-window-title">Encounter notes</h4>
+            <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close window">×</button>
+          </header>
+          <div class="sd-game-window-body grid gap-3">
+            <p class="m-0 text-base">Windows use opaque tone 2 with the fourth shadow step. Drag the title bar or focus it and press Arrow keys to move.</p>
+            <p class="m-0 text-2xs text-fg-subtle">Hold Shift with Arrow keys for larger steps. Press Escape to close.</p>
+          </div>
+        </dialog>
+      </section>
+
+      <section class="sd-region" id="rule-color" aria-labelledby="rule-color-h">
+        <div class="sd-region-head">
+          <h3 class="sd-region-title" id="rule-color-h">Color: kinds, from the same six hues</h3>
+          <span class="sd-badge" data-tone="pending">Changed</span>
+        </div>
+        <p class="sd-muted max-w-column">Resource, reaction, rarity and school attributes map onto Signal's six signal roles or grey, so no new hue enters the palette.</p>
+        <div class="grid gap-4 max-w-column" id="rule-swatches"></div>
+      </section>
+
+      <section class="sd-region" id="rule-tokens" aria-labelledby="rule-tokens-h">
+        <div class="sd-region-head">
+          <h3 class="sd-region-title" id="rule-tokens-h">Tokens</h3>
+          <span class="sd-badge">Unchanged</span>
+        </div>
+        <p class="sd-muted max-w-column">All game values read <code>--sd-game-*</code> tokens that resolve through Signal's theme tokens, with no hard-coded hex values.</p>
+        <div class="sd-table-wrap max-w-column">
+          <table class="sd-table sd-table-compact">
+            <thead><tr><th>Token</th><th>Role mapping</th><th>Resolved</th></tr></thead>
+            <tbody id="rule-token-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="sd-region" id="rule-type" aria-labelledby="rule-type-h">
+        <div class="sd-region-head">
+          <h3 class="sd-region-title" id="rule-type-h">Type and interface scale</h3>
+          <span class="sd-badge">Unchanged</span>
+        </div>
+        <p class="sd-muted max-w-column">Numbers stay in <code>font-data</code> tabular figures so live ticks never shift layout. <code>--sd-game-scale</code> resizes boxes without shrinking text below Signal's floors.</p>
+        <div class="grid gap-3 max-w-column">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="sd-seg sd-seg-inline" role="radiogroup" aria-label="Interface scale" id="rule-scale-group">
+              <label><input type="radio" name="rule-scale" value="0.8"> 0.8</label>
+              <label><input type="radio" name="rule-scale" value="1" checked> 1.0</label>
+              <label><input type="radio" name="rule-scale" value="1.3"> 1.3</label>
+            </div>
+            <span class="font-data text-2xl font-semibold text-fg" id="rule-tick-num">142,880</span>
+          </div>
+          <div id="rule-scale-target" style="--sd-game-scale: 1">
+            <div class="sd-game-bar" id="rule-scale-bar" data-resource="mana" data-size="unit" role="meter" aria-label="Scaled mana bar" aria-valuemin="0" aria-valuemax="4800" aria-valuenow="3456" style="--value: 0.72">
+              <span class="sd-game-bar-label">Mana</span>
+              <span class="sd-game-bar-value">3,456</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sd-region" id="rule-motion" aria-labelledby="rule-motion-h">
+        <div class="sd-region-head">
+          <h3 class="sd-region-title" id="rule-motion-h">Motion: impact is allowed</h3>
+          <span class="sd-badge" data-tone="pending">Changed</span>
+        </div>
+        <p class="sd-muted max-w-column">Six tokenised roles extend Signal's calm transitions: <code>hit</code>, <code>trail</code>, <code>pop</code> (the one overshoot), <code>float</code>, <code>pulse</code> and <code>travel</code> (360ms on <code>--sd-ease-move</code>). Reduced motion stops loops and movement while updating values at once.</p>
+        <div class="grid gap-4 max-w-column">
+          <div class="relative py-2">
+            <div class="sd-game-bar" id="rule-motion-bar" data-resource="health" data-size="unit" role="meter" aria-label="Impact motion bar" aria-valuemin="0" aria-valuemax="12400" aria-valuenow="9920" style="--value: 0.8">
+              <span class="sd-game-bar-label">Target dummy</span>
+              <span class="sd-game-bar-value">9,920</span>
+            </div>
+            <div id="rule-float-layer" class="pointer-events-none absolute inset-0 overflow-visible" aria-hidden="true"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="sd-btn sd-btn-sm" id="btn-rule-hit">Hit (160ms)</button>
+            <button type="button" class="sd-btn sd-btn-sm" id="btn-rule-trail">Trail (240 + 620ms)</button>
+            <button type="button" class="sd-btn sd-btn-sm" id="btn-rule-pop">Pop (260ms)</button>
+            <button type="button" class="sd-btn sd-btn-sm" id="btn-rule-float">Float (1100ms)</button>
+            <button type="button" class="sd-btn sd-btn-sm" id="btn-rule-pulse" aria-pressed="false">Pulse (1000ms)</button>
+            <button type="button" class="sd-game-slot ms-auto" data-school="holy" id="rule-pop-slot" aria-label="Pop specimen slot">
+              <kbd class="sd-game-slot-key">R</kbd>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="sd-region" id="rule-state" aria-labelledby="rule-state-h">
+        <div class="sd-region-head">
+          <h3 class="sd-region-title" id="rule-state-h">State, not classes</h3>
+          <span class="sd-badge">Unchanged</span>
+        </div>
+        <p class="sd-muted max-w-column">Values live in custom properties (<code>--value</code>, <code>--cooldown</code>) and states in <code>data-*</code> and ARIA attributes, never modifier classes.</p>
+        <div class="grid gap-3 max-w-column">
+          <div class="flex flex-wrap items-center gap-4">
+            <button type="button" class="sd-game-slot" data-school="fire" data-state="ready" id="rule-state-slot" aria-pressed="false" aria-label="State specimen slot"></button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="sd-btn sd-btn-sm" id="btn-state-cool">Toggle cooldown</button>
+              <button type="button" class="sd-btn sd-btn-sm" id="btn-state-proc">Toggle proc</button>
+              <button type="button" class="sd-btn sd-btn-sm" id="btn-state-press">Toggle pressed</button>
+            </div>
+          </div>
+          <code class="text-2xs" id="rule-state-attrs">data-school="fire" data-state="ready" aria-pressed="false" --cooldown: 0.0000</code>
+        </div>
+      </section>
+
+      <section class="sd-region" id="rule-writer" aria-labelledby="rule-writer-h">
+        <div class="sd-region-head">
+          <h3 class="sd-region-title" id="rule-writer-h">One writer</h3>
+          <span class="sd-badge">Unchanged</span>
+        </div>
+        <p class="sd-muted max-w-column">Each <code>render*</code> function is idempotent and writes only changed values, keeping zero internal timers.</p>
+        <div class="grid gap-3 max-w-column">
+          <div class="sd-game-bar" id="rule-writer-bar" data-resource="energy" data-size="party" role="meter" aria-label="Idempotent writer bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" style="--value: 0.6">
+            <span class="sd-game-bar-label">Energy</span>
+            <span class="sd-game-bar-value">60</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" class="sd-btn sd-btn-sm" id="btn-writer-noop">Call with same value</button>
+            <button type="button" class="sd-btn sd-btn-sm" id="btn-writer-step">Change value</button>
+            <span class="font-data text-2xs text-fg-subtle" id="rule-writer-counts">calls: 1 · dom writes: 0</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="sd-region" id="rule-glow" aria-labelledby="rule-glow-h">
+        <div class="sd-region-head">
+          <h3 class="sd-region-title" id="rule-glow-h">Glow means ready or dangerous</h3>
+          <span class="sd-badge">Unchanged</span>
+        </div>
+        <p class="sd-muted max-w-column"><code>sd-glow</code> marks a proc, a cooldown that just ended, or critical health. Resting chrome never glows.</p>
+        <div class="flex flex-wrap items-center gap-5">
+          <div class="flex flex-col items-start gap-1.5">
+            <button type="button" class="sd-game-slot" data-school="physical" id="rule-glow-rest" aria-label="Resting slot, no glow"></button>
+            <span class="text-2xs text-fg-subtle">Resting</span>
+          </div>
+          <div class="flex flex-col items-start gap-1.5">
+            <button type="button" class="sd-game-slot" data-school="fire" data-proc id="rule-glow-proc" aria-label="Proc slot, orbiting glow"></button>
+            <span class="text-2xs text-fg-subtle">Proc orbit</span>
+          </div>
+          <div class="flex flex-col items-start gap-1.5">
+            <button type="button" class="sd-game-slot" data-school="frost" id="rule-glow-ready" aria-label="Flash ready glow"></button>
+            <button type="button" class="sd-btn sd-btn-sm" id="btn-rule-flash">Flash ready</button>
+          </div>
+          <div class="sd-game-bar max-w-[14rem]" data-resource="health" data-state="critical" data-size="unit" role="meter" aria-label="Critical glow bar" aria-valuemin="0" aria-valuemax="12400" aria-valuenow="1860" style="--value: 0.15">
+            <span class="sd-game-bar-label">Critical</span>
+            <span class="sd-game-bar-value">1,860</span>
+            <span class="sd-glow" aria-hidden="true" data-sd-glow="breathe"></span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <style>
+    .rule-world-grid {
+      position: absolute;
+      inset: -48px;
+      background-image:
+        linear-gradient(90deg, var(--sd-line) 1px, transparent 1px),
+        linear-gradient(var(--sd-line) 1px, transparent 1px);
+      background-size: 32px 32px;
+      opacity: 0.7;
+      animation: rule-world-drift 8s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes rule-world-drift {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(32px, 32px, 0); }
+    }
+    .rule-float-num {
+      position: absolute;
+      right: 16px;
+      top: 0;
+      font-family: var(--sd-font-data);
+      font-size: var(--text-2xl);
+      font-weight: var(--font-weight-semibold);
+      font-variant-numeric: tabular-nums;
+      color: var(--sd-danger);
+      text-shadow: var(--sd-game-text-edge);
+      animation: sd-game-float var(--sd-game-motion-float) var(--sd-ease-enter) forwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rule-world-grid,
+      .rule-float-num {
+        animation: none;
+      }
+    }
+  </style>
+</body>
+</html>

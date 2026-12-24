@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Shows how far along a cast is.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-casting-example">
+    <h2 class="sd-label">Example</h2>
+    <div class="living-view" data-theme="ink" id="living-view">
+      <canvas id="living-canvas" role="img" aria-label="A gold star being drawn, line by line"></canvas>
+      <p class="living-fallback text-base text-fg" id="living-fallback" hidden>This browser has no WebGL2. See <a class="underline underline-offset-4" href="./lib-game-auras.html">Auras and casts</a> for a version without it.</p>
+    </div>
+    <p class="living-caption text-base text-fg">The light draws a star. When it closes, the spell fires. Break it and it falls apart.</p>
+    <p class="sd-sr-only" id="living-words"></p>
+    <div class="living-actions" role="group" aria-label="Controls">
+      <button type="button" class="sd-btn sd-btn-sm" id="living-play" aria-pressed="true">Auto play</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-living-action="cast">Cast</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-living-action="break">Break it</button>
+    </div>
+
+    <script type="text/plain" data-demo-js>import { createCastStar } from "signal-design/game";
+
+const star = createCastStar(document.querySelector("canvas"));
+
+// Call once per frame. progress is null when nothing is being cast.
+function draw(cast, now) {
+  star.render({ progress: cast ? cast.elapsed / cast.duration : null }, now);
+}
+
+star.finish(); // the spell fires
+star.interrupt(); // the cast is broken</script>
+  </div>
+</body>
+</html>

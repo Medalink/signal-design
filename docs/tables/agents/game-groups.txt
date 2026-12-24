@@ -1,0 +1,4 @@
+order: 771.04
+row: Game
+
+`sd-game-party` + `sd-game-raid` + `sd-game-boss` + `sd-game-nameplates` (party column, 20/40-unit raid grid, boss frame with phase marks and enrage timer, and pooled world nameplates; `renderParty()`, `renderRaid()`, `renderBoss()`, `renderNameplates()`)

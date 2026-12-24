@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Containerless party frames, calm 20- and 40-unit raid grids, a segmented boss frame with phase sweeps and urgent enrage state, and pooled world-anchored nameplates with overlap separation.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-groups-party">
+    <h2 class="sd-label">Party over the live fight</h2>
+    <div class="grid gap-4 md:grid-cols-[auto_1fr] md:items-start md:gap-8">
+      <div class="sd-game-party" id="live-party" role="group" aria-label="Party frames"></div>
+      <div class="grid gap-3 content-start">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-party-pause" aria-pressed="false">Pause</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-party-hit">Hit party</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-party-dispel">Apply dispel</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-party-range" aria-pressed="false">Out of range</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-party-offline" aria-pressed="false">Offline</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-party-dead" aria-pressed="false">Knock out</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="sd-status" id="party-target-status" data-tone="neutral">Target: none</span>
+          <span class="text-3xs font-data text-fg-subtle" id="party-clock">0.0 s</span>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-1.5 text-2xs max-w-md pt-1">
+          <dt class="text-fg-subtle">Top-end icon</dt>
+          <dd class="text-fg">Removable debuff (<code>sd-game-aura</code>)</dd>
+          <dt class="text-fg-subtle">Bottom-start pips</dt>
+          <dd class="text-fg">Own heals over time</dd>
+          <dt class="text-fg-subtle">Top-start pip</dt>
+          <dd class="text-fg">Active absorb shield</dd>
+          <dt class="text-fg-subtle">Bottom-end mark</dt>
+          <dd class="text-fg">Other debuff</dd>
+          <dt class="text-fg-subtle">Left edge</dt>
+          <dd class="text-fg">Threat (danger aggro, warning high)</dd>
+        </dl>
+      </div>
+    </div>
+    <p class="demo-usage">Each party frame is a 24px <code>sd-game-bar</code> with no panel behind it, a 4px resource bar below, a monochrome role shape, and corner-overlaid aura marks. Click or press Enter to target.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-groups-raid">
+    <h2 class="sd-label">Raid grid</h2>
+    <div class="grid gap-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="sd-seg" role="group" aria-label="Raid size">
+          <button type="button" id="btn-raid-20" aria-pressed="true">20 units</button>
+          <button type="button" id="btn-raid-40" aria-pressed="false">40 units</button>
+        </div>
+        <label class="flex items-center gap-2 text-2xs text-fg-muted" for="raid-width-range">
+          <span>Width</span>
+          <input type="range" id="raid-width-range" min="240" max="1120" step="20" value="960" class="w-32 sm:w-44">
+          <span class="font-data text-3xs text-fg w-12" id="raid-width-value">960px</span>
+        </label>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-raid-spike">Raid spike</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-raid-dispel">Cycle dispel</button>
+        <span class="text-3xs font-data text-fg-subtle ms-auto" id="raid-perf">0.00 ms</span>
+      </div>
+      <div class="overflow-x-auto">
+        <div id="raid-frame" style="width: 100%; max-width: 960px;">
+          <div class="sd-game-raid" id="live-raid" role="region" aria-label="Raid grid"></div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="sd-status" id="raid-target-status" data-tone="neutral">Target: none</span>
+        <span class="text-3xs font-data text-fg-subtle">Click or press Enter on any cell to target</span>
+      </div>
+    </div>
+    <p class="demo-usage">Cells fill in reduced-strength <code>--who</code> color so twenty or forty frames stay calm. Missing health sits right in tabular figures; one removable debuff glyph centres over the cell. Below 768px every cell grows to a 44px hit height.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-groups-boss">
+    <h2 class="sd-label">Boss frame</h2>
+    <div class="grid gap-4">
+      <div class="flex justify-center py-2">
+        <div class="sd-game-boss" id="live-boss" role="region" aria-label="Boss frame"></div>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-boss-p1">Phase 1 (100%)</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-boss-p2">Phase 2 (70%)</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-boss-p3">Phase 3 (35%)</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-boss-enrage">Enrage (9s)</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-boss-cast">Trigger cast</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-boss-pause" aria-pressed="false">Pause</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4 text-3xs font-data text-fg-subtle">
+        <span>Marks at 70% and 35%</span>
+        <span id="boss-phase-readout">Phase 1 · Toll of Iron</span>
+      </div>
+    </div>
+    <p class="demo-usage">The 32px boss bar cuts at exact encounter phase boundaries, sweeps on phase change, displays the stacking aura, and casts directly underneath. In the final 10 seconds enrage turns urgent by hazard triangle, word, color and pulse.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-groups-nameplates">
+    <h2 class="sd-label">Nameplates over phase 2 arena</h2>
+    <div class="grid gap-3">
+      <div class="relative w-full overflow-hidden bg-tone-0" style="aspect-ratio: 16 / 9; min-height: 220px;">
+        <canvas id="np-arena-canvas" class="block w-full h-full"></canvas>
+        <div class="sd-game-nameplates" id="live-nameplates" aria-label="Unit nameplates"></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-np-cycle">Cycle target</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-np-overlap" aria-pressed="false">Tight cluster</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-np-execute">Set execute (&lt;20%)</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-np-cast">Add cast</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-np-aggro" aria-pressed="false">Toggle aggro</button>
+        <span class="text-3xs font-data text-fg-subtle ms-auto" id="np-perf">0.00 ms</span>
+      </div>
+    </div>
+    <p class="demo-usage">Pooled nameplates anchored via <code>world.screenOf</code> with zero per-frame allocations. Bar width scales with distance while text never drops under 12px. The player's target enlarges and hosts its 6px cast bar and debuffs. Overlapping plates step apart smoothly.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-groups-states">
+    <h2 class="sd-label">Cell and nameplate states</h2>
+    <div class="grid gap-6">
+      <div class="grid gap-2">
+        <span class="text-3xs font-data text-fg-subtle">Raid cells</span>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" id="state-raid-grid"></div>
+      </div>
+      <div class="grid gap-2">
+        <span class="text-3xs font-data text-fg-subtle">Nameplates</span>
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" id="state-np-grid"></div>
+      </div>
+    </div>
+    <p class="demo-usage">Every threat, range, vital, dispel, cast and target state side by side for quick visual inspection across ink, graphite and paper themes.</p>
+  </div>
+</body>
+</html>

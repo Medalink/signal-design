@@ -1,0 +1,41 @@
+export default {
+  when: [
+    "Games seen from behind or above the player, where the floor around them is in view.",
+    "When the player should know their health without looking away from the fight.",
+  ],
+  notWhen: [
+    "Raid grids and other lists of many units (see Group and boss frames).",
+    "First-person games, menus, or any view without a floor (see Bars).",
+  ],
+  api: [
+    { name: "createLivingGround(canvas, options)", type: "function", desc: "Draws the ground from above into <code>canvas</code>. Returns <code>null</code> without WebGL2 or half-float render targets, so the game can use <code>renderBar</code>." },
+    { name: "options.colors", type: "object", desc: "<code>own</code>, <code>threat</code> and <code>charge</code>: CSS colors, or linear RGB from 0 to 1. Defaults: <code>--sd-accent</code>, <code>--sd-danger</code> and <code>--sd-pending</code>." },
+    { name: "options.peak", type: "number", def: "1", desc: "Brightest light the canvas can carry, 1 to 16. Above 1 the canvas is stored darker by that factor: decode the color as sRGB, multiply it by <code>ground.peak</code>, and highlights can bloom. Leave it at 1 unless your game renders to a floating-point target." },
+    { name: "options.pixelSize", type: "number", def: "1024", desc: "Canvas width and height in pixels. Without it, a size you already set on the canvas is kept." },
+    { name: "options.simSize", type: "number", def: "320", desc: "Width and height of the fluid simulation, 128 to 512." },
+    { name: "options.reducedMotion", type: "boolean", desc: "Draws a still shape. Follows the system setting when left out." },
+    { name: "ground.render(state, now)", type: "function", desc: "Call once per frame with your clock in seconds. <code>health</code>, <code>shield</code> and <code>energy</code> run from 0 to 1." },
+    { name: "state.charges, state.maxCharges", type: "number", def: "0, 3", desc: "Marks beside the player, up to 8. A fraction fills the next mark." },
+    { name: "state.threats", type: "array", desc: "<code>{ x, y, weight }</code> relative to the player: <code>x</code> to the right, <code>y</code> forward, <code>weight</code> 0 to 2. The six strongest nearby threats are drawn." },
+    { name: "state.danger", type: "number", def: "1", desc: "How much red is drawn, 0 to 1. At 0 <code>threats</code> and lost ground are left out, and the pool's edge still turns pink near death. Raise it when a fight starts and the red fades in." },
+    { name: "state.moved", type: "object", desc: "How far the player moved since the last call, as <code>{ x, y }</code>, so the water trails behind." },
+    { name: "state.heading", type: "number", def: "0", desc: "Turns the charge marks with the player, in radians." },
+    { name: "ground.hit({ angle, amount })", type: "function", desc: "Dents the pool from one side. <code>angle</code> is in radians from forward, growing to the right." },
+    { name: "ground.heal({ amount })", type: "function", desc: "Sends one large heartbeat out. <code>amount</code> is the health regained, 0 to 1." },
+    { name: "ground.spend({ angle })", type: "function", desc: "Sends a gold streak out when a charge is used." },
+    { name: "ground.beat", type: "number", desc: "1 on each heartbeat, fading to 0. Drive a light or a sound with it." },
+    { name: "ground.size", type: "number", def: "13", desc: "Width and depth of the canvas in ground units." },
+    { name: "ground.refreshColors()", type: "function", desc: "Reads the colors again after a theme change." },
+    { name: "ground.resize(px)", type: "function", desc: "Changes the canvas resolution. The simulation keeps running." },
+    { name: "ground.destroy()", type: "function", desc: "Frees all GPU resources." },
+  ],
+  a11y: [
+    "The canvas says nothing to a screen reader. Keep an element with <code>role=\"meter\"</code>, a label and the current value next to it, as this page does.",
+    "Health is shown by size and by the speed of the heartbeat as well as by color.",
+  ],
+  motion: [
+    "The heart beats about every 1.6 seconds at full health and about twice a second near death.",
+    "With <code>prefers-reduced-motion: reduce</code> the pool is a still shape that changes size at once.",
+  ],
+  related: ["game-bars", "game-rules", "game-combat"],
+};

@@ -564,6 +564,34 @@
   {
    "name": "data-sd-check-ignore",
    "description": "Space-separated rule names (\"color\", \"primary\", ...) that signal-design check skips for this element and what it holds. For what is right on purpose, such as a palette swatch."
+  },
+  {
+   "name": "data-sd-game-open",
+   "description": "Opens the non-modal .sd-game-window with this id and moves focus to its header; toggles when the element is also the window's data-sd-game-home."
+  },
+  {
+   "name": "data-sd-game-close",
+   "description": "Closes the nearest .sd-game-window and restores focus to its opener or home."
+  },
+  {
+   "name": "data-sd-game-home",
+   "description": "Id of the HUD element a .sd-game-window unfolds from and folds back into."
+  },
+  {
+   "name": "data-sd-game-lane",
+   "description": "Viewport lane where a homed .sd-game-window docks (start or end); opening one closes another in the same lane."
+  },
+  {
+   "name": "data-sd-game-home-open",
+   "description": "Set on a window's home element while its .sd-game-window is open, so CSS hides the home."
+  },
+  {
+   "name": "data-sd-game-state",
+   "description": "Set on a homed .sd-game-window while transitioning or open (opening, open or closing)."
+  },
+  {
+   "name": "data-sd-template",
+   "description": "Names a <template> inside a game tracker host (quest or objective) cloned by renderTracker."
   }
  ]
 }

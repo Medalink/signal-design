@@ -1,0 +1,4 @@
+order: 771.11
+row: Game
+
+`sd-game-menu-list` (main and pause menus, live settings with reset, save slots, social and group finder, quest log, NPC dialogue, toasts, interaction prompt, quick wheel and loading screen; `mountMenuList()`, `mountPauseMenu()`, `mountSettings()`, `mountSocial()`, `mountQuestLog()`, `mountDialogue()`, `spawnToast()`, `mountPrompt()`, `mountWheel()`, `renderLoading()`)

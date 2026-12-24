@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Shows who in your group needs healing.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-allies-example">
+    <h2 class="sd-label">Example</h2>
+    <div class="living-view" data-theme="ink" id="living-view">
+      <canvas id="living-canvas" role="img" aria-label="Your blue pool in the middle with a smaller pool for each of five friends around it"></canvas>
+      <button type="button" class="living-spot" aria-label="Heal friend 1"></button>
+      <button type="button" class="living-spot" aria-label="Heal friend 2"></button>
+      <button type="button" class="living-spot" aria-label="Heal friend 3"></button>
+      <button type="button" class="living-spot" aria-label="Heal friend 4"></button>
+      <button type="button" class="living-spot" aria-label="Heal friend 5"></button>
+      <p class="living-fallback text-base text-fg" id="living-fallback" hidden>This browser has no WebGL2. See <a class="underline underline-offset-4" href="./lib-game-groups.html">Group and boss frames</a> for a version without it.</p>
+    </div>
+    <p class="living-caption text-base text-fg">Each pool is a friend. Small means hurt. The green thread is your heal.</p>
+    <p class="sd-sr-only" id="living-words"></p>
+    <div class="living-actions" role="group" aria-label="Controls">
+      <button type="button" class="sd-btn sd-btn-sm" id="living-play" aria-pressed="true">Auto play</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-living-action="heal">Heal the weakest</button>
+    </div>
+
+    <script type="text/plain" data-demo-js>import { createGroupPools } from "signal-design/game";
+
+const pools = createGroupPools(document.querySelector("canvas"));
+
+// Call once per frame.
+function draw(player, friends, now) {
+  pools.render({
+    health: player.health / player.maxHealth,
+    members: friends.map((friend) => ({
+      health: friend.health / friend.maxHealth,
+      healing: friend === player.healTarget,
+    })),
+  }, now);
+}</script>
+  </div>
+</body>
+</html>

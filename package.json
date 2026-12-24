@@ -39,6 +39,10 @@
       "types": "./src/js/art/index.d.ts",
       "default": "./dist/art.js"
     },
+    "./dist/game.js": {
+      "types": "./src/js/game/index.d.ts",
+      "default": "./dist/game.js"
+    },
     "./js": {
       "types": "./src/js/index.d.ts",
       "default": "./src/js/index.js"
@@ -72,6 +76,10 @@
     "./art": {
       "types": "./src/js/art/index.d.ts",
       "default": "./src/js/art/index.js"
+    },
+    "./game": {
+      "types": "./src/js/game/index.d.ts",
+      "default": "./src/js/game/index.js"
     },
     "./react": {
       "types": "./src/react/index.d.ts",

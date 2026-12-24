@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Health drawn as a living pool instead of a bar.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-ground-example">
+    <h2 class="sd-label">Example</h2>
+    <div class="ground-view" data-theme="ink" id="ground-view">
+      <div class="ground-plane" id="ground-plane">
+        <canvas id="ground-canvas" role="img" aria-label="A glowing blue pool with a beating ring and gold charge marks"></canvas>
+        <canvas class="ground-glow" id="ground-glow" width="256" height="256" aria-hidden="true"></canvas>
+      </div>
+      <div class="ground-fallback" id="ground-fallback" hidden>
+        <p class="text-base text-fg">This browser has no WebGL2, so health is shown as a bar.</p>
+        <div class="sd-game-bar" id="ground-fallback-bar" data-resource="health" data-size="unit" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" style="--value: 1">
+          <span class="sd-game-bar-label">Health</span>
+          <span class="sd-game-bar-value">100%</span>
+        </div>
+      </div>
+    </div>
+    <p class="ground-caption text-base text-fg" id="ground-caption" aria-live="off">The blue pool is your health. It beats like a heart.</p>
+    <div class="sd-sr-only" id="ground-meter" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+
+    <div class="ground-seg"><div class="sd-seg" role="group" aria-label="Red around the pool">
+      <button type="button" data-ground-danger="1" aria-pressed="true">With enemies</button>
+      <button type="button" data-ground-danger="0" aria-pressed="false">Without enemies</button>
+    </div></div>
+
+    <div class="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="States">
+      <button type="button" class="sd-btn sd-btn-sm" id="ground-play" aria-pressed="true">Play all</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-ground-state="healthy" aria-pressed="true">Healthy</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-ground-state="hurt" aria-pressed="false">Hurt</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-ground-state="critical" aria-pressed="false">Nearly dead</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-ground-state="heal" aria-pressed="false">Heal</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-ground-state="shield" aria-pressed="false">Shield</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-ground-state="spend" aria-pressed="false">Cast</button>
+      <label class="ground-slider-label flex items-center gap-2 text-2xs font-medium text-fg ms-auto" for="ground-hp">
+        <span>Health</span>
+        <input class="ground-slider" id="ground-hp" type="range" min="4" max="100" value="100">
+        <span class="font-data text-2xs text-fg-muted w-11 text-right" id="ground-hp-readout">100%</span>
+      </label>
+    </div>
+
+    <script type="text/plain" data-demo-js>import { createLivingGround } from "signal-design/game";
+
+const ground = createLivingGround(document.querySelector("canvas"));
+if (!ground) throw new Error("No WebGL2: show renderBar instead");
+
+// Call once per frame, with your clock in seconds. Values run from 0 to 1.
+function draw(player, now) {
+  ground.render({
+    health: player.health,
+    shield: player.shield,
+    charges: player.charges,
+    maxCharges: 3,
+    threats: [{ x: 0, y: 5 }],
+    danger: 1, // 0 leaves the red out
+  }, now);
+}
+
+// Angles are in radians from straight up, growing to the right.
+ground.hit({ angle: 0.4, amount: 0.2 });
+ground.heal({ amount: 0.35 });
+ground.spend({ angle: 0 });</script>
+  </div>
+</body>
+</html>

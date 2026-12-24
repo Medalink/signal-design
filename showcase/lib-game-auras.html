@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Aura icons with conic duration wipes, stack pops, dispel edges and corner-anchored rows, paired with cast and channel bars featuring lock shapes, pulse ticks, queue windows and pushback trails.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-auras-live">
+    <h2 class="sd-label">Live encounter auras and casts</h2>
+    <div class="grid gap-6">
+      <div class="grid gap-3 md:grid-cols-2">
+        <div class="grid gap-2 content-start">
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="text-2xs font-medium text-fg">Kethar, Iron Cantor</span>
+            <span class="text-3xs font-data text-fg-subtle" id="live-boss-phase">Phase 1</span>
+          </div>
+          <div class="sd-game-bar" id="live-boss-hp" data-reaction="hostile" data-size="boss" data-segmented role="meter" aria-label="Boss health" aria-valuemin="0" aria-valuemax="4650000" aria-valuenow="4650000" style="--value: 1; --segments: 3">
+            <span class="sd-game-bar-label">100.0%</span>
+            <span class="sd-game-bar-value">4,650,000</span>
+          </div>
+          <div class="sd-game-cast" id="live-boss-cast" role="progressbar" aria-label="Boss cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="idle"></div>
+          <div class="sd-game-auras min-h-8" id="live-boss-auras" data-anchor="bottom-start" data-size="md" role="list" aria-label="Boss auras">
+            <template>
+              <div class="sd-game-aura" role="listitem">
+                <span class="sd-game-aura-time sd-count"></span>
+                <span class="sd-game-aura-stacks sd-count"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div class="grid gap-2 content-start">
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="text-2xs font-medium text-fg">Corvin</span>
+            <span class="text-3xs font-data text-fg-subtle" id="live-clock">0.0 s</span>
+          </div>
+          <div class="sd-game-bar" id="live-player-hp" data-resource="health" data-size="unit" role="meter" aria-label="Player health" aria-valuemin="0" aria-valuemax="28000" aria-valuenow="28000" style="--value: 1">
+            <span class="sd-game-bar-label">Health</span>
+            <span class="sd-game-bar-value">28,000</span>
+          </div>
+          <div class="sd-game-bar" id="live-player-res" data-resource="energy" data-size="resource" role="meter" aria-label="Player energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" style="--value: 1"></div>
+          <div class="sd-game-cast" id="live-player-cast" role="progressbar" aria-label="Player cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="idle"></div>
+          <div class="flex flex-wrap items-start justify-between gap-4 pt-1">
+            <div class="grid gap-1">
+              <span class="text-3xs font-data text-fg-subtle">Buffs</span>
+              <div class="sd-game-auras min-h-8" id="live-player-buffs" data-anchor="top-start" data-size="md" role="list" aria-label="Player buffs">
+                <template>
+                  <div class="sd-game-aura" role="listitem">
+                    <span class="sd-game-aura-time sd-count"></span>
+                    <span class="sd-game-aura-stacks sd-count"></span>
+                  </div>
+                </template>
+              </div>
+            </div>
+            <div class="grid gap-1 justify-items-end">
+              <span class="text-3xs font-data text-fg-subtle">Debuffs</span>
+              <div class="sd-game-auras min-h-8" id="live-player-debuffs" data-anchor="top-end" data-size="md" data-can-dispel="magic poison" role="list" aria-label="Player debuffs">
+                <template>
+                  <div class="sd-game-aura" role="listitem">
+                    <span class="sd-game-aura-time sd-count"></span>
+                    <span class="sd-game-aura-stacks sd-count"></span>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-live-pause" aria-pressed="false">Pause</button>
+        <span class="sd-status ms-auto" id="live-status" data-tone="success">Running seed 42</span>
+      </div>
+    </div>
+    <p class="demo-usage">Driven directly by <code>runEncounter</code>. Hover or focus any aura icon for its tooltip plate; magic and poison debuffs are flagged removable with a corner pip.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-auras-sizes">
+    <h2 class="sd-label">Aura sizes</h2>
+    <div class="grid gap-5">
+      <div class="grid gap-2">
+        <span class="text-3xs font-data text-fg-subtle">sm · 24px</span>
+        <div class="sd-game-auras" id="sizes-sm" data-size="sm" data-anchor="top-start" role="list" aria-label="Small auras">
+          <template>
+            <div class="sd-game-aura" role="listitem">
+              <span class="sd-game-aura-time sd-count"></span>
+              <span class="sd-game-aura-stacks sd-count"></span>
+            </div>
+          </template>
+        </div>
+      </div>
+      <div class="grid gap-2">
+        <span class="text-3xs font-data text-fg-subtle">md · 32px</span>
+        <div class="sd-game-auras" id="sizes-md" data-size="md" data-anchor="top-start" role="list" aria-label="Medium auras">
+          <template>
+            <div class="sd-game-aura" role="listitem">
+              <span class="sd-game-aura-time sd-count"></span>
+              <span class="sd-game-aura-stacks sd-count"></span>
+            </div>
+          </template>
+        </div>
+      </div>
+      <div class="grid gap-2">
+        <span class="text-3xs font-data text-fg-subtle">lg · 40px</span>
+        <div class="sd-game-auras" id="sizes-lg" data-size="lg" data-anchor="top-start" role="list" aria-label="Large auras">
+          <template>
+            <div class="sd-game-aura" role="listitem">
+              <span class="sd-game-aura-time sd-count"></span>
+              <span class="sd-game-aura-stacks sd-count"></span>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+    <p class="demo-usage">Set <code>data-size="sm | md | lg"</code> on the row or an individual aura. Under ten seconds the timer switches to one decimal. Stacks sit bottom right and stay hidden at 1.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-auras-lifecycle">
+    <h2 class="sd-label">Stacks, durations and lifecycle</h2>
+    <div class="grid gap-4">
+      <div class="sd-game-auras min-h-10" id="lifecycle-row" data-size="lg" data-anchor="top-start" data-can-dispel="magic curse" role="list" aria-label="Lifecycle aura row">
+        <template>
+          <div class="sd-game-aura" role="listitem">
+            <span class="sd-game-aura-time sd-count"></span>
+            <span class="sd-game-aura-stacks sd-count"></span>
+          </div>
+        </template>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-aura-apply">Apply</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-aura-refresh">Refresh</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-aura-stack">Add stack</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-aura-remove">Remove</button>
+        <span class="sd-status ms-auto" id="lifecycle-status" data-tone="neutral">Watch apply, refresh flash, expiring pulse and exit glide</span>
+      </div>
+    </div>
+    <p class="demo-usage">Apply enters on <code>--sd-motion-enter</code>. Refresh flashes the edge. Add stack pops the count once. The final 3 seconds pulse. Remove fades on <code>--sd-motion-exit</code> while neighbors close the gap on <code>--sd-motion-move</code>.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-auras-dispel">
+    <h2 class="sd-label">Dispel kinds</h2>
+    <div class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6" id="dispel-grid"></div>
+    <p class="demo-usage">Dispel edges map to Signal roles: <code>magic</code> (accent), <code>curse</code> (extra), <code>poison</code> (success) and <code>bleed</code> (danger). Harmful auras also carry a top-left diagonal notch and bottom edge; removable ones add a top-right corner pip.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-auras-anchors">
+    <h2 class="sd-label">Row anchors and wrapping</h2>
+    <div class="grid gap-4">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-2 p-3 bg-surface">
+          <span class="text-3xs font-data text-fg-subtle">top-start</span>
+          <div class="sd-game-auras max-w-[144px] min-h-[72px]" id="anchor-top-start" data-anchor="top-start" data-size="md" role="list" aria-label="Top start anchor">
+            <template>
+              <div class="sd-game-aura" role="listitem">
+                <span class="sd-game-aura-time sd-count"></span>
+                <span class="sd-game-aura-stacks sd-count"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+        <div class="grid gap-2 p-3 bg-surface justify-items-end">
+          <span class="text-3xs font-data text-fg-subtle">top-end</span>
+          <div class="sd-game-auras max-w-[144px] min-h-[72px]" id="anchor-top-end" data-anchor="top-end" data-size="md" role="list" aria-label="Top end anchor">
+            <template>
+              <div class="sd-game-aura" role="listitem">
+                <span class="sd-game-aura-time sd-count"></span>
+                <span class="sd-game-aura-stacks sd-count"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+        <div class="grid gap-2 p-3 bg-surface">
+          <div class="sd-game-auras max-w-[144px] min-h-[72px]" id="anchor-bottom-start" data-anchor="bottom-start" data-size="md" role="list" aria-label="Bottom start anchor">
+            <template>
+              <div class="sd-game-aura" role="listitem">
+                <span class="sd-game-aura-time sd-count"></span>
+                <span class="sd-game-aura-stacks sd-count"></span>
+              </div>
+            </template>
+          </div>
+          <span class="text-3xs font-data text-fg-subtle">bottom-start</span>
+        </div>
+        <div class="grid gap-2 p-3 bg-surface justify-items-end">
+          <div class="sd-game-auras max-w-[144px] min-h-[72px]" id="anchor-bottom-end" data-anchor="bottom-end" data-size="md" role="list" aria-label="Bottom end anchor">
+            <template>
+              <div class="sd-game-aura" role="listitem">
+                <span class="sd-game-aura-time sd-count"></span>
+                <span class="sd-game-aura-stacks sd-count"></span>
+              </div>
+            </template>
+          </div>
+          <span class="text-3xs font-data text-fg-subtle">bottom-end</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-anchor-add">Add aura</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-anchor-drop">Remove shortest</button>
+      </div>
+    </div>
+    <p class="demo-usage">Rows sort ascending by remaining time (permanent last), wrap without hiding extras behind a count, and grow away from the anchored corner.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-casts-states">
+    <h2 class="sd-label">Cast states</h2>
+    <div class="grid gap-4 max-w-column">
+      <div class="grid gap-1.5">
+        <span class="text-3xs font-data text-fg-subtle">Casting (interruptible)</span>
+        <div class="sd-game-cast" id="cast-state-normal" role="progressbar" aria-label="Casting" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+      </div>
+      <div class="grid gap-1.5">
+        <span class="text-3xs font-data text-fg-subtle">Casting (uninterruptible)</span>
+        <div class="sd-game-cast" id="cast-state-locked" role="progressbar" aria-label="Uninterruptible cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+      </div>
+      <div class="grid gap-1.5">
+        <span class="text-3xs font-data text-fg-subtle">Channeling (4 pulse ticks)</span>
+        <div class="sd-game-cast" id="cast-state-channel" role="progressbar" aria-label="Channeling" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+      </div>
+      <div class="grid gap-1.5">
+        <span class="text-3xs font-data text-fg-subtle">Done (held specimen)</span>
+        <div class="sd-game-cast" id="cast-state-done" data-hold role="progressbar" aria-label="Completed cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+      </div>
+      <div class="grid gap-1.5">
+        <span class="text-3xs font-data text-fg-subtle">Interrupted (held specimen)</span>
+        <div class="sd-game-cast" id="cast-state-interrupted" data-hold role="progressbar" aria-label="Interrupted cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="48"></div>
+      </div>
+      <div class="grid gap-2 pt-1 sm:grid-cols-2">
+        <div class="grid gap-1.5">
+          <span class="text-3xs font-data text-fg-subtle">Nameplate · 6px (interruptible)</span>
+          <div class="sd-game-cast" id="cast-state-np" data-size="nameplate" role="progressbar" aria-label="Nameplate cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        </div>
+        <div class="grid gap-1.5">
+          <span class="text-3xs font-data text-fg-subtle">Nameplate · 6px (uninterruptible)</span>
+          <div class="sd-game-cast" id="cast-state-np-locked" data-size="nameplate" role="progressbar" aria-label="Nameplate uninterruptible cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        </div>
+      </div>
+    </div>
+    <p class="demo-usage">Uninterruptible casts carry a lock glyph, end caps, border frame and diagonal hatch. The translucent band at the finishing end marks the ability queue window (<code>--queue-window</code>). Nameplate casts hide text while keeping their accessible name.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-casts-controls">
+    <h2 class="sd-label">Interactive cast and channel</h2>
+    <div class="grid gap-4">
+      <div class="sd-game-cast max-w-column" id="manual-cast" role="progressbar" aria-label="Interactive cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="idle"></div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-cast-start">Start cast</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-cast-locked">Start uninterruptible</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-cast-channel">Start channel</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-cast-interrupt">Interrupt</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-cast-pushback">Pushback</button>
+      </div>
+      <span class="sd-status" id="manual-cast-status" data-tone="neutral">Ready</span>
+    </div>
+    <p class="demo-usage">Pushback adds 0.8 s to the active cast so the fill visibly knocks back behind a fading white trail. Interrupt shifts the bar on the hit role, turns it to danger, holds 600ms and fades.</p>
+  </div>
+</body>
+</html>

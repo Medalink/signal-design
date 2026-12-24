@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">A round menu for a few choices you use often.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-quick-menu-example">
+    <h2 class="sd-label">Example</h2>
+    <div class="living-view" data-theme="ink" id="living-view">
+      <canvas id="living-canvas" role="img" aria-label="Your pool in the middle of five smaller pools, reaching out to one of them"></canvas>
+      <button type="button" class="living-tag">Bag</button>
+      <button type="button" class="living-tag">Map</button>
+      <button type="button" class="living-tag">Group</button>
+      <button type="button" class="living-tag">Skills</button>
+      <button type="button" class="living-tag">Quests</button>
+      <p class="living-fallback text-base text-fg" id="living-fallback" hidden>This browser has no WebGL2. See <a class="underline underline-offset-4" href="./lib-game-menus.html">Menus and settings</a> for a version without it.</p>
+    </div>
+    <p class="living-caption text-base text-fg">The pool reaches for what you point at. Press to open it.</p>
+    <p class="sd-sr-only" id="living-words"></p>
+    <div class="living-actions" role="group" aria-label="Controls">
+      <button type="button" class="sd-btn sd-btn-sm" id="living-play" aria-pressed="true">Auto play</button>
+    </div>
+
+    <script type="text/plain" data-demo-js>import { createPoolMenu } from "signal-design/game";
+
+const menu = createPoolMenu(document.querySelector("canvas"));
+
+// Call once per frame.
+function draw(selected, now) {
+  menu.render({ count: buttons.length, selected }, now);
+}
+
+// Put your own buttons over the pools, after the first render.
+menu.render({ count: buttons.length }, 0);
+buttons.forEach((button, index) => {
+  const { x, y } = menu.place(index);
+  button.style.left = `${x * 100}%`;
+  button.style.top = `${y * 100}%`;
+  button.onclick = () => menu.press(index);
+});</script>
+  </div>
+</body>
+</html>

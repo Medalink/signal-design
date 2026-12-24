@@ -1,0 +1,2597 @@
+<!doctype html>
+<html lang="en" data-theme="ink" data-page="game">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Raid encounter</title>
+  <script>
+    if (window === window.top) document.documentElement.classList.add("has-vp-bar");
+    try { const t = localStorage.getItem("sd-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <link rel="stylesheet" href="./app.css">
+  <style>
+    .has-vp-bar body:not(:has(.vp-bar)) { padding-top: var(--vp-bar-h); }
+
+    .sd-game.hud-root {
+      --hud-edge: 16px;
+      --hud-gap: 12px;
+      --hud-left-w: 280px;
+      --hud-right-w: 280px;
+      --sd-game-lane-edge: var(--hud-edge);
+      --sd-game-lane-top: calc(var(--vp-bar-h, 0px) + var(--hud-edge));
+      --sd-game-lane-bottom: var(--hud-edge);
+      --sd-game-lane-start-w: min(380px, calc(50vw - 294px));
+      --sd-game-lane-end-w: min(380px, calc(50vw - 294px));
+      position: relative;
+      height: calc(100dvh - var(--vp-bar-h, 0px));
+      min-height: 460px;
+      overflow: hidden;
+      background: var(--sd-tone-0);
+      color: var(--sd-fg);
+      font-size: var(--text-base);
+    }
+
+    .hud-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud-nameplates {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .hud-vignette {
+      z-index: 8;
+    }
+
+    .hud-directions {
+      z-index: 14;
+    }
+
+    .hud-floats {
+      z-index: 16;
+    }
+
+    .hud-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 22;
+      pointer-events: none;
+    }
+
+    .hud-region {
+      pointer-events: auto;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hud-enter-tc { animation: hud-in-top-center var(--sd-motion-enter) var(--sd-ease-enter) 0ms backwards; }
+      .hud-enter-tl { animation: hud-in-left var(--sd-motion-enter) var(--sd-ease-enter) 50ms backwards; }
+      .hud-enter-tr { animation: hud-in-right var(--sd-motion-enter) var(--sd-ease-enter) 80ms backwards; }
+      .hud-enter-bc { animation: hud-in-bottom-center var(--sd-motion-enter) var(--sd-ease-enter) 130ms backwards; }
+      .hud-enter-bl { animation: hud-in-bottom var(--sd-motion-enter) var(--sd-ease-enter) 170ms backwards; }
+      .hud-enter-br { animation: hud-in-bottom var(--sd-motion-enter) var(--sd-ease-enter) 200ms backwards; }
+      .hud-enter-mr { animation: hud-in-right var(--sd-motion-enter) var(--sd-ease-enter) 230ms backwards; }
+    }
+
+    @keyframes hud-in-left {
+      from { opacity: 0; transform: translateX(-14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes hud-in-right {
+      from { opacity: 0; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes hud-in-top-center {
+      from { opacity: 0; transform: translate(-50%, -14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    @keyframes hud-in-bottom-center {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    @keyframes hud-in-bottom {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hud-top-left {
+      position: absolute;
+      inset-block-start: var(--hud-edge);
+      inset-inline-start: var(--hud-edge);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--hud-gap);
+      width: var(--hud-left-w);
+      pointer-events: none;
+    }
+
+    .hud-frames-pair {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 28px;
+      width: 100%;
+      pointer-events: auto;
+    }
+
+    .hud-player-slot,
+    .hud-target-stack {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .hud-target-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0;
+      min-height: 66px;
+    }
+
+    .hud-unit-calm {
+      --_unit-width: 280px;
+      width: 100%;
+    }
+
+    .hud-unit-calm .sd-game-unit-level,
+    .hud-unit-calm .sd-game-unit-rank,
+    .hud-unit-calm .sd-game-unit-combat,
+    .hud-unit-calm .sd-game-unit-leader {
+      display: none;
+    }
+
+    .hud-unit-calm .sd-game-unit-health {
+      padding-inline: 10px;
+    }
+
+    .hud-unit-calm[data-variant="target-of-target"] {
+      --_unit-width: 136px;
+      width: 136px;
+      align-self: flex-end;
+    }
+
+    .hud-unit-calm[data-variant="target-of-target"] .sd-game-unit-health {
+      height: 22px;
+      padding-inline: 8px;
+    }
+
+    .hud-unit-calm .sd-game-unit-cast[hidden],
+    .hud-unit-calm .sd-game-unit-cast[data-state="idle"] {
+      display: none;
+    }
+
+    .hud-unit-calm .sd-game-unit-auras {
+      inset-block-end: auto;
+      inset-block-start: calc(100% + 10px);
+      max-width: 100%;
+    }
+
+    .hud-unit-calm[data-variant="player"] .sd-game-unit-auras[data-slot="debuffs"] {
+      inset-inline-end: 0;
+    }
+
+    .hud-unit-calm[data-variant="target"] .sd-game-unit-auras[data-slot="debuffs"] {
+      inset-inline-start: 0;
+      max-width: calc(100% - 142px);
+    }
+
+    .hud-group-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      width: var(--hud-left-w);
+      pointer-events: auto;
+    }
+
+    .hud-group-seg {
+      width: 100%;
+      background: var(--sd-game-plate);
+    }
+
+    .hud-group-seg > button {
+      min-height: 28px;
+      padding: 0 12px;
+      font-size: var(--text-2xs);
+    }
+
+    .hud-party {
+      --_party-w: 100%;
+      --_party-h: 24px;
+      --_party-gap: 6px;
+      width: 100%;
+    }
+
+    .hud-raid {
+      --_raid-group-min: 120px;
+      --_raid-group-gap: 4px;
+      --_raid-cell-gap: 2px;
+      width: 100%;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 4px;
+      background: var(--sd-game-plate);
+    }
+
+    .hud-raid .sd-game-raid-cell {
+      --_cell-h: 22px;
+      padding: 0 6px;
+    }
+
+    .hud-raid .sd-game-raid-cell-miss {
+      display: none;
+    }
+
+    .hud-boss-wrap {
+      position: absolute;
+      inset-block-start: var(--hud-edge);
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      width: min(460px, calc(100vw - 624px));
+      transition: opacity var(--sd-motion-exit) var(--sd-ease-exit), transform var(--sd-motion-exit) var(--sd-ease-exit);
+      pointer-events: none;
+    }
+
+    .hud-boss-wrap[data-state="leaving"] {
+      opacity: 0;
+      transform: translate(-50%, -18px);
+    }
+
+    .hud-boss {
+      --_boss-w: 100%;
+    }
+
+    .hud-boss .sd-game-boss-hp {
+      height: 28px;
+      padding-inline: 10px;
+    }
+
+    .hud-boss .sd-game-boss-pct {
+      font-size: var(--text-md);
+    }
+
+    .hud-boss .sd-game-boss-foot {
+      min-height: 20px;
+    }
+
+    .hud-alerts {
+      inset-block-start: 96px;
+      inset-inline-start: var(--hud-alerts-center, 50%);
+      width: min(32rem, var(--hud-alerts-max-w, calc(100vw - 624px)));
+      z-index: 28;
+    }
+
+    .hud-zone {
+      position: absolute;
+      inset-block-start: 88px;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      padding: 2px 12px;
+      gap: 2px;
+      z-index: 26;
+      pointer-events: none;
+    }
+
+    .hud-zone[data-placement="center"] {
+      inset-block-start: 28%;
+      padding: 8px 16px;
+      gap: 6px;
+    }
+
+    .hud-zone .sd-game-zone-title {
+      font-size: var(--text-xl);
+      line-height: 1.1;
+    }
+
+    .hud-zone[data-placement="center"] .sd-game-zone-title {
+      font-size: var(--text-3xl);
+    }
+
+    .hud-zone .sd-game-zone-sub {
+      font-size: var(--text-2xs);
+    }
+
+    .hud-right-rail {
+      position: absolute;
+      inset-block-start: var(--hud-edge);
+      inset-block-end: 282px;
+      inset-inline-end: var(--hud-edge);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--hud-gap);
+      width: var(--hud-right-w);
+      pointer-events: none;
+    }
+
+    .hud-minimap-panel {
+      width: 100%;
+    }
+
+    .hud-minimap {
+      --_map-size: 132px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: var(--_map-size) minmax(0, 1fr);
+      grid-template-rows: 1fr auto;
+      pointer-events: auto;
+    }
+
+    .hud-minimap .sd-game-minimap-stage {
+      grid-column: 1;
+      grid-row: 1 / -1;
+    }
+
+    .hud-minimap .sd-game-minimap-meta {
+      grid-column: 2;
+      grid-row: 1;
+      align-content: start;
+      border-top: 0;
+      border-inline-start: 1px solid var(--sd-line);
+      padding: 8px 10px;
+      gap: 4px 6px;
+    }
+
+    .hud-minimap .sd-game-minimap-controls {
+      grid-column: 2;
+      grid-row: 2;
+      border-inline-start: 1px solid var(--sd-line);
+      padding: 6px 8px;
+      gap: 3px;
+    }
+
+    .hud-minimap .sd-game-minimap-btn {
+      min-width: 24px;
+      height: 24px;
+      padding: 0 5px;
+      font-size: var(--text-2xs);
+    }
+
+    .hud-tracker {
+      width: 100%;
+      padding: 8px 12px;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .hud-tracker .sd-game-tracker-heading {
+      font-size: var(--text-2xs);
+    }
+
+    .hud-tracker .sd-game-tracker-list {
+      gap: 6px;
+    }
+
+    .hud-tracker .sd-game-quest {
+      gap: 2px;
+    }
+
+    .hud-tracker .sd-game-quest-title {
+      margin: 0;
+      font-size: var(--text-2xs);
+      line-height: 1.25;
+    }
+
+    .hud-tracker .sd-game-quest-obj-text {
+      font-size: var(--text-3xs);
+      line-height: 1.25;
+    }
+
+    .hud-tracker .sd-game-quest-obj-inner {
+      padding-bottom: 1px;
+      gap: 2px;
+    }
+
+    .hud-feed {
+      width: 100%;
+      max-width: 100%;
+      gap: 4px;
+      min-height: 0;
+      margin-block-start: auto;
+      overflow: hidden;
+    }
+
+    .hud-feed .sd-game-feed-row {
+      width: 100%;
+      padding: 5px 10px;
+      gap: 8px;
+      line-height: 1.25;
+    }
+
+    .hud-chat-wrap {
+      position: absolute;
+      inset-block-end: var(--hud-edge);
+      inset-inline-start: var(--hud-edge);
+      width: var(--hud-left-w);
+      pointer-events: none;
+    }
+
+    .hud-chat {
+      height: 196px;
+      min-height: 176px;
+      padding: 6px 8px 6px;
+      pointer-events: auto;
+    }
+
+    .hud-chat .sd-game-chat-tabs {
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .hud-chat .sd-game-chat-tabs > button {
+      padding: 4px 0;
+      flex: none;
+      white-space: nowrap;
+    }
+
+    .hud-chat .sd-game-chat-list {
+      padding: 4px 2px 4px 0;
+      gap: 2px;
+    }
+
+    .hud-chat .sd-game-chat-hint {
+      padding-block-start: 2px;
+    }
+
+    .hud-meters-wrap {
+      position: absolute;
+      inset-block-end: var(--hud-edge);
+      inset-inline-end: var(--hud-edge);
+      width: var(--hud-right-w);
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    .hud-player-slot,
+    .hud-target-stack,
+    #hud-group-panel,
+    #hud-minimap-panel,
+    #hud-tracker,
+    #hud-feed,
+    #hud-chat,
+    #hud-meters-panel {
+      transition: opacity var(--sd-motion-enter) var(--sd-ease-enter), visibility 0s linear 0s;
+    }
+
+    [data-hud-aside] {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity var(--sd-motion-exit) var(--sd-ease-exit), visibility 0s linear var(--sd-motion-exit);
+    }
+
+    .hud-meters-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--hud-gap);
+      width: 100%;
+    }
+
+    .hud-threat {
+      padding: 6px 10px;
+      gap: 4px;
+    }
+
+    .hud-threat .sd-game-threat-bar {
+      height: 18px;
+    }
+
+    .hud-threat .sd-game-threat-meta,
+    .hud-threat .sd-game-threat-top {
+      display: none;
+    }
+
+    .hud-meter {
+      --_row-h: 22px;
+      --_row-gap: 3px;
+      padding: 8px 10px;
+      gap: 6px;
+    }
+
+    .hud-meter .sd-game-meter-head {
+      gap: 4px 8px;
+    }
+
+    .hud-meter .sd-game-meter-seg > button {
+      min-height: 24px;
+      padding: 0 8px;
+    }
+
+    .hud-bottom-center {
+      position: absolute;
+      inset-block-end: var(--hud-edge);
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .hud-menu-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 4px;
+      background: var(--sd-game-plate);
+      pointer-events: auto;
+    }
+
+    .hud-menu-sep {
+      flex: none;
+      width: 1px;
+      height: 18px;
+      margin-inline: 2px;
+      background: var(--sd-line-strong);
+    }
+
+    .hud-menu-btn {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--sd-radius-control);
+      background: transparent;
+      color: var(--sd-fg-muted);
+      cursor: pointer;
+      transition: background-color var(--sd-motion-fast) var(--ease-out), color var(--sd-motion-fast) var(--ease-out);
+    }
+
+    .hud-menu-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    #hud-player,
+    #hud-minimap {
+      cursor: pointer;
+    }
+
+    .hud-tracker-heading-btn {
+      position: relative;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .hud-tracker-heading-btn::after {
+      content: "";
+      position: absolute;
+      inset: -4px -6px;
+    }
+
+    @media (max-width: 48rem) {
+      .hud-tracker-heading-btn::after {
+        inset: -13px -6px;
+      }
+    }
+
+    .hud-tracker-heading-btn:focus-visible {
+      outline: 2px solid var(--sd-fg);
+      outline-offset: 2px;
+    }
+
+    .hud-menu-btn[data-sd-game-home-open] {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .hud-menu-btn[aria-pressed="true"] {
+      background: var(--sd-control-selected);
+      color: var(--sd-fg);
+    }
+
+    @media (hover: hover) {
+      .hud-menu-btn:hover {
+        background: var(--sd-control-hover);
+        color: var(--sd-fg);
+      }
+    }
+
+    .hud-menu-btn:focus-visible {
+      outline: 2px solid var(--sd-fg);
+      outline-offset: 1px;
+      color: var(--sd-fg);
+    }
+
+    .hud-bars {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      pointer-events: auto;
+    }
+
+    .hud-bars .sd-game-slot {
+      --_slot-size: 40px;
+      --_slot-icon: 22px;
+    }
+
+    .hud-xp-edge {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      z-index: 25;
+      pointer-events: auto;
+    }
+
+    .hud-xp-edge .sd-game-xp {
+      display: block;
+      width: 100%;
+    }
+
+    .hud-xp-edge .sd-game-xp-head {
+      position: absolute;
+      inset-block-end: var(--hud-xp-label-bottom, 152px);
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 3px 10px;
+      background: var(--sd-game-plate);
+      font-size: var(--text-3xs);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--sd-motion-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      .hud-xp-edge:hover .sd-game-xp-head {
+        opacity: 1;
+      }
+    }
+
+    .hud-xp-edge:focus-within .sd-game-xp-head,
+    .hud-xp-edge[data-highlight="true"] .sd-game-xp-head {
+      opacity: 1;
+    }
+
+    .hud-xp-edge .sd-game-xp-rested-label {
+      display: none;
+    }
+
+    .hud-xp-edge .sd-game-xp-track .sd-game-bar {
+      height: 6px;
+    }
+
+    .sd-game.hud-root .hud-cluster {
+      --_cluster-width: 224px;
+      --_cluster-hp-h: 20px;
+      --_cluster-slot: 34px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--_cluster-width);
+      max-width: var(--_cluster-width);
+      z-index: 20;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .hud-cluster .sd-game-cluster-slots {
+      pointer-events: auto;
+    }
+
+    .hud-error-wrap {
+      position: absolute;
+      inset-block-start: 22%;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      z-index: 32;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .hud-control {
+      position: absolute;
+      inset-block-start: 42%;
+      inset-inline-start: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 31;
+      pointer-events: none;
+    }
+
+    .hud-overlay-center {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 36;
+      max-width: min(34rem, calc(100vw - 24px));
+      width: 100%;
+      display: grid;
+      justify-items: center;
+      pointer-events: auto;
+    }
+
+    .hud-overlay-center[hidden] {
+      display: none;
+    }
+
+    .hud-levelup-wrap {
+      pointer-events: none;
+    }
+
+    .hud-drawer-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .hud-drawer-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      min-width: 56px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: var(--sd-radius-control);
+      background: var(--sd-game-plate);
+      color: var(--sd-fg);
+      font-size: var(--text-2xs);
+      font-weight: var(--font-weight-medium);
+      cursor: pointer;
+    }
+
+    .hud-drawer-btn[aria-pressed="true"] {
+      background: var(--sd-control-selected);
+      color: var(--sd-fg);
+    }
+
+    .hud-sheet {
+      inset: auto 0 0 0;
+      margin: 0 auto;
+      width: min(34rem, 100vw);
+      max-width: 100vw;
+      max-height: 76dvh;
+    }
+
+    .hud-sheet .sd-game-window-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .hud-sheet[data-fullscreen="true"] {
+      inset: 0;
+      width: 100vw;
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+    }
+
+    .hud-sheet[data-fullscreen="true"] .sd-game-window-body {
+      display: block;
+      max-height: calc(100dvh - 56px);
+      overflow: auto;
+      padding: 12px;
+    }
+
+    .hud-sheet[data-fullscreen="true"] .sd-game-window-close {
+      width: 44px;
+      height: 44px;
+    }
+
+    .sd-game.hud-root #game-windows > .sd-game-window[open] {
+      contain: layout style paint;
+    }
+
+    .hud-win-char,
+    .hud-win-talents,
+    .hud-win-spellbook,
+    .hud-win-bags,
+    .hud-win-map,
+    .hud-win-quests,
+    .hud-win-social,
+    .hud-win-settings,
+    .hud-win-loot {
+      width: var(--_lane-w);
+      max-width: var(--_lane-w);
+    }
+
+    .hud-win-char .sd-game-window-body {
+      padding: 10px 12px;
+    }
+
+    .hud-win-char-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+    }
+
+    .hud-win-char-layout .sd-game-equip {
+      grid-template-columns: auto minmax(5.5rem, 1fr) auto;
+      gap: 4px 6px;
+      width: 100%;
+      padding: 0;
+      background: transparent;
+    }
+
+    .hud-win-char-layout .sd-game-equip-col {
+      gap: 4px;
+    }
+
+    .hud-win-char-layout .sd-game-equip-entry {
+      gap: 6px;
+    }
+
+    .hud-win-char-layout .sd-game-equip-stage {
+      min-width: 0;
+      min-height: 0;
+      height: 236px;
+      padding: 6px;
+    }
+
+    .hud-win-char-layout .sd-game-equip-canvas {
+      min-height: 0;
+      height: 100%;
+    }
+
+    .hud-win-char-layout .sd-game-equip-slot-label {
+      min-width: 0;
+      font-size: var(--text-3xs);
+    }
+
+    .hud-win-char-layout .sd-game-equip-ilvl,
+    .hud-win-char-layout .sd-game-equip-stats {
+      display: none;
+    }
+
+    .hud-win-char-sheet {
+      background: var(--sd-tone-1);
+    }
+
+    .hud-win-char-sheet .sd-game-sheet-hero {
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 4px 10px;
+      padding: 10px 12px 8px;
+    }
+
+    .hud-win-char-sheet .sd-game-sheet-identity {
+      gap: 2px 8px;
+    }
+
+    .hud-win-char-sheet .sd-game-sheet-ilvl {
+      flex: none;
+      white-space: nowrap;
+    }
+
+    .hud-win-char-sheet .sd-game-sheet-tabs {
+      padding-inline: 12px;
+    }
+
+    .hud-win-char-sheet .sd-game-sheet-body {
+      padding: 10px 12px;
+    }
+
+    .hud-win-char-sheet .sd-game-stat-primary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-block-end: 8px;
+    }
+
+    .hud-win-char-sheet .sd-game-stat-primary {
+      gap: 2px;
+      padding: 8px 10px;
+    }
+
+    .hud-win-char-sheet .sd-game-stat-primary-row {
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    .hud-win-char-sheet .sd-game-stat-secondary-list {
+      gap: 0;
+    }
+
+    .hud-win-char-sheet .sd-game-stat-row {
+      min-height: 32px;
+      padding: 4px 8px;
+      gap: 8px;
+    }
+
+    .hud-win-char-sheet .sd-game-stat-row-rating {
+      white-space: nowrap;
+    }
+
+    .hud-win-bags .sd-game-window-body {
+      padding: 12px;
+    }
+
+    .hud-win-talents .sd-game-window-body {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px;
+      overflow: hidden;
+    }
+
+    .hud-win-bags .sd-game-bag {
+      max-width: none;
+      padding: 0;
+      background: transparent;
+    }
+
+    .hud-win-map .sd-game-worldmap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hud-win-map .sd-game-worldmap-side {
+      border-left: 0;
+      border-top: 1px solid var(--sd-line);
+    }
+
+    .hud-win-map .sd-game-worldmap-stage {
+      max-height: 280px;
+    }
+
+    .hud-win-quests .sd-game-questlog {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hud-win-quests .sd-game-window-body {
+      padding: 0;
+    }
+
+    .hud-win-spellbook .sd-game-window-body {
+      padding: 12px;
+    }
+
+    .hud-win-spellbook .sd-game-spellbook-controls {
+      display: grid;
+      grid-template-columns: minmax(7.25rem, 0.9fr) minmax(0, 1.3fr);
+      align-items: end;
+      gap: 8px 10px;
+    }
+
+    .hud-win-spellbook .sd-game-spellbook-controls select,
+    .hud-win-spellbook .sd-game-spellbook-controls input {
+      width: 100%;
+      min-width: 0;
+      min-height: 36px;
+    }
+
+    .hud-win-settings .sd-game-settings-grid {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .hud-win-settings .sd-game-settings-nav {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2px;
+      padding: 6px 8px;
+      box-shadow: var(--sd-edge-below);
+    }
+
+    .hud-win-settings .sd-game-settings-nav > [role="tab"] {
+      justify-content: center;
+      width: auto;
+      min-height: 34px;
+      padding: 6px 6px;
+      border-inline-start: 0;
+      border-block-end: 2px solid transparent;
+      text-align: center;
+    }
+
+    .hud-win-settings .sd-game-settings-nav > [role="tab"][aria-selected="true"] {
+      border-block-end-color: var(--sd-fg);
+    }
+
+    .hud-win-settings .sd-game-settings-panels {
+      padding: 12px;
+    }
+
+    .hud-win-settings .sd-game-setting-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+
+    .hud-win-settings .sd-game-setting-row > .sd-seg {
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+
+    .hud-win-settings .sd-game-setting-row > .sd-seg > button {
+      flex: 1 1 auto;
+      white-space: nowrap;
+      padding-inline: 6px;
+    }
+
+    .hud-win-settings .sd-game-sound-row {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 6px 10px;
+    }
+
+    .hud-win-settings .sd-game-sound-row > label {
+      grid-column: 1 / -1;
+    }
+
+    .hud-win-settings .sd-game-window-body {
+      padding: 0;
+    }
+
+    .hud-win-settings .sd-game-settings-foot {
+      padding: 10px 12px;
+    }
+
+    .hud-win-settings .sd-game-preview {
+      padding: 12px;
+      gap: 6px;
+    }
+
+    .hud-win-settings .sd-game-preview-copy {
+      font-size: var(--text-2xs);
+    }
+
+    .hud-win-loot .sd-game-loot,
+    .hud-win-loot .sd-game-loot-roll {
+      max-width: none;
+      width: 100%;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .hud-pause-root {
+      position: absolute;
+      inset: 0;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .hud-pause-root .sd-game-pause-scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: auto;
+    }
+
+    .hud-pause-root .sd-game-pause-scrim[hidden] {
+      display: none;
+    }
+
+    .hud-toast-layer {
+      position: absolute;
+      inset-block-start: calc(28% + 100px);
+      inset-inline-start: var(--hud-toast-start, calc(var(--hud-edge) + var(--hud-left-w) + var(--hud-gap)));
+      z-index: 39;
+      width: min(var(--hud-left-w), var(--hud-toast-max-w, calc(100vw - var(--hud-left-w) - var(--hud-right-w) - var(--hud-edge) * 2 - var(--hud-gap) * 2)));
+      pointer-events: none;
+    }
+
+    .hud-toast-layer .sd-game-toast {
+      pointer-events: auto;
+    }
+
+    .hud-wheel-stage {
+      position: absolute;
+      inset: auto;
+      z-index: 150;
+      min-height: 0;
+      padding: 0;
+      background: transparent;
+      pointer-events: auto;
+    }
+
+    .hud-wheel-stage[hidden] {
+      display: none;
+    }
+
+    .hud-wheel-stage .sd-game-wheel {
+      box-shadow: var(--sd-shadow-4);
+      grid-template-columns: repeat(3, 5.75rem);
+      grid-template-rows: repeat(3, 5.25rem);
+    }
+
+    .sd-game[data-reduced-motion="true"] *,
+    .sd-game[data-reduced-motion="true"] *::before,
+    .sd-game[data-reduced-motion="true"] *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+
+    .sd-game[data-shapes="true"] .sd-game-shape-chip {
+      display: inline-grid;
+    }
+
+    .sd-game.hud-root[data-party-frames="false"] .hud-group-panel {
+      display: none;
+    }
+
+    .sd-game[data-text-step="1"] {
+      font-size: 1.0625rem;
+    }
+
+    .sd-game[data-text-step="2"] {
+      font-size: 1.125rem;
+    }
+
+    @media (max-height: 53.7rem) and (min-width: 40.01rem) {
+      .sd-game.hud-root .hud-cluster {
+        --_cluster-hp-h: 20px;
+        --_cluster-slot: 30px;
+      }
+      .hud-cluster .sd-game-cluster-pips {
+        min-height: 14px;
+        margin-block-end: 2px;
+      }
+      .hud-cluster .sd-game-cluster-resource {
+        height: 6px;
+      }
+      .hud-cluster .sd-game-cluster-cast {
+        height: 18px;
+        margin-block-start: 2px;
+      }
+      .hud-cluster .sd-game-cluster-slots {
+        min-height: 30px;
+        margin-block-start: 4px;
+      }
+      .hud-xp-edge .sd-game-xp-head {
+        inset-inline-start: calc(var(--hud-edge) + var(--hud-left-w) + var(--hud-gap));
+        inset-block-end: calc(var(--hud-xp-label-bottom, 148px) + 6px);
+        transform: none;
+        max-width: calc(50vw - var(--hud-left-w) - var(--hud-edge) - var(--hud-gap) - 124px);
+        white-space: normal;
+        flex-wrap: wrap;
+        gap: 2px 8px;
+        line-height: 1.25;
+      }
+    }
+
+    @media (max-width: 48rem) {
+      .hud-win-char-layout {
+        grid-template-columns: 1fr;
+      }
+      .hud-toast-layer {
+        inset-block-start: 168px;
+        inset-inline: 12px;
+        margin-inline: auto;
+        width: min(22rem, calc(100vw - 24px));
+        z-index: 39;
+      }
+      .hud-sheet .hud-win-char-sheet {
+        width: 100%;
+        max-width: none;
+      }
+      .hud-sheet .sd-game-equip {
+        grid-template-columns: auto minmax(6rem, 1fr) auto;
+        gap: 6px;
+        width: 100%;
+      }
+      .hud-sheet .sd-game-equip-slot-label {
+        display: none;
+      }
+      .hud-sheet .sd-game-equip-stage {
+        min-height: 180px;
+        padding: 6px;
+      }
+      .hud-sheet .sd-game-equip-canvas {
+        height: 13rem;
+      }
+      .hud-sheet .sd-game-bag-grid {
+        --_bag-cols: 6;
+        grid-template-columns: repeat(6, minmax(44px, 1fr));
+      }
+      .hud-sheet .sd-game-bag-grid .sd-game-item {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+      }
+      .hud-sheet .sd-game-worldmap-stage {
+        max-height: 300px;
+      }
+      .hud-sheet .sd-game-settings-grid {
+        min-height: 0;
+      }
+    }
+
+    .hud-sheet .hud-chat {
+      width: 100%;
+      height: 280px;
+    }
+
+    .hud-sheet .hud-meters-panel {
+      width: 100%;
+    }
+
+    .hud-sheet .hud-minimap {
+      --_map-size: 220px;
+      display: flex;
+      flex-direction: column;
+      width: 220px;
+    }
+
+    .hud-sheet .hud-minimap .sd-game-minimap-meta,
+    .hud-sheet .hud-minimap .sd-game-minimap-controls {
+      border-inline-start: 0;
+      border-top: 1px solid var(--sd-line);
+    }
+
+    .hud-sheet .hud-group-panel {
+      width: 100%;
+      align-items: stretch;
+    }
+
+    .hud-sheet .hud-party {
+      --_party-w: 100%;
+    }
+
+    .hud-sheet .hud-raid {
+      width: 100%;
+    }
+
+    .hud-sheet .hud-menu-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: transparent;
+      gap: 8px;
+    }
+
+    .hud-sheet .hud-menu-sep {
+      display: none;
+    }
+
+    .hud-sheet .hud-menu-btn {
+      width: 44px;
+      height: 44px;
+      background: var(--sd-field-fill);
+    }
+
+    .hud-sheet .hud-tracker {
+      width: 100%;
+    }
+
+    @media (min-width: 90rem) {
+      .sd-game.hud-root {
+        --hud-right-w: 296px;
+      }
+      .hud-top-left {
+        inset-block-start: 164px;
+        width: 572px;
+      }
+      .hud-frames-pair {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: var(--hud-gap);
+      }
+      .hud-player-slot,
+      .hud-target-stack {
+        width: 280px;
+        flex: none;
+      }
+      .hud-boss-wrap {
+        width: 480px;
+      }
+      .hud-alerts {
+        inset-block-start: 98px;
+        width: min(480px, var(--hud-alerts-max-w, 480px));
+      }
+      .hud-zone {
+        inset-block-start: 90px;
+      }
+      .hud-toast-layer {
+        inset-block-start: calc(28% + 100px);
+        inset-inline-start: var(--hud-toast-start, calc(var(--hud-edge) + 572px + var(--hud-gap)));
+        width: min(var(--hud-left-w), var(--hud-toast-max-w, calc(100vw - 572px - var(--hud-right-w) - var(--hud-edge) * 2 - var(--hud-gap) * 2)));
+      }
+      .hud-minimap {
+        --_map-size: 144px;
+      }
+      .hud-chat-wrap {
+        width: 344px;
+      }
+      .hud-chat {
+        height: 224px;
+        padding: 8px 12px;
+      }
+      .hud-chat .sd-game-chat-tabs {
+        gap: 12px;
+      }
+      .hud-meter {
+        --_row-h: 24px;
+      }
+      .hud-bars .sd-game-slot {
+        --_slot-size: 44px;
+        --_slot-icon: 24px;
+      }
+      .hud-menu-btn {
+        width: 32px;
+        height: 32px;
+      }
+    }
+
+    @media (min-width: 108rem) {
+      .sd-game.hud-root {
+        --hud-right-w: 320px;
+        --sd-game-lane-bottom: var(--hud-edge);
+        --sd-game-lane-start-w: min(460px, calc(50vw - 320px));
+        --sd-game-lane-end-w: min(460px, calc(50vw - 320px));
+      }
+      .hud-top-left {
+        inset-block-start: var(--hud-edge);
+      }
+      .hud-boss-wrap {
+        width: 600px;
+      }
+      .hud-alerts {
+        inset-block-start: 98px;
+        width: min(560px, var(--hud-alerts-max-w, 560px));
+      }
+      .hud-zone {
+        inset-block-start: 90px;
+      }
+      .hud-toast-layer {
+        inset-block-start: calc(28% + 100px);
+        inset-inline-start: var(--hud-toast-start, calc(var(--hud-edge) + 572px + var(--hud-gap)));
+        width: min(var(--hud-left-w), var(--hud-toast-max-w, calc(100vw - 572px - var(--hud-right-w) - var(--hud-edge) * 2 - var(--hud-gap) * 2)));
+      }
+      .hud-bottom-center {
+        flex-direction: row;
+        align-items: flex-end;
+        gap: var(--hud-gap);
+      }
+      .hud-menu-strip {
+        display: grid;
+        grid-template-columns: repeat(5, auto);
+        gap: 4px;
+        padding: 2px;
+      }
+      .hud-menu-sep {
+        display: none;
+      }
+      .hud-menu-btn {
+        width: 46px;
+        height: 46px;
+      }
+      .hud-bars .sd-game-slot {
+        --_slot-size: 48px;
+        --_slot-icon: 26px;
+      }
+      .hud-minimap {
+        --_map-size: 164px;
+      }
+      .hud-chat-wrap {
+        width: 440px;
+      }
+      .hud-chat {
+        height: 248px;
+      }
+      .hud-meter {
+        --_row-h: 26px;
+        --_row-gap: 4px;
+      }
+    }
+
+    @media (max-width: 63.99rem) {
+      .hud-top-left {
+        width: 192px;
+      }
+      .hud-boss-wrap {
+        width: min(320px, calc(100vw - 448px));
+      }
+      .hud-player-slot,
+      .hud-group-panel,
+      .hud-tracker,
+      .hud-feed,
+      .hud-chat-wrap,
+      .hud-meters-wrap,
+      .hud-bar-secondary {
+        display: none;
+      }
+      .hud-target-stack {
+        min-height: 0;
+        align-items: flex-start;
+      }
+      .hud-unit-calm[data-variant="target"] {
+        --_unit-width: 192px;
+      }
+      .hud-unit-calm[data-variant="target"] .sd-game-unit-value {
+        display: none;
+      }
+      .hud-unit-calm[data-variant="target"] .sd-game-unit-auras[data-slot="debuffs"] {
+        max-width: 100%;
+      }
+      .hud-unit-calm[data-variant="target-of-target"] {
+        display: none;
+      }
+      .hud-right-rail {
+        width: 152px;
+        inset-block-end: auto;
+      }
+      .hud-minimap {
+        --_map-size: 152px;
+        display: flex;
+        flex-direction: column;
+      }
+      .hud-minimap .sd-game-minimap-meta {
+        border-inline-start: 0;
+        border-top: 1px solid var(--sd-line);
+      }
+      .hud-minimap .sd-game-minimap-coords,
+      .hud-minimap .sd-game-minimap-controls {
+        display: none;
+      }
+      .hud-bottom-center {
+        inset-block-end: var(--hud-edge);
+        gap: 8px;
+      }
+      .hud-menu-strip {
+        display: none;
+      }
+      .hud-drawer-bar {
+        display: flex;
+      }
+      .hud-drawer-bar [data-hud-sheet="tracker"] {
+        display: inline-flex;
+      }
+      .hud-alerts {
+        inset-block-start: 108px;
+        width: min(26rem, calc(100vw - 32px));
+      }
+      .hud-zone {
+        inset-block-start: 108px;
+      }
+      .hud-cluster {
+        --_cluster-width: 210px;
+      }
+    }
+
+    @media (max-width: 40rem) {
+      .hud-top-left,
+      .hud-right-rail {
+        display: none;
+      }
+      .hud-boss-wrap {
+        inset-block-start: 8px;
+        width: calc(100vw - 16px);
+      }
+      .hud-boss .sd-game-boss-hp {
+        height: 26px;
+      }
+      .hud-boss .sd-game-boss-phase {
+        font-size: var(--text-3xs);
+      }
+      .hud-alerts {
+        inset-block-start: 96px;
+        width: calc(100vw - 16px);
+      }
+      .hud-zone {
+        inset-block-start: 92px;
+      }
+      .sd-game.hud-root .hud-cluster {
+        --_cluster-width: 196px;
+        --_cluster-slot: 44px;
+        width: 196px;
+        max-width: 196px;
+      }
+      .hud-bottom-center {
+        inset-block-end: 12px;
+        width: calc(100vw - 16px);
+        gap: 6px;
+      }
+      .hud-bars {
+        width: 100%;
+      }
+      .hud-bars .sd-game-actionbar {
+        width: 100%;
+        justify-content: center;
+        gap: 4px;
+      }
+      .hud-bars .sd-game-actionbar-group {
+        grid-template-columns: repeat(6, 44px);
+        gap: 4px;
+      }
+      .hud-bars .sd-game-slot {
+        --_slot-size: 44px;
+        --_slot-icon: 22px;
+        min-width: 44px;
+        min-height: 44px;
+      }
+      .hud-drawer-bar {
+        width: 100%;
+        justify-content: space-between;
+        gap: 4px;
+      }
+      .hud-drawer-btn {
+        flex: 1 1 0;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 6px;
+        font-size: var(--text-2xs);
+      }
+      .hud-drawer-bar [data-hud-sheet="tracker"] {
+        display: none;
+      }
+      .hud-xp-edge {
+        position: static;
+        pointer-events: none;
+      }
+      .hud-xp-edge .sd-game-xp-track {
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        pointer-events: auto;
+      }
+      .hud-xp-edge .sd-game-xp-head {
+        inset-block-start: 124px;
+        inset-block-end: auto;
+        inset-inline-start: 50%;
+        transform: translateX(-50%);
+        flex-wrap: nowrap;
+        width: fit-content;
+        max-width: calc(100vw - 16px);
+      }
+      .hud-sheet .sd-game-window-close {
+        width: 44px;
+        height: 44px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hud-enter-tl,
+      .hud-enter-tc,
+      .hud-enter-tr,
+      .hud-enter-mr,
+      .hud-enter-bl,
+      .hud-enter-bc,
+      .hud-enter-br {
+        animation: none;
+      }
+      .hud-boss-wrap,
+      .hud-player-slot,
+      .hud-target-stack,
+      #hud-group-panel,
+      #hud-minimap-panel,
+      #hud-tracker,
+      #hud-feed,
+      #hud-chat,
+      #hud-meters-panel {
+        transition: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .hud-menu-strip,
+      .hud-drawer-btn,
+      .hud-group-seg {
+        outline: 1px solid CanvasText;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="sd-skip" href="#main">Skip to content</a>
+  <main class="sd-game hud-root" id="main" tabindex="-1">
+    <h1 class="sd-sr-only">Raid encounter</h1>
+    <canvas class="hud-canvas" id="game-canvas" role="img" aria-label="Sunken Bellfoundry raid encounter arena"></canvas>
+
+    <div class="sd-game-vignette hud-vignette" id="hud-vignette" aria-hidden="true"></div>
+    <div class="sd-game-nameplates hud-nameplates" id="hud-nameplates" aria-label="Enemy nameplates"></div>
+    <div class="sd-game-direction-layer hud-directions" id="hud-directions" aria-hidden="true"></div>
+    <div class="sd-game-float-layer hud-floats" id="hud-floats" aria-hidden="true"></div>
+
+    <div class="hud-layer">
+      <section class="hud-top-left hud-enter-tl" aria-label="Player, target and group">
+        <div class="hud-frames-pair">
+          <div class="hud-player-slot hud-region">
+            <div class="sd-game-unit hud-unit-calm" id="hud-player" data-variant="player" role="group" aria-label="Player frame" tabindex="-1">
+              <div class="sd-game-unit-health-wrap">
+                <div class="sd-game-auras sd-game-unit-auras" data-slot="buffs" data-anchor="bottom-start" data-size="sm" role="list" aria-label="Player buffs">
+                  <template>
+                    <div class="sd-game-aura" role="listitem" tabindex="0">
+                      <span class="sd-game-aura-time sd-count"></span>
+                      <span class="sd-game-aura-stacks sd-count"></span>
+                    </div>
+                  </template>
+                </div>
+                <div class="sd-game-auras sd-game-unit-auras" data-slot="debuffs" data-anchor="bottom-end" data-size="sm" data-can-dispel="magic poison" role="list" aria-label="Player debuffs">
+                  <template>
+                    <div class="sd-game-aura" role="listitem" tabindex="0">
+                      <span class="sd-game-aura-time sd-count"></span>
+                      <span class="sd-game-aura-stacks sd-count"></span>
+                    </div>
+                  </template>
+                </div>
+                <div class="sd-game-bar sd-game-unit-health" data-resource="health" data-size="unit" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="28000" aria-valuenow="28000"></div>
+              </div>
+              <div class="sd-game-bar sd-game-unit-resource" data-resource="energy" data-size="resource" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+            </div>
+          </div>
+
+          <div class="hud-target-stack hud-region">
+            <div class="sd-game-unit hud-unit-calm" id="hud-target" data-variant="target" role="group" aria-label="Target frame">
+              <div class="sd-game-unit-health-wrap">
+                <div class="sd-game-auras sd-game-unit-auras" data-slot="debuffs" data-anchor="bottom-start" data-size="sm" role="list" aria-label="Target debuffs">
+                  <template>
+                    <div class="sd-game-aura" role="listitem" tabindex="0">
+                      <span class="sd-game-aura-time sd-count"></span>
+                      <span class="sd-game-aura-stacks sd-count"></span>
+                    </div>
+                  </template>
+                </div>
+                <div class="sd-game-bar sd-game-unit-health" data-resource="health" data-size="unit" role="meter" aria-label="Target health" aria-valuemin="0" aria-valuemax="4650000" aria-valuenow="4650000"></div>
+              </div>
+              <div class="sd-game-bar sd-game-unit-resource" data-resource="aether" data-size="resource" role="meter" aria-label="Target resource" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+              <div class="sd-game-cast sd-game-unit-cast" role="progressbar" aria-label="Target cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="idle"></div>
+            </div>
+            <div class="sd-game-unit hud-unit-calm" id="hud-tot" data-variant="target-of-target" role="group" aria-label="Target of target"></div>
+          </div>
+        </div>
+
+        <div class="hud-group-panel hud-region" id="hud-group-panel">
+          <div class="sd-seg sd-seg-sm hud-group-seg" role="group" aria-label="Group frames">
+            <button type="button" data-group-mode="party" aria-pressed="true">Party</button>
+            <button type="button" data-group-mode="raid" aria-pressed="false">Raid</button>
+          </div>
+          <div class="sd-game-party hud-party" id="hud-party" role="group" aria-label="Party frames"></div>
+          <div class="sd-game-raid hud-raid" id="hud-raid" role="region" aria-label="Raid grid" hidden></div>
+        </div>
+      </section>
+
+      <div class="hud-boss-wrap hud-enter-tc hud-region" id="hud-boss-wrap" data-state="active">
+        <div class="sd-game-boss hud-boss" id="hud-boss" role="region" aria-label="Boss encounter"></div>
+      </div>
+
+      <div class="sd-game-alert-layer hud-alerts" id="hud-alerts"></div>
+
+      <div class="sd-game-zone hud-zone" id="hud-zone" role="status" aria-live="polite">
+        <span class="sd-game-zone-title"></span>
+        <span class="sd-game-zone-rule" aria-hidden="true"></span>
+        <span class="sd-game-zone-sub"></span>
+      </div>
+
+      <aside class="hud-right-rail" aria-label="Map, objectives and feed">
+        <div class="hud-minimap-panel hud-enter-tr hud-region" id="hud-minimap-panel">
+          <div class="sd-game-minimap hud-minimap" id="hud-minimap" aria-label="Encounter minimap" tabindex="-1">
+            <div class="sd-game-minimap-stage">
+              <canvas class="sd-game-minimap-canvas" id="hud-minimap-canvas"></canvas>
+              <span class="sd-game-minimap-north" id="hud-minimap-north" aria-hidden="true">N</span>
+            </div>
+            <div class="sd-game-minimap-meta">
+              <span class="sd-game-minimap-zone" id="hud-minimap-zone">The Sunken Bellfoundry</span>
+              <span class="sd-game-minimap-coords" id="hud-minimap-coords">0, -5</span>
+              <span class="sd-game-minimap-clock" id="hud-minimap-clock">00:00</span>
+            </div>
+            <div class="sd-game-minimap-controls">
+              <button type="button" class="sd-game-minimap-btn" id="hud-mini-zin" aria-label="Zoom in minimap">+</button>
+              <button type="button" class="sd-game-minimap-btn" id="hud-mini-zout" aria-label="Zoom out minimap">−</button>
+              <button type="button" class="sd-game-minimap-btn" id="hud-mini-lock" aria-pressed="true" aria-label="Lock north up">N</button>
+              <button type="button" class="sd-game-minimap-btn ms-auto" id="hud-mini-ping" aria-label="Ping boss">Ping</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="sd-game-tracker hud-tracker hud-enter-tr hud-region" id="hud-tracker" aria-label="Quest tracker">
+          <div class="sd-game-tracker-head">
+            <h2 class="sd-game-tracker-heading"><button type="button" class="hud-tracker-heading-btn" data-game-window="quests" aria-expanded="false">Tracked quests</button></h2>
+            <span class="sd-game-tracker-count">3 tracked</span>
+          </div>
+          <ul class="sd-game-tracker-list"></ul>
+          <template data-sd-template="quest">
+            <li class="sd-game-quest">
+              <div class="sd-game-quest-head">
+                <div class="sd-game-quest-title-wrap">
+                  <span class="sd-game-quest-mark" aria-hidden="true"></span>
+                  <h3 class="sd-game-quest-title"></h3>
+                </div>
+                <span class="sd-game-quest-timer"></span>
+              </div>
+              <ul class="sd-game-quest-objs"></ul>
+            </li>
+          </template>
+          <template data-sd-template="objective">
+            <li class="sd-game-quest-obj">
+              <div class="sd-game-quest-obj-inner">
+                <div class="sd-game-quest-obj-row">
+                  <span class="sd-game-quest-obj-text"></span>
+                  <span class="sd-game-quest-obj-count"></span>
+                </div>
+                <div class="sd-game-quest-line">
+                  <span class="sd-game-quest-line-fill"></span>
+                </div>
+              </div>
+            </li>
+          </template>
+        </aside>
+
+        <div class="sd-game-feed hud-feed hud-enter-mr" id="hud-feed" role="region" aria-label="Loot and kill feed"></div>
+      </aside>
+
+      <div class="hud-chat-wrap hud-enter-bl">
+        <div class="sd-game-chat hud-chat hud-region" id="hud-chat" data-max-lines="100" data-idle-seconds="10" role="region" aria-label="Encounter chat">
+          <div class="sd-game-chat-head">
+            <div class="sd-tabs sd-game-chat-tabs" role="tablist" aria-label="Chat channels">
+              <button type="button" role="tab" data-channel="general" aria-selected="true">General</button>
+              <button type="button" role="tab" data-channel="party" aria-selected="false">Party</button>
+              <button type="button" role="tab" data-channel="raid" aria-selected="false">Raid</button>
+              <button type="button" role="tab" data-channel="whisper" aria-selected="false">Whisper</button>
+              <button type="button" role="tab" data-channel="combat" aria-selected="false">Combat</button>
+            </div>
+          </div>
+          <div class="sd-game-chat-viewport">
+            <ul class="sd-game-chat-list" aria-live="polite" aria-relevant="additions"></ul>
+            <button type="button" class="sd-btn sd-btn-sm sd-game-chat-jump" hidden>Jump to latest</button>
+          </div>
+          <form class="sd-game-chat-compose" hidden>
+            <span class="sd-game-chat-compose-channel">Say</span>
+            <input type="text" class="sd-input sd-game-chat-input" aria-label="Chat message" placeholder="Send a message" autocomplete="off">
+            <button type="submit" class="sd-btn sd-btn-sm">Send</button>
+          </form>
+          <div class="sd-game-chat-hint">
+            <button type="button" class="sd-game-chat-open-btn">Enter to message</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-meters-wrap hud-enter-br">
+        <div class="hud-meters-panel hud-region" id="hud-meters-panel">
+          <div class="sd-game-threat hud-threat" id="hud-threat" data-state="safe" role="region" aria-label="Threat status">
+            <div class="sd-game-threat-head">
+              <span class="sd-game-threat-title">Threat vs tank</span>
+              <span class="sd-status sd-game-threat-status" data-tone="success">Safe</span>
+            </div>
+            <div class="sd-game-bar sd-game-threat-bar" data-reaction="friendly" data-size="party" role="meter" aria-label="Player threat percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--value: 0">
+              <span class="sd-game-bar-label">Corvin vs Braska</span>
+              <span class="sd-game-bar-value">0%</span>
+              <span class="sd-glow" aria-hidden="true" data-sd-glow="breathe"></span>
+            </div>
+            <div class="sd-game-threat-meta"></div>
+            <ul class="sd-game-threat-top" aria-label="Top threat holders"></ul>
+          </div>
+
+          <div class="sd-game-meter hud-meter" id="hud-meter" role="region" aria-label="Encounter meters">
+            <div class="sd-game-meter-head">
+              <div class="sd-seg sd-game-meter-seg" data-sd-seg role="group" aria-label="Meter mode">
+                <button type="button" data-mode="damage" aria-pressed="true">Damage</button>
+                <button type="button" data-mode="healing" aria-pressed="false">Healing</button>
+                <button type="button" data-mode="threat" aria-pressed="false">Threat</button>
+              </div>
+              <div class="sd-game-meter-stats">
+                <span class="sd-game-meter-timer">00:00</span>
+                <span class="sd-game-meter-total">0/s · 0</span>
+              </div>
+            </div>
+            <ol class="sd-game-meter-list" aria-label="Ranked unit rows"></ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-bottom-center hud-enter-bc">
+        <nav class="hud-menu-strip hud-region" id="hud-menu-strip" aria-label="Game windows and session controls">
+          <button type="button" class="hud-menu-btn" data-game-window="character" aria-label="Character" data-sd-tip="Character" data-sd-tip-side="top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg>
+          </button>
+          <button type="button" class="hud-menu-btn" id="hud-btn-talents" data-game-window="talents" aria-label="Talents" aria-expanded="false" data-sd-tip="Talents" data-sd-tip-side="top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><rect x="10" y="3" width="4" height="4"/><rect x="4" y="16" width="4" height="4"/><rect x="16" y="16" width="4" height="4"/><path d="M12 7v5M6 16v-4h12v4"/></svg>
+          </button>
+          <button type="button" class="hud-menu-btn" id="hud-btn-spellbook" data-game-window="spellbook" aria-label="Spellbook" aria-expanded="false" data-sd-tip="Spellbook" data-sd-tip-side="top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M4 5h6l2 2 2-2h6v14h-6l-2 2-2-2H4Z"/><path d="M12 7v14"/></svg>
+          </button>
+          <button type="button" class="hud-menu-btn" id="hud-btn-bags" data-game-window="bags" aria-label="Bags" aria-expanded="false" data-sd-tip="Bags" data-sd-tip-side="top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M5 8h14v12H5Z"/><path d="M9 8V5h6v3"/><path d="M5 12h14"/></svg>
+          </button>
+          <button type="button" class="hud-menu-btn" data-game-window="map" aria-label="Map" data-sd-tip="Map" data-sd-tip-side="top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/></svg>
+          </button>
+          <button type="button" class="hud-menu-btn" data-game-window="quests" aria-label="Quests" data-sd-tip="Quests" data-sd-tip-side="top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M5 4h14v16H5Z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+          </button>
+          <button type="button" class="hud-menu-btn" data-game-window="social" aria-label="Social" data-sd-tip="Social" data-sd-tip-side="top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><circle cx="9" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.2"/><path d="M3.5 19v-1.5a4.5 4.5 0 0 1 9 0V19"/><path d="M14.5 19v-1a3.5 3.5 0 0 1 6 0V19"/></svg>
+          </button>
+          <button type="button" class="hud-menu-btn" id="hud-btn-settings" data-game-window="settings" aria-label="Settings" aria-expanded="false" data-sd-tip="Settings" data-sd-tip-side="top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><rect x="14" y="5" width="4" height="4"/><rect x="6" y="15" width="4" height="4"/></svg>
+          </button>
+          <span class="hud-menu-sep" aria-hidden="true"></span>
+          <button type="button" class="hud-menu-btn" id="game-toggle" aria-pressed="false" aria-label="Pause" data-sd-tip="Pause" data-sd-tip-side="top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg>
+          </button>
+          <button type="button" class="hud-menu-btn" id="game-reset" aria-label="Reset" data-sd-tip="Reset" data-sd-tip-side="top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.1-5L5 9"/><path d="M5 4v5h5"/></svg>
+          </button>
+        </nav>
+
+        <div class="hud-bars hud-region">
+          <div class="sd-game-actionbar hud-bar-secondary" id="hud-bar-secondary" role="group" aria-label="Secondary action bar"></div>
+          <div class="sd-game-actionbar" id="hud-bar-main" role="group" aria-label="Primary action bar"></div>
+        </div>
+
+        <nav class="hud-drawer-bar" aria-label="HUD panels">
+          <button type="button" class="hud-drawer-btn" data-hud-sheet="chat" aria-pressed="false">Chat</button>
+          <button type="button" class="hud-drawer-btn" data-hud-sheet="meters" aria-pressed="false">Meters</button>
+          <button type="button" class="hud-drawer-btn" data-hud-sheet="map" aria-pressed="false">Map</button>
+          <button type="button" class="hud-drawer-btn" data-hud-sheet="party" aria-pressed="false">Party</button>
+          <button type="button" class="hud-drawer-btn" data-hud-sheet="tracker" aria-pressed="false">Quests</button>
+          <button type="button" class="hud-drawer-btn" data-hud-sheet="menu" aria-pressed="false">Menu</button>
+        </nav>
+      </div>
+
+      <div class="hud-xp-edge">
+        <div class="sd-game-xp" id="hud-xp">
+          <div class="sd-game-xp-head">
+            <div class="sd-game-xp-level"><span class="sd-game-xp-level-num">Level 1</span></div>
+            <div class="sd-game-xp-numbers">
+              <span class="sd-game-xp-rested-label" hidden></span>
+              <span class="sd-game-xp-val">0 / 3,000 XP (0%)</span>
+            </div>
+          </div>
+          <div class="sd-game-xp-track">
+            <div class="sd-game-bar" data-resource="mana" data-size="experience" data-segmented role="meter" aria-label="Experience" aria-valuemin="0" aria-valuemax="3000" aria-valuenow="0" style="--value: 0; --segments: 10"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sd-game-cluster hud-cluster" id="hud-cluster" data-combat="true" role="region" aria-label="Player centre cluster">
+        <div class="sd-game-cluster-pips">
+          <div class="sd-game-pips" role="meter" aria-label="Combo points" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"></div>
+        </div>
+        <div class="sd-game-bar sd-game-cluster-health" data-resource="health" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="28000" aria-valuenow="28000">
+          <span class="sd-game-bar-label">100%</span>
+          <span class="sd-game-bar-value">28,000</span>
+        </div>
+        <div class="sd-game-bar sd-game-cluster-resource" data-resource="energy" data-size="resource" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+        <div class="sd-game-cast sd-game-cluster-cast" role="progressbar" aria-label="Player cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="idle"></div>
+        <div class="sd-game-actionbar sd-game-cluster-slots" data-size="compact" role="group" aria-label="Active cooldowns and procs">
+          <template>
+            <button type="button" class="sd-game-slot" data-size="compact">
+              <kbd class="sd-game-slot-key"></kbd>
+              <span class="sd-game-slot-time"></span>
+              <span class="sd-game-slot-count sd-count"></span>
+            </button>
+          </template>
+        </div>
+      </div>
+
+      <div class="hud-error-wrap">
+        <p class="sd-game-error m-0" id="hud-error" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="sd-game-plate sd-game-control hud-control" id="hud-control" role="status" aria-live="assertive" hidden>
+        <span class="sd-game-control-icon" aria-hidden="true"></span>
+        <span class="sd-game-control-name"></span>
+        <span class="sd-game-control-time"></span>
+        <div class="sd-game-bar sd-game-control-bar" data-size="resource" role="meter" aria-label="Control duration" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" style="--value: 1"></div>
+      </div>
+
+      <div class="hud-overlay-center" id="hud-recap-wrap" hidden>
+        <div class="sd-game-plate sd-game-recap" id="hud-recap" role="dialog" aria-label="Death recap">
+          <div class="sd-game-recap-head">
+            <h2 class="sd-game-recap-title">Last 5 hits</h2>
+            <span class="sd-game-recap-meta">0 total</span>
+          </div>
+          <p class="sd-game-recap-empty" hidden>No damage recorded.</p>
+          <ol class="sd-game-recap-list"></ol>
+          <template>
+            <li class="sd-game-recap-row">
+              <span class="sd-game-recap-icon" aria-hidden="true"></span>
+              <div class="sd-game-recap-info">
+                <span class="sd-game-recap-ability"></span>
+                <span class="sd-game-recap-source"></span>
+                <span class="sd-badge" data-tone="danger" hidden>Killing blow</span>
+              </div>
+              <span class="sd-game-recap-time"></span>
+              <div class="sd-game-bar sd-game-recap-bar" data-size="cast" role="meter" aria-label="Hit damage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--value: 0">
+                <span class="sd-game-bar-label"></span>
+                <span class="sd-game-bar-value"></span>
+              </div>
+            </li>
+          </template>
+          <div class="sd-game-recap-foot">
+            <span class="text-2xs text-fg-subtle">Defeated in The Sunken Bellfoundry</span>
+            <button type="button" class="sd-btn sd-btn-primary sd-btn-sm" data-action="release">Release</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-overlay-center hud-levelup-wrap" id="hud-levelup-wrap" hidden>
+        <div class="sd-game-levelup" id="hud-levelup" role="status" aria-live="polite">
+          <div class="sd-game-levelup-crest">
+            <span class="sd-game-levelup-label">Reached</span>
+            <span class="sd-game-levelup-value">Level 2</span>
+            <span class="sd-glow" aria-hidden="true"></span>
+          </div>
+          <div class="sd-game-levelup-xp">
+            <div class="sd-game-levelup-xp-row">
+              <span class="sd-game-levelup-xp-label">Experience</span>
+              <span class="sd-game-levelup-xp-text">0 / 3,540 XP</span>
+            </div>
+            <div class="sd-game-bar" data-resource="mana" data-size="experience" data-segmented role="meter" aria-label="Level up experience" aria-valuemin="0" aria-valuemax="3540" aria-valuenow="0" style="--value: 0; --segments: 10"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <dialog class="sd-game-window hud-sheet" id="hud-sheet" aria-labelledby="hud-sheet-title">
+      <header class="sd-game-window-head">
+        <h2 class="sd-game-window-title" id="hud-sheet-title">Panel</h2>
+        <button type="button" class="sd-game-window-close" id="hud-sheet-close" aria-label="Close panel">×</button>
+      </header>
+      <div class="sd-game-window-body" id="hud-sheet-body"></div>
+    </dialog>
+
+    <div id="game-windows">
+      <dialog class="sd-game-window hud-win-char" id="win-character" data-sd-game-home="hud-player" data-sd-game-lane="start" aria-labelledby="win-char-title">
+        <header class="sd-game-window-head" tabindex="0">
+          <h2 class="sd-game-window-title" id="win-char-title">Character</h2>
+          <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close character">×</button>
+        </header>
+        <div class="sd-game-window-body">
+          <div class="hud-win-char-layout">
+            <div class="sd-game-equip" id="win-equip-host">
+              <div class="sd-game-equip-col" data-side="left" id="win-equip-left"></div>
+              <div class="sd-game-equip-stage">
+                <canvas class="sd-game-equip-canvas" id="win-equip-figure" aria-label="Equipped character figure"></canvas>
+                <div class="sd-game-equip-ilvl">
+                  <span>Item level</span>
+                  <strong data-equip-ilvl>0.0</strong>
+                </div>
+              </div>
+              <div class="sd-game-equip-col" data-side="right" id="win-equip-right"></div>
+              <p class="sd-game-equip-preview" data-equip-preview-label aria-live="polite"></p>
+            </div>
+
+            <div class="sd-game-sheet hud-win-char-sheet" id="win-char-sheet">
+              <div class="sd-game-sheet-hero">
+                <div class="sd-game-sheet-identity">
+                  <span class="sd-game-sheet-name">Corvin</span>
+                  <span class="sd-game-sheet-level">Lv. 60</span>
+                  <span class="sd-game-sheet-class">Kilnblade</span>
+                </div>
+                <div class="sd-game-sheet-ilvl">
+                  <span>Item level</span>
+                  <span class="sd-game-sheet-ilvl-val">61</span>
+                </div>
+              </div>
+              <div class="sd-tabs sd-game-sheet-tabs" role="tablist" aria-label="Character sections">
+                <button type="button" role="tab" id="wtab-stats" aria-controls="wpanel-stats" aria-selected="true">Stats</button>
+                <button type="button" role="tab" id="wtab-rep" aria-controls="wpanel-rep" aria-selected="false">Reputation</button>
+                <button type="button" role="tab" id="wtab-cur" aria-controls="wpanel-cur" aria-selected="false">Currency</button>
+              </div>
+              <div class="sd-game-sheet-body">
+                <div class="sd-tabpanel" role="tabpanel" id="wpanel-stats" aria-labelledby="wtab-stats">
+                  <div class="sd-game-stat-primary-grid">
+                    <template>
+                      <div class="sd-game-stat-primary">
+                        <span class="sd-game-stat-primary-label"></span>
+                        <div class="sd-game-stat-primary-row">
+                          <span class="sd-game-stat-primary-val"></span>
+                        </div>
+                      </div>
+                    </template>
+                  </div>
+                  <div class="sd-game-stat-secondary-list">
+                    <template>
+                      <div class="sd-game-stat-row" tabindex="0">
+                        <span class="sd-game-stat-row-name"></span>
+                        <span class="sd-game-stat-row-rating"></span>
+                        <span class="sd-game-stat-row-pct"></span>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+                <div class="sd-tabpanel" role="tabpanel" id="wpanel-rep" aria-labelledby="wtab-rep" hidden>
+                  <div class="sd-game-reputation">
+                    <template>
+                      <div class="sd-game-rep-row">
+                        <div class="sd-game-rep-head">
+                          <span class="sd-game-rep-name"></span>
+                          <div class="sd-game-rep-meta">
+                            <span class="sd-game-rep-standing"></span>
+                            <span class="sd-game-rep-rem"></span>
+                          </div>
+                        </div>
+                        <div class="sd-game-bar" data-size="cast" data-segmented role="meter" aria-label="Faction standing" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" style="--value: 0; --segments: 5">
+                          <span class="sd-game-bar-label"></span>
+                          <span class="sd-game-bar-value"></span>
+                        </div>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+                <div class="sd-tabpanel" role="tabpanel" id="wpanel-cur" aria-labelledby="wtab-cur" hidden>
+                  <div class="sd-game-currency-list">
+                    <template>
+                      <div class="sd-game-currency-row">
+                        <div class="sd-game-currency-icon" aria-hidden="true"></div>
+                        <div class="grid gap-0.5 min-w-0">
+                          <span class="sd-game-currency-name"></span>
+                          <span class="sd-game-currency-cap"></span>
+                        </div>
+                        <span class="sd-game-currency-val"></span>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog class="sd-game-window hud-win-talents" id="win-talents" data-sd-game-home="hud-btn-talents" data-sd-game-lane="end" aria-labelledby="win-talents-title">
+        <header class="sd-game-window-head" tabindex="0">
+          <h2 class="sd-game-window-title" id="win-talents-title">Talents</h2>
+          <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close talents">×</button>
+        </header>
+        <div class="sd-game-window-body">
+          <div id="win-talents-host"></div>
+        </div>
+      </dialog>
+
+      <dialog class="sd-game-window hud-win-spellbook" id="win-spellbook" data-sd-game-home="hud-btn-spellbook" data-sd-game-lane="start" aria-labelledby="win-spellbook-title">
+        <header class="sd-game-window-head" tabindex="0">
+          <h2 class="sd-game-window-title" id="win-spellbook-title">Spellbook</h2>
+          <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close spellbook">×</button>
+        </header>
+        <div class="sd-game-window-body">
+          <div class="sd-game-spellbook" id="win-spellbook-host">
+            <div class="sd-game-spellbook-controls">
+              <div class="sd-field">
+                <label class="sd-field-label" for="win-spellbook-filter">School</label>
+                <select id="win-spellbook-filter">
+                  <option value="all">All</option>
+                  <option value="physical">Physical</option>
+                  <option value="fire">Fire</option>
+                  <option value="frost">Frost</option>
+                  <option value="nature">Nature</option>
+                  <option value="shadow">Shadow</option>
+                  <option value="holy">Holy</option>
+                  <option value="blood">Blood</option>
+                </select>
+              </div>
+              <div class="sd-field">
+                <label class="sd-field-label" for="win-spellbook-search">Search</label>
+                <input type="search" id="win-spellbook-search" placeholder="Search abilities">
+              </div>
+            </div>
+            <div class="sd-game-spellbook-groups grid gap-4">
+              <template>
+                <section class="sd-game-spellbook-group">
+                  <h3 class="sd-game-spellbook-head"></h3>
+                  <div class="sd-game-spellbook-grid">
+                    <template>
+                      <article class="sd-game-spell">
+                        <div class="sd-game-spell-icon" aria-hidden="true"></div>
+                        <div class="sd-game-spell-body">
+                          <div class="sd-game-spell-head">
+                            <span class="sd-game-spell-name"></span>
+                            <span class="sd-game-spell-tags"></span>
+                          </div>
+                          <div class="sd-game-spell-meta"></div>
+                          <p class="sd-game-spell-text"></p>
+                        </div>
+                      </article>
+                    </template>
+                  </div>
+                </section>
+              </template>
+            </div>
+            <p class="sd-muted sd-game-spellbook-empty" hidden>No abilities match the filter.</p>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog class="sd-game-window hud-win-bags" id="win-bags" data-sd-game-home="hud-btn-bags" data-sd-game-lane="end" aria-labelledby="win-bags-title">
+        <header class="sd-game-window-head" tabindex="0">
+          <h2 class="sd-game-window-title" id="win-bags-title">Bags</h2>
+          <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close bags">×</button>
+        </header>
+        <div class="sd-game-window-body">
+          <div class="sd-game-bag" id="win-bag-host" role="region" aria-label="Inventory bag">
+            <div class="sd-game-bag-bar">
+              <div class="sd-field sd-game-bag-search">
+                <label class="sd-field-label sd-sr-only" for="win-bag-search">Search items</label>
+                <input class="sd-input sd-control-sm" id="win-bag-search" type="search" placeholder="Search items" autocomplete="off">
+              </div>
+              <span class="sd-game-bag-count" aria-live="polite">0 of 24 free</span>
+              <button type="button" class="sd-btn sd-btn-sm" id="win-bag-sort">Sort</button>
+            </div>
+            <div class="sd-game-bag-grid" role="group" aria-label="Bag slots" id="win-bag-grid">
+              <template data-bag-slot>
+                <button type="button" class="sd-game-item"></button>
+              </template>
+            </div>
+            <div class="sd-game-bag-actions">
+              <button type="button" class="sd-btn sd-btn-sm" id="win-bag-equip">Equip</button>
+              <button type="button" class="sd-btn sd-btn-sm" id="win-bag-split">Split</button>
+              <button type="button" class="sd-btn sd-btn-sm" id="win-bag-sell">Sell</button>
+              <button type="button" class="sd-btn sd-btn-sm" data-tone="danger" id="win-bag-destroy">Destroy</button>
+              <span class="sd-game-currency ms-auto" id="win-bag-purse"></span>
+            </div>
+            <p class="sd-game-bag-status" id="win-bag-status" aria-live="polite">Space to lift, arrows to move, E to equip.</p>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog class="sd-game-window sd-game-worldmap-window hud-win-map" id="win-map" data-sd-game-home="hud-minimap" data-sd-game-lane="end" aria-labelledby="win-map-title">
+        <header class="sd-game-window-head" tabindex="0">
+          <h2 class="sd-game-window-title" id="win-map-title">World map</h2>
+          <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close world map">×</button>
+        </header>
+        <div class="sd-game-window-body">
+          <div class="sd-game-worldmap" id="win-worldmap-host">
+            <div class="sd-game-worldmap-main">
+              <div class="sd-game-worldmap-stage" role="region" tabindex="0" aria-label="World map canvas. Drag or use arrow keys to pan.">
+                <canvas class="sd-game-worldmap-canvas"></canvas>
+              </div>
+              <div class="sd-game-worldmap-bar">
+                <div class="sd-game-worldmap-tools">
+                  <button type="button" class="sd-btn sd-btn-sm" id="win-wm-zin">Zoom in</button>
+                  <button type="button" class="sd-btn sd-btn-sm" id="win-wm-zout">Zoom out</button>
+                  <button type="button" class="sd-btn sd-btn-sm" id="win-wm-reset">Reset</button>
+                  <button type="button" class="sd-btn sd-btn-sm" id="win-wm-fog">Reveal region</button>
+                  <button type="button" class="sd-btn sd-btn-sm" id="win-wm-route">Next route</button>
+                </div>
+                <div class="sd-game-worldmap-legend">3/6 regions · 100%</div>
+              </div>
+            </div>
+            <aside class="sd-game-worldmap-side">
+              <ul class="sd-game-worldmap-list" aria-label="Regions"></ul>
+              <div class="sd-game-worldmap-detail">
+                <h3 class="sd-game-worldmap-detail-name">Sunken Bellfoundry</h3>
+                <span class="sd-status" data-field="status" data-tone="success">Discovered</span>
+                <span class="font-data text-3xs text-fg-subtle" data-field="level">Levels 60–63</span>
+                <p class="m-0 text-2xs text-fg-muted" data-field="summary"></p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog class="sd-game-window hud-win-quests" id="win-quests" data-sd-game-home="hud-tracker" data-sd-game-lane="end" aria-labelledby="win-quests-title">
+        <header class="sd-game-window-head" tabindex="0">
+          <h2 class="sd-game-window-title" id="win-quests-title">Quests</h2>
+          <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close quests">×</button>
+        </header>
+        <div class="sd-game-window-body">
+          <div class="sd-game-questlog" id="win-questlog-host">
+            <nav class="sd-game-quest-list" aria-label="Quests by zone"></nav>
+            <article class="sd-game-quest-detail" aria-live="polite">
+              <div class="sd-game-quest-head">
+                <h3 class="sd-game-quest-title" data-role="q-title">Silence the Foundry</h3>
+                <span class="text-2xs font-data text-fg-subtle" data-role="q-meta">The Sunken Bellfoundry · Level 60</span>
+              </div>
+              <p class="sd-game-quest-text" data-role="q-text"></p>
+              <div class="grid gap-2">
+                <span class="text-2xs font-medium text-fg-subtle">Objectives</span>
+                <div class="sd-game-quest-objectives"></div>
+              </div>
+              <div class="grid gap-2">
+                <span class="text-2xs font-medium text-fg-subtle">Rewards</span>
+                <div class="sd-game-quest-rewards"></div>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button type="button" class="sd-btn sd-btn-sm" data-action="track-quest" aria-pressed="true">Tracking</button>
+                <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-action="abandon-quest">Abandon</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog class="sd-game-window hud-win-social" id="win-social" data-sd-game-home="hud-party" data-sd-game-lane="start" aria-labelledby="win-social-title">
+        <header class="sd-game-window-head" tabindex="0">
+          <h2 class="sd-game-window-title" id="win-social-title">Social</h2>
+          <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close social">×</button>
+        </header>
+        <div class="sd-game-window-body">
+          <div class="sd-game-social" id="win-social-host">
+            <div class="sd-tabs" role="tablist" aria-label="Social sections">
+              <button type="button" role="tab" id="wsoc-tab-friends" aria-selected="true" aria-controls="wsoc-panel-friends">Friends</button>
+              <button type="button" role="tab" id="wsoc-tab-guild" aria-selected="false" aria-controls="wsoc-panel-guild">Guild roster</button>
+              <button type="button" role="tab" id="wsoc-tab-finder" aria-selected="false" aria-controls="wsoc-panel-finder">Group finder</button>
+            </div>
+            <div class="sd-tabpanel" role="tabpanel" id="wsoc-panel-friends" aria-labelledby="wsoc-tab-friends">
+              <ul class="sd-game-friend-list" id="win-friends-list"></ul>
+            </div>
+            <div class="sd-tabpanel" role="tabpanel" id="wsoc-panel-guild" aria-labelledby="wsoc-tab-guild" hidden>
+              <div class="sd-table-wrap">
+                <table class="sd-table sd-table-hover sd-table-compact">
+                  <thead>
+                    <tr>
+                      <th aria-sort="ascending"><button type="button" class="sd-game-sort-btn" data-sort-key="name">Name</button></th>
+                      <th aria-sort="none"><button type="button" class="sd-game-sort-btn" data-sort-key="rank">Rank</button></th>
+                      <th class="sd-num" aria-sort="none"><button type="button" class="sd-game-sort-btn" data-sort-key="level">Level</button></th>
+                      <th aria-sort="none"><button type="button" class="sd-game-sort-btn" data-sort-key="role">Role</button></th>
+                      <th aria-sort="none"><button type="button" class="sd-game-sort-btn" data-sort-key="zone">Zone</button></th>
+                      <th class="sd-num" aria-sort="none"><button type="button" class="sd-game-sort-btn" data-sort-key="lastSeen">Last seen</button></th>
+                    </tr>
+                  </thead>
+                  <tbody data-role="guild-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="sd-tabpanel" role="tabpanel" id="wsoc-panel-finder" aria-labelledby="wsoc-tab-finder" hidden>
+              <div class="sd-game-finder">
+                <div class="sd-game-finder-card">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 class="text-base font-semibold m-0">The Sunken Bellfoundry · Raid</h3>
+                      <p class="text-2xs text-fg-subtle m-0">Need 1 healer and 1 damage dealer</p>
+                    </div>
+                    <span class="sd-status font-data" data-role="queue-status" data-tone="neutral">Not queued</span>
+                  </div>
+                  <div class="sd-game-roles">
+                    <span class="sd-game-role-slot" data-filled="true"><span class="sd-dot" data-tone="success" aria-hidden="true"></span>Tank · Braska</span>
+                    <span class="sd-game-role-slot" data-filled="true"><span class="sd-dot" data-tone="success" aria-hidden="true"></span>Healer · Maren</span>
+                    <span class="sd-game-role-slot" data-filled="false"><span class="sd-dot" data-shape="hollow" aria-hidden="true"></span>Healer · Open</span>
+                    <span class="sd-game-role-slot" data-filled="true"><span class="sd-dot" data-tone="success" aria-hidden="true"></span>Damage · Corvin</span>
+                    <span class="sd-game-role-slot" data-filled="false"><span class="sd-dot" data-shape="hollow" aria-hidden="true"></span>Damage · Open</span>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" class="sd-btn sd-btn-sm" data-action="toggle-queue" aria-pressed="false">Join queue</button>
+                    <button type="button" class="sd-btn sd-btn-sm" data-action="ready-check">Ready check</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog class="sd-game-window sd-game-settings hud-win-settings" id="win-settings" data-sd-game-home="hud-btn-settings" data-sd-game-lane="start" aria-labelledby="win-settings-title">
+        <header class="sd-game-window-head" tabindex="0">
+          <h2 class="sd-game-window-title" id="win-settings-title">Settings</h2>
+          <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close settings">×</button>
+        </header>
+        <div class="sd-game-window-body" id="win-settings-host">
+          <div class="sd-game-settings-grid">
+            <div class="sd-game-settings-nav" role="tablist" aria-orientation="horizontal" aria-label="Settings sections">
+              <button type="button" role="tab" id="win-stab-gfx" aria-selected="true" aria-controls="win-spanel-gfx">Graphics</button>
+              <button type="button" role="tab" id="win-stab-snd" aria-selected="false" aria-controls="win-spanel-snd">Sound</button>
+              <button type="button" role="tab" id="win-stab-ui" aria-selected="false" aria-controls="win-spanel-ui">Interface</button>
+              <button type="button" role="tab" id="win-stab-ctl" aria-selected="false" aria-controls="win-spanel-ctl">Controls</button>
+              <button type="button" role="tab" id="win-stab-a11y" aria-selected="false" aria-controls="win-spanel-a11y">Accessibility</button>
+            </div>
+            <div class="sd-game-settings-panels">
+              <div class="sd-tabpanel" role="tabpanel" id="win-spanel-gfx" aria-labelledby="win-stab-gfx">
+                <div class="sd-game-setting-row">
+                  <span class="sd-game-setting-label">Quality preset</span>
+                  <div class="sd-seg sd-seg-sm" role="group" aria-label="Quality preset">
+                    <button type="button" data-preset="low" aria-pressed="false">Low</button>
+                    <button type="button" data-preset="medium" aria-pressed="false">Medium</button>
+                    <button type="button" data-preset="high" aria-pressed="true">High</button>
+                    <button type="button" data-preset="ultra" aria-pressed="false">Ultra</button>
+                  </div>
+                </div>
+                <label class="sd-game-setting-row">
+                  <span class="sd-game-setting-label">Render scale</span>
+                  <span class="sd-game-setting-control">
+                    <input type="range" min="50" max="150" step="5" value="100" data-setting="renderScale" aria-label="Render scale">
+                    <span class="sd-game-setting-value" data-value-for="renderScale">100%</span>
+                  </span>
+                </label>
+                <label class="sd-game-setting-row">
+                  <span class="sd-game-setting-label">Shadow distance</span>
+                  <span class="sd-game-setting-control">
+                    <input type="range" min="20" max="100" step="5" value="75" data-setting="shadowDistance" aria-label="Shadow distance">
+                    <span class="sd-game-setting-value" data-value-for="shadowDistance">75%</span>
+                  </span>
+                </label>
+                <label class="sd-game-setting-row">
+                  <span class="sd-game-setting-label">Field of view</span>
+                  <span class="sd-game-setting-control">
+                    <input type="range" min="60" max="110" step="1" value="78" data-setting="fov" aria-label="Field of view">
+                    <span class="sd-game-setting-value" data-value-for="fov">78°</span>
+                  </span>
+                </label>
+                <label class="sd-game-setting-row">
+                  <span class="sd-game-setting-label">Ambient dust</span>
+                  <span class="sd-game-setting-control">
+                    <input type="range" min="0" max="100" step="5" value="60" data-setting="dust" aria-label="Ambient dust">
+                    <span class="sd-game-setting-value" data-value-for="dust">60%</span>
+                  </span>
+                </label>
+                <label class="sd-game-setting-row">
+                  <span class="sd-game-setting-label">Resolution</span>
+                  <span class="sd-game-setting-control">
+                    <select data-setting="resolution" aria-label="Resolution">
+                      <option value="1280x720">1280 × 720</option>
+                      <option value="1920x1080" selected>1920 × 1080</option>
+                      <option value="2560x1440">2560 × 1440</option>
+                      <option value="3840x2160">3840 × 2160</option>
+                    </select>
+                  </span>
+                </label>
+                <label class="sd-game-setting-row">
+                  <span class="sd-game-setting-label">Frame cap</span>
+                  <span class="sd-game-setting-control">
+                    <select data-setting="frameCap" aria-label="Frame cap">
+                      <option value="30">30 fps</option>
+                      <option value="60">60 fps</option>
+                      <option value="120" selected>120 fps</option>
+                      <option value="144">144 fps</option>
+                      <option value="0">Uncapped</option>
+                    </select>
+                  </span>
+                </label>
+                <label class="sd-check"><input type="checkbox" role="switch" checked data-setting="shafts"><span class="sd-check-text"><span>Volumetric light shafts</span></span></label>
+                <label class="sd-check"><input type="checkbox" role="switch" data-setting="motionBlur"><span class="sd-check-text"><span>Camera motion blur</span></span></label>
+                <label class="sd-check"><input type="checkbox" role="switch" checked data-setting="vsync"><span class="sd-check-text"><span>Vertical sync</span></span></label>
+              </div>
+              <div class="sd-tabpanel" role="tabpanel" id="win-spanel-snd" aria-labelledby="win-stab-snd" hidden>
+                <div class="sd-game-sound-row">
+                  <label for="wsnd-master" class="sd-game-setting-label">Master</label>
+                  <input id="wsnd-master" type="range" min="0" max="100" value="80" data-setting="sound.master">
+                  <span class="sd-game-setting-value" data-value-for="sound.master">80%</span>
+                  <span class="sd-level" data-sound-level="master" role="meter" aria-label="Master level" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.5" style="--level: 0.5"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                </div>
+                <div class="sd-game-sound-row">
+                  <label for="wsnd-music" class="sd-game-setting-label">Music</label>
+                  <input id="wsnd-music" type="range" min="0" max="100" value="55" data-setting="sound.music">
+                  <span class="sd-game-setting-value" data-value-for="sound.music">55%</span>
+                  <span class="sd-level" data-sound-level="music" role="meter" aria-label="Music level" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.4" style="--level: 0.4"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                </div>
+                <div class="sd-game-sound-row">
+                  <label for="wsnd-effects" class="sd-game-setting-label">Effects</label>
+                  <input id="wsnd-effects" type="range" min="0" max="100" value="90" data-setting="sound.effects">
+                  <span class="sd-game-setting-value" data-value-for="sound.effects">90%</span>
+                  <span class="sd-level" data-sound-level="effects" role="meter" aria-label="Effects level" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.6" style="--level: 0.6"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                </div>
+                <div class="sd-game-sound-row">
+                  <label for="wsnd-ambience" class="sd-game-setting-label">Ambience</label>
+                  <input id="wsnd-ambience" type="range" min="0" max="100" value="65" data-setting="sound.ambience">
+                  <span class="sd-game-setting-value" data-value-for="sound.ambience">65%</span>
+                  <span class="sd-level" data-sound-level="ambience" role="meter" aria-label="Ambience level" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.3" style="--level: 0.3"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                </div>
+                <div class="sd-game-sound-row">
+                  <label for="wsnd-voice" class="sd-game-setting-label">Voice</label>
+                  <input id="wsnd-voice" type="range" min="0" max="100" value="75" data-setting="sound.voice">
+                  <span class="sd-game-setting-value" data-value-for="sound.voice">75%</span>
+                  <span class="sd-level" data-sound-level="voice" role="meter" aria-label="Voice level" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.5" style="--level: 0.5"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                </div>
+              </div>
+              <div class="sd-tabpanel" role="tabpanel" id="win-spanel-ui" aria-labelledby="win-stab-ui" hidden>
+                <label class="sd-game-setting-row">
+                  <span class="sd-game-setting-label">Interface scale</span>
+                  <span class="sd-game-setting-control">
+                    <input type="range" min="0.8" max="1.3" step="0.05" value="1" data-setting="scale" aria-label="Interface scale">
+                    <span class="sd-game-setting-value" data-value-for="scale">1.00×</span>
+                  </span>
+                </label>
+                <label class="sd-check"><input type="checkbox" role="switch" checked data-setting="partyFrames"><span class="sd-check-text"><span>Show party frames</span></span></label>
+                <label class="sd-check"><input type="checkbox" role="switch" checked data-setting="combatText"><span class="sd-check-text"><span>Show floating combat text</span></span></label>
+                <label class="sd-check"><input type="checkbox" role="switch" data-setting="shapesWithColor"><span class="sd-check-text"><span>Show kinds with shapes as well as color</span></span></label>
+              </div>
+              <div class="sd-tabpanel" role="tabpanel" id="win-spanel-ctl" aria-labelledby="win-stab-ctl" hidden>
+                <div class="sd-game-conflict" hidden>
+                  <span data-role="conflict-text">Conflict detected.</span>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" class="sd-btn sd-btn-sm" data-action="conflict-replace">Replace</button>
+                    <button type="button" class="sd-btn sd-btn-sm" data-action="conflict-swap">Swap</button>
+                    <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-action="conflict-cancel">Cancel</button>
+                  </div>
+                </div>
+                <div class="sd-table-wrap">
+                  <table class="sd-table sd-table-compact">
+                    <thead><tr><th>Action</th><th>Primary</th><th>Secondary</th></tr></thead>
+                    <tbody data-role="binds"></tbody>
+                  </table>
+                </div>
+                <div><button type="button" class="sd-btn sd-btn-sm" data-action="reset-binds">Reset all bindings</button></div>
+              </div>
+              <div class="sd-tabpanel" role="tabpanel" id="win-spanel-a11y" aria-labelledby="win-stab-a11y" hidden>
+                <label class="sd-check"><input type="checkbox" role="switch" data-setting="reducedMotion"><span class="sd-check-text"><span>Reduced motion</span></span></label>
+                <div class="sd-game-setting-row">
+                  <span class="sd-game-setting-label">Larger text step</span>
+                  <div class="sd-seg sd-seg-sm" role="group" aria-label="Larger text step">
+                    <button type="button" data-text-step-btn="0" aria-pressed="true">Normal</button>
+                    <button type="button" data-text-step-btn="1" aria-pressed="false">Large</button>
+                    <button type="button" data-text-step-btn="2" aria-pressed="false">Extra large</button>
+                  </div>
+                </div>
+              </div>
+              <div class="sd-game-preview" data-combat-text="true" data-shapes="false" data-text-step="0">
+                <div class="sd-game-preview-head">
+                  <span>Live HUD</span>
+                  <span class="sd-game-preview-combat"><span class="sd-game-shape-chip" data-school="fire" aria-hidden="true">▲</span><span>Applies live</span></span>
+                </div>
+                <p class="sd-game-preview-copy">Scale, combat text and reduced motion update the encounter HUD directly.</p>
+              </div>
+            </div>
+          </div>
+          <footer class="sd-game-settings-foot">
+            <span class="sd-game-settings-dirty" data-role="dirty" data-dirty="false">Defaults</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="sd-btn sd-btn-sm" data-action="reset-settings" disabled>Reset</button>
+            </div>
+          </footer>
+        </div>
+      </dialog>
+
+      <dialog class="sd-game-window hud-win-loot" id="win-loot" data-sd-game-home="hud-feed" data-sd-game-lane="end" aria-labelledby="win-loot-title">
+        <header class="sd-game-window-head" tabindex="0">
+          <h2 class="sd-game-window-title" id="win-loot-title">Kethar's spoils</h2>
+          <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close loot">×</button>
+        </header>
+        <div class="sd-game-window-body">
+          <div class="sd-game-loot" id="win-loot-host" role="region" aria-label="Boss loot window">
+            <ul class="sd-game-loot-list"></ul>
+            <template data-loot-row>
+              <li class="sd-game-loot-row">
+                <button type="button" class="sd-game-item" data-size="compact"></button>
+                <div class="sd-game-loot-info">
+                  <span class="sd-game-loot-name"></span>
+                  <span class="sd-game-loot-meta"></span>
+                </div>
+                <button type="button" class="sd-btn sd-btn-sm" data-loot-take>Take</button>
+              </li>
+            </template>
+            <div class="sd-game-loot-foot">
+              <span class="text-2xs font-data text-fg-muted" data-loot-count>0 items remaining</span>
+              <button type="button" class="sd-btn sd-btn-sm" data-loot-all>Take all</button>
+            </div>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog class="sd-game-window hud-win-loot" id="win-loot-roll" data-sd-game-home="hud-feed" data-sd-game-lane="end" aria-labelledby="win-roll-title">
+        <header class="sd-game-window-head" tabindex="0">
+          <h2 class="sd-game-window-title" id="win-roll-title">Loot roll</h2>
+          <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close loot roll">×</button>
+        </header>
+        <div class="sd-game-window-body">
+          <div class="sd-game-loot-roll" id="win-roll-host" role="region" aria-label="Loot roll">
+            <div class="sd-game-loot-roll-head">
+              <button type="button" class="sd-game-item" data-size="compact"></button>
+              <div class="sd-game-loot-info">
+                <span class="sd-game-loot-name"></span>
+                <span class="sd-game-loot-meta"></span>
+              </div>
+              <span class="text-2xs font-data text-fg-muted" data-roll-time>15.0 s</span>
+            </div>
+            <div class="sd-game-loot-roll-timer" role="progressbar" aria-label="Roll time remaining"></div>
+            <div class="sd-game-loot-roll-actions">
+              <button type="button" class="sd-btn sd-btn-sm" data-roll-choice="need" aria-pressed="false">Need</button>
+              <button type="button" class="sd-btn sd-btn-sm" data-roll-choice="greed" aria-pressed="false">Greed</button>
+              <button type="button" class="sd-btn sd-btn-sm" data-roll-choice="pass" aria-pressed="false">Pass</button>
+            </div>
+            <ul class="sd-game-loot-roll-results"></ul>
+            <template data-roll-row>
+              <li class="sd-game-loot-roll-row">
+                <span data-roll-unit></span>
+                <span class="sd-badge" data-roll-tag></span>
+                <span class="sd-game-loot-roll-num"></span>
+              </li>
+            </template>
+          </div>
+        </div>
+      </dialog>
+    </div>
+
+    <div class="sd-game-toast-layer hud-toast-layer" id="hud-toast-layer" aria-live="polite"></div>
+
+    <div class="sd-game-wheel-stage hud-wheel-stage" id="hud-wheel-stage" hidden aria-label="Quick ping wheel">
+      <div class="sd-game-wheel" data-open="false" role="group" aria-label="Pings and emotes">
+        <button type="button" class="sd-game-wheel-cell" data-label="On my way" data-school="frost"><span class="sd-game-wheel-key">1</span><span>On my way</span></button>
+        <button type="button" class="sd-game-wheel-cell" data-label="Focus" data-school="fire"><span class="sd-game-wheel-key">2</span><span>Focus</span></button>
+        <button type="button" class="sd-game-wheel-cell" data-label="Caution" data-school="blood"><span class="sd-game-wheel-key">3</span><span>Caution</span></button>
+        <button type="button" class="sd-game-wheel-cell" data-label="Cleanse" data-school="nature"><span class="sd-game-wheel-key">4</span><span>Cleanse</span></button>
+        <div class="sd-game-wheel-center" aria-live="polite">Focus</div>
+        <button type="button" class="sd-game-wheel-cell" data-label="Defend" data-school="physical"><span class="sd-game-wheel-key">5</span><span>Defend</span></button>
+        <button type="button" class="sd-game-wheel-cell" data-label="Group up" data-school="holy"><span class="sd-game-wheel-key">6</span><span>Group up</span></button>
+        <button type="button" class="sd-game-wheel-cell" data-label="Ready" data-school="nature"><span class="sd-game-wheel-key">7</span><span>Ready</span></button>
+        <button type="button" class="sd-game-wheel-cell" data-label="Thanks" data-school="shadow"><span class="sd-game-wheel-key">8</span><span>Thanks</span></button>
+      </div>
+    </div>
+
+    <div class="hud-pause-root" id="hud-pause-root">
+      <div class="sd-game-pause-scrim" id="hud-pause-scrim" role="dialog" aria-modal="false" aria-labelledby="hud-pause-title" hidden>
+        <div class="sd-game-pause-panel">
+          <div class="sd-game-pause-head">
+            <h2 class="sd-game-pause-title" id="hud-pause-title">Paused</h2>
+            <p class="sd-game-pause-sub">The Sunken Bellfoundry</p>
+          </div>
+          <div class="sd-game-menu-list" role="listbox" aria-label="Pause menu">
+            <button type="button" class="sd-game-menu-item" role="option" data-action="resume" aria-selected="true">
+              <span>Resume</span>
+              <kbd>Esc</kbd>
+            </button>
+            <button type="button" class="sd-game-menu-item" role="option" data-action="settings"><span>Settings</span></button>
+            <button type="button" class="sd-game-menu-item" role="option" data-action="save"><span>Save game</span></button>
+            <button type="button" class="sd-game-menu-item" role="option" data-action="reset"><span>Reset encounter</span></button>
+            <button type="button" class="sd-game-menu-item" role="option" data-action="title"><span>Return to title</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <dialog class="sd-dialog sd-dialog-sm" id="dlg-split" aria-labelledby="dlg-split-title">
+      <header class="sd-dialog-head">
+        <h3 class="sd-dialog-title" id="dlg-split-title">Split stack</h3>
+        <button type="button" class="sd-icon-btn" data-sd-close aria-label="Close">×</button>
+      </header>
+      <form class="sd-dialog-body sd-form" id="form-split">
+        <p class="m-0 text-2xs text-fg-muted" id="split-item-summary"></p>
+        <div class="sd-field">
+          <label class="sd-field-label" for="split-amount">Amount to move</label>
+          <input class="sd-input" id="split-amount" type="number" min="1" value="1" required>
+        </div>
+        <div class="sd-dialog-foot p-0">
+          <button type="button" class="sd-btn sd-btn-sm" data-sd-close>Cancel</button>
+          <button type="submit" class="sd-btn sd-btn-sm">Split</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="sd-dialog sd-dialog-sm" id="dlg-destroy" aria-labelledby="dlg-destroy-title">
+      <header class="sd-dialog-head">
+        <h3 class="sd-dialog-title" id="dlg-destroy-title">Destroy item</h3>
+        <button type="button" class="sd-icon-btn" data-sd-close aria-label="Close">×</button>
+      </header>
+      <form class="sd-dialog-body sd-form" id="form-destroy">
+        <p class="m-0 text-2xs text-fg-muted">This removes <span class="sd-confirm-phrase" id="destroy-item-name"></span> permanently.</p>
+        <div class="sd-field">
+          <label class="sd-field-label" for="destroy-confirm-input">Type <span class="sd-confirm-phrase" id="destroy-phrase"></span> to confirm</label>
+          <input class="sd-input" id="destroy-confirm-input" type="text" autocomplete="off" required>
+        </div>
+        <div class="sd-dialog-foot p-0">
+          <button type="button" class="sd-btn sd-btn-sm" data-sd-close>Cancel</button>
+          <button type="submit" class="sd-btn sd-btn-sm" data-tone="danger" id="btn-destroy-submit" disabled>Destroy</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="sd-dialog sd-dialog-sm" id="dialog-graphics-confirm" aria-labelledby="gfx-confirm-title">
+      <header class="sd-dialog-head">
+        <h3 class="sd-dialog-title" id="gfx-confirm-title">Keep display changes?</h3>
+      </header>
+      <div class="sd-dialog-body">
+        <p class="m-0">Reverting automatically in <strong class="font-data" data-role="countdown">10s</strong>.</p>
+        <div class="sd-game-countdown-track" aria-hidden="true">
+          <div class="sd-game-countdown-fill"></div>
+        </div>
+      </div>
+      <footer class="sd-dialog-foot">
+        <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-action="revert-graphics">Revert now</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-action="keep-graphics">Keep changes</button>
+      </footer>
+    </dialog>
+
+    <dialog class="sd-dialog sd-dialog-sm" id="dialog-ready-check" aria-labelledby="ready-title">
+      <header class="sd-dialog-head">
+        <h3 class="sd-dialog-title" id="ready-title">Ready check</h3>
+        <span class="font-data text-2xs text-fg-subtle" data-role="ready-timer">15s</span>
+      </header>
+      <div class="sd-dialog-body">
+        <p class="m-0 text-2xs text-fg-muted">The Sunken Bellfoundry · Raid</p>
+        <div class="sd-game-countdown-track" aria-hidden="true">
+          <div class="sd-game-countdown-fill"></div>
+        </div>
+        <ul class="sd-game-ready-list"></ul>
+      </div>
+      <footer class="sd-dialog-foot">
+        <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-action="ready-decline">Decline</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-action="ready-accept">Accept</button>
+      </footer>
+    </dialog>
+  </main>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

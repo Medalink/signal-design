@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Shows an enemy's health without a bar.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-enemy-example">
+    <h2 class="sd-label">Example</h2>
+    <div class="living-view" data-theme="ink" id="living-view">
+      <canvas id="living-canvas" role="img" aria-label="A burning rock with fire in its cracks"></canvas>
+      <p class="living-fallback text-base text-fg" id="living-fallback" hidden>This browser has no WebGL2. See <a class="underline underline-offset-4" href="./lib-game-groups.html">Group and boss frames</a> for a version without it.</p>
+    </div>
+    <p class="living-caption text-base text-fg">The enemy is a fire. Every hit knocks a piece off. No fire, no enemy.</p>
+    <p class="sd-sr-only" id="living-words"></p>
+    <div class="sd-sr-only" id="living-meter" role="meter" aria-label="Enemy health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+    <div class="living-actions" role="group" aria-label="Controls">
+      <button type="button" class="sd-btn sd-btn-sm" id="living-play" aria-pressed="true">Auto play</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-living-action="hit">Hit</button>
+    </div>
+
+    <script type="text/plain" data-demo-js>import { createEnemyFire } from "signal-design/game";
+
+const fire = createEnemyFire(document.querySelector("canvas"));
+
+// Call once per frame.
+function draw(enemy, now) {
+  fire.render({ health: enemy.health / enemy.maxHealth }, now);
+}
+
+// Radians from straight up, growing to the right.
+fire.hit({ angle: 0.8, amount: 0.12 });</script>
+  </div>
+</body>
+</html>

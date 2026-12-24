@@ -151,6 +151,42 @@ const library = [
     ],
   },
   {
+    id: "game", title: "Game", label: "Game", icon: "game",
+    groups: [
+      group("Rules", [
+        { id: "game-rules", title: "Game rules", summary: "The rule changes for living HUDs, each shown live beside the Signal rule it adapts.", find: "hud rules plate text edge motion scale glow kinds" },
+      ]),
+      group("Living HUD", [
+        { id: "game-ground", title: "Health on the ground", summary: "A living pool that shows health, damage, shield and charges.", find: "living ground health pool fluid webgl2 floor texture shader shield charges" },
+        { id: "game-abilities", title: "Abilities", summary: "Drops that burst when you use them and fill again until they are ready.", find: "ability cooldown hotbar skill drop liquid ready ultimate living" },
+        { id: "game-enemy", title: "Enemy health", summary: "A burning rock that loses a piece with every hit and goes out when the enemy dies.", find: "enemy boss health fire rock target damage hit living" },
+        { id: "game-attacks", title: "Enemy attacks", summary: "A shape that fills with red until the attack lands, with the safe ground left dark.", find: "telegraph aoe boss attack warning dodge cone ring line safe living" },
+        { id: "game-allies", title: "Your group", summary: "A pool with its own heartbeat for each friend, and a green thread when you heal one.", find: "party group raid healer friend ally heal health pool living" },
+        { id: "game-casting", title: "Casting", summary: "A star that draws itself while you cast, fires when it closes and falls apart when it is broken.", find: "cast castbar spell channel interrupt star sigil living" },
+        { id: "game-effects", title: "Good and bad effects", summary: "Good effects circle you with a tail that runs out, and bad ones are thorns that shrink.", find: "buff debuff aura dot hot duration orbit thorn living" },
+        { id: "game-living-map", title: "Map", summary: "Living contour lines and water with the way to your goal in gold, enemies in red and friends in blue.", find: "map minimap goal route contour terrain enemy friend heading living" },
+        { id: "game-crystals", title: "Items", summary: "Crystals that gain sides and light with rarity and fly to your bag when you take them.", find: "loot item rarity crystal gem drop pickup legendary epic living" },
+        { id: "game-quick-menu", title: "Quick menu", summary: "A round menu where your pool reaches out to the choice you point at.", find: "radial wheel menu quick select choice bag map skills living" },
+        { id: "game-experience", title: "Experience", summary: "Every level adds a ring, like a tree, and the gold ring is the one you are growing.", find: "experience xp level up progress ring tree living" },
+      ]),
+      group("HUD", [
+        { id: "game-bars", title: "Bars", summary: "Health, resources, absorb, incoming heal, damage trails, segments, experience and threat bars.", find: "health bar mana energy rage focus aether shield trail boss segments xp threat" },
+        { id: "game-actions", title: "Action bars", summary: "Ability slots with cooldown wipes, global cooldown, charges, procs, tooltips, stance and pet bars, and procedural icons.", find: "hotbar keybind cooldown gcd proc ability spell icon generator" },
+        { id: "game-frames", title: "Unit frames", summary: "Player, target, target of target, focus, centre cluster, party, raid grid, boss frame and nameplates.", find: "player target party raid boss nameplate cluster" },
+        { id: "game-groups", title: "Group and boss frames", summary: "Party column, 20 and 40 unit raid grid, segmented boss frame with enrage countdown, and pooled world nameplates.", find: "party raid grid boss frame enrage nameplate adds threat dispel" },
+        { id: "game-auras", title: "Auras and casts", summary: "Buffs, debuffs, stacks, durations, dispel kinds, cast bars, channels and interrupts.", find: "buff debuff dot hot dispel castbar channel interrupt" },
+        { id: "game-combat", title: "Combat feedback", summary: "Floating combat text, crits, alerts, damage vignette, combo points, hit markers, death recap and level up.", find: "fct damage numbers crit alert vignette combo hitmarker death" },
+        { id: "game-map", title: "Map and tracking", summary: "Minimap, compass, world map, pings, objective markers and quest tracker.", find: "minimap compass radar ping objective quest tracker" },
+        { id: "game-logs", title: "Chat, logs and meters", summary: "Chat channels, combat log, loot and kill feeds, and damage, healing and threat meters.", find: "chat combat log feed dps hps threat meter" },
+      ]),
+      group("Menus", [
+        { id: "game-items", title: "Items and inventory", summary: "Item slots by rarity, bags, equipment, comparison tooltips, loot rolls, vendor and currency.", find: "inventory bag loot gear equipment rarity tooltip vendor gold" },
+        { id: "game-character", title: "Character and talents", summary: "Character sheet, stats, talent tree, spellbook, achievements and reputation.", find: "stats attributes talent tree spellbook achievements reputation" },
+        { id: "game-menus", title: "Menus and settings", summary: "Main and pause menus, settings, social and group finder, quest log, NPC dialogue, toasts and loading screen.", find: "pause settings keybinds social party finder quest dialogue loading" },
+      ]),
+    ],
+  },
+  {
     id: "scripting", title: "Scripting", label: "JS", icon: "code",
     groups: [
       group("Setup", [
@@ -182,6 +218,7 @@ const examples = {
   id: "examples", title: "Examples", label: "Examples", icon: "pages",
   groups: [
     group("HTML apps", [
+      { file: "game.html", title: "Raid encounter", summary: "A live boss fight simulator and procedural 3D arena running on the autopilot." },
       { file: "defense.html", title: "Defense feed", summary: "A fixed network map with live event logs, telemetry, checks and source health. Connect a feed or watch a sample home network." },
       { file: "shell.html", title: "App shell", summary: "A container manager in the full app frame. Rows expand to details and actions, Remove asks for confirmation, and the status bar updates live." },
       { file: "replay.html", title: "Replay", summary: "Explore Spark activity and request history by date. Open a sample recording to follow a token through a model in 3D and inspect its experts." },

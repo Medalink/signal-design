@@ -1,0 +1,199 @@
+@layer components {
+  .sd-game-nameplates {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .sd-game-nameplate {
+    --_np-w: calc(128px * var(--sd-game-scale, 1));
+    --_np-h: calc(10px * var(--sd-game-scale, 1));
+    --_np-x: 0px;
+    --_np-y: 0px;
+    --_np-execute: 0.2;
+    --_np-threat: transparent;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    width: var(--_np-w);
+    pointer-events: none;
+    transform: translate3d(var(--_np-x), var(--_np-y), 0) translate(-50%, -100%);
+    will-change: transform;
+  }
+
+  .sd-game-nameplate[data-active="false"] {
+    display: none;
+  }
+
+  .sd-game-nameplate[data-target="true"] {
+    --_np-w: calc(192px * var(--sd-game-scale, 1));
+    --_np-h: calc(12px * var(--sd-game-scale, 1));
+    z-index: 25;
+  }
+
+  .sd-game-nameplate[data-threat="aggro"] {
+    --_np-threat: var(--sd-danger);
+  }
+
+  .sd-game-nameplate[data-threat="high"] {
+    --_np-threat: var(--sd-warning);
+  }
+
+  .sd-game-nameplate-auras {
+    justify-content: flex-start;
+    gap: 2px;
+    min-height: 0;
+  }
+
+  .sd-game-nameplate-auras:empty {
+    display: none;
+  }
+
+  .sd-game-nameplate-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .sd-game-nameplate-name {
+    color: var(--sd-fg);
+    font-size: var(--text-3xs);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.1;
+    white-space: nowrap;
+    text-shadow: var(--sd-game-text-edge);
+  }
+
+  .sd-game-nameplate[data-target="true"] .sd-game-nameplate-name {
+    font-size: var(--text-2xs);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .sd-game-nameplate-tag {
+    flex: none;
+    color: var(--sd-fg-muted);
+    font-family: var(--sd-font-data);
+    font-size: var(--text-3xs);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-shadow: var(--sd-game-text-edge);
+  }
+
+  .sd-game-nameplate[data-threat="aggro"] .sd-game-nameplate-tag {
+    color: var(--sd-danger);
+  }
+
+  .sd-game-nameplate[data-threat="high"] .sd-game-nameplate-tag {
+    color: var(--sd-warning);
+  }
+
+  .sd-game-nameplate-tag:empty {
+    display: none;
+  }
+
+  .sd-game-nameplate > .sd-game-nameplate-bar-wrap {
+    position: relative;
+    z-index: 3;
+    display: block;
+    width: 100%;
+    min-height: 0;
+    padding: 7px 0;
+    margin-block: -7px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .sd-game-nameplate-bar-wrap::after {
+    content: "";
+    position: absolute;
+    inset-block: -1px;
+    inset-inline: 0;
+    pointer-events: auto;
+  }
+
+  @media (max-width: 40rem), (pointer: coarse) {
+    .sd-game-nameplate > .sd-game-nameplate-bar-wrap {
+      min-height: 0;
+    }
+    .sd-game-nameplate-bar-wrap::after {
+      inset-block: -11px;
+    }
+  }
+
+  .sd-game-nameplate-bar-wrap:focus-visible {
+    outline: 2px solid var(--sd-fg);
+    outline-offset: 2px;
+  }
+
+  .sd-game-nameplate-hp {
+    height: var(--_np-h);
+    padding-inline: 0;
+    box-shadow: inset 3px 0 0 var(--_np-threat);
+  }
+
+  .sd-game-nameplate[data-target="true"] .sd-game-nameplate-hp {
+    outline: 1px solid var(--sd-fg);
+    outline-offset: 0;
+  }
+
+  .sd-game-nameplate[data-execute="true"] .sd-game-nameplate-hp {
+    box-shadow:
+      inset 3px 0 0 var(--sd-fg),
+      inset 0 0 0 1px color-mix(in srgb, var(--sd-fg) 68%, transparent);
+  }
+
+  .sd-game-nameplate-execute {
+    position: absolute;
+    inset-block: 0;
+    left: calc(clamp(0, var(--_np-execute), 1) * 100%);
+    z-index: 3;
+    width: 2px;
+    margin-inline-start: -1px;
+    background: var(--sd-fg);
+    box-shadow: 0 0 0 1px var(--sd-tone-0);
+    pointer-events: none;
+  }
+
+  .sd-game-nameplate-cast {
+    margin-top: 1px;
+  }
+
+  .sd-game-nameplate-cast[data-state="idle"] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sd-game-nameplate {
+      will-change: auto;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sd-game-nameplate-hp {
+      outline: 1px solid CanvasText;
+    }
+    .sd-game-nameplate[data-target="true"] .sd-game-nameplate-hp {
+      outline: 2px solid Highlight;
+    }
+    .sd-game-nameplate-name,
+    .sd-game-nameplate-tag {
+      color: CanvasText;
+      text-shadow: none;
+    }
+    .sd-game-nameplate-execute {
+      background: CanvasText;
+    }
+  }
+}

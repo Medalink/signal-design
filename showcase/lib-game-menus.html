@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Main and pause menus, tabbed settings with keybinds and interface scaling, save slots, social and group finder, quest log, dialogue, toasts, hold prompts, the quick wheel and the loading screen.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-menus-main">
+    <h2 class="sd-label">Main menu</h2>
+    <div class="sd-game-mainmenu" id="mainmenu-root">
+      <canvas class="sd-game-mainmenu-canvas" id="mainmenu-canvas" aria-hidden="true"></canvas>
+      <div class="sd-game-mainmenu-veil" aria-hidden="true"></div>
+      <div class="sd-game-mainmenu-body">
+        <div>
+          <p class="sd-game-wordmark">Bellfoundry</p>
+          <p class="sd-game-mainmenu-sub">The Sunken Nave</p>
+        </div>
+        <div class="sd-game-menu-list" id="mainmenu-list" role="listbox" aria-label="Main menu">
+          <button type="button" class="sd-game-menu-item" role="option" data-action="continue" aria-selected="true">
+            <span>Continue</span>
+            <span class="sd-game-menu-item-meta">Lv 60</span>
+          </button>
+          <button type="button" class="sd-game-menu-item" role="option" data-action="new"><span>New game</span></button>
+          <button type="button" class="sd-game-menu-item" role="option" data-action="load"><span>Load</span></button>
+          <button type="button" class="sd-game-menu-item" role="option" data-action="settings"><span>Settings</span></button>
+          <button type="button" class="sd-game-menu-item" role="option" data-action="credits"><span>Credits</span></button>
+          <button type="button" class="sd-game-menu-item" role="option" data-action="quit"><span>Quit</span></button>
+        </div>
+      </div>
+      <div class="sd-game-mainmenu-foot">
+        <span class="sd-game-build">Build 0.14.2 · Seed 42</span>
+        <aside class="sd-game-plate sd-game-news" aria-label="Latest update">
+          <div class="sd-game-news-meta">
+            <span class="sd-dot" data-tone="accent" aria-hidden="true"></span>
+            <span>Patch 0.14.2 · 18 Dec</span>
+          </div>
+          <p class="sd-game-news-title">Bellfoundry phase tuning</p>
+          <p class="sd-game-news-text">Searing Arc telegraph lingers half a beat longer on all difficulties, and Mourning Hymn interrupts now restore 15 energy.</p>
+        </aside>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 pt-3">
+      <span class="sd-status" id="mainmenu-status" data-tone="neutral">Use arrows, Enter or pointer</span>
+    </div>
+    <p class="demo-usage">The selection marker glides on <code>--sd-motion-move</code> over a slowly turning <code>mountWorld</code> arena.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-menus-pause">
+    <h2 class="sd-label">Pause menu</h2>
+    <div class="sd-game-pause" id="pause-root">
+      <canvas class="sd-game-pause-canvas" id="pause-canvas" aria-hidden="true"></canvas>
+      <div class="sd-game-pause-hud" aria-hidden="true">
+        <div class="sd-game-pause-hud-row">
+          <div class="sd-game-pause-hud-bar">
+            <div class="sd-game-bar" id="pause-player-hp" data-resource="health" data-size="party" style="--value: 0.84">
+              <span class="sd-game-bar-label">Corvin</span>
+              <span class="sd-game-bar-value">23,520</span>
+            </div>
+            <div class="sd-game-bar" id="pause-player-res" data-resource="energy" data-size="resource" style="--value: 0.66"></div>
+          </div>
+          <div class="sd-game-pause-hud-bar">
+            <div class="sd-game-bar" id="pause-boss-hp" data-reaction="hostile" data-size="party" data-segmented style="--value: 0.72; --segments: 3">
+              <span class="sd-game-bar-label">Kethar</span>
+              <span class="sd-game-bar-value">72%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sd-game-pause-scrim" id="pause-scrim" role="dialog" aria-modal="false" aria-labelledby="pause-title">
+        <div class="sd-game-pause-panel">
+          <div class="sd-game-pause-head">
+            <h3 class="sd-game-pause-title" id="pause-title">Paused</h3>
+            <p class="sd-game-pause-sub">The Sunken Bellfoundry</p>
+          </div>
+          <div class="sd-game-menu-list" role="listbox" aria-label="Pause menu">
+            <button type="button" class="sd-game-menu-item" role="option" data-action="resume" aria-selected="true">
+              <span>Resume</span>
+              <kbd>Esc</kbd>
+            </button>
+            <button type="button" class="sd-game-menu-item" role="option" data-action="settings"><span>Settings</span></button>
+            <button type="button" class="sd-game-menu-item" role="option" data-action="save"><span>Save game</span></button>
+            <button type="button" class="sd-game-menu-item" role="option" data-action="load"><span>Load game</span></button>
+            <button type="button" class="sd-game-menu-item" role="option" data-action="title"><span>Return to title</span></button>
+            <button type="button" class="sd-game-menu-item" role="option" data-action="quit"><span>Quit</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 pt-3">
+      <button type="button" class="sd-btn sd-btn-sm" id="btn-pause-toggle">Resume encounter</button>
+      <span class="sd-status ms-auto" id="pause-status" data-tone="pending">Encounter paused</span>
+    </div>
+    <p class="demo-usage">Press Escape while focused inside the pause frame to resume and return focus to the toggle control.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-menus-settings">
+    <h2 class="sd-label">Settings</h2>
+    <div class="sd-game-window sd-game-settings sd-game-settings-docked" id="settings-root" role="region" aria-label="Settings window" open>
+      <header class="sd-game-window-head">
+        <span class="sd-game-window-title">Settings</span>
+      </header>
+      <div class="sd-game-settings-grid">
+        <div class="sd-game-settings-nav" role="tablist" aria-orientation="vertical" aria-label="Settings sections">
+          <button type="button" role="tab" id="stab-gfx" aria-selected="true" aria-controls="spanel-gfx">Graphics</button>
+          <button type="button" role="tab" id="stab-snd" aria-selected="false" aria-controls="spanel-snd">Sound</button>
+          <button type="button" role="tab" id="stab-ui" aria-selected="false" aria-controls="spanel-ui">Interface</button>
+          <button type="button" role="tab" id="stab-ctl" aria-selected="false" aria-controls="spanel-ctl">Controls</button>
+          <button type="button" role="tab" id="stab-a11y" aria-selected="false" aria-controls="spanel-a11y">Accessibility</button>
+        </div>
+
+        <div class="sd-game-settings-panels">
+          <div class="sd-tabpanel" role="tabpanel" id="spanel-gfx" aria-labelledby="stab-gfx">
+            <div class="sd-game-setting-row">
+              <span class="sd-game-setting-label">Quality preset</span>
+              <div class="sd-seg sd-seg-sm sd-seg-wrap" role="group" aria-label="Quality preset">
+                <button type="button" data-preset="low" aria-pressed="false">Low</button>
+                <button type="button" data-preset="medium" aria-pressed="false">Medium</button>
+                <button type="button" data-preset="high" aria-pressed="true">High</button>
+                <button type="button" data-preset="ultra" aria-pressed="false">Ultra</button>
+              </div>
+            </div>
+            <label class="sd-game-setting-row">
+              <span class="sd-game-setting-label">Render scale</span>
+              <span class="sd-game-setting-control">
+                <input type="range" min="50" max="150" step="5" value="100" data-setting="renderScale" aria-label="Render scale">
+                <span class="sd-game-setting-value" data-value-for="renderScale">100%</span>
+              </span>
+            </label>
+            <label class="sd-game-setting-row">
+              <span class="sd-game-setting-label">Shadow distance</span>
+              <span class="sd-game-setting-control">
+                <input type="range" min="20" max="100" step="5" value="75" data-setting="shadowDistance" aria-label="Shadow distance">
+                <span class="sd-game-setting-value" data-value-for="shadowDistance">75%</span>
+              </span>
+            </label>
+            <label class="sd-game-setting-row">
+              <span class="sd-game-setting-label">Field of view</span>
+              <span class="sd-game-setting-control">
+                <input type="range" min="60" max="110" step="1" value="78" data-setting="fov" aria-label="Field of view">
+                <span class="sd-game-setting-value" data-value-for="fov">78°</span>
+              </span>
+            </label>
+            <label class="sd-game-setting-row">
+              <span class="sd-game-setting-label">Ambient dust</span>
+              <span class="sd-game-setting-control">
+                <input type="range" min="0" max="100" step="5" value="60" data-setting="dust" aria-label="Ambient dust">
+                <span class="sd-game-setting-value" data-value-for="dust">60%</span>
+              </span>
+            </label>
+            <label class="sd-game-setting-row">
+              <span class="sd-game-setting-label">Resolution</span>
+              <span class="sd-game-setting-control">
+                <select data-setting="resolution" aria-label="Resolution">
+                  <option value="1280x720">1280 × 720</option>
+                  <option value="1920x1080" selected>1920 × 1080</option>
+                  <option value="2560x1440">2560 × 1440</option>
+                  <option value="3840x2160">3840 × 2160</option>
+                </select>
+              </span>
+            </label>
+            <label class="sd-game-setting-row">
+              <span class="sd-game-setting-label">Frame cap</span>
+              <span class="sd-game-setting-control">
+                <select data-setting="frameCap" aria-label="Frame cap">
+                  <option value="30">30 fps</option>
+                  <option value="60">60 fps</option>
+                  <option value="120" selected>120 fps</option>
+                  <option value="144">144 fps</option>
+                  <option value="0">Uncapped</option>
+                </select>
+              </span>
+            </label>
+            <label class="sd-check">
+              <input type="checkbox" role="switch" checked data-setting="shafts">
+              <span class="sd-check-text"><span>Volumetric light shafts</span></span>
+            </label>
+            <label class="sd-check">
+              <input type="checkbox" role="switch" data-setting="motionBlur">
+              <span class="sd-check-text"><span>Camera motion blur</span></span>
+            </label>
+            <label class="sd-check">
+              <input type="checkbox" role="switch" checked data-setting="vsync">
+              <span class="sd-check-text"><span>Vertical sync</span></span>
+            </label>
+          </div>
+
+          <div class="sd-tabpanel" role="tabpanel" id="spanel-snd" aria-labelledby="stab-snd" hidden>
+            <div class="sd-game-sound-row">
+              <label for="snd-master" class="sd-game-setting-label">Master</label>
+              <input id="snd-master" type="range" min="0" max="100" value="80" data-setting="sound.master">
+              <span class="sd-game-setting-value" data-value-for="sound.master">80%</span>
+              <span class="sd-level" data-sound-level="master" role="meter" aria-label="Master level" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.5" style="--level: 0.5"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="sd-game-sound-row">
+              <label for="snd-music" class="sd-game-setting-label">Music</label>
+              <input id="snd-music" type="range" min="0" max="100" value="55" data-setting="sound.music">
+              <span class="sd-game-setting-value" data-value-for="sound.music">55%</span>
+              <span class="sd-level" data-sound-level="music" role="meter" aria-label="Music level" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.4" style="--level: 0.4"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="sd-game-sound-row">
+              <label for="snd-effects" class="sd-game-setting-label">Effects</label>
+              <input id="snd-effects" type="range" min="0" max="100" value="90" data-setting="sound.effects">
+              <span class="sd-game-setting-value" data-value-for="sound.effects">90%</span>
+              <span class="sd-level" data-sound-level="effects" role="meter" aria-label="Effects level" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.6" style="--level: 0.6"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="sd-game-sound-row">
+              <label for="snd-ambience" class="sd-game-setting-label">Ambience</label>
+              <input id="snd-ambience" type="range" min="0" max="100" value="65" data-setting="sound.ambience">
+              <span class="sd-game-setting-value" data-value-for="sound.ambience">65%</span>
+              <span class="sd-level" data-sound-level="ambience" role="meter" aria-label="Ambience level" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.3" style="--level: 0.3"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="sd-game-sound-row">
+              <label for="snd-voice" class="sd-game-setting-label">Voice</label>
+              <input id="snd-voice" type="range" min="0" max="100" value="75" data-setting="sound.voice">
+              <span class="sd-game-setting-value" data-value-for="sound.voice">75%</span>
+              <span class="sd-level" data-sound-level="voice" role="meter" aria-label="Voice level" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.5" style="--level: 0.5"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+          </div>
+
+          <div class="sd-tabpanel" role="tabpanel" id="spanel-ui" aria-labelledby="stab-ui" hidden>
+            <label class="sd-game-setting-row">
+              <span class="sd-game-setting-label">Interface scale</span>
+              <span class="sd-game-setting-control">
+                <input type="range" min="0.8" max="1.3" step="0.05" value="1" data-setting="scale" aria-label="Interface scale">
+                <span class="sd-game-setting-value" data-value-for="scale">1.00×</span>
+              </span>
+            </label>
+            <label class="sd-check">
+              <input type="checkbox" role="switch" checked data-setting="partyFrames">
+              <span class="sd-check-text"><span>Show party frames</span></span>
+            </label>
+            <label class="sd-check">
+              <input type="checkbox" role="switch" checked data-setting="combatText">
+              <span class="sd-check-text"><span>Show floating combat text</span></span>
+            </label>
+            <label class="sd-check">
+              <input type="checkbox" role="switch" data-setting="shapesWithColor">
+              <span class="sd-check-text"><span>Show kinds with shapes as well as color</span></span>
+            </label>
+          </div>
+
+          <div class="sd-tabpanel" role="tabpanel" id="spanel-ctl" aria-labelledby="stab-ctl" hidden>
+            <div class="sd-game-conflict" hidden>
+              <span data-role="conflict-text">Conflict detected.</span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="sd-btn sd-btn-sm" data-action="conflict-replace">Replace</button>
+                <button type="button" class="sd-btn sd-btn-sm" data-action="conflict-swap">Swap</button>
+                <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-action="conflict-cancel">Cancel</button>
+              </div>
+            </div>
+            <div class="sd-table-wrap">
+              <table class="sd-table sd-table-compact">
+                <thead>
+                  <tr>
+                    <th>Action</th>
+                    <th>Primary</th>
+                    <th>Secondary</th>
+                  </tr>
+                </thead>
+                <tbody data-role="binds"></tbody>
+              </table>
+            </div>
+            <div>
+              <button type="button" class="sd-btn sd-btn-sm" data-action="reset-binds">Reset all bindings</button>
+            </div>
+          </div>
+
+          <div class="sd-tabpanel" role="tabpanel" id="spanel-a11y" aria-labelledby="stab-a11y" hidden>
+            <label class="sd-check">
+              <input type="checkbox" role="switch" data-setting="reducedMotion">
+              <span class="sd-check-text"><span>Reduced motion in preview</span></span>
+            </label>
+            <div class="sd-game-setting-row">
+              <span class="sd-game-setting-label">Larger text step</span>
+              <div class="sd-seg sd-seg-sm" role="group" aria-label="Larger text step">
+                <button type="button" data-text-step-btn="0" aria-pressed="true">Normal</button>
+                <button type="button" data-text-step-btn="1" aria-pressed="false">Large</button>
+                <button type="button" data-text-step-btn="2" aria-pressed="false">Extra large</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sd-game-preview" id="settings-preview" data-combat-text="true" data-shapes="false" data-text-step="0">
+            <div class="sd-game-preview-head">
+              <span>Live HUD preview</span>
+              <span class="sd-game-preview-combat">
+                <span class="sd-game-shape-chip" data-school="fire" aria-hidden="true">▲</span>
+                <span>14,820</span>
+              </span>
+            </div>
+            <div class="sd-game-preview-hud">
+              <div class="sd-game-bar" id="preview-hp" data-resource="health" data-size="unit" role="meter" aria-label="Preview health" aria-valuemin="0" aria-valuemax="28000" aria-valuenow="22400" style="--value: 0.8">
+                <span class="sd-game-bar-label"><span class="sd-game-shape-chip" data-resource="health" aria-hidden="true">■</span>Corvin</span>
+                <span class="sd-game-bar-value">22,400</span>
+              </div>
+              <div class="sd-game-bar" id="preview-res" data-resource="energy" data-size="resource" role="meter" aria-label="Preview energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" style="--value: 0.72"></div>
+              <div class="sd-game-preview-party" aria-label="Preview party frames">
+                <div class="sd-game-bar" data-resource="health" data-size="party" style="--value: 0.92"><span class="sd-game-bar-label">Braska</span></div>
+                <div class="sd-game-bar" data-resource="health" data-size="party" style="--value: 0.64"><span class="sd-game-bar-label">Maren</span></div>
+                <div class="sd-game-bar" data-resource="health" data-size="party" style="--value: 0.80"><span class="sd-game-bar-label">Oswin</span></div>
+              </div>
+              <div class="sd-game-actionbar" data-size="compact" id="preview-slots" role="group" aria-label="Preview action slots"></div>
+            </div>
+            <p class="sd-game-preview-copy">Cinder Brand scorches Kethar for 14,820 fire damage.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="sd-game-settings-foot">
+        <span class="sd-game-settings-dirty" data-role="dirty" data-dirty="false">Defaults</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="sd-btn sd-btn-sm" data-action="reset-settings" disabled>Reset</button>
+        </div>
+      </footer>
+    </div>
+    <p class="demo-usage">Settings apply live as controls move (no Apply step). Sliders show their current value while moving, and Reset restores every default so the HUD follows.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-menus-saves">
+    <h2 class="sd-label">Save slots</h2>
+    <div class="sd-game-saves-head">
+      <div class="sd-game-autosave" role="status" aria-live="polite">
+        <span class="sd-arcs sd-arcs-sm" id="autosave-arcs" data-sd-arcs data-state="done" role="status" aria-label="Saved"></span>
+        <span id="autosave-label">Autosave idle</span>
+      </div>
+      <button type="button" class="sd-btn sd-btn-sm" id="btn-trigger-autosave">Save now</button>
+    </div>
+    <div class="sd-game-saves-grid" id="saves-grid"></div>
+    <p class="demo-usage">Procedural canvas thumbnails render directly in theme tokens. Delete requires typing the exact slot name via <code>data-sd-confirm</code>.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-menus-social">
+    <h2 class="sd-label">Social and group finder</h2>
+    <div class="sd-game-social" id="social-root">
+      <div class="sd-tabs" role="tablist" aria-label="Social sections">
+        <button type="button" role="tab" id="soc-tab-friends" aria-selected="true" aria-controls="soc-panel-friends">Friends</button>
+        <button type="button" role="tab" id="soc-tab-guild" aria-selected="false" aria-controls="soc-panel-guild">Guild roster</button>
+        <button type="button" role="tab" id="soc-tab-finder" aria-selected="false" aria-controls="soc-panel-finder">Group finder</button>
+      </div>
+
+      <div class="sd-tabpanel" role="tabpanel" id="soc-panel-friends" aria-labelledby="soc-tab-friends">
+        <ul class="sd-game-friend-list" id="friends-list"></ul>
+      </div>
+
+      <div class="sd-tabpanel" role="tabpanel" id="soc-panel-guild" aria-labelledby="soc-tab-guild" hidden>
+        <div class="sd-table-wrap">
+          <table class="sd-table sd-table-hover sd-table-compact">
+            <thead>
+              <tr>
+                <th aria-sort="ascending"><button type="button" class="sd-game-sort-btn" data-sort-key="name">Name</button></th>
+                <th aria-sort="none"><button type="button" class="sd-game-sort-btn" data-sort-key="rank">Rank</button></th>
+                <th class="sd-num" aria-sort="none"><button type="button" class="sd-game-sort-btn" data-sort-key="level">Level</button></th>
+                <th aria-sort="none"><button type="button" class="sd-game-sort-btn" data-sort-key="role">Role</button></th>
+                <th aria-sort="none"><button type="button" class="sd-game-sort-btn" data-sort-key="zone">Zone</button></th>
+                <th class="sd-num" aria-sort="none"><button type="button" class="sd-game-sort-btn" data-sort-key="lastSeen">Last seen</button></th>
+              </tr>
+            </thead>
+            <tbody data-role="guild-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sd-tabpanel" role="tabpanel" id="soc-panel-finder" aria-labelledby="soc-tab-finder" hidden>
+        <div class="sd-game-finder">
+          <div class="sd-game-finder-card">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-semibold m-0">The Sunken Bellfoundry · Raid</h3>
+                <p class="text-2xs text-fg-subtle m-0">Need 1 healer and 1 damage dealer</p>
+              </div>
+              <span class="sd-status font-data" data-role="queue-status" data-tone="neutral">Not queued</span>
+            </div>
+            <div class="sd-game-roles">
+              <span class="sd-game-role-slot" data-filled="true"><span class="sd-dot" data-tone="success" aria-hidden="true"></span>Tank · Braska</span>
+              <span class="sd-game-role-slot" data-filled="true"><span class="sd-dot" data-tone="success" aria-hidden="true"></span>Healer · Maren</span>
+              <span class="sd-game-role-slot" data-filled="false"><span class="sd-dot" data-shape="hollow" aria-hidden="true"></span>Healer · Open</span>
+              <span class="sd-game-role-slot" data-filled="true"><span class="sd-dot" data-tone="success" aria-hidden="true"></span>Damage · Corvin</span>
+              <span class="sd-game-role-slot" data-filled="false"><span class="sd-dot" data-shape="hollow" aria-hidden="true"></span>Damage · Open</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="sd-btn sd-btn-sm" data-action="toggle-queue" aria-pressed="false">Join queue</button>
+              <button type="button" class="sd-btn sd-btn-sm" data-action="ready-check">Ready check</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="demo-usage">Switch to Group finder to queue with a live timer and launch a ready check dialog whose members answer in sequence.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-menus-questlog">
+    <h2 class="sd-label">Quest log</h2>
+    <div class="sd-game-questlog" id="questlog-root">
+      <nav class="sd-game-quest-list" aria-label="Quests by zone"></nav>
+      <article class="sd-game-quest-detail" aria-live="polite">
+        <div class="sd-game-quest-head">
+          <h3 class="sd-game-quest-title" data-role="q-title">Silence the Foundry</h3>
+          <span class="text-2xs font-data text-fg-subtle" data-role="q-meta">The Sunken Bellfoundry · Level 60</span>
+        </div>
+        <p class="sd-game-quest-text" data-role="q-text"></p>
+        <div class="grid gap-2">
+          <span class="text-2xs font-medium text-fg-subtle">Objectives</span>
+          <div class="sd-game-quest-objectives"></div>
+        </div>
+        <div class="grid gap-2">
+          <span class="text-2xs font-medium text-fg-subtle">Rewards</span>
+          <div class="sd-game-quest-rewards"></div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button type="button" class="sd-btn sd-btn-sm" data-action="track-quest" aria-pressed="true">Tracking</button>
+          <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-action="abandon-quest">Abandon</button>
+        </div>
+      </article>
+    </div>
+    <p class="demo-usage">Bellfoundry objectives mirror the running encounter. Use Up and Down arrow keys inside the quest list.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-menus-dialogue">
+    <h2 class="sd-label">Dialogue</h2>
+    <div class="sd-game-dialogue" id="dialogue-root" tabindex="-1">
+      <div class="sd-game-dialogue-head">
+        <h3 class="sd-game-dialogue-speaker">Archivist Maren</h3>
+        <span class="sd-game-dialogue-role">Bellfoundry Keeper</span>
+      </div>
+      <p class="sd-game-dialogue-body" aria-live="polite"></p>
+      <div class="sd-game-dialogue-replies"></div>
+    </div>
+    <p class="demo-usage">Click the line or press Enter while typing to reveal it at once. Press 1–3 inside the dialogue to choose a reply.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-menus-toasts">
+    <h2 class="sd-label">Toasts</h2>
+    <div class="grid gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" data-spawn-toast="achievement">Achievement</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-spawn-toast="quest">Quest complete</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-spawn-toast="item">Item received</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-spawn-toast="invite">Party invite</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-spawn-five">Spawn five</button>
+        <span class="sd-status ms-auto font-data" id="toast-queue-status" data-tone="neutral" role="status" aria-live="polite">0 waiting</span>
+      </div>
+      <div class="sd-game-toast-stage">
+        <div class="sd-game-toast-layer" id="toast-layer" aria-live="polite" style="max-height: 14rem"></div>
+      </div>
+    </div>
+    <p class="demo-usage">Hover or focus a toast to pause its draining timer. A bounded layer shows only whole toasts that fit in its height and queues the rest, putting invites ahead of passive notices and starting each waiting timer when it appears.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-menus-prompt">
+    <h2 class="sd-label">Prompt</h2>
+    <div class="grid gap-3">
+      <div class="sd-game-prompts">
+        <button type="button" class="sd-game-prompt" id="prompt-tap" data-key="f">
+          <kbd class="sd-game-prompt-key">
+            <span class="sd-game-prompt-key-fill" aria-hidden="true"></span>
+            <span class="sd-game-prompt-key-char">F</span>
+          </kbd>
+          <span>Press F to open foundry gate</span>
+        </button>
+        <button type="button" class="sd-game-prompt" id="prompt-hold" data-key="e">
+          <kbd class="sd-game-prompt-key">
+            <span class="sd-game-prompt-key-fill" aria-hidden="true"></span>
+            <span class="sd-game-prompt-key-char">E</span>
+          </kbd>
+          <span>Hold E to pry bell latch</span>
+        </button>
+      </div>
+      <span class="sd-status" id="prompt-status" data-tone="neutral">Press or hold a prompt with pointer or its key</span>
+    </div>
+    <p class="demo-usage">Hold prompts fill while held and drain cleanly if released early. Key listeners stay scoped to the focused prompt.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-menus-wheel">
+    <h2 class="sd-label">Quick wheel</h2>
+    <div class="sd-game-wheel-stage" id="wheel-stage" tabindex="0" aria-label="Quick wheel. Hold Q or move pointer to select a ping.">
+      <div class="sd-game-wheel" data-open="true" role="group" aria-label="Pings and emotes">
+        <button type="button" class="sd-game-wheel-cell" data-label="On my way" data-school="frost"><span class="sd-game-wheel-key">1</span><span>On my way</span></button>
+        <button type="button" class="sd-game-wheel-cell" data-label="Focus" data-school="fire"><span class="sd-game-wheel-key">2</span><span>Focus</span></button>
+        <button type="button" class="sd-game-wheel-cell" data-label="Caution" data-school="blood"><span class="sd-game-wheel-key">3</span><span>Caution</span></button>
+        <button type="button" class="sd-game-wheel-cell" data-label="Cleanse" data-school="nature"><span class="sd-game-wheel-key">4</span><span>Cleanse</span></button>
+        <div class="sd-game-wheel-center" aria-live="polite">Focus</div>
+        <button type="button" class="sd-game-wheel-cell" data-label="Defend" data-school="physical"><span class="sd-game-wheel-key">5</span><span>Defend</span></button>
+        <button type="button" class="sd-game-wheel-cell" data-label="Group up" data-school="holy"><span class="sd-game-wheel-key">6</span><span>Group up</span></button>
+        <button type="button" class="sd-game-wheel-cell" data-label="Ready" data-school="nature"><span class="sd-game-wheel-key">7</span><span>Ready</span></button>
+        <button type="button" class="sd-game-wheel-cell" data-label="Thanks" data-school="shadow"><span class="sd-game-wheel-key">8</span><span>Thanks</span></button>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-wheel-toggle" aria-pressed="true">Wheel open</button>
+        <span class="sd-status" id="wheel-status" data-tone="neutral">Hold Q, move arrows/WASD or click a square</span>
+      </div>
+    </div>
+    <p class="demo-usage">Eight square ping slots arranged around a centre readout on a 3×3 grid. Releasing Q confirms the highlighted choice.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-menus-loading">
+    <h2 class="sd-label">Loading screen</h2>
+    <div class="sd-game-loading" id="loading-root">
+      <div class="sd-game-loading-main">
+        <h3 class="sd-game-loading-zone">The Sunken Bellfoundry</h3>
+        <p class="sd-game-loading-note">Three iron bells hang above the flooded nave. When the lowest tolls, the choir wakes.</p>
+      </div>
+      <div class="sd-game-loading-foot">
+        <div class="sd-game-loading-row">
+          <span class="sd-game-loading-status">
+            <span class="sd-arcs sd-arcs-sm" data-sd-arcs data-state="work" role="status" aria-label="Loading geometry"></span>
+            <span data-role="step">Loading geometry (1/5)</span>
+          </span>
+          <span class="sd-game-loading-pct">20%</span>
+        </div>
+        <div class="sd-game-bar" data-resource="mana" data-size="experience" role="meter" aria-label="Loading progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1" style="--value: 0.2"></div>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 pt-3">
+      <button type="button" class="sd-btn sd-btn-sm" id="btn-loading-replay">Replay</button>
+      <button type="button" class="sd-btn sd-btn-sm" id="btn-loading-next">Next destination</button>
+    </div>
+    <p class="demo-usage">Progress steps through real load phases with <code>sd-arcs</code> switching to <code>done</code> when ready.</p>
+  </div>
+
+  <dialog class="sd-dialog sd-dialog-sm" id="dialog-graphics-confirm" aria-labelledby="gfx-confirm-title">
+    <header class="sd-dialog-head">
+      <h3 class="sd-dialog-title" id="gfx-confirm-title">Keep display changes?</h3>
+    </header>
+    <div class="sd-dialog-body">
+      <p class="m-0">Reverting automatically in <strong class="font-data" data-role="countdown">10s</strong>.</p>
+      <div class="sd-game-countdown-track" aria-hidden="true">
+        <div class="sd-game-countdown-fill"></div>
+      </div>
+    </div>
+    <footer class="sd-dialog-foot">
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-action="revert-graphics">Revert now</button>
+      <button type="button" class="sd-btn sd-btn-primary sd-btn-sm" data-action="keep-graphics">Keep changes</button>
+    </footer>
+  </dialog>
+
+  <dialog class="sd-dialog sd-dialog-sm sd-confirm" id="dialog-delete-save" data-sd-confirm="The Sunken Bellfoundry" aria-labelledby="del-save-title">
+    <header class="sd-dialog-head">
+      <h3 class="sd-dialog-title" id="del-save-title">Delete save slot</h3>
+    </header>
+    <div class="sd-dialog-body grid gap-3">
+      <div class="sd-field">
+        <label class="sd-field-label" for="del-save-input">Type <code class="sd-confirm-phrase" id="del-save-phrase">The Sunken Bellfoundry</code> to delete</label>
+        <input id="del-save-input" type="text" data-sd-confirm-input autocomplete="off">
+      </div>
+    </div>
+    <footer class="sd-dialog-foot">
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-sd-close="cancel">Cancel</button>
+      <button type="button" class="sd-btn sd-btn-primary sd-btn-sm" id="btn-confirm-delete" data-sd-confirm-action disabled>Delete</button>
+    </footer>
+  </dialog>
+
+  <dialog class="sd-dialog sd-dialog-sm" id="dialog-ready-check" aria-labelledby="ready-title">
+    <header class="sd-dialog-head">
+      <h3 class="sd-dialog-title" id="ready-title">Ready check</h3>
+      <span class="font-data text-2xs text-fg-subtle" data-role="ready-timer">15s</span>
+    </header>
+    <div class="sd-dialog-body">
+      <p class="m-0 text-2xs text-fg-muted">The Sunken Bellfoundry · Raid</p>
+      <div class="sd-game-countdown-track" aria-hidden="true">
+        <div class="sd-game-countdown-fill"></div>
+      </div>
+      <ul class="sd-game-ready-list"></ul>
+    </div>
+    <footer class="sd-dialog-foot">
+      <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-action="ready-decline">Decline</button>
+      <button type="button" class="sd-btn sd-btn-primary sd-btn-sm" data-action="ready-accept">Accept</button>
+    </footer>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,126 @@
+:root,
+[data-theme] {
+  --sd-game-health: var(--sd-success);
+  --sd-game-health-low: var(--sd-warning);
+  --sd-game-health-critical: var(--sd-danger);
+  --sd-game-mana: var(--sd-accent);
+  --sd-game-energy: var(--sd-pending);
+  --sd-game-rage: var(--sd-danger);
+  --sd-game-focus: var(--sd-warning);
+  --sd-game-aether: var(--sd-extra);
+  --sd-game-absorb: var(--sd-fg);
+
+  --sd-game-friendly: var(--sd-success);
+  --sd-game-neutral: var(--sd-pending);
+  --sd-game-hostile: var(--sd-danger);
+
+  --sd-game-common: var(--sd-fg-muted);
+  --sd-game-uncommon: var(--sd-success);
+  --sd-game-rare: var(--sd-accent);
+  --sd-game-epic: var(--sd-extra);
+  --sd-game-legendary: var(--sd-warning);
+  --sd-game-mythic: var(--sd-pending);
+
+  --sd-game-physical: var(--sd-fg);
+  --sd-game-fire: var(--sd-warning);
+  --sd-game-frost: var(--sd-accent);
+  --sd-game-nature: var(--sd-success);
+  --sd-game-shadow: var(--sd-extra);
+  --sd-game-holy: var(--sd-pending);
+  --sd-game-blood: var(--sd-danger);
+
+  --sd-game-plate: color-mix(in srgb, var(--sd-tone-0) 88%, transparent);
+  --sd-game-track: light-dark(
+    color-mix(in srgb, var(--sd-fg) 10%, var(--sd-tone-2)),
+    color-mix(in srgb, var(--sd-tone-0) 88%, var(--sd-fg) 6%)
+  );
+  --sd-game-text-edge:
+    -1px -1px 0 var(--sd-tone-0),
+    1px -1px 0 var(--sd-tone-0),
+    -1px 1px 0 var(--sd-tone-0),
+    1px 1px 0 var(--sd-tone-0);
+
+  --sd-game-scale: 1;
+
+  --sd-game-motion-hit: 160ms;
+  --sd-game-motion-trail-hold: 240ms;
+  --sd-game-motion-trail: 620ms;
+  --sd-game-motion-float: 1100ms;
+  --sd-game-motion-pop: 260ms;
+  --sd-game-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sd-game-motion-pulse: 1000ms;
+  --sd-game-motion-travel: 360ms;
+}
+
+@layer components {
+  :where(.sd-game) {
+    color: var(--sd-fg);
+  }
+
+  [data-resource="health"] { --tone: var(--sd-game-health); }
+  [data-resource="mana"] { --tone: var(--sd-game-mana); }
+  [data-resource="energy"] { --tone: var(--sd-game-energy); }
+  [data-resource="rage"] { --tone: var(--sd-game-rage); }
+  [data-resource="focus"] { --tone: var(--sd-game-focus); }
+  [data-resource="aether"] { --tone: var(--sd-game-aether); }
+  [data-resource="absorb"] { --tone: var(--sd-game-absorb); }
+
+  [data-reaction="friendly"] { --tone: var(--sd-game-friendly); }
+  [data-reaction="neutral"] { --tone: var(--sd-game-neutral); }
+  [data-reaction="hostile"] { --tone: var(--sd-game-hostile); }
+
+  [data-rarity="common"] { --tone: var(--sd-game-common); }
+  [data-rarity="uncommon"] { --tone: var(--sd-game-uncommon); }
+  [data-rarity="rare"] { --tone: var(--sd-game-rare); }
+  [data-rarity="epic"] { --tone: var(--sd-game-epic); }
+  [data-rarity="legendary"] { --tone: var(--sd-game-legendary); }
+  [data-rarity="mythic"] { --tone: var(--sd-game-mythic); }
+
+  [data-school="physical"] { --tone: var(--sd-game-physical); }
+  [data-school="fire"] { --tone: var(--sd-game-fire); }
+  [data-school="frost"] { --tone: var(--sd-game-frost); }
+  [data-school="nature"] { --tone: var(--sd-game-nature); }
+  [data-school="shadow"] { --tone: var(--sd-game-shadow); }
+  [data-school="holy"] { --tone: var(--sd-game-holy); }
+  [data-school="blood"] { --tone: var(--sd-game-blood); }
+
+  .sd-game-icon {
+    display: block;
+    flex: none;
+    width: 100%;
+    height: 100%;
+    color: currentColor;
+  }
+
+  @keyframes sd-game-hit {
+    0% { transform: translateX(0); filter: brightness(1); }
+    18% { transform: translateX(2px); filter: brightness(1.55); }
+    45% { transform: translateX(-2px); filter: brightness(1.25); }
+    75% { transform: translateX(1px); filter: brightness(1.08); }
+    100% { transform: translateX(0); filter: brightness(1); }
+  }
+
+  @keyframes sd-game-pop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.22); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes sd-game-pulse {
+    from { opacity: 0.7; }
+    to { opacity: 1; }
+  }
+
+  @keyframes sd-game-float {
+    0% { opacity: 0; transform: translateY(6px) scale(0.92); }
+    14% { opacity: 1; transform: translateY(0) scale(1); }
+    76% { opacity: 1; transform: translateY(-28px) scale(1); }
+    100% { opacity: 0; transform: translateY(-40px) scale(0.96); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sd-game [data-state="critical"] {
+      animation: none;
+    }
+  }
+}

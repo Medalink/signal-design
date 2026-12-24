@@ -1,0 +1,4 @@
+order: 771.10
+row: Game
+
+`sd-game-sheet` + `sd-game-xp` (character sheet, stats, talent tree with path preview and sequential learning, spellbook, achievements, reputation, experience bar and attribute steppers; `renderSheet()`, `mountTalents()`, `computeSpendPlan()`, `renderSpellbook()`, `renderAchievements()`, `renderReputation()`, `renderXp()`, `mountAttributes()`)

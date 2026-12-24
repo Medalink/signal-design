@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Interactive ability slots with conic cooldown wipes, global cooldown sweeps, sequential charges, proc orbits, unusable edges, tooltips and seeded procedural icons.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-actions-main">
+    <h2 class="sd-label">Main action bar</h2>
+    <div class="grid gap-3">
+      <div class="grid gap-2" id="actions-main-wrap">
+        <div class="sd-game-actionbar" role="group" aria-label="Primary action bar" id="bar-main-1"></div>
+        <div class="sd-game-actionbar" role="group" aria-label="Secondary action bar" id="bar-main-2"></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-actions-proc">Trigger proc</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-actions-gcd">Trigger GCD</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-actions-pause" aria-pressed="false">Pause</button>
+        <span class="sd-status ms-auto" id="actions-last" data-tone="neutral">Hover or focus a slot for details</span>
+      </div>
+    </div>
+    <p class="demo-usage">Use arrow keys to move inside a bar, Enter or Space to trigger, or press a slot's key while focused inside the bar. Slots wrap to rows of six at phone width with 44px hit areas.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-actions-states">
+    <h2 class="sd-label">Slot states</h2>
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-4 gap-y-5" id="actions-states-grid"></div>
+    <p class="demo-usage">Unusable abilities mark their reason along the bottom edge (resource color or danger for out of range). Active abilities use <code>aria-pressed="true"</code> and Signal's selected fill.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-actions-charges">
+    <h2 class="sd-label">Charges and procs</h2>
+    <div class="flex flex-wrap items-center gap-4">
+      <div class="sd-game-actionbar" role="group" aria-label="Charge abilities" id="bar-charges"></div>
+      <button type="button" class="sd-btn sd-btn-sm" id="btn-charges-spend">Spend charge</button>
+    </div>
+    <p class="demo-usage">While at least one charge remains usable, recharge progress fills along the left edge with no centre seconds; centre seconds appear only when no charge is left. Procs orbit <code>sd-glow</code> in the ability's school color.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-actions-stances">
+    <h2 class="sd-label">Stance, pet and vertical bars</h2>
+    <div class="flex flex-wrap items-start gap-8">
+      <div class="grid gap-4">
+        <div class="grid gap-1.5">
+          <span class="text-2xs font-medium text-fg-subtle">Stance bar</span>
+          <div class="sd-game-actionbar" role="group" aria-label="Stance bar" id="bar-stance"></div>
+        </div>
+        <div class="grid gap-1.5">
+          <span class="text-2xs font-medium text-fg-subtle">Pet bar</span>
+          <div class="sd-game-actionbar" role="group" aria-label="Pet bar" id="bar-pet"></div>
+        </div>
+      </div>
+      <div class="grid gap-1.5">
+        <span class="text-2xs font-medium text-fg-subtle">Vertical bar</span>
+        <div class="sd-game-actionbar" data-layout="vertical" role="group" aria-label="Vertical action bar" id="bar-vertical"></div>
+      </div>
+    </div>
+    <p class="demo-usage"><code>data-layout="vertical"</code> stacks groups in a column and maps Up and Down arrow keys in sequence.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-actions-compact">
+    <h2 class="sd-label">Compact cluster row</h2>
+    <div class="grid gap-2 w-fit max-w-full">
+      <div class="sd-game-bar" id="cluster-hp" data-resource="health" data-size="party" role="meter" aria-label="Cluster health" aria-valuemin="0" aria-valuemax="12400" aria-valuenow="10400" style="--value: 0.84">
+        <span class="sd-game-bar-label">Health</span>
+        <span class="sd-game-bar-value">10,400</span>
+      </div>
+      <div class="sd-game-bar" id="cluster-res" data-resource="mana" data-size="resource" role="meter" aria-label="Cluster mana" aria-valuemin="0" aria-valuemax="4800" aria-valuenow="3600" style="--value: 0.75"></div>
+      <div class="sd-game-actionbar" data-size="compact" role="group" aria-label="Compact cooldown row" id="bar-compact"></div>
+    </div>
+    <p class="demo-usage"><code>data-size="compact"</code> sets 36px slots for the centre cluster on desktop and expands to 44px hit areas at phone width.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-actions-icons">
+    <h2 class="sd-label">Procedural icon sheet</h2>
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="button" class="sd-btn sd-btn-sm" id="btn-icons-reseed">Reseed</button>
+      <span class="text-2xs font-data text-fg-subtle" id="icons-seed-readout">Seed offset: 0 · 70 glyphs</span>
+    </div>
+    <div class="grid gap-5" id="icons-sheet"></div>
+    <p class="demo-usage"><code>gameIcon(seed, school?)</code> generates deterministic inline SVG glyphs on a 24-unit grid with square 1.5 stroke in <code>currentColor</code>.</p>
+  </div>
+</body>
+</html>

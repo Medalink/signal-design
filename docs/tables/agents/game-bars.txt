@@ -1,0 +1,4 @@
+order: 771.01
+row: Game
+
+`sd-game-bar` (containerless value bar with damage trail, leading edge light, absorb shield, incoming heal, segment ticks and `data-resource` / `data-reaction` / `data-size` / `data-state`; `renderBar()`)

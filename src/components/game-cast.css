@@ -1,0 +1,334 @@
+@property --_cast-trail {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --_cast-flash {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --queue-window {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.16;
+}
+@property --ticks {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer components {
+  .sd-game-cast {
+    --_cast-h: calc(20px * var(--sd-game-scale, 1));
+    --_cast-v: clamp(0, var(--value), 1);
+    --_cast-q: clamp(0, var(--queue-window), 0.5);
+    --_cast-color: var(--tone, var(--sd-fg-subtle));
+    --_cast-fill: light-dark(
+      color-mix(in srgb, var(--_cast-color) 32%, var(--sd-tone-2)),
+      color-mix(in srgb, var(--_cast-color) 48%, var(--sd-tone-0))
+    );
+    --_cast-datum: color-mix(in srgb, var(--_cast-color) 92%, var(--sd-fg) 8%);
+    --_cast-trail-fill: light-dark(
+      color-mix(in srgb, var(--sd-fg) 26%, transparent),
+      color-mix(in srgb, var(--sd-fg) 72%, transparent)
+    );
+    --_cast-queue-fill: color-mix(in srgb, var(--sd-fg) 14%, transparent);
+    --_cast-queue-line: color-mix(in srgb, var(--sd-fg) 56%, transparent);
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    height: var(--_cast-h);
+    border: 0;
+    border-radius: 0;
+    background-color: var(--sd-game-track);
+    color: var(--sd-fg);
+    font-size: var(--text-2xs);
+    line-height: 1;
+    overflow: hidden;
+    transition:
+      opacity var(--sd-motion-exit) var(--sd-ease-exit),
+      --_cast-color var(--sd-motion-fast) var(--ease-out);
+  }
+
+  .sd-game-cast[data-size="nameplate"] {
+    --_cast-h: calc(6px * var(--sd-game-scale, 1));
+  }
+
+  .sd-game-cast[data-state="idle"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sd-game-cast[data-state="leaving"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sd-game-cast[data-state="done"] {
+    --_cast-fill: light-dark(
+      color-mix(in srgb, var(--_cast-color) 46%, var(--sd-tone-2)),
+      color-mix(in srgb, var(--_cast-color) 66%, var(--sd-fg) 12%)
+    );
+  }
+
+  .sd-game-cast[data-state="interrupted"] {
+    --_cast-color: var(--sd-danger);
+    --_cast-fill: light-dark(
+      color-mix(in srgb, var(--sd-danger) 36%, var(--sd-tone-2)),
+      color-mix(in srgb, var(--sd-danger) 56%, var(--sd-tone-0))
+    );
+    --_cast-datum: var(--sd-danger);
+  }
+
+  .sd-game-cast-icon {
+    position: relative;
+    z-index: 3;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--_cast-h);
+    height: var(--_cast-h);
+    padding: calc(2px * var(--sd-game-scale, 1));
+    background-color: light-dark(
+      color-mix(in srgb, var(--sd-tone-3) 92%, var(--sd-fg) 8%),
+      color-mix(in srgb, var(--sd-tone-0) 90%, var(--sd-fg) 10%)
+    );
+    color: var(--_cast-color);
+  }
+
+  .sd-game-cast-body {
+    --_cast-t: clamp(0, max(var(--_cast-v), var(--_cast-trail)), 1);
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-inline: 8px;
+    background-color: var(--sd-game-track);
+    background-image:
+      linear-gradient(var(--_cast-datum), var(--_cast-datum)),
+      linear-gradient(var(--_cast-fill), var(--_cast-fill)),
+      linear-gradient(var(--_cast-trail-fill), var(--_cast-trail-fill));
+    background-repeat: no-repeat;
+    background-position: 0 100%, 0 0, 0 0;
+    background-size:
+      calc(var(--_cast-v) * 100%) 2px,
+      calc(var(--_cast-v) * 100%) 100%,
+      calc(var(--_cast-t) * 100%) 100%;
+  }
+
+  .sd-game-cast[data-channel] .sd-game-cast-body {
+    background-image:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        transparent calc(100% / max(1, var(--ticks)) - 1px),
+        var(--sd-tone-0) calc(100% / max(1, var(--ticks)) - 1px),
+        var(--sd-tone-0) calc(100% / max(1, var(--ticks)))
+      ),
+      linear-gradient(var(--_cast-datum), var(--_cast-datum)),
+      linear-gradient(var(--_cast-fill), var(--_cast-fill)),
+      linear-gradient(var(--_cast-trail-fill), var(--_cast-trail-fill));
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+    background-position: 0 0, 0 100%, 0 0, 0 0;
+    background-size:
+      100% 100%,
+      calc(var(--_cast-v) * 100%) 2px,
+      calc(var(--_cast-v) * 100%) 100%,
+      calc(var(--_cast-t) * 100%) 100%;
+  }
+
+  .sd-game-cast[data-interruptible="false"] .sd-game-cast-body {
+    box-shadow:
+      inset 3px 0 0 color-mix(in srgb, var(--sd-fg) 62%, transparent),
+      inset -3px 0 0 color-mix(in srgb, var(--sd-fg) 62%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--sd-fg) 38%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, var(--sd-fg) 38%, transparent);
+    background-image:
+      repeating-linear-gradient(
+        -45deg,
+        transparent 0 5px,
+        color-mix(in srgb, var(--sd-fg) 7%, transparent) 5px 7px
+      ),
+      linear-gradient(var(--_cast-datum), var(--_cast-datum)),
+      linear-gradient(var(--_cast-fill), var(--_cast-fill)),
+      linear-gradient(var(--_cast-trail-fill), var(--_cast-trail-fill));
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+    background-position: 0 0, 0 100%, 0 0, 0 0;
+    background-size:
+      auto,
+      calc(var(--_cast-v) * 100%) 2px,
+      calc(var(--_cast-v) * 100%) 100%,
+      calc(var(--_cast-t) * 100%) 100%;
+  }
+
+  .sd-game-cast[data-interruptible="false"][data-channel] .sd-game-cast-body {
+    background-image:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        transparent calc(100% / max(1, var(--ticks)) - 1px),
+        var(--sd-tone-0) calc(100% / max(1, var(--ticks)) - 1px),
+        var(--sd-tone-0) calc(100% / max(1, var(--ticks)))
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        transparent 0 5px,
+        color-mix(in srgb, var(--sd-fg) 7%, transparent) 5px 7px
+      ),
+      linear-gradient(var(--_cast-datum), var(--_cast-datum)),
+      linear-gradient(var(--_cast-fill), var(--_cast-fill)),
+      linear-gradient(var(--_cast-trail-fill), var(--_cast-trail-fill));
+    background-repeat: no-repeat, repeat, no-repeat, no-repeat, no-repeat;
+    background-position: 0 0, 0 0, 0 100%, 0 0, 0 0;
+    background-size:
+      100% 100%,
+      auto,
+      calc(var(--_cast-v) * 100%) 2px,
+      calc(var(--_cast-v) * 100%) 100%,
+      calc(var(--_cast-t) * 100%) 100%;
+  }
+
+  .sd-game-cast-body::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: calc(var(--_cast-q) * 100%);
+    background: var(--_cast-queue-fill);
+    box-shadow: inset 1px 0 0 var(--_cast-queue-line);
+    pointer-events: none;
+    opacity: clamp(0, var(--_cast-q) * 1000, 1);
+  }
+
+  .sd-game-cast[data-channel] .sd-game-cast-body::before {
+    inset-inline-end: auto;
+    inset-inline-start: 0;
+    box-shadow: inset -1px 0 0 var(--_cast-queue-line);
+  }
+
+  .sd-game-cast:is([data-state="done"], [data-state="interrupted"], [data-state="idle"], [data-state="leaving"]) .sd-game-cast-body::before {
+    opacity: 0;
+  }
+
+  .sd-game-cast-body::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: max(0px, calc(var(--_cast-v) * 100% - 2px));
+    width: 2px;
+    background: var(--sd-fg);
+    opacity: calc(clamp(0.45, var(--_cast-v) * 1000, 1) * clamp(0, var(--_cast-v) * 1000, 1));
+    pointer-events: none;
+  }
+
+  .sd-game-cast[data-state="done"] .sd-game-cast-body::after,
+  .sd-game-cast[data-state="interrupted"] .sd-game-cast-body::after {
+    opacity: 0;
+  }
+
+  .sd-game-cast::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: var(--sd-fg);
+    opacity: calc(var(--_cast-flash) * 0.42);
+    pointer-events: none;
+  }
+
+  .sd-game-cast-lock {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    display: none;
+    width: 12px;
+    height: 12px;
+    color: var(--sd-fg);
+    filter: drop-shadow(0 0 1px var(--sd-tone-0));
+  }
+
+  .sd-game-cast[data-interruptible="false"] .sd-game-cast-lock {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .sd-game-cast-name,
+  .sd-game-cast-time {
+    position: relative;
+    z-index: 2;
+    white-space: nowrap;
+    text-shadow: var(--sd-game-text-edge);
+  }
+
+  .sd-game-cast-name {
+    min-width: 0;
+    color: var(--sd-fg);
+    font-size: var(--text-2xs);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .sd-game-cast-time {
+    margin-inline-start: auto;
+    color: var(--sd-fg);
+    font-family: var(--sd-font-data);
+    font-size: var(--text-2xs);
+    font-weight: var(--font-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sd-game-cast[data-state="interrupted"] .sd-game-cast-time {
+    display: none;
+  }
+
+  .sd-game-cast[data-size="nameplate"] .sd-game-cast-body {
+    padding-inline: 0;
+  }
+
+  .sd-game-cast[data-size="nameplate"] :is(.sd-game-cast-icon, .sd-game-cast-lock, .sd-game-cast-name, .sd-game-cast-time) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sd-game-cast,
+    .sd-game-cast-body {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sd-game-cast {
+      forced-color-adjust: none;
+      outline: 1px solid CanvasText;
+      background-color: Canvas;
+    }
+    .sd-game-cast-icon {
+      background-color: Canvas;
+      color: CanvasText;
+      border-inline-end: 1px solid CanvasText;
+    }
+    .sd-game-cast-body {
+      background-color: Canvas;
+      background-image: linear-gradient(Highlight, Highlight);
+      background-repeat: no-repeat;
+      background-size: calc(var(--_cast-v) * 100%) 100%;
+    }
+    .sd-game-cast[data-interruptible="false"] .sd-game-cast-body {
+      box-shadow: inset 3px 0 0 CanvasText, inset -3px 0 0 CanvasText;
+      background-image: linear-gradient(Highlight, Highlight);
+      background-size: calc(var(--_cast-v) * 100%) 100%;
+    }
+    .sd-game-cast-name,
+    .sd-game-cast-time {
+      color: CanvasText;
+      text-shadow: none;
+    }
+    .sd-game-cast-body::after {
+      background: CanvasText;
+    }
+  }
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Shows where an attack lands and how soon.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-attacks-example">
+    <h2 class="sd-label">Example</h2>
+    <div class="living-view" data-theme="ink" id="living-view">
+      <canvas id="living-canvas" role="img" aria-label="A red shape filling up, with your own small blue pool beside it"></canvas>
+      <p class="living-fallback text-base text-fg" id="living-fallback" hidden>This browser has no WebGL2. See <a class="underline underline-offset-4" href="./lib-game-combat.html">Combat feedback</a> for a version without it.</p>
+    </div>
+    <p class="living-caption text-base text-fg">Red fills the shape. When it is full, it lands. Be in the gap.</p>
+    <p class="sd-sr-only" id="living-words"></p>
+    <div class="living-actions" role="group" aria-label="Controls">
+      <button type="button" class="sd-btn sd-btn-sm" id="living-play" aria-pressed="true">Auto play</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-living-action="next">Next attack</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-living-action="dodge">Dodge</button>
+    </div>
+
+    <script type="text/plain" data-demo-js>import { attackCovers, createAttackShapes } from "signal-design/game";
+
+const shapes = createAttackShapes(document.querySelector("canvas"));
+
+// Call once per frame. attack is null when there is none.
+function draw(attack, player, now) {
+  shapes.render({
+    attack: attack && { shape: attack.shape, angle: attack.angle, progress: attack.elapsed / attack.warning },
+    player: { x: player.x, y: player.y },
+  }, now);
+}
+
+// Call when the attack lands.
+function land(attack, player) {
+  shapes.land();
+  if (attackCovers(attack, player.x, player.y)) hurt(player);
+}</script>
+  </div>
+</body>
+</html>

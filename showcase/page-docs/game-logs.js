@@ -1,0 +1,41 @@
+export default {
+  when: [
+    "High-frequency HUD text streams: channelled chat, combat event logs, transient loot and kill feeds.",
+    "Live encounter rankings and raid breakdowns: DPS, HPS, threat meters, tank threat warnings and sortable scoreboards.",
+  ],
+  notWhen: [
+    "Long-form messaging threads (use Conversation).",
+    "Static summary reports or historical charts (use Charts and Tables).",
+  ],
+  usage: "&lt;div class=\"sd-game-meter\"&gt;\n  &lt;div class=\"sd-game-meter-head\"&gt;\n    &lt;div class=\"sd-seg sd-game-meter-seg\" data-sd-seg role=\"group\" aria-label=\"Meter mode\"&gt;\n      &lt;button type=\"button\" data-mode=\"damage\" aria-pressed=\"true\"&gt;Damage&lt;/button&gt;\n      &lt;button type=\"button\" data-mode=\"healing\" aria-pressed=\"false\"&gt;Healing&lt;/button&gt;\n      &lt;button type=\"button\" data-mode=\"threat\" aria-pressed=\"false\"&gt;Threat&lt;/button&gt;\n    &lt;/div&gt;\n    &lt;div class=\"sd-game-meter-stats\"&gt;\n      &lt;span class=\"sd-game-meter-timer\"&gt;00:00&lt;/span&gt;\n      &lt;span class=\"sd-game-meter-total\"&gt;0/s · 0&lt;/span&gt;\n    &lt;/div&gt;\n  &lt;/div&gt;\n  &lt;ol class=\"sd-game-meter-list\"&gt;&lt;/ol&gt;\n&lt;/div&gt;",
+  api: [
+    { name: "sd-game-chat", type: "class", desc: "Plate with Signal channel tabs, wrapping lines, Enter-to-send composer, Jump to latest button and eight-second idle fade." },
+    { name: "sd-game-log", type: "class", desc: "Capped 200-row combat stream with school marks, semibold crits, <code>sd-seg</code> filter and hover/scroll hold." },
+    { name: "sd-game-feed", type: "class", desc: "Edge-entering transient rows that auto-expire after five seconds and stack repeated loot items." },
+    { name: "sd-game-meter", type: "class", desc: "Live ranked bar list switching Damage, Healing and Threat, with 4% overtake hysteresis, clipped rows that glide on <code>--sd-motion-move</code> and overtaking rows stacked above." },
+    { name: "sd-game-threat", type: "class", desc: "Player threat against tank using <code>sd-game-bar</code> with warning at 90% and aggro alert at 100%." },
+    { name: "sd-game-score", type: "class", desc: "Sortable Signal table showing role, damage, healing, deaths and interrupts." },
+    { name: "initChat(host, options?)", type: "function", desc: "Wires channel tabs, Enter-to-send composer and scroll tracking." },
+    { name: "appendChat(host, event, options)", type: "function", desc: "Appends a chat message, enforces line cap, preserves scroll position and tracks unread count." },
+    { name: "initLog(host, options?)", type: "function", desc: "Wires combat log filters and hover/scroll hold." },
+    { name: "appendLog(host, event, options)", type: "function", desc: "Appends or queues a combat event while held and enforces the 200-row cap." },
+    { name: "spawnFeed(host, event, options)", type: "function", desc: "Spawns a loot or kill row, stacking repeated item IDs and scheduling five-second removal." },
+    { name: "initMeter(host, options?)", type: "function", desc: "Wires Damage, Healing and Threat mode buttons." },
+    { name: "renderMeter(host, rows, now, options)", type: "function", desc: "Idempotently reconciles ranked rows by <code>data-key</code> and updates <code>--_rank</code> and <code>--_share</code>." },
+    { name: "renderThreat(host, data)", type: "function", desc: "Updates player-versus-tank threat meter, warning word and top threat holders." },
+    { name: "initScoreboard(host)", type: "function", desc: "Wires sortable column header buttons and <code>aria-sort</code> state." },
+    { name: "renderScoreboard(host, rows, options)", type: "function", desc: "Idempotently updates sortable raid table rows in place by <code>data-key</code>." },
+  ],
+  keyboard: [
+    ["Enter", "Opens the chat composer when unfocused inside chat, or submits the message."],
+    ["Escape", "Closes the chat composer without sending and hides open item tooltips."],
+    ["Arrow keys", "Move between Signal channel tabs inside chat."],
+    ["Space / Enter", "Activates segmented filters, item links and sortable scoreboard headers."],
+  ],
+  motion: [
+    "Chat lines enter on <code>--sd-motion-enter</code>; idle fades the plate background while keeping text crisp with <code>--sd-game-text-edge</code>.",
+    "Meter rows overtake only when ahead by more than 4% (default hysteresis), then glide with <code>transform: translateY()</code> on <code>--sd-motion-move</code> with the overtaking row stacked above and the list clipped. New rows mount straight at their rank and bar shares scale with <code>transform: scaleX()</code>.",
+    "Feed rows slide in from the inline edge and exit on <code>--sd-motion-exit</code>. Reduced motion settles all transitions immediately.",
+  ],
+  related: ["game-rules", "game-bars", "game-actions"],
+};

@@ -1,0 +1,4 @@
+order: 771.07
+row: Game
+
+`sd-game-minimap` + `sd-game-compass` + `sd-game-worldmap` + `sd-game-tracker` (topographic minimap, bearing compass, fog-veiled world map with minimap travel continuity and priority-thinned pin labels, objective markers, quest tracker and zone banner; `mountMinimap()`, `renderCompass()`, `mountWorldMap()`, `renderTracker()`)

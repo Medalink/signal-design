@@ -1,0 +1,4 @@
+order: 771.005
+row: Game
+
+`createCastStar(canvas, options)` (a star that draws itself while you cast, fires when it closes and falls apart when it is broken; draws the state you pass to `render(state, now)`; returns `null` without WebGL2)

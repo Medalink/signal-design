@@ -3219,3 +3219,177 @@ html[data-page="publighter"] .sd-slogan-fade {
     transform: none;
   }
 }
+
+@layer components {
+  .living-view {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--sd-tone-0);
+  }
+  .living-view canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    touch-action: manipulation;
+  }
+  .living-view canvas[hidden] {
+    display: none;
+  }
+  .living-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    padding: var(--sd-space-block);
+    text-align: center;
+  }
+  .living-fallback[hidden] {
+    display: none;
+  }
+  .living-caption {
+    margin-top: 16px;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .living-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .living-spot {
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    translate: -50% -50%;
+    border-radius: var(--sd-radius-control);
+  }
+  .living-tag {
+    position: absolute;
+    min-width: 56px;
+    min-height: 44px;
+    translate: -50% -50%;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--sd-fg);
+    text-shadow: var(--sd-game-text-edge);
+  }
+  .living-view button:disabled {
+    display: none;
+  }
+  .living-number {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    font: 600 var(--text-lg) / 1 var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
+    color: var(--sd-fg);
+    pointer-events: none;
+  }
+  .living-specimen {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--sd-tone-0);
+  }
+  @media (max-width: 40rem) {
+    .living-view {
+      aspect-ratio: 5 / 4;
+    }
+  }
+  .ground-view {
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--sd-tone-0);
+  }
+  .ground-plane {
+    position: absolute;
+    inset: 0;
+    perspective: 130cqi;
+  }
+  .ground-plane canvas {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 1;
+    transform: translateY(-52%) rotateX(46deg);
+    cursor: crosshair;
+  }
+  .ground-plane .ground-glow {
+    filter: blur(1.6cqi);
+    opacity: 0.45;
+    mix-blend-mode: plus-lighter;
+    pointer-events: none;
+  }
+  .ground-caption {
+    min-height: 2lh;
+    margin-top: 16px;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .ground-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    gap: var(--sd-space-item);
+    padding: var(--sd-space-block);
+    background: var(--sd-tone-1);
+  }
+  .ground-plane[hidden],
+  .ground-fallback[hidden] {
+    display: none;
+  }
+  .ground-seg {
+    display: grid;
+    justify-content: center;
+  }
+  .ground-slider-label {
+    min-width: min(100%, 16rem);
+  }
+  .ground-slider {
+    flex: 1 1 8rem;
+    min-height: 24px;
+    accent-color: var(--sd-fg);
+  }
+  .ground-specimen {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background:
+      radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--sd-danger) 55%, transparent) 0%, transparent 45%),
+      radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--sd-accent) 42%, transparent) 0%, color-mix(in srgb, var(--sd-accent) 18%, transparent) 38%, transparent 42%),
+      radial-gradient(circle at 50% 58%, transparent 44%, color-mix(in srgb, var(--sd-accent) 55%, var(--sd-fg)) 45%, transparent 46.5%),
+      var(--sd-tone-0);
+  }
+  .ground-specimen-charges {
+    position: absolute;
+    left: 58%;
+    top: 52%;
+    display: flex;
+    gap: 8px;
+  }
+  .ground-specimen-charges span {
+    width: 8px;
+    height: 8px;
+    background: var(--sd-pending);
+    border-radius: var(--sd-radius-mark);
+  }
+  @media (max-width: 40rem) {
+    .ground-view {
+      aspect-ratio: 4 / 5;
+    }
+    .ground-plane canvas {
+      left: -28%;
+      width: 156%;
+    }
+  }
+}

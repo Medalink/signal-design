@@ -1,0 +1,4 @@
+order: 771.06
+row: Game
+
+`sd-game-float-layer` + `sd-game-alert-layer` + `sd-game-vignette` + `sd-game-pips` (floating combat text, boss warnings, damage vignette, combo pips, reticle, hit markers, loss of control, death recap and level up)

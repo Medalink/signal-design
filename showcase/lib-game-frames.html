@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Single-unit frames where the health bar is the frame itself, mirrored for player and target, plus the compact centre cluster under the character with tracked cooldowns and combo points.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-frames-live">
+    <h2 class="sd-label">Player and target</h2>
+    <div class="grid gap-6">
+      <div class="grid grid-cols-1 gap-x-4 gap-y-12 sm:grid-cols-2 items-start pt-12 pb-2">
+        <div class="sd-game-unit justify-self-start" id="live-player" data-variant="player" data-can-dispel="magic poison" role="group" tabindex="0" aria-label="Player frame">
+          <div class="sd-game-unit-health-wrap">
+            <div class="sd-game-auras sd-game-unit-auras" data-slot="buffs" data-anchor="bottom-start" data-size="sm" role="list" aria-label="Player buffs">
+              <template>
+                <div class="sd-game-aura" role="listitem">
+                  <span class="sd-game-aura-time sd-count"></span>
+                  <span class="sd-game-aura-stacks sd-count"></span>
+                </div>
+              </template>
+            </div>
+            <div class="sd-game-auras sd-game-unit-auras" data-slot="debuffs" data-anchor="bottom-end" data-size="sm" data-can-dispel="magic poison" role="list" aria-label="Player debuffs">
+              <template>
+                <div class="sd-game-aura" role="listitem">
+                  <span class="sd-game-aura-time sd-count"></span>
+                  <span class="sd-game-aura-stacks sd-count"></span>
+                </div>
+              </template>
+            </div>
+            <div class="sd-game-bar sd-game-unit-health" data-resource="health" data-size="unit" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="28000" aria-valuenow="28000"></div>
+          </div>
+          <div class="sd-game-bar sd-game-unit-resource" data-resource="energy" data-size="resource" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+          <div class="sd-game-cast sd-game-unit-cast" role="progressbar" aria-label="Player cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="idle"></div>
+        </div>
+
+        <div class="sd-game-unit justify-self-end" id="live-target" data-variant="target" role="group" tabindex="0" aria-label="Target frame">
+          <div class="sd-game-unit-health-wrap">
+            <div class="sd-game-auras sd-game-unit-auras" data-slot="buffs" data-anchor="bottom-end" data-size="sm" role="list" aria-label="Target buffs">
+              <template>
+                <div class="sd-game-aura" role="listitem">
+                  <span class="sd-game-aura-time sd-count"></span>
+                  <span class="sd-game-aura-stacks sd-count"></span>
+                </div>
+              </template>
+            </div>
+            <div class="sd-game-auras sd-game-unit-auras" data-slot="debuffs" data-anchor="bottom-start" data-size="sm" role="list" aria-label="Target debuffs">
+              <template>
+                <div class="sd-game-aura" role="listitem">
+                  <span class="sd-game-aura-time sd-count"></span>
+                  <span class="sd-game-aura-stacks sd-count"></span>
+                </div>
+              </template>
+            </div>
+            <div class="sd-game-bar sd-game-unit-health" data-resource="health" data-size="unit" role="meter" aria-label="Target health" aria-valuemin="0" aria-valuemax="4650000" aria-valuenow="4650000"></div>
+          </div>
+          <div class="sd-game-bar sd-game-unit-resource" data-resource="aether" data-size="resource" role="meter" aria-label="Target resource" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          <div class="sd-game-cast sd-game-unit-cast" role="progressbar" aria-label="Target cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="idle"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-live-retarget">Switch target</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-live-hit">Trigger hit</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-live-pause" aria-pressed="false">Pause</button>
+        <span class="sd-status ms-auto" id="live-status" data-tone="success">Running seed 42</span>
+      </div>
+    </div>
+    <p class="demo-usage">No background container: the health bar is the frame. A 3px start edge carries <code>--who</code> for players and <code>data-reaction</code> for enemies. Target mirrors edge, name, readout and fill direction so both frames face each other.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-frames-calm">
+    <h2 class="sd-label">Full and calm frames</h2>
+    <div class="grid gap-10">
+      <div class="grid grid-cols-1 gap-x-6 gap-y-16 sm:grid-cols-2 items-start pt-2 pb-8">
+        <div class="grid gap-10 content-start">
+          <span class="text-3xs font-data text-fg-subtle">Full (defaults, auras above)</span>
+          <div class="sd-game-unit" id="calm-full" data-variant="player" data-can-dispel="magic poison" role="group" tabindex="0" aria-label="Full player frame">
+            <div class="sd-game-unit-health-wrap">
+              <div class="sd-game-auras sd-game-unit-auras" data-slot="buffs" data-anchor="bottom-start" data-size="sm" role="list" aria-label="Full frame buffs">
+                <template>
+                  <div class="sd-game-aura" role="listitem">
+                    <span class="sd-game-aura-time sd-count"></span>
+                    <span class="sd-game-aura-stacks sd-count"></span>
+                  </div>
+                </template>
+              </div>
+              <div class="sd-game-auras sd-game-unit-auras" data-slot="debuffs" data-anchor="bottom-end" data-size="sm" data-can-dispel="magic poison" role="list" aria-label="Full frame debuffs">
+                <template>
+                  <div class="sd-game-aura" role="listitem">
+                    <span class="sd-game-aura-time sd-count"></span>
+                    <span class="sd-game-aura-stacks sd-count"></span>
+                  </div>
+                </template>
+              </div>
+              <div class="sd-game-bar sd-game-unit-health" data-resource="health" data-size="unit" role="meter" aria-label="Full health" aria-valuemin="0" aria-valuemax="28000" aria-valuenow="28000"></div>
+            </div>
+            <div class="sd-game-bar sd-game-unit-resource" data-resource="energy" data-size="resource" role="meter" aria-label="Full energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+          </div>
+        </div>
+
+        <div class="grid gap-10 content-start">
+          <span class="text-3xs font-data text-fg-subtle">Calm (no level/marks/value, auras below)</span>
+          <div class="sd-game-unit" id="calm-quiet" data-variant="player" data-auras="below" data-can-dispel="magic poison" role="group" tabindex="0" aria-label="Calm player frame">
+            <div class="sd-game-unit-health-wrap">
+              <div class="sd-game-auras sd-game-unit-auras" data-slot="buffs" data-anchor="top-start" data-size="sm" role="list" aria-label="Calm frame buffs">
+                <template>
+                  <div class="sd-game-aura" role="listitem">
+                    <span class="sd-game-aura-time sd-count"></span>
+                    <span class="sd-game-aura-stacks sd-count"></span>
+                  </div>
+                </template>
+              </div>
+              <div class="sd-game-auras sd-game-unit-auras" data-slot="debuffs" data-anchor="top-end" data-size="sm" data-can-dispel="magic poison" role="list" aria-label="Calm frame debuffs">
+                <template>
+                  <div class="sd-game-aura" role="listitem">
+                    <span class="sd-game-aura-time sd-count"></span>
+                    <span class="sd-game-aura-stacks sd-count"></span>
+                  </div>
+                </template>
+              </div>
+              <div class="sd-game-bar sd-game-unit-health" data-resource="health" data-size="unit" role="meter" aria-label="Calm health" aria-valuemin="0" aria-valuemax="28000" aria-valuenow="28000"></div>
+            </div>
+            <div class="sd-game-bar sd-game-unit-resource" data-resource="energy" data-size="resource" role="meter" aria-label="Calm energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-calm-level" aria-pressed="false">Show level</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-calm-marks" aria-pressed="false">Show marks</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-calm-value" aria-pressed="false">Show value</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-calm-pct" aria-pressed="true">Show percent</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-calm-auras" aria-pressed="true">Auras below</button>
+      </div>
+    </div>
+    <p class="demo-usage">Pass <code>showLevel</code>, <code>showMarks</code>, <code>showValue</code> and <code>showPercent</code> to <code>renderUnit</code> (all default to <code>true</code>) to strip secondary noise from the identity row. Set <code>data-auras="below"</code> (or <code>auras: "below"</code>) when a frame sits at the top edge of the viewport so buff and debuff rows hang below the resource bar instead of clipping.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-frames-secondary">
+    <h2 class="sd-label">Target of target, focus and pet</h2>
+    <div class="grid gap-5">
+      <div class="flex flex-wrap items-end gap-x-8 gap-y-12 pt-10">
+        <div class="grid gap-4 content-end">
+          <span class="text-3xs font-data text-fg-subtle">Target of target</span>
+          <div class="sd-game-unit" id="sec-tot" data-variant="target-of-target" role="group" tabindex="0" aria-label="Target of target"></div>
+        </div>
+
+        <div class="grid gap-4 content-end">
+          <span class="text-3xs font-data text-fg-subtle">Focus</span>
+          <div class="sd-game-unit" id="sec-focus" data-variant="focus" role="group" tabindex="0" aria-label="Focus frame">
+            <div class="sd-game-unit-health-wrap">
+              <div class="sd-game-auras sd-game-unit-auras" data-slot="debuffs" data-anchor="bottom-start" data-size="sm" role="list" aria-label="Focus debuffs">
+                <template>
+                  <div class="sd-game-aura" role="listitem">
+                    <span class="sd-game-aura-time sd-count"></span>
+                    <span class="sd-game-aura-stacks sd-count"></span>
+                  </div>
+                </template>
+              </div>
+              <div class="sd-game-bar sd-game-unit-health" data-resource="health" data-size="party" role="meter" aria-label="Focus health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+            </div>
+            <div class="sd-game-bar sd-game-unit-resource" data-resource="mana" data-size="experience" role="meter" aria-label="Focus resource" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+            <div class="sd-game-cast sd-game-unit-cast" role="progressbar" aria-label="Focus cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="idle"></div>
+          </div>
+        </div>
+
+        <div class="grid gap-2 content-end">
+          <span class="text-3xs font-data text-fg-subtle">Pet</span>
+          <div class="sd-game-unit" id="sec-pet" data-variant="pet" role="group" tabindex="0" aria-label="Pet frame">
+            <div class="sd-game-unit-health-wrap">
+              <div class="sd-game-auras sd-game-unit-auras" data-slot="buffs" data-anchor="bottom-start" data-size="sm" role="list" aria-label="Pet buffs">
+                <template>
+                  <div class="sd-game-aura" role="listitem">
+                    <span class="sd-game-aura-time sd-count"></span>
+                    <span class="sd-game-aura-stacks sd-count"></span>
+                  </div>
+                </template>
+              </div>
+              <div class="sd-game-bar sd-game-unit-health" data-resource="health" data-size="party" role="meter" aria-label="Pet health" aria-valuemin="0" aria-valuemax="18000" aria-valuenow="18000"></div>
+            </div>
+            <div class="sd-game-bar sd-game-unit-resource" data-resource="focus" data-size="experience" role="meter" aria-label="Pet focus" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-pet-range" aria-pressed="false">Pet out of range</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-pet-dead" aria-pressed="false">Kill pet</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-focus-swap">Cycle focus</button>
+      </div>
+    </div>
+    <p class="demo-usage">Compact variants drop redundant raw numbers, level or resource bars while keeping the complete status in <code>aria-label</code>. Focus retains its cast bar for tracking interrupts.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-frames-states">
+    <h2 class="sd-label">Frame states and raid marks</h2>
+    <div class="grid gap-8">
+      <div class="grid gap-x-6 gap-y-8 sm:grid-cols-2" id="states-grid"></div>
+      <div class="grid gap-3 pt-2">
+        <span class="text-3xs font-data text-fg-subtle">Raid marks</span>
+        <div class="grid gap-x-6 gap-y-8 sm:grid-cols-2 pt-3" id="marks-grid"></div>
+      </div>
+    </div>
+    <p class="demo-usage">Every state pairs color with shape or text: rank chevrons, leader crown, combat diamond, targeted <code>fg</code> outline, threat warning edge, dispel corner pip, dashed out-of-range outline, diagonal offline hatch and empty dead bar.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-frames-cluster">
+    <h2 class="sd-label">Centre cluster over arena</h2>
+    <div class="grid gap-4">
+      <div class="relative aspect-video w-full overflow-hidden bg-canvas" id="cluster-stage">
+        <canvas class="block size-full" id="cluster-canvas" aria-label="Live raid encounter arena"></canvas>
+        <div class="sd-game-cluster absolute left-1/2 -translate-x-1/2 z-10 pointer-events-auto" id="stage-cluster" data-combat="true" role="region" aria-label="Player centre cluster">
+          <div class="sd-game-cluster-pips">
+            <div class="sd-game-pips" role="meter" aria-label="Combo points" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"></div>
+          </div>
+          <div class="sd-game-bar sd-game-cluster-health" data-resource="health" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="28000" aria-valuenow="28000">
+            <span class="sd-game-bar-label">100%</span>
+            <span class="sd-game-bar-value">28,000</span>
+          </div>
+          <div class="sd-game-bar sd-game-cluster-resource" data-resource="energy" data-size="resource" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+          <div class="sd-game-cast sd-game-cluster-cast" role="progressbar" aria-label="Player cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="idle"></div>
+          <div class="sd-game-actionbar sd-game-cluster-slots" data-size="compact" role="group" aria-label="Active cooldowns and procs">
+            <template>
+              <button type="button" class="sd-game-slot" data-size="compact">
+                <kbd class="sd-game-slot-key"></kbd>
+                <span class="sd-game-slot-time"></span>
+                <span class="sd-game-slot-count sd-count"></span>
+              </button>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-cluster-combat" aria-pressed="true">In combat</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-cluster-combo">Add combo point</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-cluster-spend">Spend combo</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-cluster-hit">Trigger hit</button>
+        <span class="sd-status ms-auto" id="cluster-status" data-tone="success">Tracking player position</span>
+      </div>
+    </div>
+    <p class="demo-usage">Anchored under the player figure through <code>screenOf("player")</code>. Combines P3's <code>sd-game-pips</code>, F1's health, resource and cast bars, and a reserved 36px slot row that never shifts vertically when cooldowns enter or leave. Out of combat it recedes to 36% opacity.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-frames-cooldowns">
+    <h2 class="sd-label">Cluster tracked cooldowns</h2>
+    <div class="grid gap-4">
+      <div class="grid justify-center py-6 px-4 bg-surface">
+        <div class="sd-game-cluster" id="manual-cluster" data-combat="true" role="region" aria-label="Manual cluster specimen">
+          <div class="sd-game-cluster-pips">
+            <div class="sd-game-pips" role="meter" aria-label="Combo points" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3"></div>
+          </div>
+          <div class="sd-game-bar sd-game-cluster-health" data-resource="health" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="28000" aria-valuenow="24000">
+            <span class="sd-game-bar-label">86%</span>
+            <span class="sd-game-bar-value">24,000</span>
+          </div>
+          <div class="sd-game-bar sd-game-cluster-resource" data-resource="energy" data-size="resource" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68"></div>
+          <div class="sd-game-cast sd-game-cluster-cast" role="progressbar" aria-label="Cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="idle"></div>
+          <div class="sd-game-actionbar sd-game-cluster-slots" data-size="compact" role="group" aria-label="Tracked cooldowns">
+            <template>
+              <button type="button" class="sd-game-slot" data-size="compact">
+                <kbd class="sd-game-slot-key"></kbd>
+                <span class="sd-game-slot-time"></span>
+                <span class="sd-game-slot-count sd-count"></span>
+              </button>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-cd-fire">Cooldown: Cinder Brand</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-cd-frost">Cooldown: Rime Shard</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-cd-nature">Cooldown: Briar Lash</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-cd-proc" aria-pressed="false">Toggle proc</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-cd-clear">Finish all</button>
+      </div>
+    </div>
+    <p class="demo-usage">Slots appear when cooling down or procced, flash and hold 360ms when ready, then exit on <code>--sd-motion-exit</code> while remaining slots slide to center on <code>--sd-motion-move</code>.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-frames-scale">
+    <h2 class="sd-label">Interface scale</h2>
+    <div class="grid gap-8" id="scale-grid"></div>
+    <p class="demo-usage">Setting <code>--sd-game-scale</code> to <code>0.8</code>, <code>1</code> or <code>1.3</code> scales bar heights, frame widths and aura sizes while keeping text at or above Signal's 12px and 14px floors.</p>
+  </div>
+</body>
+</html>

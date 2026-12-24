@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Shows which abilities are ready.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-abilities-example">
+    <h2 class="sd-label">Example</h2>
+    <div class="living-view" data-theme="ink" id="living-view">
+      <canvas id="living-canvas" role="img" aria-label="Four glowing drops, one for each ability"></canvas>
+      <p class="living-fallback text-base text-fg" id="living-fallback" hidden>This browser has no WebGL2. See <a class="underline underline-offset-4" href="./lib-game-actions.html">Action bars</a> for a version without it.</p>
+    </div>
+    <p class="living-caption text-base text-fg">A full drop is ready. Use it and it bursts, then fills again.</p>
+    <p class="sd-sr-only" id="living-words"></p>
+    <div class="living-actions" role="group" aria-label="Controls">
+      <button type="button" class="sd-btn sd-btn-sm" id="living-play" aria-pressed="true">Auto play</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-living-action="1" aria-keyshortcuts="1">1 Slash</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-living-action="2" aria-keyshortcuts="2">2 Bolt</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-living-action="3" aria-keyshortcuts="3">3 Guard</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-living-action="4" aria-keyshortcuts="4">4 Nova</button>
+    </div>
+
+    <script type="text/plain" data-demo-js>import { createAbilityDrops } from "signal-design/game";
+
+const drops = createAbilityDrops(document.querySelector("canvas"));
+
+// Call once per frame. A drop bursts when its ready falls from 1.
+function draw(player, now) {
+  drops.render({
+    abilities: [
+      { ready: player.slash.ready, icon: "slash" },
+      { ready: player.nova.ready, icon: "star", ultimate: true },
+    ],
+  }, now);
+}</script>
+  </div>
+</body>
+</html>

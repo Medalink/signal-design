@@ -205,6 +205,13 @@ const ATTRIBUTES = {
   "data-sd-prerender": "A prediction target that prerenders a same-origin page (the value, else the href) with a speculation rule when predicted; prefetches it where speculation rules are missing.",
   "data-sd-predicted":"Set by the JS on the target the pointer is predicted to reach; cleared when the prediction moves on.",
   "data-sd-check-ignore": "Space-separated rule names (\"color\", \"primary\", ...) that signal-design check skips for this element and what it holds. For what is right on purpose, such as a palette swatch.",
+  "data-sd-game-open": "Opens the non-modal .sd-game-window with this id and moves focus to its header; toggles when the element is also the window's data-sd-game-home.",
+  "data-sd-game-close": "Closes the nearest .sd-game-window and restores focus to its opener or home.",
+  "data-sd-game-home": "Id of the HUD element a .sd-game-window unfolds from and folds back into.",
+  "data-sd-game-lane": "Viewport lane where a homed .sd-game-window docks (start or end); opening one closes another in the same lane.",
+  "data-sd-game-home-open": "Set on a window's home element while its .sd-game-window is open, so CSS hides the home.",
+  "data-sd-game-state": "Set on a homed .sd-game-window while transitioning or open (opening, open or closing).",
+  "data-sd-template": "Names a <template> inside a game tracker host (quest or objective) cloned by renderTracker.",
 };
 
 /** What each semantic token is for. */

@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { icon } from "../src/js/icons.js";
+import { gameIcon } from "../src/js/game/icon.js";
 import { DEPLOY_QUEUE, messageHtml } from "./home-data.js";
 
 const blocks = JSON.parse(readFileSync(resolve(import.meta.dirname, "../ai/components.json"), "utf8"));
@@ -717,6 +718,263 @@ init();</code></pre>
 </section>`,
 
   "dev-inspector": () => `<div class="grid gap-3"><p class="sd-muted">Outlines what breaks a rule, in place.</p><p class="sd-meta"><kbd>Alt Shift I</kbd> toggles it</p></div>`,
+
+  "game-rules": () => `<div class="sd-game grid gap-3">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="sd-badge" data-tone="pending">Surface</span>
+    <span class="sd-badge" data-tone="pending">Kinds</span>
+    <span class="sd-badge" data-tone="pending">Motion</span>
+  </div>
+  <div class="sd-game-bar" data-resource="health" data-size="party" role="meter" aria-label="Square health bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="74" style="--value: 0.74">
+    <span class="sd-game-bar-label">Square bar</span>
+    <span class="sd-game-bar-value">74%</span>
+  </div>
+  <div class="flex items-center gap-3">
+    <div class="sd-game-plate flex-1"><span class="text-2xs">Translucent plate</span></div>
+    <button type="button" class="sd-game-slot" data-school="frost" aria-label="Sample slot, key 1">
+      ${gameIcon(101, "frost")}
+      <kbd class="sd-game-slot-key">1</kbd>
+    </button>
+  </div>
+</div>`,
+
+  "game-ground": () => `<div class="sd-game grid gap-2" data-theme="ink">
+  <div class="ground-specimen">
+    <span class="ground-specimen-charges" aria-hidden="true"><span></span><span></span><span></span></span>
+  </div>
+  <span class="text-2xs text-fg-muted">Health, shield and charges on the floor</span>
+</div>`,
+
+  "game-abilities": () => `<div class="sd-game" data-theme="ink">
+  <svg class="living-specimen" viewBox="0 0 160 90" role="img" aria-label="Four glowing drops, one for each ability"><circle cx="31" cy="45" r="14" fill="var(--sd-accent)" fill-opacity="0.35" stroke="var(--sd-accent)"/><circle cx="64" cy="45" r="14" fill="none" stroke="var(--sd-accent)" stroke-opacity="0.4"/><path d="M50.5 49a14 14 0 0 0 27 0z" fill="var(--sd-accent)" fill-opacity="0.35" stroke="var(--sd-accent)"/><circle cx="97" cy="45" r="14" fill="var(--sd-accent)" fill-opacity="0.35" stroke="var(--sd-accent)"/><circle cx="130" cy="45" r="14" fill="var(--sd-pending)" fill-opacity="0.35" stroke="var(--sd-pending)"/></svg>
+</div>`,
+
+  "game-enemy": () => `<div class="sd-game" data-theme="ink">
+  <svg class="living-specimen" viewBox="0 0 160 90" role="img" aria-label="A burning rock with fire in its cracks"><circle cx="80" cy="45" r="32" fill="none" stroke="var(--sd-fg-muted)" stroke-opacity="0.4" stroke-dasharray="4 3"/><path d="M80 18l9 9 12-1-1 12 8 8-9 7 1 11-12-1-8 9-8-9-12 1 1-12-9-7 9-7-1-12 12 1z" fill="var(--sd-warning)" fill-opacity="0.5" stroke="var(--sd-warning)"/></svg>
+</div>`,
+
+  "game-attacks": () => `<div class="sd-game" data-theme="ink">
+  <svg class="living-specimen" viewBox="0 0 160 90" role="img" aria-label="A red shape filling up, with your own small blue pool beside it"><path d="M80 0L118 90H42z" fill="var(--sd-danger)" fill-opacity="0.18" stroke="var(--sd-danger)"/><path d="M80 0L101 50H59z" fill="var(--sd-danger)" fill-opacity="0.6"/><circle cx="128" cy="55" r="6" fill="var(--sd-accent)" fill-opacity="0.5" stroke="var(--sd-accent)"/></svg>
+</div>`,
+
+  "game-allies": () => `<div class="sd-game" data-theme="ink">
+  <svg class="living-specimen" viewBox="0 0 160 90" role="img" aria-label="Your blue pool in the middle with a smaller pool for each of five friends around it"><path d="M88 40L116 22" stroke="var(--sd-success)" stroke-width="2"/><circle cx="80" cy="45" r="13" fill="var(--sd-accent)" fill-opacity="0.35" stroke="var(--sd-accent)"/><circle cx="124" cy="17" r="8" fill="var(--sd-success)" fill-opacity="0.35" stroke="var(--sd-success)"/><circle cx="36" cy="20" r="12" fill="var(--sd-accent)" fill-opacity="0.2" stroke="var(--sd-accent)"/><circle cx="36" cy="68" r="6" fill="var(--sd-danger)" fill-opacity="0.35" stroke="var(--sd-danger)"/><circle cx="124" cy="68" r="12" fill="var(--sd-accent)" fill-opacity="0.2" stroke="var(--sd-accent)"/></svg>
+</div>`,
+
+  "game-casting": () => `<div class="sd-game" data-theme="ink">
+  <svg class="living-specimen" viewBox="0 0 160 90" role="img" aria-label="A gold star being drawn, line by line"><polyline points="80.0,11.0 104.0,69.0 46.0,45.0 104.0,21.0 80.0,79.0 56.0,21.0 114.0,45.0 56.0,69.0 80.0,11.0" fill="none" stroke="var(--sd-pending)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="80" cy="45" r="7" fill="var(--sd-pending)" fill-opacity="0.6" stroke="var(--sd-pending)"/></svg>
+</div>`,
+
+  "game-effects": () => `<div class="sd-game" data-theme="ink">
+  <svg class="living-specimen" viewBox="0 0 160 90" role="img" aria-label="Your blue pool with green lights circling it and red thorns pointing into it"><circle cx="80" cy="45" r="11" fill="var(--sd-accent)" fill-opacity="0.35" stroke="var(--sd-accent)"/><path d="M80 23a22 22 0 1 1-20 13" fill="none" stroke="var(--sd-success)" stroke-width="2"/><circle cx="80" cy="23" r="3" fill="var(--sd-success)"/><path d="M80 9a36 36 0 0 1 35 28" fill="none" stroke="var(--sd-success)" stroke-width="2"/><circle cx="115" cy="37" r="3" fill="var(--sd-success)"/><path d="M88 53l22 12-18-4z" fill="var(--sd-danger)" fill-opacity="0.7" stroke="var(--sd-danger)"/><path d="M72 52L52 70l14-22z" fill="var(--sd-danger)" fill-opacity="0.7" stroke="var(--sd-danger)"/></svg>
+</div>`,
+
+  "game-living-map": () => `<div class="sd-game" data-theme="ink">
+  <svg class="living-specimen" viewBox="0 0 160 90" role="img" aria-label="A map with contour lines and water, an arrow for you and a dashed gold path to your goal"><path d="M0 62C30 44 44 70 66 58S96 20 160 34V90H0z" fill="var(--sd-accent)" fill-opacity="0.22" stroke="var(--sd-accent)" stroke-opacity="0.6"/><path d="M0 40C34 24 60 40 84 22S130 4 160 12M0 20C30 10 50 18 70 4" fill="none" stroke="var(--sd-fg-muted)" stroke-opacity="0.4"/><path d="M80 46Q104 24 128 26" fill="none" stroke="var(--sd-pending)" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M128 20l6 6-6 6-6-6z" fill="none" stroke="var(--sd-pending)" stroke-width="1.5"/><path d="M80 38l5 13-5-3-5 3z" fill="var(--sd-fg)"/><path d="M40 28l4 7h-8z" fill="var(--sd-danger)"/><circle cx="110" cy="62" r="3" fill="var(--sd-accent)"/></svg>
+</div>`,
+
+  "game-crystals": () => `<div class="sd-game" data-theme="ink">
+  <svg class="living-specimen" viewBox="0 0 160 90" role="img" aria-label="Five crystals from a dull triangle to a shining gold star"><polygon points="20.0,36.0 27.8,49.5 12.2,49.5" fill="var(--sd-fg-muted)" fill-opacity="0.35" stroke="var(--sd-fg-muted)"/><polygon points="50.0,34.8 60.2,45.0 50.0,55.2 39.8,45.0" fill="var(--sd-success)" fill-opacity="0.35" stroke="var(--sd-success)"/><polygon points="80.0,33.6 90.8,41.5 86.7,54.2 73.3,54.2 69.2,41.5" fill="var(--sd-accent)" fill-opacity="0.35" stroke="var(--sd-accent)"/><polygon points="110.0,32.4 120.9,38.7 120.9,51.3 110.0,57.6 99.1,51.3 99.1,38.7" fill="var(--sd-extra)" fill-opacity="0.35" stroke="var(--sd-extra)"/><polygon points="140.0,31.2 143.6,36.2 149.8,35.2 148.8,41.4 153.8,45.0 148.8,48.6 149.8,54.8 143.6,53.8 140.0,58.8 136.4,53.8 130.2,54.8 131.2,48.6 126.2,45.0 131.2,41.4 130.2,35.2 136.4,36.2" fill="var(--sd-warning)" fill-opacity="0.35" stroke="var(--sd-warning)"/></svg>
+</div>`,
+
+  "game-quick-menu": () => `<div class="sd-game" data-theme="ink">
+  <svg class="living-specimen" viewBox="0 0 160 90" role="img" aria-label="Your pool in the middle of five smaller pools, reaching out to one of them"><path d="M80 45L80 18" stroke="var(--sd-accent)" stroke-width="12" stroke-opacity="0.35" stroke-linecap="round"/><circle cx="80.0" cy="18.0" r="12" fill="var(--sd-accent)" fill-opacity="0.35" stroke="var(--sd-accent)"/><circle cx="116.1" cy="37.3" r="9" fill="var(--sd-accent)" fill-opacity="0.35" stroke="var(--sd-accent)"/><circle cx="102.3" cy="68.7" r="9" fill="var(--sd-accent)" fill-opacity="0.35" stroke="var(--sd-accent)"/><circle cx="57.7" cy="68.7" r="9" fill="var(--sd-accent)" fill-opacity="0.35" stroke="var(--sd-accent)"/><circle cx="43.9" cy="37.3" r="9" fill="var(--sd-accent)" fill-opacity="0.35" stroke="var(--sd-accent)"/><circle cx="80" cy="46" r="9" fill="var(--sd-accent)" fill-opacity="0.35" stroke="var(--sd-accent)"/></svg>
+</div>`,
+
+  "game-experience": () => `<div class="sd-game" data-theme="ink">
+  <svg class="living-specimen" viewBox="0 0 160 90" role="img" aria-label="Blue rings inside each other with a gold ring growing around them"><circle cx="80" cy="45" r="8" fill="none" stroke="var(--sd-accent)" stroke-opacity="0.61"/><circle cx="80" cy="45" r="13" fill="none" stroke="var(--sd-accent)" stroke-opacity="0.71"/><circle cx="80" cy="45" r="18" fill="none" stroke="var(--sd-accent)" stroke-opacity="0.81"/><circle cx="80" cy="45" r="23" fill="none" stroke="var(--sd-accent)" stroke-opacity="0.91"/><circle cx="80" cy="45" r="28" fill="none" stroke="var(--sd-accent)" stroke-opacity="1.01"/><path d="M80 11a34 34 0 1 1-32 45" fill="none" stroke="var(--sd-pending)" stroke-width="2"/><circle cx="48" cy="56" r="3" fill="var(--sd-pending)"/></svg>
+</div>`,
+
+  "game-bars": () => `<div class="sd-game grid gap-2">
+  <div class="sd-game-bar" data-resource="health" data-size="party" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="12400" aria-valuenow="7688" style="--value: 0.62; --absorb: 0.16; --incoming: 0.12">
+    <span class="sd-game-bar-label">Health</span>
+    <span class="sd-game-bar-value">7,688</span>
+  </div>
+  <div class="sd-game-bar" data-resource="mana" data-size="resource" role="meter" aria-label="Mana" aria-valuemin="0" aria-valuemax="4800" aria-valuenow="3456" style="--value: 0.72"></div>
+  <div class="sd-game-bar" data-resource="health" data-state="low" data-size="party" role="meter" aria-label="Low health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="28" style="--value: 0.28">
+    <span class="sd-game-bar-label">Low</span>
+    <span class="sd-game-bar-value">28%</span>
+  </div>
+  <div class="sd-game-bar" data-reaction="hostile" data-size="boss" data-segmented role="meter" aria-label="Boss health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75" style="--value: 0.75; --segments: 4">
+    <span class="sd-game-bar-label">Boss</span>
+    <span class="sd-game-bar-value">75%</span>
+  </div>
+</div>`,
+
+  "game-actions": () => `<div class="sd-game grid gap-2">
+  <div class="sd-game-actionbar" role="group" aria-label="Action bar preview">
+    <div class="sd-game-actionbar-group">
+      <button type="button" class="sd-game-slot" data-school="fire" data-state="ready" aria-label="Cinder lance, key 1">
+        ${gameIcon(11, "fire")}
+        <kbd class="sd-game-slot-key">1</kbd>
+      </button>
+      <button type="button" class="sd-game-slot" data-school="frost" data-state="cooling" style="--cooldown: 0.42" aria-label="Rime spike, key 2">
+        ${gameIcon(22, "frost")}
+        <kbd class="sd-game-slot-key">2</kbd>
+        <span class="sd-game-slot-time">4</span>
+      </button>
+      <button type="button" class="sd-game-slot" data-school="holy" data-proc aria-label="Sun ward, key 3">
+        ${gameIcon(33, "holy")}
+        <kbd class="sd-game-slot-key">3</kbd>
+        <span class="sd-glow" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="sd-game-slot" data-school="nature" data-state="cooling" data-recharging style="--cooldown: 0.65" aria-label="Gale step, key 4">
+        ${gameIcon(44, "nature")}
+        <kbd class="sd-game-slot-key">4</kbd>
+        <span class="sd-game-slot-count">2</span>
+      </button>
+      <button type="button" class="sd-game-slot" data-school="blood" data-usable="range" aria-label="Rending arc, key 5">
+        ${gameIcon(55, "blood")}
+        <kbd class="sd-game-slot-key">5</kbd>
+      </button>
+    </div>
+  </div>
+  <span class="text-2xs text-fg-subtle">Ready · cooling · proc · charges · range</span>
+</div>`,
+
+  "game-frames": () => `<div class="sd-game grid gap-3" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+  <div class="grid gap-1">
+    <div class="sd-game-bar" data-reaction="friendly" data-size="unit" role="meter" aria-label="Vespera health" aria-valuemin="0" aria-valuemax="12400" aria-valuenow="10416" style="--value: 0.84">
+      <span class="sd-game-bar-label">Vespera</span>
+      <span class="sd-game-bar-value">84%</span>
+    </div>
+    <div class="sd-game-bar" data-resource="mana" data-size="resource" role="meter" aria-label="Vespera mana" aria-valuemin="0" aria-valuemax="4800" aria-valuenow="3168" style="--value: 0.66"></div>
+  </div>
+  <div class="grid gap-1">
+    <div class="sd-game-bar" data-reaction="hostile" data-size="unit" role="meter" aria-label="Warden health" aria-valuemin="0" aria-valuemax="480000" aria-valuenow="297600" style="--value: 0.62">
+      <span class="sd-game-bar-label">Warden</span>
+      <span class="sd-game-bar-value">62%</span>
+    </div>
+    <div class="sd-game-bar" data-resource="energy" data-size="resource" role="meter" aria-label="Warden energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="48" style="--value: 0.48"></div>
+  </div>
+</div>`,
+
+  "game-groups": () => `<div class="sd-game grid gap-2">
+  <div class="sd-game-bar" data-reaction="hostile" data-size="boss" data-segmented role="meter" aria-label="Bellkeeper health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" style="--value: 0.72; --segments: 4">
+    <span class="sd-game-bar-label">Bellkeeper</span>
+    <span class="sd-game-bar-value">72%</span>
+  </div>
+  <div class="grid gap-1" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+    ${[["Orrin", 0.94], ["Nera", 0.68], ["Bram", 0.31], ["Tala", 0.85]].map(([name, val]) => `<div class="sd-game-bar" data-resource="health"${val < 0.35 ? ' data-state="low"' : ""} data-size="party" role="meter" aria-label="${name} health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(val * 100)}" style="--value: ${val}"><span class="sd-game-bar-label">${name}</span><span class="sd-game-bar-value">${Math.round(val * 100)}%</span></div>`).join("")}
+  </div>
+</div>`,
+
+  "game-auras": () => `<div class="sd-game grid gap-3">
+  <div class="sd-game-actionbar" role="group" aria-label="Auras preview">
+    <div class="sd-game-actionbar-group">
+      <button type="button" class="sd-game-slot" data-school="holy" data-state="cooling" style="--cooldown: 0.35" aria-label="Ward, 14 seconds left">
+        ${gameIcon(61, "holy")}
+        <span class="sd-game-slot-time">14</span>
+        <span class="sd-game-slot-count">2</span>
+      </button>
+      <button type="button" class="sd-game-slot" data-school="nature" data-state="cooling" style="--cooldown: 0.58" aria-label="Moss veil, 8 seconds left">
+        ${gameIcon(62, "nature")}
+        <span class="sd-game-slot-time">8</span>
+      </button>
+      <button type="button" class="sd-game-slot" data-school="shadow" data-state="cooling" style="--cooldown: 0.72" aria-label="Ash mark, 3 seconds left">
+        ${gameIcon(63, "shadow")}
+        <span class="sd-game-slot-time">3</span>
+        <span class="sd-game-slot-count">4</span>
+      </button>
+      <button type="button" class="sd-game-slot" data-school="frost" data-state="cooling" style="--cooldown: 0.22" aria-label="Chill, 19 seconds left">
+        ${gameIcon(64, "frost")}
+        <span class="sd-game-slot-time">19</span>
+      </button>
+    </div>
+  </div>
+  <div class="sd-game-bar" data-school="fire" data-size="cast" role="meter" aria-label="Cinder lance cast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" style="--value: 0.64">
+    <span class="sd-game-bar-label">Cinder lance</span>
+    <span class="sd-game-bar-value">1.2s</span>
+  </div>
+</div>`,
+
+  "game-combat": () => `<div class="sd-game grid gap-3">
+  <div class="flex items-baseline justify-between gap-4 px-1">
+    <span class="font-data text-2xl font-semibold sd-game-text-edge" data-school="fire" style="color: var(--tone)">4,280</span>
+    <span class="font-data text-lg font-semibold sd-game-text-edge" style="color: var(--sd-game-health)">+1,140</span>
+    <span class="font-data text-base font-medium text-fg-muted sd-game-text-edge">Parry</span>
+  </div>
+  <div class="flex items-center justify-between gap-3">
+    <div class="sd-game-pips" role="meter" aria-label="Combo points" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3">
+      ${[0, 1, 2, 3, 4].map((i) => `<span class="sd-game-pip"${i < 3 ? " data-filled" : ""}><span class="sd-game-pip-fill"></span></span>`).join("")}
+    </div>
+    <span class="font-data text-2xs text-fg-subtle">3 / 5</span>
+  </div>
+  <div class="sd-game-alert" data-school="fire" style="width: 100%; animation: none">
+    <span class="sd-game-alert-icon" aria-hidden="true">${gameIcon(71, "fire")}</span>
+    <span class="sd-game-alert-text" style="font-size: var(--text-2xs)">Move out of ash ring</span>
+    <span class="sd-game-alert-drain" style="--_alert-p: 0.62"></span>
+  </div>
+</div>`,
+
+  "game-map": () => `<div class="sd-game grid gap-3" style="grid-template-columns: 5.5rem minmax(0, 1fr); align-items: start">
+  <div class="relative aspect-square bg-tone-0 overflow-hidden" role="img" aria-label="Minimap with player and objective marker">
+    <svg viewBox="0 0 88 88" class="block w-full h-full" aria-hidden="true">
+      <path d="M0 22H88M0 44H88M0 66H88M22 0V88M44 0V88M66 0V88" stroke="var(--sd-line)" stroke-width="1"/>
+      <path d="M16 70L34 52L58 46L72 20" fill="none" stroke="var(--sd-fg-faint)" stroke-width="2"/>
+      <rect x="68" y="16" width="8" height="8" fill="var(--sd-warning)"/>
+      <polygon points="44,38 50,50 44,47 38,50" fill="var(--sd-fg)"/>
+    </svg>
+    <span class="absolute top-1 left-1/2 -translate-x-1/2 font-data text-3xs font-medium text-fg-subtle sd-game-text-edge">N</span>
+  </div>
+  <div class="sd-game-plate grid gap-1.5" style="padding: 8px 10px">
+    <span class="text-2xs font-semibold text-fg">Bellfoundry</span>
+    <div class="flex items-baseline justify-between gap-2 text-2xs"><span class="text-fg-muted">Silence bells</span><span class="font-data text-fg-subtle">2 / 3</span></div>
+    <div class="flex items-baseline justify-between gap-2 text-2xs"><span class="text-fg-muted">Slay Warden</span><span class="font-data text-fg-subtle">0 / 1</span></div>
+  </div>
+</div>`,
+
+  "game-logs": () => `<div class="sd-game grid gap-2">
+  <div class="sd-game-plate grid gap-1.5 text-2xs" style="padding: 8px 10px">
+    <p class="m-0"><b style="color: var(--who); --who: var(--sd-accent)">Orrin</b>: Pull in three seconds.</p>
+    <p class="m-0"><b style="color: var(--who); --who: var(--sd-success)">Nera</b>: Shields up on tank.</p>
+    <p class="m-0"><b style="color: var(--who); --who: var(--sd-warning)">Bram</b>: Bell phase next, stack east.</p>
+  </div>
+  <div class="sd-game-bar" data-resource="mana" data-size="party" role="meter" aria-label="Vespera damage share" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82" style="--value: 0.82">
+    <span class="sd-game-bar-label">Vespera</span>
+    <span class="sd-game-bar-value">41.2k</span>
+  </div>
+</div>`,
+
+  "game-items": () => `<div class="sd-game grid gap-2">
+  <div class="sd-game-actionbar" data-size="compact" role="group" aria-label="Inventory items">
+    <div class="sd-game-actionbar-group">
+      ${[["common", 81, "physical"], ["uncommon", 82, "nature"], ["rare", 83, "frost"], ["epic", 84, "shadow"], ["legendary", 85, "fire"]].map(([rarity, seed, school]) =>
+        `<button type="button" class="sd-game-slot" data-rarity="${rarity}" style="color: var(--tone); box-shadow: inset 0 -2px 0 var(--tone)" aria-label="${rarity[0].toUpperCase() + rarity.slice(1)} item">${gameIcon(seed, school)}</button>`,
+      ).join("")}
+    </div>
+  </div>
+  <div class="sd-game-plate grid gap-1" style="padding: 8px 10px">
+    <span class="text-2xs font-semibold" data-rarity="legendary" style="color: var(--tone)">Ashbound halberd</span>
+    <span class="text-2xs font-data text-fg-muted">+42 Power · +18 Haste</span>
+  </div>
+</div>`,
+
+  "game-character": () => `<div class="sd-game grid gap-2">
+  <div class="flex items-baseline justify-between gap-2">
+    <span class="text-2xs font-semibold text-fg">Vespera · Level 42</span>
+    <span class="text-2xs font-data text-fg-subtle">68,400 XP</span>
+  </div>
+  <div class="sd-game-bar" data-resource="mana" data-size="experience" data-segmented role="meter" aria-label="Level progress" aria-valuemin="0" aria-valuemax="120000" aria-valuenow="68400" style="--value: 0.57; --segments: 10"></div>
+  <dl class="sd-kv" style="margin: 0">
+    <dt>Power</dt><dd class="font-data">1,284</dd>
+    <dt>Haste</dt><dd class="font-data">21.4%</dd>
+    <dt>Crit</dt><dd class="font-data">18.0%</dd>
+  </dl>
+</div>`,
+
+  "game-menus": () => `<div class="sd-game sd-game-plate grid gap-1.5" style="padding: 10px">
+  <div class="flex items-center justify-between gap-2 pb-1">
+    <span class="text-2xs font-semibold text-fg">Paused</span>
+    <span class="font-data text-3xs text-fg-subtle">Esc</span>
+  </div>
+  <div class="grid gap-1" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+    <button type="button" class="sd-btn sd-btn-sm">Resume</button>
+    <button type="button" class="sd-btn sd-btn-sm">Settings</button>
+    <button type="button" class="sd-btn sd-btn-sm">Keybinds</button>
+    <button type="button" class="sd-btn sd-btn-sm">Quit</button>
+  </div>
+</div>`,
 };
 
 export const WIDTH = { "living-tables": 2, timeline: 2, schedule: 3, flow: 3, machine: 2, composer: 2, stats: 2, broadcast: 2 };

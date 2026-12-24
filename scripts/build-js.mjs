@@ -11,6 +11,7 @@ await build({
     atlas: fileURLToPath(new URL("src/js/atlas.js", root)),
     space: fileURLToPath(new URL("src/js/space/index.js", root)),
     art: fileURLToPath(new URL("src/js/art/index.js", root)),
+    game: fileURLToPath(new URL("src/js/game/index.js", root)),
   },
   bundle: true,
   format: "esm",

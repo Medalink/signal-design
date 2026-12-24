@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Character sheet, living talent circuit tree, school-grouped spellbook, achievements, faction reputation, simulator-fed experience bar and attribute point allocation.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-character-sheet">
+    <h2 class="sd-label">Character sheet</h2>
+    <div class="grid gap-4">
+      <div class="sd-game-window sd-game-sheet" id="char-sheet-inline" data-inline open role="region" aria-label="Character sheet">
+        <div class="sd-game-window-head" tabindex="0">
+          <h3 class="sd-game-window-title">Character</h3>
+          <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close character window" hidden>×</button>
+        </div>
+        <div class="sd-game-sheet-hero">
+          <div class="sd-game-sheet-identity">
+            <span class="sd-game-sheet-name">Corvin</span>
+            <span class="sd-game-sheet-level">Lv. 60</span>
+            <span class="sd-game-sheet-class">Kilnblade</span>
+          </div>
+          <div class="sd-game-sheet-ilvl">
+            <span>Item level</span>
+            <span class="sd-game-sheet-ilvl-val">462</span>
+          </div>
+        </div>
+        <div class="sd-tabs sd-game-sheet-tabs" role="tablist" aria-label="Character sections">
+          <button type="button" role="tab" id="char-tab-stats" aria-controls="char-panel-stats" aria-selected="true">Stats</button>
+          <button type="button" role="tab" id="char-tab-rep" aria-controls="char-panel-rep" aria-selected="false">Reputation</button>
+          <button type="button" role="tab" id="char-tab-cur" aria-controls="char-panel-cur" aria-selected="false">Currency</button>
+        </div>
+        <div class="sd-game-sheet-body">
+          <div class="sd-tabpanel" role="tabpanel" id="char-panel-stats" aria-labelledby="char-tab-stats">
+            <div class="sd-game-stat-primary-grid">
+              <template>
+                <div class="sd-game-stat-primary">
+                  <span class="sd-game-stat-primary-label"></span>
+                  <div class="sd-game-stat-primary-row">
+                    <span class="sd-game-stat-primary-val"></span>
+                  </div>
+                </div>
+              </template>
+            </div>
+            <div class="sd-game-stat-secondary-list">
+              <template>
+                <div class="sd-game-stat-row" tabindex="0">
+                  <span class="sd-game-stat-row-name"></span>
+                  <span class="sd-game-stat-row-rating"></span>
+                  <span class="sd-game-stat-row-pct"></span>
+                </div>
+              </template>
+            </div>
+          </div>
+          <div class="sd-tabpanel" role="tabpanel" id="char-panel-rep" aria-labelledby="char-tab-rep" hidden>
+            <div class="sd-game-reputation">
+              <template>
+                <div class="sd-game-rep-row">
+                  <div class="sd-game-rep-head">
+                    <span class="sd-game-rep-name"></span>
+                    <div class="sd-game-rep-meta">
+                      <span class="sd-game-rep-standing"></span>
+                      <span class="sd-game-rep-rem"></span>
+                    </div>
+                  </div>
+                  <div class="sd-game-bar" data-size="cast" data-segmented role="meter" aria-label="Faction standing" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" style="--value: 0; --segments: 5">
+                    <span class="sd-game-bar-label"></span>
+                    <span class="sd-game-bar-value"></span>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+          <div class="sd-tabpanel" role="tabpanel" id="char-panel-cur" aria-labelledby="char-tab-cur" hidden>
+            <div class="sd-game-currency-list">
+              <template>
+                <div class="sd-game-currency-row">
+                  <div class="sd-game-currency-icon" aria-hidden="true"></div>
+                  <div class="grid gap-0.5 min-w-0">
+                    <span class="sd-game-currency-name"></span>
+                    <span class="sd-game-currency-cap"></span>
+                  </div>
+                  <span class="sd-game-currency-val"></span>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-swap-gear">Swap gear set</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-open-sheet-win" data-sd-game-open="char-sheet-dialog">Open floating window</button>
+        <span class="sd-status ms-auto" id="sheet-gear-status" data-tone="neutral">Set: Foundry Plate</span>
+      </div>
+
+      <dialog class="sd-game-window sd-game-sheet" id="char-sheet-dialog" aria-label="Floating character sheet">
+        <div class="sd-game-window-head" tabindex="0">
+          <h3 class="sd-game-window-title">Character</h3>
+          <button type="button" class="sd-game-window-close" data-sd-game-close aria-label="Close character window">×</button>
+        </div>
+        <div class="sd-game-sheet-hero">
+          <div class="sd-game-sheet-identity">
+            <span class="sd-game-sheet-name">Corvin</span>
+            <span class="sd-game-sheet-level">Lv. 60</span>
+            <span class="sd-game-sheet-class">Kilnblade</span>
+          </div>
+          <div class="sd-game-sheet-ilvl">
+            <span>Item level</span>
+            <span class="sd-game-sheet-ilvl-val">462</span>
+          </div>
+        </div>
+        <div class="sd-game-sheet-body">
+          <div class="sd-game-stat-primary-grid">
+            <template>
+              <div class="sd-game-stat-primary">
+                <span class="sd-game-stat-primary-label"></span>
+                <div class="sd-game-stat-primary-row">
+                  <span class="sd-game-stat-primary-val"></span>
+                </div>
+              </div>
+            </template>
+          </div>
+          <div class="sd-game-stat-secondary-list">
+            <template>
+              <div class="sd-game-stat-row" tabindex="0">
+                <span class="sd-game-stat-row-name"></span>
+                <span class="sd-game-stat-row-rating"></span>
+                <span class="sd-game-stat-row-pct"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+      </dialog>
+    </div>
+    <p class="demo-usage">Hover or focus any secondary stat for its tooltip plate. Swapping gear counts every changed value and flashes the signed difference.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-character-preview">
+    <h2 class="sd-label">Equip preview and stat counting</h2>
+    <div class="grid gap-6 items-start">
+      <div class="sd-game-sheet" id="char-preview-sheet" data-inline open role="region" aria-label="Preview character sheet" style="max-width: 28rem">
+        <div class="sd-game-sheet-body grid gap-3">
+          <div class="flex flex-wrap items-center gap-3" id="char-preview-equip"></div>
+          <p class="sd-game-equip-preview" data-equip-preview-label aria-live="polite" style="text-align: start; min-height: 1.4em"></p>
+          <div class="sd-game-stat-primary-grid" style="margin-block-end: 0; grid-template-columns: repeat(3, minmax(0, 1fr))">
+            <template>
+              <div class="sd-game-stat-primary">
+                <span class="sd-game-stat-primary-label"></span>
+                <div class="sd-game-stat-primary-row">
+                  <span class="sd-game-stat-primary-val"></span>
+                </div>
+              </div>
+            </template>
+          </div>
+          <div class="sd-game-stat-secondary-list">
+            <template>
+              <div class="sd-game-stat-row" tabindex="0">
+                <span class="sd-game-stat-row-name"></span>
+                <span class="sd-game-stat-row-rating"></span>
+                <span class="sd-game-stat-row-pct"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex flex-wrap gap-2" id="char-preview-bag" role="group" aria-label="Candidate upgrades"></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-cp-preview">Preview weapon</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-cp-equip">Equip</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-cp-clear">Clear</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-cp-reset">Reset</button>
+        </div>
+      </div>
+    </div>
+    <p class="demo-usage">Hover or focus an upgrade to preview its slot, line and signed stat deltas beside primary and secondary ratings. Clicking or pressing Enter flies the swap and counts values in <code>accent</code> over <code>--sd-game-motion-travel</code>. Call <code>renderEquipPreview(sheet, item, { equipped, deltas })</code> and <code>renderSheet(sheet, data)</code>.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-character-talents">
+    <h2 class="sd-label">Talent tree</h2>
+    <div class="flex flex-wrap gap-2 pb-3">
+      <button type="button" class="sd-btn sd-btn-sm" id="btn-tal-preview-ok">Preview affordable path</button>
+      <button type="button" class="sd-btn sd-btn-sm" id="btn-tal-preview-short">Preview over-budget path</button>
+      <button type="button" class="sd-btn sd-btn-sm" id="btn-tal-learn-path">Learn path</button>
+      <button type="button" class="sd-btn sd-btn-sm" id="btn-tal-reset-demo">Reset tree</button>
+    </div>
+    <div id="talents-main"></div>
+    <p class="demo-usage">Hover or focus an unlearned node to outline its full prerequisite path (<code>accent</code> dashed when affordable, <code>warning</code> when short) with exact rank cost next to the name. Click or Enter learns every step sequentially at 170ms intervals; Reset cancels mid-sequence.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-character-seeds">
+    <h2 class="sd-label">Seeded talent trees</h2>
+    <div class="grid gap-6 xl:grid-cols-2">
+      <div class="grid gap-2 min-w-0">
+        <span class="text-2xs font-medium text-fg-muted">Seed 107</span>
+        <div id="talents-seed-a"></div>
+      </div>
+      <div class="grid gap-2 min-w-0">
+        <span class="text-2xs font-medium text-fg-muted">Seed 842</span>
+        <div id="talents-seed-b"></div>
+      </div>
+    </div>
+    <p class="demo-usage"><code>generateTalentTree(seed)</code> produces deterministic tiers, node kinds, school assignments and prerequisite wiring from any seed.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-character-spellbook">
+    <h2 class="sd-label">Spellbook</h2>
+    <div class="sd-game-spellbook" id="char-spellbook">
+      <div class="sd-game-spellbook-controls">
+        <div class="sd-seg sd-seg-wrap" role="group" aria-label="Filter abilities by school" id="spellbook-school-filter">
+          <button type="button" data-school-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-school-filter="physical" aria-pressed="false">Physical</button>
+          <button type="button" data-school-filter="fire" aria-pressed="false">Fire</button>
+          <button type="button" data-school-filter="frost" aria-pressed="false">Frost</button>
+          <button type="button" data-school-filter="nature" aria-pressed="false">Nature</button>
+          <button type="button" data-school-filter="shadow" aria-pressed="false">Shadow</button>
+          <button type="button" data-school-filter="holy" aria-pressed="false">Holy</button>
+          <button type="button" data-school-filter="blood" aria-pressed="false">Blood</button>
+        </div>
+        <input type="search" id="spellbook-search" class="sd-game-talents-search" placeholder="Search abilities" aria-label="Search spellbook">
+      </div>
+      <div class="sd-game-spellbook-groups grid gap-5">
+        <template>
+          <section class="sd-game-spellbook-group">
+            <h3 class="sd-game-spellbook-head"></h3>
+            <div class="sd-game-spellbook-grid">
+              <template>
+                <article class="sd-game-spell">
+                  <div class="sd-game-spell-icon" aria-hidden="true"></div>
+                  <div class="sd-game-spell-body">
+                    <div class="sd-game-spell-head">
+                      <span class="sd-game-spell-name"></span>
+                      <span class="sd-game-spell-tags"></span>
+                    </div>
+                    <div class="sd-game-spell-meta"></div>
+                    <p class="sd-game-spell-text"></p>
+                  </div>
+                </article>
+              </template>
+            </div>
+          </section>
+        </template>
+      </div>
+      <p class="sd-muted sd-game-spellbook-empty" hidden>No abilities match the filter.</p>
+    </div>
+    <p class="demo-usage">Sourced from <code>encounterSpec.playerAbilities</code> with added passive and unlearned higher-level entries.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-character-achievements">
+    <h2 class="sd-label">Achievements</h2>
+    <div class="sd-game-achievements" id="char-achievements">
+      <div class="sd-game-achievements-head">
+        <div class="sd-game-achievements-summary">
+          <div class="sd-game-achievements-total">
+            <span class="sd-game-achievements-points">0</span>
+            <span class="text-2xs text-fg-muted">achievement points</span>
+          </div>
+          <span class="text-2xs font-data text-fg-subtle sd-game-achievements-count">0 of 0 earned</span>
+        </div>
+        <div class="sd-game-bar sd-game-achievements-bar" data-tone="success" data-size="cast" role="meter" aria-label="Achievement points progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--value: 0">
+          <span class="sd-game-bar-label">Completion</span>
+          <span class="sd-game-bar-value">0 / 100</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="sd-seg sd-seg-wrap" role="group" aria-label="Achievement categories" id="ach-category-seg">
+            <button type="button" data-ach-cat="all" aria-pressed="true">All</button>
+            <button type="button" data-ach-cat="Encounter" aria-pressed="false">Encounter</button>
+            <button type="button" data-ach-cat="Mastery" aria-pressed="false">Mastery</button>
+            <button type="button" data-ach-cat="Exploration" aria-pressed="false">Exploration</button>
+          </div>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-ach-replay">Replay completion</button>
+        </div>
+      </div>
+      <span class="sd-status" id="ach-live-status" role="status" data-tone="neutral">Tracking Furnace Breaker progress</span>
+      <div class="sd-game-achievements-list">
+        <template>
+          <article class="sd-game-ach">
+            <div class="sd-game-ach-icon" aria-hidden="true"></div>
+            <div class="sd-game-ach-body">
+              <span class="sd-game-ach-name"></span>
+              <p class="sd-game-ach-desc"></p>
+              <div class="sd-game-ach-foot">
+                <span class="sd-game-ach-date" hidden></span>
+                <div class="sd-game-bar" data-tone="accent" data-size="cast" role="meter" aria-label="Achievement progress" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" style="--value: 0">
+                  <span class="sd-game-bar-label">Progress</span>
+                  <span class="sd-game-bar-value">0 / 1</span>
+                </div>
+              </div>
+            </div>
+            <div class="sd-game-ach-pts">
+              <span class="sd-game-ach-pts-val">0</span>
+              <small>pts</small>
+            </div>
+          </article>
+        </template>
+      </div>
+    </div>
+    <p class="demo-usage">Furnace Breaker advances live and completes with a <code>sd-glow</code> flash and counting point total. Replay resets it to watch again.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-character-reputation">
+    <h2 class="sd-label">Reputation</h2>
+    <div class="grid gap-4 max-w-column">
+      <div class="sd-game-reputation" id="char-reputation">
+        <template>
+          <div class="sd-game-rep-row">
+            <div class="sd-game-rep-head">
+              <span class="sd-game-rep-name"></span>
+              <div class="sd-game-rep-meta">
+                <span class="sd-game-rep-standing"></span>
+                <span class="sd-game-rep-rem"></span>
+              </div>
+            </div>
+            <div class="sd-game-bar" data-size="party" data-segmented role="meter" aria-label="Faction standing" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" style="--value: 0; --segments: 5">
+              <span class="sd-game-bar-label"></span>
+              <span class="sd-game-bar-value"></span>
+            </div>
+          </div>
+        </template>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-rep-gain">Award standing (+350)</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-rep-reset">Reset standings</button>
+      </div>
+    </div>
+    <p class="demo-usage">Segmented standing bars show each faction's tier tone and the exact standing remaining to the next tier.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-character-xp">
+    <h2 class="sd-label">Experience</h2>
+    <div class="grid gap-4 max-w-column">
+      <div class="sd-game-xp" id="char-xp">
+        <div class="sd-game-xp-head">
+          <div class="sd-game-xp-level">
+            <span class="sd-game-xp-level-num">Level 1</span>
+          </div>
+          <div class="sd-game-xp-numbers">
+            <span class="sd-game-xp-rested-label">Rested +900</span>
+            <span class="sd-game-xp-val">0 / 3,000 XP (0%)</span>
+          </div>
+        </div>
+        <div class="sd-game-xp-track">
+          <div class="sd-game-bar" data-resource="mana" data-size="experience" data-segmented role="meter" aria-label="Experience" aria-valuemin="0" aria-valuemax="3000" aria-valuenow="0" style="--value: 0; --segments: 10; --rested: 0.3"></div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-xp-grant">Grant 900 XP</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-xp-rested" aria-pressed="true">Toggle rested</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-xp-dock" aria-pressed="false">Pin bottom edge</button>
+      </div>
+    </div>
+    <p class="demo-usage">Fed directly by the live encounter simulator's <code>xp</code> and <code>level</code> events. Reaching full empties the bar and flashes its edge.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-character-attributes">
+    <h2 class="sd-label">Attribute points</h2>
+    <div class="sd-game-attributes" id="char-attributes">
+      <div class="sd-game-attr-head">
+        <div class="sd-game-attr-pool">
+          <span class="sd-game-attr-pool-val">6</span>
+          <span class="text-2xs text-fg-muted">points available</span>
+        </div>
+        <span class="sd-status" id="attr-status" role="status" data-tone="neutral">Adjust steppers to preview gains</span>
+      </div>
+      <div class="sd-game-attr-list">
+        <template>
+          <div class="sd-game-attr-row">
+            <div class="sd-game-attr-info">
+              <div class="sd-game-attr-title">
+                <span class="sd-game-attr-name"></span>
+                <span class="sd-game-attr-pending"></span>
+              </div>
+              <span class="sd-game-attr-preview"></span>
+            </div>
+            <div class="sd-game-attr-step">
+              <button type="button" class="sd-btn sd-btn-sm" data-step="-1" aria-label="Decrease attribute">−</button>
+              <span class="sd-game-attr-val">0</span>
+              <button type="button" class="sd-btn sd-btn-sm" data-step="1" aria-label="Increase attribute">+</button>
+            </div>
+          </div>
+        </template>
+      </div>
+      <div class="sd-game-attr-foot">
+        <button type="button" class="sd-btn sd-btn-ghost sd-btn-sm" data-attr-reset>Reset</button>
+        <button type="button" class="sd-btn sd-btn-primary sd-btn-sm" data-attr-confirm>Confirm points</button>
+      </div>
+    </div>
+    <p class="demo-usage">Steppers preview derived stat gains before spending. Confirming commits the pool and flashes each changed row.</p>
+  </div>
+</body>
+</html>

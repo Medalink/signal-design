@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Floating combat text, boss alerts, edge vignettes, combo pips, reticles, directional damage marks, loss of control, refusal lines, death recaps and level ups.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-combat-arena">
+    <h2 class="sd-label">Combat text over the live arena</h2>
+    <div class="grid gap-3">
+      <div class="relative w-full aspect-video overflow-hidden bg-tone-0" id="combat-arena-stage">
+        <canvas class="block w-full h-full" id="combat-arena-canvas" aria-label="Live raid encounter arena"></canvas>
+        <div class="sd-game-vignette" id="combat-arena-vignette" aria-hidden="true"></div>
+        <div class="sd-game-direction-layer" id="combat-arena-dirs" aria-hidden="true"></div>
+        <div class="sd-game-float-layer" id="combat-arena-floats" aria-hidden="true"></div>
+        <div class="sd-game-alert-layer" id="combat-arena-alerts"></div>
+        <div class="sd-game-plate sd-game-control absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-25" id="combat-arena-control" role="status" aria-live="assertive" hidden>
+          <span class="sd-game-control-icon" aria-hidden="true"></span>
+          <span class="sd-game-control-name"></span>
+          <span class="sd-game-control-time"></span>
+          <div class="sd-game-bar sd-game-control-bar" data-size="resource" role="meter" aria-label="Control duration" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" style="--value: 1"></div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-arena-pause" aria-pressed="false">Pause</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-arena-burst">Trigger burst</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-arena-warn">Boss warning</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-arena-reset">Reset fight</button>
+        <span class="text-2xs font-data text-fg-subtle ms-auto" id="combat-arena-stats">Phase 1 · 0 active · 0 peak · 0 merged</span>
+      </div>
+    </div>
+    <p class="demo-usage">Anchored through <code>screenOf(unitId)</code> with pooled nodes that merge rapid hits into one number and stagger into non-overlapping lanes.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-combat-text-lab">
+    <h2 class="sd-label">Combat text lab</h2>
+    <div class="grid gap-3">
+      <div class="relative w-full h-56 overflow-hidden bg-tone-0" id="combat-lab-stage">
+        <div class="sd-game-float-layer" id="combat-lab-floats" aria-hidden="true"></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-lab-hit">Hit</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-lab-crit">Crit</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-lab-heal">Heal</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-lab-miss">Miss</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-lab-absorb">Absorb</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-lab-taken">Taken</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-lab-burst">Burst (×5)</button>
+        <span class="text-2xs font-data text-fg-subtle ms-auto" id="combat-lab-stats">0 active · 0 merged</span>
+      </div>
+    </div>
+    <p class="demo-usage">Damage uses the school token, heals use health, damage taken uses danger, and crits step up to a display size with overshoot. Rapid hits merge inside 550ms.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-combat-alerts">
+    <h2 class="sd-label">Alerts</h2>
+    <div class="grid gap-3">
+      <div class="relative w-full h-52 overflow-hidden bg-tone-0" id="combat-alert-stage">
+        <div class="sd-game-alert-layer" id="combat-alert-layer"></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" data-alert-school="physical">Physical</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-alert-school="fire">Fire</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-alert-school="frost">Frost</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-alert-school="nature">Nature</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-alert-school="shadow">Shadow</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-alert-school="holy">Holy</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-alert-school="blood">Blood</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-alert-queue">Queue 3</button>
+        <span class="text-2xs font-data text-fg-subtle ms-auto" id="combat-alert-stats">0 active · 0 queued</span>
+      </div>
+    </div>
+    <p class="demo-usage">Uses <code>role="alert"</code> with a school-colored start edge and a draining duration line. At most two warnings show at once; a third waits in queue.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-combat-vignette">
+    <h2 class="sd-label">Damage vignette</h2>
+    <div class="grid gap-4">
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="relative h-28 bg-tone-0 overflow-hidden grid place-items-center" id="vig-preview-1">
+          <div class="sd-game-vignette" aria-hidden="true"></div>
+          <span class="relative z-20 text-2xs font-data text-fg sd-game-text-edge">Light · 25%</span>
+        </div>
+        <div class="relative h-28 bg-tone-0 overflow-hidden grid place-items-center" id="vig-preview-2">
+          <div class="sd-game-vignette" aria-hidden="true"></div>
+          <span class="relative z-20 text-2xs font-data text-fg sd-game-text-edge">Medium · 50%</span>
+        </div>
+        <div class="relative h-28 bg-tone-0 overflow-hidden grid place-items-center" id="vig-preview-3">
+          <div class="sd-game-vignette" aria-hidden="true"></div>
+          <span class="relative z-20 text-2xs font-data text-fg sd-game-text-edge">Heavy · 75%</span>
+        </div>
+        <div class="relative h-28 bg-tone-0 overflow-hidden grid place-items-center" id="vig-preview-4">
+          <div class="sd-game-vignette" data-state="critical" aria-hidden="true"></div>
+          <span class="relative z-20 text-2xs font-data text-fg sd-game-text-edge">Critical pulse</span>
+        </div>
+      </div>
+      <div class="relative h-36 bg-tone-0 overflow-hidden grid place-items-center" id="vig-interactive-stage">
+        <div class="sd-game-vignette" id="vig-interactive" aria-hidden="true"></div>
+        <span class="relative z-20 text-base font-medium text-fg sd-game-text-edge" id="vig-readout">Health 72% · Steady</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-vig-light">Light hit</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-vig-heavy">Heavy hit</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-vig-heal">Large heal</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-vig-critical" aria-pressed="false">Critical health</button>
+      </div>
+    </div>
+    <p class="demo-usage">Radial edge gradient only, never a blurred box shadow. Critical health breathes on <code>--sd-game-motion-pulse</code> and settles to a still thin edge under reduced motion.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-combat-pips">
+    <h2 class="sd-label">Combo points</h2>
+    <div class="grid gap-4 max-w-column">
+      <div class="flex flex-wrap items-center gap-6">
+        <div class="sd-game-pips" id="combat-pips-row" role="meter" aria-label="Combo points" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"></div>
+        <span class="text-2xs font-data text-fg-subtle" id="combat-pips-readout">0 / 5</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-pips-build">Build</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-pips-spend">Spend</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-pips-fill">Fill max</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-pips-sync" aria-pressed="true">Live sync</button>
+      </div>
+    </div>
+    <p class="demo-usage">Square pips pop individually as they build, flash <code>sd-glow</code> together at max, and drain in staggered reverse order when spent.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-combat-reticle">
+    <h2 class="sd-label">Reticle and hit marker</h2>
+    <div class="grid gap-4 max-w-column">
+      <div class="relative h-48 bg-tone-0 grid place-items-center overflow-hidden">
+        <div class="sd-game-reticle" id="combat-reticle" role="img" style="--spread: 0.25" aria-label="Aim reticle">
+          <span class="sd-game-reticle-tick" data-dir="n" aria-hidden="true"></span>
+          <span class="sd-game-reticle-tick" data-dir="e" aria-hidden="true"></span>
+          <span class="sd-game-reticle-tick" data-dir="s" aria-hidden="true"></span>
+          <span class="sd-game-reticle-tick" data-dir="w" aria-hidden="true"></span>
+          <span class="sd-game-reticle-dot" aria-hidden="true"></span>
+          <span class="sd-game-reticle-hit" aria-hidden="true">
+            <span class="sd-game-reticle-hit-mark" data-corner="ne"></span>
+            <span class="sd-game-reticle-hit-mark" data-corner="nw"></span>
+            <span class="sd-game-reticle-hit-mark" data-corner="sw"></span>
+            <span class="sd-game-reticle-hit-mark" data-corner="se"></span>
+          </span>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-3 min-w-52 flex-1">
+          <label class="sd-field-label shrink-0" for="reticle-spread">Spread</label>
+          <input type="range" class="sd-slider w-full" id="reticle-spread" min="0" max="1" step="0.05" value="0.25">
+          <span class="text-2xs font-data text-fg-subtle w-10 text-end" id="reticle-spread-val">0.25</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-reticle-hit">Fire hit</button>
+          <button type="button" class="sd-btn sd-btn-sm" id="btn-reticle-crit">Fire crit</button>
+        </div>
+      </div>
+    </div>
+    <p class="demo-usage"><code>--spread</code> separates the four crosshair ticks from 0 to 1. Normal hits flash white ticks; crits flash heavier warning ticks with overshoot.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-combat-direction">
+    <h2 class="sd-label">Damage direction</h2>
+    <div class="grid gap-3 max-w-column">
+      <div class="relative h-64 bg-tone-0 overflow-hidden grid place-items-center" id="combat-dir-stage">
+        <span class="text-2xs font-data text-fg-subtle" aria-hidden="true">Player facing north</span>
+        <div class="sd-game-direction-layer" id="combat-dir-layer" aria-hidden="true"></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" data-dir-angle="0">North</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-dir-angle="90">East</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-dir-angle="180">South</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-dir-angle="270">West</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-dir-sweep">Sweep</button>
+      </div>
+    </div>
+    <p class="demo-usage"><code>spawnDamageDirection(layer, angleDeg, strength)</code> places a sharp edge mark pointing toward the attacker and removes it when the fade ends.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-combat-control">
+    <h2 class="sd-label">Loss of control</h2>
+    <div class="grid gap-3 max-w-column">
+      <div class="min-h-24 bg-tone-0 grid place-items-center p-4">
+        <div class="sd-game-plate sd-game-control" id="combat-control-box" role="status" aria-live="assertive">
+          <span class="sd-game-control-icon" aria-hidden="true"></span>
+          <span class="sd-game-control-name"></span>
+          <span class="sd-game-control-time"></span>
+          <div class="sd-game-bar sd-game-control-bar" data-size="resource" role="meter" aria-label="Control duration" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" style="--value: 1"></div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" data-control="stun">Stunned</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-control="silence">Silenced</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-control="root">Rooted</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-control="freeze">Frozen</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-control-clear">Clear</button>
+      </div>
+    </div>
+    <p class="demo-usage">Displays the effect glyph, name, numeric countdown and draining school bar centred over combat.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-combat-error">
+    <h2 class="sd-label">Error line</h2>
+    <div class="grid gap-3 max-w-column">
+      <div class="min-h-16 bg-tone-0 grid place-items-center px-4 py-3">
+        <p class="sd-game-error m-0" id="combat-error-line" role="status" aria-live="polite"></p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" data-error="resource">Not enough energy</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-error="range">Out of range</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-error="cooldown">On cooldown</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-error="casting">Already casting</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-error="dead">Dead</button>
+      </div>
+    </div>
+    <p class="demo-usage">Matches the simulator's <code>press</code> refusal reasons. New refusals replace the active line in place instead of stacking.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-combat-recap">
+    <h2 class="sd-label">Death recap</h2>
+    <div class="grid gap-3 max-w-column">
+      <div class="sd-game-plate sd-game-recap" id="combat-recap-box">
+        <div class="sd-game-recap-head">
+          <h3 class="sd-game-recap-title">Last 5 hits</h3>
+          <span class="sd-game-recap-meta">0 total</span>
+        </div>
+        <p class="sd-game-recap-empty" hidden>No damage recorded.</p>
+        <ol class="sd-game-recap-list"></ol>
+        <template>
+          <li class="sd-game-recap-row">
+            <span class="sd-game-recap-icon" aria-hidden="true"></span>
+            <div class="sd-game-recap-info">
+              <span class="sd-game-recap-ability"></span>
+              <span class="sd-game-recap-source"></span>
+              <span class="sd-badge" data-tone="danger" hidden>Killing blow</span>
+            </div>
+            <span class="sd-game-recap-time"></span>
+            <div class="sd-game-bar sd-game-recap-bar" data-size="cast" role="meter" aria-label="Hit damage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--value: 0">
+              <span class="sd-game-bar-label"></span>
+              <span class="sd-game-bar-value"></span>
+            </div>
+          </li>
+        </template>
+        <div class="sd-game-recap-foot">
+          <span class="text-2xs text-fg-subtle" id="combat-recap-status">Defeated in The Sunken Bellfoundry</span>
+          <button type="button" class="sd-btn sd-btn-primary sd-btn-sm" data-action="release">Release</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-recap-live">Load simulator hits</button>
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-recap-sample">Load sample kill</button>
+      </div>
+    </div>
+    <p class="demo-usage">Reconciles rows by <code>data-key</code> from a <code>&lt;template&gt;</code>, marks the final hit as the killing blow, and exposes one release action.</p>
+  </div>
+
+  <div class="demo-block sd-game" id="game-combat-levelup">
+    <h2 class="sd-label">Level up</h2>
+    <div class="grid gap-3 max-w-column">
+      <div class="bg-tone-0 grid place-items-center">
+        <div class="sd-game-levelup" id="combat-levelup-box">
+          <div class="sd-game-levelup-crest">
+            <span class="sd-game-levelup-label">Reached</span>
+            <span class="sd-game-levelup-value">Level 42</span>
+            <span class="sd-glow" aria-hidden="true"></span>
+          </div>
+          <div class="sd-game-levelup-xp">
+            <div class="sd-game-levelup-xp-row">
+              <span class="sd-game-levelup-xp-label">Experience</span>
+              <span class="sd-game-levelup-xp-text">0 / 12,000 XP</span>
+            </div>
+            <div class="sd-game-bar" data-resource="mana" data-size="experience" data-segmented role="meter" aria-label="Level up experience" aria-valuemin="0" aria-valuemax="12000" aria-valuenow="0" style="--value: 0; --segments: 10"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="sd-btn sd-btn-sm" id="btn-levelup-trigger">Trigger level up</button>
+      </div>
+    </div>
+    <p class="demo-usage">Fires a particle burst from Signal's particles module, flashes <code>sd-glow</code>, pops the display level and sweeps the segmented experience bar back to empty.</p>
+  </div>
+</body>
+</html>

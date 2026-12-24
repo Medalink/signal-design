@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+  <header class="demo-intro">
+    <p class="sd-lead">Shows how rare an item is before you take it.</p>
+  </header>
+
+  <div class="demo-block sd-game" id="game-crystals-example">
+    <h2 class="sd-label">Example</h2>
+    <div class="living-view" data-theme="ink" id="living-view">
+      <canvas id="living-canvas" role="img" aria-label="Five crystals from a dull triangle to a shining gold star"></canvas>
+      <button type="button" class="living-spot" aria-label="Take the common item"></button>
+      <button type="button" class="living-spot" aria-label="Take the uncommon item"></button>
+      <button type="button" class="living-spot" aria-label="Take the rare item"></button>
+      <button type="button" class="living-spot" aria-label="Take the epic item"></button>
+      <button type="button" class="living-spot" aria-label="Take the legendary item"></button>
+      <p class="living-fallback text-base text-fg" id="living-fallback" hidden>This browser has no WebGL2. See <a class="underline underline-offset-4" href="./lib-game-items.html">Items and inventory</a> for a version without it.</p>
+    </div>
+    <p class="living-caption text-base text-fg">More sides and more light means a rarer item. Press one to take it.</p>
+    <p class="sd-sr-only" id="living-words"></p>
+    <div class="living-actions" role="group" aria-label="Controls">
+      <button type="button" class="sd-btn sd-btn-sm" id="living-play" aria-pressed="true">Auto play</button>
+      <button type="button" class="sd-btn sd-btn-sm" data-living-action="take">Take one</button>
+    </div>
+
+    <script type="text/plain" data-demo-js>import { createItemCrystals } from "signal-design/game";
+
+const crystals = createItemCrystals(document.querySelector("canvas"));
+
+// Call once per frame. Set an entry to null when it is taken.
+function draw(loot, now) {
+  crystals.render({
+    items: loot.map((item) => (item.taken ? null : { rarity: item.rarity })),
+  }, now);
+}</script>
+  </div>
+</body>
+</html>

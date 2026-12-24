@@ -1316,6 +1316,75 @@ whatever size the scene is drawn at, so the host can place its camera there.
 Drawing again on the same root replaces the scene: dispose the old
 `mountStream` and mount the new one.
 
+## Game
+
+Browse the [Game section](https://medalink.github.io/signal-design/lib-game-rules.html)
+for live rules, bars, action slots, frames, auras, combat feedback, maps, logs,
+items, character panels and menus.
+
+Game styles ship with Signal CSS. Import the helpers from `signal-design/game`
+(or `./dist/game.js` without a bundler) and wrap HUD markup in `.sd-game`.
+
+Windows (`.sd-game-window`) stay free and draggable by default, or add
+`data-sd-game-home="<element id>"` and `data-sd-game-lane="start|end"` so a
+window unfolds from its HUD element into a side lane (configured via
+`--sd-game-lane-edge`, `--sd-game-lane-top`, `--sd-game-lane-bottom`,
+`--sd-game-lane-start-w` and `--sd-game-lane-end-w` on `.sd-game`), hides the
+home with `data-sd-game-home-open` while open, closes any other window in the
+same lane, and folds back on close. `--sd-game-motion-travel` (360ms on
+`--sd-ease-move`) drives items and views travelling between two places.
+Tooltips anchored inside a lane window open outside it toward the centre, level
+with their anchor.
+
+- **Gear preview and flight:** `renderEquipPreview`, `showItemLink` and
+  `clearItemLink` draw a curve in `accent` from a bag item to its target slot
+  and light the slot; `flyItem` and `pulseSlot` arc equipped and swapped items
+  across, and changed stats count in `accent` over `--sd-game-motion-travel`.
+  Reduced motion shows the end state directly.
+- **Talents:** `computeSpendPlan` previews a path in `accent`, or `warning`
+  when the player is short, with its cost in ranks. Clicking learns the steps
+  170ms apart, and Reset can interrupt a sequence in progress.
+- **Map continuity:** `minimap.getView()` feeds `worldMap.travelFrom()` over
+  `--sd-game-motion-travel`; selecting a pin marks it in `accent`, draws its
+  route on `--sd-motion-enter` and opens the Track bar below the map. Tracking
+  a pin shows live distance through `renderTracker`. Overlapping map labels thin
+  out by priority (selected pin, tracked pin, player's region, other pins,
+  other regions).
+- **Live settings:** `mountSettings` applies as each control moves
+  (`live: true`), with `data-action="reset-settings"` returning every setting.
+
+```html
+<div class="sd-game">
+  <div class="sd-game-bar" id="hp" data-resource="health" data-size="unit" role="meter"
+    aria-label="Health" aria-valuemin="0" aria-valuemax="12400" aria-valuenow="9300" style="--value: 0.75">
+    <span class="sd-game-bar-label">Health</span>
+    <span class="sd-game-bar-value">9,300</span>
+  </div>
+  <button type="button" class="sd-game-slot" id="slot-1" data-school="fire" data-state="cooling"
+    aria-label="Cinder Lance, key 1" style="--cooldown: 0.4">
+    <kbd class="sd-game-slot-key">1</kbd>
+    <span class="sd-game-slot-time">3</span>
+    <span class="sd-game-slot-count sd-count">2</span>
+  </button>
+</div>
+```
+
+```js
+import { initActionBars, renderBar, renderSlot } from "signal-design/game";
+
+initActionBars();
+renderBar(document.getElementById("hp"), { now: 9300, max: 12400, absorb: 1200, incoming: 800 });
+renderSlot(document.getElementById("slot-1"), {
+  ability: { id: "cinder-lance", name: "Cinder Lance", icon: 1, school: "fire", key: "1", cost: null, castTime: 0, cooldown: 8, charges: 2, gcd: true, range: 30, text: "" },
+  cooldown: { start: 0, end: 8 },
+  gcd: null,
+  charges: 2,
+  usable: "yes",
+  proc: false,
+  active: false,
+}, 4.8);
+```
+
 ## Ornaments
 
 ```html

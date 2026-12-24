@@ -1,0 +1,4 @@
+order: 771.001
+row: Game
+
+`createAbilityDrops(canvas, options)` (drops that burst when you use them and fill again until they are ready; draws the state you pass to `render(state, now)`; returns `null` without WebGL2)

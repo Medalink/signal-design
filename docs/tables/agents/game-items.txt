@@ -1,0 +1,4 @@
+order: 771.09
+row: Game
+
+`sd-game-item` (rarity-edged item slots, inventory bags, equipment panel with cross-window link preview and item flight, compare tooltip, loot and roll windows, vendor, currency and crafting; `renderItem()`, `renderBag()`, `renderEquip()`, `renderEquipPreview()`, `showItemLink()`, `clearItemLink()`, `flyItem()`, `pulseSlot()`, `showItemTooltip()`, `renderLootRoll()`)

@@ -1,0 +1,4 @@
+order: 771.08
+row: Game
+
+`sd-game-chat` + `sd-game-log` + `sd-game-feed` + `sd-game-meter` + `sd-game-threat` + `sd-game-score` (channelled chat with idle fade, capped combat log, stacking loot and kill feeds, damage/healing/threat meters, threat bar and sortable scoreboard)

@@ -1,0 +1,269 @@
+@layer components {
+  .sd-game-boss {
+    --_boss-w: calc(640px * var(--sd-game-scale, 1));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: min(100%, var(--_boss-w));
+  }
+
+  .sd-game-boss-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px 14px;
+    flex-wrap: wrap;
+    padding-inline: 2px;
+  }
+
+  .sd-game-boss-identity {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .sd-game-boss-name {
+    color: var(--sd-fg);
+    font-size: var(--text-md);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.2;
+    text-shadow: var(--sd-game-text-edge);
+  }
+
+  .sd-game-boss-phase {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--sd-fg-muted);
+    font-size: var(--text-2xs);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+    text-shadow: var(--sd-game-text-edge);
+  }
+
+  .sd-game-boss-phase[data-changing="true"] {
+    animation: sd-game-boss-phase-in var(--sd-motion-enter) var(--sd-ease-enter) both;
+  }
+
+  .sd-game-boss-enrage {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-inline-start: auto;
+    padding: 2px 7px;
+    border-radius: 0;
+    background: transparent;
+    color: var(--sd-fg-muted);
+    font-family: var(--sd-font-data);
+    font-size: var(--text-2xs);
+    font-weight: var(--font-weight-medium);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-shadow: var(--sd-game-text-edge);
+  }
+
+  .sd-game-boss-enrage[data-state="idle"] {
+    display: none;
+  }
+
+  .sd-game-boss-enrage[data-state="counting"] {
+    color: var(--sd-fg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sd-warning) 56%, transparent);
+    background: color-mix(in srgb, var(--sd-tone-0) 76%, transparent);
+  }
+
+  .sd-game-boss-enrage[data-state="urgent"] {
+    color: var(--sd-fg);
+    font-weight: var(--font-weight-semibold);
+    background: light-dark(
+      color-mix(in srgb, var(--sd-danger) 24%, var(--sd-tone-2)),
+      color-mix(in srgb, var(--sd-danger) 36%, var(--sd-tone-0))
+    );
+    box-shadow: inset 0 0 0 2px var(--sd-danger);
+    animation: sd-game-pulse var(--sd-game-motion-pulse) var(--sd-ease-move) infinite alternate;
+  }
+
+  .sd-game-boss-enrage-icon {
+    display: none;
+    width: 12px;
+    height: 12px;
+    flex: none;
+  }
+
+  .sd-game-boss-enrage[data-state="urgent"] .sd-game-boss-enrage-icon {
+    display: inline-block;
+    color: var(--sd-danger);
+  }
+
+  .sd-game-boss-bar-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .sd-game-boss-hp {
+    height: calc(32px * var(--sd-game-scale, 1));
+    padding-inline: 12px;
+    overflow: hidden;
+  }
+
+  .sd-game-boss-hp::after {
+    background: linear-gradient(
+      to bottom,
+      var(--sd-fg) 0 2px,
+      transparent 2px calc(100% - 2px),
+      var(--sd-fg) calc(100% - 2px) 100%
+    );
+  }
+
+  .sd-game-boss-hp .sd-game-bar-label {
+    font-family: var(--sd-font-data);
+    font-variant-numeric: tabular-nums;
+    color: var(--sd-fg);
+  }
+
+  .sd-game-boss-pct {
+    position: relative;
+    z-index: 3;
+    margin-inline-start: auto;
+    color: var(--sd-fg);
+    font-family: var(--sd-font-data);
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--tracking-tight);
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow: var(--sd-game-text-edge);
+  }
+
+  .sd-game-boss-marks {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .sd-game-boss-mark {
+    position: absolute;
+    inset-block: 0;
+    width: 2px;
+    margin-inline-start: -1px;
+    background: var(--sd-tone-0);
+  }
+
+  .sd-game-boss-mark::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -2px;
+    width: 6px;
+    height: 3px;
+    background: var(--sd-fg);
+  }
+
+  .sd-game-boss-mark[data-crossed="true"]::before {
+    background: color-mix(in srgb, var(--sd-fg-muted) 56%, transparent);
+  }
+
+  .sd-game-boss-sweep {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--sd-fg) 62%, transparent) 50%,
+      transparent 100%
+    );
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+
+  .sd-game-boss-sweep[data-sweep="true"] {
+    animation: sd-game-boss-sweep 520ms var(--sd-ease-enter) both;
+  }
+
+  .sd-game-boss-foot {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: calc(20px * var(--sd-game-scale, 1));
+  }
+
+  .sd-game-boss-cast {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .sd-game-boss-auras {
+    flex: none;
+    justify-content: flex-end;
+  }
+
+  .sd-game-boss-marks-legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--sd-font-data);
+    font-size: var(--text-3xs);
+    color: var(--sd-fg-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @keyframes sd-game-boss-sweep {
+    0% {
+      opacity: 0.9;
+      transform: translateX(-100%);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes sd-game-boss-phase-in {
+    0% {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sd-game-boss-phase[data-changing="true"],
+    .sd-game-boss-enrage[data-state="urgent"],
+    .sd-game-boss-sweep[data-sweep="true"] {
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sd-game-boss-enrage[data-state="urgent"] {
+      outline: 2px solid Highlight;
+      color: CanvasText;
+      text-shadow: none;
+    }
+    .sd-game-boss-mark {
+      background: Canvas;
+    }
+    .sd-game-boss-mark::before {
+      background: CanvasText;
+    }
+    .sd-game-boss-name,
+    .sd-game-boss-phase,
+    .sd-game-boss-pct {
+      color: CanvasText;
+      text-shadow: none;
+    }
+  }
+}

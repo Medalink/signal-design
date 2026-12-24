@@ -1,0 +1,4 @@
+order: 771.02
+row: Game
+
+`sd-game-actionbar` + `sd-game-slot` (action button groups with procedural `gameIcon()`, keybinds, radial `--cooldown` and `--gcd` wipes, charges, proc glow and tooltips; `renderSlot()`, `initActionBars()`)

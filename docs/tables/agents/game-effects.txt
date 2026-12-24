@@ -1,0 +1,4 @@
+order: 771.006
+row: Game
+
+`createEffectOrbits(canvas, options)` (good effects circle you with a tail that runs out, and bad ones are thorns that shrink; draws the state you pass to `render(state, now)`; returns `null` without WebGL2)
