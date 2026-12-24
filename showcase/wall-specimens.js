@@ -733,7 +733,7 @@ init();</code></pre>
     <div class="sd-game-plate flex-1"><span class="text-2xs">Translucent plate</span></div>
     <button type="button" class="sd-game-slot" data-school="frost" aria-label="Sample slot, key 1">
       ${gameIcon(101, "frost")}
-      <kbd class="sd-game-slot-key">1</kbd>
+      <kbd class="sd-game-slot-key" aria-hidden="true">1</kbd>
     </button>
   </div>
 </div>`,
@@ -806,26 +806,26 @@ init();</code></pre>
     <div class="sd-game-actionbar-group">
       <button type="button" class="sd-game-slot" data-school="fire" data-state="ready" aria-label="Cinder lance, key 1">
         ${gameIcon(11, "fire")}
-        <kbd class="sd-game-slot-key">1</kbd>
+        <kbd class="sd-game-slot-key" aria-hidden="true">1</kbd>
       </button>
-      <button type="button" class="sd-game-slot" data-school="frost" data-state="cooling" style="--cooldown: 0.42" aria-label="Rime spike, key 2">
+      <button type="button" class="sd-game-slot" data-school="frost" data-state="cooling" style="--cooldown: 0.42" aria-label="Rime spike, key 2, 4 seconds left">
         ${gameIcon(22, "frost")}
-        <kbd class="sd-game-slot-key">2</kbd>
-        <span class="sd-game-slot-time">4</span>
+        <kbd class="sd-game-slot-key" aria-hidden="true">2</kbd>
+        <span class="sd-game-slot-time" aria-hidden="true">4</span>
       </button>
       <button type="button" class="sd-game-slot" data-school="holy" data-proc aria-label="Sun ward, key 3">
         ${gameIcon(33, "holy")}
-        <kbd class="sd-game-slot-key">3</kbd>
+        <kbd class="sd-game-slot-key" aria-hidden="true">3</kbd>
         <span class="sd-glow" aria-hidden="true"></span>
       </button>
-      <button type="button" class="sd-game-slot" data-school="nature" data-state="cooling" data-recharging style="--cooldown: 0.65" aria-label="Gale step, key 4">
+      <button type="button" class="sd-game-slot" data-school="nature" data-state="cooling" data-recharging style="--cooldown: 0.65" aria-label="Gale step, key 4, 2 charges, recharging">
         ${gameIcon(44, "nature")}
-        <kbd class="sd-game-slot-key">4</kbd>
-        <span class="sd-game-slot-count">2</span>
+        <kbd class="sd-game-slot-key" aria-hidden="true">4</kbd>
+        <span class="sd-game-slot-count" aria-hidden="true">2</span>
       </button>
       <button type="button" class="sd-game-slot" data-school="blood" data-usable="range" aria-label="Rending arc, key 5">
         ${gameIcon(55, "blood")}
-        <kbd class="sd-game-slot-key">5</kbd>
+        <kbd class="sd-game-slot-key" aria-hidden="true">5</kbd>
       </button>
     </div>
   </div>
@@ -862,23 +862,23 @@ init();</code></pre>
   "game-auras": () => `<div class="sd-game grid gap-3">
   <div class="sd-game-actionbar" role="group" aria-label="Auras preview">
     <div class="sd-game-actionbar-group">
-      <button type="button" class="sd-game-slot" data-school="holy" data-state="cooling" style="--cooldown: 0.35" aria-label="Ward, 14 seconds left">
+      <button type="button" class="sd-game-slot" data-school="holy" data-state="cooling" style="--cooldown: 0.35" aria-label="Ward, 14 2, 14 seconds left, 2 stacks">
         ${gameIcon(61, "holy")}
-        <span class="sd-game-slot-time">14</span>
-        <span class="sd-game-slot-count">2</span>
+        <span class="sd-game-slot-time" aria-hidden="true">14</span>
+        <span class="sd-game-slot-count" aria-hidden="true">2</span>
       </button>
       <button type="button" class="sd-game-slot" data-school="nature" data-state="cooling" style="--cooldown: 0.58" aria-label="Moss veil, 8 seconds left">
         ${gameIcon(62, "nature")}
-        <span class="sd-game-slot-time">8</span>
+        <span class="sd-game-slot-time" aria-hidden="true">8</span>
       </button>
-      <button type="button" class="sd-game-slot" data-school="shadow" data-state="cooling" style="--cooldown: 0.72" aria-label="Ash mark, 3 seconds left">
+      <button type="button" class="sd-game-slot" data-school="shadow" data-state="cooling" style="--cooldown: 0.72" aria-label="Ash mark, 3 4, 3 seconds left, 4 stacks">
         ${gameIcon(63, "shadow")}
-        <span class="sd-game-slot-time">3</span>
-        <span class="sd-game-slot-count">4</span>
+        <span class="sd-game-slot-time" aria-hidden="true">3</span>
+        <span class="sd-game-slot-count" aria-hidden="true">4</span>
       </button>
       <button type="button" class="sd-game-slot" data-school="frost" data-state="cooling" style="--cooldown: 0.22" aria-label="Chill, 19 seconds left">
         ${gameIcon(64, "frost")}
-        <span class="sd-game-slot-time">19</span>
+        <span class="sd-game-slot-time" aria-hidden="true">19</span>
       </button>
     </div>
   </div>
