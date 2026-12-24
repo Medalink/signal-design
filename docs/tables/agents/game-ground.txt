@@ -1,4 +1,4 @@
 order: 771.00
 row: Game
 
-`createLivingGround(canvas, options)` (dependency-free raw WebGL2 top-down floor pool showing health, threats, energy, shield contour and charges as a texture for any 3D floor; returns `null` without WebGL2)
+`createLivingGround(canvas, options)` (dependency-free raw WebGL2 top-down floor pool showing health, threats, energy, shield contour and charges as a texture for any 3D floor; returns `null` without WebGL2 on a graphics card)

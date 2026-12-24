@@ -1,4 +1,4 @@
 order: 771.007
 row: Game
 
-`createLivingMap(canvas, options)` (living contour lines and water with the way to your goal in gold, enemies in red and friends in blue; draws the state you pass to `render(state, now)`; returns `null` without WebGL2)
+`createLivingMap(canvas, options)` (living contour lines and water with the way to your goal in gold, enemies in red and friends in blue; draws the state you pass to `render(state, now)`; returns `null` without WebGL2 on a graphics card)

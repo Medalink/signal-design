@@ -1,4 +1,4 @@
 order: 771.010
 row: Game
 
-`createExperienceRings(canvas, options)` (every level adds a ring, like a tree, and the gold ring is the one you are growing; draws the state you pass to `render(state, now)`; returns `null` without WebGL2)
+`createExperienceRings(canvas, options)` (every level adds a ring, like a tree, and the gold ring is the one you are growing; draws the state you pass to `render(state, now)`; returns `null` without WebGL2 on a graphics card)

@@ -1,4 +1,4 @@
 order: 771.004
 row: Game
 
-`createGroupPools(canvas, options)` (a pool with its own heartbeat for each friend, and a green thread when you heal one; draws the state you pass to `render(state, now)`; returns `null` without WebGL2)
+`createGroupPools(canvas, options)` (a pool with its own heartbeat for each friend, and a green thread when you heal one; draws the state you pass to `render(state, now)`; returns `null` without WebGL2 on a graphics card)

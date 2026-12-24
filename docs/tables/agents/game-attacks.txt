@@ -1,4 +1,4 @@
 order: 771.003
 row: Game
 
-`createAttackShapes(canvas, options)` (a shape that fills with red until the attack lands, with the safe ground left dark; draws the state you pass to `render(state, now)`; returns `null` without WebGL2)
+`createAttackShapes(canvas, options)` (a shape that fills with red until the attack lands, with the safe ground left dark; draws the state you pass to `render(state, now)`; returns `null` without WebGL2 on a graphics card)

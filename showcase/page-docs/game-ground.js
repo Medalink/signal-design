@@ -8,7 +8,7 @@ export default {
     "First-person games, menus, or any view without a floor (see Bars).",
   ],
   api: [
-    { name: "createLivingGround(canvas, options)", type: "function", desc: "Draws the ground from above into <code>canvas</code>. Returns <code>null</code> without WebGL2 or half-float render targets, so the game can use <code>renderBar</code>." },
+    { name: "createLivingGround(canvas, options)", type: "function", desc: "Draws the ground from above into <code>canvas</code>. Returns <code>null</code> without WebGL2 on a graphics card or half-float render targets, so the game can use <code>renderBar</code>." },
     { name: "options.colors", type: "object", desc: "<code>own</code>, <code>threat</code> and <code>charge</code>: CSS colors, or linear RGB from 0 to 1. Defaults: <code>--sd-accent</code>, <code>--sd-danger</code> and <code>--sd-pending</code>." },
     { name: "options.peak", type: "number", def: "1", desc: "Brightest light the canvas can carry, 1 to 16. Above 1 the canvas is stored darker by that factor: decode the color as sRGB, multiply it by <code>ground.peak</code>, and highlights can bloom. Leave it at 1 unless your game renders to a floating-point target." },
     { name: "options.pixelSize", type: "number", def: "1024", desc: "Canvas width and height in pixels. Without it, a size you already set on the canvas is kept." },

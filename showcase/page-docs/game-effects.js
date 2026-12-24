@@ -7,7 +7,7 @@ export default {
     "Light themes. Set <code>data-theme=\"ink\"</code> or <code>graphite</code> around it.",
   ],
   api: [
-    { name: "createEffectOrbits(canvas, options)", type: "function", desc: "Draws the effects around your pool. Returns <code>null</code> without WebGL2, so the game can use <code>renderAuras</code>." },
+    { name: "createEffectOrbits(canvas, options)", type: "function", desc: "Draws the effects around your pool. Returns <code>null</code> without WebGL2 on a graphics card, so the game can use <code>renderAuras</code>." },
     { name: "options.colors", type: "object", desc: "<code>own</code>, <code>danger</code>, <code>gold</code>, <code>good</code> and <code>fire</code>: CSS colors, or linear RGB from 0 to 1. Defaults: <code>--sd-accent</code>, <code>--sd-danger</code>, <code>--sd-pending</code>, <code>--sd-success</code> and <code>--sd-warning</code>." },
     { name: "options.reducedMotion", type: "boolean", desc: "Draws a still picture that changes at once. Follows the system setting when left out." },
     { name: "options.pixelRatio", type: "number", def: "1.5 to 2", desc: "Canvas pixels per CSS pixel. Give the canvas a size in CSS. A canvas that is not on the page keeps its own width and height." },

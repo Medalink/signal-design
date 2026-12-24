@@ -5,7 +5,7 @@ const byId = (id) => document.getElementById(id);
 
 /**
  * Runs one living part on its example page.
- *   create(canvas)  makes the part, or null without WebGL2
+ *   create(canvas)  makes the part, or null without WebGL2 on a graphics card
  *   step(dt, playing)  advances the demo and returns the state to draw
  *   play(part)      does the next thing on its own, returns the seconds to wait
  *   actions         name -> fn(part), one per [data-living-action] button

@@ -1,4 +1,5 @@
 import { linearColorReader } from "./linear-color.js";
+import { openWebGL2 } from "./webgl.js";
 
 const FIELD_SIZE = 13;
 const ENEMY_SLOTS = 6;
@@ -460,19 +461,7 @@ function createTarget(gl, n) {
 export function createLivingGround(canvas, options = {}) {
   if (!canvas || typeof canvas.getContext !== "function") return null;
 
-  let gl = null;
-  try {
-    gl = canvas.getContext("webgl2", {
-      alpha: true,
-      premultipliedAlpha: true,
-      antialias: false,
-      depth: false,
-      stencil: false,
-      powerPreference: "high-performance",
-    });
-  } catch {
-    return null;
-  }
+  const gl = openWebGL2(canvas);
   if (!gl) return null;
 
   const hasFloat = Boolean(gl.getExtension("EXT_color_buffer_float"));

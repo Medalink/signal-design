@@ -1,4 +1,4 @@
 order: 771.008
 row: Game
 
-`createItemCrystals(canvas, options)` (crystals that gain sides and light with rarity and fly to your bag when you take them; draws the state you pass to `render(state, now)`; returns `null` without WebGL2)
+`createItemCrystals(canvas, options)` (crystals that gain sides and light with rarity and fly to your bag when you take them; draws the state you pass to `render(state, now)`; returns `null` without WebGL2 on a graphics card)

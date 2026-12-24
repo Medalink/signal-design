@@ -1,4 +1,5 @@
 import { linearColorReader } from "../linear-color.js";
+import { openWebGL2 } from "../webgl.js";
 import { DESIGN_ASPECT, PALETTE, SLOTS, VERTEX } from "./glsl.js";
 
 const MAX_SIDE = 2048;
@@ -14,14 +15,7 @@ export const finite = (value, fallback = 0) => (Number.isFinite(value) ? value :
 
 function createRenderer() {
   const canvas = document.createElement("canvas");
-  const gl = canvas.getContext("webgl2", {
-    alpha: true,
-    premultipliedAlpha: true,
-    antialias: false,
-    depth: false,
-    stencil: false,
-    powerPreference: "high-performance",
-  });
+  const gl = openWebGL2(canvas);
   if (!gl) return null;
 
   const programs = new Map();

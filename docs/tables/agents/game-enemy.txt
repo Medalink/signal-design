@@ -1,4 +1,4 @@
 order: 771.002
 row: Game
 
-`createEnemyFire(canvas, options)` (a burning rock that loses a piece with every hit and goes out when the enemy dies; draws the state you pass to `render(state, now)`; returns `null` without WebGL2)
+`createEnemyFire(canvas, options)` (a burning rock that loses a piece with every hit and goes out when the enemy dies; draws the state you pass to `render(state, now)`; returns `null` without WebGL2 on a graphics card)

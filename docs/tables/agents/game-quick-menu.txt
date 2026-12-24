@@ -1,4 +1,4 @@
 order: 771.009
 row: Game
 
-`createPoolMenu(canvas, options)` (a round menu where your pool reaches out to the choice you point at; draws the state you pass to `render(state, now)`; returns `null` without WebGL2)
+`createPoolMenu(canvas, options)` (a round menu where your pool reaches out to the choice you point at; draws the state you pass to `render(state, now)`; returns `null` without WebGL2 on a graphics card)
