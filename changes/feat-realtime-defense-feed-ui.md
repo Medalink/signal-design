@@ -1,2 +1,0 @@
-### Fixed
-- Defense feed (`showcase/defense-graph.js`, `showcase/defense-feed.js`): guarded packet travel, packet expiration, and halo decay against zero motion token durations so the 3D scene keeps turning and flashes targets at once; kept packets on the longest contiguous hop chain ending nearest the hub when a middle node is missing; and required an IPv6 address (at least two colons) before stripping a `%` zone suffix so values like `8.8.8.8:53%junk` stay plain host names instead of counting as inbound public addresses.
