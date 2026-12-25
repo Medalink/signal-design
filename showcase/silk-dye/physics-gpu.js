@@ -15,7 +15,7 @@ const S_ENTRY = 0.62;
 const BATCH_OVERHEAD_MS = 1.5;
 const PASSES = ["plan", "flux", "limit", "transport", "scale", "gather", "finish"];
 
-const WGSL = /* wgsl */ `
+const WGSL = `
 struct Params {
   nx: u32, ny: u32, n: u32, buckets: u32,
   pairs: u32, contacts: u32, hang: u32, goal: f32,
@@ -544,7 +544,7 @@ export async function createGpuAccelerator() {
   } catch {
     adapter = null;
   }
-  if (!adapter) return null;
+  if (!adapter || (adapter.info?.isFallbackAdapter ?? adapter.isFallbackAdapter)) return null;
   let device;
   try {
     device = await adapter.requestDevice();

@@ -921,8 +921,11 @@ function tick(now) {
       if (!gpu.busy) {
         const wall = gpuOwed;
         const due = fastForward ? seconds : speed.rate * Math.min(wall, GPU_CATCH_UP_S);
+        const running = sim;
         gpuOwed = 0;
-        gpu.run(sim, due, fastForward ? GPU_DRY_NOW_MS : GPU_FRAME_MS).then((done) => landed(done, wall, fastForward));
+        gpu.run(running, due, fastForward ? GPU_DRY_NOW_MS : GPU_FRAME_MS).then((done) => {
+          if (running === sim) landed(done, wall, fastForward);
+        });
       }
     } else {
       const budget = fastForward ? Math.min(24, Math.max(6, DRY_NOW_FRAME_MS - chromeMs)) : 9;
