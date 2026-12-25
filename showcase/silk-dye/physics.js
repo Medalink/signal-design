@@ -1052,6 +1052,35 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
       peakS = 1;
       peakH = 0.01;
     }
+    sim.version++;
+  }
+
+  function dynamics() {
+    return { peakS, peakH, wetByContact };
+  }
+
+  function adoptDynamics({ seconds, peakS: s, peakH: h }) {
+    peakS = s;
+    peakH = h;
+    let x0 = nx, y0 = ny, x1 = -1, y1 = -1;
+    for (let y = 0; y < ny; y++) {
+      for (let x = 0; x < nx; x++) {
+        const i = y * nx + x;
+        if (sim.fiber[i] + sim.surface[i] <= 0) continue;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        y1 = y;
+      }
+    }
+    box = x1 >= 0 ? { x0, y0, x1, y1 } : null;
+    blockWet.fill(1);
+    sim.elapsed += seconds;
+    if (!box && sim.wetSince != null) {
+      sim.lastDryTime = sim.elapsed - sim.wetSince;
+      sim.wetSince = null;
+    }
+    sim.version++;
   }
 
   function isBlank() {
@@ -1063,7 +1092,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
   rebuildFaces();
   Object.assign(sim, {
     applyDrop, applySegment, applyMist, applySalt, applyResist, applySolvent, pretreat,
-    step, advance, stableDt, renderTexture, renderDryPreview, stats, measureSpot, snapshot, restore, maskChanged, wake, reset, isBlank,
+    step, advance, stableDt, renderTexture, renderDryPreview, stats, measureSpot, snapshot, restore, maskChanged, wake, reset, isBlank, dynamics, adoptDynamics,
     canUndo: () => undo.length > 0,
     cellOf,
   });

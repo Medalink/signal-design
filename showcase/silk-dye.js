@@ -12,6 +12,7 @@ import {
 import { createRenderer } from "./silk-dye/renderer.js";
 import { RING_SHARPNESS, dropOnSwatch, loadProfiles, saveProfile, solveCalibration, spotDiameterMm } from "./silk-dye/calibration.js";
 import { coalesced, createSkyBridge, penFromPointer, penOrbits, penReading } from "./silk-dye/pen.js";
+import { createGpuAccelerator } from "./silk-dye/physics-gpu.js";
 
 mountBar();
 init({ scrollbars: savedScrollbars() });
@@ -884,6 +885,11 @@ function drawPreview(at) {
 const DRY_NOW_FRAME_MS = 27;
 const DRY_NOW_TEXTURE_MS = 120;
 const DRY_NOW_PREVIEW_MS = 250;
+const GPU_FRAME_MS = 8;
+const GPU_DRY_NOW_MS = 20;
+const GPU_CATCH_UP_S = 0.25;
+let gpu = null;
+let gpuOwed = 0;
 let frame = 0;
 let last = 0;
 let statusAt = 0;
@@ -909,13 +915,23 @@ function tick(now) {
   if (physicsRunning() && !anim.active) {
     const speed = SPEEDS.find((s) => s.id === state.speed);
     fastForward = speed.rate === Infinity;
-    const budget = fastForward ? Math.min(24, Math.max(6, DRY_NOW_FRAME_MS - chromeMs)) : 9;
-    const physicsStart = performance.now();
-    const done = sim.advance(fastForward ? 1800 : speed.rate * dt, budget);
-    physicsMs = performance.now() - physicsStart;
-    realRate = realRate * 0.9 + (done / dt) * 0.1;
+    const seconds = fastForward ? 1800 : speed.rate * dt;
+    if (gpu?.ready && !stroke) {
+      gpuOwed += dt;
+      if (!gpu.busy) {
+        const wall = gpuOwed;
+        const due = fastForward ? seconds : speed.rate * Math.min(wall, GPU_CATCH_UP_S);
+        gpuOwed = 0;
+        gpu.run(sim, due, fastForward ? GPU_DRY_NOW_MS : GPU_FRAME_MS).then((done) => landed(done, wall, fastForward));
+      }
+    } else {
+      const budget = fastForward ? Math.min(24, Math.max(6, DRY_NOW_FRAME_MS - chromeMs)) : 9;
+      const physicsStart = performance.now();
+      const done = sim.advance(seconds, budget);
+      physicsMs = performance.now() - physicsStart;
+      landed(done, dt, fastForward);
+    }
     busy = true;
-    if (!sim.wet) finishedDrying(fastForward);
   }
   const holdTexture = fastForward && sim.wet && now - texturedAt < DRY_NOW_TEXTURE_MS;
   if (sim.version !== shownVersion && !holdTexture) {
@@ -946,6 +962,13 @@ function tick(now) {
   if (fastForward) chromeMs += (performance.now() - started - physicsMs - chromeMs) * 0.2;
   if (busy) wake();
   else last = 0;
+}
+
+function landed(done, wallSeconds, dryNow) {
+  if (done == null) return;
+  realRate = realRate * 0.9 + (done / wallSeconds) * 0.1;
+  if (!sim.wet) finishedDrying(dryNow);
+  wake();
 }
 
 function finishedDrying(dryNow) {
@@ -981,7 +1004,7 @@ function renderStatus() {
   write($("st-silk"), `${state.momme} mm ${weave.name} · ${fabric.gsm.toFixed(1)} g/m²`);
   write($("st-size"), `${model.widthCm} × ${model.heightCm} cm · ${folds ? `${plural(folds, "fold")} (${layerCount()} layers)` : "Unfolded"}`);
   write($("st-wet"), `Wet ${s.wetAreaPct.toFixed(0)}% · saturation ${s.saturationPct.toFixed(0)}% · ${MOUNTS.find((m) => m.id === model.mount).name}${model.flipped ? ", back up" : ""}`);
-  write($("st-time"), `${formatTime(s.elapsed)} · ${s.appliedMl.toFixed(2)} mL applied`);
+  write($("st-time"), `${formatTime(s.elapsed)} · ${s.appliedMl.toFixed(2)} mL applied · ${gpu?.ready ? "WebGPU" : "CPU"}`);
   const speed = SPEEDS.find((x) => x.id === state.speed);
   const evap = evaporationRate(sim.conditions) * sim.calibration.evaporationScale * 3600 * 1e4;
   let hint = `Evaporation ${evap.toFixed(0)} mL/m² an hour from each open face.`;
@@ -1473,3 +1496,7 @@ renderRack();
 renderParams();
 buildSilk();
 wake();
+createGpuAccelerator().then((accelerator) => {
+  gpu = accelerator;
+  renderStatus();
+}, () => {});
