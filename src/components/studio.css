@@ -1,0 +1,190 @@
+@layer components {
+  /**
+   * Studio: a full-bleed canvas workbench. A bar with phase tabs and actions,
+   * the stage with an optional preview pane beside it, a dock of controls for
+   * the current phase, and a bottom status bar in cells.
+   *
+   *   <main class="sd-studio">
+   *     <header class="sd-studio-bar"><h1>…</h1><div class="sd-tabs sd-studio-phases" role="tablist">…</div><div class="sd-studio-actions">…</div></header>
+   *     <div class="sd-studio-workspace" data-preview="true">
+   *       <section class="sd-studio-stage" data-pointer="paint"><canvas class="sd-studio-canvas" tabindex="0"></canvas><canvas class="sd-studio-overlay"></canvas>
+   *         <div class="sd-studio-hud">…</div><div class="sd-studio-tools">…</div><p class="sd-studio-notice" hidden></p></section>
+   *       <aside class="sd-studio-preview"><header class="sd-studio-preview-head"><h2>…</h2></header><div class="sd-studio-preview-frame"><canvas></canvas></div></aside>
+   *     </div>
+   *     <section class="sd-studio-dock"><div class="sd-studio-panel" role="tabpanel">…</div></section>
+   *     <footer class="sd-statusbar sd-shell-status" data-cells>…</footer>
+   *   </main>
+   *
+   * --sd-studio-height and --sd-studio-min-height bound a studio that does not fill the window.
+   *
+   * Swatches: <div class="sd-swatch-rack"><button class="sd-swatch" style="--who: …" aria-label="…" aria-pressed="true"></button></div>
+   */
+  .sd-studio {
+    height: var(--sd-studio-height, calc(100dvh - var(--vp-bar-h, 0px)));
+    min-height: var(--sd-studio-min-height, 560px);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    background: var(--sd-tone-0);
+    color: var(--sd-fg);
+  }
+  .sd-studio :is(h1, h2, p, figure) { margin: 0; }
+  .sd-studio-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 24px;
+    padding: 0 16px;
+    background: var(--sd-tone-1);
+    box-shadow: var(--sd-edge-below);
+  }
+  .sd-studio-bar > :is(h1, h2) { font-size: var(--text-lg); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-tight); white-space: nowrap; }
+  .sd-studio-phases { flex: 0 1 auto; min-width: 0; }
+  .sd-studio-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; padding-block: 8px; }
+  .sd-studio-actions .sd-seg { width: auto; }
+  .sd-studio-workspace { position: relative; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .sd-studio-workspace[data-preview="true"] { grid-template-columns: minmax(0, 1fr) minmax(260px, 34%); }
+  .sd-studio-stage { position: relative; min-height: 0; overflow: hidden; background: var(--sd-tone-2); }
+  .sd-studio-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .sd-studio-canvas { touch-action: none; cursor: crosshair; }
+  .sd-studio-stage[data-pointer="orbit"] .sd-studio-canvas { cursor: grab; }
+  .sd-studio-canvas:focus-visible { outline: 2px solid var(--sd-fg); outline-offset: -3px; }
+  .sd-studio-overlay { pointer-events: none; }
+  .sd-studio-tools { position: absolute; top: 12px; inset-inline-end: 12px; display: flex; gap: 4px; }
+  .sd-studio-hud {
+    position: absolute;
+    top: 12px;
+    inset-inline-start: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: max(calc(100% - 300px), 50%);
+    padding: 6px 10px;
+    background: var(--sd-tone-3);
+    box-shadow: var(--sd-shadow-1);
+    font-size: var(--text-sm);
+    color: var(--sd-fg-muted);
+    pointer-events: none;
+  }
+  .sd-studio-hud b { color: var(--sd-fg); font-weight: var(--font-weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sd-studio-preview {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    background: var(--sd-tone-1);
+    box-shadow: var(--sd-edge-left);
+  }
+  .sd-studio-preview[hidden] { display: none; }
+  .sd-studio-preview-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; }
+  .sd-studio-preview-head > :is(h2, h3) { flex: 1 1 auto; font-size: var(--text-md); font-weight: var(--font-weight-semibold); letter-spacing: var(--tracking-tight); }
+  .sd-studio-preview-head .sd-seg { width: auto; }
+  .sd-studio-preview-head .sd-check { min-height: 24px; align-items: center; font-size: var(--text-sm); }
+  .sd-studio-preview-frame { position: relative; min-height: 0; }
+  .sd-studio-preview-frame > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .sd-studio-readout { font-family: var(--sd-font-data); font-variant-numeric: tabular-nums; color: var(--sd-fg-muted); }
+  .sd-studio-panel > .sd-studio-readout { align-self: center; font-size: var(--text-sm); }
+  .sd-studio-notice { position: absolute; inset-block-end: 12px; inset-inline-start: 12px; max-width: 360px; padding: 8px 12px; background: var(--sd-tone-3); box-shadow: var(--sd-shadow-1); font-size: var(--text-sm); }
+  .sd-studio-notice[hidden] { display: none; }
+  .sd-studio-dock {
+    position: relative;
+    z-index: 1;
+    max-height: 40dvh;
+    overflow: auto;
+    padding: 12px 16px 14px;
+    background: var(--sd-tone-1);
+    box-shadow: var(--sd-edge-above);
+  }
+  .sd-studio-panel { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
+  .sd-studio-panel[hidden] { display: none; }
+  .sd-studio-panel > .sd-field { flex: 0 0 13.5rem; }
+  .sd-studio-panel > .sd-studio-wide { flex: 0 1 22rem; }
+  .sd-studio-panel > .sd-studio-auto { flex: 0 0 auto; }
+  .sd-studio-panel > .sd-studio-line { flex: 1 1 100%; }
+  .sd-studio-line > .sd-field-label { justify-content: flex-start; }
+  .sd-studio-panel .sd-field-label output { font-family: var(--sd-font-data); font-variant-numeric: tabular-nums; color: var(--sd-fg-muted); font-weight: var(--font-weight-normal); }
+  .sd-studio-panel :where(select, input:not([type="checkbox"], [type="range"], [type="color"])) { width: 100%; }
+  .sd-studio input[type="range"] { width: 100%; min-height: 24px; }
+  .sd-studio-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sd-studio-select-grow { flex: 1 1 12rem; width: auto; }
+  .sd-studio-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sd-studio-switches { display: grid; gap: 10px; }
+  .sd-studio-switches .sd-check { min-height: 24px; align-items: center; font-size: var(--text-sm); }
+  .sd-studio-params { display: contents; }
+  .sd-studio-hint { font-size: var(--text-sm); color: var(--sd-fg-muted); max-width: 32rem; }
+  .sd-studio-fields { display: grid; gap: 14px; }
+  .sd-studio-fields label { display: grid; gap: 6px; }
+  .sd-studio-fields .sd-field-label { margin: 0; }
+  .sd-studio-fields :is(input, select) { width: 100%; }
+  .sd-studio-result { display: grid; gap: 4px; font-size: var(--text-sm); color: var(--sd-fg-muted); }
+  .sd-studio-result b { color: var(--sd-fg); font-weight: var(--font-weight-medium); font-family: var(--sd-font-data); font-variant-numeric: tabular-nums; }
+  .sd-studio-profiles { display: grid; gap: 4px; }
+  .sd-studio-profiles > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; font-size: var(--text-sm); }
+  .sd-studio-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  .sd-studio-table :is(th, td) { padding: 6px 8px; text-align: start; }
+  .sd-studio-table td.num, .sd-studio-table th.num { text-align: end; font-family: var(--sd-font-data); font-variant-numeric: tabular-nums; }
+  .sd-studio-table th { font-weight: var(--font-weight-medium); color: var(--sd-fg-muted); }
+  .sd-studio-table td:first-child { display: flex; align-items: center; gap: 8px; }
+  .sd-studio .sd-statusbar[data-cells] { font-variant-numeric: tabular-nums; }
+  .sd-studio .sd-statusbar-cell { min-width: 0; white-space: nowrap; }
+
+  .sd-swatch-rack { display: flex; flex-wrap: wrap; gap: 6px; padding-block-end: 4px; }
+  .sd-swatch {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: var(--who);
+    box-shadow: inset 0 0 0 1px var(--sd-line-strong);
+    border-radius: var(--sd-radius-control);
+    cursor: pointer;
+  }
+  .sd-swatch[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -6px;
+    height: 3px;
+    background: var(--sd-fg);
+  }
+  .sd-swatch:focus-visible { outline: 2px solid var(--sd-fg); outline-offset: 2px; }
+  .sd-swatch-chip { display: inline-block; flex: none; width: 14px; height: 14px; background: var(--who); box-shadow: inset 0 0 0 1px var(--sd-line-strong); }
+  .sd-swatch-active { display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: var(--text-sm); color: var(--sd-fg-muted); }
+  .sd-swatch-active b { color: var(--sd-fg); font-weight: var(--font-weight-medium); }
+  .sd-color-input { inline-size: 100%; block-size: 40px; padding: 4px; border: 0; background: var(--sd-field-fill); border-radius: var(--sd-radius-control); cursor: pointer; }
+
+  @media (pointer: coarse) {
+    .sd-swatch { width: 44px; height: 44px; }
+    .sd-studio input[type="range"] { min-height: var(--sd-hit); }
+    :is(.sd-studio-switches, .sd-studio-preview-head) .sd-check { min-height: var(--sd-hit); }
+  }
+  @media (forced-colors: active) {
+    .sd-swatch[aria-pressed="true"]::after { background: Highlight; }
+  }
+  @media (max-width: 63.99rem) {
+    .sd-studio-hud { max-width: calc(100% - 24px); top: 56px; }
+  }
+  @media (max-width: 43rem) {
+    .sd-studio { height: auto; grid-template-rows: auto auto auto auto; }
+    .sd-studio-bar { flex-wrap: wrap; padding: 8px 12px 0; gap: 4px 12px; }
+    .sd-studio-bar > :is(h1, h2) { flex: 1 1 auto; }
+    .sd-studio-phases { order: 3; flex: 1 1 100%; justify-content: space-between; gap: 8px; }
+    .sd-studio-actions { margin-inline-start: 0; padding-block: 0; }
+    .sd-studio-stage { height: 64dvh; min-height: 380px; }
+    .sd-studio-tools { inset-inline-start: 12px; inset-inline-end: auto; top: auto; inset-block-end: 12px; }
+    .sd-studio-hud { top: 12px; }
+    .sd-studio-dock { max-height: none; overflow: visible; padding: 12px; }
+    .sd-studio-panel > :is(.sd-field, .sd-studio-wide, .sd-studio-auto) { flex: 1 1 100%; }
+    .sd-studio-workspace[data-preview="true"] { grid-template-columns: minmax(0, 1fr); }
+    .sd-studio-preview { box-shadow: var(--sd-edge-above); }
+    .sd-studio-preview-frame { height: clamp(180px, 40dvh, 320px); }
+  }
+  @media (max-width: 56rem) {
+    .sd-studio .sd-statusbar[data-cells] { flex-wrap: wrap; height: auto; }
+    .sd-studio .sd-statusbar[data-cells] > .sd-statusbar-cell { flex: 1 1 40%; min-height: 36px; padding-block: 6px; white-space: normal; overflow-wrap: anywhere; }
+  }
+}

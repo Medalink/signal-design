@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head></head>
+<body>
+    <div class="demo-block" id="studio-workspace">
+      <h2 class="sd-label">Studio workspace</h2>
+      <div class="sd-studio" id="demo-studio" style="--sd-studio-height: 34rem; --sd-studio-min-height: 0">
+        <header class="sd-studio-bar">
+          <h2>Print studio</h2>
+          <div class="sd-tabs sd-studio-phases" role="tablist" aria-label="Studio phase">
+            <button type="button" role="tab" id="demo-studio-tab-setup" aria-controls="demo-studio-setup" aria-selected="true">1. Set up</button>
+            <button type="button" role="tab" id="demo-studio-tab-ink" aria-controls="demo-studio-ink" aria-selected="false">2. Ink</button>
+          </div>
+          <div class="sd-studio-actions">
+            <div class="sd-seg sd-seg-inline" role="group" aria-label="Pointer" data-sd-seg>
+              <button type="button" aria-pressed="false">Orbit</button>
+              <button type="button" aria-pressed="true">Paint</button>
+            </div>
+            <button type="button" class="sd-btn" aria-pressed="true">Preview</button>
+          </div>
+        </header>
+        <div class="sd-studio-workspace" data-preview="true">
+          <section class="sd-studio-stage" data-pointer="paint" aria-label="Work table">
+            <canvas class="sd-studio-canvas" tabindex="0" role="img" aria-label="Sheet on the work table"></canvas>
+            <canvas class="sd-studio-overlay" aria-hidden="true"></canvas>
+            <div class="sd-studio-hud"><i class="sd-swatch-chip" style="--who: var(--sd-accent)"></i><b>Brush · Accent</b></div>
+            <div class="sd-studio-tools" role="group" aria-label="Camera">
+              <button type="button" class="sd-btn sd-btn-sm">Top</button>
+              <button type="button" class="sd-btn sd-btn-sm">Side</button>
+            </div>
+            <p class="sd-studio-notice">This browser draws the table flat from above.</p>
+          </section>
+          <aside class="sd-studio-preview" aria-labelledby="demo-studio-preview-title">
+            <header class="sd-studio-preview-head">
+              <h3 id="demo-studio-preview-title">Preview</h3>
+              <span class="sd-badge" data-tone="pending">Projected</span>
+            </header>
+            <div class="sd-studio-preview-frame">
+              <canvas role="img" aria-label="Projected result"></canvas>
+            </div>
+          </aside>
+        </div>
+        <section class="sd-studio-dock" aria-label="Phase controls">
+          <div class="sd-studio-panel" role="tabpanel" id="demo-studio-setup" aria-labelledby="demo-studio-tab-setup">
+            <label class="sd-field"><span class="sd-field-label">Paper</span><select class="sd-select"><option>Cotton rag</option><option>Washi</option></select></label>
+            <label class="sd-field"><span class="sd-field-label">Weight <output>300 g/m²</output></span><input class="sd-slider" type="range" min="80" max="600" step="10" value="300"></label>
+            <div class="sd-field sd-studio-auto">
+              <span class="sd-field-label" id="demo-studio-shape">Shape</span>
+              <div class="sd-studio-row" role="group" aria-labelledby="demo-studio-shape">
+                <button type="button" class="sd-btn sd-btn-sm">Fold</button>
+                <button type="button" class="sd-btn sd-btn-sm">Flip</button>
+              </div>
+            </div>
+            <output class="sd-studio-readout">Flat (1 layer)</output>
+          </div>
+          <div class="sd-studio-panel" role="tabpanel" id="demo-studio-ink" aria-labelledby="demo-studio-tab-ink" hidden>
+            <div class="sd-field sd-studio-wide">
+              <label class="sd-field-label" for="demo-studio-line">Ink line</label>
+              <div class="sd-studio-row">
+                <select class="sd-select sd-studio-select-grow" id="demo-studio-line"><option>Studio inks</option></select>
+                <button type="button" class="sd-btn">Custom ink</button>
+              </div>
+            </div>
+            <p class="sd-studio-hint">Pick a color, then press on the sheet.</p>
+          </div>
+        </section>
+        <footer class="sd-statusbar" data-cells>
+          <span class="sd-statusbar-cell">Cotton rag · 300 g/m²</span>
+          <span class="sd-statusbar-cell" data-grow>Wet 0%</span>
+          <span class="sd-statusbar-cell">0:00:00</span>
+        </footer>
+      </div>
+      <p class="demo-usage"><code>sd-studio</code> holds <code>sd-studio-bar</code> (a title, <code>sd-tabs sd-studio-phases</code> and <code>sd-studio-actions</code>), <code>sd-studio-workspace</code>, <code>sd-studio-dock</code> and a bottom <code>sd-statusbar</code> in cells · <code>data-preview="true"</code> on the workspace opens <code>sd-studio-preview</code> beside <code>sd-studio-stage</code>, below it on phones · the stage holds <code>sd-studio-canvas</code> (<code>data-pointer="orbit"</code> on the stage turns the cursor to a grab hand), <code>sd-studio-overlay</code>, the <code>sd-studio-hud</code> readout, the <code>sd-studio-tools</code> cluster and an <code>sd-studio-notice</code> · each phase is an <code>sd-studio-panel</code> of fields, sized by <code>sd-studio-wide</code>, <code>sd-studio-auto</code> or <code>sd-studio-line</code> · <code>--sd-studio-height</code> and <code>--sd-studio-min-height</code> bound a studio that does not fill the window</p>
+    </div>
+
+    <div class="demo-block" id="studio-swatches">
+      <h2 class="sd-label">Swatches and color input</h2>
+      <div class="grid gap-4" style="max-width: 22rem">
+        <div class="sd-field">
+          <span class="sd-field-label" id="demo-swatch-label">Color <span class="sd-swatch-active"><i class="sd-swatch-chip" style="--who: var(--sd-success)"></i><b>Success</b>Fiber reactive</span></span>
+          <div class="sd-swatch-rack" role="group" aria-labelledby="demo-swatch-label" data-sd-seg>
+            <button type="button" class="sd-swatch" style="--who: var(--sd-accent)" aria-label="Accent" aria-pressed="false"></button>
+            <button type="button" class="sd-swatch" style="--who: var(--sd-success)" aria-label="Success" aria-pressed="true"></button>
+            <button type="button" class="sd-swatch" style="--who: var(--sd-warning)" aria-label="Warning" aria-pressed="false"></button>
+            <button type="button" class="sd-swatch" style="--who: var(--sd-danger)" aria-label="Danger" aria-pressed="false"></button>
+            <button type="button" class="sd-swatch" style="--who: var(--sd-pending)" aria-label="Pending" aria-pressed="false"></button>
+            <button type="button" class="sd-swatch" style="--who: var(--sd-extra)" aria-label="Extra" aria-pressed="false"></button>
+          </div>
+        </div>
+        <label class="sd-field"><span class="sd-field-label">Your own color</span><input class="sd-color-input" type="color" value="#3a6ea5"></label>
+      </div>
+      <p class="demo-usage"><code>sd-swatch-rack</code> of <code>sd-swatch</code> buttons, each colored by <code>--who</code> and named by <code>aria-label</code> · <code>aria-pressed="true"</code> marks the chosen one with a bar beneath · <code>sd-swatch-active</code> names the choice beside an <code>sd-swatch-chip</code> · <code>sd-color-input</code> on a native <code>input type="color"</code></p>
+    </div>
+</body>
+</html>

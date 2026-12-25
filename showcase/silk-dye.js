@@ -816,7 +816,7 @@ function previewTurned(width) {
   const key = `${w}x${h}:${width}:${innerWidth}x${innerHeight}`;
   if (previewTurn.key !== key) {
     const besideStage = $("dry-preview").offsetTop === $("stage-wrap").offsetTop;
-    const height = $("dry-preview-frame").clientHeight + (besideStage ? document.querySelector(".dye-dock").offsetHeight : 0);
+    const height = $("dry-preview-frame").clientHeight + (besideStage ? document.querySelector(".sd-studio-dock").offsetHeight : 0);
     previewTurn = { key, turned: w !== h && (h > w) !== (height > width) };
   }
   return previewTurn.turned;
@@ -1050,14 +1050,14 @@ function renderRack() {
   const brand = activeBrand();
   const rack = $("rack");
   rack.replaceChildren(...brand.colors.map((color, k) => element("button", {
-    type: "button", className: "dye-swatch", style: `--who: ${color.hex}`, "aria-label": dyeLabel(color), "aria-pressed": String(k === state.color), "data-color": k,
+    type: "button", className: "sd-swatch", style: `--who: ${color.hex}`, "aria-label": dyeLabel(color), "aria-pressed": String(k === state.color), "data-color": k,
   })));
   renderActiveDye();
 }
 
 function renderActiveDye() {
   const color = activeColor();
-  const chip = element("i", { className: "dye-chip", style: `--who: ${color.hex}` });
+  const chip = element("i", { className: "sd-swatch-chip", style: `--who: ${color.hex}` });
   const label = element("b", {}, dyeLabel(color));
   $("active-dye").replaceChildren(chip, label, document.createTextNode(CHEMISTRY[color.chemistry]?.label ?? ""));
   for (const button of $("rack").children) button.setAttribute("aria-pressed", String(Number(button.dataset.color) === state.color));
@@ -1239,7 +1239,7 @@ $("brand").addEventListener("change", (event) => {
   renderTool();
 });
 $("rack").addEventListener("click", (event) => {
-  const button = event.target.closest(".dye-swatch");
+  const button = event.target.closest(".sd-swatch");
   if (!button) return;
   state.color = Number(button.dataset.color);
   renderActiveDye();
@@ -1442,7 +1442,7 @@ function fillRecipe() {
     $("recipe-rows").replaceChildren(...rows.map((row) => {
       const tr = element("tr");
       const name = element("td");
-      name.append(element("i", { className: "dye-chip", style: `--who: ${row.hex}` }), document.createTextNode(`${row.brand} ${row.code ? row.code + " " : ""}${row.name}`));
+      name.append(element("i", { className: "sd-swatch-chip", style: `--who: ${row.hex}` }), document.createTextNode(`${row.brand} ${row.code ? row.code + " " : ""}${row.name}`));
       tr.append(name, element("td", { className: "num" }, row.ml.toFixed(2)), element("td", { className: "num" }, row.grams.toFixed(3)), element("td", { className: "num" }, s.silkGrams ? ((100 * row.grams) / s.silkGrams).toFixed(2) : "0"));
       return tr;
     }));

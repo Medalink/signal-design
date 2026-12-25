@@ -126,6 +126,7 @@ const library = [
         { id: "rail", title: "Rail", summary: "A compact rail of places with tiles, unread marks, and counts." },
         { id: "welcome", title: "Group welcome", summary: "The first screen of a group: its name, member count and what to do next.", find: "onboarding invite group" },
         { id: "sidebar", title: "Sidebar", summary: "Section heads and a panel beside the content that you can resize." },
+        { id: "studio", title: "Studio workspace", summary: "A full-bleed canvas studio with phase tabs, a side preview pane, a contextual control dock, and color swatches.", find: "canvas workbench dock swatch color picker preview stage" },
       ]),
       group("Editor", [
         { id: "toolbar", title: "Toolbar", summary: "A row of toggle and action buttons for a document surface, with one tab stop.", find: "formatting bold italic ribbon" },

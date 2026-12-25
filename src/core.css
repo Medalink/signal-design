@@ -52,6 +52,7 @@
 @import "./components/changes.css";
 @import "./components/matrix.css";
 @import "./components/statusbar-cells.css";
+@import "./components/studio.css";
 @import "./components/preview.css";
 @import "./components/table-stack.css";
 @import "./components/live.css";

@@ -455,6 +455,11 @@ const SPECIMENS = {
   rail: () => `<div class="wall-rail">${element(block("effects-compact-rail-of-places"), /<nav class="sd-rail"/)}</div>`,
 
   sidebar: () => `<div class="wall-sidebar">${element(block("effects-resizable-sidebar"), /<div class="sd-sidebar"/)}<p class="wall-sidebar-main sd-subtle">Drag the edge to resize.</p></div>`,
+  studio: () => `<div class="grid gap-3">
+  <span class="sd-swatch-active"><i class="sd-swatch-chip" style="--who: var(--sd-accent)"></i><b>Accent</b>Brush</span>
+  <div class="sd-swatch-rack" role="group" aria-label="Color" data-sd-seg>${["accent", "success", "warning", "danger", "pending", "extra"].map((tone, k) =>
+    `<button type="button" class="sd-swatch" style="--who: var(--sd-${tone})" aria-label="${tone[0].toUpperCase() + tone.slice(1)}" aria-pressed="${k === 0}"></button>`).join("")}</div>
+</div>`,
 
   toolbar: () => `<div class="sd-toolbar" role="toolbar" aria-label="Formatting" aria-orientation="horizontal">
   <div class="sd-toolbar-group" role="group" aria-label="Text">
