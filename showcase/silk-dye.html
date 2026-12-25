@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en" data-theme="ink" data-page="silk-dye">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Silk dye studio</title>
+  <script>
+    if (window === window.top) document.documentElement.classList.add("has-vp-bar");
+    try { const t = localStorage.getItem("sd-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <link rel="stylesheet" href="./app.css">
+  <style>
+    .has-vp-bar body:not(:has(.vp-bar)) { padding-top: var(--vp-bar-h); }
+    .dye-app {
+      height: calc(100dvh - var(--vp-bar-h, 0px));
+      min-height: 560px;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto auto;
+      background: var(--sd-tone-0);
+      color: var(--sd-fg);
+    }
+    .dye-app :is(h1, h2, p, figure) { margin: 0; }
+    .dye-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 24px;
+      padding: 0 16px;
+      background: var(--sd-tone-1);
+      box-shadow: var(--sd-edge-below);
+    }
+    .dye-bar h1 { font-size: var(--text-lg); font-weight: 600; letter-spacing: var(--tracking-tight); white-space: nowrap; }
+    .dye-phases { flex: 0 1 auto; min-width: 0; }
+    .dye-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; padding-block: 8px; }
+    .dye-actions .sd-seg { width: auto; }
+    .dye-stage { position: relative; min-height: 0; overflow: hidden; background: var(--sd-tone-2); }
+    .dye-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .dye-stage #stage { touch-action: none; cursor: crosshair; }
+    .dye-stage[data-pointer="orbit"] #stage { cursor: grab; }
+    .dye-stage #stage:focus-visible { outline: 2px solid var(--sd-fg); outline-offset: -3px; }
+    .dye-stage #overlay { pointer-events: none; }
+    .dye-cams { position: absolute; top: 12px; inset-inline-end: 12px; display: flex; gap: 4px; }
+    .dye-tool {
+      position: absolute;
+      top: 12px;
+      inset-inline-start: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100% - 300px);
+      padding: 6px 10px;
+      background: var(--sd-tone-3);
+      box-shadow: var(--sd-shadow-1);
+      font-size: var(--text-sm);
+      color: var(--sd-fg-muted);
+      pointer-events: none;
+    }
+    .dye-tool b { color: var(--sd-fg); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dye-blueprint {
+      position: absolute;
+      inset-block-end: 12px;
+      inset-inline-end: 12px;
+      display: grid;
+      gap: 6px;
+      padding: 10px;
+      background: var(--sd-tone-3);
+      box-shadow: var(--sd-shadow-3);
+    }
+    .dye-blueprint[hidden] { display: none; }
+    .dye-blueprint canvas { position: static; width: auto; height: auto; max-width: 220px; max-height: 260px; }
+    .dye-blueprint figcaption { font-size: var(--text-sm); color: var(--sd-fg-muted); }
+    .dye-notice { position: absolute; inset-block-end: 12px; inset-inline-start: 12px; max-width: 360px; padding: 8px 12px; background: var(--sd-tone-3); box-shadow: var(--sd-shadow-1); font-size: var(--text-sm); }
+    .dye-notice[hidden] { display: none; }
+    .dye-dock {
+      position: relative;
+      z-index: 1;
+      max-height: 40dvh;
+      overflow: auto;
+      padding: 12px 16px 14px;
+      background: var(--sd-tone-1);
+      box-shadow: var(--sd-edge-above);
+    }
+    .dye-panel { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
+    .dye-panel[hidden] { display: none; }
+    .dye-panel > .sd-field { flex: 0 0 13.5rem; }
+    .dye-panel > .dye-wide { flex: 0 1 22rem; }
+    .dye-panel > .dye-auto { flex: 0 0 auto; }
+    .dye-panel .sd-field-label output { font-family: var(--sd-font-data); font-variant-numeric: tabular-nums; color: var(--sd-fg-muted); font-weight: 400; }
+    .dye-panel :is(select, input:not([type="checkbox"], [type="range"], [type="color"])) { width: 100%; }
+    .dye-app input[type="range"] { width: 100%; min-height: 24px; }
+    .dye-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dye-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dye-switches { display: grid; gap: 10px; }
+    .dye-switches .sd-check { min-height: 24px; align-items: center; font-size: var(--text-sm); }
+    .dye-rack { display: flex; flex-wrap: wrap; gap: 6px; padding-block-end: 4px; }
+    .dye-swatch {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      background: var(--who);
+      box-shadow: inset 0 0 0 1px var(--sd-line-strong);
+      border-radius: var(--sd-radius-control);
+      cursor: pointer;
+    }
+    .dye-swatch[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: -6px;
+      height: 3px;
+      background: var(--sd-fg);
+    }
+    .dye-swatch:focus-visible { outline: 2px solid var(--sd-fg); outline-offset: 2px; }
+    .dye-chip { display: inline-block; flex: none; width: 14px; height: 14px; background: var(--who); box-shadow: inset 0 0 0 1px var(--sd-line-strong); }
+    .dye-active { display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: var(--text-sm); color: var(--sd-fg-muted); }
+    .dye-active b { color: var(--sd-fg); font-weight: 500; }
+    .dye-params { display: contents; }
+    .dye-hint { font-size: var(--text-sm); color: var(--sd-fg-muted); max-width: 32rem; }
+    .dye-fields { display: grid; gap: 14px; }
+    .dye-fields label { display: grid; gap: 6px; }
+    .dye-fields .sd-field-label { margin: 0; }
+    .dye-fields :is(input, select) { width: 100%; }
+    .dye-color { inline-size: 100%; block-size: 40px; padding: 4px; border: 0; background: var(--sd-field-fill); border-radius: var(--sd-radius-control); cursor: pointer; }
+    .dye-result { display: grid; gap: 4px; font-size: var(--text-sm); color: var(--sd-fg-muted); }
+    .dye-result b { color: var(--sd-fg); font-weight: 500; font-family: var(--sd-font-data); font-variant-numeric: tabular-nums; }
+    .dye-profiles { display: grid; gap: 4px; }
+    .dye-profiles > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; font-size: var(--text-sm); }
+    .dye-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+    .dye-table :is(th, td) { padding: 6px 8px; text-align: start; }
+    .dye-table td.num, .dye-table th.num { text-align: end; font-family: var(--sd-font-data); font-variant-numeric: tabular-nums; }
+    .dye-table th { font-weight: 500; color: var(--sd-fg-muted); }
+    .dye-table td:first-child { display: flex; align-items: center; gap: 8px; }
+    .dye-app .sd-statusbar[data-cells] { font-variant-numeric: tabular-nums; }
+    .dye-app .sd-statusbar-cell { min-width: 0; white-space: nowrap; }
+    @media (pointer: coarse) {
+      .dye-swatch { width: 44px; height: 44px; }
+      .dye-app input[type="range"] { min-height: var(--sd-hit); }
+    }
+    @media (forced-colors: active) {
+      .dye-swatch[aria-pressed="true"]::after { background: Highlight; }
+    }
+    @media (max-width: 63.99rem) {
+      .dye-tool { max-width: calc(100% - 24px); top: 56px; }
+    }
+    @media (max-width: 43rem) {
+      .dye-app { height: auto; grid-template-rows: auto auto auto auto; }
+      .dye-bar { flex-wrap: wrap; padding: 8px 12px 0; gap: 4px 12px; }
+      .dye-bar h1 { flex: 1 1 auto; }
+      .dye-phases { order: 3; flex: 1 1 100%; justify-content: space-between; gap: 8px; }
+      .dye-actions { margin-inline-start: 0; padding-block: 0; flex-wrap: wrap; }
+      .dye-stage { height: 64dvh; min-height: 380px; }
+      .dye-cams { inset-inline-start: 12px; inset-inline-end: auto; top: auto; inset-block-end: 12px; }
+      .dye-tool { top: 12px; }
+      .dye-dock { max-height: none; overflow: visible; padding: 12px; }
+      .dye-panel > :is(.sd-field, .dye-wide, .dye-auto) { flex: 1 1 100%; }
+      .dye-blueprint { inset-block-end: auto; top: 56px; }
+      .dye-blueprint canvas { max-width: 140px; max-height: 160px; }
+      .dye-app .sd-statusbar[data-cells] { flex-wrap: wrap; height: auto; }
+      .dye-app .sd-statusbar[data-cells] > .sd-statusbar-cell { flex: 1 1 40%; min-height: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="sd-skip" href="#main">Skip to content</a>
+  <main class="dye-app" id="main" tabindex="-1">
+    <header class="dye-bar">
+      <h1>Silk dye studio</h1>
+      <div class="sd-tabs dye-phases" role="tablist" aria-label="Studio phase">
+        <button type="button" role="tab" id="tab-prep" aria-controls="dock-prep" aria-selected="true">1. Prep</button>
+        <button type="button" role="tab" id="tab-apply" aria-controls="dock-apply" aria-selected="false">2. Apply</button>
+        <button type="button" role="tab" id="tab-dry" aria-controls="dock-dry" aria-selected="false">3. Dry</button>
+        <button type="button" role="tab" id="tab-unfold" aria-controls="dock-unfold" aria-selected="false">4. Unfold</button>
+      </div>
+      <div class="dye-actions">
+        <div class="sd-seg sd-seg-inline" role="group" aria-label="Pointer" id="pointer">
+          <button type="button" value="orbit" aria-pressed="false">Orbit</button>
+          <button type="button" value="paint" aria-pressed="true">Paint</button>
+        </div>
+        <button type="button" class="sd-btn sd-btn-icon" id="undo" aria-label="Undo" disabled>
+          <svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5.5L7.42 9.08Q6.5 10 7.42 10.92L11 14.5M6.5 10L16.2 10Q17.5 10 17.5 11.3L17.5 17.2Q17.5 18.5 16.2 18.5L11 18.5" vector-effect="non-scaling-stroke"/></svg>
+        </button>
+        <button type="button" class="sd-btn" id="run" aria-pressed="true">
+          <svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
+          Run physics
+        </button>
+        <button type="button" class="sd-btn" data-sd-open="calibrate">Calibrate</button>
+      </div>
+    </header>
+
+    <section class="dye-stage" id="stage-wrap" data-pointer="paint" aria-label="Studio table">
+      <canvas id="stage" tabindex="0" role="img" aria-label="Silk on the studio table" aria-describedby="stage-keys"></canvas>
+      <canvas id="overlay" aria-hidden="true"></canvas>
+      <p class="sd-sr-only" id="stage-keys">Arrow keys move the applicator over the silk, Enter or Space applies it, Shift with the arrow keys turns the camera, and plus or minus zooms.</p>
+      <p class="sd-sr-only" aria-live="polite" id="stage-live"></p>
+      <div class="dye-tool" id="tool"><i class="dye-chip" id="tool-chip"></i><b id="tool-text"></b></div>
+      <div class="dye-cams" role="group" aria-label="Camera">
+        <button type="button" class="sd-btn sd-btn-sm" data-cam="top">Top</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-cam="angle">Angle</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-cam="side">Side</button>
+        <button type="button" class="sd-btn sd-btn-sm" data-cam="reset">Reset</button>
+      </div>
+      <figure class="dye-blueprint" id="blueprint" hidden>
+        <canvas id="blueprint-canvas" role="img" aria-label="Unfolded map of the silk front"></canvas>
+        <figcaption id="blueprint-caption">Unfolded map, front</figcaption>
+      </figure>
+      <p class="dye-notice" id="notice" hidden></p>
+    </section>
+
+    <section class="dye-dock" aria-label="Phase controls">
+      <div class="dye-panel" role="tabpanel" id="dock-prep" aria-labelledby="tab-prep">
+        <label class="sd-field"><span class="sd-field-label">Weave</span><select class="sd-select" id="weave"></select></label>
+        <label class="sd-field"><span class="sd-field-label">Momme <output id="momme-out" for="momme"></output></span><input class="sd-slider" type="range" id="momme" min="1" max="10" step="1" value="6"></label>
+        <div class="sd-field dye-auto"><span class="sd-field-label">Weight and thickness</span><span class="dye-active" id="fabric-out"></span></div>
+        <label class="sd-field"><span class="sd-field-label">Size</span><select class="sd-select" id="size"></select></label>
+        <div class="sd-field">
+          <span class="sd-field-label">Width and height, cm</span>
+          <div class="dye-pair">
+            <input class="sd-input" type="number" id="width" min="15" max="250" step="1" aria-label="Width in cm">
+            <input class="sd-input" type="number" id="height" min="15" max="250" step="1" aria-label="Height in cm">
+          </div>
+        </div>
+        <label class="sd-field"><span class="sd-field-label">Pre-treatment</span><select class="sd-select" id="pretreat"></select></label>
+        <label class="sd-field" id="damp-field" hidden><span class="sd-field-label">Dampness <output id="damp-out" for="damp"></output></span><input class="sd-slider" type="range" id="damp" min="10" max="90" step="5" value="40"></label>
+        <div class="sd-field dye-auto">
+          <span class="sd-field-label" id="mount-label">Mount</span>
+          <div class="sd-seg sd-seg-inline" role="group" aria-labelledby="mount-label" id="mount"></div>
+        </div>
+        <label class="sd-field"><span class="sd-field-label">Fold</span><select class="sd-select" id="fold"></select></label>
+        <div class="sd-field dye-auto">
+          <span class="sd-field-label" id="shape-label">Shape the silk</span>
+          <div class="dye-row" role="group" aria-labelledby="shape-label">
+            <button type="button" class="sd-btn sd-btn-sm" id="crease" aria-pressed="false">Draw crease</button>
+            <button type="button" class="sd-btn sd-btn-sm" id="flip">Flip</button>
+            <button type="button" class="sd-btn sd-btn-sm" id="scissors" aria-pressed="false">Scissors</button>
+            <button type="button" class="sd-btn sd-btn-sm" data-cut="corners">Trim corners</button>
+            <button type="button" class="sd-btn sd-btn-sm" data-cut="bias">Bias trim</button>
+            <button type="button" class="sd-btn sd-btn-sm" data-cut="restore">Restore</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dye-panel" role="tabpanel" id="dock-apply" aria-labelledby="tab-apply" hidden>
+        <div class="sd-field dye-wide">
+          <label class="sd-field-label" for="brand">Dye line</label>
+          <div class="dye-row">
+            <select class="sd-select" id="brand" style="flex: 1 1 12rem; width: auto;"></select>
+            <button type="button" class="sd-btn" data-sd-open="custom-dye">Custom dye</button>
+          </div>
+        </div>
+        <div class="sd-field dye-wide">
+          <span class="sd-field-label" id="rack-label">Color <span id="active-dye" class="dye-active"></span></span>
+          <div class="dye-rack" role="group" aria-labelledby="rack-label" id="rack"></div>
+        </div>
+        <div class="sd-field dye-wide">
+          <span class="sd-field-label" id="applicator-label">Applicator</span>
+          <div class="sd-seg sd-seg-wrap" role="group" aria-labelledby="applicator-label" id="applicator"></div>
+        </div>
+        <div class="dye-params" id="params"></div>
+      </div>
+
+      <div class="dye-panel" role="tabpanel" id="dock-dry" aria-labelledby="tab-dry" hidden>
+        <div class="sd-field dye-auto">
+          <span class="sd-field-label" id="speed-label">Time</span>
+          <div class="sd-seg sd-seg-inline" role="group" aria-labelledby="speed-label" id="speed"></div>
+        </div>
+        <label class="sd-field"><span class="sd-field-label">Room temperature <output id="temp-out" for="temp"></output></span><input class="sd-slider" type="range" id="temp" min="10" max="40" step="1" value="22"></label>
+        <label class="sd-field"><span class="sd-field-label">Humidity <output id="rh-out" for="rh"></output></span><input class="sd-slider" type="range" id="rh" min="10" max="95" step="1" value="50"></label>
+        <div class="sd-field dye-auto">
+          <span class="sd-field-label" id="air-label">Airflow</span>
+          <div class="sd-seg sd-seg-inline" role="group" aria-labelledby="air-label" id="air"></div>
+        </div>
+        <div class="sd-field dye-auto dye-switches">
+          <label class="sd-check"><input type="checkbox" role="switch" id="hang"> Hang to dry, with gravity</label>
+          <label class="sd-check"><input type="checkbox" role="switch" id="heat"> Moisture heatmap</label>
+        </div>
+        <p class="dye-hint" id="dry-hint"></p>
+      </div>
+
+      <div class="dye-panel" role="tabpanel" id="dock-unfold" aria-labelledby="tab-unfold" hidden>
+        <button type="button" class="sd-btn sd-btn-primary" id="unfold">Unfold all</button>
+        <button type="button" class="sd-btn" id="flip-side">Flip front and back</button>
+        <button type="button" class="sd-btn" id="blueprint-toggle" aria-pressed="false">2D blueprint</button>
+        <button type="button" class="sd-btn" data-sd-open="calibrate">Calibrate swatch</button>
+        <button type="button" class="sd-btn" data-sd-open="recipe" id="recipe-open">Recipe and export</button>
+        <button type="button" class="sd-btn" id="reset">Reset silk</button>
+        <p class="dye-hint" id="unfold-hint"></p>
+      </div>
+    </section>
+
+    <footer class="sd-statusbar sd-shell-status" data-cells>
+      <span class="sd-statusbar-cell" id="st-silk"></span>
+      <span class="sd-statusbar-cell" id="st-size"></span>
+      <span class="sd-statusbar-cell" data-grow id="st-wet"></span>
+      <span class="sd-statusbar-cell" id="st-time"></span>
+    </footer>
+  </main>
+
+  <dialog class="sd-dialog sd-dialog-sm" id="custom-dye" aria-labelledby="custom-dye-title">
+    <header class="sd-dialog-head"><span id="custom-dye-title">Custom dye</span></header>
+    <form id="custom-form">
+      <div class="sd-dialog-body dye-fields">
+        <label><span class="sd-field-label">Dye line</span><select class="sd-select" name="brand" id="custom-brand"></select></label>
+        <label id="custom-line-field" hidden><span class="sd-field-label">New line name</span><input class="sd-input" name="line" maxlength="60"></label>
+        <label><span class="sd-field-label">Color name</span><input class="sd-input" name="name" required maxlength="40"></label>
+        <label><span class="sd-field-label">Code, optional</span><input class="sd-input" name="code" maxlength="12"></label>
+        <label><span class="sd-field-label">Color on silk</span><input class="dye-color" type="color" name="hex" value="#3a6ea5"></label>
+        <label><span class="sd-field-label">Chemistry</span><select class="sd-select" name="chemistry" id="custom-chemistry"></select></label>
+      </div>
+      <footer class="sd-dialog-foot">
+        <button class="sd-btn" type="button" data-sd-close>Cancel</button>
+        <button class="sd-btn sd-btn-primary">Add dye</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="sd-dialog" id="calibrate" aria-labelledby="calibrate-title">
+    <header class="sd-dialog-head"><span id="calibrate-title">Calibrate to your studio</span></header>
+    <form id="calibrate-form">
+      <div class="sd-dialog-body dye-fields">
+        <p class="dye-hint">Drop 1 mL of dye on a dry swatch of the same silk, let it dry flat, then measure it.</p>
+        <label><span class="sd-field-label">Profile name</span><input class="sd-input" name="profile" maxlength="40" value="My studio"></label>
+        <div class="dye-pair">
+          <label><span class="sd-field-label">Dried spot, mm</span><input class="sd-input" type="number" name="diameter" min="10" max="400" step="1" value="120" required></label>
+          <label><span class="sd-field-label">Dry time, minutes</span><input class="sd-input" type="number" name="minutes" min="1" max="600" step="1" value="25" required></label>
+        </div>
+        <div class="dye-pair">
+          <label><span class="sd-field-label">Room temperature, °C</span><input class="sd-input" type="number" name="temp" min="5" max="45" step="1" value="22"></label>
+          <label><span class="sd-field-label">Humidity, % RH</span><input class="sd-input" type="number" name="rh" min="5" max="98" step="1" value="50"></label>
+        </div>
+        <div class="sd-field">
+          <span class="sd-field-label" id="ring-label">Ring at the edge</span>
+          <div class="sd-seg" role="group" aria-labelledby="ring-label" id="ring"></div>
+        </div>
+        <div class="dye-result" id="calibrate-result" aria-live="polite"></div>
+        <div class="dye-profiles" id="profiles"></div>
+      </div>
+      <footer class="sd-dialog-foot">
+        <button class="sd-btn" type="button" data-sd-close>Close</button>
+        <button class="sd-btn" type="button" id="virtual-drop">Virtual 1 mL drop</button>
+        <button class="sd-btn" type="button" id="save-profile">Save profile</button>
+        <button class="sd-btn sd-btn-primary" id="apply-calibration">Apply</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="sd-dialog" id="recipe" aria-labelledby="recipe-title">
+    <header class="sd-dialog-head"><span id="recipe-title">Recipe</span></header>
+    <div class="sd-dialog-body dye-fields">
+      <p class="dye-hint" id="recipe-silk"></p>
+      <table class="dye-table">
+        <thead><tr><th scope="col">Dye</th><th scope="col" class="num">mL</th><th scope="col" class="num">Grams</th><th scope="col" class="num">% OWG</th></tr></thead>
+        <tbody id="recipe-rows"></tbody>
+      </table>
+      <p class="dye-hint" id="recipe-fix"></p>
+    </div>
+    <footer class="sd-dialog-foot">
+      <button class="sd-btn" type="button" data-sd-close>Close</button>
+      <button class="sd-btn sd-btn-primary" type="button" id="download">Download PNG</button>
+    </footer>
+  </dialog>
+  <script type="module" src="./silk-dye.js"></script>
+</body>
+</html>

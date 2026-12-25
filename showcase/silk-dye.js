@@ -1,0 +1,1082 @@
+import { mountBar, savedScrollbars } from "./viewport.js";
+import { init, toast } from "../src/js/index.js";
+import {
+  AIRFLOW, APPLICATORS, CHEMISTRY, DEPTH, DYE_BRANDS, FABRICS, FOLD_PRESETS, MOUNTS, PRETREATMENTS, SIZE_LIMITS, SIZE_PRESETS, SPEEDS,
+  addBrand, addColor, applicatorOf, brandOf, computeFabricPhysics, dyeLabel, fabricOf, pretreatmentOf,
+} from "./silk-dye/catalog.js";
+import { BASELINE_CALIBRATION, createSimulation, dropImpact, evaporationRate, makeInk } from "./silk-dye/physics.js";
+import {
+  computeContacts, createCloth, createMesh, customCrease, cutPath, foldedLayers, gravityField, mountExposure, poseMesh,
+  prepareStages, presetStages, restoreMask, surfacePoint, syncVertexMask, trimBias, trimCorners,
+} from "./silk-dye/cloth.js";
+import { createRenderer } from "./silk-dye/renderer.js";
+import { RING_SHARPNESS, loadProfiles, saveProfile, solveCalibration } from "./silk-dye/calibration.js";
+
+mountBar();
+init({ scrollbars: savedScrollbars() });
+
+const $ = (id) => document.getElementById(id);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const UNDO_DEPTH = 8;
+
+const state = {
+  pointer: "paint",
+  tool: null,
+  weave: "habotai",
+  momme: 6,
+  size: "scarf",
+  widthCm: 35,
+  heightCm: 180,
+  pretreat: "dry",
+  damp: 40,
+  brand: "dharma-acid",
+  color: 3,
+  applicator: "dropper",
+  params: Object.fromEntries(APPLICATORS.map((a) => [a.id, Object.fromEntries(a.params.map((p) => [p.id, p.value]))])),
+  depth: DEPTH.value,
+  speed: "1",
+  lastSpeed: "1",
+  tempC: 22,
+  humidityPct: 50,
+  air: "still",
+  heat: false,
+  blueprint: false,
+  ring: "medium",
+  calibration: { ...BASELINE_CALIBRATION },
+  cursor: null,
+};
+
+const fabric = computeFabricPhysics(state.weave, state.momme);
+let sim, model, mesh;
+const anim = { progress: 0, target: 0, flip: 0, mountFrom: "flat", mountTo: "flat", mountT: 1, active: false };
+const undoStack = [];
+let textures = null;
+let shownVersion = -1;
+let poseDirty = true;
+let overlayDirty = true;
+let virtualDrop = null;
+let realRate = 0;
+
+const stage = $("stage");
+const overlay = $("overlay");
+const overlayCtx = overlay.getContext("2d");
+const renderer = createRenderer(stage, overlay);
+
+function element(tag, props = {}, text) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "style") el.setAttribute("style", v);
+    else if (k in el && typeof el[k] !== "function") el[k] = v;
+    else el.setAttribute(k, v);
+  }
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+function fillSelect(select, items, value) {
+  select.replaceChildren(...items.map((item) => element("option", { value: item.id }, item.name)));
+  select.value = value;
+}
+
+const wiredSegs = new WeakSet();
+
+function renderSeg(group, items, value, onPick) {
+  if (!wiredSegs.has(group)) {
+    wiredSegs.add(group);
+    if (!group.childElementCount) group.append(...items.map((item) => element("button", { type: "button", value: item.id }, item.name)));
+    group.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (button && group.contains(button)) onPick(button.value);
+    });
+  }
+  for (const button of group.children) button.setAttribute("aria-pressed", String(button.value === value));
+}
+
+const write = (el, text) => {
+  if (el.textContent !== text) el.textContent = text;
+};
+
+function formatTime(seconds) {
+  const s = Math.floor(seconds);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+
+const activeBrand = () => brandOf(state.brand);
+const activeColor = () => activeBrand().colors[Math.min(state.color, activeBrand().colors.length - 1)];
+const activeApplicator = () => applicatorOf(state.applicator);
+const conditions = () => ({ tempC: state.tempC, humidityPct: state.humidityPct, airflow: AIRFLOW.find((a) => a.id === state.air).speed });
+
+function buildSilk() {
+  sim = createSimulation({ widthCm: state.widthCm, heightCm: state.heightCm, fabric });
+  sim.conditions = conditions();
+  sim.calibration = { ...state.calibration };
+  model = createCloth({ widthCm: state.widthCm, heightCm: state.heightCm });
+  mesh = createMesh(model);
+  prepareStages(mesh, model, fabric);
+  textures = { front: new Uint8Array(sim.n * 4), back: new Uint8Array(sim.n * 4), wet: new Uint8Array(sim.n * 4) };
+  Object.assign(anim, { progress: 0, target: 0, flip: 0, mountFrom: "flat", mountTo: "flat", mountT: 1, active: false });
+  undoStack.length = 0;
+  state.cursor = { u: state.widthCm / 2, v: state.heightCm / 2 };
+  poseMesh(mesh, model, anim);
+  renderer.setMesh(mesh);
+  renderer.setProps("flat", model);
+  renderer.fit(mesh.bounds, "angle");
+  shownVersion = -1;
+  settle();
+  syncControls();
+}
+
+function updateFabric() {
+  Object.assign(fabric, computeFabricPhysics(state.weave, state.momme));
+  if (!sim) return;
+  prepareStages(mesh, model, fabric);
+  sim.maskChanged();
+  poseDirty = true;
+  shownVersion = -1;
+  syncControls();
+  wake();
+}
+
+function settle() {
+  const folded = model.mount === "flat" && model.stages.length > 0 && anim.progress >= model.stages.length;
+  if (model.mount === "flat") computeContacts(model, sim);
+  else mountExposure(model, sim);
+  sim.contactsActive = folded;
+  gravityField(mesh, model, sim);
+  sim.hang = model.mount === "hang";
+  sim.wake();
+  syncControls();
+}
+
+function checkpoint() {
+  sim.snapshot();
+  undoStack.push({ stages: structuredClone(model.stages), preset: model.preset, mount: model.mount, flipped: model.flipped });
+  if (undoStack.length > UNDO_DEPTH) undoStack.shift();
+  $("undo").disabled = false;
+}
+
+function undo() {
+  const shot = undoStack.pop();
+  if (!shot || !sim.restore()) return;
+  Object.assign(model, { stages: shot.stages, preset: shot.preset, mount: shot.mount, flipped: shot.flipped });
+  prepareStages(mesh, model, fabric);
+  syncVertexMask(mesh, sim);
+  Object.assign(anim, { progress: model.stages.length, target: model.stages.length, flip: model.flipped ? 1 : 0, mountFrom: model.mount, mountTo: model.mount, mountT: 1 });
+  renderer.setProps(model.mount, model);
+  poseDirty = true;
+  shownVersion = -1;
+  settle();
+  announce("Undone");
+  $("undo").disabled = !undoStack.length;
+  wake();
+}
+
+function announce(text) {
+  write($("stage-live"), text);
+}
+
+function setFold(id) {
+  checkpoint();
+  model.preset = id;
+  model.stages = presetStages(id, model.widthCm, model.heightCm);
+  prepareStages(mesh, model, fabric);
+  anim.progress = 0;
+  anim.target = model.stages.length;
+  if (model.mount !== "flat") setMount("flat");
+  startAnimation();
+}
+
+function setMount(id) {
+  if (id === model.mount && anim.mountT >= 1) return;
+  anim.mountFrom = anim.mountT >= 1 ? model.mount : anim.mountTo;
+  anim.mountTo = id;
+  anim.mountT = 0;
+  model.mount = id;
+  renderer.setProps(id, model);
+  startAnimation();
+}
+
+function flip() {
+  checkpoint();
+  model.flipped = !model.flipped;
+  startAnimation();
+}
+
+function startAnimation() {
+  sim.contactsActive = false;
+  anim.active = true;
+  if (reduced.matches) {
+    anim.progress = anim.target;
+    anim.flip = model.flipped ? 1 : 0;
+    anim.mountT = 1;
+  }
+  poseDirty = true;
+  syncControls();
+  wake();
+}
+
+function stepAnimation(dt) {
+  if (!anim.active) return false;
+  const towards = (value, target, rate) => (value < target ? Math.min(target, value + rate * dt) : Math.max(target, value - rate * dt));
+  const foldRate = Math.max(1 / 0.7, model.stages.length / 2.4);
+  anim.progress = towards(anim.progress, anim.target, foldRate);
+  anim.flip = towards(anim.flip, model.flipped ? 1 : 0, 1 / 0.9);
+  anim.mountT = towards(anim.mountT, 1, 1 / 0.9);
+  poseDirty = true;
+  const done = anim.progress === anim.target && anim.flip === (model.flipped ? 1 : 0) && anim.mountT >= 1;
+  if (done) {
+    anim.active = false;
+    anim.mountFrom = model.mount;
+    if (anim.target === 0 && model.stages.length) {
+      model.stages = [];
+      model.preset = "flat";
+      prepareStages(mesh, model, fabric);
+    }
+    settle();
+    if (anim.target === 0) renderer.fit(meshBoundsAfterPose(), "angle");
+  }
+  return true;
+}
+
+function meshBoundsAfterPose() {
+  poseMesh(mesh, model, anim);
+  renderer.updatePose();
+  return mesh.bounds;
+}
+
+function inkNow() {
+  return makeInk(activeBrand(), activeColor(), state.depth, fabric, pretreatmentOf(state.pretreat));
+}
+
+function reticleRadius() {
+  const p = state.params[state.applicator];
+  switch (state.applicator) {
+    case "dropper": return dropImpact(p.volumeMl, p.heightCm).radiusCm;
+    case "bottle": return (p.tipMm / 10) * 1.25;
+    case "brush": return p.widthMm / 20;
+    case "mist": return p.coneCm / 2;
+    case "salt": return p.spreadCm / 2;
+    case "resist": return Math.max(0.3, p.lineMm / 20);
+    case "solvent": return dropImpact(p.volumeMl, 3).radiusCm;
+    default: return 1;
+  }
+}
+
+let stroke = null;
+
+function applyAt(hit, time) {
+  const p = state.params[state.applicator];
+  const back = !hit.frontFace;
+  const ink = activeApplicator().dyed ? inkNow() : null;
+  const at = { u: hit.u, v: hit.v };
+  switch (state.applicator) {
+    case "dropper": {
+      const impact = sim.applyDrop({ ...at, volumeMl: p.volumeMl, heightCm: p.heightCm, ink, back });
+      announce(`Drop landed at ${impact.velocity.toFixed(1)} m/s, Weber number ${impact.weber.toFixed(0)}${impact.satellites ? `, ${impact.satellites} satellite drops` : ""}`);
+      break;
+    }
+    case "mist": sim.applyMist({ ...at, volumeMl: p.volumeMl, coneCm: p.coneCm, ink, back }); break;
+    case "salt": sim.applySalt({ ...at, grainMm: p.grainMm, grains: p.grains, spreadCm: p.spreadCm }); break;
+    case "solvent": sim.applySolvent({ ...at, volumeMl: p.volumeMl, alcohol: p.alcohol, back }); break;
+    case "bottle":
+      sim.applySegment({ a: at, b: at, ml: p.flowMlS * 0.08, widthCm: (p.tipMm / 10) * 2.5, ink, back });
+      stroke = { kind: "bottle", last: at, time, ink, back };
+      break;
+    case "brush":
+      stroke = { kind: "brush", last: at, time, ink, back, load: p.loadMl };
+      break;
+    case "resist":
+      sim.applyResist({ a: at, b: at, lineMm: p.lineMm });
+      stroke = { kind: "resist", last: at };
+      break;
+  }
+}
+
+function continueStroke(hit, time) {
+  if (!stroke || !hit.hit) return;
+  const at = { u: hit.u, v: hit.v };
+  const p = state.params[state.applicator];
+  const len = Math.hypot(at.u - stroke.last.u, at.v - stroke.last.v);
+  if (stroke.kind === "crease" || stroke.kind === "scissors") {
+    if (len > 0.4) stroke.points.push(at);
+    overlayDirty = true;
+    return;
+  }
+  if (len < Math.min(sim.dx, sim.dy) * 0.5) return;
+  if (stroke.kind === "bottle") {
+    const seconds = Math.min(0.25, (time - stroke.time) / 1000);
+    sim.applySegment({ a: stroke.last, b: at, ml: p.flowMlS * seconds, widthCm: (p.tipMm / 10) * 2.5, ink: stroke.ink, back: stroke.back });
+  } else if (stroke.kind === "brush") {
+    const ml = stroke.load * (1 - Math.exp(-len / 15));
+    stroke.load -= ml;
+    sim.applySegment({ a: stroke.last, b: at, ml, widthCm: p.widthMm / 10, ink: stroke.ink, back: stroke.back, direct: true });
+  } else if (stroke.kind === "resist") {
+    sim.applyResist({ a: stroke.last, b: at, lineMm: p.lineMm });
+  }
+  stroke.last = at;
+  stroke.time = time;
+}
+
+function endStroke() {
+  if (!stroke) return;
+  if (stroke.kind === "crease") {
+    const points = stroke.points;
+    if (points.length > 1) {
+      const before = model.stages.length;
+      checkpoint();
+      if (customCrease(model, mesh, points[0], points.at(-1))) {
+        prepareStages(mesh, model, fabric);
+        anim.progress = before;
+        anim.target = model.stages.length;
+        startAnimation();
+        announce("Folded along the crease");
+      } else {
+        undoStack.pop();
+        toast("Draw the crease across the silk so it has two sides", { tone: "warning" });
+      }
+    }
+  } else if (stroke.kind === "scissors") {
+    if (stroke.points.length > 1) {
+      checkpoint();
+      cutPath(sim, stroke.points);
+      syncVertexMask(mesh, sim);
+      settle();
+      announce("Cut");
+    }
+  }
+  stroke = null;
+  overlayDirty = true;
+  shownVersion = -1;
+  wake();
+}
+
+const pointers = new Map();
+let drag = null;
+let hover = null;
+
+function pinchDistance() {
+  const [a, b] = [...pointers.values()];
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+stage.addEventListener("contextmenu", (event) => event.preventDefault());
+stage.addEventListener("pointerdown", (event) => {
+  stage.setPointerCapture(event.pointerId);
+  pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (pointers.size === 2) {
+    stroke = null;
+    drag = { mode: "pinch", distance: pinchDistance() };
+    return;
+  }
+  const pan = event.button === 1 || event.shiftKey;
+  const orbit = event.button === 2 || event.altKey || (state.pointer === "orbit" && event.button === 0);
+  if (pan || orbit) {
+    drag = { mode: pan ? "pan" : "orbit", x: event.clientX, y: event.clientY };
+    return;
+  }
+  if (event.button !== 0) return;
+  const hit = renderer.pick(event.clientX, event.clientY, model.flipped);
+  if (!hit.hit) return;
+  state.cursor = { u: hit.u, v: hit.v };
+  if (state.tool) {
+    stroke = { kind: state.tool, points: [{ u: hit.u, v: hit.v }], last: { u: hit.u, v: hit.v } };
+    return;
+  }
+  checkpoint();
+  applyAt(hit, event.timeStamp);
+  wake();
+});
+
+stage.addEventListener("pointermove", (event) => {
+  const tracked = pointers.get(event.pointerId);
+  if (tracked) {
+    tracked.x = event.clientX;
+    tracked.y = event.clientY;
+  }
+  hover = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+  if (drag?.mode === "pinch" && pointers.size === 2) {
+    const distance = pinchDistance();
+    renderer.camera.distance = Math.min(1200, Math.max(25, renderer.camera.distance * (drag.distance / distance)));
+    drag.distance = distance;
+    renderer.updateCamera();
+  } else if (drag?.mode === "orbit") {
+    renderer.camera.yaw -= (event.clientX - drag.x) * 0.008;
+    renderer.camera.pitch = Math.min(1.55, Math.max(0.06, renderer.camera.pitch + (event.clientY - drag.y) * 0.006));
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    renderer.updateCamera();
+  } else if (drag?.mode === "pan") {
+    const cam = renderer.camera;
+    const k = cam.distance * 0.0016;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    cam.target[0] += (-Math.cos(cam.yaw) * dx - Math.sin(cam.yaw) * dy) * k;
+    cam.target[1] += (-Math.sin(cam.yaw) * dx + Math.cos(cam.yaw) * dy) * k;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    renderer.updateCamera();
+  }
+  overlayDirty = true;
+  wake();
+});
+
+function release(event) {
+  pointers.delete(event.pointerId);
+  if (pointers.size < 2 && drag?.mode === "pinch") drag = null;
+  if (!pointers.size) {
+    drag = null;
+    endStroke();
+  }
+}
+stage.addEventListener("pointerup", release);
+stage.addEventListener("pointercancel", release);
+stage.addEventListener("pointerleave", () => {
+  hover = null;
+  overlayDirty = true;
+  wake();
+});
+stage.addEventListener("wheel", (event) => {
+  event.preventDefault();
+  renderer.camera.distance = Math.min(1200, Math.max(25, renderer.camera.distance * Math.exp(event.deltaY * 0.0012)));
+  renderer.updateCamera();
+  overlayDirty = true;
+  wake();
+}, { passive: false });
+
+stage.addEventListener("keydown", (event) => {
+  const cam = renderer.camera;
+  const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  if (arrows[event.key]) {
+    event.preventDefault();
+    const [x, y] = arrows[event.key];
+    if (event.shiftKey) {
+      cam.yaw -= x * 0.12;
+      cam.pitch = Math.min(1.55, Math.max(0.06, cam.pitch - y * 0.08));
+      renderer.updateCamera();
+    } else {
+      state.cursor = {
+        u: Math.min(model.widthCm, Math.max(0, state.cursor.u + x * (model.flipped ? -1 : 1))),
+        v: Math.min(model.heightCm, Math.max(0, state.cursor.v + y)),
+      };
+      announce(`Applicator at ${state.cursor.u.toFixed(0)} by ${state.cursor.v.toFixed(0)} cm`);
+    }
+  } else if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    const hit = { hit: true, ...state.cursor, frontFace: !model.flipped };
+    if (state.tool) return;
+    checkpoint();
+    applyAt(hit, event.timeStamp);
+    if (stroke) continueStroke({ hit: true, u: hit.u, v: Math.min(model.heightCm, hit.v + 3) }, event.timeStamp + 400);
+    stroke = null;
+    shownVersion = -1;
+  } else if (event.key === "+" || event.key === "=" || event.key === "-") {
+    event.preventDefault();
+    cam.distance = Math.min(1200, Math.max(25, cam.distance * (event.key === "-" ? 1.15 : 0.87)));
+    renderer.updateCamera();
+  } else return;
+  overlayDirty = true;
+  wake();
+});
+
+function drawRing(u, v, radius) {
+  const points = [];
+  for (let k = 0; k <= 40; k++) {
+    const a = (k / 40) * Math.PI * 2;
+    const q = renderer.project(surfacePoint(mesh, Math.min(model.widthCm, Math.max(0, u + Math.cos(a) * radius)), Math.min(model.heightCm, Math.max(0, v + Math.sin(a) * radius))), model.flipped);
+    if (q) points.push(q);
+  }
+  return points;
+}
+
+function drawOverlay() {
+  const dpr = overlay.width / Math.max(1, overlay.clientWidth);
+  overlayCtx.setTransform(1, 0, 0, 1, 0, 0);
+  overlayCtx.clearRect(0, 0, overlay.width, overlay.height);
+  overlayCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const fg = `rgb(${renderer.palette.fg.join(",")})`;
+  const tone = `rgb(${renderer.palette.tone0.join(",")})`;
+  const line = (points, dashed) => {
+    if (points.length < 2) return;
+    for (const [color, width] of [[tone, 3], [fg, 1.5]]) {
+      overlayCtx.beginPath();
+      overlayCtx.setLineDash(dashed ? [6, 4] : []);
+      overlayCtx.strokeStyle = color;
+      overlayCtx.lineWidth = width;
+      points.forEach(([x, y], k) => (k ? overlayCtx.lineTo(x, y) : overlayCtx.moveTo(x, y)));
+      overlayCtx.stroke();
+    }
+  };
+  if (stroke?.points) {
+    const pts = stroke.kind === "crease" ? [stroke.points[0], stroke.points.at(-1)] : stroke.points;
+    line(pts.map((p) => renderer.project(surfacePoint(mesh, p.u, p.v), model.flipped)).filter(Boolean), true);
+  }
+  let at = null;
+  if (hover && !drag) {
+    const hit = renderer.pick(hover.x, hover.y, model.flipped);
+    if (hit.hit) at = hit;
+  } else if (document.activeElement === stage && state.cursor) at = state.cursor;
+  if (at && !state.tool && state.pointer === "paint") line(drawRing(at.u, at.v, reticleRadius()), false);
+  else if (at && state.tool) line(drawRing(at.u, at.v, 0.6), false);
+}
+
+let frame = 0;
+let last = 0;
+let statusAt = 0;
+
+function wake() {
+  if (!frame && !document.hidden) frame = requestAnimationFrame(tick);
+}
+
+function physicsRunning() {
+  return state.speed !== "pause" && sim.wet;
+}
+
+function tick(now) {
+  frame = 0;
+  const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+  last = now;
+  let busy = stepAnimation(dt);
+  if (physicsRunning() && !anim.active) {
+    const speed = SPEEDS.find((s) => s.id === state.speed);
+    const dry = speed.rate === Infinity;
+    const asked = dry ? 1800 : speed.rate * dt;
+    const done = sim.advance(asked, dry ? 22 : 9);
+    realRate = realRate * 0.9 + (done / dt) * 0.1;
+    busy = true;
+    if (!sim.wet) finishedDrying(dry);
+  }
+  if (sim.version !== shownVersion) {
+    sim.renderTexture(textures.front, textures.back, textures.wet);
+    renderer.uploadTextures(textures.front, textures.back, textures.wet, sim.nx, sim.ny);
+    shownVersion = sim.version;
+    if (state.blueprint) drawBlueprint();
+    overlayDirty = true;
+  }
+  if (poseDirty) {
+    poseMesh(mesh, model, anim);
+    renderer.updatePose();
+    poseDirty = false;
+  }
+  renderer.render({ heat: state.heat, translucency: fabric.translucency, luster: fabric.luster, sizeCm: [model.widthCm, model.heightCm], flipped: model.flipped });
+  drawOverlay();
+  overlayDirty = false;
+  if (now - statusAt > 250 || !busy) {
+    statusAt = now;
+    renderStatus();
+  }
+  if (busy) wake();
+  else last = 0;
+}
+
+function finishedDrying(dryNow) {
+  const minutes = (sim.lastDryTime ?? 0) / 60;
+  if (dryNow) {
+    state.speed = state.lastSpeed;
+    syncControls();
+  }
+  if (virtualDrop) {
+    const spot = measureVirtualDrop();
+    const text = `Virtual drop dried to ${spot.toFixed(0)} mm in ${minutes.toFixed(0)} minutes. You measured ${virtualDrop.diameterMm} mm in ${virtualDrop.minutes} minutes.`;
+    write($("calibrate-result"), text);
+    toast(text, { timeout: 6000 });
+    virtualDrop = null;
+  } else announce(`Dry after ${minutes.toFixed(0)} minutes`);
+}
+
+function totalK() {
+  const out = new Float32Array(sim.n);
+  for (const set of [sim.boundK, sim.backBoundK, sim.mobileK, sim.backMobileK]) for (const arr of set) for (let i = 0; i < sim.n; i++) out[i] += arr[i];
+  return out;
+}
+
+function measureVirtualDrop() {
+  const now = totalK();
+  let peak = 0;
+  for (let i = 0; i < sim.n; i++) peak = Math.max(peak, now[i] - virtualDrop.before[i]);
+  let cells = 0;
+  for (let i = 0; i < sim.n; i++) if (now[i] - virtualDrop.before[i] > peak * 0.04) cells++;
+  return 20 * Math.sqrt((cells * sim.dx * sim.dy) / Math.PI);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && frame) {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    last = 0;
+  } else wake();
+});
+document.addEventListener("sd:theme", () => {
+  renderer.refreshTheme();
+  wake();
+});
+new ResizeObserver(() => {
+  renderer.resize();
+  wake();
+}).observe($("stage-wrap"));
+
+function renderStatus() {
+  const s = sim.stats();
+  const weave = fabricOf(state.weave);
+  const layers = foldedLayers(model);
+  const fold = FOLD_PRESETS.find((f) => f.id === model.preset)?.name ?? "Custom creases";
+  write($("st-silk"), `${state.momme} mm ${weave.name} · ${fabric.gsm.toFixed(1)} g/m²`);
+  write($("st-size"), `${model.widthCm} × ${model.heightCm} cm · ${model.stages.length ? `${fold}, ${layers} layers` : "Unfolded"}`);
+  write($("st-wet"), `Wet ${s.wetAreaPct.toFixed(0)}% · saturation ${s.saturationPct.toFixed(0)}% · ${MOUNTS.find((m) => m.id === model.mount).name}${model.flipped ? ", back up" : ""}`);
+  write($("st-time"), `${formatTime(s.elapsed)} · ${s.appliedMl.toFixed(2)} mL applied`);
+  const speed = SPEEDS.find((x) => x.id === state.speed);
+  const evap = evaporationRate(sim.conditions) * sim.calibration.evaporationScale * 3600 * 1e4;
+  let hint = `Evaporation ${evap.toFixed(0)} mL/m² an hour from each open face.`;
+  if (physicsRunning() && speed.rate !== Infinity && realRate > 0 && realRate < speed.rate * 0.8) hint += ` Running at ${realRate.toFixed(0)}x while the silk is this wet.`;
+  if (!s.wet) hint += " The silk is dry.";
+  write($("dry-hint"), hint);
+  write($("unfold-hint"), model.stages.length ? `Folded in ${layers} layers. Unfold to see how the dye bled through.` : model.flipped ? "Back side up." : "Front side up.");
+}
+
+function drawBlueprint() {
+  const canvas = $("blueprint-canvas");
+  if (canvas.width !== sim.nx || canvas.height !== sim.ny) {
+    canvas.width = sim.nx;
+    canvas.height = sim.ny;
+  }
+  const side = model.flipped ? textures.back : textures.front;
+  canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(side), sim.nx, sim.ny), 0, 0);
+  write($("blueprint-caption"), `Unfolded map, ${model.flipped ? "back" : "front"}`);
+  canvas.setAttribute("aria-label", `Unfolded map of the silk ${model.flipped ? "back" : "front"}`);
+}
+
+function renderParams() {
+  const app = activeApplicator();
+  const fields = app.params.map((p) => ({ ...p, value: state.params[app.id][p.id], key: p.id }));
+  if (app.dyed) fields.push({ ...DEPTH, value: state.depth, key: "depth" });
+  $("params").replaceChildren(...fields.map((p) => {
+    const id = `param-${p.key}`;
+    const output = element("output", { for: id }, `${p.value} ${p.unit}`.trim());
+    const input = element("input", { className: "sd-slider", type: "range", id, min: p.min, max: p.max, step: p.step, value: p.value });
+    input.addEventListener("input", () => {
+      const value = Number(input.value);
+      if (p.key === "depth") state.depth = value;
+      else state.params[app.id][p.key] = value;
+      write(output, `${value} ${p.unit}`.trim());
+      overlayDirty = true;
+      wake();
+    });
+    const label = element("label", { className: "sd-field" });
+    const head = element("span", { className: "sd-field-label" }, p.label + " ");
+    head.append(output);
+    label.append(head, input);
+    return label;
+  }));
+}
+
+function renderRack() {
+  const brand = activeBrand();
+  const rack = $("rack");
+  rack.replaceChildren(...brand.colors.map((color, k) => element("button", {
+    type: "button", className: "dye-swatch", style: `--who: ${color.hex}`, "aria-label": dyeLabel(color), "aria-pressed": String(k === state.color), "data-color": k,
+  })));
+  renderActiveDye();
+}
+
+function renderActiveDye() {
+  const color = activeColor();
+  const chip = element("i", { className: "dye-chip", style: `--who: ${color.hex}` });
+  const label = element("b", {}, dyeLabel(color));
+  $("active-dye").replaceChildren(chip, label, document.createTextNode(CHEMISTRY[color.chemistry]?.label ?? ""));
+  for (const button of $("rack").children) button.setAttribute("aria-pressed", String(Number(button.dataset.color) === state.color));
+}
+
+function renderTool() {
+  const app = activeApplicator();
+  const chip = $("tool-chip");
+  let text;
+  if (state.pointer === "orbit") text = "Orbit: drag to turn the table";
+  else if (state.tool === "crease") text = "Draw a crease line across the silk";
+  else if (state.tool === "scissors") text = "Cut along a line";
+  else text = app.dyed ? `${app.name} · ${dyeLabel(activeColor())}` : app.name;
+  chip.hidden = !(app.dyed && !state.tool && state.pointer === "paint");
+  chip.style.setProperty("--who", activeColor().hex);
+  write($("tool-text"), text);
+}
+
+function syncControls() {
+  const weave = fabricOf(state.weave);
+  const momme = $("momme");
+  momme.min = weave.momme[0];
+  momme.max = weave.momme[1];
+  momme.value = state.momme;
+  write($("momme-out"), `${state.momme} mm`);
+  write($("fabric-out"), `${fabric.gsm.toFixed(1)} g/m² · ${fabric.thicknessMm.toFixed(3)} mm`);
+  $("weave").value = state.weave;
+  $("size").value = state.size;
+  $("width").value = state.widthCm;
+  $("height").value = state.heightCm;
+  $("pretreat").value = state.pretreat;
+  $("damp-field").hidden = state.pretreat !== "damp";
+  write($("damp-out"), `${state.damp}%`);
+  renderSeg($("mount"), MOUNTS, model?.mount ?? "flat", (id) => {
+    if (id !== "flat" && model.stages.length) anim.target = 0;
+    setMount(id);
+  });
+  if (model) $("fold").value = FOLD_PRESETS.some((f) => f.id === model.preset) ? model.preset : "flat";
+  $("crease").setAttribute("aria-pressed", String(state.tool === "crease"));
+  $("scissors").setAttribute("aria-pressed", String(state.tool === "scissors"));
+  renderSeg($("pointer"), [{ id: "orbit" }, { id: "paint" }], state.pointer, setPointer);
+  $("stage-wrap").dataset.pointer = state.pointer;
+  renderSeg($("applicator"), APPLICATORS, state.applicator, (id) => {
+    state.applicator = id;
+    renderParams();
+    syncControls();
+  });
+  renderSeg($("speed"), SPEEDS, state.speed, (id) => {
+    if (id !== "pause" && id !== "dry") state.lastSpeed = id;
+    state.speed = id;
+    syncControls();
+    wake();
+  });
+  $("run").setAttribute("aria-pressed", String(state.speed !== "pause"));
+  renderSeg($("air"), AIRFLOW, state.air, (id) => {
+    state.air = id;
+    sim.conditions = conditions();
+    syncControls();
+  });
+  write($("temp-out"), `${state.tempC} °C`);
+  write($("rh-out"), `${state.humidityPct}% RH`);
+  $("hang").checked = model?.mount === "hang";
+  $("heat").checked = state.heat;
+  $("blueprint").hidden = !state.blueprint;
+  $("blueprint-toggle").setAttribute("aria-pressed", String(state.blueprint));
+  renderSeg($("ring"), Object.entries(RING_SHARPNESS).map(([id, r]) => ({ id, name: r.label })), state.ring, (id) => {
+    state.ring = id;
+    syncControls();
+  });
+  renderTool();
+}
+
+function setPointer(id) {
+  state.pointer = id;
+  if (id === "orbit") state.tool = null;
+  syncControls();
+  overlayDirty = true;
+  wake();
+}
+
+function setTool(tool) {
+  state.tool = state.tool === tool ? null : tool;
+  if (state.tool) state.pointer = "paint";
+  syncControls();
+  overlayDirty = true;
+  wake();
+}
+
+fillSelect($("weave"), FABRICS, state.weave);
+fillSelect($("size"), [...SIZE_PRESETS, { id: "custom", name: "Custom size" }], state.size);
+fillSelect($("pretreat"), PRETREATMENTS, state.pretreat);
+fillSelect($("fold"), FOLD_PRESETS, "flat");
+fillSelect($("brand"), DYE_BRANDS.map((b) => ({ id: b.id, name: b.short })), state.brand);
+fillSelect($("custom-chemistry"), Object.entries(CHEMISTRY).map(([id, c]) => ({ id, name: c.label })), "leveling");
+
+$("weave").addEventListener("change", (event) => {
+  state.weave = event.target.value;
+  const weave = fabricOf(state.weave);
+  state.momme = Math.min(weave.momme[1], Math.max(weave.momme[0], state.momme));
+  updateFabric();
+});
+$("momme").addEventListener("input", (event) => {
+  state.momme = Number(event.target.value);
+  updateFabric();
+});
+$("size").addEventListener("change", (event) => {
+  state.size = event.target.value;
+  const preset = SIZE_PRESETS.find((p) => p.id === state.size);
+  if (!preset) {
+    $("width").focus();
+    return;
+  }
+  state.widthCm = preset.widthCm;
+  state.heightCm = preset.heightCm;
+  buildSilk();
+  wake();
+  toast(`New silk, ${preset.name}`);
+});
+for (const id of ["width", "height"]) {
+  $(id).addEventListener("change", (event) => {
+    const value = Math.round(Math.min(SIZE_LIMITS.max, Math.max(SIZE_LIMITS.min, Number(event.target.value) || SIZE_LIMITS.min)));
+    state[id === "width" ? "widthCm" : "heightCm"] = value;
+    state.size = SIZE_PRESETS.find((p) => p.widthCm === state.widthCm && p.heightCm === state.heightCm)?.id ?? "custom";
+    buildSilk();
+    wake();
+  });
+}
+function soak() {
+  const spec = pretreatmentOf(state.pretreat);
+  const waterFraction = spec.water ?? state.damp / 100;
+  if (!waterFraction && !spec.salt) return;
+  checkpoint();
+  sim.pretreat({ waterFraction, salt: spec.salt });
+  shownVersion = -1;
+  wake();
+}
+$("pretreat").addEventListener("change", (event) => {
+  state.pretreat = event.target.value;
+  syncControls();
+  soak();
+});
+$("damp").addEventListener("input", (event) => {
+  state.damp = Number(event.target.value);
+  write($("damp-out"), `${state.damp}%`);
+});
+$("damp").addEventListener("change", soak);
+$("fold").addEventListener("change", (event) => setFold(event.target.value));
+$("crease").addEventListener("click", () => setTool("crease"));
+$("scissors").addEventListener("click", () => setTool("scissors"));
+$("flip").addEventListener("click", flip);
+$("flip-side").addEventListener("click", flip);
+for (const button of document.querySelectorAll("[data-cut]")) {
+  button.addEventListener("click", () => {
+    checkpoint();
+    ({ corners: trimCorners, bias: trimBias, restore: restoreMask })[button.dataset.cut](sim);
+    syncVertexMask(mesh, sim);
+    settle();
+    poseDirty = true;
+    shownVersion = -1;
+    wake();
+  });
+}
+$("brand").addEventListener("change", (event) => {
+  state.brand = event.target.value;
+  state.color = 0;
+  renderRack();
+  renderTool();
+});
+$("rack").addEventListener("click", (event) => {
+  const button = event.target.closest(".dye-swatch");
+  if (!button) return;
+  state.color = Number(button.dataset.color);
+  renderActiveDye();
+  renderTool();
+});
+$("temp").addEventListener("input", (event) => {
+  state.tempC = Number(event.target.value);
+  sim.conditions = conditions();
+  syncControls();
+});
+$("rh").addEventListener("input", (event) => {
+  state.humidityPct = Number(event.target.value);
+  sim.conditions = conditions();
+  syncControls();
+});
+$("hang").addEventListener("change", (event) => {
+  if (event.target.checked && model.stages.length) anim.target = 0;
+  setMount(event.target.checked ? "hang" : "flat");
+});
+$("heat").addEventListener("change", (event) => {
+  state.heat = event.target.checked;
+  wake();
+});
+$("run").addEventListener("click", () => {
+  state.speed = state.speed === "pause" ? state.lastSpeed : "pause";
+  syncControls();
+  wake();
+});
+$("undo").addEventListener("click", undo);
+$("unfold").addEventListener("click", () => {
+  if (!model.stages.length) {
+    announce("Already unfolded");
+    return;
+  }
+  anim.target = 0;
+  startAnimation();
+});
+$("blueprint-toggle").addEventListener("click", () => {
+  state.blueprint = !state.blueprint;
+  if (state.blueprint) drawBlueprint();
+  syncControls();
+});
+$("reset").addEventListener("click", () => {
+  checkpoint();
+  sim.reset();
+  Object.assign(model, { stages: [], preset: "flat", flipped: false });
+  prepareStages(mesh, model, fabric);
+  syncVertexMask(mesh, sim);
+  Object.assign(anim, { progress: 0, target: 0, flip: 0 });
+  setMount("flat");
+  shownVersion = -1;
+  settle();
+  announce("Fresh silk. Undo brings the last one back.");
+});
+for (const button of document.querySelectorAll("[data-cam]")) {
+  button.addEventListener("click", () => {
+    renderer.fit(mesh.bounds, button.dataset.cam === "reset" ? "angle" : button.dataset.cam);
+    overlayDirty = true;
+    wake();
+  });
+}
+document.addEventListener("sd:tab", () => {
+  if (state.tool) setTool(state.tool);
+});
+
+const customBrand = $("custom-brand");
+function fillCustomBrands() {
+  fillSelect(customBrand, [...DYE_BRANDS.map((b) => ({ id: b.id, name: b.short })), { id: "new", name: "New dye line" }], state.brand);
+}
+customBrand.addEventListener("change", () => {
+  $("custom-line-field").hidden = customBrand.value !== "new";
+});
+$("custom-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const data = new FormData(event.target);
+  let brandId = data.get("brand");
+  if (brandId === "new") {
+    const name = String(data.get("line") || "").trim();
+    if (!name) {
+      toast("Name the new dye line", { tone: "warning" });
+      return;
+    }
+    const chem = String(data.get("chemistry"));
+    const kind = { reactive: "reactive", steam: "steam", pigment: "pigment" }[chem] ?? "acid";
+    brandId = addBrand({ name, kind, viscosity: kind === "pigment" ? 1.6 : 1 }).id;
+  }
+  const color = addColor(brandId, { code: String(data.get("code") || "").trim(), name: String(data.get("name")).trim(), hex: String(data.get("hex")), chemistry: String(data.get("chemistry")) });
+  state.brand = brandId;
+  state.color = brandOf(brandId).colors.indexOf(color);
+  fillSelect($("brand"), DYE_BRANDS.map((b) => ({ id: b.id, name: b.short })), state.brand);
+  renderRack();
+  renderTool();
+  event.target.closest("dialog").close();
+  event.target.reset();
+  toast(`Added ${dyeLabel(color)}`, { tone: "success" });
+});
+document.querySelector('[data-sd-open="custom-dye"]').addEventListener("click", fillCustomBrands);
+
+function measurementFromForm() {
+  const data = new FormData($("calibrate-form"));
+  return {
+    profile: String(data.get("profile") || "My studio").trim(),
+    diameterMm: Number(data.get("diameter")),
+    minutes: Number(data.get("minutes")),
+    tempC: Number(data.get("temp")),
+    humidityPct: Number(data.get("rh")),
+    ring: state.ring,
+  };
+}
+
+function renderProfiles() {
+  const profiles = loadProfiles();
+  $("profiles").replaceChildren(...profiles.map((p) => {
+    const row = element("div");
+    const load = element("button", { type: "button", className: "sd-btn sd-btn-sm" }, "Load");
+    load.addEventListener("click", () => {
+      state.calibration = { ...p.calibration };
+      sim.calibration = { ...state.calibration };
+      write($("calibrate-result"), `Loaded ${p.name}.`);
+    });
+    row.append(element("span", {}, p.name), load);
+    return row;
+  }));
+}
+
+function describeCalibration(result) {
+  const c = result.calibration;
+  return `Baseline model: ${result.baseline.diameterMm.toFixed(0)} mm, dry in ${result.baseline.dryMinutes.toFixed(0)} minutes. Calibrated: ${result.predicted.diameterMm.toFixed(0)} mm, ${result.predicted.dryMinutes.toFixed(0)} minutes. Permeability ×${c.permeabilityScale.toFixed(2)}, evaporation ×${c.evaporationScale.toFixed(2)}, strike ×${c.strikeScale.toFixed(2)}, ring ×${c.coffeeRingScale.toFixed(2)}.`;
+}
+
+$("calibrate-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const button = $("apply-calibration");
+  if (button.getAttribute("aria-busy") === "true") return;
+  button.setAttribute("aria-busy", "true");
+  write($("calibrate-result"), "Running the swatch model…");
+  setTimeout(() => {
+    const m = measurementFromForm();
+    const result = solveCalibration({ weaveId: state.weave, momme: state.momme, measurement: { diameterMm: m.diameterMm, dryMinutes: m.minutes, ring: m.ring, tempC: m.tempC, humidityPct: m.humidityPct } });
+    state.calibration = result.calibration;
+    sim.calibration = { ...result.calibration };
+    write($("calibrate-result"), describeCalibration(result));
+    button.removeAttribute("aria-busy");
+  }, 40);
+});
+$("save-profile").addEventListener("click", () => {
+  const m = measurementFromForm();
+  saveProfile({ name: m.profile || "My studio", calibration: state.calibration, measurement: m });
+  renderProfiles();
+  write($("calibrate-result"), `Saved ${m.profile}.`);
+});
+$("virtual-drop").addEventListener("click", () => {
+  const m = measurementFromForm();
+  checkpoint();
+  virtualDrop = { before: totalK(), diameterMm: m.diameterMm, minutes: m.minutes };
+  const brand = activeBrand();
+  sim.applyDrop({ u: model.widthCm / 2, v: model.heightCm / 2, volumeMl: 1, heightCm: 2, ink: makeInk(brand, activeColor(), 2, fabric, pretreatmentOf("dry")), back: model.flipped });
+  state.speed = "dry";
+  syncControls();
+  write($("calibrate-result"), "Dropped 1 mL at the centre of the silk. Drying it now…");
+  wake();
+});
+for (const opener of document.querySelectorAll('[data-sd-open="calibrate"]')) opener.addEventListener("click", renderProfiles);
+
+function fillRecipe() {
+  const s = sim.stats();
+  const pre = pretreatmentOf(state.pretreat);
+  write($("recipe-silk"), `${model.widthCm} × ${model.heightCm} cm ${fabricOf(state.weave).name}, ${state.momme} mm: ${s.silkGrams.toFixed(1)} g dry. Pre-treatment: ${pre.name.toLowerCase()}. Total dye ${s.owgPct.toFixed(2)}% OWG.`);
+  const rows = [...sim.ledger.values()];
+  if (!rows.length) {
+    const empty = element("tr");
+    empty.append(element("td", { colSpan: 4 }, "No dye applied yet."));
+    $("recipe-rows").replaceChildren(empty);
+  } else {
+    $("recipe-rows").replaceChildren(...rows.map((row) => {
+      const tr = element("tr");
+      const name = element("td");
+      name.append(element("i", { className: "dye-chip", style: `--who: ${row.hex}` }), document.createTextNode(`${row.brand} ${row.code ? row.code + " " : ""}${row.name}`));
+      tr.append(name, element("td", { className: "num" }, row.ml.toFixed(2)), element("td", { className: "num" }, row.grams.toFixed(3)), element("td", { className: "num" }, s.silkGrams ? ((100 * row.grams) / s.silkGrams).toFixed(2) : "0"));
+      return tr;
+    }));
+  }
+  const used = new Set(rows.map((r) => r.brand));
+  write($("recipe-fix"), DYE_BRANDS.filter((b) => used.has(b.short) && b.fixation).map((b) => `${b.short}: ${b.fixation}.`).join(" ") || "Fix the dye the way its maker asks before the first rinse.");
+}
+$("recipe-open").addEventListener("click", fillRecipe);
+$("download").addEventListener("click", () => {
+  const scale = Math.max(1, Math.floor(900 / Math.max(sim.nx * 2, sim.ny)));
+  const gap = 24;
+  const canvas = document.createElement("canvas");
+  canvas.width = sim.nx * scale * 2 + gap * 3;
+  canvas.height = sim.ny * scale + gap * 2 + 28;
+  const ctx = canvas.getContext("2d");
+  const p = renderer.palette;
+  ctx.fillStyle = `rgb(${p.tone1.join(",")})`;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const side = document.createElement("canvas");
+  side.width = sim.nx;
+  side.height = sim.ny;
+  [textures.front, textures.back].forEach((data, k) => {
+    side.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(data), sim.nx, sim.ny), 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(side, gap + k * (sim.nx * scale + gap), gap + 28, sim.nx * scale, sim.ny * scale);
+    ctx.fillStyle = `rgb(${p.fg.join(",")})`;
+    ctx.font = `500 16px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.fillText(k ? "Back" : "Front", gap + k * (sim.nx * scale + gap), gap + 16);
+  });
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const link = element("a", { href: url, download: "silk-dye.png" });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }, "image/png");
+});
+
+if (renderer.mode !== "webgl") {
+  const notice = $("notice");
+  notice.hidden = false;
+  notice.textContent = renderer.mode === "canvas"
+    ? "This browser draws 3D in software, so the studio shows the silk flat from above. Folds still bleed dye between layers."
+    : "This browser cannot draw the studio table.";
+}
+
+renderRack();
+renderParams();
+buildSilk();
+wake();

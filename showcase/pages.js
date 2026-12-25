@@ -219,6 +219,7 @@ const examples = {
   groups: [
     group("HTML apps", [
       { file: "game.html", title: "Raid encounter", summary: "A live boss fight simulator and procedural 3D arena running on the autopilot." },
+      { file: "silk-dye.html", title: "Silk dye studio", summary: "A 3D silk dyeing simulator with porous-media wicking, drying rings, fold bleed-through, 1 to 10 momme silk and Dharma dyes." },
       { file: "defense.html", title: "Defense feed", summary: "A fixed network map with live event logs, telemetry, checks and source health. Connect a feed or watch a sample home network." },
       { file: "shell.html", title: "App shell", summary: "A container manager in the full app frame. Rows expand to details and actions, Remove asks for confirmation, and the status bar updates live." },
       { file: "replay.html", title: "Replay", summary: "Explore Spark activity and request history by date. Open a sample recording to follow a token through a model in 3D and inspect its experts." },

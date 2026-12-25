@@ -1,0 +1,2 @@
+### Added
+- Silk dye studio example app (`showcase/silk-dye.html`): a full-bleed 3D studio table for dyeing silk in four phases (Prep, Apply, Dry, Unfold) with a bottom status bar in cells. Habotai and four other weaves from 1 to 10 momme, Dharma acid, Procion MX, Jacquard Silk Colors and Dye-Na-Flow lines plus custom dyes, seven applicators, folds with bleed between touching layers, flip, cuts, drying with gravity on a rod, a swatch calibration solver and a recipe with PNG export. WebGL2 with a flat 2D view where the browser draws 3D in software.
