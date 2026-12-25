@@ -11,6 +11,7 @@ import {
 } from "./silk-dye/cloth.js";
 import { createRenderer } from "./silk-dye/renderer.js";
 import { RING_SHARPNESS, dropOnSwatch, loadProfiles, saveProfile, solveCalibration, spotDiameterMm } from "./silk-dye/calibration.js";
+import { coalesced, createSkyBridge, penFromPointer, penOrbits, penReading } from "./silk-dye/pen.js";
 
 mountBar();
 init({ scrollbars: savedScrollbars() });
@@ -487,7 +488,53 @@ function receivingLayer(u, v) {
   return anim.active ? { u, v, frontFace: !model.flipped } : topLayerAt(model, sim, u, v);
 }
 
+function beginCamera(mode, x, y) {
+  cancelStroke();
+  drag = { mode, x, y };
+}
+
+function moveCamera(x, y) {
+  const cam = renderer.camera;
+  const dx = x - drag.x, dy = y - drag.y;
+  if (drag.mode === "orbit") {
+    cam.yaw -= dx * 0.008;
+    cam.pitch = Math.min(1.55, Math.max(0.06, cam.pitch + dy * 0.006));
+  } else {
+    const k = cam.distance * 0.0016;
+    cam.target[0] += (-Math.cos(cam.yaw) * dx - Math.sin(cam.yaw) * dy) * k;
+    cam.target[1] += (-Math.sin(cam.yaw) * dx + Math.cos(cam.yaw) * dy) * k;
+  }
+  drag.x = x;
+  drag.y = y;
+  renderer.updateCamera();
+}
+
+function beginPaint(x, y, time, pen, id) {
+  const hit = pickSilk(x, y);
+  if (!hit.hit) return;
+  state.cursor = { u: hit.u, v: hit.v };
+  if (state.tool) {
+    stroke = { kind: state.tool, points: [{ u: hit.u, v: hit.v }], last: { u: hit.u, v: hit.v } };
+  } else {
+    checkpoint();
+    applyAt(hit, time, pen);
+  }
+  if (stroke) stroke.pointerId = id;
+  wake();
+}
+
+let penShown = null;
+let penDirty = false;
+let skyDevice = null;
+
+function showPen(pen) {
+  if (pen === penShown) return;
+  penShown = pen;
+  penDirty = true;
+}
+
 stage.addEventListener("pointerdown", (event) => {
+  if (event.pointerType === "pen" && sky.ownsPen()) return;
   stage.setPointerCapture(event.pointerId);
   pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   if (pointers.size === 2) {
@@ -496,61 +543,142 @@ stage.addEventListener("pointerdown", (event) => {
     return;
   }
   const pan = event.button === 1 || event.shiftKey;
-  const orbit = event.button === 2 || event.altKey || (state.pointer === "orbit" && event.button === 0);
+  const orbit = event.button === 2 || event.altKey || penOrbits(event) || (state.pointer === "orbit" && event.button === 0);
   if (pan || orbit) {
-    cancelStroke();
-    drag = { mode: pan ? "pan" : "orbit", x: event.clientX, y: event.clientY };
+    beginCamera(pan ? "pan" : "orbit", event.clientX, event.clientY);
     return;
   }
   if (event.button !== 0) return;
-  const hit = pickSilk(event.clientX, event.clientY);
-  if (!hit.hit) return;
-  state.cursor = { u: hit.u, v: hit.v };
-  if (state.tool) {
-    stroke = { kind: state.tool, points: [{ u: hit.u, v: hit.v }], last: { u: hit.u, v: hit.v } };
-  } else {
-    checkpoint();
-    applyAt(hit, event.timeStamp);
-  }
-  if (stroke) stroke.pointerId = event.pointerId;
-  wake();
+  beginPaint(event.clientX, event.clientY, event.timeStamp, penFromPointer(event), event.pointerId);
 });
 
 stage.addEventListener("pointermove", (event) => {
+  if (event.pointerType === "pen" && sky.ownsPen()) return;
   const tracked = pointers.get(event.pointerId);
   if (tracked) {
     tracked.x = event.clientX;
     tracked.y = event.clientY;
   }
   hover = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+  showPen(penFromPointer(event));
   if (stroke && !drag && stroke.pointerId === event.pointerId) {
-    continueStroke(pickSilk(event.clientX, event.clientY), event.timeStamp);
+    for (const point of coalesced(event)) continueStroke(pickSilk(point.clientX, point.clientY), point.timeStamp, penFromPointer(point));
   } else if (drag?.mode === "pinch" && pointers.size === 2) {
     const distance = pinchDistance();
     renderer.camera.distance = Math.min(1200, Math.max(25, renderer.camera.distance * (drag.distance / distance)));
     drag.distance = distance;
     renderer.updateCamera();
-  } else if (drag?.mode === "orbit") {
-    renderer.camera.yaw -= (event.clientX - drag.x) * 0.008;
-    renderer.camera.pitch = Math.min(1.55, Math.max(0.06, renderer.camera.pitch + (event.clientY - drag.y) * 0.006));
-    drag.x = event.clientX;
-    drag.y = event.clientY;
-    renderer.updateCamera();
-  } else if (drag?.mode === "pan") {
-    const cam = renderer.camera;
-    const k = cam.distance * 0.0016;
-    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-    cam.target[0] += (-Math.cos(cam.yaw) * dx - Math.sin(cam.yaw) * dy) * k;
-    cam.target[1] += (-Math.sin(cam.yaw) * dx + Math.cos(cam.yaw) * dy) * k;
-    drag.x = event.clientX;
-    drag.y = event.clientY;
-    renderer.updateCamera();
-  }
+  } else if (drag) moveCamera(event.clientX, event.clientY);
   overlayDirty = true;
   wake();
 });
 
+const skyPen = {
+  down(x, y, pen, time) {
+    if (!drag && !stroke) beginPaint(x, y, time, pen, "sky");
+  },
+  move(x, y, pen, time) {
+    if (stroke?.pointerId === "sky" && !drag) continueStroke(pickSilk(x, y), time, pen);
+  },
+  up() {
+    if (stroke?.pointerId === "sky") endStroke();
+  },
+  orbitStart(x, y) {
+    if (!pointers.size) beginCamera("orbit", x, y);
+  },
+  orbitMove(x, y) {
+    if (drag?.mode === "orbit" && !pointers.size) moveCamera(x, y);
+  },
+  orbitEnd() {
+    if (drag?.mode === "orbit" && !pointers.size) drag = null;
+  },
+  hover(x, y, pen) {
+    hover = { x, y, time: performance.now() };
+    showPen(pen);
+    overlayDirty = true;
+    wake();
+  },
+  leave() {
+    hover = null;
+    showPen(null);
+    overlayDirty = true;
+    wake();
+  },
+};
+
+const SKY_NOTICES = {
+  unreachable: "Open Sky and turn on Web canvas bridge.",
+  lost: "Sky stopped streaming the pen. Attach Sky again when it is back.",
+  remote: "Sky streams the pen only to pages opened from localhost.",
+};
+
+const sky = createSkyBridge({
+  surface: stage,
+  pen: skyPen,
+  onPhase(phase, detail) {
+    const button = $("sky-attach");
+    button.setAttribute("aria-pressed", String(phase !== "off"));
+    if (phase === "probing") button.setAttribute("aria-busy", "true");
+    else button.removeAttribute("aria-busy");
+    if (SKY_NOTICES[detail]) toast(SKY_NOTICES[detail], { tone: "warning" });
+    if (phase === "paused") announce("Sky paused while this tab is in the background");
+    if (phase === "off") skyDevice = null;
+    penDirty = true;
+    wake();
+  },
+  onReady(device) {
+    const name = device.model || "pen tablet";
+    if (skyDevice !== name) announce(`Sky attached: ${name}`);
+    skyDevice = name;
+    penDirty = true;
+    wake();
+  },
+  onAction(source, delta) {
+    SKY_ACTIONS[source]?.(delta);
+  },
+});
+
+const PRIMARY_PARAM = { dropper: "volumeMl", bottle: "flowMlS", brush: "widthMm", mist: "coneCm", salt: "spreadCm", resist: "lineMm", solvent: "volumeMl" };
+
+function stepPrimary(delta) {
+  const app = activeApplicator();
+  const param = app.params.find((p) => p.id === PRIMARY_PARAM[app.id]);
+  if (!param || !delta) return;
+  const decimals = (String(param.step).split(".")[1] ?? "").length;
+  const value = Number(Math.min(param.max, Math.max(param.min, state.params[app.id][param.id] + delta * param.step)).toFixed(decimals));
+  state.params[app.id][param.id] = value;
+  renderParams();
+  announce(`${param.label} ${value} ${param.unit}`.trim());
+  overlayDirty = true;
+  wake();
+}
+
+function pickApplicator(id) {
+  state.applicator = id;
+  renderParams();
+  syncControls();
+}
+
+function cycleColor() {
+  state.color = (state.color + 1) % activeBrand().colors.length;
+  renderActiveDye();
+  renderTool();
+}
+
+const SKY_ACTIONS = {
+  pen2: () => undo(),
+  dial1: (delta) => stepPrimary(delta),
+  dial2: (delta) => (delta < 0 ? undo() : unfoldTo(Math.max(0, foldCount() - 1))),
+  key1: () => pickApplicator(APPLICATORS[(APPLICATORS.findIndex((a) => a.id === state.applicator) + 1) % APPLICATORS.length].id),
+  key2: () => cycleColor(),
+  key3: () => togglePreview(),
+  key4: () => flip(),
+  key5: () => ($("tab-unfold").getAttribute("aria-selected") === "true" ? unfoldTo(Math.max(0, foldCount() - 1)) : addFold("half-v")),
+  key6: () => toggleRun(),
+};
+
 function release(event) {
+  if (event.pointerType === "pen" && sky.ownsPen() && !pointers.has(event.pointerId)) return;
   pointers.delete(event.pointerId);
   if (event.type === "pointercancel") cancelStroke();
   if (pointers.size < 2 && drag?.mode === "pinch") drag = null;
@@ -561,8 +689,10 @@ function release(event) {
 }
 stage.addEventListener("pointerup", release);
 stage.addEventListener("pointercancel", release);
-stage.addEventListener("pointerleave", () => {
+stage.addEventListener("pointerleave", (event) => {
+  if (event.pointerType === "pen" && sky.ownsPen()) return;
   hover = null;
+  showPen(null);
   overlayDirty = true;
   wake();
 });
@@ -783,6 +913,7 @@ function tick(now) {
   renderer.render({ heat: state.heat, translucency: fabric.translucency, luster: fabric.luster, sizeCm: [model.widthCm, model.heightCm], flipped: model.flipped });
   const at = aim();
   drawOverlay(at);
+  if (penDirty) renderTool();
   if (state.preview) {
     if (sim.version !== previewVersion && (!busy || now - previewAt > (fastForward ? DRY_NOW_PREVIEW_MS : 90))) refreshDryImage(now);
     drawPreview(at);
@@ -818,6 +949,7 @@ document.addEventListener("sd:theme", () => {
 });
 new ResizeObserver(() => {
   renderer.resize();
+  sky.resized();
   wake();
 }).observe($("stage-wrap"));
 new ResizeObserver(wake).observe($("dry-preview-frame"));
@@ -892,6 +1024,10 @@ function renderTool() {
   else if (state.tool === "crease") text = "Draw a crease line across the silk";
   else if (state.tool === "scissors") text = "Cut along a line";
   else text = app.dyed ? `${app.name} · ${dyeLabel(activeColor())}` : app.name;
+  if (penShown) text += ` · ${penReading(penShown)}`;
+  else if (sky.phase === "paused") text += " · Sky paused";
+  else if (sky.phase === "streaming" && skyDevice) text += ` · Sky · ${skyDevice}`;
+  penDirty = false;
   chip.hidden = !(app.dyed && !state.tool && state.pointer === "paint");
   chip.style.setProperty("--who", activeColor().hex);
   write($("tool-text"), text);
@@ -1080,20 +1216,23 @@ $("heat").addEventListener("change", (event) => {
   state.heat = event.target.checked;
   wake();
 });
-$("run").addEventListener("click", () => {
+function toggleRun() {
   state.speed = state.speed === "pause" ? state.lastSpeed : "pause";
   syncControls();
   wake();
-});
-$("undo").addEventListener("click", undo);
-for (const button of document.querySelectorAll("[data-preview-toggle]")) {
-  button.addEventListener("click", () => {
-    state.preview = !state.preview;
-    previewVersion = -1;
-    syncControls();
-    wake();
-  });
 }
+
+function togglePreview() {
+  state.preview = !state.preview;
+  previewVersion = -1;
+  syncControls();
+  wake();
+}
+
+$("run").addEventListener("click", toggleRun);
+$("undo").addEventListener("click", undo);
+$("sky-attach").addEventListener("click", () => sky.toggle());
+for (const button of document.querySelectorAll("[data-preview-toggle]")) button.addEventListener("click", togglePreview);
 $("preview-creases").addEventListener("change", (event) => {
   state.previewCreases = event.target.checked;
   renderStatus();
