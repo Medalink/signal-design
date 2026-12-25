@@ -7,6 +7,9 @@ const SURFACE_TENSION = 0.072;
 const UNDO_DEPTH = 8;
 const FRONT_SHARE = 0.75;
 const COVERED = 0.08;
+const CONTACT_PASSES = 3;
+const POOL_DRAIN = 30;
+const DRY_RING_SHIFT = 0.5;
 
 export const BASELINE_CALIBRATION = Object.freeze({ permeabilityScale: 1, evaporationScale: 1, strikeScale: 1, coffeeRingScale: 1 });
 
@@ -129,6 +132,10 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
   let peakS = 0;
   let peakH = 0;
   const undo = [];
+  const wetByContact = new Uint8Array(n);
+  const rowWet = new Uint8Array(ny);
+  const rowActive = new Uint8Array(ny);
+  let contactRows = { source: null, a: null, b: null };
 
   const cap = () => fabric.capacityMlPerM2 / 1e4;
 
@@ -181,6 +188,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     if (sim.mask[i] < 0.5 || ml <= 0) return 0;
     const perArea = ml / cellArea;
     setWater(i, water(i) + perArea);
+    rowWet[(i / nx) | 0] = 1;
     if (ink) {
       const front = back ? sim.backMobileK : sim.mobileK;
       let k = 0;
@@ -349,6 +357,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     }
     if (waterFraction > 0) {
       grow(0, 0, nx - 1, ny - 1);
+      rowWet.fill(1);
       touched();
     }
     sim.version++;
@@ -382,6 +391,8 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     const { fiber, surface, salt, solvent, mixStrike, mixMobility, mixSalt, mobileK, backMobileK, boundK, backBoundK, gravityV, mask } = sim;
     const X0 = Math.max(0, box.x0 - 1), Y0 = Math.max(0, box.y0 - 1);
     const X1 = Math.min(nx - 1, box.x1 + 1), Y1 = Math.min(ny - 1, box.y1 + 1);
+    for (let y = Y0; y <= Y1; y++) rowActive[y] = rowWet[y] | (y > 0 ? rowWet[y - 1] : 0) | (y < ny - 1 ? rowWet[y + 1] : 0);
+    rowWet.fill(0);
 
     for (let y = Y0; y <= Y1; y++) {
       const row = y * nx;
@@ -389,6 +400,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     }
 
     for (let y = Y0; y <= Y1; y++) {
+      if (!rowActive[y]) continue;
       for (let x = X0; x <= X1; x++) {
         const i = y * nx + x;
         const wi = fiber[i] + surface[i];
@@ -443,6 +455,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     const pairs = [[next.solvent, solvent], [next.mixStrike, mixStrike], [next.mixMobility, mixMobility], [next.mixSalt, mixSalt]];
     for (let ch = 0; ch < 3; ch++) pairs.push([next.mobF[ch], mobileK[ch]], [next.mobB[ch], backMobileK[ch]]);
     for (let y = Y0; y <= Y1; y++) {
+      if (!rowActive[y]) continue;
       const from = y * nx + X0, to = y * nx + X1 + 1;
       for (const [dst, src] of pairs) dst.set(src.subarray(from, to), from);
     }
@@ -450,6 +463,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     const kd = (2e-4 * dt) / (dx * dy);
     const km = (0.9 * dt) / (dx * dy);
     for (let y = Y0; y <= Y1; y++) {
+      if (!rowActive[y]) continue;
       for (let x = X0; x <= X1; x++) {
         const i = y * nx + x;
         for (let dir = 0; dir < 2; dir++) {
@@ -519,6 +533,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     peakS = 0;
     peakH = 0;
     for (let y = Y0; y <= Y1; y++) {
+      if (!rowActive[y]) continue;
       for (let x = X0; x <= X1; x++) {
         const i = y * nx + x;
         let w = Math.max(0, nw[i]);
@@ -576,7 +591,9 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
           }
         }
 
-        if (w < c * 0.003) {
+        const fed = wetByContact[i];
+        wetByContact[i] = 0;
+        if (w < c * 0.003 && loss > 0 && !fed) {
           for (let ch = 0; ch < 3; ch++) {
             boundK[ch][i] += mobileK[ch][i];
             backBoundK[ch][i] += backMobileK[ch][i];
@@ -592,6 +609,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
         surface[i] = w - fiber[i];
         if (s > peakS) peakS = s;
         if (surface[i] > peakH) peakH = surface[i];
+        rowWet[y] = 1;
         if (x < nbx0) nbx0 = x;
         if (x > nbx1) nbx1 = x;
         if (y < nby0) nby0 = y;
@@ -600,7 +618,9 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     }
     box = nbx1 >= 0 ? { x0: nbx0, y0: nby0, x1: nbx1, y1: nby1 } : null;
 
-    if (sim.contactsActive && sim.contacts.count) exchangeContacts(dt, c);
+    if (sim.contactsActive && sim.contacts.count) {
+      for (let pass = 0; pass < CONTACT_PASSES; pass++) exchangeContacts(dt / CONTACT_PASSES, c, pass % 2 === 1);
+    }
 
     sim.elapsed += dt;
     if (!box && sim.wetSince != null) {
@@ -610,23 +630,31 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     sim.version++;
   }
 
-  function exchangeContacts(dt, c) {
+  function exchangeContacts(dt, c, reverse) {
     const { a, b, faceA, faceB, count } = sim.contacts;
     const rate = Math.min(0.45, fabric.zBleedConductance * 0.7 * dt);
-    const { fiber, surface } = sim;
-    for (let k = 0; k < count; k++) {
+    const drain = Math.min(0.45, POOL_DRAIN * dt);
+    const { fiber, surface, mobileK, backMobileK } = sim;
+    const mixes = [sim.mixStrike, sim.mixMobility, sim.mixSalt];
+    if (contactRows.source !== sim.contacts) {
+      contactRows = { source: sim.contacts, a: Uint16Array.from(a, (i) => (i / nx) | 0), b: Uint16Array.from(b, (j) => (j / nx) | 0) };
+    }
+    const rowA = contactRows.a, rowB = contactRows.b;
+    for (let step = 0; step < count; step++) {
+      const k = reverse ? count - 1 - step : step;
+      if (!rowWet[rowA[k]] && !rowWet[rowB[k]]) continue;
       const i = a[k], j = b[k];
       const wi = fiber[i] + surface[i], wj = fiber[j] + surface[j];
       if (wi <= 0 && wj <= 0) continue;
       const si = Math.min(1, wi / c), sj = Math.min(1, wj / c);
       if (Math.max(si, sj) < S_ENTRY * 0.6 && (si < S_DRY || sj < S_DRY)) continue;
-      const dw = rate * (wi - wj) * 0.5;
-      const sideI = faceA[k] === 0 ? sim.mobileK : sim.backMobileK;
-      const sideJ = faceB[k] === 0 ? sim.mobileK : sim.backMobileK;
+      const dw = (rate * (wi - wj) + drain * (surface[i] - surface[j])) * 0.5;
+      const sideI = faceA[k] === 0 ? mobileK : backMobileK;
+      const sideJ = faceB[k] === 0 ? mobileK : backMobileK;
       let kI = 0, kJ = 0, moved = 0;
       for (let ch = 0; ch < 3; ch++) {
-        kI += sim.mobileK[ch][i] + sim.backMobileK[ch][i];
-        kJ += sim.mobileK[ch][j] + sim.backMobileK[ch][j];
+        kI += mobileK[ch][i] + backMobileK[ch][i];
+        kJ += mobileK[ch][j] + backMobileK[ch][j];
       }
       for (let ch = 0; ch < 3; ch++) {
         const ci = wi > 0 ? sideI[ch][i] / wi : 0, cj = wj > 0 ? sideJ[ch][j] / wj : 0;
@@ -639,14 +667,21 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
       }
       const from = moved >= 0 ? i : j, to = moved >= 0 ? j : i;
       const ratio = Math.min(1, Math.abs(moved) / Math.max(1e-12, moved >= 0 ? kI : kJ));
-      for (const mix of [sim.mixStrike, sim.mixMobility, sim.mixSalt]) {
+      for (const mix of mixes) {
         const share = mix[from] * ratio;
         mix[from] -= share;
         mix[to] += share;
       }
       setWater(i, wi - dw);
       setWater(j, wj + dw);
-      const xi = i % nx, yi = (i / nx) | 0, xj = j % nx, yj = (j / nx) | 0;
+      const yi = rowA[k], yj = rowB[k];
+      if (dw !== 0) {
+        wetByContact[i] = 1;
+        wetByContact[j] = 1;
+        rowWet[yi] = 1;
+        rowWet[yj] = 1;
+      }
+      const xi = i - yi * nx, xj = j - yj * nx;
       grow(Math.min(xi, xj), Math.min(yi, yj), Math.max(xi, xj), Math.max(yi, yj));
     }
   }
@@ -672,31 +707,40 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     return done;
   }
 
+  function shadeCell(front, back, i, scatter, mobileShare) {
+    const lut = ENCODE_LUT;
+    const p = i * 4;
+    for (let ch = 0; ch < 3; ch++) {
+      const fk = sim.boundK[ch][i] + sim.mobileK[ch][i] * mobileShare;
+      const bk = sim.backBoundK[ch][i] + sim.backMobileK[ch][i] * mobileShare;
+      const kf = (SILK_KS[ch] + 2 * (FRONT_SHARE * fk + (1 - FRONT_SHARE) * bk)) * scatter;
+      const kb = (SILK_KS[ch] + 2 * (FRONT_SHARE * bk + (1 - FRONT_SHARE) * fk)) * scatter;
+      front[p + ch] = lut[Math.min(4095, (reflectanceOf(kf) * 4095) | 0)];
+      back[p + ch] = lut[Math.min(4095, (reflectanceOf(kb) * 4095) | 0)];
+    }
+    const alpha = sim.mask[i] > 0.5 ? 255 : 0;
+    front[p + 3] = alpha;
+    back[p + 3] = alpha;
+  }
+
   function renderTexture(front, back, wet) {
     const c = cap();
-    const { mobileK, backMobileK, boundK, backBoundK, fiber, surface, mask, resist, salt } = sim;
-    const lut = renderTexture.lut ?? (renderTexture.lut = buildEncodeLut());
+    const { fiber, surface, resist, salt } = sim;
     for (let i = 0; i < n; i++) {
       const w = fiber[i] + surface[i];
       const s = Math.min(1, w / c);
-      const scatter = 1 / (1 - 0.42 * s);
+      shadeCell(front, back, i, 1 / (1 - 0.42 * s), 1);
       const p = i * 4;
-      for (let ch = 0; ch < 3; ch++) {
-        const fk = boundK[ch][i] + mobileK[ch][i];
-        const bk = backBoundK[ch][i] + backMobileK[ch][i];
-        const kf = (SILK_KS[ch] + 2 * (FRONT_SHARE * fk + (1 - FRONT_SHARE) * bk)) * scatter;
-        const kb = (SILK_KS[ch] + 2 * (FRONT_SHARE * bk + (1 - FRONT_SHARE) * fk)) * scatter;
-        front[p + ch] = lut[Math.min(4095, (reflectanceOf(kf) * 4095) | 0)];
-        back[p + ch] = lut[Math.min(4095, (reflectanceOf(kb) * 4095) | 0)];
-      }
-      const alpha = mask[i] > 0.5 ? 255 : 0;
-      front[p + 3] = alpha;
-      back[p + 3] = alpha;
       wet[p] = (s * 255) | 0;
       wet[p + 1] = Math.min(255, (surface[i] / c) * 160) | 0;
       wet[p + 2] = (resist[i] * 255) | 0;
       wet[p + 3] = Math.min(255, salt[i] * 120) | 0;
     }
+  }
+
+  function renderDryPreview(front, back) {
+    const ring = DRY_RING_SHIFT * sim.calibration.coffeeRingScale;
+    for (let i = 0; i < n; i++) shadeCell(front, back, i, 1, Math.max(0.5, 1 + ring * (sim.pinned[i] - 0.25)));
   }
 
   function stats() {
@@ -768,6 +812,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     sim.appliedMl = shot.appliedMl;
     sim.ledger = new Map(shot.ledger);
     box = shot.box;
+    rowWet.fill(1);
     sim.wetSince = shot.wetSince;
     peakS = 1;
     peakH = 0.01;
@@ -795,6 +840,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     sim.wetSince = null;
     sim.lastDryTime = null;
     box = null;
+    rowWet.fill(0);
     peakS = 0;
     peakH = 0;
     rebuildFaces();
@@ -806,6 +852,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     for (let i = 0; i < n && !found; i++) found = sim.fiber[i] + sim.surface[i] > 0;
     if (found) {
       grow(0, 0, nx - 1, ny - 1);
+      rowWet.fill(1);
       peakS = 1;
       peakH = 0.01;
     }
@@ -814,7 +861,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
   rebuildFaces();
   Object.assign(sim, {
     applyDrop, applySegment, applyMist, applySalt, applyResist, applySolvent, pretreat,
-    step, advance, stableDt, renderTexture, stats, measureSpot, snapshot, restore, maskChanged, wake, reset,
+    step, advance, stableDt, renderTexture, renderDryPreview, stats, measureSpot, snapshot, restore, maskChanged, wake, reset,
     canUndo: () => undo.length > 0,
     cellOf,
   });
@@ -827,3 +874,5 @@ function buildEncodeLut() {
   for (let k = 0; k < 4096; k++) lut[k] = Math.round(Math.min(1, Math.max(0, encode(k / 4095))) * 255);
   return lut;
 }
+
+const ENCODE_LUT = buildEncodeLut();

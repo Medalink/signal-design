@@ -1,9 +1,14 @@
 const VISUAL_LAYER_GAP = 6;
+const VISUAL_LAYER_CAP = 12;
 const TABLE_LIFT = 0.03;
 const FRAME_HEIGHT = 4;
 const ROD_RADIUS = 1.6;
+const OPEN_AIR = 1;
 const COVERED = 0.08;
 const INNER = 0.04;
+const BUCKET_CELLS = 1.5;
+const MIN_FOLD_SPAN = 1.5;
+const MIN_FACET_AREA = 1e-6;
 
 export function createCloth({ widthCm, heightCm }) {
   return { widthCm, heightCm, mount: "flat", flipped: false, preset: "flat", stages: [] };
@@ -14,12 +19,13 @@ const crease = (px, py, nx, ny) => {
   return { type: "crease", p: [px, py], n: [nx / len, ny / len] };
 };
 
-function accordion(axis, length, panels) {
+function accordion(axis, length, panels, origin = [0, 0]) {
   const step = length / panels;
   const out = [];
   for (let m = 1; m < panels; m++) {
     const odd = m % 2 === 1;
-    out.push(crease(axis[0] * (odd ? step : 0), axis[1] * (odd ? step : 0), axis[0] * (odd ? 1 : -1), axis[1] * (odd ? 1 : -1)));
+    const at = odd ? step : 0;
+    out.push(crease(origin[0] + axis[0] * at, origin[1] + axis[1] * at, axis[0] * (odd ? 1 : -1), axis[1] * (odd ? 1 : -1)));
   }
   return out;
 }
@@ -101,15 +107,18 @@ export function foldPoint(stages, u, v, w, h) {
   return { x, y, key, parity };
 }
 
+const bucketId = (x, y) => Math.floor(x / BUCKET_CELLS) * 1000003 + Math.floor(y / BUCKET_CELLS);
+
 function rankLayers(xs, ys, keys, count, cell) {
   const z = new Float32Array(count);
   const buckets = new Map();
   for (let i = 0; i < count; i++) {
-    const id = Math.floor(xs[i] / cell) * 100003 + Math.floor(ys[i] / cell);
+    const id = bucketId(xs[i] / cell, ys[i] / cell);
     let list = buckets.get(id);
     if (!list) buckets.set(id, (list = []));
     list.push(i);
   }
+  let maxRank = 0;
   for (const list of buckets.values()) {
     if (list.length < 2) continue;
     list.sort((a, b) => keys[a] - keys[b]);
@@ -118,8 +127,9 @@ function rankLayers(xs, ys, keys, count, cell) {
       if (k > 0 && keys[list[k]] !== keys[list[k - 1]]) rank++;
       z[list[k]] = rank;
     }
+    maxRank = Math.max(maxRank, rank);
   }
-  return z;
+  return { z, maxRank };
 }
 
 export function createMesh(cloth, vertexBudget = 12000) {
@@ -154,15 +164,17 @@ export function createMesh(cloth, vertexBudget = 12000) {
   };
 }
 
+const meshSpacing = (mesh, cloth) => Math.max(cloth.widthCm / (mesh.mx - 1), cloth.heightCm / (mesh.my - 1));
+
 export function prepareStages(mesh, cloth, fabric) {
   const { widthCm: w, heightCm: h, stages } = cloth;
   const { count, uv } = mesh;
   const gap = (fabric.thicknessMm / 10) * VISUAL_LAYER_GAP;
-  const cell = Math.max(w / (mesh.mx - 1), h / (mesh.my - 1)) * 0.9;
+  const cell = meshSpacing(mesh, cloth);
   let xs = new Float32Array(count), ys = new Float32Array(count);
   let keys = new Float64Array(count);
   for (let k = 0; k < count; k++) { xs[k] = uv[k * 2]; ys[k] = uv[k * 2 + 1]; }
-  const levels = [{ xs, ys, z: new Float32Array(count), ridge: null }];
+  const levels = [{ xs, ys, z: new Float32Array(count), ridge: null, layers: 1 }];
   let depth = 1;
   for (const stage of stages) {
     const nx = new Float32Array(count), ny = new Float32Array(count), nk = new Float64Array(count);
@@ -176,9 +188,10 @@ export function prepareStages(mesh, cloth, fabric) {
     levels[levels.length - 1].moved = moved;
     levels[levels.length - 1].dist = dist;
     levels[levels.length - 1].stage = stage;
-    const z = rankLayers(nx, ny, nk, count, cell);
-    for (let k = 0; k < count; k++) z[k] *= gap;
-    levels.push({ xs: nx, ys: ny, z, ridge });
+    const { z, maxRank } = rankLayers(nx, ny, nk, count, cell);
+    const step = gap * Math.min(1, VISUAL_LAYER_CAP / Math.max(1, maxRank));
+    for (let k = 0; k < count; k++) z[k] *= step;
+    levels.push({ xs: nx, ys: ny, z, ridge, layers: maxRank + 1 });
     xs = nx; ys = ny; keys = nk;
     depth = stage.type === "scrunch" ? depth + 1 : depth * 2;
   }
@@ -329,58 +342,104 @@ export function syncVertexMask(mesh, sim) {
   }
 }
 
+const emptyContacts = () => ({ count: 0, a: new Int32Array(0), b: new Int32Array(0), faceA: new Uint8Array(0), faceB: new Uint8Array(0), layers: 1, fold: null });
+
+function nearestIn(group, i, fx, fy) {
+  let best = group[0], bestD = Infinity;
+  for (const j of group) {
+    const d = (fx[j] - fx[i]) ** 2 + (fy[j] - fy[i]) ** 2;
+    if (d < bestD) { bestD = d; best = j; }
+  }
+  return best;
+}
+
 export function computeContacts(cloth, sim) {
   const { widthCm: w, heightCm: h, stages, flipped } = cloth;
   const n = sim.n;
-  const up = flipped ? 1 : 0;
-  const down = 1 - up;
-  const expose = (i, face, value) => (face === 0 ? (sim.exposureFront[i] = value) : (sim.exposureBack[i] = value));
-  const reset = () => {
-    for (let i = 0; i < n; i++) { expose(i, up, 1); expose(i, down, COVERED); }
-  };
+  const upExposure = flipped ? COVERED : OPEN_AIR;
+  const downExposure = flipped ? OPEN_AIR : COVERED;
+  const expose = (i, face, value) => ((face === 0 ? sim.exposureFront : sim.exposureBack)[i] = value);
   if (!stages.length) {
-    reset();
-    sim.contacts = { count: 0, a: new Int32Array(0), b: new Int32Array(0), faceA: new Uint8Array(0), faceB: new Uint8Array(0) };
+    for (let i = 0; i < n; i++) { expose(i, 0, upExposure); expose(i, 1, downExposure); }
+    sim.contacts = emptyContacts();
     return 0;
   }
-  const fx = new Float32Array(n), fy = new Float32Array(n), key = new Float64Array(n), parity = new Uint8Array(n);
+  const fx = new Float32Array(n), fy = new Float32Array(n), key = new Float64Array(n), upFace = new Uint8Array(n);
   for (let y = 0; y < sim.ny; y++) {
     for (let x = 0; x < sim.nx; x++) {
       const i = y * sim.nx + x;
       const r = foldPoint(stages, (x + 0.5) * sim.dx, (y + 0.5) * sim.dy, w, h);
-      fx[i] = r.x; fy[i] = r.y; key[i] = r.key; parity[i] = r.parity;
+      fx[i] = r.x; fy[i] = r.y; key[i] = r.key; upFace[i] = r.parity;
     }
   }
-  const cell = Math.max(sim.dx, sim.dy);
   const buckets = new Map();
   for (let i = 0; i < n; i++) {
     if (sim.mask[i] < 0.5) continue;
-    const id = Math.floor(fx[i] / cell) * 100003 + Math.floor(fy[i] / cell);
+    const id = bucketId(fx[i] / sim.dx, fy[i] / sim.dy);
     let list = buckets.get(id);
     if (!list) buckets.set(id, (list = []));
     list.push(i);
   }
+  sim.exposureFront.fill(INNER);
+  sim.exposureBack.fill(INNER);
   const a = [], b = [], faceA = [], faceB = [];
-  for (let i = 0; i < n; i++) { sim.exposureFront[i] = INNER; sim.exposureBack[i] = INNER; }
-  for (const list of buckets.values()) {
+  const link = (lower, upper) => {
+    a.push(lower); faceA.push(upFace[lower]);
+    b.push(upper); faceB.push(1 - upFace[upper]);
+  };
+  const stacks = new Map();
+  let layers = 1;
+  for (const [id, list] of buckets) {
     list.sort((p, q) => key[p] - key[q]);
-    const lowest = list[0], highest = list[list.length - 1];
-    const upFace = (i) => (parity[i] === 0 ? up : down);
-    const downFace = (i) => (parity[i] === 0 ? down : up);
-    expose(highest, upFace(highest), 1);
-    expose(lowest, downFace(lowest), COVERED);
-    for (let k = 1; k < list.length; k++) {
-      const lo = list[k - 1], hi = list[k];
-      if (key[lo] === key[hi]) {
-        expose(hi, upFace(hi), 1);
-        continue;
-      }
-      a.push(lo); faceA.push(upFace(lo));
-      b.push(hi); faceB.push(downFace(hi));
+    const groups = [];
+    for (const i of list) {
+      const group = groups[groups.length - 1];
+      if (group && key[group[0]] === key[i]) group.push(i);
+      else groups.push([i]);
     }
+    for (const i of groups[0]) expose(i, 1 - upFace[i], downExposure);
+    for (const i of groups[groups.length - 1]) expose(i, upFace[i], upExposure);
+    for (let r = 1; r < groups.length; r++) {
+      const lower = groups[r - 1], upper = groups[r];
+      const lowerLarger = lower.length >= upper.length;
+      const [large, small] = lowerLarger ? [lower, upper] : [upper, lower];
+      const reached = new Set();
+      for (const i of large) {
+        const j = nearestIn(small, i, fx, fy);
+        reached.add(j);
+        if (lowerLarger) link(i, j);
+        else link(j, i);
+      }
+      for (const j of small) {
+        if (reached.has(j)) continue;
+        const i = nearestIn(large, j, fx, fy);
+        if (lowerLarger) link(i, j);
+        else link(j, i);
+      }
+    }
+    layers = Math.max(layers, groups.length);
+    stacks.set(id, groups);
   }
-  sim.contacts = { count: a.length, a: Int32Array.from(a), b: Int32Array.from(b), faceA: Uint8Array.from(faceA), faceB: Uint8Array.from(faceB) };
+  sim.contacts = { count: a.length, a: Int32Array.from(a), b: Int32Array.from(b), faceA: Uint8Array.from(faceA), faceB: Uint8Array.from(faceB), layers, fold: { fx, fy, stacks } };
   return a.length;
+}
+
+export function stackLandingPoints(cloth, sim, u, v) {
+  const fold = sim.contacts.fold;
+  if (!fold || !cloth.stages.length) return [{ u, v }];
+  const r = foldPoint(cloth.stages, u, v, cloth.widthCm, cloth.heightCm);
+  const groups = fold.stacks.get(bucketId(r.x / sim.dx, r.y / sim.dy));
+  if (!groups) return [{ u, v }];
+  const points = [];
+  for (let k = groups.length - 1; k >= 0; k--) {
+    let best = groups[k][0], bestD = Infinity;
+    for (const i of groups[k]) {
+      const d = (fold.fx[i] - r.x) ** 2 + (fold.fy[i] - r.y) ** 2;
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    points.push({ u: ((best % sim.nx) + 0.5) * sim.dx, v: (Math.floor(best / sim.nx) + 0.5) * sim.dy });
+  }
+  return points;
 }
 
 export function mountExposure(cloth, sim) {
@@ -411,24 +470,182 @@ export function gravityField(mesh, cloth, sim) {
   }
 }
 
+function sides(mesh, p, n) {
+  const last = mesh.stageData[mesh.stageData.length - 1];
+  let plus = 0, minus = 0;
+  for (let k = 0; k < mesh.count; k++) {
+    if (!mesh.vertexMask[k]) continue;
+    const d = (last.xs[k] - p[0]) * n[0] + (last.ys[k] - p[1]) * n[1];
+    if (d > 1e-6) plus++;
+    else if (d < -1e-6) minus++;
+  }
+  return { plus, minus };
+}
+
+function smallSideFirst(stage, mesh) {
+  const { plus, minus } = sides(mesh, stage.p, stage.n);
+  if (!plus || !minus) return null;
+  return plus > minus ? { ...stage, n: [-stage.n[0], -stage.n[1]] } : stage;
+}
+
+function clipHalf(poly, a, b, c, side) {
+  const out = [];
+  for (let k = 0; k < poly.length; k++) {
+    const p = poly[k], q = poly[(k + 1) % poly.length];
+    const dp = side * (a * p[0] + b * p[1] + c), dq = side * (a * q[0] + b * q[1] + c);
+    if (dp <= 0) out.push(p);
+    if ((dp < 0 && dq > 0) || (dp > 0 && dq < 0)) {
+      const t = dp / (dp - dq);
+      out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+    }
+  }
+  return out;
+}
+
+function polyArea(poly) {
+  let s = 0;
+  for (let k = 0; k < poly.length; k++) {
+    const p = poly[k], q = poly[(k + 1) % poly.length];
+    s += p[0] * q[1] - q[0] * p[1];
+  }
+  return Math.abs(s) / 2;
+}
+
+function chord(poly, a, b, c) {
+  const hits = [];
+  for (let k = 0; k < poly.length; k++) {
+    const p = poly[k], q = poly[(k + 1) % poly.length];
+    const dp = a * p[0] + b * p[1] + c, dq = a * q[0] + b * q[1] + c;
+    if (dp === 0) hits.push(p);
+    else if (dp * dq < 0) {
+      const t = dp / (dp - dq);
+      hits.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+    }
+  }
+  if (hits.length < 2) return null;
+  const along = (p) => p[1] * a - p[0] * b;
+  hits.sort((p, q) => along(p) - along(q));
+  return [hits[0], hits[hits.length - 1]];
+}
+
+function reflectAffine(m, { p, n }) {
+  const [n0, n1] = n;
+  const r00 = 1 - 2 * n0 * n0, r01 = -2 * n0 * n1, r11 = 1 - 2 * n1 * n1;
+  const s = 2 * (p[0] * n0 + p[1] * n1);
+  return [
+    r00 * m[0] + r01 * m[3], r00 * m[1] + r01 * m[4], r00 * m[2] + r01 * m[5] + s * n0,
+    r01 * m[0] + r11 * m[3], r01 * m[1] + r11 * m[4], r01 * m[2] + r11 * m[5] + s * n1,
+  ];
+}
+
+function foldFacets(stages, w, h) {
+  let facets = [{ poly: [[0, 0], [w, 0], [w, h], [0, h]], m: [1, 0, 0, 0, 1, 0] }];
+  const creases = [];
+  for (let s = 0; s < stages.length; s++) {
+    const stage = stages[s];
+    if (stage.type !== "crease") return { facets: null, creases };
+    const [n0, n1] = stage.n, [p0, p1] = stage.p;
+    const next = [];
+    for (const { poly, m } of facets) {
+      const a = n0 * m[0] + n1 * m[3], b = n0 * m[1] + n1 * m[4], c = n0 * (m[2] - p0) + n1 * (m[5] - p1);
+      const stay = clipHalf(poly, a, b, c, 1), moved = clipHalf(poly, a, b, c, -1);
+      const keepStay = polyArea(stay) > MIN_FACET_AREA, keepMoved = polyArea(moved) > MIN_FACET_AREA;
+      if (keepStay) next.push({ poly: stay, m });
+      if (keepMoved) next.push({ poly: moved, m: reflectAffine(m, stage) });
+      const segment = keepStay && keepMoved && chord(poly, a, b, c);
+      if (segment) creases.push({ stage: s, a: segment[0], b: segment[1] });
+    }
+    facets = next;
+  }
+  return { facets, creases };
+}
+
+export function creaseLines(cloth) {
+  return foldFacets(cloth.stages, cloth.widthCm, cloth.heightCm).creases;
+}
+
+function bundleBox(cloth, mesh) {
+  const last = mesh.stageData[mesh.stageData.length - 1];
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let k = 0; k < mesh.count; k++) {
+    if (!mesh.vertexMask[k]) continue;
+    x0 = Math.min(x0, last.xs[k]); x1 = Math.max(x1, last.xs[k]);
+    y0 = Math.min(y0, last.ys[k]); y1 = Math.max(y1, last.ys[k]);
+  }
+  if (!isFinite(x0)) return null;
+  const { facets } = foldFacets(cloth.stages, cloth.widthCm, cloth.heightCm);
+  if (!facets) return [x0, y0, x1, y1];
+  const exact = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const { poly, m } of facets) {
+    for (const [u, v] of poly) {
+      const x = m[0] * u + m[1] * v + m[2], y = m[3] * u + m[4] * v + m[5];
+      exact[0] = Math.min(exact[0], x); exact[1] = Math.min(exact[1], y);
+      exact[2] = Math.max(exact[2], x); exact[3] = Math.max(exact[3], y);
+    }
+  }
+  const tolerance = meshSpacing(mesh, cloth) * 1.5;
+  return [x0, y0, x1, y1].map((value, k) => (Math.abs(value - exact[k]) < tolerance ? exact[k] : value));
+}
+
+function diagonalCrease(cloth, mesh, [x0, y0, x1, y1]) {
+  const sx = x1 - x0, sy = y1 - y0;
+  const previous = cloth.stages[cloth.stages.length - 1];
+  let best = null;
+  for (const stage of [crease(x0, y0, sy, -sx), crease(x1, y0, sy, sx)]) {
+    const { plus, minus } = sides(mesh, stage.p, stage.n);
+    if (!plus || !minus) continue;
+    const repeat = previous?.kind === "diag" && Math.abs(previous.n[0] * stage.n[1] - previous.n[1] * stage.n[0]) < 1e-6;
+    const score = Math.min(plus, minus) / (plus + minus) - (repeat ? 0.01 : 0);
+    if (!best || score > best.score) best = { stage, score };
+  }
+  return best && smallSideFirst(best.stage, mesh);
+}
+
+function foldFor(cloth, mesh, kind) {
+  const box = bundleBox(cloth, mesh);
+  if (!box) return null;
+  const [x0, y0, x1, y1] = box;
+  const sx = x1 - x0, sy = y1 - y0;
+  switch (kind) {
+    case "half-v": return sx >= MIN_FOLD_SPAN ? [crease(x0 + sx / 2, 0, 1, 0)] : null;
+    case "half-h": return sy >= MIN_FOLD_SPAN ? [crease(0, y0 + sy / 2, 0, 1)] : null;
+    case "diag": {
+      const stage = Math.min(sx, sy) >= MIN_FOLD_SPAN && diagonalCrease(cloth, mesh, box);
+      return stage ? [stage] : null;
+    }
+    case "accordion": {
+      const alongY = sy >= sx;
+      const span = alongY ? sy : sx;
+      return span >= 3 * MIN_FOLD_SPAN ? accordion(alongY ? [0, 1] : [1, 0], span, 3, [x0, y0]) : null;
+    }
+    default: return null;
+  }
+}
+
+export function appendFold(cloth, mesh, kind) {
+  const added = foldFor(cloth, mesh, kind);
+  if (!added) return false;
+  const { plus, minus } = sides(mesh, added[0].p, added[0].n);
+  if (!plus || !minus) return false;
+  cloth.stages.push(...added.map((stage) => ({ ...stage, kind })));
+  cloth.preset = "custom";
+  return true;
+}
+
+export function popFold(cloth) {
+  if (!cloth.stages.pop()) return false;
+  cloth.preset = cloth.stages.length ? "custom" : "flat";
+  return true;
+}
+
 export function customCrease(cloth, mesh, a, b) {
   const { widthCm: w, heightCm: h, stages } = cloth;
   const pa = foldPoint(stages, a.u, a.v, w, h), pb = foldPoint(stages, b.u, b.v, w, h);
-  let nx = -(pb.y - pa.y), ny = pb.x - pa.x;
-  const len = Math.hypot(nx, ny);
+  const len = Math.hypot(pb.x - pa.x, pb.y - pa.y);
   if (len < 0.5) return false;
-  nx /= len; ny /= len;
-  let plus = 0, minus = 0;
-  const last = mesh.stageData[mesh.stageData.length - 1];
-  for (let k = 0; k < mesh.count; k++) {
-    if (!mesh.vertexMask[k]) continue;
-    const d = (last.xs[k] - pa.x) * nx + (last.ys[k] - pa.y) * ny;
-    if (d > 0) plus++;
-    else minus++;
-  }
-  if (!plus || !minus) return false;
-  if (plus > minus) { nx = -nx; ny = -ny; }
-  stages.push({ type: "crease", p: [pa.x, pa.y], n: [nx, ny] });
+  const stage = smallSideFirst({ type: "crease", p: [pa.x, pa.y], n: [-(pb.y - pa.y) / len, (pb.x - pa.x) / len], kind: "crease" }, mesh);
+  if (!stage) return false;
+  stages.push(stage);
   cloth.preset = "custom";
   return true;
 }
@@ -549,10 +766,4 @@ export function surfacePoint(mesh, u, v) {
     out[k] = (at(a, k) * (1 - tx) + at(b, k) * tx) * (1 - ty) + (at(c, k) * (1 - tx) + at(d, k) * tx) * ty + n[a * 3 + k] * 0.05;
   }
   return out;
-}
-
-export function foldedLayers(cloth) {
-  let depth = 1;
-  for (const stage of cloth.stages) depth = stage.type === "scrunch" ? depth + 1 : depth * 2;
-  return depth;
 }

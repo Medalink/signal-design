@@ -128,6 +128,7 @@ void main() {
 }`;
 
 const linear = (rgb) => rgb.map((c) => Math.pow(c / 255, 2.2));
+const tableRgb = (p) => (p.isLight ? mixRgbArr(p.tone1, p.fgSubtle, 0.14) : mixRgbArr(p.tone1, p.tone2, 0.6));
 
 function perspective(fov, aspect, near, far) {
   const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
@@ -246,7 +247,7 @@ export function createRenderer(canvas, overlay) {
     ];
     const up = camera.pitch > 1.5 ? [Math.sin(camera.yaw), -Math.cos(camera.yaw) * -1, 0] : [0, 0, 1];
     const view = lookAt(eye, camera.target, camera.pitch > 1.5 ? [-Math.sin(camera.yaw), Math.cos(camera.yaw), 0] : up);
-    viewProj = multiply(perspective(camera.fov, width / height, 1, 4000), view);
+    viewProj = multiply(perspective(camera.fov, width / height, Math.max(0.5, camera.distance * 0.05), 4000), view);
     inverse = invert(viewProj);
   }
 
@@ -306,6 +307,7 @@ export function createRenderer(canvas, overlay) {
 
   const textures = { front: gl.createTexture(), back: gl.createTexture(), wet: gl.createTexture() };
   let texSize = [0, 0];
+  let target = null;
 
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
@@ -319,6 +321,7 @@ export function createRenderer(canvas, overlay) {
       mode: gl ? "webgl" : fallback ? "canvas" : "none",
       camera,
       get palette() { return palette; },
+      get table() { return tableRgb(palette); },
       resize,
       updateCamera,
       setMesh,
@@ -445,14 +448,40 @@ export function createRenderer(canvas, overlay) {
     updateCamera();
   }
 
+  function depthTarget() {
+    if (target && target.width === canvas.width && target.height === canvas.height) return target;
+    if (target) deleteTarget();
+    const framebuffer = gl.createFramebuffer();
+    const color = gl.createRenderbuffer();
+    const depth = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, color);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, canvas.width, canvas.height);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, canvas.width, canvas.height);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, color);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+    target = { framebuffer, color, depth, width: canvas.width, height: canvas.height };
+    return target;
+  }
+
+  function deleteTarget() {
+    gl.deleteFramebuffer(target.framebuffer);
+    gl.deleteRenderbuffer(target.color);
+    gl.deleteRenderbuffer(target.depth);
+    target = null;
+  }
+
   function render({ heat = false, translucency = 0.5, luster = 0.5, sizeCm = [1, 1], flipped = false }) {
     if (!gl || lost) {
       if (fallback) renderFallback(flipped);
       return;
     }
     const p = palette;
-    const tableRgb = p.isLight ? mixRgbArr(p.tone1, p.fgSubtle, 0.14) : mixRgbArr(p.tone1, p.tone2, 0.6);
+    const tableColor = tableRgb(p);
     const lineRgb = p.isLight ? p.fgMuted : p.fgSubtle;
+    const frame = depthTarget();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame.framebuffer);
     gl.viewport(0, 0, canvas.width, canvas.height);
     const bg = linear(p.isLight ? p.tone1 : p.tone0).map((c) => Math.pow(c, 1 / 2.2));
     gl.clearColor(bg[0], bg[1], bg[2], 1);
@@ -463,7 +492,7 @@ export function createRenderer(canvas, overlay) {
 
     gl.useProgram(table.program);
     gl.uniformMatrix4fv(table.uniforms.uViewProj, false, viewProj);
-    gl.uniform3fv(table.uniforms.uTable, linear(tableRgb));
+    gl.uniform3fv(table.uniforms.uTable, linear(tableColor));
     gl.uniform3fv(table.uniforms.uLine, linear(lineRgb));
     gl.uniform4fv(table.uniforms.uShadowBox, shadow.box);
     gl.uniform2fv(table.uniforms.uShadowSoft, shadow.soft);
@@ -487,7 +516,7 @@ export function createRenderer(canvas, overlay) {
       gl.uniform3fv(u.uLight, light);
       gl.uniform3fv(u.uEye, eye);
       gl.uniform3fv(u.uAmbient, ambient);
-      gl.uniform3fv(u.uGround, linear(tableRgb));
+      gl.uniform3fv(u.uGround, linear(tableColor));
       gl.uniform3fv(u.uAccent, linear(p.accent));
       gl.uniform3fv(u.uPending, linear(p.pending));
       gl.uniform2fv(u.uSizeCm, sizeCm);
@@ -505,6 +534,10 @@ export function createRenderer(canvas, overlay) {
       gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, 0);
     }
     gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame.framebuffer);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+    gl.blitFramebuffer(0, 0, frame.width, frame.height, 0, 0, frame.width, frame.height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
   function fallbackLayout() {
@@ -518,7 +551,7 @@ export function createRenderer(canvas, overlay) {
     const ctx = fallback;
     const p = palette;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = `rgb(${(p.isLight ? mixRgbArr(p.tone1, p.fgSubtle, 0.14) : mixRgbArr(p.tone1, p.tone2, 0.6)).join(",")})`;
+    ctx.fillStyle = `rgb(${tableRgb(p).join(",")})`;
     ctx.fillRect(0, 0, width, height);
     const layout = fallbackLayout();
     if (!layout || !fallbackImage?.front) return;
@@ -581,6 +614,7 @@ export function createRenderer(canvas, overlay) {
     for (const t of Object.values(textures)) gl.deleteTexture(t);
     gl.deleteBuffer(tableBuffer);
     gl.deleteBuffer(propBuffer);
+    if (target) deleteTarget();
     for (const pr of [cloth, table, prop]) gl.deleteProgram(pr.program);
     gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
