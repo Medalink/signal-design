@@ -4,7 +4,7 @@ import {
   AIRFLOW, APPLICATORS, CHEMISTRY, DEPTH, DYE_BRANDS, FABRICS, FOLD_PRESETS, MOUNTS, PRETREATMENTS, SIZE_LIMITS, SIZE_PRESETS, SPEEDS,
   addBrand, addColor, applicatorOf, brandOf, computeFabricPhysics, dyeLabel, fabricOf, pretreatmentOf,
 } from "./silk-dye/catalog.js";
-import { BASELINE_CALIBRATION, createSimulation, dropImpact, evaporationRate, makeInk } from "./silk-dye/physics.js";
+import { BASELINE_CALIBRATION, createSimulation, dropImpact, evaporationRate, makeInk, penResponse } from "./silk-dye/physics.js";
 import {
   appendFold, computeContacts, createCloth, createMesh, creaseLines, customCrease, cutPath, gravityField, mountExposure, popFold, poseMesh,
   prepareStages, presetStages, restoreMask, stackLandingPoints, syncVertexMask, topLayerAt, trimBias, trimCorners,
@@ -381,35 +381,54 @@ function reticleRadius() {
 
 let stroke = null;
 
-function applyAt(hit, time) {
+function silkPen(pen, at) {
+  if (!pen || (!pen.tiltX && !pen.tiltY)) return pen;
+  const su = at.u < model.widthCm - 1 ? 1 : -1, sv = at.v < model.heightCm - 1 ? 1 : -1;
+  const o = renderer.projectSurface(at.u, at.v, model.flipped);
+  const pu = renderer.projectSurface(at.u + su, at.v, model.flipped);
+  const pv = renderer.projectSurface(at.u, at.v + sv, model.flipped);
+  const upright = { pressure: pen.pressure, tiltX: 0, tiltY: 0 };
+  if (!o || !pu || !pv) return upright;
+  const a = (pu[0] - o[0]) * su, b = (pv[0] - o[0]) * sv, c = (pu[1] - o[1]) * su, d = (pv[1] - o[1]) * sv;
+  const det = a * d - b * c;
+  if (!det) return upright;
+  const sx = Math.tan((pen.tiltX * Math.PI) / 180), sy = Math.tan((pen.tiltY * Math.PI) / 180);
+  const du = (d * sx - b * sy) / det, dv = (a * sy - c * sx) / det;
+  const scale = Math.hypot(sx, sy) / (Math.hypot(du, dv) || 1);
+  const deg = (t) => (Math.atan(t * scale) * 180) / Math.PI;
+  return { pressure: pen.pressure, tiltX: deg(du), tiltY: deg(dv) };
+}
+
+function applyAt(hit, time, pen = null) {
   const p = state.params[state.applicator];
   const back = !hit.frontFace;
   const ink = activeApplicator().dyed ? inkNow() : null;
   const at = { u: hit.u, v: hit.v };
+  const { amount, width, lean } = penResponse(state.applicator, silkPen(pen, at));
   switch (state.applicator) {
     case "dropper": {
-      const impact = sim.applyDrop({ ...at, volumeMl: p.volumeMl, heightCm: p.heightCm, ink, back });
+      const impact = sim.applyDrop({ ...at, volumeMl: p.volumeMl * amount, heightCm: p.heightCm, ink, back, lean });
       announce(`Drop landed at ${impact.velocity.toFixed(1)} m/s, Weber number ${impact.weber.toFixed(0)}${impact.satellites ? `, ${impact.satellites} satellite drops` : ""}`);
       break;
     }
-    case "mist": sim.applyMist({ ...at, volumeMl: p.volumeMl, coneCm: p.coneCm, ink, back }); break;
-    case "salt": sim.applySalt({ ...at, grainMm: p.grainMm, grains: p.grains, spreadCm: p.spreadCm }); break;
-    case "solvent": sim.applySolvent({ ...at, volumeMl: p.volumeMl, alcohol: p.alcohol, back }); break;
+    case "mist": sim.applyMist({ ...at, volumeMl: p.volumeMl * amount, coneCm: p.coneCm, ink, back, lean }); break;
+    case "salt": sim.applySalt({ ...at, grainMm: p.grainMm, grains: Math.max(1, Math.round(p.grains * amount)), spreadCm: p.spreadCm, lean }); break;
+    case "solvent": sim.applySolvent({ ...at, volumeMl: p.volumeMl * amount, alcohol: p.alcohol, back, lean }); break;
     case "bottle":
-      sim.applySegment({ a: at, b: at, ml: p.flowMlS * 0.08, widthCm: (p.tipMm / 10) * 2.5, ink, back });
+      sim.applySegment({ a: at, b: at, ml: p.flowMlS * 0.08 * amount, widthCm: (p.tipMm / 10) * 2.5, ink, back, lean });
       stroke = { kind: "bottle", last: at, time, ink, back };
       break;
     case "brush":
       stroke = { kind: "brush", last: at, time, ink, back, load: p.loadMl };
       break;
     case "resist":
-      sim.applyResist({ a: at, b: at, lineMm: p.lineMm });
+      sim.applyResist({ a: at, b: at, lineMm: p.lineMm * width });
       stroke = { kind: "resist", last: at };
       break;
   }
 }
 
-function continueStroke(hit, time) {
+function continueStroke(hit, time, pen = null) {
   if (!stroke || !hit.hit) return;
   const at = { u: hit.u, v: hit.v };
   const p = state.params[state.applicator];
@@ -423,15 +442,16 @@ function continueStroke(hit, time) {
     return;
   }
   if (len < Math.min(sim.dx, sim.dy) * 0.5) return;
+  const { amount, width, lean } = penResponse(stroke.kind, silkPen(pen, at));
   if (stroke.kind === "bottle") {
     const seconds = Math.min(0.25, (time - stroke.time) / 1000);
-    sim.applySegment({ a: stroke.last, b: at, ml: p.flowMlS * seconds, widthCm: (p.tipMm / 10) * 2.5, ink: stroke.ink, back: stroke.back });
+    sim.applySegment({ a: stroke.last, b: at, ml: p.flowMlS * seconds * amount, widthCm: (p.tipMm / 10) * 2.5, ink: stroke.ink, back: stroke.back, lean });
   } else if (stroke.kind === "brush") {
-    const ml = stroke.load * (1 - Math.exp(-len / 15));
+    const ml = Math.min(stroke.load, stroke.load * (1 - Math.exp(-len / 15)) * amount);
     stroke.load -= ml;
-    sim.applySegment({ a: stroke.last, b: at, ml, widthCm: p.widthMm / 10, ink: stroke.ink, back: stroke.back, direct: true });
+    sim.applySegment({ a: stroke.last, b: at, ml, widthCm: (p.widthMm / 10) * width, ink: stroke.ink, back: stroke.back, direct: true, lean });
   } else if (stroke.kind === "resist") {
-    sim.applyResist({ a: stroke.last, b: at, lineMm: p.lineMm });
+    sim.applyResist({ a: stroke.last, b: at, lineMm: p.lineMm * width });
   }
   stroke.last = at;
   stroke.time = time;

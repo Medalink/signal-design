@@ -54,6 +54,38 @@ export function dropImpact(volumeMl, heightCm, tension = SURFACE_TENSION, viscos
   return { diameterCm, velocity, weber, radiusCm: (spread * diameterCm) / 2, satellites: splash > 3000 ? Math.min(28, Math.floor((splash / 3000 - 1) * 7) + 2) : 0 };
 }
 
+const STEADY_HAND = Object.freeze({ amount: 1, width: 1, lean: null });
+const PEN_RESPONSE = {
+  dropper: { amount: [0.4, 1.5], lean: 0.6 },
+  bottle: { amount: [0.25, 1.8], lean: 0.6 },
+  brush: { amount: [0.35, 1.45], width: [0.35, 1.45], lean: 1.2 },
+  mist: { amount: [0.35, 1.6], lean: 0.6 },
+  salt: { amount: [0.35, 1.6], lean: 0.6 },
+  solvent: { amount: [0.35, 1.6], lean: 0.6 },
+  resist: { width: [0.5, 1.5] },
+};
+const MAX_TILT_DEG = 85;
+
+function throughOne([low, high], pressure) {
+  const p = Math.min(1, Math.max(0, pressure));
+  return p <= 0.5 ? low + (1 - low) * (p / 0.5) : 1 + (high - 1) * ((p - 0.5) / 0.5);
+}
+
+const slope = (deg) => Math.tan((Math.max(-MAX_TILT_DEG, Math.min(MAX_TILT_DEG, deg || 0)) * Math.PI) / 180);
+
+export function penResponse(applicator, pen) {
+  if (!pen) return STEADY_HAND;
+  const spec = PEN_RESPONSE[applicator] ?? {};
+  const tu = slope(pen.tiltX), tv = slope(pen.tiltY);
+  const len = Math.hypot(tu, tv, 1);
+  const gain = spec.lean ?? 0;
+  return {
+    amount: spec.amount ? throughOne(spec.amount, pen.pressure) : 1,
+    width: spec.width ? throughOne(spec.width, pen.pressure) : 1,
+    lean: gain && (tu || tv) ? { u: (tu / len) * gain, v: (tv / len) * gain } : null,
+  };
+}
+
 export function makeInk(brand, color, depthPct, fabric, pretreatment) {
   const chem = CHEMISTRY[color.chemistry] ?? CHEMISTRY.leveling;
   const gramsPerMl = ((depthPct / 100) * fabric.gsm) / fabric.capacityMlPerM2;
@@ -239,16 +271,22 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     return ml;
   }
 
-  function splat(u, v, ml, radiusCm, ink, back, profile = 1) {
+  function splat(u, v, ml, radiusCm, ink, back, profile = 1, lean = null) {
     const r = Math.max(radiusCm, dx * 0.75);
-    const x0 = Math.floor((u - r) / dx), x1 = Math.ceil((u + r) / dx);
-    const y0 = Math.floor((v - r) / dy), y1 = Math.ceil((v + r) / dy);
+    const tilt = lean ? Math.hypot(lean.u, lean.v) : 0;
+    const along = 1 + tilt;
+    const lu = tilt ? lean.u / tilt : 0, lv = tilt ? lean.v / tilt : 0;
+    const squash = 1 / (along * along) - 1;
+    const reach = r * along;
+    const x0 = Math.floor((u - reach) / dx), x1 = Math.ceil((u + reach) / dx);
+    const y0 = Math.floor((v - reach) / dy), y1 = Math.ceil((v + reach) / dy);
     const cells = [];
     let total = 0;
     for (let y = Math.max(0, y0); y <= Math.min(ny - 1, y1); y++) {
       for (let x = Math.max(0, x0); x <= Math.min(nx - 1, x1); x++) {
         const du = (x + 0.5) * dx - u, dv = (y + 0.5) * dy - v;
-        const d2 = (du * du + dv * dv) / (r * r);
+        const t = du * lu + dv * lv;
+        const d2 = (du * du + dv * dv + (tilt ? t * t * squash : 0)) / (r * r);
         if (d2 > 1) continue;
         const i = y * nx + x;
         if (sim.mask[i] < 0.5) continue;
@@ -292,55 +330,62 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     };
   }
 
-  function applyDrop({ u, v, volumeMl, heightCm, ink = null, back = false }) {
+  const leanOffset = (lean, reachCm) => (lean ? { u: lean.u * reachCm, v: lean.v * reachCm } : { u: 0, v: 0 });
+
+  function applyDrop({ u, v, volumeMl, heightCm, ink = null, back = false, lean = null }) {
     const hit = dropImpact(volumeMl, heightCm, SURFACE_TENSION, ink?.viscosity ?? 1);
     const rand = seeded(u, v, 1);
     const satelliteShare = hit.satellites ? 0.06 : 0;
-    let placed = splat(u, v, volumeMl * (1 - satelliteShare), hit.radiusCm, ink, back, 0.6);
+    const carry = leanOffset(lean, hit.radiusCm);
+    let placed = splat(u + carry.u, v + carry.v, volumeMl * (1 - satelliteShare), hit.radiusCm, ink, back, 0.6, lean);
     for (let k = 0; k < hit.satellites; k++) {
       const angle = rand() * Math.PI * 2;
       const dist = hit.radiusCm * (1.15 + rand() * 1.6);
       const share = (volumeMl * satelliteShare) / hit.satellites;
-      placed += splat(u + Math.cos(angle) * dist, v + Math.sin(angle) * dist, share, Math.max(dx, Math.cbrt(share) * 0.7), ink, back, 1);
+      const fling = leanOffset(lean, dist * 0.8);
+      placed += splat(u + Math.cos(angle) * dist + fling.u, v + Math.sin(angle) * dist + fling.v, share, Math.max(dx, Math.cbrt(share) * 0.7), ink, back, 1);
     }
     record(ink, placed);
     touched();
     return hit;
   }
 
-  function applySegment({ a, b, ml, widthCm, ink = null, back = false, direct = false }) {
+  function applySegment({ a, b, ml, widthCm, ink = null, back = false, direct = false, lean = null }) {
     const len = Math.hypot(b.u - a.u, b.v - a.v);
     const steps = Math.max(1, Math.ceil(len / (dx * 0.6)));
+    const contact = leanOffset(lean, widthCm / 4);
     let placed = 0;
     for (let s = 0; s < steps; s++) {
       const t = (s + 0.5) / steps;
-      placed += splat(a.u + (b.u - a.u) * t, a.v + (b.v - a.v) * t, ml / steps, widthCm / 2, ink, back, direct ? 0.3 : 1);
+      placed += splat(a.u + (b.u - a.u) * t + contact.u, a.v + (b.v - a.v) * t + contact.v, ml / steps, widthCm / 2, ink, back, direct ? 0.3 : 1, lean);
     }
     record(ink, placed);
     touched();
   }
 
-  function applyMist({ u, v, volumeMl, coneCm, ink = null, back = false }) {
+  function applyMist({ u, v, volumeMl, coneCm, ink = null, back = false, lean = null }) {
     const rand = seeded(u, v, 2);
     const count = Math.round(40 + volumeMl * 90);
+    const aim = leanOffset(lean, coneCm * 0.5);
     let placed = 0;
     for (let k = 0; k < count; k++) {
       const r = coneCm * 0.5 * Math.sqrt(rand());
       const angle = rand() * Math.PI * 2;
       const share = volumeMl / count;
-      placed += splat(u + Math.cos(angle) * r, v + Math.sin(angle) * r, share, Math.max(dx * 0.6, Math.cbrt(share) * 0.9), ink, back, 1);
+      placed += splat(u + aim.u + Math.cos(angle) * r, v + aim.v + Math.sin(angle) * r, share, Math.max(dx * 0.6, Math.cbrt(share) * 0.9), ink, back, 1);
     }
     record(ink, placed);
     touched();
   }
 
-  function applySalt({ u, v, grainMm, grains, spreadCm }) {
+  function applySalt({ u, v, grainMm, grains, spreadCm, lean = null }) {
     const rand = seeded(u, v, 3);
     const strength = 0.7 * Math.pow(grainMm / 1.2, 3);
+    const aim = leanOffset(lean, spreadCm * 0.5);
     for (let k = 0; k < grains; k++) {
       const r = spreadCm * 0.5 * Math.sqrt(rand());
       const angle = rand() * Math.PI * 2;
-      const { i } = cellOf(u + Math.cos(angle) * r, v + Math.sin(angle) * r);
+      const { i } = cellOf(u + aim.u + Math.cos(angle) * r, v + aim.v + Math.sin(angle) * r);
       if (sim.mask[i] > 0.5) sim.salt[i] = Math.min(3, sim.salt[i] + strength * (0.6 + rand() * 0.8));
     }
     sim.version++;
@@ -366,9 +411,11 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     sim.version++;
   }
 
-  function applySolvent({ u, v, volumeMl, alcohol, back = false }) {
+  function applySolvent({ u: atU, v: atV, volumeMl, alcohol, back = false, lean = null }) {
     const hit = dropImpact(volumeMl, 3, SURFACE_TENSION - 0.05 * (alcohol / 100));
     const r = hit.radiusCm;
+    const aim = leanOffset(lean, r);
+    const u = atU + aim.u, v = atV + aim.v;
     const x0 = Math.floor((u - r) / dx), x1 = Math.ceil((u + r) / dx);
     const y0 = Math.floor((v - r) / dy), y1 = Math.ceil((v + r) / dy);
     splat(u, v, volumeMl, r, null, back, 0.6);
