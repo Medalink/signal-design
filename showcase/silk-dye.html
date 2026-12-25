@@ -9,9 +9,6 @@
     try { const t = localStorage.getItem("sd-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
   </script>
   <link rel="stylesheet" href="./app.css">
-  <style>
-    .has-vp-bar body:not(:has(.vp-bar)) { padding-top: var(--vp-bar-h); }
-  </style>
 </head>
 <body>
   <a class="sd-skip" href="#main">Skip to content</a>
@@ -229,7 +226,7 @@
     <div class="sd-dialog-body sd-studio-fields">
       <p class="sd-studio-hint" id="recipe-silk"></p>
       <table class="sd-studio-table">
-        <thead><tr><th scope="col">Dye</th><th scope="col" class="num">mL</th><th scope="col" class="num">Grams</th><th scope="col" class="num">% OWG</th></tr></thead>
+        <thead><tr><th scope="col">Dye</th><th scope="col" class="sd-studio-num">mL</th><th scope="col" class="sd-studio-num">Grams</th><th scope="col" class="sd-studio-num">% OWG</th></tr></thead>
         <tbody id="recipe-rows"></tbody>
       </table>
       <p class="sd-studio-hint" id="recipe-fix"></p>

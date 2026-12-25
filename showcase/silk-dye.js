@@ -1443,7 +1443,7 @@ function fillRecipe() {
       const tr = element("tr");
       const name = element("td");
       name.append(element("i", { className: "sd-swatch-chip", style: `--who: ${row.hex}` }), document.createTextNode(`${row.brand} ${row.code ? row.code + " " : ""}${row.name}`));
-      tr.append(name, element("td", { className: "num" }, row.ml.toFixed(2)), element("td", { className: "num" }, row.grams.toFixed(3)), element("td", { className: "num" }, s.silkGrams ? ((100 * row.grams) / s.silkGrams).toFixed(2) : "0"));
+      tr.append(name, element("td", { className: "sd-studio-num" }, row.ml.toFixed(2)), element("td", { className: "sd-studio-num" }, row.grams.toFixed(3)), element("td", { className: "sd-studio-num" }, s.silkGrams ? ((100 * row.grams) / s.silkGrams).toFixed(2) : "0"));
       return tr;
     }));
   }
