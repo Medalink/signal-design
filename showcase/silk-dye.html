@@ -33,7 +33,7 @@
     }
     .dye-bar h1 { font-size: var(--text-lg); font-weight: 600; letter-spacing: var(--tracking-tight); white-space: nowrap; }
     .dye-phases { flex: 0 1 auto; min-width: 0; }
-    .dye-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; padding-block: 8px; }
+    .dye-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; padding-block: 8px; }
     .dye-actions .sd-seg { width: auto; }
     .dye-workspace { position: relative; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
     .dye-workspace[data-preview="true"] { grid-template-columns: minmax(0, 1fr) minmax(260px, 34%); }
@@ -162,7 +162,7 @@
       .dye-bar { flex-wrap: wrap; padding: 8px 12px 0; gap: 4px 12px; }
       .dye-bar h1 { flex: 1 1 auto; }
       .dye-phases { order: 3; flex: 1 1 100%; justify-content: space-between; gap: 8px; }
-      .dye-actions { margin-inline-start: 0; padding-block: 0; flex-wrap: wrap; }
+      .dye-actions { margin-inline-start: 0; padding-block: 0; }
       .dye-stage { height: 64dvh; min-height: 380px; }
       .dye-cams { inset-inline-start: 12px; inset-inline-end: auto; top: auto; inset-block-end: 12px; }
       .dye-tool { top: 12px; }
@@ -171,6 +171,8 @@
       .dye-workspace[data-preview="true"] { grid-template-columns: minmax(0, 1fr); }
       .dye-preview { box-shadow: var(--sd-edge-above); }
       .dye-preview-frame { height: clamp(180px, 40dvh, 320px); }
+    }
+    @media (max-width: 56rem) {
       .dye-app .sd-statusbar[data-cells] { flex-wrap: wrap; height: auto; }
       .dye-app .sd-statusbar[data-cells] > .sd-statusbar-cell { flex: 1 1 40%; min-height: 36px; padding-block: 6px; white-space: normal; overflow-wrap: anywhere; }
     }

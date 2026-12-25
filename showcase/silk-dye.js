@@ -655,6 +655,7 @@ const sky = createSkyBridge({
     wake();
   },
   onAction(source, delta) {
+    endStroke();
     SKY_ACTIONS[source]?.(delta);
   },
 });

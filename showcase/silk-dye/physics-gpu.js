@@ -741,6 +741,7 @@ export async function createGpuAccelerator() {
       return fresh ? done : null;
     } catch {
       alive = false;
+      device.destroy();
       return null;
     } finally {
       busy = false;

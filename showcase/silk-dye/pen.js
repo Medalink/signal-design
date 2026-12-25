@@ -5,6 +5,7 @@ const ASPECT_DRIFT = 0.02;
 const RESIZE_SETTLE_MS = 250;
 const TIP = 1;
 const LOWER_BARREL = 2;
+const BARRELS = 6;
 const POINTER_ERASER = 32;
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
@@ -25,13 +26,16 @@ export function penReading(pen) {
 }
 
 function sampleMode(sample) {
-  if (sample.eraser || (sample.buttons & LOWER_BARREL)) return "orbit";
+  if ((sample.buttons & LOWER_BARREL) || (sample.eraser && (sample.buttons & BARRELS))) return "orbit";
   return (sample.buttons & TIP) || sample.pressure > 0.01 ? "draw" : "hover";
 }
+
+const finiteOr0 = (value) => (Number.isFinite(value) ? value : 0);
 
 export function createSkyBridge({ surface, pen, onPhase, onReady, onAction }) {
   let phase = "off";
   let source = null;
+  let incoming = null;
   let aspect = 0;
   let mode = "away";
   let liveAt = -Infinity;
@@ -53,20 +57,21 @@ export function createSkyBridge({ surface, pen, onPhase, onReady, onAction }) {
   }
 
   function close() {
-    if (source) {
-      source.close();
-      source = null;
-    }
+    incoming?.close();
+    incoming = null;
+    source?.close();
+    source = null;
     release();
   }
 
   function sample(data) {
+    if (!Number.isFinite(data.u) || !Number.isFinite(data.v)) return;
     liveAt = performance.now();
     const rect = surface.getBoundingClientRect();
     const x = rect.left + data.u * rect.width;
     const y = rect.top + data.v * rect.height;
-    const reading = { pressure: data.pressure, tiltX: data.tiltX, tiltY: data.tiltY };
-    const next = sampleMode(data);
+    const reading = { pressure: finiteOr0(data.pressure), tiltX: finiteOr0(data.tiltX), tiltY: finiteOr0(data.tiltY) };
+    const next = sampleMode({ eraser: data.eraser, buttons: data.buttons, pressure: reading.pressure });
     if (next !== mode) {
       if (mode === "draw") pen.up();
       else if (mode === "orbit") pen.orbitEnd();
@@ -78,8 +83,15 @@ export function createSkyBridge({ surface, pen, onPhase, onReady, onAction }) {
     pen.hover(x, y, reading);
   }
 
-  function listen(name, handle) {
-    source.addEventListener(name, (event) => {
+  function open() {
+    aspect = currentAspect();
+    const stream = new EventSource(`${SKY_BRIDGE}/events?aspect=${aspect.toFixed(4)}`);
+    if (source) {
+      incoming?.close();
+      incoming = stream;
+    } else source = stream;
+    const listen = (name, handle) => stream.addEventListener(name, (event) => {
+      if (stream !== source) return;
       let data;
       try {
         data = JSON.parse(event.data);
@@ -88,20 +100,26 @@ export function createSkyBridge({ surface, pen, onPhase, onReady, onAction }) {
       }
       handle(data ?? {});
     });
-  }
-
-  function open() {
-    aspect = currentAspect();
-    source = new EventSource(`${SKY_BRIDGE}/events?aspect=${aspect.toFixed(4)}`);
-    setPhase("streaming");
+    stream.addEventListener("ready", () => {
+      if (stream !== incoming) return;
+      source.close();
+      source = stream;
+      incoming = null;
+    });
     listen("ready", (data) => onReady(data));
     listen("sample", sample);
     listen("action", (data) => onAction(String(data.source ?? ""), Number(data.delta) || 0));
     listen("leave", release);
-    source.onerror = () => {
+    stream.onerror = () => {
+      if (stream === incoming) {
+        stream.close();
+        incoming = null;
+        return;
+      }
       close();
       setPhase("off", "lost");
     };
+    setPhase("streaming");
   }
 
   function pause() {
@@ -144,14 +162,21 @@ export function createSkyBridge({ surface, pen, onPhase, onReady, onAction }) {
     setPhase("off");
   }
 
+  function reopen() {
+    if (phase !== "streaming") return;
+    if (mode === "draw" || mode === "orbit") {
+      resizeTimer = setTimeout(reopen, RESIZE_SETTLE_MS);
+      return;
+    }
+    const next = currentAspect();
+    if (!Number.isFinite(next) || next <= 0 || Math.abs(next - aspect) / aspect <= ASPECT_DRIFT) return;
+    open();
+  }
+
   function resized() {
     if (phase !== "streaming") return;
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      if (phase !== "streaming" || Math.abs(currentAspect() - aspect) / aspect <= ASPECT_DRIFT) return;
-      close();
-      open();
-    }, RESIZE_SETTLE_MS);
+    resizeTimer = setTimeout(reopen, RESIZE_SETTLE_MS);
   }
 
   addEventListener("blur", pause);
