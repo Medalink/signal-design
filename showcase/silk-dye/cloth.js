@@ -342,7 +342,7 @@ export function syncVertexMask(mesh, sim) {
   }
 }
 
-const emptyContacts = () => ({ count: 0, a: new Int32Array(0), b: new Int32Array(0), faceA: new Uint8Array(0), faceB: new Uint8Array(0), layers: 1, fold: null });
+const emptyContacts = () => ({ count: 0, a: new Int32Array(0), b: new Int32Array(0), faceA: new Uint8Array(0), faceB: new Uint8Array(0), bucketStart: new Int32Array(1), bucketOf: new Int32Array(0), layers: 1, fold: null });
 
 function nearestIn(group, i, fx, fy) {
   let best = group[0], bestD = Infinity;
@@ -382,7 +382,8 @@ export function computeContacts(cloth, sim) {
   }
   sim.exposureFront.fill(INNER);
   sim.exposureBack.fill(INNER);
-  const a = [], b = [], faceA = [], faceB = [];
+  const a = [], b = [], faceA = [], faceB = [], bucketStart = [0];
+  const bucketOf = new Int32Array(n).fill(-1);
   const link = (lower, upper) => {
     a.push(lower); faceA.push(upFace[lower]);
     b.push(upper); faceB.push(1 - upFace[upper]);
@@ -399,6 +400,9 @@ export function computeContacts(cloth, sim) {
     }
     for (const i of groups[0]) expose(i, 1 - upFace[i], downExposure);
     for (const i of groups[groups.length - 1]) expose(i, upFace[i], upExposure);
+    if (groups.length > 1) {
+      for (const i of list) bucketOf[i] = bucketStart.length - 1;
+    }
     for (let r = 1; r < groups.length; r++) {
       const lower = groups[r - 1], upper = groups[r];
       const lowerLarger = lower.length >= upper.length;
@@ -417,29 +421,54 @@ export function computeContacts(cloth, sim) {
         else link(j, i);
       }
     }
+    if (groups.length > 1) bucketStart.push(a.length);
     layers = Math.max(layers, groups.length);
     stacks.set(id, groups);
   }
-  sim.contacts = { count: a.length, a: Int32Array.from(a), b: Int32Array.from(b), faceA: Uint8Array.from(faceA), faceB: Uint8Array.from(faceB), layers, fold: { fx, fy, stacks } };
+  sim.contacts = {
+    count: a.length, a: Int32Array.from(a), b: Int32Array.from(b), faceA: Uint8Array.from(faceA), faceB: Uint8Array.from(faceB),
+    bucketStart: Int32Array.from(bucketStart), bucketOf, layers, fold: { fx, fy, upFace, stacks },
+  };
   return a.length;
 }
 
-export function stackLandingPoints(cloth, sim, u, v) {
+function stackAt(cloth, sim, u, v) {
   const fold = sim.contacts.fold;
-  if (!fold || !cloth.stages.length) return [{ u, v }];
+  if (!fold || !cloth.stages.length) return null;
   const r = foldPoint(cloth.stages, u, v, cloth.widthCm, cloth.heightCm);
   const groups = fold.stacks.get(bucketId(r.x / sim.dx, r.y / sim.dy));
-  if (!groups) return [{ u, v }];
-  const points = [];
-  for (let k = groups.length - 1; k >= 0; k--) {
-    let best = groups[k][0], bestD = Infinity;
-    for (const i of groups[k]) {
-      const d = (fold.fx[i] - r.x) ** 2 + (fold.fy[i] - r.y) ** 2;
-      if (d < bestD) { bestD = d; best = i; }
-    }
-    points.push({ u: ((best % sim.nx) + 0.5) * sim.dx, v: (Math.floor(best / sim.nx) + 0.5) * sim.dy });
+  return groups ? { fold, r, groups } : null;
+}
+
+function nearestCell(group, fold, r) {
+  let best = group[0], bestD = Infinity;
+  for (const i of group) {
+    const d = (fold.fx[i] - r.x) ** 2 + (fold.fy[i] - r.y) ** 2;
+    if (d < bestD) { bestD = d; best = i; }
   }
-  return cloth.flipped ? points.reverse() : points;
+  return best;
+}
+
+const cellCentre = (sim, i) => ({ u: ((i % sim.nx) + 0.5) * sim.dx, v: (Math.floor(i / sim.nx) + 0.5) * sim.dy });
+
+export function topLayerAt(cloth, sim, u, v) {
+  const stack = stackAt(cloth, sim, u, v);
+  if (!stack) return { u, v, frontFace: !cloth.flipped };
+  const { fold, r, groups } = stack;
+  const top = cloth.flipped ? groups[0] : groups[groups.length - 1];
+  const own = sim.cellOf(u, v).i;
+  const cell = top.includes(own) ? own : nearestCell(top, fold, r);
+  const frontFace = (fold.upFace[cell] ^ (cloth.flipped ? 1 : 0)) === 0;
+  return cell === own ? { u, v, frontFace } : { ...cellCentre(sim, cell), frontFace };
+}
+
+export function stackLandingPoints(cloth, sim, u, v) {
+  const stack = stackAt(cloth, sim, u, v);
+  if (!stack) return [{ u, v }];
+  const { fold, r, groups } = stack;
+  const below = (cloth.flipped ? groups : groups.slice().reverse()).slice(1);
+  const { u: topU, v: topV } = topLayerAt(cloth, sim, u, v);
+  return [{ u: topU, v: topV }, ...below.map((group) => cellCentre(sim, nearestCell(group, fold, r)))];
 }
 
 export function mountExposure(cloth, sim) {
@@ -721,7 +750,7 @@ export function restoreMask(sim) {
   sim.maskChanged();
 }
 
-export function raycastCloth(mesh, origin, dir) {
+export function raycastCloth(mesh, origin, dir, solid = null) {
   const { positions: p, indices, uv, vertexMask } = mesh;
   let best = Infinity, hit = null;
   for (let t = 0; t < indices.length; t += 3) {
@@ -745,6 +774,7 @@ export function raycastCloth(mesh, origin, dir) {
     const w0 = 1 - bu - bv;
     const u = w0 * uv[i0 * 2] + bu * uv[i1 * 2] + bv * uv[i2 * 2];
     const v = w0 * uv[i0 * 2 + 1] + bu * uv[i1 * 2 + 1] + bv * uv[i2 * 2 + 1];
+    if (solid && !solid(u, v)) continue;
     best = dist;
     hit = { hit: true, u, v, frontFace: det > 0, distance: dist, worldPos: [origin[0] + dir[0] * dist, origin[1] + dir[1] * dist, origin[2] + dir[2] * dist] };
   }

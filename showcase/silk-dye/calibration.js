@@ -11,13 +11,28 @@ const STORAGE_KEY = "sd-silk-dye-profiles";
 const PATCH_CM = 36;
 const SPREAD_LIMIT_S = 240;
 
-export function predictSpot({ fabric, calibration, conditions, volumeMl = 1 }) {
+export function dropOnSwatch({ fabric, calibration, conditions, volumeMl = 1 }) {
   const sim = createSimulation({ widthCm: PATCH_CM, heightCm: PATCH_CM, fabric, cellBudget: 72 * 72 });
   sim.calibration = { ...calibration };
   sim.conditions = { ...conditions };
   const brand = brandOf("dharma-acid");
   const ink = makeInk(brand, brand.colors[3], 2, fabric, pretreatmentOf("dry"));
   sim.applyDrop({ u: PATCH_CM / 2, v: PATCH_CM / 2, volumeMl, heightCm: 2, ink });
+  return sim;
+}
+
+export function spotDiameterMm(sim) {
+  const dye = new Float32Array(sim.n);
+  for (const set of [sim.boundK, sim.backBoundK, sim.mobileK, sim.backMobileK]) for (const arr of set) for (let i = 0; i < sim.n; i++) dye[i] += arr[i];
+  let peak = 0;
+  for (let i = 0; i < sim.n; i++) peak = Math.max(peak, dye[i]);
+  let cells = 0;
+  for (let i = 0; i < sim.n; i++) if (dye[i] > peak * 0.04) cells++;
+  return 20 * Math.sqrt((cells * sim.dx * sim.dy) / Math.PI);
+}
+
+export function predictSpot({ fabric, calibration, conditions, volumeMl = 1 }) {
+  const sim = dropOnSwatch({ fabric, calibration, conditions, volumeMl });
   const capacity = fabric.capacityMlPerM2 / 1e4;
   const wetArea = () => {
     let cells = 0;

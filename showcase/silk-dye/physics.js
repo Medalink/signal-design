@@ -10,6 +10,23 @@ const COVERED = 0.08;
 const CONTACT_PASSES = 3;
 const POOL_DRAIN = 30;
 const DRY_RING_SHIFT = 0.5;
+const MIN_DT = 1e-6;
+const BLOCK_SHIFT = 4;
+const DYE_SIDES = 6;
+
+let transportScratch = null;
+let stepStamp = 0;
+
+function scratchFor(n) {
+  if (!transportScratch || transportScratch.n < n) {
+    transportScratch = {
+      n, drawn: new Float64Array(n), overdrawn: new Int32Array(n), flagged: new Uint8Array(n),
+      faceSeen: new Uint8Array(n * 2), faces: new Int32Array(n * 4), scale: new Float64Array(n * DYE_SIDES),
+      faceFlux: new Float64Array(n * 2 * DYE_SIDES), faceStamp: new Int32Array(n * 2),
+    };
+  }
+  return transportScratch;
+}
 
 export const BASELINE_CALIBRATION = Object.freeze({ permeabilityScale: 1, evaporationScale: 1, strikeScale: 1, coffeeRingScale: 1 });
 
@@ -133,9 +150,27 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
   let peakH = 0;
   const undo = [];
   const wetByContact = new Uint8Array(n);
-  const rowWet = new Uint8Array(ny);
-  const rowActive = new Uint8Array(ny);
-  let contactRows = { source: null, a: null, b: null };
+  const blocksX = (nx + (1 << BLOCK_SHIFT) - 1) >> BLOCK_SHIFT;
+  const blockWet = new Uint8Array(ny * blocksX);
+  const blockActive = new Uint8Array(ny * blocksX);
+  const runY = new Int32Array(ny * blocksX);
+  const runFrom = new Int32Array(ny * blocksX);
+  const runTo = new Int32Array(ny * blocksX);
+  const mobile = [], mobileNext = [];
+  for (let ch = 0; ch < 3; ch++) {
+    mobile.push(sim.mobileK[ch], sim.backMobileK[ch]);
+    mobileNext.push(next.mobF[ch], next.mobB[ch]);
+  }
+  const copies = [[next.solvent, sim.solvent], [next.mixStrike, sim.mixStrike], [next.mixMobility, sim.mixMobility], [next.mixSalt, sim.mixSalt]];
+  for (let c = 0; c < DYE_SIDES; c++) copies.push([mobileNext[c], mobile[c]]);
+  let liveBuckets = { source: null, flags: null, list: null, count: 0 };
+
+  function markWet(i) {
+    const y = (i / nx) | 0, x = i - y * nx, row = y * blocksX;
+    blockWet[row + (x >> BLOCK_SHIFT)] = 1;
+    if (x > 0) blockWet[row + ((x - 1) >> BLOCK_SHIFT)] = 1;
+    if (x < nx - 1) blockWet[row + ((x + 1) >> BLOCK_SHIFT)] = 1;
+  }
 
   const cap = () => fabric.capacityMlPerM2 / 1e4;
 
@@ -188,7 +223,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     if (sim.mask[i] < 0.5 || ml <= 0) return 0;
     const perArea = ml / cellArea;
     setWater(i, water(i) + perArea);
-    rowWet[(i / nx) | 0] = 1;
+    markWet(i);
     if (ink) {
       const front = back ? sim.backMobileK : sim.mobileK;
       let k = 0;
@@ -357,7 +392,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     }
     if (waterFraction > 0) {
       grow(0, 0, nx - 1, ny - 1);
-      rowWet.fill(1);
+      blockWet.fill(1);
       touched();
     }
     sim.version++;
@@ -372,7 +407,43 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     const limit = Math.min(dx, dy);
     let dt = (0.22 * limit * limit) / Math.max(1e-6, dCap + dSurf);
     if (sim.hang) dt = Math.min(dt, (0.4 * limit) / Math.max(1e-6, 12 * peakH + 0.15 * c));
-    return Math.min(peakS > 0 ? 0.5 : 2, Math.max(2e-4, dt));
+    return Math.min(peakS > 0 ? 0.5 : 2, Math.max(MIN_DT, dt));
+  }
+
+  function buildRuns(X0, Y0, X1, Y1) {
+    const b0 = X0 >> BLOCK_SHIFT, b1 = X1 >> BLOCK_SHIFT, width = 1 << BLOCK_SHIFT;
+    let runs = 0;
+    for (let y = Y0; y <= Y1; y++) {
+      const row = y * blocksX, up = y > 0 ? row - blocksX : -1, down = y < ny - 1 ? row + blocksX : -1;
+      let open = -1;
+      for (let b = b0; b <= b1; b++) {
+        const on = blockWet[row + b] | (up >= 0 ? blockWet[up + b] : 0) | (down >= 0 ? blockWet[down + b] : 0);
+        blockActive[row + b] = on;
+        if (on && open < 0) open = b;
+        if (open >= 0 && (!on || b === b1)) {
+          runY[runs] = y;
+          runFrom[runs] = Math.max(X0, open * width);
+          runTo[runs] = Math.min(X1, (on ? b : b - 1) * width + width - 1);
+          runs++;
+          open = -1;
+        }
+      }
+    }
+    blockWet.fill(0);
+    return runs;
+  }
+
+  function processed(x, y, X0, Y0, X1, Y1) {
+    return y >= Y0 && y <= Y1 && x >= X0 && x <= X1 && blockActive[y * blocksX + (x >> BLOCK_SHIFT)] === 1;
+  }
+
+  function liveBucketsFor(contacts) {
+    if (liveBuckets.source !== contacts) {
+      const count = contacts.bucketStart.length - 1;
+      liveBuckets = { source: contacts, flags: new Uint8Array(count), list: new Int32Array(count), count: 0 };
+    }
+    liveBuckets.flags.fill(0);
+    return liveBuckets;
   }
 
   function step(dt) {
@@ -391,17 +462,21 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     const { fiber, surface, salt, solvent, mixStrike, mixMobility, mixSalt, mobileK, backMobileK, boundK, backBoundK, gravityV, mask } = sim;
     const X0 = Math.max(0, box.x0 - 1), Y0 = Math.max(0, box.y0 - 1);
     const X1 = Math.min(nx - 1, box.x1 + 1), Y1 = Math.min(ny - 1, box.y1 + 1);
-    for (let y = Y0; y <= Y1; y++) rowActive[y] = rowWet[y] | (y > 0 ? rowWet[y - 1] : 0) | (y < ny - 1 ? rowWet[y + 1] : 0);
-    rowWet.fill(0);
+    const runs = buildRuns(X0, Y0, X1, Y1);
+    const { drawn, overdrawn: overdrawnCells, faceFlux, faceStamp } = scratchFor(n);
+    const stamp = ++stepStamp;
+    const contacts = sim.contactsActive && sim.contacts.count ? sim.contacts : null;
+    const live = contacts && liveBucketsFor(contacts);
+    const bucketOf = contacts ? contacts.bucketOf : null;
 
-    for (let y = Y0; y <= Y1; y++) {
-      const row = y * nx;
-      for (let x = X0; x <= X1; x++) out[row + x] = 0;
+    for (let r = 0; r < runs; r++) {
+      const from = runY[r] * nx + runFrom[r], to = runY[r] * nx + runTo[r] + 1;
+      out.fill(0, from, to);
     }
 
-    for (let y = Y0; y <= Y1; y++) {
-      if (!rowActive[y]) continue;
-      for (let x = X0; x <= X1; x++) {
+    for (let r = 0; r < runs; r++) {
+      const y = runY[r];
+      for (let x = runFrom[r]; x <= runTo[r]; x++) {
         const i = y * nx + x;
         const wi = fiber[i] + surface[i];
         const si = Math.min(1, wi / c);
@@ -443,30 +518,28 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     }
 
     const nw = next.w;
-    for (let y = Y0; y <= Y1; y++) {
-      for (let x = X0; x <= X1; x++) {
-        const i = y * nx + x;
+    for (let r = 0; r < runs; r++) {
+      const from = runY[r] * nx + runFrom[r], to = runY[r] * nx + runTo[r];
+      for (let i = from; i <= to; i++) {
         const w = fiber[i] + surface[i];
         const o = out[i];
         out[i] = o > w ? (o > 0 ? w / o : 0) : 1;
         nw[i] = w;
       }
-    }
-    const pairs = [[next.solvent, solvent], [next.mixStrike, mixStrike], [next.mixMobility, mixMobility], [next.mixSalt, mixSalt]];
-    for (let ch = 0; ch < 3; ch++) pairs.push([next.mobF[ch], mobileK[ch]], [next.mobB[ch], backMobileK[ch]]);
-    for (let y = Y0; y <= Y1; y++) {
-      if (!rowActive[y]) continue;
-      const from = y * nx + X0, to = y * nx + X1 + 1;
-      for (const [dst, src] of pairs) dst.set(src.subarray(from, to), from);
+      for (let p = 0; p < copies.length; p++) {
+        const dst = copies[p][0], src = copies[p][1];
+        for (let i = from; i <= to; i++) dst[i] = src[i];
+      }
     }
 
     const kd = (2e-4 * dt) / (dx * dy);
     const km = (0.9 * dt) / (dx * dy);
-    for (let y = Y0; y <= Y1; y++) {
-      if (!rowActive[y]) continue;
-      for (let x = X0; x <= X1; x++) {
+    for (let r = 0; r < runs; r++) {
+      const y = runY[r];
+      for (let x = runFrom[r]; x <= runTo[r]; x++) {
         const i = y * nx + x;
         for (let dir = 0; dir < 2; dir++) {
+          const face = i * 2 + dir;
           if (dir === 0 ? x >= X1 : y >= Y1) continue;
           const j = dir === 0 ? i + 1 : i + nx;
           let f = dir === 0 ? fx[i] : fy[i];
@@ -475,6 +548,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
           const wi = fiber[i] + surface[i];
           const wj = fiber[j] + surface[j];
           if (f === 0 && (wi <= 0 || wj <= 0)) continue;
+          faceStamp[face] = stamp;
           nw[i] -= f;
           nw[j] += f;
           const up = f >= 0 ? i : j;
@@ -482,48 +556,51 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
           const wUp = f >= 0 ? wi : wj;
           const share = wUp > 0 ? Math.abs(f) / wUp : 0;
           let kUp = 0;
-          for (let ch = 0; ch < 3; ch++) kUp += mobileK[ch][up] + backMobileK[ch][up];
+          for (let s = 0; s < DYE_SIDES; s++) kUp += mobile[s][up];
           const mobility = kUp > 1e-12 ? mixMobility[up] / kUp : 1;
           const exclusion = kUp > 1e-12 ? Math.max(0, 1 - (mixSalt[up] / kUp) * Math.min(1, salt[down])) : 1;
-          let carry = Math.min(1, share * mobility * exclusion);
+          const carry = Math.min(1, share * mobility * exclusion);
+          const sign = f >= 0 ? 1 : -1;
           const both = wi > 0 && wj > 0 && mask[i] > 0 && mask[j] > 0 && (dir === 0 ? gx[i] : gy[i]) > 0;
           const marangoni = both ? Math.max(-0.2, Math.min(0.2, km * (solvent[i] - solvent[j]))) : 0;
+          const base = face * DYE_SIDES;
+          const spread = both ? kd * mobility * Math.min(wi, wj) : 0;
+          const invI = both ? 1 / wi : 0, invJ = both ? 1 / wj : 0;
           let moved = 0;
-          for (let ch = 0; ch < 3; ch++) {
-            for (let side = 0; side < 2; side++) {
-              const src = side === 0 ? mobileK[ch] : backMobileK[ch];
-              const dst = side === 0 ? next.mobF[ch] : next.mobB[ch];
-              let m = (f >= 0 ? 1 : -1) * carry * src[up];
-              if (both) {
-                m += kd * mobility * ((src[i] / wi - src[j] / wj) * Math.min(wi, wj));
-                m += marangoni > 0 ? marangoni * src[i] : marangoni * src[j];
-              }
-              dst[i] -= m;
-              dst[j] += m;
-              moved += m;
+          for (let s = 0; s < DYE_SIDES; s++) {
+            const src = mobile[s];
+            let m = sign * carry * src[up];
+            if (both) {
+              m += spread * (src[i] * invI - src[j] * invJ);
+              m += marangoni > 0 ? marangoni * src[i] : marangoni * src[j];
             }
+            faceFlux[base + s] = m;
+            mobileNext[s][i] -= m;
+            mobileNext[s][j] += m;
+            moved += m;
           }
-          if (kUp > 1e-12 || both) {
-            const from = moved >= 0 ? i : j;
-            let kFrom = 0;
-            for (let ch = 0; ch < 3; ch++) kFrom += mobileK[ch][from] + backMobileK[ch][from];
-            if (kFrom > 1e-12) {
-              const ratio = Math.min(1, Math.abs(moved) / kFrom) * (moved >= 0 ? 1 : -1);
-              const ms = ratio * mixStrike[from], mm = ratio * mixMobility[from], mz = ratio * mixSalt[from];
-              next.mixStrike[i] -= ms; next.mixStrike[j] += ms;
-              next.mixMobility[i] -= mm; next.mixMobility[j] += mm;
-              next.mixSalt[i] -= mz; next.mixSalt[j] += mz;
-            }
-          }
+          moveMix(i, j, moved, 1);
           const sUp = solvent[up];
           if (sUp > 0) {
-            const ms = Math.min(1, share) * sUp * 0.5 * (f >= 0 ? 1 : -1);
+            const ms = Math.min(1, share) * sUp * 0.5 * sign;
             next.solvent[i] -= ms;
             next.solvent[j] += ms;
           }
+          drawn[i] += (sign > 0 ? carry : 0) + (both ? spread / wi : 0) + Math.max(0, marangoni);
+          drawn[j] += (sign < 0 ? carry : 0) + (both ? spread / wj : 0) + Math.max(0, -marangoni);
         }
       }
     }
+
+    let overdrawn = 0;
+    for (let r = 0; r < runs; r++) {
+      const from = runY[r] * nx + runFrom[r], to = runY[r] * nx + runTo[r];
+      for (let i = from; i <= to; i++) {
+        if (drawn[i] > 1 - 1e-9) overdrawnCells[overdrawn++] = i;
+        drawn[i] = 0;
+      }
+    }
+    if (overdrawn) rescaleOverdrawn(overdrawn, stamp);
 
     const evap = evaporationRate(sim.conditions) * calib.evaporationScale * dt;
     const zRate = fabric.zBleedConductance;
@@ -532,9 +609,9 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     let nbx0 = nx, nby0 = ny, nbx1 = -1, nby1 = -1;
     peakS = 0;
     peakH = 0;
-    for (let y = Y0; y <= Y1; y++) {
-      if (!rowActive[y]) continue;
-      for (let x = X0; x <= X1; x++) {
+    for (let r = 0; r < runs; r++) {
+      const y = runY[r];
+      for (let x = runFrom[r]; x <= runTo[r]; x++) {
         const i = y * nx + x;
         let w = Math.max(0, nw[i]);
         for (let ch = 0; ch < 3; ch++) {
@@ -555,10 +632,10 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
         }
         const s = Math.min(1, w / c);
         let dryNeighbors = 0;
-        if (x === 0 || mask[i - 1] < 0.5 || (x > X0 ? nw[i - 1] : fiber[i - 1] + surface[i - 1]) <= 0) dryNeighbors++;
-        if (x === nx - 1 || mask[i + 1] < 0.5 || (x < X1 ? nw[i + 1] : fiber[i + 1] + surface[i + 1]) <= 0) dryNeighbors++;
-        if (y === 0 || mask[i - nx] < 0.5 || (y > Y0 ? nw[i - nx] : fiber[i - nx] + surface[i - nx]) <= 0) dryNeighbors++;
-        if (y === ny - 1 || mask[i + nx] < 0.5 || (y < Y1 ? nw[i + nx] : fiber[i + nx] + surface[i + nx]) <= 0) dryNeighbors++;
+        if (x === 0 || mask[i - 1] < 0.5 || (processed(x - 1, y, X0, Y0, X1, Y1) ? nw[i - 1] : fiber[i - 1] + surface[i - 1]) <= 0) dryNeighbors++;
+        if (x === nx - 1 || mask[i + 1] < 0.5 || (processed(x + 1, y, X0, Y0, X1, Y1) ? nw[i + 1] : fiber[i + 1] + surface[i + 1]) <= 0) dryNeighbors++;
+        if (y === 0 || mask[i - nx] < 0.5 || (processed(x, y - 1, X0, Y0, X1, Y1) ? nw[i - nx] : fiber[i - nx] + surface[i - nx]) <= 0) dryNeighbors++;
+        if (y === ny - 1 || mask[i + nx] < 0.5 || (processed(x, y + 1, X0, Y0, X1, Y1) ? nw[i + nx] : fiber[i + nx] + surface[i + nx]) <= 0) dryNeighbors++;
         const edge = dryNeighbors / 4;
         const held = sim.pinned[i];
         const pinned = (sim.pinned[i] = Math.min(1, Math.max(0, held + dt * (edge > 0 ? edge / 20 : -held / 5))));
@@ -603,13 +680,18 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
           mixStrike[i] = 0; mixMobility[i] = 0; mixSalt[i] = 0; solvent[i] = 0;
           fiber[i] = 0;
           surface[i] = 0;
+          markWet(i);
           continue;
         }
         fiber[i] = Math.min(w, c);
-        surface[i] = w - fiber[i];
+        surface[i] = Math.max(0, w - c);
         if (s > peakS) peakS = s;
         if (surface[i] > peakH) peakH = surface[i];
-        rowWet[y] = 1;
+        markWet(i);
+        if (bucketOf) {
+          const bucket = bucketOf[i];
+          if (bucket >= 0) live.flags[bucket] = 1;
+        }
         if (x < nbx0) nbx0 = x;
         if (x > nbx1) nbx1 = x;
         if (y < nby0) nby0 = y;
@@ -618,8 +700,11 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     }
     box = nbx1 >= 0 ? { x0: nbx0, y0: nby0, x1: nbx1, y1: nby1 } : null;
 
-    if (sim.contactsActive && sim.contacts.count) {
-      for (let pass = 0; pass < CONTACT_PASSES; pass++) exchangeContacts(dt / CONTACT_PASSES, c, pass % 2 === 1);
+    if (live) {
+      let count = 0;
+      for (let b = 0; b < live.flags.length; b++) if (live.flags[b]) live.list[count++] = b;
+      live.count = count;
+      for (let pass = 0; pass < CONTACT_PASSES; pass++) exchangeContacts(dt / CONTACT_PASSES, c, pass % 2 === 1, contacts, live);
     }
 
     sim.elapsed += dt;
@@ -630,78 +715,142 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     sim.version++;
   }
 
-  function exchangeContacts(dt, c, reverse) {
-    const { a, b, faceA, faceB, count } = sim.contacts;
-    const rate = Math.min(0.45, fabric.zBleedConductance * 0.7 * dt);
-    const drain = Math.min(0.45, POOL_DRAIN * dt);
-    const { fiber, surface, mobileK, backMobileK } = sim;
-    const mixes = [sim.mixStrike, sim.mixMobility, sim.mixSalt];
-    if (contactRows.source !== sim.contacts) {
-      contactRows = { source: sim.contacts, a: Uint16Array.from(a, (i) => (i / nx) | 0), b: Uint16Array.from(b, (j) => (j / nx) | 0) };
+  function moveMix(i, j, moved, sign) {
+    if (moved === 0) return;
+    const from = moved > 0 ? i : j;
+    let kFrom = 0;
+    for (let s = 0; s < DYE_SIDES; s++) kFrom += mobile[s][from];
+    if (kFrom <= 1e-12) return;
+    const ratio = sign * Math.min(1, Math.abs(moved) / kFrom) * (moved > 0 ? 1 : -1);
+    const ms = ratio * sim.mixStrike[from], mm = ratio * sim.mixMobility[from], mz = ratio * sim.mixSalt[from];
+    next.mixStrike[i] -= ms; next.mixStrike[j] += ms;
+    next.mixMobility[i] -= mm; next.mixMobility[j] += mm;
+    next.mixSalt[i] -= mz; next.mixSalt[j] += mz;
+  }
+
+  function rescaleOverdrawn(count, stamp) {
+    const { overdrawn, flagged, faceSeen, faces, scale, faceFlux, faceStamp } = scratchFor(n);
+    for (let k = 0; k < count; k++) {
+      const i = overdrawn[k];
+      flagged[i] = 1;
+      scale.fill(0, i * DYE_SIDES, (i + 1) * DYE_SIDES);
     }
-    const rowA = contactRows.a, rowB = contactRows.b;
-    for (let step = 0; step < count; step++) {
-      const k = reverse ? count - 1 - step : step;
-      if (!rowWet[rowA[k]] && !rowWet[rowB[k]]) continue;
-      const i = a[k], j = b[k];
-      const wi = fiber[i] + surface[i], wj = fiber[j] + surface[j];
-      if (wi <= 0 && wj <= 0) continue;
-      const si = Math.min(1, wi / c), sj = Math.min(1, wj / c);
-      if (Math.max(si, sj) < S_ENTRY * 0.6 && (si < S_DRY || sj < S_DRY)) continue;
-      const dw = (rate * (wi - wj) + drain * (surface[i] - surface[j])) * 0.5;
-      const sideI = faceA[k] === 0 ? mobileK : backMobileK;
-      const sideJ = faceB[k] === 0 ? mobileK : backMobileK;
-      let kI = 0, kJ = 0, moved = 0;
-      for (let ch = 0; ch < 3; ch++) {
-        kI += mobileK[ch][i] + backMobileK[ch][i];
-        kJ += mobileK[ch][j] + backMobileK[ch][j];
-      }
-      for (let ch = 0; ch < 3; ch++) {
-        const ci = wi > 0 ? sideI[ch][i] / wi : 0, cj = wj > 0 ? sideJ[ch][j] / wj : 0;
-        let m = dw > 0 ? dw * ci : dw * cj;
-        if (wi > 0 && wj > 0) m += rate * 0.5 * (ci - cj) * Math.min(wi, wj);
-        m = Math.max(-sideJ[ch][j], Math.min(sideI[ch][i], m));
-        sideI[ch][i] -= m;
-        sideJ[ch][j] += m;
-        moved += m;
-      }
-      const from = moved >= 0 ? i : j, to = moved >= 0 ? j : i;
-      const ratio = Math.min(1, Math.abs(moved) / Math.max(1e-12, moved >= 0 ? kI : kJ));
-      for (const mix of mixes) {
-        const share = mix[from] * ratio;
-        mix[from] -= share;
-        mix[to] += share;
-      }
-      setWater(i, wi - dw);
-      setWater(j, wj + dw);
-      const yi = rowA[k], yj = rowB[k];
-      if (dw !== 0) {
-        wetByContact[i] = 1;
-        wetByContact[j] = 1;
-        rowWet[yi] = 1;
-        rowWet[yj] = 1;
-      }
-      const xi = i - yi * nx, xj = j - yj * nx;
-      grow(Math.min(xi, xj), Math.min(yi, yj), Math.max(xi, xj), Math.max(yi, yj));
+    let faceCount = 0;
+    const visit = (face) => {
+      if (faceStamp[face] !== stamp || faceSeen[face]) return;
+      faceSeen[face] = 1;
+      faces[faceCount++] = face;
+    };
+    for (let k = 0; k < count; k++) {
+      const i = overdrawn[k], y = (i / nx) | 0, x = i - y * nx;
+      if (x > 0) visit((i - 1) * 2);
+      visit(i * 2);
+      if (y > 0) visit((i - nx) * 2 + 1);
+      visit(i * 2 + 1);
     }
+    for (let k = 0; k < faceCount; k++) {
+      const face = faces[k], a = face >> 1, b = face & 1 ? a + nx : a + 1;
+      for (let s = 0; s < DYE_SIDES; s++) {
+        const m = faceFlux[face * DYE_SIDES + s];
+        if (m > 0 && flagged[a]) scale[a * DYE_SIDES + s] += m;
+        else if (m < 0 && flagged[b]) scale[b * DYE_SIDES + s] -= m;
+      }
+    }
+    for (let k = 0; k < count; k++) {
+      const i = overdrawn[k];
+      for (let s = 0; s < DYE_SIDES; s++) {
+        const leaving = scale[i * DYE_SIDES + s], held = mobile[s][i];
+        scale[i * DYE_SIDES + s] = leaving > held ? held / leaving : 1;
+      }
+    }
+    for (let k = 0; k < faceCount; k++) {
+      const face = faces[k], a = face >> 1, b = face & 1 ? a + nx : a + 1;
+      faceSeen[face] = 0;
+      let before = 0, after = 0;
+      for (let s = 0; s < DYE_SIDES; s++) {
+        const m = faceFlux[face * DYE_SIDES + s];
+        const loser = m > 0 ? a : b;
+        const kept = m !== 0 && flagged[loser] ? m * scale[loser * DYE_SIDES + s] : m;
+        mobileNext[s][a] -= kept - m;
+        mobileNext[s][b] += kept - m;
+        before += m;
+        after += kept;
+      }
+      if (after !== before) {
+        moveMix(a, b, before, -1);
+        moveMix(a, b, after, 1);
+      }
+    }
+    for (let k = 0; k < count; k++) flagged[overdrawn[k]] = 0;
+  }
+
+  function exchangeContacts(dt, c, reverse, contacts, live) {
+    const { a, b, faceA, faceB, bucketStart } = contacts;
+    const rateOpen = Math.min(0.45, fabric.zBleedConductance * 0.7 * dt);
+    const drainOpen = Math.min(0.45, POOL_DRAIN * dt);
+    const { fiber, surface, mobileK, backMobileK, mixStrike, mixMobility, mixSalt, resist } = sim;
+    let gx0 = nx, gy0 = ny, gx1 = -1, gy1 = -1;
+    for (let q = 0; q < live.count; q++) {
+      const bucket = live.list[reverse ? live.count - 1 - q : q];
+      const start = bucketStart[bucket], end = bucketStart[bucket + 1];
+      for (let s = start; s < end; s++) {
+        const k = reverse ? start + end - 1 - s : s;
+        const i = a[k], j = b[k];
+        const wi = fiber[i] + surface[i], wj = fiber[j] + surface[j];
+        if (wi <= 0 && wj <= 0) continue;
+        const si = Math.min(1, wi / c), sj = Math.min(1, wj / c);
+        if (Math.max(si, sj) < S_ENTRY * 0.6 && (si < S_DRY || sj < S_DRY)) continue;
+        const open = (1 - resist[i]) * (1 - resist[j]);
+        if (open <= 0) continue;
+        const rate = rateOpen * open;
+        const dw = (rate * (wi - wj) + drainOpen * open * (surface[i] - surface[j])) * 0.5;
+        const sideI = faceA[k] === 0 ? mobileK : backMobileK;
+        const sideJ = faceB[k] === 0 ? mobileK : backMobileK;
+        let kI = 0, kJ = 0, moved = 0;
+        for (let ch = 0; ch < 3; ch++) {
+          kI += mobileK[ch][i] + backMobileK[ch][i];
+          kJ += mobileK[ch][j] + backMobileK[ch][j];
+        }
+        const invI = wi > 0 ? 1 / wi : 0, invJ = wj > 0 ? 1 / wj : 0;
+        for (let ch = 0; ch < 3; ch++) {
+          const ci = sideI[ch][i] * invI, cj = sideJ[ch][j] * invJ;
+          let m = dw > 0 ? dw * ci : dw * cj;
+          if (wi > 0 && wj > 0) m += rate * 0.5 * (ci - cj) * Math.min(wi, wj);
+          m = Math.max(-sideJ[ch][j], Math.min(sideI[ch][i], m));
+          sideI[ch][i] -= m;
+          sideJ[ch][j] += m;
+          moved += m;
+        }
+        const from = moved >= 0 ? i : j, to = moved >= 0 ? j : i;
+        const ratio = Math.min(1, Math.abs(moved) / Math.max(1e-12, moved >= 0 ? kI : kJ));
+        const ms = mixStrike[from] * ratio, mm = mixMobility[from] * ratio, mz = mixSalt[from] * ratio;
+        mixStrike[from] -= ms; mixStrike[to] += ms;
+        mixMobility[from] -= mm; mixMobility[to] += mm;
+        mixSalt[from] -= mz; mixSalt[to] += mz;
+        const ni = wi - dw, nj = wj + dw;
+        fiber[i] = Math.min(ni, c); surface[i] = Math.max(0, ni - c);
+        fiber[j] = Math.min(nj, c); surface[j] = Math.max(0, nj - c);
+        if (dw !== 0) {
+          wetByContact[i] = 1;
+          wetByContact[j] = 1;
+          markWet(i);
+          markWet(j);
+          const yi = (i / nx) | 0, yj = (j / nx) | 0, xi = i - yi * nx, xj = j - yj * nx;
+          gx0 = Math.min(gx0, xi, xj); gx1 = Math.max(gx1, xi, xj);
+          gy0 = Math.min(gy0, yi, yj); gy1 = Math.max(gy1, yi, yj);
+        }
+      }
+    }
+    if (gx1 >= 0) grow(gx0, gy0, gx1, gy1);
   }
 
   function advance(seconds, budgetMs = 10) {
-    if (seconds <= 0) return 0;
-    if (!box) {
-      sim.elapsed += seconds;
-      return seconds;
-    }
     const start = performance.now();
     let done = 0;
-    while (done < seconds) {
+    while (box && done < seconds) {
       const dt = Math.min(stableDt(), seconds - done);
       step(dt);
       done += dt;
-      if (!box) {
-        sim.elapsed += seconds - done;
-        return seconds;
-      }
       if (performance.now() - start > budgetMs) break;
     }
     return done;
@@ -812,7 +961,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     sim.appliedMl = shot.appliedMl;
     sim.ledger = new Map(shot.ledger);
     box = shot.box;
-    rowWet.fill(1);
+    blockWet.fill(1);
     sim.wetSince = shot.wetSince;
     peakS = 1;
     peakH = 0.01;
@@ -840,7 +989,7 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     sim.wetSince = null;
     sim.lastDryTime = null;
     box = null;
-    rowWet.fill(0);
+    blockWet.fill(0);
     peakS = 0;
     peakH = 0;
     rebuildFaces();
@@ -852,16 +1001,22 @@ export function createSimulation({ widthCm, heightCm, fabric, cellBudget = 65536
     for (let i = 0; i < n && !found; i++) found = sim.fiber[i] + sim.surface[i] > 0;
     if (found) {
       grow(0, 0, nx - 1, ny - 1);
-      rowWet.fill(1);
+      blockWet.fill(1);
       peakS = 1;
       peakH = 0.01;
     }
   }
 
+  function isBlank() {
+    if (box || sim.appliedMl > 0) return false;
+    for (let i = 0; i < n; i++) if (sim.mask[i] < 0.5 || sim.resist[i] > 0 || sim.salt[i] > 0) return false;
+    return true;
+  }
+
   rebuildFaces();
   Object.assign(sim, {
     applyDrop, applySegment, applyMist, applySalt, applyResist, applySolvent, pretreat,
-    step, advance, stableDt, renderTexture, renderDryPreview, stats, measureSpot, snapshot, restore, maskChanged, wake, reset,
+    step, advance, stableDt, renderTexture, renderDryPreview, stats, measureSpot, snapshot, restore, maskChanged, wake, reset, isBlank,
     canUndo: () => undo.length > 0,
     cellOf,
   });

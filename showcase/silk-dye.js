@@ -7,10 +7,10 @@ import {
 import { BASELINE_CALIBRATION, createSimulation, dropImpact, evaporationRate, makeInk } from "./silk-dye/physics.js";
 import {
   appendFold, computeContacts, createCloth, createMesh, creaseLines, customCrease, cutPath, gravityField, mountExposure, popFold, poseMesh,
-  prepareStages, presetStages, restoreMask, stackLandingPoints, surfacePoint, syncVertexMask, trimBias, trimCorners,
+  prepareStages, presetStages, restoreMask, stackLandingPoints, syncVertexMask, topLayerAt, trimBias, trimCorners,
 } from "./silk-dye/cloth.js";
 import { createRenderer } from "./silk-dye/renderer.js";
-import { RING_SHARPNESS, loadProfiles, saveProfile, solveCalibration } from "./silk-dye/calibration.js";
+import { RING_SHARPNESS, dropOnSwatch, loadProfiles, saveProfile, solveCalibration, spotDiameterMm } from "./silk-dye/calibration.js";
 
 mountBar();
 init({ scrollbars: savedScrollbars() });
@@ -65,10 +65,10 @@ let previewAt = 0;
 let framedFolds = 0;
 const dryCanvas = document.createElement("canvas");
 
-const stage = $("stage");
 const overlay = $("overlay");
 const overlayCtx = overlay.getContext("2d");
-const renderer = createRenderer(stage, overlay);
+const renderer = createRenderer($("stage"), overlay);
+const stage = renderer.canvas;
 
 function element(tag, props = {}, text) {
   const el = document.createElement(tag);
@@ -128,7 +128,6 @@ function buildSilk() {
   dryCanvas.height = sim.ny;
   previewVersion = -1;
   Object.assign(anim, { progress: 0, target: 0, flip: 0, mountFrom: "flat", mountTo: "flat", mountT: 1, active: false });
-  undoStack.length = 0;
   state.cursor = { u: state.widthCm / 2, v: state.heightCm / 2 };
   poseMesh(mesh, model, anim);
   renderer.setMesh(mesh);
@@ -137,10 +136,52 @@ function buildSilk() {
   framedFolds = 0;
   shownVersion = -1;
   settle();
-  syncControls();
+}
+
+const silkIsBlank = () => sim.isBlank() && !model.stages.length && !model.flipped && model.mount === "flat";
+
+function replaceSilk(widthCm, heightCm, size) {
+  state.size = size;
+  if (widthCm === model.widthCm && heightCm === model.heightCm) {
+    syncControls();
+    return;
+  }
+  const keep = undoStack.length > 0 || !silkIsBlank();
+  if (keep) pushUndo({ silk: { sim, model, mesh, textures, dryTextures, cursor: state.cursor } });
+  state.widthCm = widthCm;
+  state.heightCm = heightCm;
+  buildSilk();
+  wake();
+  toast(`New silk, ${widthCm} × ${heightCm} cm.${keep ? " Undo brings the previous one back." : ""}`);
+}
+
+const sizeOf = ({ widthCm, heightCm }) => SIZE_PRESETS.find((p) => p.widthCm === widthCm && p.heightCm === heightCm)?.id ?? "custom";
+
+function restoreSilk(saved) {
+  ({ sim, model, mesh, textures, dryTextures } = saved);
+  Object.assign(state, { widthCm: model.widthCm, heightCm: model.heightCm, size: sizeOf(model), cursor: saved.cursor });
+  sim.conditions = conditions();
+  sim.calibration = { ...state.calibration };
+  sim.maskChanged();
+  dryCanvas.width = sim.nx;
+  dryCanvas.height = sim.ny;
+  previewVersion = -1;
+  renderer.setMesh(mesh);
+  showModel();
+  frameFolds("keep");
+}
+
+function showModel() {
+  restage();
+  syncVertexMask(mesh, sim);
+  Object.assign(anim, { progress: model.stages.length, target: model.stages.length, flip: model.flipped ? 1 : 0, mountFrom: model.mount, mountTo: model.mount, mountT: 1, active: false });
+  renderer.setProps(model.mount, model);
+  shownVersion = -1;
+  settle();
 }
 
 function updateFabric() {
+  stopVirtualDrop();
   Object.assign(fabric, computeFabricPhysics(state.weave, state.momme));
   if (!sim) return;
   restage();
@@ -166,6 +207,9 @@ function stackText() {
 }
 
 function settle() {
+  poseMesh(mesh, model, anim);
+  renderer.updatePose();
+  poseDirty = false;
   const folded = model.mount === "flat" && model.stages.length > 0 && anim.progress >= model.stages.length;
   if (model.mount === "flat") computeContacts(model, sim);
   else mountExposure(model, sim);
@@ -176,26 +220,29 @@ function settle() {
   syncControls();
 }
 
-function checkpoint(fold = { stages: model.stages, preset: model.preset }) {
-  sim.snapshot();
-  undoStack.push({ stages: structuredClone(fold.stages), preset: fold.preset, mount: model.mount, flipped: model.flipped });
+function pushUndo(entry) {
+  undoStack.push(entry);
   if (undoStack.length > UNDO_DEPTH) undoStack.shift();
   $("undo").disabled = false;
 }
 
+function checkpoint(fold = { stages: model.stages, preset: model.preset }) {
+  sim.snapshot();
+  pushUndo({ stages: structuredClone(fold.stages), preset: fold.preset, mount: model.mount, flipped: model.flipped });
+}
+
 function undo() {
   const shot = undoStack.pop();
-  if (!shot || !sim.restore()) return;
-  Object.assign(model, { stages: shot.stages, preset: shot.preset, mount: shot.mount, flipped: shot.flipped });
-  restage();
-  syncVertexMask(mesh, sim);
-  Object.assign(anim, { progress: model.stages.length, target: model.stages.length, flip: model.flipped ? 1 : 0, mountFrom: model.mount, mountTo: model.mount, mountT: 1 });
-  renderer.setProps(model.mount, model);
-  poseDirty = true;
-  shownVersion = -1;
-  settle();
-  if (model.stages.length !== framedFolds) frameFolds("keep");
-  announce("Undone");
+  if (shot?.silk) {
+    restoreSilk(shot.silk);
+    announce(`Undone. Back to ${model.widthCm} × ${model.heightCm} cm silk.`);
+  } else {
+    if (!shot || !sim.restore()) return;
+    Object.assign(model, { stages: shot.stages, preset: shot.preset, mount: shot.mount, flipped: shot.flipped });
+    showModel();
+    if (model.stages.length !== framedFolds) frameFolds("keep");
+    announce("Undone");
+  }
   $("undo").disabled = !undoStack.length;
   wake();
 }
@@ -367,7 +414,10 @@ function continueStroke(hit, time) {
   const p = state.params[state.applicator];
   const len = Math.hypot(at.u - stroke.last.u, at.v - stroke.last.v);
   if (stroke.kind === "crease" || stroke.kind === "scissors") {
-    if (len > 0.4) stroke.points.push(at);
+    if (len > 0.4) {
+      stroke.points.push(at);
+      stroke.last = at;
+    }
     overlayDirty = true;
     return;
   }
@@ -384,6 +434,14 @@ function continueStroke(hit, time) {
   }
   stroke.last = at;
   stroke.time = time;
+}
+
+function cancelStroke() {
+  if (!stroke) return;
+  stroke = null;
+  overlayDirty = true;
+  shownVersion = -1;
+  wake();
 }
 
 function endStroke() {
@@ -418,30 +476,43 @@ function pinchDistance() {
 }
 
 stage.addEventListener("contextmenu", (event) => event.preventDefault());
+const solidAt = (u, v) => sim.mask[sim.cellOf(u, v).i] >= 0.5;
+
+function pickSilk(clientX, clientY) {
+  const hit = renderer.pick(clientX, clientY, { flipped: model.flipped, solid: solidAt });
+  return hit.hit ? { ...hit, ...receivingLayer(hit.u, hit.v) } : hit;
+}
+
+function receivingLayer(u, v) {
+  return anim.active ? { u, v, frontFace: !model.flipped } : topLayerAt(model, sim, u, v);
+}
+
 stage.addEventListener("pointerdown", (event) => {
   stage.setPointerCapture(event.pointerId);
   pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   if (pointers.size === 2) {
-    stroke = null;
+    cancelStroke();
     drag = { mode: "pinch", distance: pinchDistance() };
     return;
   }
   const pan = event.button === 1 || event.shiftKey;
   const orbit = event.button === 2 || event.altKey || (state.pointer === "orbit" && event.button === 0);
   if (pan || orbit) {
+    cancelStroke();
     drag = { mode: pan ? "pan" : "orbit", x: event.clientX, y: event.clientY };
     return;
   }
   if (event.button !== 0) return;
-  const hit = renderer.pick(event.clientX, event.clientY, model.flipped);
+  const hit = pickSilk(event.clientX, event.clientY);
   if (!hit.hit) return;
   state.cursor = { u: hit.u, v: hit.v };
   if (state.tool) {
     stroke = { kind: state.tool, points: [{ u: hit.u, v: hit.v }], last: { u: hit.u, v: hit.v } };
-    return;
+  } else {
+    checkpoint();
+    applyAt(hit, event.timeStamp);
   }
-  checkpoint();
-  applyAt(hit, event.timeStamp);
+  if (stroke) stroke.pointerId = event.pointerId;
   wake();
 });
 
@@ -452,7 +523,9 @@ stage.addEventListener("pointermove", (event) => {
     tracked.y = event.clientY;
   }
   hover = { x: event.clientX, y: event.clientY, time: event.timeStamp };
-  if (drag?.mode === "pinch" && pointers.size === 2) {
+  if (stroke && !drag && stroke.pointerId === event.pointerId) {
+    continueStroke(pickSilk(event.clientX, event.clientY), event.timeStamp);
+  } else if (drag?.mode === "pinch" && pointers.size === 2) {
     const distance = pinchDistance();
     renderer.camera.distance = Math.min(1200, Math.max(25, renderer.camera.distance * (drag.distance / distance)));
     drag.distance = distance;
@@ -479,6 +552,7 @@ stage.addEventListener("pointermove", (event) => {
 
 function release(event) {
   pointers.delete(event.pointerId);
+  if (event.type === "pointercancel") cancelStroke();
   if (pointers.size < 2 && drag?.mode === "pinch") drag = null;
   if (!pointers.size) {
     drag = null;
@@ -519,8 +593,8 @@ stage.addEventListener("keydown", (event) => {
     }
   } else if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
-    const hit = { hit: true, ...state.cursor, frontFace: !model.flipped };
     if (state.tool) return;
+    const hit = { hit: true, ...receivingLayer(state.cursor.u, state.cursor.v) };
     checkpoint();
     applyAt(hit, event.timeStamp);
     if (stroke) continueStroke({ hit: true, u: hit.u, v: Math.min(model.heightCm, hit.v + 3) }, event.timeStamp + 400);
@@ -539,7 +613,7 @@ function drawRing(u, v, radius) {
   const points = [];
   for (let k = 0; k <= 40; k++) {
     const a = (k / 40) * Math.PI * 2;
-    const q = renderer.project(surfacePoint(mesh, Math.min(model.widthCm, Math.max(0, u + Math.cos(a) * radius)), Math.min(model.heightCm, Math.max(0, v + Math.sin(a) * radius))), model.flipped);
+    const q = renderer.projectSurface(Math.min(model.widthCm, Math.max(0, u + Math.cos(a) * radius)), Math.min(model.heightCm, Math.max(0, v + Math.sin(a) * radius)), model.flipped);
     if (q) points.push(q);
   }
   return points;
@@ -562,7 +636,7 @@ function haloLine(ctx, points, { dash = [], width = 1.5, color = renderer.palett
 
 function aim() {
   if (hover && !drag) {
-    const hit = renderer.pick(hover.x, hover.y, model.flipped);
+    const hit = pickSilk(hover.x, hover.y);
     return hit.hit ? hit : null;
   }
   return document.activeElement === stage && state.cursor ? state.cursor : null;
@@ -577,10 +651,23 @@ function drawOverlay(at) {
   overlayCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (stroke?.points) {
     const pts = stroke.kind === "crease" ? [stroke.points[0], stroke.points.at(-1)] : stroke.points;
-    haloLine(overlayCtx, pts.map((p) => renderer.project(surfacePoint(mesh, p.u, p.v), model.flipped)).filter(Boolean), { dash: [6, 4] });
+    haloLine(overlayCtx, pts.map((p) => renderer.projectSurface(p.u, p.v, model.flipped)).filter(Boolean), { dash: [6, 4] });
   }
   if (at && painting()) haloLine(overlayCtx, drawRing(at.u, at.v, reticleRadius()));
   else if (at && state.tool) haloLine(overlayCtx, drawRing(at.u, at.v, 0.6));
+}
+
+let previewTurn = { key: "", turned: false };
+
+function previewTurned(width) {
+  const w = model.widthCm, h = model.heightCm;
+  const key = `${w}x${h}:${width}:${innerWidth}x${innerHeight}`;
+  if (previewTurn.key !== key) {
+    const besideStage = $("dry-preview").offsetTop === $("stage-wrap").offsetTop;
+    const height = $("dry-preview-frame").clientHeight + (besideStage ? document.querySelector(".dye-dock").offsetHeight : 0);
+    previewTurn = { key, turned: w !== h && (h > w) !== (height > width) };
+  }
+  return previewTurn.turned;
 }
 
 function previewLayout(width, height) {
@@ -588,7 +675,7 @@ function previewLayout(width, height) {
   const w = model.widthCm, h = model.heightCm;
   const upright = Math.min((width - pad * 2) / w, (height - pad * 2) / h);
   const sideways = Math.min((width - pad * 2) / h, (height - pad * 2) / w);
-  const turned = w !== h && (h > w) !== (height > width);
+  const turned = previewTurned(width);
   const scale = Math.max(0.01, turned ? sideways : upright);
   const ox = (width - (turned ? h : w) * scale) / 2;
   const oy = (height - (turned ? w : h) * scale) / 2;
@@ -644,9 +731,14 @@ function drawPreview(at) {
   });
 }
 
+const DRY_NOW_FRAME_MS = 27;
+const DRY_NOW_TEXTURE_MS = 120;
+const DRY_NOW_PREVIEW_MS = 250;
 let frame = 0;
 let last = 0;
 let statusAt = 0;
+let texturedAt = 0;
+let chromeMs = 6;
 
 function wake() {
   if (!frame && !document.hidden) frame = requestAnimationFrame(tick);
@@ -658,22 +750,29 @@ function physicsRunning() {
 
 function tick(now) {
   frame = 0;
+  const started = performance.now();
   const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
   last = now;
   let busy = stepAnimation(dt);
+  let fastForward = false;
+  let physicsMs = 0;
   if (physicsRunning() && !anim.active) {
     const speed = SPEEDS.find((s) => s.id === state.speed);
-    const dry = speed.rate === Infinity;
-    const asked = dry ? 1800 : speed.rate * dt;
-    const done = sim.advance(asked, dry ? 40 : 9);
+    fastForward = speed.rate === Infinity;
+    const budget = fastForward ? Math.min(24, Math.max(6, DRY_NOW_FRAME_MS - chromeMs)) : 9;
+    const physicsStart = performance.now();
+    const done = sim.advance(fastForward ? 1800 : speed.rate * dt, budget);
+    physicsMs = performance.now() - physicsStart;
     realRate = realRate * 0.9 + (done / dt) * 0.1;
     busy = true;
-    if (!sim.wet) finishedDrying(dry);
+    if (!sim.wet) finishedDrying(fastForward);
   }
-  if (sim.version !== shownVersion) {
+  const holdTexture = fastForward && sim.wet && now - texturedAt < DRY_NOW_TEXTURE_MS;
+  if (sim.version !== shownVersion && !holdTexture) {
     sim.renderTexture(textures.front, textures.back, textures.wet);
     renderer.uploadTextures(textures.front, textures.back, textures.wet, sim.nx, sim.ny);
     shownVersion = sim.version;
+    texturedAt = now;
     overlayDirty = true;
   }
   if (poseDirty) {
@@ -685,7 +784,7 @@ function tick(now) {
   const at = aim();
   drawOverlay(at);
   if (state.preview) {
-    if (sim.version !== previewVersion && (!busy || now - previewAt > 90)) refreshDryImage(now);
+    if (sim.version !== previewVersion && (!busy || now - previewAt > (fastForward ? DRY_NOW_PREVIEW_MS : 90))) refreshDryImage(now);
     drawPreview(at);
   }
   overlayDirty = false;
@@ -693,38 +792,17 @@ function tick(now) {
     statusAt = now;
     renderStatus();
   }
+  if (fastForward) chromeMs += (performance.now() - started - physicsMs - chromeMs) * 0.2;
   if (busy) wake();
   else last = 0;
 }
 
 function finishedDrying(dryNow) {
-  const minutes = (sim.lastDryTime ?? 0) / 60;
   if (dryNow) {
     state.speed = state.lastSpeed;
     syncControls();
   }
-  if (virtualDrop) {
-    const spot = measureVirtualDrop();
-    const text = `Virtual drop dried to ${spot.toFixed(0)} mm in ${minutes.toFixed(0)} minutes. You measured ${virtualDrop.diameterMm} mm in ${virtualDrop.minutes} minutes.`;
-    write($("calibrate-result"), text);
-    toast(text, { timeout: 6000 });
-    virtualDrop = null;
-  } else announce(`Dry after ${minutes.toFixed(0)} minutes`);
-}
-
-function totalK() {
-  const out = new Float32Array(sim.n);
-  for (const set of [sim.boundK, sim.backBoundK, sim.mobileK, sim.backMobileK]) for (const arr of set) for (let i = 0; i < sim.n; i++) out[i] += arr[i];
-  return out;
-}
-
-function measureVirtualDrop() {
-  const now = totalK();
-  let peak = 0;
-  for (let i = 0; i < sim.n; i++) peak = Math.max(peak, now[i] - virtualDrop.before[i]);
-  let cells = 0;
-  for (let i = 0; i < sim.n; i++) if (now[i] - virtualDrop.before[i] > peak * 0.04) cells++;
-  return 20 * Math.sqrt((cells * sim.dx * sim.dy) / Math.PI);
+  announce(`Dry after ${((sim.lastDryTime ?? 0) / 60).toFixed(0)} minutes`);
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -919,25 +997,19 @@ $("momme").addEventListener("input", (event) => {
   updateFabric();
 });
 $("size").addEventListener("change", (event) => {
-  state.size = event.target.value;
-  const preset = SIZE_PRESETS.find((p) => p.id === state.size);
+  const preset = SIZE_PRESETS.find((p) => p.id === event.target.value);
   if (!preset) {
+    state.size = "custom";
     $("width").focus();
     return;
   }
-  state.widthCm = preset.widthCm;
-  state.heightCm = preset.heightCm;
-  buildSilk();
-  wake();
-  toast(`New silk, ${preset.name}`);
+  replaceSilk(preset.widthCm, preset.heightCm, preset.id);
 });
 for (const id of ["width", "height"]) {
   $(id).addEventListener("change", (event) => {
     const value = Math.round(Math.min(SIZE_LIMITS.max, Math.max(SIZE_LIMITS.min, Number(event.target.value) || SIZE_LIMITS.min)));
-    state[id === "width" ? "widthCm" : "heightCm"] = value;
-    state.size = SIZE_PRESETS.find((p) => p.widthCm === state.widthCm && p.heightCm === state.heightCm)?.id ?? "custom";
-    buildSilk();
-    wake();
+    const next = { widthCm: state.widthCm, heightCm: state.heightCm, [id === "width" ? "widthCm" : "heightCm"]: value };
+    replaceSilk(next.widthCm, next.heightCm, sizeOf(next));
   });
 }
 function soak() {
@@ -1104,6 +1176,7 @@ function renderProfiles() {
     const row = element("div");
     const load = element("button", { type: "button", className: "sd-btn sd-btn-sm" }, "Load");
     load.addEventListener("click", () => {
+      stopVirtualDrop();
       state.calibration = { ...p.calibration };
       sim.calibration = { ...state.calibration };
       write($("calibrate-result"), `Loaded ${p.name}.`);
@@ -1127,6 +1200,7 @@ $("calibrate-form").addEventListener("submit", (event) => {
   setTimeout(() => {
     const m = measurementFromForm();
     const result = solveCalibration({ weaveId: state.weave, momme: state.momme, measurement: { diameterMm: m.diameterMm, dryMinutes: m.minutes, ring: m.ring, tempC: m.tempC, humidityPct: m.humidityPct } });
+    stopVirtualDrop();
     state.calibration = result.calibration;
     sim.calibration = { ...result.calibration };
     write($("calibrate-result"), describeCalibration(result));
@@ -1139,16 +1213,33 @@ $("save-profile").addEventListener("click", () => {
   renderProfiles();
   write($("calibrate-result"), `Saved ${m.profile}.`);
 });
+function stopVirtualDrop() {
+  if (!virtualDrop) return;
+  clearTimeout(virtualDrop.timer);
+  virtualDrop = null;
+  $("virtual-drop").removeAttribute("aria-busy");
+}
+
 $("virtual-drop").addEventListener("click", () => {
+  if (virtualDrop) return;
   const m = measurementFromForm();
-  checkpoint();
-  virtualDrop = { before: totalK(), diameterMm: m.diameterMm, minutes: m.minutes };
-  const brand = activeBrand();
-  sim.applyDrop({ u: model.widthCm / 2, v: model.heightCm / 2, volumeMl: 1, heightCm: 2, ink: makeInk(brand, activeColor(), 2, fabric, pretreatmentOf("dry")), back: model.flipped });
-  state.speed = "dry";
-  syncControls();
-  write($("calibrate-result"), "Dropped 1 mL at the centre of the silk. Drying it now…");
-  wake();
+  const swatch = dropOnSwatch({ fabric: { ...fabric }, calibration: state.calibration, conditions: { tempC: m.tempC, humidityPct: m.humidityPct, airflow: 1 } });
+  const job = (virtualDrop = { timer: 0 });
+  $("virtual-drop").setAttribute("aria-busy", "true");
+  write($("calibrate-result"), "Drying a virtual 1 mL drop on a flat, dry swatch of this silk…");
+  const run = () => {
+    if (virtualDrop !== job) return;
+    swatch.advance(1800, 12);
+    if (swatch.wet) {
+      job.timer = setTimeout(run, 0);
+      return;
+    }
+    stopVirtualDrop();
+    const text = `Virtual drop dried to ${spotDiameterMm(swatch).toFixed(0)} mm in ${((swatch.lastDryTime ?? 0) / 60).toFixed(0)} minutes. You measured ${m.diameterMm} mm in ${m.minutes} minutes.`;
+    write($("calibrate-result"), text);
+    toast(text, { timeout: 6000 });
+  };
+  run();
 });
 for (const opener of document.querySelectorAll('[data-sd-open="calibrate"]')) opener.addEventListener("click", renderProfiles);
 
@@ -1210,9 +1301,14 @@ if (renderer.mode !== "webgl") {
   const notice = $("notice");
   notice.hidden = false;
   notice.textContent = renderer.mode === "canvas"
-    ? "This browser draws 3D in software, so the studio shows the silk flat from above. Folds still bleed dye between layers."
+    ? "This browser cannot draw the studio in 3D here, so it shows the silk flat from above. Folds still bleed dye between layers."
     : "This browser cannot draw the studio table.";
 }
+stage.addEventListener("webglcontextrestored", () => {
+  shownVersion = -1;
+  poseDirty = true;
+  wake();
+});
 
 renderRack();
 renderParams();

@@ -1,6 +1,6 @@
 import { openWebGL2 } from "../../src/js/game/webgl.js";
 import { createColorParser, mixRgbArr, readThemePalette } from "../game/world-theme.js";
-import { raycastCloth, rodHeight } from "./cloth.js";
+import { raycastCloth, rodHeight, surfacePoint } from "./cloth.js";
 
 const CLOTH_VS = `#version 300 es
 in vec3 aPos;
@@ -214,8 +214,8 @@ function cylinderX(out, x0, x1, y, z, r, segments = 18) {
   }
 }
 
-export function createRenderer(canvas, overlay) {
-  const gl = openWebGL2(canvas);
+export function createRenderer(initialCanvas, overlay) {
+  let canvas = initialCanvas;
   const parse = createColorParser();
   const camera = { yaw: -0.5, pitch: 0.95, distance: 260, target: [0, 0, 0], fov: (38 * Math.PI) / 180 };
   let viewProj = new Float32Array(16), inverse = new Float32Array(16), eye = [0, 0, 0];
@@ -223,11 +223,50 @@ export function createRenderer(canvas, overlay) {
   let width = 1, height = 1, dpr = 1;
   let mesh = null;
   let shadow = { box: [0, 0, 0, 0], soft: [2, 0.25] };
-  let fallback = null;
   let fallbackImage = null;
   let lost = false;
+  let indexCount = 0;
+  let propCount = 0;
+  let texSize = [0, 0];
+  let target = null;
+  let lastProps = null;
+  let lastTextures = null;
 
-  const resize = () => {
+  let gl = openWebGL2(canvas);
+  let res = gl && buildResources();
+  if (gl && !res) {
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    const fresh = canvas.cloneNode(false);
+    canvas.replaceWith(fresh);
+    canvas = fresh;
+    gl = null;
+  }
+  const fallback = gl ? null : canvas.getContext("2d");
+  if (gl) watchContext();
+
+  const api = {
+    mode: gl ? "webgl" : fallback ? "canvas" : "none",
+    canvas,
+    camera,
+    get palette() { return palette; },
+    get table() { return tableRgb(palette); },
+    resize,
+    updateCamera,
+    setMesh,
+    updatePose,
+    uploadTextures,
+    setProps,
+    render,
+    pick,
+    projectSurface,
+    refreshTheme,
+    fit,
+    dispose,
+  };
+  resize();
+  return api;
+
+  function resize() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
     width = Math.max(1, canvas.clientWidth);
     height = Math.max(1, canvas.clientHeight);
@@ -236,7 +275,7 @@ export function createRenderer(canvas, overlay) {
       c.height = Math.round(height * dpr);
     }
     updateCamera();
-  };
+  }
 
   function updateCamera() {
     const cp = Math.cos(camera.pitch), sp = Math.sin(camera.pitch);
@@ -251,13 +290,7 @@ export function createRenderer(canvas, overlay) {
     inverse = invert(viewProj);
   }
 
-  if (!gl) {
-    fallback = canvas.getContext("2d");
-    resize();
-    return finish();
-  }
-
-  const compile = (vs, fs) => {
+  function compile(vs, fs) {
     const program = gl.createProgram();
     for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
       const shader = gl.createShader(type);
@@ -267,76 +300,69 @@ export function createRenderer(canvas, overlay) {
       gl.deleteShader(shader);
     }
     gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      return null;
+    }
     const uniforms = {};
     const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
     for (let k = 0; k < count; k++) {
       const info = gl.getActiveUniform(program, k);
       uniforms[info.name] = gl.getUniformLocation(program, info.name);
     }
-    return { program, uniforms, attrib: (name) => gl.getAttribLocation(program, name), ok: gl.getProgramParameter(program, gl.LINK_STATUS) };
-  };
-
-  const cloth = compile(CLOTH_VS, CLOTH_FS);
-  const table = compile(TABLE_VS, TABLE_FS);
-  const prop = compile(PROP_VS, PROP_FS);
-  if (!cloth.ok || !table.ok || !prop.ok) {
-    fallback = null;
-    return finish();
+    return { program, uniforms, attrib: (name) => gl.getAttribLocation(program, name) };
   }
 
-  const clothVao = gl.createVertexArray();
-  const buffers = { pos: gl.createBuffer(), normal: gl.createBuffer(), uv: gl.createBuffer(), index: gl.createBuffer() };
-  let indexCount = 0;
-  const tableVao = gl.createVertexArray();
-  const tableBuffer = gl.createBuffer();
-  gl.bindVertexArray(tableVao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, tableBuffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-600, -600, 0, 600, -600, 0, 600, 600, 0, -600, -600, 0, 600, 600, 0, -600, 600, 0]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(table.attrib("aPos"));
-  gl.vertexAttribPointer(table.attrib("aPos"), 3, gl.FLOAT, false, 0, 0);
-  const propVao = gl.createVertexArray();
-  const propBuffer = gl.createBuffer();
-  let propCount = 0;
-  gl.bindVertexArray(propVao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, propBuffer);
-  gl.enableVertexAttribArray(prop.attrib("aPos"));
-  gl.vertexAttribPointer(prop.attrib("aPos"), 3, gl.FLOAT, false, 24, 0);
-  gl.enableVertexAttribArray(prop.attrib("aNormal"));
-  gl.vertexAttribPointer(prop.attrib("aNormal"), 3, gl.FLOAT, false, 24, 12);
-  gl.bindVertexArray(null);
-
-  const textures = { front: gl.createTexture(), back: gl.createTexture(), wet: gl.createTexture() };
-  let texSize = [0, 0];
-  let target = null;
-
-  canvas.addEventListener("webglcontextlost", (event) => {
-    event.preventDefault();
-    lost = true;
-  });
-
-  return finish();
-
-  function finish() {
-    const api = {
-      mode: gl ? "webgl" : fallback ? "canvas" : "none",
-      camera,
-      get palette() { return palette; },
-      get table() { return tableRgb(palette); },
-      resize,
-      updateCamera,
-      setMesh,
-      updatePose,
-      uploadTextures,
-      setProps,
-      render,
-      pick,
-      project,
-      refreshTheme,
-      fit,
-      dispose,
+  function buildResources() {
+    const programs = [compile(CLOTH_VS, CLOTH_FS), compile(TABLE_VS, TABLE_FS), compile(PROP_VS, PROP_FS)];
+    if (programs.some((p) => !p)) {
+      for (const p of programs) if (p) gl.deleteProgram(p.program);
+      return null;
+    }
+    const [cloth, table, prop] = programs;
+    const built = {
+      cloth, table, prop,
+      clothVao: gl.createVertexArray(),
+      tableVao: gl.createVertexArray(),
+      propVao: gl.createVertexArray(),
+      buffers: { pos: gl.createBuffer(), normal: gl.createBuffer(), uv: gl.createBuffer(), index: gl.createBuffer() },
+      tableBuffer: gl.createBuffer(),
+      propBuffer: gl.createBuffer(),
+      textures: { front: gl.createTexture(), back: gl.createTexture(), wet: gl.createTexture() },
     };
-    resize();
-    return api;
+    gl.bindVertexArray(built.tableVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, built.tableBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-600, -600, 0, 600, -600, 0, 600, 600, 0, -600, -600, 0, 600, 600, 0, -600, 600, 0]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(table.attrib("aPos"));
+    gl.vertexAttribPointer(table.attrib("aPos"), 3, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(built.propVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, built.propBuffer);
+    gl.enableVertexAttribArray(prop.attrib("aPos"));
+    gl.vertexAttribPointer(prop.attrib("aPos"), 3, gl.FLOAT, false, 24, 0);
+    gl.enableVertexAttribArray(prop.attrib("aNormal"));
+    gl.vertexAttribPointer(prop.attrib("aNormal"), 3, gl.FLOAT, false, 24, 12);
+    gl.bindVertexArray(null);
+    return built;
+  }
+
+  function watchContext() {
+    canvas.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+      lost = true;
+      res = null;
+      target = null;
+    });
+    canvas.addEventListener("webglcontextrestored", () => {
+      res = buildResources();
+      if (!res) return;
+      lost = false;
+      texSize = [0, 0];
+      indexCount = 0;
+      propCount = 0;
+      if (mesh) setMesh(mesh);
+      if (lastProps) setProps(...lastProps);
+      if (lastTextures) uploadTextures(...lastTextures);
+    });
   }
 
   function refreshTheme() {
@@ -345,7 +371,8 @@ export function createRenderer(canvas, overlay) {
 
   function setMesh(next) {
     mesh = next;
-    if (!gl) return;
+    if (!res) return;
+    const { cloth, clothVao, buffers } = res;
     gl.bindVertexArray(clothVao);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffers.pos);
     gl.bufferData(gl.ARRAY_BUFFER, mesh.positions.byteLength, gl.DYNAMIC_DRAW);
@@ -378,20 +405,22 @@ export function createRenderer(canvas, overlay) {
     const lift = Math.max(0, min[2]);
     const pad = 0.6 + lift * 0.25;
     shadow = { box: [min[0] - pad * 0.2, min[1] - pad * 0.2, max[0] + pad * 0.2, max[1] + pad * 0.2], soft: [1.2 + lift * 0.9, lift > 20 ? 0.12 : 0.28] };
-    if (!gl) return;
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.pos);
+    if (!res) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, res.buffers.pos);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh.positions);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.normal);
+    gl.bindBuffer(gl.ARRAY_BUFFER, res.buffers.normal);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh.normals);
   }
 
   function uploadTextures(front, back, wet, nx, ny) {
+    lastTextures = [front, back, wet, nx, ny];
     if (!gl) {
       fallback && drawFallbackTexture(front, back, nx, ny);
       return;
     }
+    if (!res) return;
     const sizeChanged = texSize[0] !== nx || texSize[1] !== ny;
-    for (const [tex, data, srgb] of [[textures.front, front, true], [textures.back, back, true], [textures.wet, wet, false]]) {
+    for (const [tex, data, srgb] of [[res.textures.front, front, true], [res.textures.back, back, true], [res.textures.wet, wet, false]]) {
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       if (sizeChanged) {
@@ -416,7 +445,8 @@ export function createRenderer(canvas, overlay) {
   }
 
   function setProps(mount, clothModel) {
-    if (!gl) return;
+    lastProps = [mount, clothModel];
+    if (!res) return;
     const data = [];
     const w = clothModel.widthCm, h = clothModel.heightCm;
     if (mount === "frame") {
@@ -431,7 +461,7 @@ export function createRenderer(canvas, overlay) {
       for (const x of [-w / 2 - 12, w / 2 + 12]) box(data, [x - 1.2, -1.2, 0], [x + 1.2, 1.2, z]);
     }
     propCount = data.length / 6;
-    gl.bindBuffer(gl.ARRAY_BUFFER, propBuffer);
+    gl.bindBuffer(gl.ARRAY_BUFFER, res.propBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
   }
 
@@ -473,10 +503,12 @@ export function createRenderer(canvas, overlay) {
   }
 
   function render({ heat = false, translucency = 0.5, luster = 0.5, sizeCm = [1, 1], flipped = false }) {
-    if (!gl || lost) {
+    if (!gl) {
       if (fallback) renderFallback(flipped);
       return;
     }
+    if (!res) return;
+    const { cloth, table, prop, tableVao, propVao, clothVao, textures } = res;
     const p = palette;
     const tableColor = tableRgb(p);
     const lineRgb = p.isLight ? p.fgMuted : p.fgSubtle;
@@ -575,47 +607,47 @@ export function createRenderer(canvas, overlay) {
     ctx.restore();
   }
 
-  function pick(clientX, clientY, flipped = false) {
+  function pick(clientX, clientY, { flipped = false, solid = null } = {}) {
     const rect = canvas.getBoundingClientRect();
     const sx = clientX - rect.left, sy = clientY - rect.top;
-    if (!gl || lost) {
+    if (!gl) {
       const layout = fallbackLayout();
       if (!layout) return { hit: false };
       let u = (sx - layout.ox) / layout.scale;
       const v = (sy - layout.oy) / layout.scale;
       if (flipped) u = layout.w - u;
-      if (u < 0 || v < 0 || u > layout.w || v > layout.h) return { hit: false };
-      return { hit: true, u, v, frontFace: !flipped, worldPos: [u - layout.w / 2, layout.h / 2 - v, 0] };
+      if (u < 0 || v < 0 || u > layout.w || v > layout.h || (solid && !solid(u, v))) return { hit: false };
+      return { hit: true, u, v, frontFace: !flipped };
     }
-    if (!mesh) return { hit: false };
+    if (lost || !mesh) return { hit: false };
     const nx = (sx / width) * 2 - 1, ny = 1 - (sy / height) * 2;
     const near = transform(inverse, [nx, ny, -1]), far = transform(inverse, [nx, ny, 1]);
     const dir = [far[0] - near[0], far[1] - near[1], far[2] - near[2]];
     const len = Math.hypot(...dir);
-    return raycastCloth(mesh, near, dir.map((d) => d / len));
+    return raycastCloth(mesh, near, dir.map((d) => d / len), solid);
   }
 
-  function project(point, flipped = false) {
-    if (!gl || lost) {
+  function projectSurface(u, v, flipped = false) {
+    if (!gl) {
       const layout = fallbackLayout();
-      if (!layout) return null;
-      let u = point[0] + layout.w / 2;
-      if (flipped) u = layout.w - u;
-      return [layout.ox + u * layout.scale, layout.oy + (layout.h / 2 - point[1]) * layout.scale];
+      return layout && [layout.ox + (flipped ? layout.w - u : u) * layout.scale, layout.oy + v * layout.scale];
     }
-    const q = transform(viewProj, point);
+    if (!mesh) return null;
+    const q = transform(viewProj, surfacePoint(mesh, u, v));
     if (q[3] <= 0) return null;
     return [((q[0] + 1) / 2) * width, ((1 - q[1]) / 2) * height];
   }
 
   function dispose() {
-    if (!gl) return;
-    for (const b of Object.values(buffers)) gl.deleteBuffer(b);
-    for (const t of Object.values(textures)) gl.deleteTexture(t);
-    gl.deleteBuffer(tableBuffer);
-    gl.deleteBuffer(propBuffer);
+    if (!res) return;
+    for (const b of Object.values(res.buffers)) gl.deleteBuffer(b);
+    for (const t of Object.values(res.textures)) gl.deleteTexture(t);
+    for (const vao of [res.clothVao, res.tableVao, res.propVao]) gl.deleteVertexArray(vao);
+    gl.deleteBuffer(res.tableBuffer);
+    gl.deleteBuffer(res.propBuffer);
     if (target) deleteTarget();
-    for (const pr of [cloth, table, prop]) gl.deleteProgram(pr.program);
+    for (const pr of [res.cloth, res.table, res.prop]) gl.deleteProgram(pr.program);
+    res = null;
     gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
 }
