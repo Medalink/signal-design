@@ -62,6 +62,7 @@ let creases = [];
 let dryTextures = null;
 let previewVersion = -1;
 let previewAt = 0;
+let framedFolds = 0;
 const dryCanvas = document.createElement("canvas");
 
 const stage = $("stage");
@@ -133,6 +134,7 @@ function buildSilk() {
   renderer.setMesh(mesh);
   renderer.setProps("flat", model);
   renderer.fit(mesh.bounds, "angle");
+  framedFolds = 0;
   shownVersion = -1;
   settle();
   syncControls();
@@ -192,6 +194,7 @@ function undo() {
   poseDirty = true;
   shownVersion = -1;
   settle();
+  if (model.stages.length !== framedFolds) frameFolds("keep");
   announce("Undone");
   $("undo").disabled = !undoStack.length;
   wake();
@@ -291,12 +294,17 @@ function stepAnimation(dt) {
   if (done) {
     anim.active = false;
     anim.mountFrom = model.mount;
-    const trimmed = model.stages.length > anim.target;
-    if (trimmed) commitUnfold();
+    commitUnfold();
     settle();
-    if (trimmed || anim.target === 0) renderer.fit(meshBoundsAfterPose(), "angle");
+    if (model.stages.length !== framedFolds) frameFolds("keep");
+    else if (anim.target === 0) frameFolds("angle");
   }
   return true;
+}
+
+function frameFolds(preset) {
+  renderer.fit(meshBoundsAfterPose(), preset);
+  framedFolds = model.stages.length;
 }
 
 function meshBoundsAfterPose() {
@@ -580,7 +588,7 @@ function previewLayout(width, height) {
   const w = model.widthCm, h = model.heightCm;
   const upright = Math.min((width - pad * 2) / w, (height - pad * 2) / h);
   const sideways = Math.min((width - pad * 2) / h, (height - pad * 2) / w);
-  const turned = sideways > upright * 1.25;
+  const turned = w !== h && (h > w) !== (height > width);
   const scale = Math.max(0.01, turned ? sideways : upright);
   const ox = (width - (turned ? h : w) * scale) / 2;
   const oy = (height - (turned ? w : h) * scale) / 2;
@@ -1027,8 +1035,11 @@ $("reset").addEventListener("click", () => {
   syncVertexMask(mesh, sim);
   Object.assign(anim, { progress: 0, target: 0, flip: 0 });
   setMount("flat");
+  poseDirty = true;
   shownVersion = -1;
   settle();
+  if (framedFolds) frameFolds("keep");
+  wake();
   announce("Fresh silk. Undo brings the last one back.");
 });
 for (const button of document.querySelectorAll("[data-cam]")) {

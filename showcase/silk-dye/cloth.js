@@ -439,7 +439,7 @@ export function stackLandingPoints(cloth, sim, u, v) {
     }
     points.push({ u: ((best % sim.nx) + 0.5) * sim.dx, v: (Math.floor(best / sim.nx) + 0.5) * sim.dy });
   }
-  return points;
+  return cloth.flipped ? points.reverse() : points;
 }
 
 export function mountExposure(cloth, sim) {

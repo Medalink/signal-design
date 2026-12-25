@@ -437,10 +437,10 @@ export function createRenderer(canvas, overlay) {
 
   function fit(bounds, preset = "angle") {
     const { min, max } = bounds;
-    const size = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2], 20);
+    const size = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2], 8);
     camera.target = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
     const views = { top: [0, 1.5707], angle: [-0.5, 0.92], side: [-1.25, 0.2] };
-    const [yaw, pitch] = views[preset] ?? views.angle;
+    const [yaw, pitch] = views[preset] ?? [camera.yaw, camera.pitch];
     camera.yaw = yaw;
     camera.pitch = pitch;
     const aspect = width / height;
