@@ -305,7 +305,7 @@ export async function checkReactApp(page, base) {
   };
   const hitAt = ({ x, y }) => page.evaluate(([px, py]) => {
     const el = document.elementFromPoint(px, py);
-    return { tag: el?.tagName, inToaster: Boolean(el?.closest(".sd-toaster")) };
+    return { tag: el?.tagName, inToaster: Boolean(el?.closest(".sd-toaster")), inSheet: Boolean(el?.closest("dialog.sd-sheet[open]")) };
   }, [x, y]);
 
   await over.getByRole("button", { name: "Open dialog" }).click();
@@ -422,7 +422,7 @@ export async function checkReactApp(page, base) {
   expect(await until((sel) => document.querySelector(sel + " .sd-toast")?.getAnimations().length === 0, toaster), "a toast with an action shows above the sheet");
   const overSheet = await lastToastCenter();
   const sheetHit = await hitAt(overSheet);
-  expect(sheetHit.tag === "DIALOG" && !sheetHit.inToaster, `a pointer over a toast above a sheet reaches the sheet, not the toast, got ${JSON.stringify(sheetHit)}`);
+  expect(sheetHit.inSheet && !sheetHit.inToaster, `a pointer over a toast above a sheet reaches the sheet, not the toast, got ${JSON.stringify(sheetHit)}`);
   await page.mouse.click(overSheet.x, overSheet.y);
   // A negative assertion: a click that closed the sheet would have done so by now.
   await new Promise((resolve) => setTimeout(resolve, 250));

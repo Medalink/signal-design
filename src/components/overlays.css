@@ -109,7 +109,7 @@
     width: 100vw;
     max-width: 100vw;
     height: fit-content;
-    max-height: min(var(--sheet-max, 88dvh), var(--sd-view-height, 100dvh));
+    max-height: min(var(--sheet-max, 85dvh), var(--sd-view-height, 100dvh));
     margin: auto 0 0;
     padding-block: 0 var(--sd-safe-bottom);
   }

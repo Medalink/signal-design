@@ -39,7 +39,7 @@ export async function checkReactGaps(page, base) {
     document.querySelector("dialog.sd-sheet-bottom .sd-dialog-body").append(filler);
   });
   const capped = await pinned();
-  expect(Math.abs(capped.height - capped.viewportHeight * 0.85) <= 2 && await page.evaluate(() => { const d = document.querySelector("dialog.sd-sheet-bottom"); return d.scrollHeight > d.clientHeight; }), `content taller than the screen stops at 85% and scrolls, got ${JSON.stringify(capped)}`);
+  expect(Math.abs(capped.height - capped.viewportHeight * 0.85) <= 2 && await page.evaluate(() => { const d = document.querySelector("dialog.sd-sheet-bottom"); return [d, d.querySelector(".sd-dialog-body")].some((el) => el && el.scrollHeight > el.clientHeight); }), `content taller than the screen stops at 85% and scrolls, got ${JSON.stringify(capped)}`);
   expect(await page.evaluate(() => document.querySelector("dialog.sd-sheet-bottom").contains(document.activeElement)), "focus moves into the bottom sheet");
   expect(await bottom.getByRole("button", { name: "Close inspector", exact: true }).count() === 1 && await bottom.getByRole("button", { name: "Close", exact: true }).count() === 0, "the sheet's close button takes the name from closeLabel");
   await page.keyboard.press("Escape");
