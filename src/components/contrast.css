@@ -38,6 +38,8 @@
       .sd-sidebar-link[aria-current]:not([aria-current="false"]),
       .sd-titlebar-btn:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-expanded="true"]),
       .sd-rail-item:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]),
+      .sd-bottom-nav-item:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]),
+      .sd-picker-cell:is([aria-current="true"], [aria-pressed="true"]),
       .sd-item:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]),
       .sd-menu :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], .sd-menu-item):is(:focus, [data-active]),
       [role="treeitem"][aria-selected="true"] > .sd-tree-row,
@@ -77,6 +79,7 @@
     /* A marker drawn as a filled box: the bar beside the current row, the
        corner of the chosen option card. */
     :is(.sd-rail-item, .sd-row)[aria-current]:not([aria-current="false"])::before,
+    .sd-bottom-nav-item[aria-current="page"]::before,
     .sd-steps > li[aria-current="step"]::before,
     .sd-option:is([aria-pressed="true"], [aria-checked="true"], :has(> input:checked))::after {
       background-color: Highlight;

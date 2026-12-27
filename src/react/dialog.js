@@ -38,7 +38,7 @@ function Opener({ open, id, node }) {
   return null;
 }
 
-export function Dialog({ open, defaultOpen = false, onOpenChange, trigger, size, side, static: isStatic, id: idProp, closeOnEscape, closeOnBackdrop, unmountOnClose, className, children, ref, onClose, onCancel, onClick, ...props }) {
+export function Dialog({ open, defaultOpen = false, onOpenChange, trigger, size, side, mobileFull, static: isStatic, id: idProp, closeOnEscape, closeOnBackdrop, unmountOnClose, className, children, ref, onClose, onCancel, onClick, ...props }) {
   const [isOpen, setOpen] = useControllable(open, defaultOpen, onOpenChange);
   const titleId = useId();
   const generated = useId();
@@ -92,7 +92,7 @@ export function Dialog({ open, defaultOpen = false, onOpenChange, trigger, size,
         "aria-labelledby": named && props["aria-label"] === undefined ? titleId : undefined,
         ...props,
         ref: setNode,
-        className: cx("sd-dialog", size && `sd-dialog-${size}`, side && "sd-sheet", side === "left" && "sd-sheet-left", side === "bottom" && "sd-sheet-bottom", className),
+        className: cx("sd-dialog", size && `sd-dialog-${size}`, side && "sd-sheet", side === "left" && "sd-sheet-left", side === "bottom" && "sd-sheet-bottom", mobileFull && "sd-dialog-mobile-full", className),
         // The vanilla handlers read this: empty switches both off, a name only that one.
         "data-sd-static": !escapeCloses ? (backdropCloses ? "escape" : "") : backdropCloses ? undefined : "backdrop",
         onClose: (event) => {

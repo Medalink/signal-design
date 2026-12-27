@@ -38,6 +38,20 @@
     ):not(:where(.sd-mark, .sd-gutter-marker, .sd-schedule-block, .sd-heatgrid-unit, .sd-pinmap-spot, .sd-sidebar-resize, .sd-resize-handle, .sd-skip, .sd-window-controls > button, [role="switch"])) {
       min-height: var(--sd-touch);
     }
+    :is(
+      button,
+      a[href],
+      summary,
+      select,
+      [role="button"],
+      [role="tab"],
+      [role="menuitem"],
+      [role="option"],
+      [role="treeitem"],
+      [role="switch"]
+    ) {
+      touch-action: manipulation;
+    }
     :is(input, select, textarea).sd-control-sm {
       font-size: var(--text-base);
     }

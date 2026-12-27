@@ -1,0 +1,4 @@
+order: 155
+row: Mobile navigation
+
+`sd-bottom-nav` + `sd-bottom-nav-item` (`BottomNav`, `BottomNavItem` in React): primary bottom navigation bar with safe-area padding (`--sd-safe-bottom`), 56px items, 14px labels and automatic hiding while the phone keyboard is up

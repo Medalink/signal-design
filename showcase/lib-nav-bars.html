@@ -110,6 +110,106 @@
       </script>
     </div>
 
+    <div class="demo-block" id="navigation-mobile">
+      <h2 class="sd-label">Mobile bottom bar, stepper and picker grid</h2>
+      <nav class="sd-bottom-nav" aria-label="App sections" id="demo-bottom-nav">
+        <button type="button" class="sd-bottom-nav-item" aria-current="page">
+          <svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5l8 2 8-2v11l-8 2-8-2zM12 7.5v11"/></svg>
+          <span>Library</span>
+        </button>
+        <button type="button" class="sd-bottom-nav-item">
+          <svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h7l3 3v13H7zM14 4v3h3"/></svg>
+          <span>Write</span>
+        </button>
+        <button type="button" class="sd-bottom-nav-item">
+          <svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 4.5h10v10h-10zM14.5 14.5l5 5"/></svg>
+          <span>Search</span>
+        </button>
+      </nav>
+      <nav class="sd-stepper" aria-label="Chapter navigation" id="demo-stepper">
+        <button type="button" class="sd-stepper-btn" data-step="-1" aria-label="Previous chapter">
+          <svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <button type="button" class="sd-stepper-trigger" id="demo-stepper-open" aria-expanded="false" aria-controls="demo-picker-grid">
+          <span class="sd-stepper-label">
+            <span class="sd-stepper-title" id="demo-stepper-title">Chapter 2</span>
+            <span class="sd-stepper-meta" id="demo-stepper-meta">2 of 6</span>
+          </span>
+          <svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <button type="button" class="sd-stepper-btn" data-step="1" aria-label="Next chapter">
+          <svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </nav>
+      <div class="sd-picker-grid" role="group" aria-label="Chapters" id="demo-picker-grid">
+        <button type="button" class="sd-picker-cell" value="1">1</button>
+        <button type="button" class="sd-picker-cell" value="2" aria-current="true">2</button>
+        <button type="button" class="sd-picker-cell" value="3">3</button>
+        <button type="button" class="sd-picker-cell" value="4">4</button>
+        <button type="button" class="sd-picker-cell" value="5">5</button>
+        <button type="button" class="sd-picker-cell" value="6">6</button>
+      </div>
+      <p class="demo-usage">Use <code>sd-bottom-nav</code> for primary phone destinations, <code>sd-stepper</code> (with <code>sd-stepper-bottom</code> when docked below) for previous/next chapter stepping, and <code>sd-picker-grid</code> for direct chapter selection. Keep safe-area insets on <code>--sd-safe-top</code> / <code>--sd-safe-bottom</code>.</p>
+      <script data-demo-js>
+      {
+        const nav = document.getElementById("demo-bottom-nav");
+        nav.addEventListener("click", (event) => {
+          const item = event.target.closest(".sd-bottom-nav-item");
+          if (!item) return;
+          nav.querySelector("[aria-current]")?.removeAttribute("aria-current");
+          item.setAttribute("aria-current", "page");
+        });
+        const stepper = document.getElementById("demo-stepper");
+        const title = document.getElementById("demo-stepper-title");
+        const meta = document.getElementById("demo-stepper-meta");
+        const grid = document.getElementById("demo-picker-grid");
+        const prevBtn = stepper.querySelector('[data-step="-1"]');
+        const nextBtn = stepper.querySelector('[data-step="1"]');
+        const total = grid.querySelectorAll(".sd-picker-cell").length;
+        let current = 2;
+        const select = (chapter) => {
+          if (chapter < 1 || chapter > total) return;
+          current = chapter;
+          title.textContent = "Chapter " + current;
+          meta.textContent = current + " of " + total;
+          grid.querySelector('[aria-current="true"]')?.removeAttribute("aria-current");
+          grid.querySelector('[value="' + current + '"]').setAttribute("aria-current", "true");
+          prevBtn.disabled = current === 1;
+          nextBtn.disabled = current === total;
+        };
+        stepper.addEventListener("click", (event) => {
+          const btn = event.target.closest("[data-step]");
+          if (btn) select(current + Number(btn.dataset.step));
+        });
+        grid.addEventListener("click", (event) => {
+          const cell = event.target.closest(".sd-picker-cell");
+          if (cell) select(Number(cell.value));
+        });
+      }
+      </script>
+      <script type="text/plain" data-demo-react>
+      import { BottomNav, BottomNavItem, Icon, PickerCell, PickerGrid, StepBar, StepButton, StepTrigger } from "signal-design/react";
+
+      <BottomNav label="App sections">
+        <BottomNavItem current><Icon name="book" /><span>Library</span></BottomNavItem>
+        <BottomNavItem><Icon name="file" /><span>Write</span></BottomNavItem>
+        <BottomNavItem><Icon name="search" /><span>Search</span></BottomNavItem>
+      </BottomNav>
+
+      <StepBar label="Chapter navigation">
+        <StepButton label="Previous chapter"><Icon name="chevron-left" /></StepButton>
+        <StepTrigger meta="2 of 6">Chapter 2</StepTrigger>
+        <StepButton label="Next chapter"><Icon name="chevron-right" /></StepButton>
+      </StepBar>
+
+      <PickerGrid label="Chapters">
+        <PickerCell>1</PickerCell>
+        <PickerCell current>2</PickerCell>
+        <PickerCell>3</PickerCell>
+      </PickerGrid>
+      </script>
+    </div>
+
     <div class="demo-block" id="navigation-bars">
       <h2 class="sd-label">Top bar and side navigation</h2>
       <div class="sd-topbar">

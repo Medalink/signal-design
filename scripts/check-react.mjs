@@ -26,7 +26,7 @@ export function checkReactTypes() {
   writeFileSync(
     fixture,
     `import { useRef, useState, type ComponentProps } from "react";
-import { AppShell, AvatarGrid, JsonView, Button, Dialog, DialogBody, Menu, MenuContent, DialogHeader, Field, Icon, IconButton, Input, MenuItem, HoverCard, Manuscript, Mark, Spoiler, ContentWarning, ThreadChip, EventCard, TaskList, AckBar, VoiceNote, HoverCardHost, type HoverCardHandle, GutterBlock, GutterMarker, WeightedBar, RailItem, StatusSegment, Tab, TabList, TabPanel, Tabs, TableHeader, Toolbar, ToolbarButton, ToolbarMore, Combobox, CommandPalette, MenuItemCheckbox, MenuItemRadio, MenuRadioGroup, Radio, RadioGroup, ResizablePanel, Segment, SegmentedControl, Tree, TreeItem, type ListItem, type TreeMove, useToast, buttonClass, type ButtonProps } from "signal-design/react";
+import { AppShell, AvatarGrid, BottomNav, BottomNavItem, JsonView, Button, Dialog, DialogBody, Menu, MenuContent, DialogHeader, Field, Icon, IconButton, Input, MenuItem, HoverCard, Manuscript, Mark, PickerCell, PickerGrid, Spoiler, ContentWarning, StepBar, StepButton, StepTrigger, ThreadChip, EventCard, TaskList, AckBar, VoiceNote, HoverCardHost, type HoverCardHandle, GutterBlock, GutterMarker, WeightedBar, RailItem, StatusSegment, Tab, TabList, TabPanel, Tabs, TableHeader, Toolbar, ToolbarButton, ToolbarMore, Combobox, CommandPalette, MenuItemCheckbox, MenuItemRadio, MenuRadioGroup, Radio, RadioGroup, ResizablePanel, Segment, SegmentedControl, Tree, TreeItem, type ListItem, type TreeMove, useToast, buttonClass, type ButtonProps } from "signal-design/react";
 import { initScrollbars } from "signal-design/js";
 import { Checkbox, RelativeTime, Switch, Tooltip, type BareCheckboxProps, type BareSwitchProps, type CheckboxProps, type SwitchProps } from "signal-design/react";
 
@@ -139,7 +139,10 @@ export function Consumer() {
       <Tooltip content="Tip" delay="300"><Button>Tip</Button></Tooltip>
       {/* @ts-expect-error the closeDelay is a number of milliseconds */}
       <Tooltip content="Tip" closeDelay="400"><Button>Tip</Button></Tooltip>
-      <Dialog open={open} onOpenChange={setOpen} aria-label="Quick note" unmountOnClose><DialogBody>Body</DialogBody></Dialog>
+      <Dialog open={open} onOpenChange={setOpen} aria-label="Quick note" unmountOnClose mobileFull><DialogBody>Body</DialogBody></Dialog>
+      <BottomNav label="App"><BottomNavItem current href="#home">Home</BottomNavItem><BottomNavItem onClick={() => setOpen(true)}>Open</BottomNavItem></BottomNav>
+      <StepBar label="Chapters" position="bottom"><StepButton label="Previous">‹</StepButton><StepTrigger meta="1 of 4">Chapter 1</StepTrigger><StepButton label="Next">›</StepButton></StepBar>
+      <PickerGrid label="Chapters"><PickerCell current>1</PickerCell><PickerCell href="#2">2</PickerCell></PickerGrid>
       <Dialog aria-labelledby="name" unmountOnClose={undefined} />
       <Dialog aria-label="Keep" static closeOnEscape closeOnBackdrop={undefined} />
       {/* @ts-expect-error unmountOnClose is a boolean */}
@@ -355,6 +358,17 @@ export async function checkReactSsr() {
           h(sd.Dialog, { open: false, onOpenChange() {}, trigger: h(sd.Button, null, "open") },
             h(sd.DialogHeader, null, "T"), h(sd.DialogBody, null, "b"),
             h(sd.DialogFooter, null, h(sd.DialogClose, null, h(sd.Button, null, "x")))),
+          h(sd.Dialog, { mobileFull: true, "aria-label": "Mobile full" }),
+          h(sd.BottomNav, { label: "App" },
+            h(sd.BottomNavItem, { current: true, href: "#home" }, "Home"),
+            h(sd.BottomNavItem, { pressed: false }, "Write")),
+          h(sd.StepBar, { label: "Chapters", position: "bottom" },
+            h(sd.StepButton, { label: "Previous" }, "‹"),
+            h(sd.StepTrigger, { meta: "1 of 4" }, "Chapter 1"),
+            h(sd.StepButton, { label: "Next" }, "›")),
+          h(sd.PickerGrid, { label: "Chapters" },
+            h(sd.PickerCell, { current: true }, "1"),
+            h(sd.PickerCell, { href: "#2" }, "2")),
           h(sd.Sheet, { defaultOpen: false }, h(sd.DialogHeader, null, "S")),
           h(sd.Dialog, { defaultOpen: true }, h(sd.DialogHeader, null, "Named header")),
           h(sd.Dialog, { defaultOpen: true }, h(Fragment, null, [h(sd.DialogHeader, { key: "h" }, "Fragment header")])),
@@ -441,6 +455,13 @@ export async function checkReactSsr() {
     ['<canvas class="sd-decor" aria-hidden="true" data-text="front">', "a Decor canvas set in front of the text"],
     ['<span class="sd-art" aria-hidden="true"', "a decorative Art hidden from the tree"],
     ['<img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg', "an Art SVG available before hydration"],
+    ['class="sd-dialog sd-dialog-mobile-full"', "a mobile-full dialog"],
+    ['class="sd-bottom-nav"', "a bottom navigation bar"],
+    ['href="#home" aria-current="page" class="sd-bottom-nav-item"', "the current bottom nav item"],
+    ['class="sd-stepper sd-stepper-bottom"', "a bottom stepper bar"],
+    ['class="sd-stepper-meta">1 of 4</span>', "the stepper trigger metadata"],
+    ['class="sd-picker-grid"', "a picker grid"],
+    ['aria-current="true" class="sd-picker-cell"', "the current picker cell"],
   ]) assert.ok(html.includes(needle), `server output is missing ${what}`);
   // The id is whatever useId made, so the header's span has to carry the same one.
   for (const [title, what] of [["T", "a closed dialog"], ["S", "a closed sheet"], ["Named header", "an open dialog"], ["Fragment header", "a header inside a fragment"]]) {

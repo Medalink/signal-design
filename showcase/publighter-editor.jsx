@@ -3,6 +3,8 @@ import { hotkeys, paintOrnaments, toast } from "../src/js/index.js";
 import { useControllable } from "../src/react/util.js";
 import {
   Button,
+  DialogBody,
+  DialogHeader,
   HoverCard,
   Icon,
   IconButton,
@@ -17,7 +19,13 @@ import {
   MenuRadioGroup,
   MenuSeparator,
   MenuTrigger,
+  PickerCell,
+  PickerGrid,
   ResizablePanel,
+  Sheet,
+  StepBar,
+  StepButton,
+  StepTrigger,
   Toolbar,
   ToolbarButton,
   ToolbarGroup,
@@ -950,6 +958,7 @@ export function Workspace({
   const [notes, setNotes] = useState([]);
   const [showCables, setShowCables] = useState(true);
   const [canvasMotion, setCanvasMotion] = useState(true);
+  const [scenePickerOpen, setScenePickerOpen] = useState(false);
   const [aiDraft, setAiDraft] = useState(null);
   const [aiCommitted, setAiCommitted] = useState([]);
   const scroller = useRef(null);
@@ -1183,6 +1192,11 @@ export function Workspace({
         }),
     });
   }, [viewing, past.length, future.length, focus, onFocus]);
+
+  const allScenes = tree ? flattenTreeScenes(tree) : [];
+  const sceneIndex = allScenes.findIndex((item) => item.id === scene.id);
+  const prevScene = sceneIndex > 0 ? allScenes[sceneIndex - 1] : null;
+  const nextScene = sceneIndex >= 0 && sceneIndex < allScenes.length - 1 ? allScenes[sceneIndex + 1] : null;
 
   const flipMark = (name) => (pressed) => setMarks((now) => ({ ...now, [name]: pressed }));
   const work = {
@@ -1497,6 +1511,41 @@ export function Workspace({
         pageRef={page}
         onSelectCable={selectCable}
       />
+      {allScenes.length > 1 && (
+        <>
+          <StepBar label="Scene navigation" className="md:hidden">
+            <StepButton label="Previous scene" disabled={!prevScene} onClick={() => prevScene && onSelectScene?.(prevScene.id)}>
+              <Icon name="chevron-left" />
+            </StepButton>
+            <StepTrigger meta={`${sceneIndex + 1} of ${allScenes.length}`} onClick={() => setScenePickerOpen(true)}>
+              {scene.title}
+            </StepTrigger>
+            <StepButton label="Next scene" disabled={!nextScene} onClick={() => nextScene && onSelectScene?.(nextScene.id)}>
+              <Icon name="chevron-right" />
+            </StepButton>
+          </StepBar>
+          <Sheet side="bottom" open={scenePickerOpen} onOpenChange={setScenePickerOpen}>
+            <DialogHeader closeLabel="Close scene picker">Jump to scene</DialogHeader>
+            <DialogBody>
+              <PickerGrid label="Scenes">
+                {allScenes.map((item, index) => (
+                  <PickerCell
+                    key={item.id}
+                    current={item.id === scene.id}
+                    aria-label={`${index + 1}: ${item.title}`}
+                    onClick={() => {
+                      onSelectScene?.(item.id);
+                      setScenePickerOpen(false);
+                    }}
+                  >
+                    {index + 1}
+                  </PickerCell>
+                ))}
+              </PickerGrid>
+            </DialogBody>
+          </Sheet>
+        </>
+      )}
       <StatusBar work={work} scene={scene} tree={tree} words={words} manuscriptWords={manuscriptWords} goal={goal} onOpenAi={onOpenAi} />
     </div>
   );

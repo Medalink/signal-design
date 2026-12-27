@@ -1,0 +1,4 @@
+order: 156
+row: Mobile navigation
+
+`sd-stepper` (`-bottom`), `sd-stepper-btn`, `sd-stepper-trigger` (`StepBar`, `StepButton`, `StepTrigger` in React): compact previous / current / next navigation bar for chapters, scenes or sections

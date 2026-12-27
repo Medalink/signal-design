@@ -14,6 +14,7 @@
         <button class="sd-btn" data-sd-open="demo-sheet">Sheet</button>
         <button class="sd-btn" data-sd-open="demo-sheet-left">Sheet from the left</button>
         <button class="sd-btn" data-sd-open="demo-sheet-bottom">Sheet from the bottom</button>
+        <button class="sd-btn" data-sd-open="demo-dialog-mobile-full">Full-screen on mobile</button>
       </div>
       <div class="sd-actions">
         <button class="sd-btn" data-sd-tip="Tooltips show on hover and focus">Hover for tooltip</button>
@@ -61,7 +62,12 @@
       </dialog>
       <dialog class="sd-dialog sd-sheet sd-sheet-bottom" id="demo-sheet-bottom" aria-labelledby="demo-sheet-bottom-h">
         <header class="sd-dialog-head"><span id="demo-sheet-bottom-h">Details</span><button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" data-sd-close aria-label="Close details">×</button></header>
-        <div class="sd-dialog-body sd-muted">Or from the bottom, as tall as its content up to 85% of the screen (<code>--sheet-max</code>).</div>
+        <div class="sd-dialog-body sd-muted">Or from the bottom, as tall as its content up to 88% of the screen (<code>--sheet-max</code>).</div>
+      </dialog>
+      <dialog class="sd-dialog sd-dialog-mobile-full" id="demo-dialog-mobile-full" aria-labelledby="demo-dialog-mobile-full-h">
+        <header class="sd-dialog-head"><span id="demo-dialog-mobile-full-h">Chapter picker</span><button class="sd-btn sd-btn-icon sd-btn-sm sd-btn-ghost" data-sd-close aria-label="Close chapter picker">×</button></header>
+        <div class="sd-dialog-body sd-muted">Fills the viewport below 48rem with safe-area padding and a scrolling body; stays a normal dialog on desktop.</div>
+        <footer class="sd-dialog-foot"><button class="sd-btn sd-btn-ghost" data-sd-close>Done</button></footer>
       </dialog>
 
       <dialog class="sd-command" id="demo-command" aria-label="Remind me">

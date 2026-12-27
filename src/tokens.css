@@ -208,6 +208,10 @@
   --sd-radius-mark: 2px;
   --sd-radius-control: 4px;
   --sd-radius-round: 999px;
+  --sd-safe-top: env(safe-area-inset-top, 0px);
+  --sd-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --sd-safe-left: env(safe-area-inset-left, 0px);
+  --sd-safe-right: env(safe-area-inset-right, 0px);
 }
 
 :root,

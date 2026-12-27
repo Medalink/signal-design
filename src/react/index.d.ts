@@ -526,6 +526,8 @@ export interface DialogProps extends Omit<ComponentProps<"dialog">, "open"> {
   size?: "sm" | "md" | "lg" | undefined;
   /** Pins the dialog to an edge as a sheet: the right, the left or the bottom. */
   side?: "left" | "right" | "bottom" | undefined;
+  /** Fills the viewport on narrow screens (under 48rem) with safe-area padding and a scrolling body. */
+  mobileFull?: boolean | undefined;
   /** Escape and the backdrop do not close it. Shorthand for `closeOnEscape={false}` and `closeOnBackdrop={false}`; either of those, set to true, turns its own way back on. */
   static?: boolean | undefined;
   /** Whether Escape closes it. Default true, or false with `static`. */
@@ -558,6 +560,64 @@ export function DialogBody(props: ComponentProps<"div">): ReactElement;
 export function DialogFooter(props: ComponentProps<"footer">): ReactElement;
 /** Makes the one child button close the dialog around it. */
 export function DialogClose(props: { children: ReactElement<{ onClick?: MouseEventHandler<HTMLElement> | undefined }> }): ReactElement;
+
+/* ---- Mobile navigation, stepper bar and picker grid -------------------- */
+
+export interface BottomNavProps extends Omit<ComponentProps<"nav">, "aria-label"> {
+  /** The navigation bar's accessible name. */
+  label?: string | undefined;
+}
+/** Primary bottom navigation bar for phones; hides automatically when the virtual keyboard is open. */
+export function BottomNav(props: BottomNavProps): ReactElement;
+export interface BottomNavItemProps extends Omit<HTMLAttributes<HTMLElement>, "onClick"> {
+  /** Marks the current destination (`aria-current="page"` when true). */
+  current?: boolean | "page" | "step" | "location" | "date" | "time" | "true" | undefined;
+  pressed?: boolean | undefined;
+  /** Renders a link when given, a button otherwise. */
+  href?: string | undefined;
+  type?: "button" | "submit" | "reset" | undefined;
+  disabled?: boolean | undefined;
+  onClick?: MouseEventHandler<HTMLElement> | undefined;
+  ref?: Ref<HTMLElement> | undefined;
+}
+export function BottomNavItem(props: BottomNavItemProps): ReactElement;
+
+export interface StepBarProps extends Omit<ComponentProps<"nav">, "aria-label"> {
+  /** The stepper bar's accessible name. */
+  label?: string | undefined;
+  /** Dock position; `bottom` uses the top edge shadow and bottom safe-area inset. Default `top`. */
+  position?: "top" | "bottom" | undefined;
+}
+/** Compact previous / current / next navigation bar for chapters, scenes or sections. */
+export function StepBar(props: StepBarProps): ReactElement;
+export interface StepButtonProps extends Omit<ComponentProps<"button">, "aria-label"> {
+  /** The button's accessible name, such as "Previous chapter". */
+  label: string;
+}
+export function StepButton(props: StepButtonProps): ReactElement;
+export interface StepTriggerProps extends ComponentProps<"button"> {
+  /** Optional secondary line under the title (such as chapter count or word count). */
+  meta?: ReactNode | undefined;
+}
+export function StepTrigger(props: StepTriggerProps): ReactElement;
+
+export interface PickerGridProps extends Omit<ComponentProps<"div">, "role" | "aria-label"> {
+  /** The picker group's accessible name. */
+  label?: string | undefined;
+}
+/** Crisp grid of numbered chapter, section or page choices. */
+export function PickerGrid(props: PickerGridProps): ReactElement;
+export interface PickerCellProps extends Omit<HTMLAttributes<HTMLElement>, "onClick"> {
+  current?: boolean | undefined;
+  pressed?: boolean | undefined;
+  /** Renders a link when given, a button otherwise. */
+  href?: string | undefined;
+  type?: "button" | "submit" | "reset" | undefined;
+  disabled?: boolean | undefined;
+  onClick?: MouseEventHandler<HTMLElement> | undefined;
+  ref?: Ref<HTMLElement> | undefined;
+}
+export function PickerCell(props: PickerCellProps): ReactElement;
 
 /* ---- Popover and menu -------------------------------------------------- */
 

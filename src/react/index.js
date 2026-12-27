@@ -46,6 +46,7 @@ export {
 } from "./display.js";
 export { DevicePhone, DeviceTablet, DeviceLaptop, DeviceBrowser, DeviceSpread } from "./devices.js";
 export { Dialog, Sheet, DialogHeader, DialogBody, DialogFooter, DialogClose } from "./dialog.js";
+export { BottomNav, BottomNavItem, StepBar, StepButton, StepTrigger, PickerGrid, PickerCell } from "./mobile-nav.js";
 export { Popover, PopoverTrigger, PopoverContent, Menu, MenuTrigger, MenuContent, MenuItem, MenuItemCheckbox, MenuItemRadio, MenuRadioGroup, MenuLabel, MenuSeparator } from "./popover.js";
 export { RadioGroup, Radio, SegmentedControl, Segment } from "./choice.js";
 export { ResizablePanel } from "./resizable.js";

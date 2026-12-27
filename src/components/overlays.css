@@ -65,10 +65,23 @@
     max-height: 100dvh;
     margin: 0 0 0 auto;
     padding: 0;
+    padding-block: var(--sd-safe-top) var(--sd-safe-bottom);
     border: 0;
     background: var(--sd-overlay);
     box-shadow: var(--sd-shadow-4);
     transform: none;
+  }
+  .sd-sheet[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .sd-sheet > :is(.sd-dialog-head, .sd-dialog-foot) {
+    flex-shrink: 0;
+  }
+  .sd-sheet > .sd-dialog-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
   }
   .sd-sheet:not([open]) {
     transform: translateX(24px);
@@ -81,6 +94,7 @@
   }
   .sd-sheet-left {
     margin: 0 auto 0 0;
+    padding-block: var(--sd-safe-top) var(--sd-safe-bottom);
   }
   .sd-sheet-left:not([open]) {
     transform: translateX(-24px);
@@ -91,15 +105,13 @@
       transform: translateX(-24px);
     }
   }
-  /* Bottom sheet (phone inspectors, pickers): the full width, as tall as its
-     content up to --sheet-max (default 85% of the screen), then it scrolls. */
   .sd-sheet-bottom {
     width: 100vw;
     max-width: 100vw;
     height: fit-content;
-    max-height: var(--sheet-max, 85dvh);
+    max-height: min(var(--sheet-max, 88dvh), var(--sd-view-height, 100dvh));
     margin: auto 0 0;
-    padding-block-end: env(safe-area-inset-bottom);
+    padding-block: 0 var(--sd-safe-bottom);
   }
   .sd-sheet-bottom:not([open]) {
     transform: translateY(24px);
@@ -108,6 +120,27 @@
     .sd-sheet-bottom[open] {
       opacity: 0;
       transform: translateY(24px);
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .sd-dialog-mobile-full[open] {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      max-width: 100vw;
+      height: var(--sd-view-height, 100dvh);
+      max-height: var(--sd-view-height, 100dvh);
+      margin: 0;
+      padding-block: var(--sd-safe-top) var(--sd-safe-bottom);
+    }
+    .sd-dialog-mobile-full > :is(.sd-dialog-head, .sd-dialog-foot) {
+      flex-shrink: 0;
+    }
+    .sd-dialog-mobile-full > .sd-dialog-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
     }
   }
 
