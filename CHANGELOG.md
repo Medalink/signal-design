@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.5.129 (2026-12-29)
+
+### Changed
+- Update playwright from 1.66.0 to 1.66.1 again: the art showcase page now loads in its WebKit (#102).
+
 ## 1.5.128 (2026-12-29)
 
 ### Changed
