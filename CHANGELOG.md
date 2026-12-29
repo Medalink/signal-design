@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.5.127 (2026-12-29)
+
+### Changed
+- Update vite from 8.4.3 to 8.4.5
+- Update playwright from 1.66.0 to 1.66.1
+- Update @capsizecss/core from 4.1.3 to 4.1.4
+
 ## 1.5.126 (2026-12-27)
 
 ### Fixed
