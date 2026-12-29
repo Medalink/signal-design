@@ -2373,6 +2373,17 @@
     --sd-art-preview-top: calc(var(--doc-sticky-top) + 3.5rem);
     overflow: visible;
   }
+  /* A grid canvas that does not scroll times out loading in WebKit 2413:
+     https://github.com/Medalink/signal-design/issues/102 */
+  .doc-preview:not(:fullscreen) .doc-canvas:is(:has(#living-art), :has(.particle-studio)) {
+    display: flow-root;
+  }
+  .doc-preview:not(:fullscreen) .doc-canvas:is(:has(#living-art), :has(.particle-studio)) > * {
+    margin-inline: auto;
+  }
+  .doc-preview:not(:fullscreen) .doc-canvas:is(:has(#living-art), :has(.particle-studio)) > * + * {
+    margin-block-start: var(--sd-space-region);
+  }
   [data-gallery] a[aria-current] {
     background: var(--sd-control-selected);
   }
