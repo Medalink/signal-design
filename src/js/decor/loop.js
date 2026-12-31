@@ -2,9 +2,11 @@
  * The one animation frame that every decor mount, talker group and level meter
  * shares. A tick runs the meters first (they feed levels), then the talker
  * groups (they settle who is talking from those levels), then the draws, so a
- * draw reads this tick's state. Each phase is a set of `run(raw)` functions, `raw`
- * being the seconds since the last tick (at most 0.05). The frame is requested
- * only while a set holds something, and a run that throws is dropped.
+ * draw reads this tick's state. Each phase is a set of `run(raw, elapsed)`
+ * functions: `raw` is the seconds since the last tick (at most 0.05, for
+ * drawing) and `elapsed` is the real seconds since the last tick (0 on the first
+ * tick after the loop restarts). The frame is requested only while a set holds
+ * something, and a run that throws is dropped.
  */
 const MAX_STEP = 0.05;
 
@@ -24,18 +26,20 @@ function tick(now) {
     last = 0;
     return;
   }
-  const raw = last ? Math.min(MAX_STEP, (now - last) / 1000) : 0;
+  const elapsed = last ? (now - last) / 1000 : 0;
+  const raw = Math.min(MAX_STEP, elapsed);
   last = now;
   for (const set of phases) {
     for (const run of set) {
       try {
-        run(raw);
+        run(raw, elapsed);
       } catch (error) {
         set.delete(run);
         reportError(error);
       }
     }
   }
+  if (!busy()) last = 0;
   schedule();
 }
 

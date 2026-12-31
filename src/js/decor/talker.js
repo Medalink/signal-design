@@ -19,7 +19,11 @@
  * its afterglow shows, absent otherwise) and fires a
  * bubbling `sd:talker` event, `detail.state` being the new state, when it changes.
  * It runs on the shared frame while anything in the group is sounding or settling,
- * whether or not a row is drawn, so reduced motion still marks the talker.
+ * whether or not a row is drawn, so reduced motion still marks the talker, and
+ * counts real time up to STEP a frame (under RISE·ln(1/(1−TAKE)) ≈ 0.21 s so one
+ * frame of sound cannot take the floor, and long enough to keep real time down to
+ * 5 frames a second), so a slow frame rate does not stretch who is talking and a
+ * stall or a gap counts for at most STEP.
  */
 import { hear } from "./level.js";
 import { schedule, stopIfIdle, talkers } from "./loop.js";
@@ -38,6 +42,7 @@ const EASE = 0.15;
 const ACTIVE = 0.5;
 const RECENT = 0.1;
 const SETTLED = 0.002;
+const STEP = 0.2;
 
 class Member {
   constructor(host, level, group) {
@@ -69,7 +74,7 @@ class Arbiter {
     this.key = key;
     this.members = new Set();
     this.holder = null;
-    this.run = (raw) => this.step(raw);
+    this.run = (raw, elapsed) => this.step(Math.min(STEP, elapsed));
     this.wake = (level) => {
       if (level.peak > TALK_ABOVE && !talkers.has(this.run)) {
         talkers.add(this.run);
@@ -78,13 +83,15 @@ class Arbiter {
     };
   }
 
-  step(raw) {
+  step(elapsed) {
     const now = performance.now();
     let best = null;
     let top = 0;
+    let sounding = false;
     for (const member of this.members) {
       const on = hear(member.level, now) > TALK_ABOVE;
-      member.score += ((on ? 1 : 0) - member.score) * (1 - Math.exp(-raw / (on ? RISE : FALL)));
+      if (on) sounding = true;
+      member.score += ((on ? 1 : 0) - member.score) * (1 - Math.exp(-elapsed / (on ? RISE : FALL)));
       if (member.score > top) {
         top = member.score;
         best = member;
@@ -95,9 +102,9 @@ class Arbiter {
       if (top > TAKE) this.holder = best;
     } else if (best !== holder && top > TAKE && top > holder.score + LEAD) this.holder = best;
     else if (holder.score < RELEASE) this.holder = null;
-    const ease = 1 - Math.exp(-raw / EASE);
-    const fade = Math.exp(-raw / AFTER_FADE);
-    let settled = this.holder === null;
+    const ease = 1 - Math.exp(-elapsed / EASE);
+    const fade = Math.exp(-elapsed / AFTER_FADE);
+    let settled = !sounding && this.holder === null;
     for (const member of this.members) {
       const holds = member === this.holder;
       const held = holds ? clamp(member.score / FULL) : 0;
