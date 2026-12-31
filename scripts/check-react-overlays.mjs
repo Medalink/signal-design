@@ -243,9 +243,52 @@ window.__sdDialog = { onDialogClick, onDialogKeydown };` });
   expect((await tipsNow()).join() === "Second tip", `only one tip is open, got ${JSON.stringify(await tipsNow())}`);
 
   const firstAt = await centerOf(trigger("First"));
-  await away();
-  await moveTo(firstAt);
-  expect(await shows("First tip", 300), "a different trigger reached right after a tip closes shows at once");
+  const secondEl = await trigger("Second").elementHandle();
+  const firstEl = await trigger("First").elementHandle();
+  const warmSteps = async () => {
+    await page.evaluate(([second, first]) => {
+      window.__sdWarmTip?.cleanup?.();
+      const state = (window.__sdWarmTip = { left: null, entered: null, shown: null, cleanup: null });
+      const onLeave = () => { state.left = performance.now(); };
+      const onEnter = () => { state.entered = performance.now(); };
+      second.addEventListener("pointerleave", onLeave, { once: true });
+      first.addEventListener("pointerenter", onEnter, { once: true });
+      const watch = new MutationObserver(() => {
+        if (state.entered === null) return;
+        const tip = [...document.querySelectorAll("body > [role=tooltip]:not([data-leaving])")].find((el) => el.textContent === "First tip");
+        if (!tip) return;
+        state.shown = performance.now();
+        watch.disconnect();
+      });
+      watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-leaving"] });
+      state.cleanup = () => {
+        second.removeEventListener("pointerleave", onLeave);
+        first.removeEventListener("pointerenter", onEnter);
+        watch.disconnect();
+      };
+    }, [secondEl, firstEl]);
+    await away();
+    await moveTo(firstAt);
+    await until(() => window.__sdWarmTip.shown !== null, null, 2500);
+    return page.evaluate(() => {
+      const s = window.__sdWarmTip;
+      s.cleanup?.();
+      return {
+        gap: s.left !== null && s.entered !== null ? s.entered - s.left : null,
+        waited: s.entered !== null && s.shown !== null ? s.shown - s.entered : null,
+      };
+    });
+  };
+  let warm = await warmSteps();
+  for (let attempt = 0; attempt < 3 && (warm.gap === null || warm.gap >= 280); attempt++) {
+    await cold();
+    await hoverOn(trigger("Second"));
+    if (!(await shows("Second tip", 2500))) break;
+    warm = await warmSteps();
+  }
+  const warmGap = warm.gap === null ? "unmeasured" : `${Math.round(warm.gap)} ms`;
+  expect(warm.gap !== null && warm.gap < 280, `the pointer moved from Second to First inside the 300 ms warm window, gap was ${warmGap} (busy host; the job re-runs on a fresh page)`);
+  expect(warm.waited !== null && warm.waited < 300, `a different trigger reached right after a tip closes shows at once, showed ${warm.waited === null ? "never" : `${Math.round(warm.waited)} ms`} after enter (gap ${warmGap})`);
   await away();
   await pause(50);
   const firstShownAfter = await armTipClock(trigger("First"));

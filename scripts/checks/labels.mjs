@@ -105,6 +105,15 @@ export default async function checkLabels(page, where, fail) {
     await page.evaluate(() => {
       document.querySelector(".sd-toaster")?.replaceChildren();
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.resolve() } });
+      window.labelsProbe.toast = null;
+      const watch = new MutationObserver(() => {
+        const toast = document.querySelector(".sd-toaster .sd-toast");
+        if (!toast) return;
+        window.labelsProbe.toast = toast.textContent.trim();
+        watch.disconnect();
+      });
+      watch.observe(document.body, { childList: true, subtree: true });
+      window.labelsProbe.toastObserver = watch;
       const button = document.createElement("button");
       button.id = "labels-copy";
       button.dataset.sdCopy = "text";
@@ -112,11 +121,17 @@ export default async function checkLabels(page, where, fail) {
       button.style.cssText = "position:fixed;inset-inline-end:16px;bottom:16px;z-index:60";
       document.body.append(button);
     });
-    await page.locator("#labels-copy").click();
-    await page.waitForFunction(() => document.querySelector(".sd-toaster .sd-toast"), null, { timeout: 2000 });
-    const text = await page.evaluate(() => document.querySelector(".sd-toaster .sd-toast").textContent.trim());
-    await page.evaluate(() => document.getElementById("labels-copy").remove());
-    return text;
+    try {
+      await page.locator("#labels-copy").click();
+      const handle = await page.waitForFunction(() => (window.labelsProbe.toast !== null ? { text: window.labelsProbe.toast } : null), null, { timeout: 2000 });
+      return (await handle.jsonValue()).text;
+    } finally {
+      await page.evaluate(() => {
+        window.labelsProbe.toastObserver?.disconnect();
+        delete window.labelsProbe.toastObserver;
+        document.getElementById("labels-copy")?.remove();
+      });
+    }
   };
   await page.evaluate(async (urls) => (await import(urls.labels)).setLabels({ "copy.done": "Kopiert" }), urls);
   const copied = await copy();

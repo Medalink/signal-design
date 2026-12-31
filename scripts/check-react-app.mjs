@@ -56,18 +56,36 @@ export async function checkReactApp(page, base) {
   }, `${base}@fs/${apiPath}`);
   expect(!bars.before && bars.auto === "auto" && bars.mode === "always", `initScrollbars sets the mode on <html>, got ${JSON.stringify(bars)}`);
   expect(bars.listeners === 1, `initScrollbars listens for scrolling with one listener however often it is called, got ${bars.listeners} distinct ones`);
+  expect(await until(() => !document.documentElement.hasAttribute("data-sd-scrolling-page"), null), "<html> drops data-sd-scrolling-page once nothing has scrolled for 300ms");
   await page.evaluate(() => {
+    const root = document.documentElement;
     const box = document.createElement("div");
     box.id = "scroll-probe";
     box.style.cssText = "position:fixed;top:0;left:0;width:120px;height:80px;overflow:auto";
     box.innerHTML = '<div style="height:600px"></div>';
     document.body.append(box);
+    const seen = (window.__sdScrollProbe = {
+      box: false,
+      page: false,
+      observer: null,
+    });
+    seen.observer = new MutationObserver((records) => {
+      for (const r of records) {
+        if (r.attributeName === "data-sd-scrolling" && r.target === box && box.hasAttribute("data-sd-scrolling")) seen.box = true;
+        if (r.attributeName === "data-sd-scrolling-page" && r.target === root && root.hasAttribute("data-sd-scrolling-page")) seen.page = true;
+      }
+    });
+    seen.observer.observe(root, { attributes: true, subtree: true, attributeFilter: ["data-sd-scrolling", "data-sd-scrolling-page"] });
     box.scrollTop = 40;
   });
-  expect(await until(() => document.getElementById("scroll-probe").hasAttribute("data-sd-scrolling"), null), "a scroller carries data-sd-scrolling while it scrolls, with no init()");
-  expect(await until(() => document.documentElement.hasAttribute("data-sd-scrolling-page"), null), "<html> carries data-sd-scrolling-page while anything scrolls");
+  expect(await until(() => window.__sdScrollProbe.box, null), "a scroller carries data-sd-scrolling while it scrolls, with no init()");
+  expect(await until(() => window.__sdScrollProbe.page, null), "<html> carries data-sd-scrolling-page while anything scrolls");
   expect(await until(() => !document.getElementById("scroll-probe").hasAttribute("data-sd-scrolling"), null, 5000), "data-sd-scrolling clears once the scroller has been still for 2s");
-  await page.evaluate(() => document.getElementById("scroll-probe").remove());
+  await page.evaluate(() => {
+    window.__sdScrollProbe.observer.disconnect();
+    delete window.__sdScrollProbe;
+    document.getElementById("scroll-probe").remove();
+  });
 
   /* ---- Menu at a point ---- */
   const placed = await page.evaluate(async (api) => {
