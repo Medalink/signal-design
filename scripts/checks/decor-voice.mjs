@@ -18,6 +18,7 @@ const install = (page, api) =>
   page.evaluate(async ({ api }) => {
     const { decorLevel, DECOR_VOICES } = await import(api);
     const feeds = new Map();
+    const readings = new Map();
     const events = [];
     const listener = (event) => events.push({ tile: event.target.closest("[data-decor-voice]")?.dataset.decorVoice, who: event.target.dataset.who, state: event.detail.state });
     document.addEventListener("sd:talker", listener);
@@ -30,16 +31,23 @@ const install = (page, api) =>
       feed(host, ms = Infinity) {
         V.stop(host);
         const start = performance.now();
+        let count = 0;
+        const send = (t) => {
+          const peak = 0.55 + 0.4 * Math.abs(Math.sin(t * 0.023));
+          decorLevel(host, peak, peak * 0.6);
+          readings.set(host, ++count);
+        };
+        send(0);
         feeds.set(
           host,
           setInterval(() => {
             const t = performance.now() - start;
             if (t > ms) return V.stop(host);
-            const peak = 0.55 + 0.4 * Math.abs(Math.sin(t * 0.023));
-            decorLevel(host, peak, peak * 0.6);
+            send(t);
           }, 4),
         );
       },
+      readings: (host) => readings.get(host) ?? 0,
       stop(host) {
         clearInterval(feeds.get(host));
         feeds.delete(host);
@@ -212,8 +220,10 @@ async function run(page, at, fail) {
     },
     { ms: 6000, tall: TALL },
   );
-  if (!first) fail(at, `a 120ms burst painted nothing at the arrival edge${BUSY}`);
-  else if (first.slice(5, 8).some((extent) => extent >= TALL)) fail(at, `a burst first appeared away from the right edge (slice heights ${first.map((extent) => extent.toFixed(2)).join(" ")}); the default direction is right to left`);
+  if (!first) {
+    const count = await V(() => window.__voiceCheck.readings(window.__voiceCheck.host("envelope", 0)));
+    fail(at, `a 120ms burst (${count} ${count === 1 ? "reading" : "readings"} fed) painted nothing at the arrival edge${BUSY}`);
+  } else if (first.slice(5, 8).some((extent) => extent >= TALL)) fail(at, `a burst first appeared away from the right edge (slice heights ${first.map((extent) => extent.toFixed(2)).join(" ")}); the default direction is right to left`);
 
   await V(({ versions }) => versions.forEach((name) => window.__voiceCheck.feed(window.__voiceCheck.host(name, 0))), { versions: VERSIONS });
   const spread = await V(
