@@ -60,41 +60,34 @@ export function watchTransient(page) {
 }
 
 /**
- * Watches a page's real clock for gaps that reach `STALL_MS`. A renderer the
- * host deschedules or pages out misses its timers, and every fixed wait a
- * check makes in that time is lost; on 2026-12-31 the lab's rerun of 7b44b73
- * failed "Escape closes a card opened by focus" this way, reproduced by
- * stopping the renderer 3.5 s after the key.
+ * Watches a context's real clock for gaps that reach `STALL_MS` and passes
+ * each gap in ms to `report`. A renderer the host deschedules or pages out
+ * misses its timers, and every fixed wait a check makes in that time is lost;
+ * on 2026-12-31 the lab's rerun of 7b44b73 failed "Escape closes a card opened
+ * by focus" this way, reproduced by stopping the renderer 3.5 s after the key.
  *
- * Installed once per page because check.mjs reuses pages across jobs
- * (`job.reuse`) and `exposeBinding` throws if registered twice. The init
- * script goes on the context so it runs before a `page.clock`'s script,
- * which Playwright registers on the context. Each call swaps in a fresh
- * `met` array; `stop()` clears it.
+ * Registered once per context because check.mjs reuses pages across jobs
+ * (`job.reuse`) and `exposeBinding` throws if registered twice; the map entry
+ * is set before awaiting so concurrent calls cannot double-register. The init
+ * script goes on the context so it runs before a `page.clock`'s script, which
+ * Playwright registers on the context. Later calls only re-point `report`.
  */
-export async function watchStalls(page) {
-  const met = [];
-  if (!stallSinks.has(page)) {
-    await page.exposeBinding("__sdCheckStall", (_source, ms) => {
-      stallSinks.get(page)?.push(ms);
-    });
-    await page.context().addInitScript((limit) => {
-      const now = performance.now.bind(performance);
-      const every = setInterval.bind(globalThis);
-      let last = now();
-      every(() => {
-        const at = now();
-        const gap = at - last;
-        last = at;
-        if (gap >= limit) globalThis.__sdCheckStall?.(Math.round(gap));
-      }, 100);
-    }, STALL_MS);
-  }
-  stallSinks.set(page, met);
-  return {
-    met,
-    stop() {
-      if (stallSinks.get(page) === met) stallSinks.set(page, null);
-    },
-  };
+export async function watchStalls(context, report) {
+  const first = !stallSinks.has(context);
+  stallSinks.set(context, report);
+  if (!first) return;
+  await context.exposeBinding("__sdCheckStall", (_source, ms) => {
+    stallSinks.get(context)?.(ms);
+  });
+  await context.addInitScript((limit) => {
+    const now = performance.now.bind(performance);
+    const every = setInterval.bind(globalThis);
+    let last = now();
+    every(() => {
+      const at = now();
+      const gap = at - last;
+      last = at;
+      if (gap >= limit) globalThis.__sdCheckStall?.(Math.round(gap));
+    }, 100);
+  }, STALL_MS);
 }

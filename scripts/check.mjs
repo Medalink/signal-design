@@ -1182,7 +1182,19 @@ const browsers = Object.fromEntries(Object.entries(engines).map(([name, engine])
   const get = async () => {
     if (!launching || (current && !current.isConnected())) {
       current = null;
-      launching = engine.launch(name === "chromium" ? CHROMIUM_LAUNCH : {}).then((browser) => (current = browser), (error) => {
+      launching = engine.launch(name === "chromium" ? CHROMIUM_LAUNCH : {}).then((browser) => {
+        const newContext = browser.newContext.bind(browser);
+        browser.newContext = async (...args) => {
+          const context = await newContext(...args);
+          const opened = held.getStore()?.opened;
+          if (opened) {
+            opened.contexts.push(context);
+            await watchStalls(context, (ms) => opened.stalls.push(ms));
+          }
+          return context;
+        };
+        return (current = browser);
+      }, (error) => {
         launching = null;
         throw error;
       });
@@ -1195,12 +1207,13 @@ const browsers = Object.fromEntries(Object.entries(engines).map(([name, engine])
 // A job that failed and met a transient network failure (scripts/transient.mjs)
 // runs once more, since whatever failed after it may have failed for it; a
 // failure that repeats fails. It met one when a FAIL line names it, or when
-// the job's page saw a request error, a console error that matches, or a clock
-// stall of STALL_MS or more (https://github.com/Medalink/signal-design/commit/7b44b73).
+// the job's page saw a request error or a console error that matches, or when
+// any context the job opens (its page or one a check opens) saw a clock stall
+// of STALL_MS or more (https://github.com/Medalink/signal-design/commit/7b44b73).
 // The page-level signals cover failures caused without naming them: a selector
 // that never appears because its script was aborted, a network that never
 // settles, or a fixed wait lost while the host descheduled the renderer. A
-// failure on a page that saw no such error or stall is never retried.
+// failure on a job that saw no such error or stall is never retried.
 //
 // One retry is not always enough: the machine's network can churn for a whole
 // sweep — veth pairs made and removed as other rings start and stop — and
@@ -1208,12 +1221,11 @@ const browsers = Object.fromEntries(Object.entries(engines).map(([name, engine])
 // passed (the lab at ea8f832 failed on 25 of these). So a job keeps retrying
 // while its attempt met a transient error or stall, up to TRANSIENT_ATTEMPTS;
 // a failure that repeats past the last attempt fails and is logged as before.
-/** Why the job's run should repeat, or null: the first transient FAIL line, else the first thing its page saw, when it failed. */
 const transientWhy = (out, met, stalled) => {
   const line = out.lines.find((l) => l.startsWith("FAIL ") && transient.test(l));
   if (line) return line.slice(5);
   if (out.failed && met.length) return `page saw ${met[0]}`;
-  return out.failed && stalled.length ? `the page's clock stalled ${Math.max(...stalled)} ms (busy host)` : null;
+  return out.failed && stalled.length ? `a page's clock stalled ${Math.max(...stalled)} ms (busy host)` : null;
 };
 /** A reused page starts each job as a fresh one would: its viewport, empty storage, no listeners from the last job. */
 async function reset(page, viewport) {
@@ -1226,24 +1238,25 @@ async function reset(page, viewport) {
 async function runJob(job, kept) {
   const out = held.getStore();
   for (let attempt = 1; ; attempt++) {
+    const opened = (out.opened = { contexts: [], stalls: [] });
     let browser;
     let page;
     let watch = null;
-    let stalls = null;
     try {
       browser = await browsers[job.engine].get();
       const spare = kept[job.engine];
       delete kept[job.engine];
       page = job.reuse && spare?.context().browser() === browser && !spare.isClosed() ? spare : null;
       if (!page) await spare?.close().catch(() => {});
-      if (page) await reset(page, job.viewport);
-      else {
+      if (page) {
+        await reset(page, job.viewport);
+        await watchStalls(page.context(), (ms) => opened.stalls.push(ms));
+      } else {
         page = await browser.newPage(job.viewport ? { viewport: job.viewport } : undefined);
         // A kept page already carries it; addInitScript lives for the page's whole life.
         await renderWhole(page);
       }
       watch = watchTransient(page);
-      stalls = await watchStalls(page);
       await job.run(page);
       if (job.reuse) [kept[job.engine], page] = [page, null];
     } catch (error) {
@@ -1255,14 +1268,14 @@ async function runJob(job, kept) {
       fail(job.where, firstLines(error));
     } finally {
       watch?.stop();
-      stalls?.stop();
       await page?.close().catch(() => {});
+      for (const context of opened.contexts) if (context !== kept[job.engine]?.context()) await context.close().catch(() => {});
     }
-    const stalled = stalls?.met ?? [];
+    const stalled = opened.stalls;
     const why = attempt < TRANSIENT_ATTEMPTS ? transientWhy(out, watch?.met ?? [], stalled) : null;
     if (!why) {
       if (out.failed && stalled.length) {
-        console.log(`::warning::${job.where}: the page's clock stalled ${Math.max(...stalled)} ms during its last attempt`);
+        console.log(`::warning::${job.where}: a page's clock stalled ${Math.max(...stalled)} ms during its last attempt`);
       }
       return;
     }
