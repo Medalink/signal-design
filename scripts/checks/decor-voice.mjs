@@ -37,19 +37,18 @@ const install = (page, api) =>
           decorLevel(host, peak, peak * 0.6);
           readings.set(host, ++count);
         };
+        const tick = () => {
+          const t = performance.now() - start;
+          if (t > ms) return V.stop(host);
+          send(t);
+          feeds.set(host, requestAnimationFrame(tick));
+        };
         send(0);
-        feeds.set(
-          host,
-          setInterval(() => {
-            const t = performance.now() - start;
-            if (t > ms) return V.stop(host);
-            send(t);
-          }, 4),
-        );
+        feeds.set(host, requestAnimationFrame(tick));
       },
       readings: (host) => readings.get(host) ?? 0,
       stop(host) {
-        clearInterval(feeds.get(host));
+        cancelAnimationFrame(feeds.get(host));
         feeds.delete(host);
       },
       stopAll() {
