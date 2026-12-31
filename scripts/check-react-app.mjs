@@ -6,6 +6,7 @@
  *   checkReactApp(page, base) -> { errors, passed }
  */
 import { fileURLToPath } from "node:url";
+import { hoverCentered } from "./hover-centered.mjs";
 import { armTipClock } from "./tip-clock.mjs";
 
 const apiPath = fileURLToPath(new URL("../src/js/index.js", import.meta.url)).replace(/\\/g, "/");
@@ -372,7 +373,7 @@ export async function checkReactApp(page, base) {
   await until(() => innerWidth === 1280, null);
 
   const hint = dialog.getByRole("button", { name: "What does archive do?" });
-  await hint.hover();
+  await hoverCentered(hint);
   expect(await until(() => document.querySelector("body > [role=tooltip]")?.matches(":popover-open"), null), "the tooltip opens as a popover while the dialog is open");
   expect(await tipPaints(), "a tooltip paints above the open dialog");
   const hinted = await hint.boundingBox();

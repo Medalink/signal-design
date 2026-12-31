@@ -17,6 +17,7 @@ import { checkReactApp } from "./check-react-app.mjs";
 import { checkReactGaps } from "./check-react-gaps.mjs";
 import { checkReactLabels } from "./check-react-labels.mjs";
 import { checkReactOverlays } from "./check-react-overlays.mjs";
+import { hoverCentered } from "./hover-centered.mjs";
 
 const rootPath = fileURLToPath(new URL("..", import.meta.url));
 
@@ -691,7 +692,7 @@ export async function checkReact(page, base) {
   /* ---- Tooltip ---- */
   const tipTarget = page.locator("#react-tooltip").getByRole("button", { name: "Hover or focus me" });
   const tip = page.locator("body > [role=tooltip]");
-  await tipTarget.hover();
+  await hoverCentered(tipTarget);
   expect(await until(() => document.querySelector("body > [role=tooltip]")?.textContent === "Approve (a)", null), "hover shows the tooltip");
   const tipState = await page.evaluate(() => {
     const t = document.querySelector("body > [role=tooltip]");
