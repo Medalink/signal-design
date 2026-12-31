@@ -37,7 +37,7 @@ import { checkSidebarResize } from "./check-sidebar-resize.mjs";
 import { checkHashRedirects, checkShowcasePages, checkShowcaseRegistry } from "./check-showcase-pages.mjs";
 import { checkShowcaseBar } from "./check-showcase-bar.mjs";
 import { gotoSettled } from "./settle.mjs";
-import { TRANSIENT_ATTEMPTS, transient, watchTransient } from "./transient.mjs";
+import { TRANSIENT_ATTEMPTS, transient, watchStalls, watchTransient } from "./transient.mjs";
 import { ALL, EXAMPLES, HOME, LIBRARY, byId, keyOf } from "../showcase/pages.js";
 import { GB, MB, halfTheCpus, pagesAtOnce, takeTurn } from "../bin/share.mjs";
 
@@ -1195,22 +1195,25 @@ const browsers = Object.fromEntries(Object.entries(engines).map(([name, engine])
 // A job that failed and met a transient network failure (scripts/transient.mjs)
 // runs once more, since whatever failed after it may have failed for it; a
 // failure that repeats fails. It met one when a FAIL line names it, or when
-// the job's page saw a request or console error that matches. The second
-// covers the failures a network change causes without naming it: a selector
+// the job's page saw a request error, a console error that matches, or a clock
+// stall of STALL_MS or more (https://github.com/Medalink/signal-design/commit/7b44b73).
+// The page-level signals cover failures caused without naming them: a selector
 // that never appears because its script was aborted, a network that never
-// settles. A failure on a page that saw no such error is never retried.
+// settles, or a fixed wait lost while the host descheduled the renderer. A
+// failure on a page that saw no such error or stall is never retried.
 //
 // One retry is not always enough: the machine's network can churn for a whole
 // sweep — veth pairs made and removed as other rings start and stop — and
 // kill in-flight loads on the second attempt too, on a page whose checks all
 // passed (the lab at ea8f832 failed on 25 of these). So a job keeps retrying
-// while its attempt met a transient error, up to TRANSIENT_ATTEMPTS; a
-// failure that repeats past the last attempt fails and is logged as before.
+// while its attempt met a transient error or stall, up to TRANSIENT_ATTEMPTS;
+// a failure that repeats past the last attempt fails and is logged as before.
 /** Why the job's run should repeat, or null: the first transient FAIL line, else the first thing its page saw, when it failed. */
-const transientWhy = (out, met) => {
+const transientWhy = (out, met, stalled) => {
   const line = out.lines.find((l) => l.startsWith("FAIL ") && transient.test(l));
   if (line) return line.slice(5);
-  return out.failed && met.length ? `page saw ${met[0]}` : null;
+  if (out.failed && met.length) return `page saw ${met[0]}`;
+  return out.failed && stalled.length ? `the page's clock stalled ${Math.max(...stalled)} ms (busy host)` : null;
 };
 /** A reused page starts each job as a fresh one would: its viewport, empty storage, no listeners from the last job. */
 async function reset(page, viewport) {
@@ -1226,6 +1229,7 @@ async function runJob(job, kept) {
     let browser;
     let page;
     let watch = null;
+    let stalls = null;
     try {
       browser = await browsers[job.engine].get();
       const spare = kept[job.engine];
@@ -1239,6 +1243,7 @@ async function runJob(job, kept) {
         await renderWhole(page);
       }
       watch = watchTransient(page);
+      stalls = await watchStalls(page);
       await job.run(page);
       if (job.reuse) [kept[job.engine], page] = [page, null];
     } catch (error) {
@@ -1250,10 +1255,17 @@ async function runJob(job, kept) {
       fail(job.where, firstLines(error));
     } finally {
       watch?.stop();
+      stalls?.stop();
       await page?.close().catch(() => {});
     }
-    const why = attempt < TRANSIENT_ATTEMPTS ? transientWhy(out, watch?.met ?? []) : null;
-    if (!why) return;
+    const stalled = stalls?.met ?? [];
+    const why = attempt < TRANSIENT_ATTEMPTS ? transientWhy(out, watch?.met ?? [], stalled) : null;
+    if (!why) {
+      if (out.failed && stalled.length) {
+        console.log(`::warning::${job.where}: the page's clock stalled ${Math.max(...stalled)} ms during its last attempt`);
+      }
+      return;
+    }
     failures -= out.failed;
     out.failed = 0;
     out.lines.length = 0;

@@ -29,6 +29,10 @@ export const transient = /ERR_CONNECTION_REFUSED|ERR_CONNECTION_RESET|ERR_NETWOR
  */
 export const TRANSIENT_ATTEMPTS = 4;
 
+export const STALL_MS = 1000;
+
+const stallSinks = new WeakMap();
+
 /**
  * Watches a page for a load that a network change or a refused connection
  * killed: a failed request or a console error that matches `transient`.
@@ -51,6 +55,46 @@ export function watchTransient(page) {
     stop() {
       page.off("requestfailed", onFailed);
       page.off("console", onConsole);
+    },
+  };
+}
+
+/**
+ * Watches a page's real clock for gaps that reach `STALL_MS`. A renderer the
+ * host deschedules or pages out misses its timers, and every fixed wait a
+ * check makes in that time is lost; on 2026-12-31 the lab's rerun of 7b44b73
+ * failed "Escape closes a card opened by focus" this way, reproduced by
+ * stopping the renderer 3.5 s after the key.
+ *
+ * Installed once per page because check.mjs reuses pages across jobs
+ * (`job.reuse`) and `exposeBinding` throws if registered twice. The init
+ * script goes on the context so it runs before a `page.clock`'s script,
+ * which Playwright registers on the context. Each call swaps in a fresh
+ * `met` array; `stop()` clears it.
+ */
+export async function watchStalls(page) {
+  const met = [];
+  if (!stallSinks.has(page)) {
+    await page.exposeBinding("__sdCheckStall", (_source, ms) => {
+      stallSinks.get(page)?.push(ms);
+    });
+    await page.context().addInitScript((limit) => {
+      const now = performance.now.bind(performance);
+      const every = setInterval.bind(globalThis);
+      let last = now();
+      every(() => {
+        const at = now();
+        const gap = at - last;
+        last = at;
+        if (gap >= limit) globalThis.__sdCheckStall?.(Math.round(gap));
+      }, 100);
+    }, STALL_MS);
+  }
+  stallSinks.set(page, met);
+  return {
+    met,
+    stop() {
+      if (stallSinks.get(page) === met) stallSinks.set(page, null);
     },
   };
 }
