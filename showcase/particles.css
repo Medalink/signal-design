@@ -13,7 +13,7 @@
   padding-block: 32px var(--sd-space-block);
 }
 @media (min-height: 40rem) {
-  .doc-preview:not(:fullscreen) .doc-canvas:has(.particle-studio) {
+  html[data-page="lib-particles"] .doc-preview:not(:fullscreen) .doc-canvas {
     overflow: visible;
     --particle-top: calc(var(--doc-sticky-top) + 3.5rem);
   }

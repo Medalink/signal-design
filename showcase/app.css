@@ -2369,19 +2369,21 @@
       min-height: 46rem;
     }
   }
-  .doc-preview:not(:fullscreen) .doc-canvas:has(#living-art) {
+  html[data-page="lib-art"] .doc-preview:not(:fullscreen) .doc-canvas {
     --sd-art-preview-top: calc(var(--doc-sticky-top) + 3.5rem);
     overflow: visible;
   }
   /* A grid canvas that does not scroll times out loading in WebKit 2413:
-     https://github.com/Medalink/signal-design/issues/102 */
-  .doc-preview:not(:fullscreen) .doc-canvas:is(:has(#living-art), :has(.particle-studio)) {
+     https://github.com/Medalink/signal-design/issues/102
+     Keyed on the page, not :has(). Under :has(), Chromium restyled the canvas's children while the art
+     demos built, and lib-art took 48-62 s to load at a 4x CPU slowdown. */
+  html:is([data-page="lib-art"], [data-page="lib-particles"]) .doc-preview:not(:fullscreen) .doc-canvas {
     display: flow-root;
   }
-  .doc-preview:not(:fullscreen) .doc-canvas:is(:has(#living-art), :has(.particle-studio)) > * {
+  html:is([data-page="lib-art"], [data-page="lib-particles"]) .doc-preview:not(:fullscreen) .doc-canvas > * {
     margin-inline: auto;
   }
-  .doc-preview:not(:fullscreen) .doc-canvas:is(:has(#living-art), :has(.particle-studio)) > * + * {
+  html:is([data-page="lib-art"], [data-page="lib-particles"]) .doc-preview:not(:fullscreen) .doc-canvas > * + * {
     margin-block-start: var(--sd-space-region);
   }
   [data-gallery] a[aria-current] {
