@@ -320,6 +320,7 @@ export function mountDecor(host, options) {
       kind = next;
       r.fx = KINDS[kind];
       reset();
+      if (frames.has(frame)) r.fx.wake?.(r);
     }
     r.ct = 0;
     if (hold !== paused) {

@@ -1,7 +1,7 @@
 /**
  * Every decor kind, in the order the library lists them. An entry is
  * `{ text, color?, direction?, talk?, init(row), wake?(row), step(row, dt, ctx) }`: `talk` marks a
- * kind that joins a talker group (see talker.js), `wake` runs when a sleeping mount wakes, `text` is how the kind treats the
+ * kind that joins a talker group (see talker.js), `wake` runs when a mount starts drawing the kind (a sleeping mount wakes, or an awake one switches to it), `text` is how the kind treats the
  * host's text when the author names none, `color` the color mode it takes when the
  * author names none (radiance without it), `direction` the way it travels when the
  * author names none (ltr without it), `init` readies the row's particles

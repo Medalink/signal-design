@@ -91,21 +91,15 @@ function take(level, now, i) {
   level.f[i] = now - level.fateAt <= HOLD_MS ? level.fate : 0;
   let p = 0;
   let a = 0;
-  if (now - level.at <= HOLD_MS) {
-    if (level.count) {
-      p = level.max;
-      a = level.sum / level.count;
-      level.max = 0;
-      level.sum = 0;
-      level.count = 0;
-    } else {
-      p = level.peak;
-      a = level.avg;
-    }
-  } else {
+  if (level.count) {
+    p = level.max;
+    a = level.sum / level.count;
     level.max = 0;
     level.sum = 0;
     level.count = 0;
+  } else if (now - level.at <= HOLD_MS) {
+    p = level.peak;
+    a = level.avg;
   }
   level.pk[i] = p;
   level.av[i] = a;

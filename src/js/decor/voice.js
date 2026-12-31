@@ -437,7 +437,9 @@ export const voice = {
   },
   wake(r) {
     const level = levelOf(r.host);
-    if (level.wall) blank(level, ((performance.now() - level.wall) / 1000) * r.tempo);
+    const now = performance.now();
+    blank(level, level.wall ? ((now - level.wall) / 1000) * r.tempo : 0);
+    level.wall = now;
   },
   step(r, dt, c) {
     src = r.s.level;
